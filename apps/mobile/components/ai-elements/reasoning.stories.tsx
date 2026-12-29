@@ -54,3 +54,26 @@ export const DoneCollapsed: Story = {
 		</View>
 	),
 };
+
+export const DoneWithoutDuration: Story = {
+	render: () => (
+		<View className="w-full">
+			<Reasoning>
+				<ReasoningTrigger />
+				<ReasoningContent>{REASONING_MARKDOWN}</ReasoningContent>
+			</Reasoning>
+		</View>
+	),
+};
+
+/** The chat rounds a finished thought of less than half a second to 0. */
+export const DoneInZeroSeconds: Story = {
+	render: () => (
+		<View className="w-full">
+			<Reasoning duration={0}>
+				<ReasoningTrigger />
+				<ReasoningContent>{REASONING_MARKDOWN}</ReasoningContent>
+			</Reasoning>
+		</View>
+	),
+};

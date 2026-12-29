@@ -1,0 +1,38 @@
+---
+title: SerpApi
+seoTitle: SerpApi Plugin
+description: "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more with SerpApi from your coding agent, and extract, map or crawl public web pages."
+---
+
+Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more, and extract, map or crawl public web pages.
+
+## MCP Server
+
+Tools come from SerpApi's own MCP server at `https://mcp.serpapi.com/mcp`. Paradev proxies each call and adds your API key. SerpApi decides which tools the server offers. See [SerpApi's MCP server](https://github.com/serpapi/serpapi-mcp) for the current list. All tools only read data:
+
+| Tool | What it does |
+|:-----|:-------------|
+| `search` | Runs a search on any SerpApi engine and returns JSON or Markdown. The default engine is `google_light`. |
+| `extract` | Gets the content of a public `http` or `https` URL, lists a site's URLs (`map`), or crawls up to 100 pages (`crawl`). |
+| `search_table` | Runs the same search as `search` and returns an interactive table for apps that show MCP Apps. |
+| `search_dashboard` | Runs the same search as `search` and returns an interactive dashboard for apps that show MCP Apps. |
+
+Paradev does not show MCP Apps, so agents should use `search` and `extract`. The server also lists its engines and their parameters as MCP resources, but Paradev passes only tools through. The engines and their parameters are in [SerpApi's API reference](https://serpapi.com/search-api).
+
+## Limits
+
+- Each search that succeeds uses one search from your SerpApi plan. A search with the same parameters within one hour comes from SerpApi's cache and is free. Searches that fail are free.
+- Each page that `extract` gets uses one search. A crawl of 10 pages can use 10 searches.
+- The free plan has 250 searches each month and 50 searches each hour. Paid plans have more. See [SerpApi pricing](https://serpapi.com/pricing).
+- `extract` obeys each site's `robots.txt`. It cannot get pages that `robots.txt` blocks for SerpApi.
+- When the hourly limit or the monthly searches run out, tools return an error.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| API key | Paste your SerpApi API key. Find it in your SerpApi dashboard at [serpapi.com/manage-api-key](https://serpapi.com/manage-api-key). |
+
+Connect from the plugin's page in **Plugins**. Paradev stores the key on its servers and adds it to each tool call. Your machine only sends it once, when you connect. The agent never sees it. Paradev reads the account ID and email of the key from SerpApi's [Account API](https://serpapi.com/account-api), which is free and does not use searches.
+
+If SerpApi stops accepting the key, tools return an error that says "Invalid API key". Paradev does not show this as a disconnected plugin. Connect again with your current key.

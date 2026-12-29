@@ -111,3 +111,25 @@ export const WithOpenActions: Story = {
 		</View>
 	),
 };
+
+export const WritingFile: Story = {
+	render: () => (
+		<View className="w-full">
+			<FileDiffTool isWriteMode state="input-streaming" />
+		</View>
+	),
+};
+
+/** The path is known while the content is still arriving. */
+export const StreamingWithPath: Story = {
+	render: () => (
+		<View className="w-full">
+			<FileDiffTool
+				content={WRITE_CONTENT}
+				filePath="apps/relay/src/machine-size.ts"
+				isWriteMode
+				state="input-streaming"
+			/>
+		</View>
+	),
+};

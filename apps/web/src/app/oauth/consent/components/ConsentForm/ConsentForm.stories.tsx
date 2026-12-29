@@ -1,5 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { authClient } from "@superset/auth/client";
+import {
+	expect,
+	mocked,
+	spyOn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import { ConsentForm } from "./ConsentForm";
 
 const NORTHWIND = { id: "org_northwind", name: "Northwind Labs" };
@@ -15,6 +23,7 @@ const meta = {
 	component: ConsentForm,
 	args: {
 		clientId: "claude-code",
+		resources: [],
 		scopes: ["openid", "profile", "email", "offline_access"],
 		userName: "Maya Chen",
 		organizations: [NORTHWIND],
@@ -53,6 +62,21 @@ export const ParadevCli: Story = {
 			canvas.getByRole("heading", { name: "Authorize Paradev CLI" }),
 		).toBeVisible();
 		await expect(canvas.queryByText(/Superset/)).toBeNull();
+	},
+};
+
+export const MultipleResources: Story = {
+	args: {
+		resources: [
+			"https://api.paradev.com/mcp",
+			"https://admin.paradev.com/api/mcp",
+		],
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		for (const resource of args.resources) {
+			await expect(canvas.getByText(resource)).toBeVisible();
+		}
 	},
 };
 
@@ -153,5 +177,22 @@ export const AuthorizeFailed: Story = {
 			canvas.getByRole("button", { name: "Authorize" }).getBoundingClientRect()
 				.top,
 		).toBe(top);
+	},
+};
+
+export const RedirectHandledByAuthClient: Story = {
+	beforeEach: () => {
+		mocked(authClient.oauth2.consent).mockResolvedValueOnce({
+			data: { redirect: true, url: "#second-navigation" },
+			error: null,
+		});
+	},
+	play: async ({ canvasElement }) => {
+		const initialUrl = window.location.href;
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Deny" }),
+		);
+		await expect(authClient.oauth2.consent).toHaveBeenCalledTimes(1);
+		await expect(window.location.href).toBe(initialUrl);
 	},
 };

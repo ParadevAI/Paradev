@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { initServerI18n } from "@/app/i18n-server";
 import { NotFoundGrid } from "./components/NotFoundGrid";
 import { Pixel404 } from "./components/Pixel404";
@@ -35,12 +35,12 @@ export default async function NotFound() {
 							moved.
 						</Trans>
 					</p>
-					<Link
+					<LocaleLink
 						href="/"
 						className="inline-flex items-center gap-2 mt-2 px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-normal border border-border text-foreground hover:bg-muted transition-colors"
 					>
 						<Trans>Take me home</Trans>
-					</Link>
+					</LocaleLink>
 					<nav
 						aria-label={t({
 							message: "Where to look next",
@@ -56,14 +56,14 @@ export default async function NotFound() {
 								</a>
 							</li>
 							<li>
-								<Link href="/blog" className="hover:text-foreground">
+								<LocaleLink href="/blog" className="hover:text-foreground">
 									<Trans>Blog</Trans>
-								</Link>
+								</LocaleLink>
 							</li>
 							<li>
-								<Link href="/changelog" className="hover:text-foreground">
+								<LocaleLink href="/changelog" className="hover:text-foreground">
 									<Trans>Changelog</Trans>
-								</Link>
+								</LocaleLink>
 							</li>
 							<li>
 								<a href="/sitemap.xml" className="hover:text-foreground">

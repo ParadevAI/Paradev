@@ -83,6 +83,18 @@ export const CallbackError: Story = {
 	},
 };
 
+export const StateMismatch: Story = {
+	args: { callbackErrorParam: "state_mismatch" },
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	play: async ({ canvasElement }) => {
+		const alert = within(canvasElement).getByRole("alert");
+		await expect(alert).toHaveTextContent(
+			"Couldn’t sign in. Please try again in Safari or Chrome.",
+		);
+		await expect(alert).not.toHaveTextContent("state_mismatch");
+	},
+};
+
 export const AccountNotLinked: Story = {
 	args: { callbackErrorParam: "account_not_linked" },
 	play: async ({ canvasElement }) => {
@@ -105,6 +117,32 @@ export const LastUsedGitHub: Story = {
 		});
 		await waitFor(() =>
 			expect(within(github).getByText("Last used")).toBeVisible(),
+		);
+	},
+};
+
+export const NarrowLastUsed: Story = {
+	...LastUsedGitHub,
+	globals: { viewport: { value: "mobile1", isRotated: false } },
+	decorators: [
+		(Story) => (
+			<div className="w-[272px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const badge = await canvas.findByText("Last used");
+		const label = canvas.getByText("Sign in with GitHub");
+		const range = document.createRange();
+		const text = Array.from(label.childNodes).find(
+			(node) => node.nodeType === Node.TEXT_NODE,
+		);
+		if (!text) throw new Error("Missing button label");
+		range.selectNodeContents(text);
+		await expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(
+			badge.getBoundingClientRect().left,
 		);
 	},
 };
@@ -156,5 +194,27 @@ export const SignInFailed: Story = {
 				.getByRole("button", { name: /Sign in with GitHub/ })
 				.getBoundingClientRect().top,
 		).toBe(top);
+	},
+};
+
+export const DevOAuthContinuation: Story = {
+	beforeEach: () => {
+		mocked(authClient.signIn.email).mockResolvedValueOnce({
+			data: { redirect: true, url: "#consent" },
+			error: null,
+		} as never);
+		return () => window.localStorage.removeItem("superset-last-auth-method");
+	},
+	play: async ({ canvasElement }) => {
+		const initialUrl = window.location.href;
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: /Sign in as Local Admin/,
+			}),
+		);
+		await expect(authClient.signIn.email).toHaveBeenCalledWith(
+			expect.objectContaining({ callbackURL: "https://app.paradev.example" }),
+		);
+		await expect(window.location.href).toBe(initialUrl);
 	},
 };

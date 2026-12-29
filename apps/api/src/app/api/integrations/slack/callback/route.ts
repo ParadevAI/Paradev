@@ -46,6 +46,7 @@ export async function GET(request: Request) {
 		const botToken = tokenData.access_token;
 		const connector = requireConnector("slack");
 		const result = await upsertConnection({
+			authorizedAt: callback.authorizedAt,
 			connector,
 			slug: "slack",
 			authMethod: connectorMethod(connector, "oauth2").type,

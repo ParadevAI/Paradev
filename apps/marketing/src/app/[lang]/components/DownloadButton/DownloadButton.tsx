@@ -8,6 +8,7 @@ import {
 	HiMiniClock,
 	HiMiniEnvelope,
 } from "react-icons/hi2";
+import { useLocalizeHref } from "@/app/[lang]/hooks/useLocalizeHref";
 import { type DownloadSource, track } from "@/lib/analytics";
 import { isMacPlatform, Platform, usePlatform } from "../../hooks/useOS";
 
@@ -29,6 +30,7 @@ export function DownloadButton({
 	signInUrl,
 }: DownloadButtonProps) {
 	const router = useRouter();
+	const localizeHref = useLocalizeHref();
 	const { platform } = usePlatform();
 
 	const sizeClasses =
@@ -48,7 +50,7 @@ export function DownloadButton({
 
 	const goToInterstitial = () => {
 		track("download_clicked", { platform, source });
-		router.push(INTERSTITIAL_PATH);
+		router.push(localizeHref(INTERSTITIAL_PATH));
 	};
 
 	if (platform === Platform.Mobile) {

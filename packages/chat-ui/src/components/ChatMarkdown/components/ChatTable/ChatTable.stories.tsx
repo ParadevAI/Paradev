@@ -65,9 +65,16 @@ export const CopyAsCsvByKeyboard: Story = {
 		await userEvent.tab();
 		await userEvent.tab();
 		await expect(
-			canvas.getByRole("button", { name: "Copy as CSV" }),
+			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{ArrowDown}");
+		const menu = within(document.body);
+		await waitFor(() =>
+			expect(
+				menu.getByRole("menuitem", { name: "Copy as Markdown" }),
+			).toHaveFocus(),
+		);
+		await userEvent.keyboard("{ArrowDown}{Enter}");
 		await waitFor(() =>
 			expect(canvas.getByRole("button", { name: "Copied" })).toBeVisible(),
 		);
@@ -89,6 +96,12 @@ export const WideNarrow: Story = {
 			...within(pane).getAllByRole("button"),
 		]);
 		await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+		const lastHeader = within(pane).getByRole("columnheader", {
+			name: "Column 9",
+		});
+		scroller.scrollLeft = scroller.scrollWidth;
+		await expectInside(scroller, [lastHeader]);
+		scroller.scrollLeft = 0;
 		await expectNoPageScroll(canvasElement);
 	},
 };
@@ -101,4 +114,44 @@ export const Wide: Story = {
 	},
 	decorators: [paneOf(WIDE_PANE)],
 	args: { markdown: WIDE },
+};
+
+export const ExpandedTable: Story = {
+	decorators: [paneOf(NARROW_PANE)],
+	args: {
+		markdown: `| Suite | Platform | Passed | Failed | Skipped | Duration | Result |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| packages/chat-ui | Chromium | 214 | 0 | 0 | 14s | Pass |
+| packages/host-service | Linux | 412 | 0 | 3 | 21s | Pass |
+| apps/desktop | macOS | 1036 | 2 | 0 | 46s | Failed |`,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const expand = await canvas.findByRole("button", { name: "Expand table" });
+		await userEvent.click(expand);
+		const dialog = await within(document.body).findByRole("dialog", {
+			name: "Table",
+		});
+		await waitFor(() => expect(dialog).toBeVisible());
+		const expanded = within(dialog);
+		await expect(
+			expanded.getByRole("columnheader", { name: "Result" }),
+		).toBeVisible();
+		await expect(
+			expanded.getByRole("button", { name: "Copy table" }),
+		).toBeVisible();
+		await expect(
+			expanded.queryByRole("button", { name: "Expand table" }),
+		).toBeNull();
+		const write = spyOn(navigator.clipboard, "write").mockResolvedValue(
+			undefined,
+		);
+		await userEvent.click(expanded.getByRole("button", { name: "Copy table" }));
+		const item = write.mock.calls[0]?.[0][0];
+		if (!item) throw new Error("Missing table clipboard item");
+		const markdown = await (await item.getType("text/plain")).text();
+		await expect(markdown).toContain(
+			"| apps/desktop | macOS | 1036 | 2 | 0 | 46s | Failed |",
+		);
+	},
 };

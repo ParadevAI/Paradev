@@ -71,7 +71,7 @@ Paradev treats a Linux machine as a place where agents run. The host server mana
 
    ```bash
    curl -fsSL https://paradev.com/cli/install.sh | sh
-   export PATH="$HOME/superset/bin:$PATH"
+   export PATH="$HOME/.paradev/runtime/bin:$PATH"
    ```
 
 2. Install `git`, `gh`, and the agent CLIs you want, such as `npm install -g @anthropic-ai/claude-code`. Run `gh auth login`, then start each agent once and sign in.

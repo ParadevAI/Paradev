@@ -25,6 +25,14 @@ function statusOf(error: unknown): number | null {
 		: null;
 }
 
+export function isGithubHttpError(error: unknown): boolean {
+	const status = statusOf(error);
+	return (
+		(status !== null && status >= 400 && status < 600) ||
+		/\bHTTP [45]\d{2}\b/i.test(githubErrorText(error))
+	);
+}
+
 /**
  * REST rate-limit failures are 403/429 responses whose message mentions
  * "rate limit"; gh CLI failures surface the same text without a status.

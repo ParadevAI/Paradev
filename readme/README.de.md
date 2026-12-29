@@ -269,7 +269,7 @@ Paradev hieß früher Superset, deshalb lautet der CLI-Befehl immer noch `supers
 <summary>Welche Coding-Agenten unterstützt Paradev, und behalte ich meine eigenen Abos?</summary>
 <br />
 
-Paradev unterstützt Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp und weitere direkt, und du kannst jeden anderen CLI-Agenten hinzufügen. Claude Code, Codex, OpenCode und Pi können auch als Chat laufen. Agenten nutzen deine eigenen Abos und API-Keys, und Paradev leitet keine Modellaufrufe über eigene Server. [Doku zu unterstützten Agenten](https://docs.paradev.com/supported-agents)
+Paradev unterstützt Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp und weitere direkt, und du kannst jeden anderen CLI-Agenten hinzufügen. Claude Code, Codex, OpenCode und Pi können auch als Chat laufen. Agenten nutzen deine eigenen Abos und API-Keys, und dein Anbieter rechnet direkt mit dir ab. [Doku zu unterstützten Agenten](https://docs.paradev.com/supported-agents)
 
 </details>
 

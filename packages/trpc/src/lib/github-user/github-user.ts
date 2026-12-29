@@ -5,13 +5,16 @@
  * they and the App can reach; the token only ever lives in the API and the
  * sandbox firewall's header rule.
  */
-import { db } from "@superset/db/client";
+import { acceptsCredential } from "@superset/auth/account-access";
+import { db, dbWs } from "@superset/db/client";
 import { githubUserConnections } from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
 import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../env";
+import { lockCredentialOwner } from "../lock-credential-owner";
 import { queueRulesReapply } from "../sandbox/reapply-rules";
 import { open, seal } from "../secret-box";
 
@@ -77,7 +80,7 @@ const statePayloadSchema = z.object({
 	expiresAt: z.number(),
 });
 
-function readState(state: string): string {
+function readState(state: string) {
 	let payload: z.infer<typeof statePayloadSchema>;
 	try {
 		payload = statePayloadSchema.parse(JSON.parse(open(state, STATE_AAD)));
@@ -89,7 +92,7 @@ function readState(state: string): string {
 			"The GitHub sign-in link expired; connect again from Paradev",
 		);
 	}
-	return payload.userId;
+	return payload;
 }
 
 const tokenResponseSchema = z.object({
@@ -161,7 +164,10 @@ export async function completeGithubUserConnection(args: {
 	code: string;
 	state: string;
 }): Promise<{ login: string }> {
-	const userId = readState(args.state);
+	const { userId, expiresAt } = readState(args.state);
+	const authorizedAt = new Date(expiresAt - STATE_TTL_MS);
+	if (!(await acceptsCredential(userId, authorizedAt)))
+		throw new GithubUserConnectionError("The GitHub sign-in link is invalid");
 	const tokens = await exchange({
 		code: args.code,
 		redirect_uri: githubUserCallbackUrl(),
@@ -188,13 +194,24 @@ export async function completeGithubUserConnection(args: {
 		name: account.data.name ?? null,
 	};
 	const columns = tokenColumns(userId, tokens);
-	await db
-		.insert(githubUserConnections)
-		.values({ userId, ...identity, ...columns })
-		.onConflictDoUpdate({
-			target: githubUserConnections.userId,
-			set: { ...identity, ...columns },
-		});
+	await dbWs.transaction(async (tx) => {
+		try {
+			await lockCredentialOwner(tx, userId, authorizedAt);
+		} catch (error) {
+			if (error instanceof TRPCError && error.code === "FORBIDDEN")
+				throw new GithubUserConnectionError(
+					"The GitHub sign-in link is invalid",
+				);
+			throw error;
+		}
+		await tx
+			.insert(githubUserConnections)
+			.values({ userId, ...identity, ...columns })
+			.onConflictDoUpdate({
+				target: githubUserConnections.userId,
+				set: { ...identity, ...columns },
+			});
+	});
 	await queueRulesReapply({ userId });
 	return { login: identity.login };
 }

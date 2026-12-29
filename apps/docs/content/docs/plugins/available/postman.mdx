@@ -1,0 +1,66 @@
+---
+title: Postman
+seoTitle: Postman Plugin
+description: "Work in Postman from your coding agent: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces."
+---
+
+Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.
+
+## MCP Server
+
+Tools come from Postman's own MCP server at `https://mcp.postman.com/mcp`. Paradev proxies each call and adds your credentials. This address gives Postman's **Full** tool set, which has more than 200 tools. Postman decides which tools the server offers. See [Postman's MCP server docs](https://learning.postman.com/docs/reference/postman-api/postman-mcp-server/overview) for the current list. These are the main tools, and Postman offers more:
+
+| Area | Read tools | Tools that change data |
+|:-----|:-----------|:-----------------------|
+| Search and account | `searchPostmanElements`, `getAuthenticatedUser`, `getEnabledTools` | |
+| Collections | `getCollections`, `getCollection`, `getCollectionRequest` | `createCollection`, `putCollection`, `patchCollection`, `createCollectionRequest`, `updateCollectionRequest`, `duplicateCollection`, `deleteCollection` |
+| Environments | `getEnvironments`, `getEnvironment` | `createEnvironment`, `putEnvironment`, `patchEnvironment`, `deleteEnvironment` |
+| API specs | `getAllSpecs`, `getSpec`, `getSpecDefinition`, `getSpecFiles` | `createSpec`, `updateSpecFile`, `generateCollection`, `generateSpecFromCollection`, `syncCollectionWithSpec`, `syncSpecWithCollection`, `deleteSpec` |
+| Mock servers | `getMocks`, `getMock` | `createMock`, `updateMock`, `publishMock`, `unpublishMock`, `deleteMock` |
+| Monitors | `getMonitors`, `getMonitor`, `getMonitorRunResults` | `createMonitor`, `updateMonitor`, `runMonitor`, `deleteMonitor` |
+| Workspaces | `getWorkspaces`, `getWorkspace`, `getWorkspaceGlobalVariables` | `createWorkspace`, `updateWorkspace`, `updateWorkspaceGlobalVariables`, `updateWorkspaceRoles`, `transferWorkspaceElement`, `deleteWorkspace` |
+| Documentation | | `publishDocumentation`, `unpublishDocumentation` |
+| Teams | `getTeams`, `getTeamUsers`, `getTeamSettings` | `createTeam`, `updateTeamSettings`, `manageTeamMemberRoles`, `removeTeamMembers` |
+| Governance | `getAllGovernanceGroups`, `getAllRulesets` | `updateGovernanceGroupWorkspaces`, `deleteGovernanceGroup`, `createRulesetAssignment`, `updateRuleset`, `deleteRuleset` |
+| Private API Network | `listPrivateNetworkWorkspaces`, `listPrivateNetworkAddRequests` | `addWorkspaceToPrivateNetwork`, `respondPrivateNetworkAddRequest`, `removeWorkspaceFromPrivateNetwork` |
+| Shared code | `getPackages`, `getAllCustomFunctions` | `updatePackage`, `deletePackage`, `updateCustomFunction`, `deleteCustomFunction` |
+| Security | `getAuditLogs`, `detectedSecretsQueries`, `getDetectedSecretsLocations` | `updateDetectedSecretResolutions` |
+
+Each tool runs as you, with your Postman permissions.
+
+Be careful with these tools:
+
+- **Real requests and cost:** `runMonitor` sends the monitor's requests to the real APIs, so a request that deletes data does so. `createMonitor` can make a monitor that runs on a schedule until you stop it. Monitor requests count against your plan's monthly limit. On paid plans, Postman charges for requests over the limit unless you turn this off. `createTeam` creates a team that Postman can bill for.
+- **Public:** `createMock` makes a public mock server unless the agent sets it to private. `updateMock` can make a private mock server public if the agent does not set it to private again. `publishMock`, `createWorkspace` and `updateWorkspace` can also make things public. `publishDocumentation` makes documentation public, and the initial values of an environment that the agent includes.
+- **Secrets and private data:** `getEnvironment` and `getWorkspaceGlobalVariables` return variables, so the agent can read keys that you keep there. The detected-secret tools show where secrets are in your team, but not their full values. `getAuditLogs` shows who did what in your team.
+- **Delete and replace:** the `delete…` tools remove items for everyone who uses them. `putCollection`, `putEnvironment` and `updateWorkspaceGlobalVariables` replace all the old content. `updateSpecSyncOptions` can make the next sync delete requests. `mergeEnvironmentFork` changes the parent environment.
+- **Whole team:** `updateTeamSettings` applies to every member, and settings that the agent leaves out can be reset. Changes to governance groups and rulesets change which rules apply to workspaces. Changes to a package or a custom function can break the scripts or rulesets that use it.
+- **Access:** `updateWorkspaceRoles`, `updateCollectionRoles`, `manageTeamMemberRoles`, `removeTeamMembers`, `createAccessRequest` and `approveDenyAccessRequest` give or remove access. `transferWorkspaceElement` and `transferWorkspaceToTeam` move items, which changes who can see them. The `transferCollection…` tools move or copy folders, requests and responses. `addWorkspaceToPrivateNetwork` and `respondPrivateNetworkAddRequest` can show a workspace to your team in its Private API Network.
+- **Messages:** `managePartnerWorkspaceInvites` sends emails to people outside your team, and can remove their access. `createWorkspaceUpdate` notifies everyone who watches the workspace. A monitor can send email when a run fails.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Postman in your browser. Postman reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+| API key | Paste a key from Postman. Open **Settings → Account settings → API keys**, then select **Generate API Key**. The key can reach everything you can reach in Postman. If the key expires or you delete it, the connection stops working. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+Postman's server publishes no list of permissions to select from, so Paradev asks for none. To limit what the agent can do, connect a Postman user that has fewer permissions.
+
+On Enterprise plans, Postman admins can stop members from making API keys, set when keys expire, and revoke keys.
+
+## Accounts
+
+Each Postman team is its own connection. Postman gives you a different user ID in each team, and Paradev uses that ID to keep the connections apart. To use a second team, connect again and sign in to that team. This adds a connection and does not replace the first one. If you connect the same team again, with OAuth or an API key, Paradev updates its connection.
+
+Paradev shows each connection by your email address and the team name. In a Postman Organization, the team name can be the name of the organization. If you are in no team, Paradev shows only the email address.
+
+## Limits
+
+- **EU region:** the plugin does not work with Postman's EU region. The EU region has its own server, `https://mcp.eu.postman.com`, and this plugin connects only to `https://mcp.postman.com`.
+- **Tool sets:** Postman also has smaller tool sets (Minimal, Code, Learn and Context Graph) at other addresses. This plugin always uses Full.
+- **API limits:** Postman allows 300 API requests per minute for each user, and a number of API requests per month that depends on your plan. One tool call can use more than one request. See [Postman's API limits](https://learning.postman.com/docs/reference/postman-api/postman-api-rate-limits).
+- **Plans:** some tools need a paid plan. The audit log, Secret Scanner, API Catalog, component library and tag search (`getTaggedEntities`) tools need Enterprise. Partner Workspace invitations need Team or Enterprise. `getTeams`, `createTeam` and `transferWorkspaceToTeam` are for Postman Organizations.
+- **Context Graph:** `submitContextGraphAsk` works only if Context Graph is on for your team, and each question counts against your team's quota.

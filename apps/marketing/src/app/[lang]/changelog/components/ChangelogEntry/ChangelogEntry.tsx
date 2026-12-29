@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	type ChangelogEntry as ChangelogEntryType,
 	formatChangelogDate,
@@ -40,11 +40,11 @@ export async function ChangelogEntry({ entry }: ChangelogEntryProps) {
 			</time>
 
 			{/* Title */}
-			<Link href={entry.url} className="group">
+			<LocaleLink href={entry.url} className="group">
 				<h2 className="text-2xl md:text-3xl font-medium text-foreground mb-4 group-hover:text-foreground/80 transition-colors">
 					{entry.title}
 				</h2>
-			</Link>
+			</LocaleLink>
 
 			{/* Featured image */}
 			{entry.image && (

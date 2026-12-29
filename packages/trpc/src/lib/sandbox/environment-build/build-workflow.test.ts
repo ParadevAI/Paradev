@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import * as Sentry from "@sentry/core";
 import type { SelectEnvironmentBuild } from "@superset/db/schema";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { APIError, Drive, Sandbox } from "@vercel/sandbox";
@@ -8,6 +7,7 @@ import { FatalError } from "workflow";
 import { stub } from "../../../../test/stub";
 import * as resolveEnvironmentModule from "../../../router/environment/resolve-environment";
 import * as plan from "../../billing/plan";
+import { controlSink } from "../../control-log";
 import * as featureFlags from "../../feature-flags";
 import { TIMED_OUT_EXIT_CODE } from "../build-command";
 import * as credentials from "../credentials";
@@ -341,7 +341,7 @@ stub(credentials, {
 
 let logged: Array<[string, Record<string, unknown>]>;
 stub(
-	Sentry.logger,
+	controlSink,
 	Object.fromEntries(
 		(["info", "warn", "error"] as const).map((level) => [
 			level,

@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { auth } from "@superset/auth/server";
+import { auth, getConsentResources } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -11,7 +11,12 @@ import { getRedirectTarget } from "./utils/getRedirectTarget";
 import { loadConsent } from "./utils/loadConsent";
 
 interface ConsentPageProps {
-	searchParams: Promise<Record<string, string>>;
+	searchParams: Promise<{
+		client_id?: string;
+		redirect_uri?: string;
+		scope?: string;
+		resource?: string | string[];
+	}>;
 }
 
 export default async function ConsentPage({ searchParams }: ConsentPageProps) {
@@ -109,6 +114,7 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 					clientId={client_id}
 					clientName={oauthApp?.name ?? undefined}
 					redirect={redirect ?? undefined}
+					resources={await getConsentResources(params)}
 					scopes={scopes}
 					userName={session.user.name}
 					organizations={userOrganizations.map((org) => ({

@@ -1,3 +1,5 @@
+import type { HostIconName } from "@superset/shared/host-appearance";
+import type { CloudSandboxState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
 export type DashboardSidebarWorkspaceHostType =
@@ -43,6 +45,11 @@ export interface DashboardSidebarWorkspace {
 	hostType: DashboardSidebarWorkspaceHostType;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: {
+		hostName: string;
+		icon: HostIconName | null;
+		color: string | null;
+	};
 	accentColor: string | null;
 	name: string;
 	branch: string;
@@ -66,8 +73,7 @@ export interface DashboardSidebarWorkspace {
 	/** Whether the signed-in user created it; null when the host doesn't say. */
 	isMine: boolean | null;
 	creator: DashboardSidebarWorkspaceCreator | null;
-	/** A cloud sandbox still being made, failed, or asleep; null otherwise. */
-	sandboxStatus: "provisioning" | "failed" | "asleep" | null;
+	sandbox: CloudSandboxState | null;
 }
 
 /**
@@ -157,6 +163,7 @@ export interface DashboardSidebarGithubStatus {
 	until: number;
 	/** What the failing call reported. Absent from hosts older than the field. */
 	detail?: string;
+	unreachableAttempts?: number;
 }
 
 export interface DashboardSidebarGithubHold

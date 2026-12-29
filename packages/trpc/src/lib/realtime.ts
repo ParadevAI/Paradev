@@ -1,12 +1,27 @@
+import { acceptsCredential } from "@superset/auth/account-access";
 import type { BoxPressure } from "@superset/shared/box-pressure";
 import {
 	type RealtimeNudgeKind,
 	type RealtimeUpdate,
 	realtimeWorkspaceForwardsPath,
 } from "@superset/shared/realtime";
+import { verifyClaims } from "@superset/shared/usercontent";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 import { env } from "../env";
+
+export async function activeRealtimeTicket(ticket: string) {
+	const claims = await verifyClaims(
+		[env.REALTIME_NUDGE_SECRET, env.AGENT_SESSION_SECRET],
+		ticket,
+		Date.now(),
+	);
+	if (!claims || typeof claims.userId !== "string") return false;
+	return acceptsCredential(
+		claims.userId,
+		typeof claims.issuedAtMs === "number" ? new Date(claims.issuedAtMs) : null,
+	);
+}
 
 /**
  * Tell an organization's subscribed windows that a kind of thing changed, so

@@ -10,6 +10,7 @@ import {
 	type ReactNode,
 	useState,
 } from "react";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { expect, userEvent } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
@@ -91,7 +92,7 @@ export function MessageRowStoryHost({
 			<workspaceTrpc.Provider client={client} queryClient={queryClient}>
 				<HostWorkspacesContext.Provider value={hostWorkspaces}>
 					<ChatPaneActionsProvider {...actions}>
-						{children}
+						<StoryRouter>{children}</StoryRouter>
 					</ChatPaneActionsProvider>
 				</HostWorkspacesContext.Provider>
 			</workspaceTrpc.Provider>

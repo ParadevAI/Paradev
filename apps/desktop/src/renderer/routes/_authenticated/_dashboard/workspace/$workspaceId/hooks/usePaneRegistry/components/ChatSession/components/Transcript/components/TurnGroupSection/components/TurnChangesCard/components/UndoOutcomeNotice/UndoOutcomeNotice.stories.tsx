@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expectInsideBox } from "renderer/lib/storybook/layoutChecks";
 import { LONG_PATH } from "../../../../../ToolCallRow/fixtures";
 import {
 	expectLaidOut,
@@ -86,5 +87,8 @@ export const ManySkippedLongNamesNarrow: Story = {
 		},
 	},
 	parameters: { paneWidth: NARROW_PANE },
-	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		expectInsideBox(canvasElement);
+	},
 };

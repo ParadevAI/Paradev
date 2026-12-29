@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useFeatureFlag } from "posthog-react-native";
+import { useFeatureFlagEnabled } from "posthog-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -18,10 +18,8 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { useCloudWorkspaceItems } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -39,15 +37,13 @@ import { useCloudFilters } from "@/screens/(authenticated)/(home)/hooks/useCloud
 import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAttention";
 import { useScopeLabel } from "@/screens/(authenticated)/(home)/hooks/useScopeLabel";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
-import {
-	placeEmptyState,
-	placeStatus,
-} from "@/screens/(authenticated)/(home)/utils/placeStatus";
+import { placeStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { HomeEmptyState } from "./components/HomeEmptyState";
 import {
 	type HomeListContext,
 	HomeListItemView,
@@ -102,7 +98,10 @@ export function HomeScreen() {
 	const router = useRouter();
 	const voice = useVoiceSession();
 	const voiceActive = useVoiceActive();
-	const voiceEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.MOBILE_VOICE_MODE));
+	const voiceEnabled = useFeatureFlagEnabled(
+		FEATURE_FLAGS.MOBILE_VOICE_MODE,
+		false,
+	);
 	const sort = useWorkspacesFilterStore((store) => store.sort);
 	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
 	const [refreshing, setRefreshing] = useState(false);
@@ -152,8 +151,9 @@ export function HomeScreen() {
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
 	const lastWorkspaceId = useLastWorkspaceStore((state) => state.workspaceId);
 	// The Lock Screen card mirrors these rows, so they stay live under a pushed screen.
-	const liveActivityEnabled = Boolean(
-		useFeatureFlag(FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY),
+	const liveActivityEnabled = useFeatureFlagEnabled(
+		FEATURE_FLAGS.MOBILE_LIVE_ACTIVITY,
+		false,
 	);
 	const {
 		workspaces,
@@ -162,6 +162,7 @@ export function HomeScreen() {
 		cache,
 	} = useHostsWorkspaces(scopeHosts, { pollWhileCovered: liveActivityEnabled });
 	const {
+		rows: activeCloud,
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
@@ -170,7 +171,6 @@ export function HomeScreen() {
 	const showArchived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud, isReady: archivedReady } =
 		useArchivedCloudWorkspaces({ enabled: showArchived });
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -207,8 +207,13 @@ export function HomeScreen() {
 	const { query: hostsQuery, presenceStatus } = useOrgHosts();
 	const presencePending = presenceStatus === "pending";
 	const statusOf = useCallback(
-		(host: { isOnline: boolean }) => placeStatus(host.isOnline, presenceStatus),
-		[presenceStatus],
+		(host: { machineId: string; isOnline: boolean }) =>
+			placeStatus(
+				host.isOnline,
+				presenceStatus,
+				workspacesByHost.get(host.machineId)?.failed,
+			),
+		[presenceStatus, workspacesByHost],
 	);
 	const refreshPresence = useRefreshHostsPresence();
 
@@ -284,7 +289,6 @@ export function HomeScreen() {
 		() => ({
 			noProject: t({ message: "No project" }),
 			pinned: t({ message: "Pinned" }),
-			empty: t({ message: "No workspaces yet" }),
 		}),
 		[t],
 	);
@@ -335,7 +339,12 @@ export function HomeScreen() {
 			labels,
 		],
 	);
-	const { items: listItems, showOfflinePlaceholder, cloudPending } = homeList;
+	const {
+		items: listItems,
+		showOfflinePlaceholder,
+		cloudPending,
+		allPlacesLoading,
+	} = homeList;
 
 	const composerWorkspaces = useMemo(
 		() => [
@@ -376,9 +385,10 @@ export function HomeScreen() {
 	});
 
 	const refreshHostData = useCallback(() => {
-		void queryClient.invalidateQueries({
-			queryKey: ["host-service", "workspaces", "list"],
-		});
+		void queryClient.invalidateQueries(
+			{ queryKey: ["host-service", "workspaces", "list"] },
+			{ cancelRefetch: false },
+		);
 		void queryClient.invalidateQueries({
 			queryKey: ["host-terminals", "list"],
 		});
@@ -479,15 +489,8 @@ export function HomeScreen() {
 		[listContext, cellWidth, sideInset.row],
 	);
 
-	const selectedHostState = selectedHost
-		? workspacesByHost.get(selectedHost.machineId)
-		: undefined;
-	const selectedHostEmptyState = selectedHost
-		? placeEmptyState(statusOf(selectedHost), {
-				isReady: selectedHostState?.isReady ?? false,
-				failed: selectedHostState?.failed ?? false,
-			})
-		: null;
+	const showEmptyState =
+		contentReady && !allPlacesLoading && !(cloudScope && cloudPending);
 
 	// The native splash is still up until hideSplash() below; nothing to draw.
 	if (!hasPainted) return null;
@@ -611,7 +614,11 @@ export function HomeScreen() {
 					>
 						<HostOfflineView
 							hostName={selectedHost.name}
-							lastSeenAt={selectedHost.lastSeenAt}
+							lastSeenAt={
+								statusOf(selectedHost) === "unknown"
+									? undefined
+									: selectedHost.lastSeenAt
+							}
 						/>
 					</ScrollView>
 				</View>
@@ -630,6 +637,10 @@ export function HomeScreen() {
 								NAVIGATION_BAR_HEIGHT -
 								insets.bottom
 							: undefined,
+						flexGrow:
+							!contentScrollsUnderHeader && listEntries.length === 0
+								? 1
+								: undefined,
 						paddingBottom: 112,
 						paddingTop: 8,
 						...sideInset.content,
@@ -649,32 +660,23 @@ export function HomeScreen() {
 						<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 					}
 					ListEmptyComponent={
-						contentReady && !(cloudScope && cloudPending) ? (
-							<View className="items-center justify-center py-20">
-								<Text className="text-center text-muted-foreground text-[14px]">
-									{showArchived
-										? t({ message: "No archived workspaces" })
-										: cloudScope && activeCloud.length > 0
-											? t({
-													message: "No cloud workspaces match these filters",
-												})
-											: cloudScope
-												? t({
-														message: "No cloud workspaces yet",
-													})
-												: selectedHostEmptyState === "failed"
-													? t({
-															message: "Could not reach the workspace host",
-														})
-													: t({
-															message: "No projects on this host yet",
-														})}
-								</Text>
-							</View>
+						showEmptyState ? (
+							<HomeEmptyState
+								onNewWorkspace={
+									voiceActive
+										? undefined
+										: () => {
+												void Haptics.impactAsync(
+													Haptics.ImpactFeedbackStyle.Light,
+												);
+												requestComposerFocus();
+											}
+								}
+							/>
 						) : (
 							// Timed out with answers outstanding: the list is unknown,
-							// not empty, so neither nothing nor "No projects".
-							<View className="items-center justify-center py-20">
+							// not empty.
+							<View className="grow items-center justify-center py-20">
 								<ActivityIndicator />
 							</View>
 						)

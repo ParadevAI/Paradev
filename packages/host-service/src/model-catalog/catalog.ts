@@ -10,6 +10,7 @@ import {
 	type CliModelListingPresetId,
 	getAgentModelListing,
 	getAgentModelSupport,
+	PINNED_GROUP,
 	resolveAgentLaunchPresetId,
 	uniqueModels,
 } from "@superset/shared/agent-models";
@@ -275,9 +276,17 @@ export async function discoverAgentModels(
 		const catalog = await cache.get(ctx.key, async () => {
 			try {
 				const found = await discover(db, ctx, input.surface, signal);
+				const pinned =
+					input.surface === "chat"
+						? bundledCatalog(ctx.presetId).models.filter(
+								(model) =>
+									model.group === PINNED_GROUP &&
+									!found.models.some(({ label }) => label === model.label),
+							)
+						: [];
 				return {
 					...found,
-					models: uniqueModels(found.models),
+					models: uniqueModels([...found.models, ...pinned]),
 					availability: "reported",
 				};
 			} catch (error) {

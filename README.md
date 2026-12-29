@@ -215,7 +215,7 @@ Paradev was previously named Superset, which is why `superset` still works as an
 <summary>Which coding agents does Paradev support, and do I keep my own subscriptions?</summary>
 <br />
 
-Paradev has built-in support for Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, and more, and you can add any other CLI agent. Claude Code, Codex, OpenCode, and Pi can also run as a chat. Agents use your own subscriptions and API keys, and Paradev does not proxy model calls. [Supported agents docs](https://docs.paradev.com/supported-agents)
+Paradev has built-in support for Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, and more, and you can add any other CLI agent. Claude Code, Codex, OpenCode, and Pi can also run as a chat. Agents use your own subscriptions and API keys, and your provider bills you directly. [Supported agents docs](https://docs.paradev.com/supported-agents)
 
 </details>
 

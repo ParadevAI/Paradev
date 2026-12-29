@@ -24,6 +24,7 @@ import { RailUsageAccount } from "./components/RailUsageAccount";
 const SINGLE_RING = { size: 28, stroke: 2.5, iconClassName: "size-3.5" };
 const DOUBLE_RING = { size: 34, stroke: 2.25, iconClassName: "size-3" };
 const RING_SPACING = 4.5;
+const OPEN_DELAY_MS = 400;
 
 const RING_STROKE_CLASS: Record<QuotaMeterTone, string> = {
 	normal: "stroke-muted-foreground/60 group-hover:stroke-foreground",
@@ -34,9 +35,13 @@ const RING_STROKE_CLASS: Record<QuotaMeterTone, string> = {
 export function RailUsageRing({
 	entry,
 	onOpen,
+	opensInstantly = false,
+	onCardOpenChange,
 }: {
 	entry: RailUsageEntry;
 	onOpen: (accountKey?: string) => void;
+	opensInstantly?: boolean;
+	onCardOpenChange?: (isOpen: boolean) => void;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -52,7 +57,11 @@ export function RailUsageRing({
 		.join(", ");
 
 	return (
-		<HoverCard openDelay={0} closeDelay={80}>
+		<HoverCard
+			openDelay={opensInstantly ? 0 : OPEN_DELAY_MS}
+			closeDelay={80}
+			onOpenChange={onCardOpenChange}
+		>
 			<HoverCardTrigger asChild>
 				<button
 					type="button"

@@ -1,3 +1,4 @@
+import { latestBanEvent } from "@superset/auth/account-access";
 import { mintUserJwt } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import type { AutomationRunErrorCode } from "@superset/db/enums";
@@ -80,6 +81,7 @@ export type DispatchableAutomation = Pick<
 	| "organizationId"
 	| "ownerUserId"
 	| "agent"
+	| "model"
 	| "prompt"
 	| "targetHostId"
 	| "v2ProjectId"
@@ -165,6 +167,24 @@ export async function dispatchAutomation(
 		return dispatchToDev({ ...automation, devAgentId, devGroupId }, cause);
 	}
 
+	if ((await latestBanEvent(automation.ownerUserId))?.banned) {
+		const error = "Automation owner cannot start a run";
+		const inserted = await recordUndispatched(
+			automation,
+			cause,
+			automation.targetHostId,
+			"dispatch_failed",
+			error,
+			null,
+			retry,
+		);
+		return {
+			status: "dispatch_failed",
+			runId: inserted?.id ?? null,
+			error,
+			errorCode: null,
+		};
+	}
 	if (automation.targetHostId === CLOUD_HOST_ID) {
 		return dispatchRun(
 			automation,
@@ -286,6 +306,7 @@ export async function dispatchAutomation(
 			launchAgentSession(hostCaller, {
 				workspaceId: targetWorkspaceId,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat,
 				openTab: true,
@@ -334,7 +355,13 @@ async function dispatchRun(
 	const [run] = retry
 		? await db
 				.update(automationRuns)
-				.set({ status: "dispatching", hostId, error: null, errorCode: null })
+				.set({
+					status: "dispatching",
+					model: automation.model,
+					hostId,
+					error: null,
+					errorCode: null,
+				})
 				.where(retryableRunOf(automation, cause))
 				.returning()
 		: await db
@@ -343,6 +370,7 @@ async function dispatchRun(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status: "dispatching",
@@ -509,13 +537,13 @@ async function recordUndispatched(
 	hostId: string | null,
 	status: "skipped_offline" | "dispatch_failed",
 	error: string,
-	errorCode: AutomationRunErrorCode,
+	errorCode: AutomationRunErrorCode | null,
 	retry: boolean,
 ): Promise<{ id: string } | undefined> {
 	const [row] = retry
 		? await db
 				.update(automationRuns)
-				.set({ hostId, status, error, errorCode })
+				.set({ hostId, status, error, errorCode, model: automation.model })
 				.where(retryableRunOf(automation, cause))
 				.returning({ id: automationRuns.id })
 		: await db
@@ -524,6 +552,7 @@ async function recordUndispatched(
 					automationId: automation.id,
 					organizationId: automation.organizationId,
 					title: automation.name,
+					model: automation.model,
 					...cause,
 					hostId,
 					status,
@@ -580,7 +609,7 @@ async function pullRequestToCheckOut(
 		: null;
 }
 
-async function createWorkspaceOnHost(args: {
+export async function createWorkspaceOnHost(args: {
 	relayUrl: string;
 	hostId: string;
 	jwt: string;
@@ -674,14 +703,13 @@ async function createWorkspaceOnHost(args: {
 			const result = await create({ pr: args.pullRequest });
 			return { workspaceId: result.workspace.id };
 		} catch (err) {
-			// Fall back only when the host itself answered and refused, which
-			// is what a missing or expired `gh auth login` looks like. A
-			// timeout or transport failure is not a RelayDispatchError and
-			// leaves the workspace's existence unknown: branching fresh there
-			// would orphan a PR workspace the host may have finished creating
-			// and run the automation against the wrong target. Rethrow, so the
-			// retry meets the host's own per-PR dedupe instead.
-			if (!(err instanceof RelayDispatchError)) throw err;
+			// Branching on a transport failure could orphan a PR workspace the
+			// host finished creating. Let the retry use the host's per-PR dedupe.
+			if (
+				!(err instanceof RelayDispatchError) ||
+				!err.isFromHost("workspaces.create")
+			)
+				throw err;
 			// Resolving a PR shells out to `gh`, which runs on the user's own
 			// `gh auth login` and may be missing or expired on this host. A PR
 			// we cannot check out must not turn a run that would otherwise have

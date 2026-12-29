@@ -11,6 +11,7 @@ import {
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { readChatImage } from "./readChatImage";
+import { chatVideoInput, readChatVideo } from "./readChatVideo";
 
 type FsErrnoCode =
 	| "ENOENT"
@@ -250,6 +251,15 @@ export const filesystemRouter = router({
 				}
 				throw error;
 			}
+		}),
+
+	readChatVideo: queryProcedure
+		.input(chatVideoInput)
+		.query(({ ctx, input }) => {
+			const root = ctx.runtime.filesystem.resolveWorkspaceRoot(
+				input.workspaceId,
+			);
+			return readChatVideo(root, input);
 		}),
 
 	readChatImage: queryProcedure

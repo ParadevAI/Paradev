@@ -49,7 +49,7 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	activityTs: () => 0,
 	hostAttention: () => "review",
 	cloudAttention: () => null,
-	labels: { noProject: "No project", pinned: "Pinned", empty: "empty" },
+	labels: { noProject: "No project", pinned: "Pinned" },
 	...overrides,
 });
 
@@ -80,9 +80,7 @@ describe("buildHomeList", () => {
 
 	test("says the list is empty once every host has answered", () => {
 		const list = buildHomeList(input({ hosts: [host("m1", [])] }));
-		expect(list.items).toEqual([
-			{ kind: "placeEmpty", placeId: "all", label: "empty" },
-		]);
+		expect(list).toMatchObject({ items: [], allPlacesLoading: false });
 	});
 
 	test("shows the placeholder for one offline host with nothing cached", () => {
@@ -93,4 +91,22 @@ describe("buildHomeList", () => {
 			{ kind: "hostOffline", hostName: "m1", lastSeenAt: undefined },
 		]);
 	});
+});
+
+test("several empty hosts load only while presence is pending", () => {
+	const machine = host("m1", [], false);
+	machine.status = "pending";
+	const build = () =>
+		buildHomeList(input({ hosts: [machine] })).allPlacesLoading;
+	expect(build()).toBe(true);
+	machine.status = "unknown";
+	expect(build()).toBe(false);
+});
+
+test("one host's failed list does not keep several hosts loading", () => {
+	const machine = host("m1", []);
+	if (!machine.state) throw new Error("Expected host state");
+	machine.state.failed = true;
+	const list = buildHomeList(input({ hosts: [machine, host("m2", [])] }));
+	expect(list).toMatchObject({ items: [], allPlacesLoading: false });
 });

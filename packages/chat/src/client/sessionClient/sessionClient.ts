@@ -4,7 +4,10 @@ import type {
 } from "@superset/chat-runtime";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import type { PromptSteer } from "../../core/outbox/outbox";
-import type { UsageLimitAction } from "../../protocol/commands";
+import type {
+	ControlGoalInput,
+	UsageLimitAction,
+} from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import type { Decision, UserContent } from "../../protocol/items";
@@ -103,6 +106,7 @@ export type SessionClient = {
 	respondToUsageLimit(action: UsageLimitAction): Promise<void>;
 	cancelTurn(turnId: string, options?: { pauseQueue?: boolean }): Promise<void>;
 	stopBackgroundTask(taskId: string): Promise<boolean>;
+	controlGoal(action: ControlGoalInput["action"]): Promise<boolean>;
 	steerSubagent(
 		taskId: string,
 		content: UserContent[],
@@ -228,6 +232,13 @@ export function createSessionClient(
 				commandId: mintId(),
 				sessionId,
 				taskId,
+			}),
+
+		controlGoal: (action) =>
+			options.transport.controlGoal({
+				commandId: mintId(),
+				sessionId,
+				action,
 			}),
 
 		steerSubagent: (taskId, content) =>

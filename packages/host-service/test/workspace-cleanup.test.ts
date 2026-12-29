@@ -95,10 +95,12 @@ Object.assign(cleanupGitOps, {
 		if (typeof state === "function") return state();
 		return state ?? { hasChanges: false, hasUnpushedCommits: false };
 	},
-	removeWorktree: async (input) =>
-		gitOpsSpec.removeWorktree
-			? gitOpsSpec.removeWorktree(input)
-			: { stillRegistered: false },
+	removeWorktree: async (input) => ({
+		branchHead: input.expectedBranch ? "test-head" : undefined,
+		...((await gitOpsSpec.removeWorktree?.(input)) ?? {
+			stillRegistered: false,
+		}),
+	}),
 	saveUncommittedChanges: async (input) =>
 		gitOpsSpec.saveUncommittedChanges
 			? gitOpsSpec.saveUncommittedChanges(input)
@@ -119,6 +121,7 @@ function restoreOwnerAccess(root: string): void {
 
 function makeCtx(spec: ContextSpec): HostServiceContext & {
 	__mocks: {
+		broadcastWorkspaceDeletionCommitted: ReturnType<typeof mock>;
 		broadcastWorkspaceChanged: ReturnType<typeof mock>;
 	};
 } {
@@ -145,6 +148,7 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 		throw new Error("sqlite update boom");
 	});
 	const terminalSelectAll = mock(() => []);
+	const broadcastWorkspaceDeletionCommitted = mock(() => {});
 	const broadcastWorkspaceChanged = mock(() => {});
 
 	const ctx = {
@@ -184,10 +188,13 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 			}),
 		} as never,
 		runtime: {} as never,
-		eventBus: { broadcastWorkspaceChanged } as never,
+		eventBus: {
+			broadcastWorkspaceChanged,
+			broadcastWorkspaceDeletionCommitted,
+		} as never,
 	};
 	return Object.assign(ctx as HostServiceContext, {
-		__mocks: { broadcastWorkspaceChanged },
+		__mocks: { broadcastWorkspaceChanged, broadcastWorkspaceDeletionCommitted },
 	});
 }
 
@@ -480,6 +487,9 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 				(call) => (call[0] as { eventType: string }).eventType,
 			);
 			expect(events).toEqual(["deleted"]);
+			expect(
+				ctx.__mocks.broadcastWorkspaceDeletionCommitted,
+			).toHaveBeenCalledWith("ws-1");
 		} finally {
 			rmSync(repo, { recursive: true, force: true });
 		}
@@ -518,6 +528,9 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 				(call) => (call[0] as { eventType: string }).eventType,
 			);
 			expect(events).toEqual(["deleted", "created"]);
+			expect(
+				ctx.__mocks.broadcastWorkspaceDeletionCommitted,
+			).not.toHaveBeenCalled();
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 			rmSync(repo, { recursive: true, force: true });
@@ -1467,6 +1480,9 @@ describe("workspace.delete (CLI/SDK/MCP surface)", () => {
 			await workspaceRouter.createCaller(ctx).delete({ id: "ws-1" });
 
 			expect(steps).toEqual(["remove worktree"]);
+			expect(
+				ctx.__mocks.broadcastWorkspaceDeletionCommitted,
+			).toHaveBeenCalledWith("ws-1");
 		} finally {
 			Object.assign(cleanupTeardownOps, realTeardownOps);
 			rmSync(repo, { recursive: true, force: true });

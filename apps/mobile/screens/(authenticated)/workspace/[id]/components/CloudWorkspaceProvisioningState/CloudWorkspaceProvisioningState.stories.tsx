@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { View } from "react-native";
 import { action } from "storybook/actions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { CloudWorkspaceProvisioningState } from "./CloudWorkspaceProvisioningState";
+
+const queryClient = new QueryClient();
 
 function cloudRow(overrides: Partial<CloudWorkspaceRow>): CloudWorkspaceRow {
 	return {
@@ -21,9 +24,11 @@ const meta = {
 	parameters: { fullBleed: true },
 	decorators: [
 		(Story) => (
-			<View className="h-[520px] w-full">
-				<Story />
-			</View>
+			<QueryClientProvider client={queryClient}>
+				<View className="h-[520px] w-full">
+					<Story />
+				</View>
+			</QueryClientProvider>
 		),
 	],
 	args: {
@@ -52,4 +57,22 @@ export const LongName: Story = {
 				"kiet/move-cloud-workspace-status-writes-into-one-transaction-for-wake-stop-archive",
 		}),
 	},
+};
+
+/** The saved box is gone: start again from the branch, or archive. */
+export const FilesGone: Story = {
+	args: { cloud: cloudRow({ failureReason: "snapshot_expired" }) },
+};
+
+export const Archived: Story = {
+	args: { cloud: cloudRow({ status: "archived" }) },
+};
+
+/** The box did not wake. */
+export const Unreachable: Story = {
+	args: { cloud: cloudRow({ status: "asleep" }), wakeFailed: true },
+};
+
+export const UnreachableRetrying: Story = {
+	args: { ...Unreachable.args, retrying: true },
 };

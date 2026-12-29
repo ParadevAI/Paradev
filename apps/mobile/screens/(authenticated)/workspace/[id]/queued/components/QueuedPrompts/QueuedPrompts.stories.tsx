@@ -27,6 +27,18 @@ const PASTED = prompt(
 	`<pasted_text lines="3">\nerror TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  at useCloudWorkspaceActions.ts:58:7\n  at useCloudWorkspaces.ts:31:3\n</pasted_text>`,
 );
 
+const ATTACHMENT_ONLY: UserMessage = {
+	...prompt("queued-attachment", ""),
+	content: [
+		{
+			type: "attachment",
+			attachmentId: "attachment-1",
+			name: "home-list.png",
+			mimeType: "image/png",
+		},
+	],
+};
+
 const meta = {
 	title: "workspace/QueuedPrompts",
 	component: QueuedPrompts,
@@ -65,3 +77,16 @@ export const PastedText: Story = { args: { prompts: [PASTED, ...PROMPTS] } };
 
 /** The host cannot steer or edit the queue: no buttons. */
 export const ReadOnly: Story = { args: { actionable: false, paused: true } };
+
+export const PausedByRecovery: Story = {
+	args: { paused: true, pausedByRecovery: true },
+};
+
+export const PausedByLimit: Story = {
+	args: { paused: true, pausedByLimit: true },
+};
+
+/** A prompt with only a file has no label in the queue. */
+export const AttachmentOnly: Story = {
+	args: { prompts: [ATTACHMENT_ONLY, ...PROMPTS] },
+};

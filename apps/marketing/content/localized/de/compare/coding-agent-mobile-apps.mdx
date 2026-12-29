@@ -1,0 +1,155 @@
+---
+title: "Mobile Apps für Coding-Agents 2026: Claude Code, Codex und mehr vom Smartphone aus nutzen"
+description: "Coding-Agents vom Smartphone aus starten und im Blick behalten: Paradev, Codex in ChatGPT, Claude Code Remote Control, Cursor und Orca im Vergleich."
+date: 2026-10-13
+lastUpdated: 2026-12-25
+type: "roundup"
+competitors:
+  - codex-app
+  - cursor
+  - claude-code
+  - github-copilot
+  - amp
+  - orca
+  - paseo
+  - t3-code
+keywords:
+  - Coding-Agent App fürs Handy
+  - Claude Code auf dem Handy
+  - Codex auf dem Smartphone
+  - Coding-Agents vom Handy steuern
+  - KI-Coding-Agent iOS-App
+  - Coding-Agents fernsteuern
+  - Claude Code Android
+  - Codex Android-App
+  - Coding-Agent Android-App
+  - Coding-Agents auf Android im Blick behalten
+---
+
+Wenn du Coding-Agents vom Smartphone aus starten und im Blick behalten willst, zeigt dir die [App von Paradev für iPhone, iPad und Android](/mobile) alle Agenten, die du in Paradev ausführst (Claude Code, Codex und jeden anderen CLI-Agenten), auf allen Rechnern, die du hinzufügst, in einer App. Die Apps der Anbieter decken nur den jeweils eigenen Agenten ab: Claude Code hat Remote Control in der Claude-App, und Codex steckt in der ChatGPT-App.
+
+Auf einem Android-Smartphone behältst du Claude Code und Codex mit diesen Apps im Blick und kannst ihnen antworten: mit der Claude-App (Claude Code), der ChatGPT-App (Codex) und der Android-App von Paradev (beide, dazu jeder andere CLI-Agent, den du in Paradev ausführst). Auch Orca, Paseo und T3 Code haben Android-Apps. Mehr dazu im [Abschnitt zu Android](#mit-welchen-apps-kann-ich-claude-code-und-codex-auf-einem-android-smartphone-im-blick-behalten).
+
+Du musst dich nicht für eine App entscheiden. Paradev führt die echte `claude`-CLI in einem echten Terminal aus. Remote Control von Claude Code funktioniert deshalb auch bei Sitzungen, die du in Paradev startest. Nimm die App des Anbieters für einen einzelnen Agenten und dessen Push-Benachrichtigungen, Paradev für die Übersicht über mehrere Agenten und Rechner oder beide für dieselbe Sitzung.
+
+In einem Punkt unterscheiden sich die Apps deutlich: ob dein Smartphone mit **Agenten auf deinem eigenen Rechner** oder mit **Agenten in der Cloud des Anbieters** spricht, und ob die App nur **den Agenten eines Anbieters** oder **jeden Agenten** unterstützt. Die Angaben wurden am 13. Oktober 2026 anhand der Dokumentation und des Changelogs des jeweiligen Anbieters geprüft. Die Unterstützung von Remote Control in Paradev wurde am 14. Oktober 2026 erneut getestet, die Angaben zu Android am 7. Dezember 2026 erneut geprüft.
+
+---
+
+## Kurzfassung
+
+| App | Agenten | Wo die Agenten laufen | Mobilgeräte |
+|---|---|---|---|
+| **Paradev** | Jeder CLI-Agent | Deine Rechner (jeder Host, den du hinzufügst), dein eigener Linux-Server (BYOC) oder die Cloud-Workspaces von Paradev | iPhone, iPad und Android |
+| **Codex in ChatGPT** | Codex | Dein Mac oder Windows-Rechner oder die Cloud von OpenAI | iOS; Android kann einen Host steuern |
+| **Cursor** | Der Agent von Cursor | Dein Rechner (Fernsteuerung) oder die Cloud von Cursor | iPhone und iPad |
+| **Claude Code** | Claude Code | Dein Rechner (Remote Control) oder Cloud-Sitzungen von Anthropic | Claude-App für iOS und Android |
+| **GitHub Copilot** | Copilot | Cloud-Agent von Copilot; CLI-Sitzungen lassen sich steuern | GitHub Mobile für iOS und Android |
+| **Amp** | Amp | Cloud-Maschinen von Amp (Orbs) oder deine eigenen Runner | iPhone, iPad und Android |
+| **Orca, Paseo, T3 Code** | Mehrere Agenten | Deine Rechner | iOS und Android |
+
+## Mit welchen Apps kann ich Claude Code und Codex auf einem Android-Smartphone im Blick behalten?
+
+Drei Android-Apps decken Agenten ab, die auf deinem eigenen Rechner laufen: Die Claude-App verfolgt Claude Code über Remote Control, die ChatGPT-App steuert Codex auf einem Mac oder Windows-Rechner, und die Android-App von Paradev zeigt beide Agenten in einer App. Auch Orca, Paseo und T3 Code haben Android-Apps, die mit beiden Agenten funktionieren.
+
+| Android-App | Claude Code | Codex | Voraussetzungen | Bezugsquelle |
+|---|---|---|---|---|
+| **Paradev** | Ja | Ja | Paradev auf deinem Rechner mit aktiviertem Fernzugriff, wach und online, oder ein Cloud-Workspace. Die App erfordert Paradev Pro, Cloud-Workspaces einen kostenpflichtigen Tarif. | [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) |
+| **Claude** | Ja | Nein | Eine Claude-Code-Sitzung, gestartet mit `claude remote-control` oder `/remote-control` auf einem Rechner, der eingeschaltet bleibt. Erfordert eine Anmeldung bei claude.ai mit einem Pro-, Max-, Ultra-, Team- oder Enterprise-Tarif. API-Schlüssel funktionieren nicht. | [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) |
+| **ChatGPT** | Nein | Ja | Die ChatGPT-Desktop-App auf macOS oder Windows, auf einem Rechner, der wach und online ist, angemeldet mit demselben Konto und Workspace und mit Zugriff auf Codex | ChatGPT-App für Android |
+| **Orca** | Ja | Ja | Die Orca-Desktop-App, gekoppelt mit dem Smartphone | Google Play oder ein APK aus den GitHub Releases |
+| **Paseo** | Ja | Ja | Der Paseo-Daemon auf dem Rechner, auf dem die Agenten laufen | Google Play |
+| **T3 Code** | Ja | Ja | T3 Code auf deinem Rechner, mit installiertem und angemeldetem Agenten | Google Play |
+
+GitHub Mobile und Amp laufen ebenfalls auf Android, decken aber Copilot beziehungsweise Amp ab. Das Changelog von Cursor nennt nur eine iOS-App.
+
+So nutzt du Paradev auf Android:
+
+1. Installiere Paradev über [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile). Du brauchst dafür Paradev Pro.
+2. Aktiviere auf deinem Rechner **Fernzugriff** unter **Einstellungen → Fernzugriff**.
+3. Melde dich auf dem Smartphone mit demselben Paradev-Konto an und wähle dieselbe Organisation.
+4. Lass den Rechner wach und online und Paradev geöffnet.
+
+Die Startansicht listet deine Workspaces auf. Ein gelber Punkt an einem Workspace heißt, dass ein Agent deine Freigabe braucht. Rot heißt, dass ein Agentenlauf fehlgeschlagen ist. Grün heißt, dass ein Agent fertig ist und seine Arbeit zum Review bereitliegt. Öffne einen Workspace, um seine Sitzungen live zu verfolgen. Dann kannst du tippen, diktieren oder ein Foto anhängen, um dem Agenten zu antworten oder den nächsten Prompt zu senden. Du kannst vom Smartphone aus auch einen neuen Agenten starten, Diffs mit Zeilenkommentaren reviewen und den Pull Request mergen. Siehe die [Dokumentation zur mobilen App](https://docs.paradev.com/mobile).
+
+Wenn du antworten willst, ohne die App offen zu haben, helfen die Push-Benachrichtigungen der Anbieter-Apps: Claude kann dein Smartphone benachrichtigen, wenn eine Remote-Control-Aufgabe fertig ist oder eine Entscheidung braucht, und ChatGPT meldet sich, wenn eine Codex-Aufgabe abgeschlossen ist oder Aufmerksamkeit braucht. Nimm die Claude-App unter Android von der Akku-Optimierung aus, falls Benachrichtigungen verspätet ankommen.
+
+## Die Optionen
+
+### Paradev
+
+Die [App von Paradev für iPhone, iPad und Android](/mobile) verbindet sich mit [Cloud-Workspaces](/cloud), mit einem Linux-Server, den du über [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) betreibst, und mit jedem Rechner, den du per Fernzugriff als Host hinzufügst. Sie zeigt Terminals und Diffs aller Agenten, die dort laufen: Claude Code, Codex, der Agent von Cursor, OpenCode, Antigravity CLI und jeder andere CLI-Agent. Du kannst Rückfragen beantworten, Folge-Prompts senden und Diffs reviewen. Teammitglieder, die du unter **Einstellungen → Hosts → Mitglied hinzufügen** zu einem Host hinzufügst, öffnen dessen Workspaces auf ihrem eigenen Smartphone. Auf dem Desktop läuft jeder Agent in seinem eigenen Workspace, einem Git-Worktree auf einem eigenen Branch. So können Claude Code und Codex nebeneinander an derselben Aufgabe arbeiten, und du vergleichst die beiden Diffs ([Anleitung](/compare/compare-coding-agents-side-by-side)). Du brauchst einen [Pro-Tarif](/pricing) und auf iPhone und iPad mindestens iOS 26 oder iPadOS 26. Cloud-Workspaces funktionieren, ohne dass dein eigener Rechner verbunden bleibt; ein Host, den du hinzufügst, muss wach und online bleiben. Agenten nutzen deine eigenen Abos und auf deinen eigenen Rechnern auch deine echte Umgebung.
+
+**Am besten geeignet für:** mehrere verschiedene Agenten auf eigenen Rechnern oder in Cloud-Workspaces, die du alle in einer App im Blick behalten willst.
+
+### Codex in der ChatGPT-App
+
+Seit dem DevDay von OpenAI am 29. September 2026 lässt sich die ChatGPT-App für iOS mit einem Mac oder Windows-Rechner koppeln, auf dem die ChatGPT-Desktop-App läuft. Vom Smartphone aus kannst du dort oder in der Cloud Codex-Aufgaben starten, sie steuern, Aktionen freigeben und Diffs und Testergebnisse prüfen. Auch Android-Smartphones können einen Host steuern. Der Rechner muss wach bleiben.
+
+**Am besten geeignet für:** Codex-Nutzer, die Codex auf ihrem Rechner vom Smartphone aus steuern wollen.
+
+### Cursor
+
+Seit dem 6. Oktober 2026 lässt sich die iOS-App von Cursor mit deinem Desktop koppeln. Du siehst dann die Agenten, die auf deinem Rechner laufen, und kannst ihnen antworten. Der Rechner muss dafür eingeschaltet bleiben. Für die Cloud-Agenten von Cursor bietet die App einen Posteingang und vollständige PR-Reviews auf iPhone und iPad.
+
+**Am besten geeignet für:** Cursor-Nutzer, mit lokalen wie mit Cloud-Agenten.
+
+### Claude Code
+
+Claude Code bietet Remote Control für Sitzungen auf deinem Rechner und Cloud-Sitzungen, die in der Umgebung von Anthropic laufen. Remote Control funktioniert auch bei Claude-Code-Sitzungen in Paradev: Gib im Terminal des Workspace `/remote-control` ein. Du brauchst dafür eine Anmeldung bei claude.ai mit einem Pro-, Max-, Ultra-, Team- oder Enterprise-Tarif, keinen API-Schlüssel. Die Claude-App verbindet sich unter iOS und Android damit. Siehe die [Dokumentation zu Remote Control](https://code.claude.com/docs/en/remote-control) von Anthropic.
+
+**Am besten geeignet für:** Claude-Code-Nutzer, die durchgängig mit den Tools von Anthropic arbeiten wollen.
+
+### GitHub Copilot
+
+Du kannst Sitzungen der Copilot CLI über GitHub.com oder GitHub Mobile steuern und Arbeit mit `/delegate` an den Cloud-Agenten von Copilot übergeben.
+
+**Am besten geeignet für:** Teams, die in GitHub arbeiten.
+
+### Amp
+
+Die Threads von Amp stehen dir in der Terminal-Oberfläche, im Web, in den Desktop-Apps und in den Apps für iPhone, iPad und Android zur Verfügung. Die „Orbs“ von Amp sind Cloud-Maschinen, die weiterarbeiten, wenn du den Laptop zuklappst.
+
+**Am besten geeignet für:** Amp-Nutzer, die verwaltete Cloud-Maschinen wollen.
+
+### Orca, Paseo und T3 Code
+
+Diese Agenten-Workspaces haben alle iOS- und Android-Apps, die sich mit Agenten auf deinen eigenen Rechnern verbinden. Orca ist eine kostenlose Umgebung unter MIT-Lizenz, Paseo ein selbst gehosteter Daemon unter Apache 2.0 und T3 Code eine Steuerungsoberfläche unter MIT-Lizenz, die es auch als Web-App gibt.
+
+Siehe [Paradev vs. Orca](/compare/superset-vs-orca), [Paradev vs. Paseo](/compare/superset-vs-paseo) und [Paradev vs. T3 Code](/compare/superset-vs-t3-code).
+
+## Welche App passt zu dir?
+
+- **Der Agent eines einzigen Anbieters:** Nimm die App dieses Anbieters. Codex-Nutzer haben die ChatGPT-App, Cursor-Nutzer die von Cursor und so weiter. Wenn du Claude Code in Paradev ausführst, funktioniert Remote Control für diese Sitzung trotzdem.
+- **Mehrere verschiedene Agenten:** Nimm einen Workspace mit mobiler App, zum Beispiel Paradev. Dann deckt eine App Claude Code, Codex und die übrigen Agenten ab.
+- **Android:** Die Claude-App deckt Claude Code ab, die ChatGPT-App Codex, und die Android-App von Paradev bei [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) beide in einer App. Auch Orca, Paseo und T3 Code haben Android-Apps. Siehe die [Android-Tabelle](#mit-welchen-apps-kann-ich-claude-code-und-codex-auf-einem-android-smartphone-im-blick-behalten).
+
+## Wie bleiben deine Agenten erreichbar?
+
+Bei jeder Option, die Agenten auf deinem eigenen Rechner ausführt, muss dieser Rechner wach und online bleiben. Für den Dauerbetrieb lässt du Agenten auf einem dedizierten Rechner laufen, etwa einem Mac mini oder einem Linux-Server. Starte den Host-Service von Paradev dort über die eigenständige CLI, damit er auch bei geschlossener Desktop-App erreichbar bleibt; siehe [Agenten am Laufen halten](https://docs.paradev.com/keep-agents-running). Du kannst den Paradev-Host auch mit [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) auf einem Linux-Server in deinem eigenen Cloud-Account betreiben oder einen Cloud-Workspace von Paradev nutzen, für den dein eigener Rechner nicht verbunden sein muss.
+
+## Häufig gestellte Fragen
+
+### Kann ich Claude Code vom Smartphone aus nutzen?
+
+Ja. Claude Code bietet Remote Control für Sitzungen auf deinem Rechner. Die App von Paradev für iPhone, iPad und Android zeigt außerdem Claude-Code-Sitzungen, die auf einem von dir hinzugefügten Host oder in einem Cloud-Workspace laufen, neben deinen anderen Agenten.
+
+### Kann ich Claude Code Remote Control und die mobile App von Paradev für dieselbe Sitzung nutzen?
+
+Ja. Starte Claude Code in einem Paradev-Workspace und gib `/remote-control` ein. Die Claude-App verfolgt diese Sitzung, und die mobile App von Paradev zeigt dasselbe Terminal neben deinen anderen Agenten. Lass das Terminal offen; wenn du den letzten Bereich schließt, der es anzeigt, endet die Sitzung.
+
+### Mit welchen Apps kann ich Claude Code und Codex vom Android-Smartphone aus im Blick behalten und ihnen antworten?
+
+Die Claude-App für Android verfolgt Claude-Code-Sitzungen auf deinem Rechner über Remote Control, und die ChatGPT-App für Android steuert Codex auf einem Mac oder Windows-Rechner, auf dem die ChatGPT-Desktop-App läuft. Die Android-App von Paradev, bei Google Play erhältlich und nutzbar mit einem Pro-Tarif von Paradev, zeigt beide Agenten in einer App: Aktiviere den Fernzugriff auf dem Rechner, melde dich auf dem Smartphone mit demselben Konto an und öffne einen Workspace, um die Sitzung zu lesen und zu antworten. Auch Orca, Paseo und T3 Code haben Android-Apps.
+
+### Kann ich Codex auf meinem Rechner vom Smartphone aus steuern?
+
+Ja. Seit dem 29. September 2026 lässt sich die ChatGPT-App für iOS mit einem Mac oder Windows-Rechner koppeln, auf dem die ChatGPT-Desktop-App läuft. Du kannst dort Codex-Aufgaben starten, steuern und prüfen.
+
+### Gibt es eine App für alle meine Coding-Agents?
+
+Workspaces, die jeden Agenten ausführen, etwa Paradev, geben dir eine mobile App für alle. Die Apps der Anbieter decken nur den eigenen Agenten ab.
+
+### Läuft der Agent auf meinem Smartphone?
+
+Nein. Bei allen Optionen hier läuft der Agent auf einem Rechner oder in der Cloud. Dein Smartphone dient als Fernbedienung und als Bildschirm fürs Review.
