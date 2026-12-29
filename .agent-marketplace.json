@@ -509,7 +509,7 @@
 		},
 		{
 			"name": "postman",
-			"description": "Work in Postman: search and edit collections, environments and API specs, run collections, and manage mock servers, monitors and workspaces.",
+			"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
 			"author": {
 				"name": "Paradev"
 			},

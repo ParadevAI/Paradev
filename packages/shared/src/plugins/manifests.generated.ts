@@ -2092,7 +2092,7 @@ export const FIRST_PARTY_MANIFESTS = {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "postman",
 		"version": "1.0.0",
-		"description": "Work in Postman: search and edit collections, environments and API specs, run collections, and manage mock servers, monitors and workspaces.",
+		"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
