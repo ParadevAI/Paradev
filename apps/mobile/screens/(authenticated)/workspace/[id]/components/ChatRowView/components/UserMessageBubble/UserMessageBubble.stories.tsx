@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { View } from "react-native";
 import { action } from "storybook/actions";
+import { SCREENSHOT_IMAGE } from "@/.rnstorybook/fixtures/images";
 import { UserMessageBubble } from "./UserMessageBubble";
 
 const PASTED_LOG = [
@@ -11,6 +13,32 @@ const PASTED_LOG = [
 	"  Type 'undefined' is not assignable to type 'string | null'.",
 ].join("\n");
 
+const HOST_URL = "http://localhost:4879";
+
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			gcTime: Number.POSITIVE_INFINITY,
+			staleTime: Number.POSITIVE_INFINITY,
+		},
+	},
+});
+queryClient.setQueryData(
+	["attachment-file", HOST_URL, "image-ready"],
+	SCREENSHOT_IMAGE,
+);
+void queryClient.prefetchQuery({
+	queryKey: ["attachment-file", HOST_URL, "image-loading"],
+	queryFn: () => new Promise<string>(() => {}),
+});
+
+const attachment = (attachmentId: string, name: string, mimeType: string) => ({
+	type: "attachment" as const,
+	attachmentId,
+	name,
+	mimeType,
+});
+
 const text = (value: string) => [{ type: "text" as const, text: value }];
 
 const meta = {
@@ -19,9 +47,11 @@ const meta = {
 	parameters: { fullBleed: true },
 	decorators: [
 		(Story) => (
-			<View className="w-full px-4">
-				<Story />
-			</View>
+			<QueryClientProvider client={queryClient}>
+				<View className="w-full px-4">
+					<Story />
+				</View>
+			</QueryClientProvider>
 		),
 	],
 	args: {
@@ -109,5 +139,41 @@ export const Automation: Story = {
 				"Summarize yesterday’s changes.",
 			].join("\n"),
 		),
+	},
+};
+
+export const WithImage: Story = {
+	args: {
+		hostUrl: HOST_URL,
+		content: [
+			attachment("image-ready", "home-list.png", "image/png"),
+			...text("The archived row is still in this list."),
+		],
+	},
+};
+
+/** The image is still on its way from the host. */
+export const ImageLoading: Story = {
+	args: {
+		hostUrl: HOST_URL,
+		content: [
+			attachment("image-loading", "home-list.png", "image/png"),
+			...text("The archived row is still in this list."),
+		],
+	},
+};
+
+/** Files with no text. An image whose host is unknown is a file card too. */
+export const FilesOnly: Story = {
+	args: {
+		content: [
+			attachment(
+				"file-1",
+				"cloud-workspace-lifecycle-review-2026-11.pdf",
+				"application/pdf",
+			),
+			attachment("file-2", "typecheck.log", "text/plain"),
+			attachment("file-3", "home-list.png", "image/png"),
+		],
 	},
 };

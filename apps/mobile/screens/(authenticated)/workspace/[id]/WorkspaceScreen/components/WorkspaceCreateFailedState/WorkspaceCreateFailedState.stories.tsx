@@ -57,3 +57,16 @@ export const Checking: Story = {
 };
 
 export const WithoutPrompt: Story = { args: { prompt: "" } };
+
+/** A long branch and the raw git output. */
+export const LongError: Story = {
+	args: {
+		subtitle:
+			"superset · kiet/move-cloud-workspace-status-writes-into-one-transaction",
+		failure: {
+			outcome: "failed",
+			message:
+				"git worktree add failed: Preparing worktree (new branch 'kiet/move-cloud-workspace-status-writes-into-one-transaction')\nfatal: could not create directory of '/Users/kiet/.paradev/worktrees/superset/move-cloud-workspace-status-writes-into-one-transaction': No space left on device",
+		},
+	},
+};
