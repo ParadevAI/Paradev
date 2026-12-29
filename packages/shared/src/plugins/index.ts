@@ -821,6 +821,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "amplitude",
+		version: "1.0.0",
+		description: "Query product analytics and manage experiments",
+		interface: { displayName: "Amplitude", category: "Data & APIs" },
+		mcpServers: {
+			amplitude: { type: "http", url: "https://mcp.amplitude.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

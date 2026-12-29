@@ -22,6 +22,7 @@ import {
 	SiWebflow,
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
+import { AmplitudeIcon } from "../src/renderer/components/PluginIcon/components/AmplitudeIcon";
 import { ApolloIcon } from "../src/renderer/components/PluginIcon/components/ApolloIcon";
 import { AttioIcon } from "../src/renderer/components/PluginIcon/components/AttioIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
@@ -43,6 +44,7 @@ import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/Zap
 // Mirrors PLUGIN_ICONS and the SVG entries of IMAGE_ICONS in renderer/components/PluginIcon.
 const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
+	amplitude: { icon: AmplitudeIcon, color: "#0052F2" },
 	apollo: { icon: ApolloIcon },
 	attio: { icon: AttioIcon },
 	autumn: { icon: AutumnIcon },

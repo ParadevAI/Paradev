@@ -2202,6 +2202,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"amplitude": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "amplitude",
+		"version": "1.0.0",
+		"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"amplitude",
+			"analytics",
+			"events",
+			"experiments",
+			"feature-flags",
+			"product"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Amplitude",
+					"category": "Data & APIs",
+					"icon": "amplitude"
+				},
+				"connector": {
+					"slug": "amplitude_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.amplitude.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

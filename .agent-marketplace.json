@@ -536,6 +536,16 @@
 			"category": "development",
 			"source": "./plugins/clerk",
 			"version": "1.0.0"
+		},
+		{
+			"name": "amplitude",
+			"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/amplitude",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
