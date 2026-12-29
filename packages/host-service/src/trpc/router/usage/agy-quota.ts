@@ -26,6 +26,11 @@ interface AgyAuth {
 		expiry?: string | number;
 	};
 	email?: string;
+	id_token_email?: string;
+}
+
+export function agyAccountEmail(auth: AgyAuth | null): string | null {
+	return auth?.email ?? auth?.id_token_email ?? null;
 }
 
 function expiryMs(value: string | number | undefined): number {
@@ -164,13 +169,15 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		isDefault: false,
 		fetchedAt: new Date(),
 	};
+	const auth = await readAgyAuth(signal);
+	const email = agyAccountEmail(auth);
 	const cliWindows = await readAgyCliQuota(signal);
 	if (cliWindows.length > 0) {
 		return [
 			{
 				...account,
 				sourceLabel: "Antigravity CLI",
-				email: null,
+				email,
 				status: "ok",
 				statusDetail: null,
 				windows: cliWindows,
@@ -178,13 +185,12 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		];
 	}
 
-	const auth = await readAgyAuth(signal);
 	const accessToken = auth?.token?.access_token;
 	if (!accessToken) return [];
 	const base = {
 		...account,
 		sourceLabel: "Keychain",
-		email: auth?.email ?? null,
+		email,
 	};
 	const expiry = expiryMs(auth?.token?.expiry);
 	if (Number.isFinite(expiry) && expiry <= Date.now()) {
