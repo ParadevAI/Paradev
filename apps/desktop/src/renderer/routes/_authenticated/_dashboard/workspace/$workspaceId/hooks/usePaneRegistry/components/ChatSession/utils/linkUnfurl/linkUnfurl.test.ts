@@ -37,6 +37,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://dashboard.clerk.com/apps/app_example/instances/ins_example/users",
+			{ icon: { kind: "plugin", name: "clerk" } },
+		],
+		[
 			"https://miro.com/app/board/uXjVExample=/",
 			{ icon: { kind: "plugin", name: "miro" } },
 		],

@@ -656,6 +656,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "clerk",
+		version: "1.0.0",
+		description: "Manage Clerk apps, auth settings, and users",
+		interface: { displayName: "Clerk", category: "Developer tools" },
+		mcpServers: {
+			clerk: { type: "http", url: "https://mcp.clerk.com/mcp" },
+		},
+	},
+	{
 		name: "zapier",
 		version: "1.0.0",
 		description: "Run actions in thousands of apps",

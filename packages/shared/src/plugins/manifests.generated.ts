@@ -2164,6 +2164,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"clerk": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clerk",
+		"version": "1.0.0",
+		"description": "Work with Clerk authentication: manage applications, instance settings, users and domains, read Organizations and activity, and get Clerk SDK snippets.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clerk",
+			"authentication",
+			"users",
+			"organizations",
+			"sign-in",
+			"oauth"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Clerk",
+					"category": "Developer tools",
+					"icon": "clerk"
+				},
+				"connector": {
+					"slug": "clerk_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clerk.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

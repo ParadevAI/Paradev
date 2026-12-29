@@ -66,6 +66,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[HUGGING_FACE_HOST, "huggingface"],
 	[/(^|\.)serpapi\.com$/, "serpapi"],
 	[/(^|\.)netlify\.com$/, "netlify"],
+	[/(^|\.)clerk\.com$/, "clerk"],
 	[/(^|\.)miro\.com$/, "miro"],
 	[/(^|\.)webflow\.com$/, "webflow"],
 	[/(^|\.)apollo\.io$/, "apollo"],

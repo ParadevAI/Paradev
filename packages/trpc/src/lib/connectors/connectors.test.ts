@@ -2424,6 +2424,124 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("clerk_mcp", () => {
+		const PERSON = "user_exampleperson";
+		const WORKSPACE_A = "org_exampleworkspacea";
+		const WORKSPACE_B = "org_exampleworkspaceb";
+
+		const whoami = (
+			workspaceId: string,
+			more: Record<string, unknown> = {},
+		): Record<string, unknown> => ({
+			user_id: PERSON,
+			workspace_id: workspaceId,
+			oauth_client_id:
+				"https://api.test/api/connectors/clerk_mcp/client-metadata",
+			scopes: ["user:org:read"],
+			...more,
+		});
+
+		const respondWhoami = (structuredContent: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = JSON.parse(String(init.body)) as {
+					id?: number;
+					method?: string;
+					params?: { name?: string; arguments?: unknown };
+				};
+				calls.push({
+					url,
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent,
+								content: [{ type: "text", text: "Signed in to Clerk." }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result })}\n\n`,
+					{ status: 200, headers: { "Content-Type": "text/event-stream" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (tokenResponse: Record<string, unknown> = {}) =>
+			probeIdentity(
+				"clerk_mcp",
+				connectorMethod(requireConnector("clerk_mcp")),
+				"clerk-test",
+				undefined,
+				{ access_token: "clerk-test", ...tokenResponse },
+			);
+
+		const idToken = fakeJwt({
+			iss: "https://clerk.clerk.com",
+			sub: PERSON,
+			org_id: WORKSPACE_A,
+			email: "user@example.test",
+		});
+
+		test("names the workspace from whoami and the person from the id_token", async () => {
+			const calls = respondWhoami(whoami(WORKSPACE_A));
+
+			const identity = await probe({ id_token: idToken });
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.clerk.com/mcp",
+				method: "tools/call",
+				auth: "Bearer clerk-test",
+				params: { name: "whoami", arguments: {} },
+			});
+			expect(identity).toEqual({
+				account: { id: WORKSPACE_A, label: WORKSPACE_A },
+				user: { id: PERSON, label: "user@example.test" },
+			});
+		});
+
+		test("two workspaces of one person are two accounts", async () => {
+			respondWhoami(whoami(WORKSPACE_A));
+			const first = await probe({ id_token: idToken });
+			respondWhoami(whoami(WORKSPACE_B));
+			const second = await probe({ id_token: idToken });
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(second.user?.id).toBe(first.user?.id);
+		});
+
+		test("a grant for several workspaces is keyed on the default one", async () => {
+			respondWhoami(
+				whoami(WORKSPACE_B, {
+					workspaces: [
+						{ id: WORKSPACE_A, name: "Workspace A", default: false },
+						{ id: WORKSPACE_B, name: "Workspace B", default: true },
+					],
+				}),
+			);
+
+			expect((await probe({ id_token: idToken })).account.id).toBe(WORKSPACE_B);
+		});
+
+		test("still connects without an id_token or a user id", async () => {
+			respondWhoami(whoami(WORKSPACE_A, { user_id: null }));
+
+			expect(await probe()).toEqual({
+				account: { id: WORKSPACE_A, label: WORKSPACE_A },
+				user: null,
+			});
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -3178,6 +3296,19 @@ describe("authorizeUrl for a dynamic client", () => {
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.clerk.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.clerk.com/mcp",
+				authorization_servers: ["https://clerk.clerk.com"],
+			},
+			"https://clerk.clerk.com/.well-known/oauth-authorization-server": {
+				issuer: "https://clerk.clerk.com",
+				authorization_endpoint: "https://clerk.clerk.com/oauth/authorize",
+				token_endpoint: "https://clerk.clerk.com/oauth/token",
+				registration_endpoint: "https://clerk.clerk.com/oauth/register",
+				code_challenge_methods_supported: ["S256"],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
 				resource: "https://mcp.monday.com/mcp",
 				authorization_servers: ["https://auth.monday.com/mcp"],
@@ -3365,6 +3496,22 @@ describe("authorizeUrl for a dynamic client", () => {
 			"https://mcp.postman.com/mcp",
 		);
 		expect(url.searchParams.has("scope")).toBe(false);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("clerk_mcp uses the metadata document and leaves out email and support ticket scopes", async () => {
+		const url = await authorize("clerk_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://clerk.clerk.com/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/clerk_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.clerk.com/mcp");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid email offline_access user:org:read applications:read applications:manage application_logs:read users:read users:manage organizations:read application_domains:read application_domains:manage",
+		);
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 

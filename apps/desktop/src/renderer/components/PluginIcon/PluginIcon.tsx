@@ -30,6 +30,7 @@ import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import beeperIconUrl from "renderer/assets/icons/beeper-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
+import clerkIconUrl from "renderer/assets/icons/clerk-icon.svg";
 import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
@@ -87,6 +88,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	slack: slackIconUrl,
 	neon: neonIconUrl,
 	circleback: circlebackIconUrl,
+	clerk: clerkIconUrl,
 	clickup: clickupIconUrl,
 	huggingface: huggingfaceIconUrl,
 	gmail: gmailIconUrl,
