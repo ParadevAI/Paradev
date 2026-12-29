@@ -38,19 +38,21 @@ describe("admitBurst", () => {
 			asked,
 			take: async (organizationId: string, vcpus: number) => {
 				asked.push([organizationId, vcpus]);
+				now += 25;
 				return { fitsInMs: fitsInMs.shift() ?? 0, vcpusPerMinute: 950 };
 			},
 		};
 	};
 
-	test("a boot that fits is admitted at once and logs nothing", async () => {
+	test("a boot that fits is not held and logs nothing, however long the limiter took to answer", async () => {
 		const { take, asked } = answers(0);
-		await admitBurst(SCOPE, 8, {
+		const held = await admitBurst(SCOPE, 8, {
 			waitMs: 15_000,
 			pastWait: "refuse",
 			take,
 			clock,
 		});
+		expect(held).toBe(false);
 		expect(asked).toEqual([["org_1", 8]]);
 		expect(sleeps).toEqual([]);
 		expect(events).toEqual([]);
@@ -58,12 +60,13 @@ describe("admitBurst", () => {
 
 	test("a boot over the budget waits as long as it was told, then is admitted", async () => {
 		const { take } = answers(3_000, 1_000, 0);
-		await admitBurst(SCOPE, 8, {
+		const held = await admitBurst(SCOPE, 8, {
 			waitMs: 15_000,
 			pastWait: "refuse",
 			take,
 			clock,
 		});
+		expect(held).toBe(true);
 		expect(sleeps.map((ms) => Math.floor(ms / 1000))).toEqual([3, 1]);
 		expect(events.map(([event]) => event)).toEqual(["boot.paced"]);
 	});

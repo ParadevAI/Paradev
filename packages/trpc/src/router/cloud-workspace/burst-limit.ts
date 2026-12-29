@@ -19,7 +19,7 @@ export const BURST_RATE = {
 	startVcpusPerMinute: 300,
 	climbVcpusPerMinute: 500,
 	maxVcpusPerMinute: 2_500,
-	holdMs: 600_000,
+	resetAfterIdleMs: 600_000,
 } as const;
 const REDIS_TIMEOUT_MS = 2_000;
 const RETRY_JITTER_MS = 250;
@@ -28,62 +28,51 @@ const BURST_LIMIT_KEY = "serverError.cloudWorkspace.tooManyStartsAtOnce";
 /** A person waits on a wake; nobody waits on the job that makes a new box. */
 export const WAKE_BURST = { waitMs: 15_000, pastWait: "refuse" } as const;
 export const CREATE_BURST = { waitMs: 30_000, pastWait: "proceed" } as const;
+/** A box we stopped ourselves must start again. */
+export const AFTER_STOP_BURST = {
+	waitMs: 15_000,
+	pastWait: "proceed",
+} as const;
 
 /**
- * Answers the wait and the rate. A wait of 0 takes the vCPUs; a longer wait
- * takes none. The rate climbs for the time the bucket is under a tenth of it,
- * which only use at the full rate can cause. "spare" is the bucket the start
- * rate would have: while it runs dry, the higher rate is in use and stays.
+ * A token bucket that holds one minute of the rate. Answers the wait and the
+ * rate: a wait of 0 takes the vCPUs, a longer wait takes none. Two held-back
+ * boots less than a minute apart mean the whole rate was in use between them,
+ * and the rate climbs for that time. The key's expiry is the reset.
  */
 const TAKE_VCPUS = `
 local start = tonumber(ARGV[1])
 local climb = tonumber(ARGV[2])
 local max = tonumber(ARGV[3])
-local hold = tonumber(ARGV[4])
 local now = tonumber(ARGV[5])
-local rate, vcpus, spare, at, neededAt = start, start, start, now, 0
-local bucket =
-	redis.call("HMGET", KEYS[1], "vcpus", "at", "rate", "neededAt", "spare")
+local rate, vcpus, at, heldAt = start, start, now, 0
+local bucket = redis.call("HMGET", KEYS[1], "vcpus", "at", "rate", "heldAt")
 if bucket[1] then
-	local level = tonumber(bucket[1])
-	local last = tonumber(bucket[2])
-	local before = tonumber(bucket[3])
-	neededAt = tonumber(bucket[4])
-	at = math.max(now, last)
-	local elapsed = at - last
-	local untilNotLow = math.max(0, before / 10 - level) * 60000 / before
-	local low = math.min(elapsed, untilNotLow)
-	if low > 0 then
-		neededAt = last + low
-	end
-	rate = math.min(max, before + climb * low / 60000)
-	local refill = low * (before + rate) / 2 + (elapsed - low) * rate
-	if at - neededAt >= hold then
-		rate = start
-	end
-	vcpus = math.min(rate, level + refill / 60000)
-	spare = math.min(start, tonumber(bucket[5]) + elapsed * start / 60000)
+	at = math.max(now, tonumber(bucket[2]))
+	rate = tonumber(bucket[3])
+	heldAt = tonumber(bucket[4])
+	local refill = (at - tonumber(bucket[2])) * rate / 60000
+	vcpus = math.min(rate, tonumber(bucket[1]) + refill)
 end
 local cost = math.min(tonumber(ARGV[6]), rate)
 local wait = 0
 if vcpus < cost then
+	if at - heldAt <= 60000 then
+		rate = math.min(max, rate + climb * (at - heldAt) / 60000)
+	end
+	heldAt = at
 	wait = math.ceil((cost - vcpus) * 60000 / rate)
 else
-	if spare < cost then
-		neededAt = at
-	end
 	vcpus = vcpus - cost
-	spare = math.max(0, spare - cost)
 end
 redis.call(
 	"HSET", KEYS[1],
 	"vcpus", tostring(vcpus),
 	"at", string.format("%.0f", at),
 	"rate", tostring(rate),
-	"neededAt", string.format("%.0f", neededAt),
-	"spare", tostring(spare)
+	"heldAt", string.format("%.0f", heldAt)
 )
-redis.call("PEXPIRE", KEYS[1], hold + 60000)
+redis.call("PEXPIRE", KEYS[1], ARGV[4])
 return { wait, math.floor(rate) }
 `;
 
@@ -117,7 +106,7 @@ const takeFromRedis: TakeVcpus | null = redis
 					BURST_RATE.startVcpusPerMinute,
 					BURST_RATE.climbVcpusPerMinute,
 					BURST_RATE.maxVcpusPerMinute,
-					BURST_RATE.holdMs,
+					BURST_RATE.resetAfterIdleMs,
 					now,
 					vcpus,
 				],
@@ -135,8 +124,9 @@ export function isBurstRefusal(error: unknown): boolean {
 }
 
 /**
- * Holds a boot until its organization has the vCPUs for it. A limiter that
- * cannot answer lets the boot through: it must never be why a box stays down.
+ * Holds a boot until its organization has the vCPUs for it, and answers
+ * whether it held it. A limiter that cannot answer lets the boot through: it
+ * must never be why a box stays down.
  */
 export async function admitBurst(
 	scope: ControlScope,
@@ -152,9 +142,9 @@ export async function admitBurst(
 		take?: TakeVcpus | null;
 		clock?: typeof systemClock;
 	},
-): Promise<void> {
-	if (!take) return;
-	const startedAt = clock.now();
+): Promise<boolean> {
+	if (!take) return false;
+	let heldMs = 0;
 	for (;;) {
 		const taken = await take(scope.organizationId, vcpus, clock.now()).catch(
 			(error) => {
@@ -163,26 +153,26 @@ export async function admitBurst(
 			},
 		);
 		const fitsInMs = taken?.fitsInMs ?? 0;
-		const waited = clock.now() - startedAt;
 		const fields = {
+			ms: Math.round(heldMs),
 			"box.vcpus": vcpus,
 			...(taken ? { "pace.vcpus_per_minute": taken.vcpusPerMinute } : {}),
 		};
 		if (!(fitsInMs > 0)) {
-			if (waited > 0)
-				logControl("boot.paced", scope, { ms: waited, ...fields });
-			return;
+			if (heldMs > 0) logControl("boot.paced", scope, fields);
+			return heldMs > 0;
 		}
 		const sleepMs = fitsInMs + Math.random() * RETRY_JITTER_MS;
-		if (waited + sleepMs <= waitMs) {
+		if (heldMs + sleepMs <= waitMs) {
 			await clock.sleep(sleepMs);
+			heldMs += sleepMs;
 			continue;
 		}
 		if (pastWait === "refuse") {
 			logControl(
 				"boot.refused",
 				scope,
-				{ refusal: "burstLimit", ms: waited, ...fields },
+				{ refusal: "burstLimit", ...fields },
 				"warn",
 			);
 			throw userError({
@@ -192,13 +182,13 @@ export async function admitBurst(
 				i18nKey: BURST_LIMIT_KEY,
 			});
 		}
-		await clock.sleep(Math.max(0, waitMs - waited));
+		await clock.sleep(Math.max(0, waitMs - heldMs));
 		logControl(
 			"boot.paced",
 			scope,
-			{ ms: waitMs, ...fields, "pace.overrun": true },
+			{ ...fields, ms: waitMs, "pace.overrun": true },
 			"warn",
 		);
-		return;
+		return true;
 	}
 }

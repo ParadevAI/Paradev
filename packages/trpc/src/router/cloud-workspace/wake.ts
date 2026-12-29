@@ -34,7 +34,12 @@ import {
 	WAKE_READY_DEADLINE_MS,
 	wakeSandbox,
 } from "../../lib/sandbox";
-import { admitBurst, isBurstRefusal, WAKE_BURST } from "./burst-limit";
+import {
+	AFTER_STOP_BURST,
+	admitBurst,
+	isBurstRefusal,
+	WAKE_BURST,
+} from "./burst-limit";
 import {
 	attachBootSession,
 	authorizeBoot,
@@ -76,7 +81,7 @@ export type WakeCaller =
 /** Extends a running box, or replaces a stopped one on its drive, and records its current address. */
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
-	options: { caller: WakeCaller },
+	options: { caller: WakeCaller; afterOwnStop?: boolean },
 ): Promise<WokenCloudWorkspace>;
 /** Hands the current sign-ins to a running box; null when the box is stopped. */
 export async function wakeCloudWorkspace(
@@ -85,7 +90,11 @@ export async function wakeCloudWorkspace(
 ): Promise<WokenCloudWorkspace | null>;
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
-	options: { caller: WakeCaller; adoptSignIns?: boolean },
+	options: {
+		caller: WakeCaller;
+		adoptSignIns?: boolean;
+		afterOwnStop?: boolean;
+	},
 ): Promise<WokenCloudWorkspace | null> {
 	try {
 		return await Sentry.startSpan(
@@ -99,7 +108,16 @@ export async function wakeCloudWorkspace(
 				const current = options.adoptSignIns
 					? row
 					: await joinBootUnderWay(row);
-				const result = await wake(current, options, span);
+				const result = await wake(current, options, span).catch(
+					async (error) => {
+						if (!(error instanceof HeldBackError)) throw error;
+						return wake(
+							await joinBootUnderWay(current, { readAgain: true }),
+							{ ...options, admitted: true },
+							span,
+						);
+					},
+				);
 				if (!result) return null;
 				const { booted, rebooted, ...woken } = result;
 				span.setAttributes({
@@ -140,14 +158,18 @@ export function wakeFailureFields(
 	};
 }
 
+/** Another wake can make the box while this one is held back, so it starts again from the row as it is now. */
+class HeldBackError extends Error {}
+
 /**
  * A box another wake is making for this row: its boot is open and has no session yet.
  * A wake waits for that box instead of making its own boot and billing lock.
  */
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
+	{ readAgain = false } = {},
 ): Promise<CloudWorkspaceRow> {
-	let joined = false;
+	let joined = readAgain;
 	while (await bootUnderWay(row.id)) {
 		joined = true;
 		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
@@ -232,8 +254,15 @@ async function wake(
 	row: CloudWorkspaceRow,
 	{
 		adoptSignIns = false,
+		afterOwnStop = false,
+		admitted = false,
 		caller,
-	}: { caller: WakeCaller; adoptSignIns?: boolean },
+	}: {
+		caller: WakeCaller;
+		adoptSignIns?: boolean;
+		afterOwnStop?: boolean;
+		admitted?: boolean;
+	},
 	span: Sentry.Span,
 ): Promise<
 	(WokenCloudWorkspace & { booted: boolean; rebooted: boolean }) | null
@@ -296,7 +325,14 @@ async function wake(
 		});
 		if (running || adoptSignIns) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
-		await admitBurst(scope, claim.vcpus, WAKE_BURST);
+		const held =
+			!admitted &&
+			(await admitBurst(
+				scope,
+				claim.vcpus,
+				afterOwnStop ? AFTER_STOP_BURST : WAKE_BURST,
+			));
+		if (held) throw new HeldBackError();
 		await settleWorkspaceNow(row.id, { final: false });
 		await authorize(boxFor(claim.vcpus));
 		providerSandboxId = await nameBox(row, name);
@@ -330,6 +366,7 @@ async function wake(
 		);
 	const race: { error?: unknown } = {};
 	const woken = await wakeOrReplace().catch(async (error) => {
+		if (error instanceof HeldBackError) throw error;
 		if (bootId) {
 			const failed = bootId;
 			await attachBootSession({ bootId: failed, providerSandboxId })
@@ -338,12 +375,15 @@ async function wake(
 				)
 				.catch(() => {});
 		}
-		const expected = isCloudUsageRefusal(error) || isBurstRefusal(error);
-		if (!expected && (await bootUnderWay(row.id, bootId).catch(() => false))) {
+		const usageRefusal = isCloudUsageRefusal(error);
+		if (
+			!usageRefusal &&
+			(await bootUnderWay(row.id, bootId).catch(() => false))
+		) {
 			race.error = error;
 			return null;
 		}
-		if (!expected) logFailed(error);
+		if (!usageRefusal && !isBurstRefusal(error)) logFailed(error);
 		throw error;
 	});
 	if ("error" in race) {
@@ -358,7 +398,7 @@ async function wake(
 			});
 			return other;
 		}
-		logFailed(race.error);
+		if (!isBurstRefusal(race.error)) logFailed(race.error);
 		throw race.error;
 	}
 	if (!woken) return null;
@@ -474,5 +514,5 @@ export async function wakeAfterStop(
 		{ sent: true },
 	);
 	await queueSettleWorkspace(row.id);
-	return wakeCloudWorkspace(row, { caller });
+	return wakeCloudWorkspace(row, { caller, afterOwnStop: true });
 }
