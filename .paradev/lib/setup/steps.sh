@@ -103,10 +103,13 @@ step_install_dependencies() {
   return 0
 }
 
-# RFC 3339 timestamp NEON_BRANCH_LEASE_DAYS from now, empty when no lease is set.
+# A workspace's Neon branch expires unless setup or a cloud boot renews it, so
+# an abandoned workspace releases its branch without running a hook.
+: "${NEON_BRANCH_LEASE_DAYS:=3}"
+
+# RFC 3339 timestamp NEON_BRANCH_LEASE_DAYS from now.
 neon_branch_lease_expiry() {
-  local days="${NEON_BRANCH_LEASE_DAYS:-}"
-  [ -n "$days" ] || return 0
+  local days="$NEON_BRANCH_LEASE_DAYS"
   date -u -d "+${days} days" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
     || date -u -v+"${days}"d +%Y-%m-%dT%H:%M:%SZ
 }
