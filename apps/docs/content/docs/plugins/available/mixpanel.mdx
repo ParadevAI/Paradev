@@ -8,35 +8,33 @@ Analyze your product in Mixpanel: query events, funnels, flows and retention, ma
 
 ## MCP Server
 
-Tools come from Mixpanel's own MCP server at `https://mcp.mixpanel.com/mcp`. Paradev proxies each call and adds your credentials. Mixpanel decides which tools the server offers. See [Mixpanel's MCP docs](https://docs.mixpanel.com/docs/mcp#available-tools) for the current list. These are the main tools:
+Tools come from Mixpanel's own MCP server at `https://mcp.mixpanel.com/mcp`. Paradev proxies each call and adds your credentials. Mixpanel decides which tools the server offers. These are the main ones. The server offers more, and [Mixpanel's MCP docs](https://docs.mixpanel.com/docs/mcp#available-tools) list most of them.
 
 | Area | Read tools | Tools that change data |
 |:-----|:-----------|:-----------------------|
-| Analytics | `Run-Query`, `Get-Query-Schema`, `Get-Report`, `Display-Query` | |
-| Projects and events | `Get-Projects`, `List-Organizations`, `Get-Events`, `List-Properties`, `Get-Property-Values`, `Search-Entities` | |
-| Boards | `List-Dashboards`, `Get-Dashboard` | `Create-Dashboard`, `Update-Dashboard`, `Duplicate-Dashboard`, `Delete-Dashboard` |
-| Lexicon | `Get-Issues`, `Get-Lexicon-URL`, `Find-Duplicate-Groups` | `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events`, `Bulk-Edit-Properties`, `Create-Tag`, `Rename-Tag`, `Delete-Tag`, `Dismiss-Issues`, `Dismiss-Duplicate-Group`, `Merge-Group` |
+| Analytics | `Run-Query`, `Get-Report` | |
+| Root cause | `Get-Event-Trend`, `Run-Root-Cause-Breakdown`, `Get-Related-Funnel-Events` | |
+| Projects and events | `Get-Projects`, `Get-Events`, `Get-Live-Events`, `Get-Project-Token`, `Search-Entities` | |
+| Boards | `List-Dashboards`, `Get-Dashboard` | `Create-Dashboard`, `Update-Dashboard`, `Delete-Dashboard` |
+| Annotations | `List-Annotations` | `Create-Annotation`, `Update-Annotation`, `Delete-Annotation` |
+| Lexicon | `Get-Issues`, `Find-Duplicate-Groups` | `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events`, `Bulk-Edit-Properties`, `Fill-Event-Metadata`, `Merge-Group`, `Dismiss-Issues`, `Delete-Tag` |
 | Tracking plans | `List-Tracking-Plans`, `Get-Tracking-Plan` | `Create-Tracking-Plan`, `Update-Tracking-Plan`, `Delete-Tracking-Plan` |
-| Custom properties | `Get-Custom-Property` | `Create-Custom-Property`, `Update-Custom-Property` |
-| Cohorts | `List-Cohorts`, `Get-Cohort`, `Describe-Cohort-Schema` | `Create-Cohort`, `Update-Cohort`, `Delete-Cohort` |
-| Lookup tables | `Get-Lookup-Table` | `Create-Lookup-Table`, `Update-Lookup-Table` |
-| Metrics | `List-Metrics`, `Get-Metric` | `Create-Metric`, `Update-Metric` |
-| Experiments | `List-Experiments`, `Get-Experiment`, `Search-Prior-Experiments`, `Run-Experiment-Pre-Launch-Checks` | `Create-Experiment`, `Update-Experiment` |
+| Cohorts | `List-Cohorts`, `Get-Cohort` | `Create-Cohort`, `Update-Cohort`, `Delete-Cohort` |
+| Metrics | `List-Metrics`, `Get-Metric`, `Get-Metric-Tree` | `Create-Metric`, `Update-Metric` |
+| Experiments | `List-Experiments`, `Get-Experiment` | `Create-Experiment`, `Update-Experiment` |
 | Feature flags | `List-Feature-Flags`, `Get-Feature-Flag` | `Create-Feature-Flag`, `Update-Feature-Flag` |
-| Business context | `Get-Business-Context`, `Recall-Context` | `Update-Business-Context` |
+| Automations | `List-Automations`, `Get-Automation`, `Get-Automation-Run-History` | `Create-Automation`, `Update-Automation`, `Activate-Automation`, `Pause-Automation`, `Delete-Automation` |
+| Business context | `Get-Business-Context` | `Update-Business-Context` |
 | Session replays | `Get-User-Replays-Data` | |
-| Agent Intelligence | `List-Agent-Intelligence-Conversations`, `Get-Agent-Intelligence-Conversation`, `List-Agent-Intelligence-Usage-Reports`, `Run-Agent-Intelligence-Usage-Report` | |
 | Audit log | `Get-Audit-Log` | |
 
-Some changes reach further than the item the agent edits:
+Some tools have effects that are easy to miss:
 
-- `Update-Experiment` can launch or conclude an experiment, and `Update-Feature-Flag` can change a live flag. Both can change what the users of your product see.
-- `Get-Experiment` is a read tool, but Mixpanel can conclude a running experiment when the agent asks it to compute fresh results.
-- `Update-Metric` changes the metric in all experiments that use it.
-- `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events` and `Bulk-Edit-Properties` can drop an event or a property (Lexicon calls this "Block"). Mixpanel does not store the data that you send for it while it is dropped, and that data cannot be recovered.
-- `Merge-Group` maps events or properties, with their past data, to one name.
-- `Update-Business-Context` replaces the full text for the project or the organization, also text that other people wrote.
-- The server can also offer tools for chart annotations and Automations, which Mixpanel's docs do not list yet. An active Automation can send email and Slack messages, and an update to a complete draft can activate it.
+- **Your product:** `Update-Experiment` can launch or conclude an experiment, and `Update-Feature-Flag` can change a live flag. Both can change what the users of your product see. `Get-Experiment` is a read tool, but Mixpanel can conclude a running experiment when the agent asks it to compute fresh results. `Update-Metric` changes the metric in all experiments that use it.
+- **Messages to people:** an active Automation runs on a schedule or a threshold and can send its results by email or Slack. `Activate-Automation` starts it, and `Update-Automation` can also start a complete draft. `Delete-Automation` removes it for everyone who can see it.
+- **Data loss:** `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events` and `Bulk-Edit-Properties` can drop an event or a property (Lexicon calls this "Block"). Mixpanel does not store the data that you send for it while it is dropped, and that data cannot be recovered. The `Delete-` tools remove items that other people can be using.
+- **Bulk changes:** `Fill-Event-Metadata` uses AI to write the missing names and descriptions of all events in a project. `Merge-Group` maps events or properties, with their past data, to one name. `Update-Business-Context` replaces the full text for the project or the organization, also text that other people wrote.
+- **Sensitive data:** `Get-Project-Token` shows the agent the project token, which apps use to send events to the project. `Get-Live-Events` and `Get-User-Replays-Data` show the activity of individual users.
 
 Each tool runs as you, with your Mixpanel roles and project permissions. Mixpanel records the changes in your organization's audit log.
 
@@ -48,7 +46,7 @@ Each tool runs as you, with your Mixpanel roles and project permissions. Mixpane
 
 Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. This plugin does not support Mixpanel service accounts.
 
-Paradev asks for the scopes that the tools use, and for `user_details` to read your user ID, name and email. It does not ask for the scopes for alerts. If Mixpanel gives a refresh token, Paradev uses it to renew the sign-in. If the sign-in ends, connect Mixpanel again from the plugin's page.
+Paradev asks for the scopes that the tools use, and for `user_details` to read your user ID, name and email. Mixpanel can grant more than Paradev asks for: in our test it also granted the two scopes for alerts, `alerts` and `custom_alerts`. An access token is valid for 24 hours, and Paradev renews it with the refresh token that Mixpanel gives. If the sign-in ends, connect Mixpanel again from the plugin's page.
 
 ## Accounts
 
