@@ -350,7 +350,12 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				after: async (user) => {
-					const domain = user.email.split("@")[1]?.toLowerCase();
+					// Password sign-up, open on previews, does not verify the email.
+					const mayAutoEnroll =
+						user.emailVerified || process.env.VERCEL_ENV !== "preview";
+					const domain = mayAutoEnroll
+						? user.email.split("@")[1]?.toLowerCase()
+						: undefined;
 					let enrolledOrgId: string | null = null;
 
 					if (domain) {
