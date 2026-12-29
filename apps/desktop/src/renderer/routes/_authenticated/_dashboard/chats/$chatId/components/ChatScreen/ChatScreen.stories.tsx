@@ -79,7 +79,7 @@ function TitleBarRow() {
 /** The window around a screen: its title bar, and the card the screen is on. */
 const InTheWindow = ({ children }: { children: ReactNode }) => (
 	<TitleBarSlotsProvider>
-		<div className="flex h-full min-w-0 flex-1 flex-col bg-shell-frame pl-1.5">
+		<div className="fixed inset-0 flex flex-col bg-shell-frame pl-1.5">
 			<TitleBarRow />
 			<ContentCard joinsSidebar={false}>{children}</ContentCard>
 		</div>
@@ -454,6 +454,13 @@ export const InTheTitleBar: Story = {
 		await expect(
 			bar.queryByRole("button", { name: "Toggle Right Sidebar" }),
 		).toBeNull();
+		const left = (element: Element | null | undefined) =>
+			Math.round(element?.getBoundingClientRect().left ?? -1);
+		await waitFor(() =>
+			expect(left(canvas.getByTestId("title-bar").nextElementSibling)).toBe(
+				left(canvasElement.querySelector("[data-sidebar-slide]")),
+			),
+		);
 		await userEvent.click(
 			await canvas.findByRole("button", { name: /^Tasks/ }),
 		);
