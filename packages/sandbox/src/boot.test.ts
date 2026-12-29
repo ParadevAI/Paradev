@@ -7,6 +7,7 @@ import {
 	readdirSync,
 	readFileSync,
 	readlinkSync,
+	rmSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -738,6 +739,60 @@ after_host_passes`,
 		expect(verdict("https://gitlab.com/paradevai/paradev.git")).toBe(false);
 		expect(verdict("https://github.com/someone/paradev.git")).toBe(false);
 		expect(verdict("")).toBe(false);
+	});
+
+	describe("a checkout that finds index.lock", () => {
+		const helpers = ["release_index_lock", "checkout_fetched"].map(
+			(name) =>
+				new RegExp(`^${name}\\(\\) \\{[\\s\\S]*?^\\}$`, "m").exec(boot)?.[0],
+		);
+		const checkout = (before: string) => {
+			const repo = mkdtempSync(join(tmpdir(), "index-lock-"));
+			try {
+				const run = Bun.spawnSync([
+					"bash",
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp $*"; }
+as_user() { "$@"; }
+${helpers.join("\n")}
+git -C "$1" init -q -b main
+git -C "$1" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m first
+git -C "$1" rev-parse HEAD > "$1/.git/FETCH_HEAD"
+lock="$1/.git/index.lock"
+${before}
+checkout_fetched "$1" probe 2>/dev/null
+echo "exit $? on $(git -C "$1" branch --show-current)"
+wait
+[ -e "$lock" ] && echo "lock left"`,
+					"-",
+					repo,
+				]);
+				return run.stdout.toString().trim().split("\n");
+			} finally {
+				rmSync(repo, { recursive: true, force: true });
+			}
+		};
+
+		test("removes a lock that no process holds, and reclones for any other failure", () => {
+			expect(helpers).not.toContain(undefined);
+			expect(checkout('touch "$lock"')).toEqual([
+				"stamp checkout.lock.removed",
+				"exit 0 on probe",
+			]);
+			expect(checkout('rm "$1/.git/FETCH_HEAD"')).toEqual(["exit 1 on main"]);
+		});
+
+		test.skipIf(process.platform !== "linux")(
+			"waits for a live git to release its lock",
+			() => {
+				expect(
+					checkout(
+						'( exec 3>> "$lock"; sleep 0.4; [ -e "$lock" ] && echo "still locked"; rm "$lock" ) &\nsleep 0.1',
+					),
+				).toEqual(["still locked", "exit 0 on probe"]);
+			},
+		);
 	});
 
 	test("contract.sh sets every SUPERSET_ variable the overlay script reads under set -u", () => {
