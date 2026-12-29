@@ -140,6 +140,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "webflow" } },
 		],
 		[
+			"https://buildkite.com/acme/web/builds/123",
+			{ icon: { kind: "plugin", name: "buildkite" } },
+		],
+		[
 			"https://app.superset.sh/environments/e1",
 			{ icon: { kind: "environment" } },
 		],

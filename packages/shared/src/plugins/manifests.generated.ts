@@ -2088,6 +2088,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"buildkite": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "buildkite",
+		"version": "1.0.0",
+		"description": "Work with Buildkite CI: check builds, read job logs, investigate failures and test results, start and retry builds, and manage pipelines and clusters.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"buildkite",
+			"ci",
+			"builds",
+			"pipelines",
+			"logs",
+			"tests"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Buildkite",
+					"category": "Developer tools",
+					"icon": "buildkite"
+				},
+				"connector": {
+					"slug": "buildkite_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.buildkite.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

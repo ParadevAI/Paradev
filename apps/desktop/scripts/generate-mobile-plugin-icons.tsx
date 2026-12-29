@@ -86,6 +86,7 @@ const SVG_FILES: Record<string, string> = {
 	monday: "monday-icon.svg",
 	exa: "exa-icon.svg",
 	serpapi: "serpapi-icon.svg",
+	buildkite: "buildkite-icon.svg",
 	"google-calendar": "google-calendar-icon.svg",
 };
 

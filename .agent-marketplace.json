@@ -506,6 +506,16 @@
 			"category": "data & apis",
 			"source": "./plugins/apollo",
 			"version": "1.0.0"
+		},
+		{
+			"name": "buildkite",
+			"description": "Work with Buildkite CI: check builds, read job logs, investigate failures and test results, start and retry builds, and manage pipelines and clusters.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/buildkite",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

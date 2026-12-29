@@ -69,6 +69,7 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[/(^|\.)miro\.com$/, "miro"],
 	[/(^|\.)webflow\.com$/, "webflow"],
 	[/(^|\.)apollo\.io$/, "apollo"],
+	[/(^|\.)buildkite\.com$/, "buildkite"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

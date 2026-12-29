@@ -1662,6 +1662,60 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("buildkite_mcp", () => {
+		const organization = (id: string, name: string, slug: string) => ({
+			content: [
+				textItem(
+					JSON.stringify({
+						graphql_id: `graphql-${slug}`,
+						id,
+						name,
+						slug,
+						url: `https://api.buildkite.com/v2/organizations/${slug}`,
+						web_url: `https://buildkite.com/${slug}`,
+					}),
+				),
+			],
+		});
+		const ACME = "00000000-0000-4000-8000-000000000001";
+		const OTHER = "00000000-0000-4000-8000-000000000002";
+
+		const probe = () =>
+			probeIdentity(
+				"buildkite_mcp",
+				connectorMethod(requireConnector("buildkite_mcp")),
+				"oauth-test",
+			);
+
+		test("reads the authorized organization from the tool's JSON text", async () => {
+			const calls = respondMcpToolResult(
+				organization(ACME, "Acme Example", "acme"),
+			);
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.buildkite.com/mcp",
+				method: "tools/call",
+				auth: "Bearer oauth-test",
+				params: { name: "user_token_organization", arguments: {} },
+			});
+			expect(identity.account).toEqual({ id: ACME, label: "Acme Example" });
+		});
+
+		test("two organizations are two accounts, and a renamed one stays the same", async () => {
+			respondMcpToolResult(organization(ACME, "Acme Example", "acme"));
+			const first = await probe();
+			respondMcpToolResult(organization(OTHER, "Other Example", "other"));
+			const second = await probe();
+			respondMcpToolResult(organization(ACME, "Acme Renamed", "acme-renamed"));
+			const renamed = await probe();
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(renamed.account.id).toBe(first.account.id);
+		});
+	});
+
 	describe("webflow_mcp", () => {
 		const sessionNotice = textItem(
 			"[session_id issued - see this tool's session_id parameter description] ses_000000000000000000000000000",

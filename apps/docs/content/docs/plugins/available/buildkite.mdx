@@ -1,0 +1,70 @@
+---
+title: Buildkite
+seoTitle: Buildkite Plugin
+description: "Work with Buildkite CI from your coding agent: check builds, read job logs, investigate failures and test results, start and retry builds, and manage pipelines and clusters."
+---
+
+Work with Buildkite CI: check builds, read job logs, investigate failures and test results, start and retry builds, and manage pipelines and clusters.
+
+## MCP Server
+
+Tools come from Buildkite's own MCP server at `https://mcp.buildkite.com/mcp`. Paradev proxies each call and adds your credentials. Buildkite decides which tools the server offers, and can change or remove them. See [Buildkite's MCP tools reference](https://buildkite.com/docs/apis/mcp-server/tools) for the current list. These are the main tools:
+
+| Area | Read tools | Tools that change data |
+|:-----|:-----------|:-----------------------|
+| Builds | `list_builds`, `get_build`, `wait_for_build`, `get_build_test_engine_runs` | `create_build`, `cancel_build`, `rebuild_build` |
+| Jobs | `list_jobs`, `get_job`, `get_job_concurrency`, `get_job_env` | `retry_job`, `retry_failed_jobs`, `unblock_job`, `cancel_job` |
+| Failures | `get_build_failure_summary`, `compare_builds` | |
+| Logs | `search_logs`, `tail_logs`, `read_logs` | |
+| Artifacts | `list_artifacts_for_build`, `list_artifacts_for_job`, `get_artifact` | |
+| Annotations | `list_annotations` | `create_annotation` |
+| Pipelines | `list_pipelines`, `get_pipeline`, `list_pipeline_schedules`, `get_pipeline_schedule` | `create_pipeline`, `update_pipeline`, `create_pipeline_schedule`, `update_pipeline_schedule` |
+| Tests | `list_test_suites_for_pipeline`, `list_tests`, `list_tests_for_build`, `get_test`, `list_test_runs`, `get_test_run`, `get_failed_executions`, `slowest_executions_for_build`, `read_execution_trace` | |
+| Agents | `list_agents`, `get_agent` | |
+| Clusters and queues | `list_clusters`, `get_cluster`, `list_cluster_queues`, `get_cluster_queue` | `create_cluster`, `update_cluster`, `create_cluster_queue`, `update_cluster_queue`, `pause_cluster_queue_dispatch`, `resume_cluster_queue_dispatch` |
+| Cluster secrets | `list_cluster_secrets`, `get_cluster_secret` | `create_cluster_secret`, `update_cluster_secret` |
+| Cache registries | `list_cache_registries`, `get_cache_registry` | `create_cache_registry`, `update_cache_registry`, `set_default_cache_registry` |
+| User and organization | `current_user`, `user_token_organization`, `access_token` | |
+
+Buildkite's server code also has four tools that its reference does not list: `update_package_registry`, `create_pipeline_webhook`, `enable_pipeline_github_webhook_processing` and `disable_pipeline_github_webhook_processing`. All four change data, and the server can offer them too.
+
+Each tool runs as you, with your Buildkite permissions, in the organization you connected.
+
+### Before the agent changes data
+
+- `create_build`, `rebuild_build`, `retry_job`, `retry_failed_jobs` and `unblock_job` run your pipeline's commands. If the pipeline deploys, these tools can deploy.
+- `create_pipeline_schedule` and `update_pipeline_schedule` can make builds start later, without your coding agent.
+- `cancel_build` and `cancel_job` stop work that is running, which can be a deploy.
+- `update_pipeline` can replace the pipeline's steps, repository, cluster, branch filters and GitHub settings. This changes what later builds run and when they start.
+- `create_pipeline` can also add a webhook to the GitHub repository, so that pushes and pull requests start builds.
+- `pause_cluster_queue_dispatch` stops new jobs on that queue for everyone, until someone resumes it. `resume_cluster_queue_dispatch` lets the waiting jobs start.
+- `update_cluster_secret` changes who can use a secret. It cannot change the value. No tool returns a secret's value.
+- `update_package_registry` can make a private package registry public. This can also make your organization public.
+- `disable_pipeline_github_webhook_processing` can stop GitHub events from starting builds.
+
+Read tools can also return sensitive data. `get_job_env` returns a job's environment variables, and logs and artifacts contain what your builds write to them.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Buildkite in your browser. Paradev registers itself with Buildkite when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. On Buildkite's page, select an organization, review the permissions, and select **Authorize**. If the organization requires SSO, complete it first. Buildkite then shows a page where you confirm that the request came from Paradev. Paradev keeps the credentials. The agent and your machine never see them.
+
+Paradev asks for the `read` and `write` scopes. Buildkite's sign-in then asks for its own list of permissions, which includes permission to change builds, pipelines, clusters, secrets and package registries. Buildkite also has a read-only server, but this plugin does not use it.
+
+An access token lasts up to one hour and a refresh token up to 30 days. Paradev renews the access token while Buildkite accepts the refresh token. When Buildkite does not accept it, connect Buildkite again from the plugin's page. To end the access yourself, revoke **Buildkite MCP Server** in Buildkite under [Connected Apps](https://buildkite.com/user/connected-apps). This can also disconnect other MCP clients that you connected to Buildkite.
+
+## Accounts
+
+Each Buildkite organization is its own connection. Paradev shows the connection by the organization name. To use a second organization, connect again and select that organization on Buildkite's page. This adds a connection and does not replace the first one. If you connect an organization again, Paradev updates its connection, even if you sign in as a different Buildkite user.
+
+## Limits
+
+- Buildkite allows 50 API requests a minute for each user through its MCP server. All your MCP clients share this limit, and one tool call can use more than one request.
+- If your organization has an API IP allowlist (an Enterprise option), an administrator must add Buildkite's own egress IP addresses to it. Without them, the tools fail, and you possibly cannot connect. See [Buildkite's allowlist instructions](https://buildkite.com/docs/apis/mcp-server/remote/configuring-ai-tools#organization-ip-allowlist-considerations).
+- An organization administrator can revoke OAuth access for the whole organization. Then each member must connect again.
+- You cannot connect an organization whose trial ended until it has a plan. The Free plan is enough.
+- Test Scheduler tools (`list_test_pools`, `get_test_pool`, `get_test_pool_metrics`) work only if Buildkite turned on the private preview for your organization.
+- `wait_for_build` waits up to 45 seconds. For a longer build, the agent must call it again.

@@ -794,6 +794,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "buildkite",
+		version: "1.0.0",
+		description: "Check builds, read logs, and fix failures",
+		interface: { displayName: "Buildkite", category: "Developer tools" },
+		mcpServers: {
+			buildkite: { type: "http", url: "https://mcp.buildkite.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

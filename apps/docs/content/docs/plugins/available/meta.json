@@ -29,6 +29,7 @@
 		"launchdarkly",
 		"huggingface",
 		"netlify",
+		"buildkite",
 		"linear",
 		"notion",
 		"granola",
