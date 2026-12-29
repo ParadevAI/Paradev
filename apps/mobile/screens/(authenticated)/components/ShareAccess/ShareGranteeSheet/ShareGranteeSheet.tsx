@@ -3,12 +3,9 @@ import { errorMessage } from "@superset/i18n/errors";
 import type { ShareGrantee, ShareRoleOption } from "@superset/shared/sharing";
 import * as Haptics from "expo-haptics";
 import { Stack, useRouter } from "expo-router";
-import { Trash2 } from "lucide-react-native";
-import { Alert, ScrollView } from "react-native";
-import { Icon } from "@/components/ui/icon";
+import { Alert } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
-import { ListRow } from "../../ListRow";
-import { ListRowCheck } from "../../ListRowCheck";
+import { GranteeAccessList } from "./components/GranteeAccessList";
 
 /** One person's, team's or invite's access: pick a role, or take access away. */
 export function ShareGranteeSheet({
@@ -30,7 +27,6 @@ export function ShareGranteeSheet({
 			? grantee.email
 			: grantee.name
 		: "";
-	const current = roles.find((role) => role.id === grantee?.role) ?? roles[0];
 
 	const run = (action: () => Promise<unknown>, fallback: string) => {
 		action().then(
@@ -49,53 +45,27 @@ export function ShareGranteeSheet({
 					onPress={() => router.back()}
 				/>
 			</HeaderToolbar>
-			<ScrollView
-				className="bg-background flex-1"
-				contentInsetAdjustmentBehavior="automatic"
-				contentContainerClassName="px-4 pb-10 pt-2"
-			>
-				{grantee
-					? roles.map((role) => (
-							<ListRow
-								key={role.id}
-								label={role.label}
-								subtitle={role.description}
-								trailing={<ListRowCheck visible={role.id === current?.id} />}
-								onPress={
-									onSetRole && role.id !== current?.id
-										? () => {
-												void Haptics.impactAsync(
-													Haptics.ImpactFeedbackStyle.Light,
-												);
-												run(
-													() => onSetRole(role.id),
-													t({ message: "Could not change access" }),
-												);
-											}
-										: undefined
-								}
-							/>
-						))
-					: null}
-				{grantee ? (
-					<ListRow
-						icon={<Icon as={Trash2} className="text-destructive size-[18px]" />}
-						label={
-							grantee.kind === "invitation"
-								? t({ message: "Cancel invite" })
-								: t({ message: "Remove" })
-						}
-						destructive
-						isLast
-						onPress={() => {
-							void Haptics.notificationAsync(
-								Haptics.NotificationFeedbackType.Warning,
-							);
-							run(onRemove, t({ message: "Could not remove access" }));
-						}}
-					/>
-				) : null}
-			</ScrollView>
+			<GranteeAccessList
+				grantee={grantee}
+				roles={roles}
+				onSetRole={
+					onSetRole
+						? (role) => {
+								void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+								run(
+									() => onSetRole(role),
+									t({ message: "Could not change access" }),
+								);
+							}
+						: undefined
+				}
+				onRemove={() => {
+					void Haptics.notificationAsync(
+						Haptics.NotificationFeedbackType.Warning,
+					);
+					run(onRemove, t({ message: "Could not remove access" }));
+				}}
+			/>
 		</>
 	);
 }
