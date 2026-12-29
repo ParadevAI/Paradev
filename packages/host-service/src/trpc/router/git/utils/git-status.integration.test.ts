@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { mkdir, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type SimpleGit, simpleGit } from "simple-git";
+import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
 import { getGitStatusSnapshot } from "./git-status";
 
 /**
@@ -233,6 +234,23 @@ describe("getGitStatusSnapshot (integration)", () => {
 		expect(
 			snapshot.unstaged.find((file) => file.path === "new.txt"),
 		).toMatchObject({ status: "renamed", oldPath: "old.txt" });
+	});
+
+	test("reads a stat-dirty worktree without rewriting the index", async () => {
+		const index = join(repo, ".git", "index");
+		await utimes(join(repo, "README.md"), 1, 1);
+		const before = statSync(index);
+
+		const { snapshot } = await getGitStatusSnapshot({
+			git: createUserSimpleGit(repo, {
+				env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
+			}),
+			worktreePath: repo,
+		});
+
+		expect(snapshot.unstaged).toEqual([]);
+		const after = statSync(index);
+		expect([after.ino, after.mtimeMs]).toEqual([before.ino, before.mtimeMs]);
 	});
 
 	test("keeps tracked-file statuses alongside untracked expansion", async () => {

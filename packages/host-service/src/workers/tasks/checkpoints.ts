@@ -275,6 +275,20 @@ async function changedNames(git: SimpleGit, args: string[]): Promise<string[]> {
 	);
 }
 
+/** `git status` and not `git diff HEAD`, which takes `index.lock`. */
+async function uncommittedNames(git: SimpleGit): Promise<string[]> {
+	const entries = nulFields(
+		await git.raw([
+			"status",
+			"--porcelain",
+			"-z",
+			"--untracked-files=no",
+			"--no-renames",
+		]),
+	);
+	return entries.map((entry) => entry.slice("XY ".length));
+}
+
 type SnapshotHeads = {
 	capturedAt: string;
 	/** HEAD when each snapshot was taken; empty on an unborn branch. */
@@ -339,7 +353,7 @@ async function committedPaths(
 	if (!head || head === afterHead) return [];
 	const [differFromResult, uncommitted] = await Promise.all([
 		changedNames(git, ["diff", after, head]),
-		changedNames(git, ["diff", "HEAD"]),
+		uncommittedNames(git),
 	]);
 	const open = new Set([...differFromResult, ...uncommitted]);
 	return paths.filter((path) => !open.has(path));

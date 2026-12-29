@@ -9,6 +9,7 @@ import {
 	getChangedFilesForDiff,
 	mapGitStatus,
 	parseNumstat,
+	readUnstagedNumstat,
 	resolveBaseComparison,
 } from "./git-helpers";
 
@@ -117,9 +118,7 @@ export async function getGitStatusSnapshot({
 		}
 	}
 
-	const unstagedNumstat = parseNumstat(
-		await git.raw(["diff", "--numstat", "-z"]).catch(() => ""),
-	);
+	const unstagedNumstat = await readUnstagedNumstat(git);
 	const expandedUntracked = await expandUntrackedDirectories(
 		git,
 		status.files
