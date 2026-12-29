@@ -28,6 +28,7 @@ import {
 	sendCloudWorkspaceCreated,
 	sendCloudWorkspaceCreateFailed,
 } from "../cloud-workspace/activation";
+import { isBurstRefusal } from "../cloud-workspace/burst-limit";
 import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
@@ -329,6 +330,13 @@ export async function reachablePin(
 	}
 	const { hostTarget } = await wakeCloudWorkspace(row, {
 		caller: "automation.dispatch",
+	}).catch((error) => {
+		if (!isBurstRefusal(error)) throw error;
+		throw new RunFailure(
+			"too many cloud workspaces are starting at once",
+			"cloud_not_ready",
+			true,
+		);
 	});
 	return { row, hostTarget };
 }

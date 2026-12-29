@@ -23376,6 +23376,9 @@ msgstr "Besok"
 msgid "Too large to expand"
 msgstr "Terlalu besar untuk diperluas"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Terlalu banyak workspace cloud yang dimulai sekaligus. Coba lagi dalam beberapa detik."
+
 msgid "Too many dictations. Try again later."
 msgstr "Terlalu banyak dikte. Coba lagi nanti."
 

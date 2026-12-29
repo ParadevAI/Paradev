@@ -31,6 +31,7 @@ import {
 import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
+import { admitBurst, CREATE_BURST } from "./burst-limit";
 import { generateCloudWorkspaceName } from "./generate-name";
 import { attachBootSession, authorizeBoot, boxFor, releaseBoot } from "./meter";
 import { recordSandboxAwake } from "./sandbox-expiry";
@@ -324,6 +325,11 @@ async function provisionBox(
 	}
 	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 		preparedClaim;
+	await admitBurst(
+		{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
+		claim.vcpus,
+		CREATE_BURST,
+	);
 	const created = await withProvisionLock(row.id, async () => {
 		try {
 			// A duplicate can be refused because the creator already holds the remaining balance.

@@ -23376,6 +23376,9 @@ msgstr "Mañana"
 msgid "Too large to expand"
 msgstr "Demasiado grande para expandir"
 
+msgid "Too many cloud workspaces are starting at once. Try again in a few seconds."
+msgstr "Se están iniciando demasiados espacios de trabajo en la nube a la vez. Inténtalo de nuevo en unos segundos."
+
 msgid "Too many dictations. Try again later."
 msgstr "Demasiados dictados. Inténtalo más tarde."
 

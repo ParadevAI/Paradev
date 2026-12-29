@@ -7,6 +7,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as plan from "../../lib/billing/plan";
+import { controlSink } from "../../lib/control-log";
 import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
@@ -80,7 +81,7 @@ stub(failedMoves, {
 		failedInto.push(workspace);
 	},
 });
-stub(Sentry.logger, {
+stub(controlSink, {
 	warn: (...args: unknown[]) => logged.push(["warn", ...args]),
 	error: (...args: unknown[]) => logged.push(["error", ...args]),
 });

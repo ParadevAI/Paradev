@@ -1,6 +1,9 @@
 import "../../../scripts/test-preload.ts";
 
 process.env.SKIP_ENV_VALIDATION = "1";
+// A developer's .env names a real Redis, and dotenv keeps a value that is set.
+process.env.KV_REST_API_URL = "";
+process.env.KV_REST_API_TOKEN = "";
 process.env.BILLING_PROVIDER = "stripe";
 // Importing a module that constructs a client throws without these. None
 // connects until it is used.

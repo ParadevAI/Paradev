@@ -78,6 +78,8 @@ export const env = createEnv({
 		// Shared with the gate Worker: signs the tickets clients present
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),
+		// Optional: only production sends cloud control lines to Axiom.
+		AXIOM_INGEST_TOKEN: z.string().min(1).optional(),
 		// The gate with `*` where a workspace's `<id>-<port>` label goes, e.g.
 		// https://*.sandbox.supersetusercontent.com; a local wrangler dev has no `*`.
 		SANDBOX_GATE_ORIGIN: z
