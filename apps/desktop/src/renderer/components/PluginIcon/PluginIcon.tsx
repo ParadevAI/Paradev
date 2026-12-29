@@ -42,6 +42,7 @@ import huggingfaceIconUrl from "renderer/assets/icons/huggingface-icon.svg";
 import miroIconUrl from "renderer/assets/icons/miro-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
+import postmanIconUrl from "renderer/assets/icons/postman-icon.svg";
 import serpapiIconUrl from "renderer/assets/icons/serpapi-icon.svg";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
@@ -94,6 +95,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	granola: granolaIconUrl,
 	miro: miroIconUrl,
 	monday: mondayIconUrl,
+	postman: postmanIconUrl,
 	exa: exaIconUrl,
 	serpapi: serpapiIconUrl,
 	"google-calendar": googleCalendarIconUrl,

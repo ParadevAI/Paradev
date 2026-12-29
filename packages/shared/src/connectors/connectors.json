@@ -2228,6 +2228,71 @@
 				}
 			]
 		},
+		"postman_mcp": {
+			"displayName": "Postman",
+			"icon": "postman",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.postman.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Postman API key",
+							"description": "In Postman, open Settings → Account settings → API keys → Generate API Key. The key can reach everything you can reach in Postman. Postman teams in the EU region are not supported.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"attio_mcp": {
 			"displayName": "Attio",
 			"icon": "attio",
