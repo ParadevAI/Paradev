@@ -1,6 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import {
+	type Chat,
 	type ChatState,
+	chatDevs,
 	lastThreadEvent,
 	renderMentions,
 	type Thread,
@@ -14,13 +16,14 @@ import { cn } from "@superset/ui/utils";
 import { LuCircleDashed, LuLoaderCircle } from "react-icons/lu";
 import { useEventStatus } from "../../../../../../../../hooks/useEventStatus";
 import { threadIcon } from "../../../../../../../../utils/threadIcon";
+import { withoutAddressee } from "../../../../../../utils/withoutAddressee";
 
 interface ThreadRowProps {
 	state: ChatState;
 	thread: Thread;
 	status: ThreadStatus;
-	/** A group: a row says which Dev the thread is with. */
-	isGroup: boolean;
+	/** In a group, a row says which Dev the thread is with. */
+	chat: Chat;
 	now: Date;
 	onOpen: () => void;
 }
@@ -29,7 +32,7 @@ export function ThreadRow({
 	state,
 	thread,
 	status,
-	isGroup,
+	chat,
 	now,
 	onOpen,
 }: ThreadRowProps) {
@@ -37,7 +40,7 @@ export function ThreadRow({
 	const eventStatus = useEventStatus();
 	const Icon = threadIcon(state, thread);
 	const title =
-		threadTitle(state, thread) ??
+		withoutAddressee(threadTitle(state, thread) ?? "", chatDevs(state, chat)) ||
 		(thread.taskId ? t({ message: "Task" }) : t({ message: "Thread" }));
 	const isUnread = thread.unread > 0;
 
@@ -65,11 +68,12 @@ export function ThreadRow({
 					? state.devs[ref.id]?.name
 					: state.members[ref.id]?.name) ?? t({ message: "someone" }),
 		);
-	const devNames = isGroup
-		? threadDevs(state, thread)
-				.map(({ name }) => name)
-				.join(", ")
-		: "";
+	const devNames =
+		chat.kind === "group"
+			? threadDevs(state, thread)
+					.map(({ name }) => name)
+					.join(", ")
+			: "";
 	const about = {
 		needsYou: asked,
 		running: () => t({ message: "Working on it" }),

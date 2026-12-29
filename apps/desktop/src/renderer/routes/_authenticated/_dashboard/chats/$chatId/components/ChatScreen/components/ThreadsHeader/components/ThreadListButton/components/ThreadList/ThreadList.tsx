@@ -101,7 +101,7 @@ export function ThreadList({
 								state={state}
 								thread={thread}
 								status={group.status}
-								isGroup={chat.kind === "group"}
+								chat={chat}
 								now={now}
 								onOpen={() => onOpen(thread.id)}
 							/>

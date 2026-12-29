@@ -213,11 +213,19 @@ export const List: Story = {
 	args: {
 		state: {
 			...LOADED,
+			threads: LOADED.threads?.map((thread) =>
+				thread.id === PERSONS
+					? { ...thread, title: "@Juniper, draft the changelog" }
+					: thread,
+			),
 			olderThreads: { "g-me": { hasMore: false, loading: false } },
 		},
 	},
 	play: async ({ canvasElement, args }) => {
 		const list = await openList(canvasElement);
+		await expect(
+			list.getByRole("button", { name: /^draft the changelog/ }),
+		).toBeInTheDocument();
 		await expect(
 			list.getAllByRole("heading").map((heading) => heading.textContent),
 		).toEqual(["Needs you1", "Running2", "Waiting1", "Done4"]);
