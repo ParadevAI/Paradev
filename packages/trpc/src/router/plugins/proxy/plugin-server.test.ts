@@ -708,6 +708,7 @@ describe("a plugin with no usable connection", () => {
 			);
 			expect(readPluginConnectRequest(result.structuredContent)).toEqual({
 				plugin: "gmail",
+				marketplace: "superset",
 				connector: "google",
 				connectorLabel: "Google",
 				connectUrl: "https://api.superset.test/api/connectors/google/connect",

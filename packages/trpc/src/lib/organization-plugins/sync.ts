@@ -291,7 +291,12 @@ async function syncSnapshot(
 			}
 			const build = await bundleFor(snapshot, entry, pluginDirs);
 			const { bundle, skills } = build;
-			const manifest = { ...readOrganizationBundle(bundle), skills };
+			const manifest = {
+				...readOrganizationBundle(bundle, {
+					alreadyPublished: current !== undefined,
+				}),
+				skills,
+			};
 			const icon = iconOf(entry.name, manifest, build.files, result);
 			const contentHash = pluginBundleHash(bundle);
 			seen.push(entry.name);

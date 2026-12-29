@@ -153,6 +153,7 @@ function needsAuthServer(
 			request.params.name,
 			{
 				plugin: target.plugin,
+				marketplace: target.marketplace,
 				connector: target.connector,
 				connectorLabel: target.connectorLabel,
 				connectUrl: target.connectUrl,
@@ -491,6 +492,7 @@ function multiServer(
 		accounts: PluginConnectRequest["accounts"],
 	): PluginConnectRequest => ({
 		plugin: target.plugin,
+		marketplace: target.marketplace,
 		connector: target.connector,
 		connectorLabel: target.connectorLabel,
 		connectUrl:

@@ -1,5 +1,8 @@
 import type { ComposerChip } from "@superset/chat-ui/PromptInput";
 import type { McpServerEntry } from "@superset/shared/mcp-servers";
+import { SUPERSET_API_URL } from "@superset/shared/plugins";
+
+export const PLUGIN_PROXY_PREFIX = `${SUPERSET_API_URL}/mcp/plugins/`;
 
 const TOKEN_PREFIX = "@mcp/";
 const SEGMENT = "[\\w-]+(?:\\.[\\w-]+)*";
@@ -8,7 +11,11 @@ const TOKEN_PATTERN = new RegExp(
 	"g",
 );
 
-type McpChipData = { elementKind: "other"; mcpServer: string };
+type McpChipData = {
+	elementKind: "other";
+	mcpServer: string;
+	url?: string;
+};
 
 function tokenSafe(value: string): string {
 	return value.replace(/[^\w.-]+/g, "-").replace(/^\.+|\.+$/g, "") || "server";
@@ -28,15 +35,19 @@ export function mcpServerToken(
 }
 
 export function mcpServerChip(
-	serverName: string,
+	{ name, url }: Pick<McpServerEntry, "name" | "url">,
 	token: string,
 	iconUrl?: string,
 ): ComposerChip {
 	return {
-		label: serverName,
+		label: name,
 		serialized: token,
 		...(iconUrl ? { iconUrl } : {}),
-		data: { elementKind: "other", mcpServer: serverName } satisfies McpChipData,
+		data: {
+			elementKind: "other",
+			mcpServer: name,
+			...(url?.startsWith(PLUGIN_PROXY_PREFIX) ? { url } : {}),
+		} satisfies McpChipData,
 	};
 }
 
@@ -48,20 +59,25 @@ function mcpServerOfChip(chip: ComposerChip): string | null {
 /**
  * The server a chip names, read from the catalog by its token: a chip
  * restored before the catalog loaded holds only a guess from the token.
+ * A picked plugin server also holds its URL: another plugin can take the name.
  */
 export function resolveMcpServerName(
 	chip: ComposerChip,
-	servers: readonly Pick<McpServerEntry, "name" | "agent" | "scope">[],
+	servers: readonly Pick<McpServerEntry, "name" | "agent" | "scope" | "url">[],
 	agent: string | undefined,
 ): string | null {
 	const fallback = mcpServerOfChip(chip);
 	if (fallback === null) return null;
-	const server = servers.find(
-		(candidate) =>
-			candidate.agent === agent &&
-			mcpServerToken(candidate, servers) === chip.serialized,
+	const { url } = chip.data as Partial<McpChipData>;
+	const ofAgent = servers.filter((candidate) => candidate.agent === agent);
+	const named = ofAgent.find(
+		(candidate) => mcpServerToken(candidate, servers) === chip.serialized,
 	);
-	return server?.name ?? fallback;
+	if (url && named?.url !== url) {
+		const moved = ofAgent.find((candidate) => candidate.url === url);
+		if (moved || named) return moved?.name ?? null;
+	}
+	return named?.name ?? fallback;
 }
 
 interface McpTokenMatch {

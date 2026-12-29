@@ -1,5 +1,6 @@
 import type { Dev } from "@superset/chats-core";
 import { useNavigate } from "@tanstack/react-router";
+import { onePerName } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
 	DevPluginsSection,
@@ -26,10 +27,12 @@ export function ChatPluginsPage({ devs, named, onSave }: ChatPluginsPageProps) {
 		{ includeOrganization: true },
 		{ staleTime: 60_000, enabled: isOwner },
 	);
-	const installed = list.data?.filter(
+	const usable = list.data?.filter(
 		(plugin) =>
 			plugin.installed && plugin.enabled && plugin.name !== "superset",
 	);
+	// A Dev keeps its plugins by name, so one name is one switch.
+	const installed = usable && onePerName(usable);
 	return (
 		<div className="flex flex-col gap-6 px-4 pb-8">
 			{editableFirst.map((dev) => (

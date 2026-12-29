@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { usePresetIcon } from "renderer/assets/app-icons/preset-icons";
 import { ConnectorSection } from "../../ConnectorSection";
-import { useConnector } from "../../hooks/useConnector";
+import { type ConnectingPlugin, useConnector } from "../../hooks/useConnector";
 
 interface ConnectConnectorDialogProps {
 	slug: string | null;
@@ -17,7 +17,7 @@ interface ConnectConnectorDialogProps {
 	author?: string | null;
 	organizationId?: string | null;
 	connectOnly?: boolean;
-	plugin?: string;
+	plugin?: ConnectingPlugin;
 	onConnected?: () => void;
 	onOpenChange: (open: boolean) => void;
 }
@@ -72,7 +72,7 @@ function DialogBody({
 	author?: string | null;
 	organizationId?: string | null;
 	connectOnly: boolean;
-	plugin?: string;
+	plugin?: ConnectingPlugin;
 	onConnected: () => void;
 }) {
 	const { t } = useLingui();

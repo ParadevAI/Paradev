@@ -347,6 +347,58 @@ describe("syncOrganizationPluginSource", () => {
 		expect(writtenMeanwhile[0]?.contentHash).toBe("theirs");
 	});
 
+	describe("a plugin with the name of a Paradev plugin", () => {
+		const neonRow = (overrides: Partial<PluginRow> = {}): PluginRow => ({
+			id: "neon",
+			organizationId: ORG,
+			sourceId: SOURCE.id,
+			name: "neon",
+			version: "1.0.0",
+			contentHash: "old",
+			removedFromSourceAt: null,
+			...overrides,
+		});
+		const syncNeon = () =>
+			syncOrganizationPluginSource(
+				SOURCE.id,
+				{},
+				repo("sha-1", {
+					".agent-marketplace.json": marketplace("neon"),
+					...plugin("neon", "1.1.0"),
+				}),
+			);
+
+		test("keeps updating when this source already has it", async () => {
+			plugins.push(neonRow());
+			const result = await syncNeon();
+			expect(result?.problems).toEqual([]);
+			expect(result?.synced).toEqual(["neon"]);
+			expect(plugins[0]?.version).toBe("1.1.0");
+		});
+
+		test("comes back when it left this source and returned", async () => {
+			plugins.push(neonRow({ removedFromSourceAt: new Date(0) }));
+			const result = await syncNeon();
+			expect(result?.synced).toEqual(["neon"]);
+			expect(plugins[0]?.removedFromSourceAt).toBeNull();
+		});
+
+		test("is refused when it is new", async () => {
+			const result = await syncNeon();
+			expect(result?.synced).toEqual([]);
+			expect(result?.problems[0]?.reason).toContain("name of a Paradev plugin");
+			expect(plugins).toEqual([]);
+		});
+
+		test("is refused from a second source", async () => {
+			plugins.push(neonRow({ sourceId: "source-2" }));
+			const result = await syncNeon();
+			expect(result?.synced).toEqual([]);
+			expect(result?.problems[0]?.reason).toContain("another source");
+			expect(plugins[0]?.version).toBe("1.0.0");
+		});
+	});
+
 	test("an invalid entry for a plugin this source owns is not marked as gone", async () => {
 		plugins.push({
 			id: "tools",

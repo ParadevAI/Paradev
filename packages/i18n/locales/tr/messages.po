@@ -494,7 +494,7 @@ msgstr "{0} henüz bu şekilde oturum açamıyor."
 msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
 msgstr "{0} geliştirici ajan kullanımına göre sıralanıyor. Son 30 gününüz zaten sayılıyor, yalnızca gizli. Yalnızca token sayıları ve model adları; repo adları, dosya yolları veya prompt'lar yok."
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName({ name, marketplace })
 #. placeholder {0}: variables.name
 msgid "{0} disabled"
 msgstr "{0} devre dışı bırakıldı"
@@ -517,7 +517,7 @@ msgstr "{1} ile biten {0}"
 msgid "{0} files already exist in {where}. Do you want to replace them?"
 msgstr "{where} konumunda {0} dosya zaten var. Bunları değiştirmek istiyor musunuz?"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} installed"
 msgstr "{0} kuruldu"
 
@@ -560,8 +560,8 @@ msgstr "{0} açık kaynaktır, bu yüzden hiçbir zaman bağımlı kalmazsınız
 msgid "{0} is running host service {1} — this app needs {2} or newer. Update {appName} on that machine."
 msgstr "{0} üzerinde host hizmeti {1} çalışıyor — bu uygulama {2} veya daha yenisini gerektiriyor. O makinede {appName}'i güncelleyin."
 
-#. placeholder {0}: displayName(name)
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
+#. placeholder {0}: displayName({ name, marketplace })
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} bu makinede kurulu, ancak hesabınızda değil"
 
@@ -648,11 +648,11 @@ msgstr "{1} tarihinde {0} token"
 msgid "{0} tokens over {1} active days"
 msgstr "{1} aktif günde {0} token"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} uninstalled"
 msgstr "{0} kaldırıldı"
 
-#. placeholder {0}: displayName(variables.name)
+#. placeholder {0}: displayName(variables)
 msgid "{0} updated"
 msgstr "{0} güncellendi"
 
@@ -2666,7 +2666,7 @@ msgstr "Ajanlar"
 msgid "Agents and workspaces"
 msgstr "Ajanlar ve çalışma alanları"
 
-#. placeholder {0}: displayName(name)
+#. placeholder {0}: displayName(plugin)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Ajanlar {0} araçlarına erişemiyor"
 

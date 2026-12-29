@@ -51,9 +51,7 @@ export function PluginConnectCard({
 	/** Nothing from the user came after the call. */
 	latest: boolean;
 }) {
-	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog({
-		allMarketplaces: true,
-	});
+	const { plugins: catalog, isLoading: catalogLoading } = usePluginCatalog();
 	const transcriptPlugins = useTranscriptPlugins();
 	const harness = useTranscriptHarness();
 	const navigate = useNavigate();
@@ -177,7 +175,7 @@ export function PluginConnectCard({
 		methods.length === 1 && onlyMethod && onlyMethod.type !== "api_key";
 
 	const signIn = () => {
-		if (browserOnly) openOAuth(onlyMethod.type, entry?.name ?? pluginName);
+		if (browserOnly) openOAuth(onlyMethod.type, entry);
 		else setDialogOpen(true);
 	};
 

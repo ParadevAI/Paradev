@@ -29,11 +29,15 @@ export interface CallPageToolDeps {
 		pageId: string,
 		userId: string,
 		plugin: string,
-	): Promise<{ connectionId: string | null } | null>;
+	): Promise<{
+		connectionId: string | null;
+		marketplace: string | null;
+	} | null>;
 	resolveTarget(request: {
 		userId: string;
 		organizationId: string | null;
 		plugin: string;
+		marketplace?: string;
 		connectionId?: string | null;
 	}): Promise<PluginTarget>;
 	callTool(
@@ -44,12 +48,25 @@ export interface CallPageToolDeps {
 	pluginInfo(
 		userId: string,
 		plugin: string,
-	): Promise<{ label: string; accountless: boolean } | null>;
+		marketplace?: string,
+	): Promise<{
+		label: string;
+		accountless: boolean;
+		marketplace: string;
+	} | null>;
+	/** The one same-named install that can use the approved connection, or null. */
+	approvedMarketplace(
+		userId: string,
+		organizationId: string,
+		plugin: string,
+		connectionId: string,
+	): Promise<string | null>;
 	pinGrant(
 		pageId: string,
 		userId: string,
 		plugin: string,
 		connectionId: string,
+		marketplace: string,
 	): Promise<boolean>;
 }
 
@@ -121,17 +138,25 @@ function toolErrorMessage({ content }: { content?: unknown }): string {
 
 type Resolved = { target: PluginTarget } | { reply: PageToolServerReply };
 
+interface DescribedPlugin {
+	pluginLabel: string;
+	marketplace: string;
+}
+
 async function resolveGranted(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
-	pluginLabel: string,
+	described: DescribedPlugin,
+	marketplace: string | undefined,
 	connectionId: string | null,
 ): Promise<Resolved> {
+	const { pluginLabel } = described;
 	const resolve = (id: string | null) =>
 		deps.resolveTarget({
 			userId: input.userId,
 			organizationId: input.organizationId,
 			plugin: input.plugin,
+			marketplace,
 			connectionId: id,
 		});
 
@@ -145,7 +170,7 @@ async function resolveGranted(
 				return {
 					reply: {
 						status: "needs_account",
-						pluginLabel,
+						...described,
 						accounts: [
 							{
 								connectionId: account.connectionId,
@@ -192,7 +217,7 @@ async function resolveGranted(
 			connectionId: account.connectionId,
 			label: accountLabel(account),
 		}));
-		return { reply: { status: "needs_account", pluginLabel, accounts } };
+		return { reply: { status: "needs_account", ...described, accounts } };
 	}
 	return { target };
 }
@@ -201,43 +226,75 @@ export async function callPageTool(
 	deps: CallPageToolDeps,
 	input: CallPageToolInput,
 ): Promise<PageToolServerReply> {
-	const plugin = await deps.pluginInfo(input.userId, input.plugin);
+	const findGrant = () =>
+		deps.findGrant(input.pageId, input.userId, input.plugin);
+	let grant: Awaited<ReturnType<typeof findGrant>> | undefined;
+	let marketplace: string | undefined;
+	let plugin: Awaited<ReturnType<CallPageToolDeps["pluginInfo"]>>;
+	try {
+		plugin = await deps.pluginInfo(input.userId, input.plugin);
+	} catch (error) {
+		if (!(error instanceof AmbiguousPluginError)) throw error;
+		grant = await findGrant();
+		const approved =
+			grant?.marketplace ??
+			(grant?.connectionId
+				? await deps.approvedMarketplace(
+						input.userId,
+						input.organizationId,
+						input.plugin,
+						grant.connectionId,
+					)
+				: null);
+		if (!approved) {
+			return { status: "error", code: "invalid", message: error.message };
+		}
+		marketplace = approved;
+		plugin = await deps.pluginInfo(input.userId, input.plugin, marketplace);
+	}
 	if (plugin === null) {
 		return { status: "error", code: "invalid", message: "Unknown plugin" };
 	}
-	const pluginLabel = plugin.label;
+	const described = {
+		pluginLabel: plugin.label,
+		marketplace: plugin.marketplace,
+	};
 	const needsGrant: PageToolServerReply = plugin.accountless
-		? { status: "needs_grant", pluginLabel, accountless: true }
-		: { status: "needs_grant", pluginLabel };
-	const grant = await deps.findGrant(input.pageId, input.userId, input.plugin);
-	if (!grant) return needsGrant;
+		? { status: "needs_grant", ...described, accountless: true }
+		: { status: "needs_grant", ...described };
+	type Grant = Awaited<ReturnType<typeof findGrant>>;
+	const covers = (found: Grant): found is NonNullable<Grant> =>
+		found !== null &&
+		(found.marketplace === null || found.marketplace === described.marketplace);
+	const resolveFor = (found: NonNullable<Grant>) =>
+		resolveGranted(
+			deps,
+			input,
+			described,
+			found.marketplace ?? marketplace,
+			found.connectionId,
+		);
+	grant ??= await findGrant();
+	if (!covers(grant)) return needsGrant;
 
-	let resolved = await resolveGranted(
-		deps,
-		input,
-		pluginLabel,
-		grant.connectionId,
-	);
+	let resolved = await resolveFor(grant);
 	if ("reply" in resolved) return resolved.reply;
 
 	const pin = grant.connectionId ? null : pinForGrant(resolved.target);
 	if (
 		pin &&
-		!(await deps.pinGrant(input.pageId, input.userId, input.plugin, pin))
-	) {
-		const saved = await deps.findGrant(
+		!(await deps.pinGrant(
 			input.pageId,
 			input.userId,
 			input.plugin,
-		);
-		if (!saved) return needsGrant;
+			pin,
+			resolved.target.marketplace,
+		))
+	) {
+		const saved = await findGrant();
+		if (!covers(saved)) return needsGrant;
 		if (saved.connectionId !== pin) {
-			resolved = await resolveGranted(
-				deps,
-				input,
-				pluginLabel,
-				saved.connectionId,
-			);
+			resolved = await resolveFor(saved);
 			if ("reply" in resolved) return resolved.reply;
 		}
 	}

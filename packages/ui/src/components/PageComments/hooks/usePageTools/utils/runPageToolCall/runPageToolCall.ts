@@ -7,7 +7,11 @@ import type {
 
 export interface PageToolHost {
 	callTool(request: PageToolCallRequest): Promise<PageToolServerReply>;
-	grant(input: { plugin: string; connectionId?: string }): Promise<void>;
+	grant(input: {
+		plugin: string;
+		marketplace?: string;
+		connectionId?: string;
+	}): Promise<void>;
 	install(plugin: string): Promise<void>;
 	openUrl(url: string): void;
 }
@@ -75,8 +79,12 @@ export function createPageToolRunner(
 		return answer;
 	};
 
-	const askOnce = (plugin: string, prompt: PageToolPrompt) => {
-		const key = `${prompt.kind}:${plugin}`;
+	const askOnce = (
+		plugin: string,
+		prompt: PageToolPrompt,
+		marketplace = "",
+	) => {
+		const key = `${prompt.kind}:${plugin}:${marketplace}`;
 		let answer = asking.get(key);
 		if (!answer) {
 			answer = (
@@ -161,7 +169,14 @@ export function createPageToolRunner(
 										accounts: reply.accounts,
 									};
 					const answer = await keptAlive(
-						() => askOnce(plugin, prompt),
+						() =>
+							askOnce(
+								plugin,
+								prompt,
+								reply.status === "needs_install"
+									? undefined
+									: reply.marketplace,
+							),
 						onPending,
 					);
 					if (!answer.allow) {
@@ -176,9 +191,13 @@ export function createPageToolRunner(
 					try {
 						await keptAlive(
 							() =>
-								prompt.kind === "install"
+								reply.status === "needs_install"
 									? host.install(plugin)
-									: host.grant({ plugin, connectionId: answer.connectionId }),
+									: host.grant({
+											plugin,
+											marketplace: reply.marketplace,
+											connectionId: answer.connectionId,
+										}),
 							onPending,
 						);
 					} catch (error) {

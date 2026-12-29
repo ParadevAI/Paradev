@@ -2597,6 +2597,7 @@ export const pageToolGrants = pgTable(
 			.notNull()
 			.references(() => users.id, { onDelete: "cascade" }),
 		plugin: text().notNull(),
+		marketplace: text(),
 		connectionId: uuid("connection_id"),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()

@@ -21,11 +21,20 @@ import { isInternalHost } from "./internal-host";
 
 export class OrganizationPluginError extends Error {}
 
+interface PluginRuleOptions {
+	/** The source already has a plugin with this name, perhaps from before Paradev shipped one. */
+	alreadyPublished?: boolean;
+}
+
 /** Why an organization may not offer this manifest, or null when it may. A plugin with no tools, only skills and commands, is fine. */
 export function organizationPluginProblem(
 	manifest: PluginManifest,
+	{ alreadyPublished = false }: PluginRuleOptions = {},
 ): string | null {
-	if (PLUGIN_CATALOG.some((plugin) => plugin.name === manifest.name)) {
+	if (
+		!alreadyPublished &&
+		PLUGIN_CATALOG.some((plugin) => plugin.name === manifest.name)
+	) {
 		return `"${manifest.name}" is the name of a Paradev plugin`;
 	}
 
@@ -119,7 +128,10 @@ export function organizationPluginIcon(
 }
 
 /** The manifest a bundle carries, after every rule an organization plugin must pass. */
-export function readOrganizationBundle(bundle: Uint8Array): PluginManifest {
+export function readOrganizationBundle(
+	bundle: Uint8Array,
+	options?: PluginRuleOptions,
+): PluginManifest {
 	let raw: unknown;
 	try {
 		raw = JSON.parse(
@@ -143,7 +155,7 @@ export function readOrganizationBundle(bundle: Uint8Array): PluginManifest {
 		);
 	}
 	const manifest = parsed.data as PluginManifest;
-	const problem = organizationPluginProblem(manifest);
+	const problem = organizationPluginProblem(manifest, options);
 	if (problem) throw new OrganizationPluginError(problem);
 	return manifest;
 }

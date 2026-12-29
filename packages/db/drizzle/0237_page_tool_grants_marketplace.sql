@@ -1,0 +1,1 @@
+ALTER TABLE "page_tool_grants" ADD COLUMN "marketplace" text;

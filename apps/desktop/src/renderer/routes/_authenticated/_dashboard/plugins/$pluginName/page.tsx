@@ -6,32 +6,16 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
-import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
+import { onePerName, usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
-import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { PluginDetail } from "./components/PluginDetail";
-
-export type PluginDetailSearch = {
-	marketplace?: string;
-	connect?: boolean;
-	connected?: string;
-	error?: string;
-	owner?: string;
-};
+import { pluginDetailSearch } from "./utils/pluginDetailSearch";
 
 export const Route = createFileRoute(
 	"/_authenticated/_dashboard/plugins/$pluginName/",
 )({
 	component: PluginDetailPage,
-	validateSearch: (search: Record<string, unknown>): PluginDetailSearch => ({
-		marketplace:
-			typeof search.marketplace === "string" ? search.marketplace : undefined,
-		connect: isTrueSearchParam(search.connect) ? true : undefined,
-		connected:
-			typeof search.connected === "string" ? search.connected : undefined,
-		error: typeof search.error === "string" ? search.error : undefined,
-		owner: typeof search.owner === "string" ? search.owner : undefined,
-	}),
+	validateSearch: pluginDetailSearch,
 });
 
 function useConnectOutcome(plugin: string, onConnected: () => void) {
@@ -88,20 +72,21 @@ function PluginDetailPage() {
 	const { pluginName } = Route.useParams();
 	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
 	const { connect, marketplace } = Route.useSearch();
-	const { plugins, isLoading } = usePluginCatalog({
-		allMarketplaces: Boolean(marketplace),
-	});
-	const plugin = plugins.find(
-		(entry) =>
-			entry.name === pluginName &&
-			(!marketplace || entry.marketplace === marketplace),
+	const { plugins, isLoading } = usePluginCatalog();
+	const [plugin] = onePerName(
+		plugins.filter(
+			(entry) =>
+				entry.name === pluginName &&
+				(!marketplace || entry.marketplace === marketplace),
+		),
 	);
+	const shownMarketplace = plugin?.marketplace ?? marketplace;
 	const navigate = Route.useNavigate();
 
 	const installAfterConnect = useInstallAfterConnect();
 	const onConnected = useCallback(
 		() =>
-			void installAfterConnect(pluginName, marketplace).catch(
+			void installAfterConnect(pluginName, shownMarketplace).catch(
 				(error: unknown) =>
 					console.error(
 						"[plugins] install after connect failed",
@@ -109,7 +94,7 @@ function PluginDetailPage() {
 						error,
 					),
 			),
-		[installAfterConnect, pluginName, marketplace],
+		[installAfterConnect, pluginName, shownMarketplace],
 	);
 	const [connectedCount, setConnectedCount] = useState(0);
 	const onConnectOutcome = useCallback(() => {

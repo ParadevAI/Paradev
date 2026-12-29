@@ -20,6 +20,14 @@ describe("mcpServerToken", () => {
 	});
 });
 
+describe("mcpServerChip", () => {
+	it("keeps no URL of a server that the user configured, which can hold a key", () => {
+		const url = "https://mcp.example.test/mcp?key=fake";
+		const chip = mcpServerChip({ name: "mine", url }, "@mcp/mine");
+		expect(JSON.stringify(chip)).not.toContain("example.test");
+	});
+});
+
 describe("findMcpServerTokens", () => {
 	it("finds whole tokens and leaves trailing punctuation and lookalikes alone", () => {
 		const text = "use @mcp/linear. and @mcp/local/docs, not foo@mcp/x";
@@ -42,7 +50,7 @@ describe("mcpContextLine", () => {
 describe("resolveMcpServerName", () => {
 	it("names the server a restored chip points at, not the guess from its token", () => {
 		const docs = { name: "My Docs", agent: "claude", scope: "user" } as const;
-		const guessed = mcpServerChip("My-Docs", "@mcp/My-Docs");
+		const guessed = mcpServerChip({ name: "My-Docs" }, "@mcp/My-Docs");
 
 		expect(resolveMcpServerName(guessed, [docs], "claude")).toBe("My Docs");
 		expect(resolveMcpServerName(guessed, [], "claude")).toBe("My-Docs");
@@ -52,6 +60,32 @@ describe("resolveMcpServerName", () => {
 				[docs],
 				"claude",
 			),
+		).toBeNull();
+	});
+
+	it("follows the picked server when another one takes its name", () => {
+		const server = (name: string, marketplace: string) =>
+			({
+				name,
+				agent: "claude",
+				scope: "user",
+				url: `https://api.superset.sh/mcp/plugins/${marketplace}/linear`,
+			}) as const;
+		const picked = server("linear", "organization-aaaaaaaa-1111");
+		const chip = mcpServerChip(picked, "@mcp/linear");
+
+		expect(
+			resolveMcpServerName(
+				chip,
+				[
+					server("linear", "superset"),
+					server("linear-aaaaaaaa", "organization-aaaaaaaa-1111"),
+				],
+				"claude",
+			),
+		).toBe("linear-aaaaaaaa");
+		expect(
+			resolveMcpServerName(chip, [server("linear", "superset")], "claude"),
 		).toBeNull();
 	});
 });

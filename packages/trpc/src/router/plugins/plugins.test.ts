@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
-import { connections, members, pluginInstalls } from "@superset/db/schema";
+import {
+	connections,
+	members,
+	organizationPlugins,
+	pluginInstalls,
+} from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -15,6 +20,7 @@ interface InstallRow {
 	pluginName: string;
 	manifest: unknown;
 	organizationId?: string;
+	organizationPluginId?: string;
 	policy?: Record<string, string>;
 }
 
@@ -40,6 +46,8 @@ const inReach = (values: unknown[], organizationId: string | undefined) => {
 
 let installs: InstallRow[] = [];
 let live: ConnectionRow[] = [];
+let publishedIn: string | null = null;
+let role: string | null = "member";
 let forgotten: string[] = [];
 let installRecordCalls: unknown[][] = [];
 
@@ -67,16 +75,20 @@ stub(db, {
 				return this;
 			},
 			where: (condition: SQL) => {
-				if (table === members) return rows([{ role: "member" }]);
+				if (table === members) return rows(role ? [{ role }] : []);
 				if (table === connections) {
 					const values = bound(condition);
+					const connectors = values.filter(
+						(value) => value !== USER_ID && !ORGS.includes(value as string),
+					);
 					return rows(
 						live
 							.filter(
 								(row) =>
 									row.connectedByUserId === USER_ID &&
 									row.disconnectedAt === null &&
-									inReach(values, row.organizationId),
+									inReach(values, row.organizationId) &&
+									(!connectors.length || connectors.includes(row.connector)),
 							)
 							.map((row) => ({
 								id: row.id,
@@ -86,11 +98,29 @@ stub(db, {
 							})),
 					);
 				}
+				if (table === organizationPlugins && publishedIn) {
+					const { sql, params } = dialect.sqlToQuery(condition);
+					const isReadable =
+						!sql.includes("false") &&
+						params.includes(installs[0]?.organizationPluginId);
+					if (!isReadable) return rows([]);
+					return rows([
+						{
+							manifest: installs[0]?.manifest,
+							organizationId: publishedIn,
+						},
+					]);
+				}
 				if (table !== pluginInstalls) return rows([]);
 				const values = bound(condition);
+				const marketplaces = values.filter((value) =>
+					installs.some((row) => row.marketplace === value),
+				);
 				return rows(
 					installs.filter(
-						(row) => values.includes(row.id) || values.includes(row.userId),
+						(row) =>
+							(values.includes(row.id) || values.includes(row.userId)) &&
+							(!marketplaces.length || marketplaces.includes(row.marketplace)),
 					),
 				);
 			},
@@ -181,6 +211,8 @@ const connection = (
 beforeEach(() => {
 	installs = [];
 	live = [];
+	publishedIn = null;
+	role = "member";
 	forgotten = [];
 });
 
@@ -289,6 +321,31 @@ describe("plugins.list", () => {
 		).toEqual(["acme/notes"]);
 	});
 
+	test("a plugin whose account a same-named install holds still counts as connected", async () => {
+		installs = [
+			install({
+				marketplace: `organization-${ORG}`,
+				manifest: {
+					name: "notion",
+					version: "1.0.0",
+					extensions: { superset: { connector: { slug: "notion_mcp" } } },
+				},
+			}),
+		];
+		live = [connection("conn-mcp", "notion_mcp")];
+
+		const plugins = await caller.plugins.list();
+		const paradev = plugins.find(
+			(plugin) => plugin.name === "notion" && plugin.marketplace === "superset",
+		);
+
+		expect(paradev).toMatchObject({
+			installed: false,
+			connections: [],
+			connectorConnected: true,
+		});
+	});
+
 	test("a first-party install does not hide the shared connection from its sibling plugin", async () => {
 		installs = [
 			install({
@@ -311,6 +368,92 @@ describe("plugins.list", () => {
 		expect(calendar?.connections.map((held) => held.id)).toEqual([
 			"conn-google",
 		]);
+	});
+});
+
+describe("plugins.connections.list for one plugin", () => {
+	const organizationNotion = (connector?: string) =>
+		install({
+			id: "install-notion-org",
+			marketplace: `organization-${ORG}`,
+			manifest: {
+				name: "notion",
+				version: "1.0.0",
+				extensions: {
+					superset: connector ? { connector: { slug: connector } } : {},
+				},
+			},
+		});
+	const listed = async (input: { plugin: string; marketplace?: string }) =>
+		(await caller.plugins.connections.list(input)).map((row) => row.plugin);
+
+	beforeEach(() => {
+		live = [
+			connection("conn-notion", "notion_mcp"),
+			connection("conn-neon", "neon_mcp"),
+			connection("conn-linear", "linear"),
+		];
+	});
+
+	test("two same-named installs list the connections of both, and no others", async () => {
+		installs = [install(), organizationNotion("neon_mcp")];
+
+		expect(await listed({ plugin: "notion" })).toEqual([
+			"notion_mcp",
+			"neon_mcp",
+		]);
+	});
+
+	test("a marketplace picks one of two same-named installs", async () => {
+		installs = [install(), organizationNotion("neon_mcp")];
+
+		expect(
+			await listed({ plugin: "notion", marketplace: `organization-${ORG}` }),
+		).toEqual(["neon_mcp"]);
+	});
+
+	describe("of an install from another organization", () => {
+		const input = {
+			plugin: "notion",
+			marketplace: `organization-${OTHER_ORG}`,
+		};
+
+		beforeEach(() => {
+			publishedIn = OTHER_ORG;
+			installs = [
+				{
+					...organizationNotion("neon_mcp"),
+					marketplace: input.marketplace,
+					organizationId: OTHER_ORG,
+					organizationPluginId: "plugin-1",
+				},
+			];
+			live = [
+				connection("conn-here", "neon_mcp"),
+				connection("conn-there", "neon_mcp", USER_ID, OTHER_ORG),
+				connection("conn-theirs", "neon_mcp", "user-2", OTHER_ORG),
+			];
+		});
+
+		test("lists the caller's accounts there, which are the ones it can use", async () => {
+			const listed = await caller.plugins.connections.list(input);
+			expect(listed.map((row) => row.id)).toEqual(["conn-there"]);
+		});
+
+		test("lists nothing to someone who left that organization", async () => {
+			role = null;
+			expect(await caller.plugins.connections.list(input)).toEqual([]);
+		});
+
+		test("lists nothing to a cloud workspace, which stays in its own organization", async () => {
+			expect(await box.plugins.connections.list(input)).toEqual([]);
+		});
+	});
+
+	test("an install that uses no connection lists none", async () => {
+		installs = [organizationNotion()];
+
+		expect(await listed({ plugin: "notion" })).toEqual([]);
 	});
 });
 

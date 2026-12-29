@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
 import { env } from "renderer/env.renderer";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import {
+	type ConnectingPlugin,
+	connectorConnectUrl,
+} from "./utils/connectorConnectUrl";
 
 const POLL_MS = 5_000;
 
@@ -98,14 +102,15 @@ export function useConnector(
 		onSettled: invalidate,
 	});
 
-	const openOAuth = (method: string, plugin?: string) => {
-		const url = new URL(
-			`${env.NEXT_PUBLIC_API_URL}/api/connectors/${slug}/connect`,
-		);
-		url.searchParams.set("organizationId", organizationId);
-		url.searchParams.set("method", method);
-		if (plugin) url.searchParams.set("plugin", plugin);
-		window.open(url.toString(), "_blank", "noopener,noreferrer");
+	const openOAuth = (method: string, plugin?: ConnectingPlugin) => {
+		const url = connectorConnectUrl({
+			apiUrl: env.NEXT_PUBLIC_API_URL,
+			slug,
+			organizationId,
+			method,
+			plugin,
+		});
+		window.open(url, "_blank", "noopener,noreferrer");
 	};
 
 	return {

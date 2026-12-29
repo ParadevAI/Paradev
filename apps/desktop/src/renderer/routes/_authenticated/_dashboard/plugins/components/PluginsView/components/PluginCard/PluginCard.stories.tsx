@@ -23,6 +23,7 @@ function plugin(overrides: Partial<CatalogPlugin>): CatalogPlugin {
 		updateAvailable: false,
 		accounts: [],
 		connections: [],
+		connectorConnected: false,
 		pluginSkills: [{ name: "deploy", description: "Deploy a service." }],
 		homepage: null,
 		author: null,

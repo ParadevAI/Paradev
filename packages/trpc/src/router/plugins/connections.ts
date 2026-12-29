@@ -81,12 +81,12 @@ export class AmbiguousPluginError extends Error {
 	}
 }
 
-export async function installedPlugin(
+async function enabledInstalls(
 	userId: string,
 	pluginName: string,
 	marketplace?: string,
-): Promise<InstalledPlugin | null> {
-	const rows = await db
+) {
+	return await db
 		.select({
 			id: pluginInstalls.id,
 			manifest: pluginInstalls.manifest,
@@ -103,9 +103,15 @@ export async function installedPlugin(
 				marketplace ? eq(pluginInstalls.marketplace, marketplace) : undefined,
 			),
 		)
-		.orderBy(asc(pluginInstalls.marketplace))
-		.limit(2);
+		.orderBy(asc(pluginInstalls.marketplace));
+}
 
+export async function installedPlugin(
+	userId: string,
+	pluginName: string,
+	marketplace?: string,
+): Promise<InstalledPlugin | null> {
+	const rows = await enabledInstalls(userId, pluginName, marketplace);
 	if (rows.length > 1) {
 		throw new AmbiguousPluginError(
 			pluginName,
@@ -116,6 +122,40 @@ export async function installedPlugin(
 	const row = rows[0];
 	if (!row) return null;
 	return resolveInstall(userId, row, pluginName);
+}
+
+async function resolveInstalls(
+	userId: string,
+	rows: Awaited<ReturnType<typeof enabledInstalls>>,
+	pluginName: string,
+): Promise<InstalledPlugin[]> {
+	const installs = await Promise.all(
+		rows.map((row) => resolveInstall(userId, row, pluginName)),
+	);
+	return installs.filter((install) => install !== null);
+}
+
+/** The connector of every enabled install with this name and the organization it belongs to, or null when the name alone matches no install. */
+export async function installedConnectors(
+	userId: string,
+	pluginName: string,
+	marketplace?: string,
+): Promise<{ connector: string; organizationId?: string }[] | null> {
+	const rows = await enabledInstalls(userId, pluginName, marketplace);
+	if (!rows.length) return marketplace ? [] : null;
+	const installs = await resolveInstalls(userId, rows, pluginName);
+	return installs.flatMap(({ connector, organizationId }) =>
+		connector ? [{ connector, organizationId }] : [],
+	);
+}
+
+/** Every enabled install with this name that the user may still run. */
+export async function enabledPlugins(
+	userId: string,
+	pluginName: string,
+): Promise<InstalledPlugin[]> {
+	const rows = await enabledInstalls(userId, pluginName);
+	return resolveInstalls(userId, rows, pluginName);
 }
 
 /** The caller's account installs and those of the organization it acts in. */

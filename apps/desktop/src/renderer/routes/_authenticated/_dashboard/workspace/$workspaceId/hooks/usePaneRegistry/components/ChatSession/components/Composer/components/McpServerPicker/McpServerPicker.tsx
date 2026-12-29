@@ -44,7 +44,7 @@ type McpServerPickerProps = {
 	workspaceId: string;
 	presetId: string;
 	sessionId: string | undefined;
-	/** Plugins installed from this picker before this machine's config caught up. */
+	/** `name@marketplace` of plugins installed from this picker before this machine's config caught up. */
 	installedHere: ReadonlySet<string>;
 	onPick: (chip: ComposerChip) => void;
 	onAction: (row: McpPickerActionRow) => void;
@@ -212,7 +212,7 @@ export function McpServerPicker({
 									if (row.kind === "available") {
 										onPick(
 											mcpServerChip(
-												row.server.name,
+												row.server,
 												mcpServerToken(row.server, servers),
 												mcpServerIconUrl(
 													row.server.agent,

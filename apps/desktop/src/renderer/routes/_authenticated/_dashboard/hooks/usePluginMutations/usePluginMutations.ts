@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	DEFAULT_MARKETPLACE,
 	getPluginByName,
 	organizationIdOfMarketplace,
 } from "@superset/shared/plugins";
@@ -13,22 +14,29 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { posthog } from "renderer/lib/posthog";
 
-const displayName = (name: string) =>
-	getPluginByName(name)?.interface.displayName ?? name;
+interface PluginRef {
+	name: string;
+	marketplace?: string;
+}
 
-function usePendingNames(mutationKey: unknown[]): string[] {
+const isSamePlugin = (a: PluginRef, b: PluginRef) =>
+	a.name === b.name &&
+	(a.marketplace ?? DEFAULT_MARKETPLACE) ===
+		(b.marketplace ?? DEFAULT_MARKETPLACE);
+
+function usePendingMutations(mutationKey: unknown[]): PluginRef[] {
 	return useMutationState({
 		filters: { mutationKey, status: "pending" },
-		select: (mutation) => (mutation.state.variables as { name: string }).name,
+		select: (mutation) => mutation.state.variables as PluginRef,
 	});
 }
 
-function usePendingPluginNames(): string[] {
+function usePendingPlugins(): PluginRef[] {
 	return [
-		...usePendingNames(getMutationKey(electronTrpc.plugins.install)),
-		...usePendingNames(getMutationKey(electronTrpc.plugins.uninstall)),
-		...usePendingNames(getMutationKey(electronTrpc.plugins.setEnabled)),
-		...usePendingNames(getMutationKey(cloudTrpc.plugins.install)),
+		...usePendingMutations(getMutationKey(electronTrpc.plugins.install)),
+		...usePendingMutations(getMutationKey(electronTrpc.plugins.uninstall)),
+		...usePendingMutations(getMutationKey(electronTrpc.plugins.setEnabled)),
+		...usePendingMutations(getMutationKey(cloudTrpc.plugins.install)),
 	];
 }
 
@@ -38,7 +46,7 @@ export function usePluginMutations() {
 	const utils = cloudTrpc.useUtils();
 	const machineUtils = electronTrpc.useUtils();
 	const navigate = useNavigate();
-	const pendingPluginNames = usePendingPluginNames();
+	const pendingPlugins = usePendingPlugins();
 
 	const accountInstall = cloudTrpc.plugins.install.useMutation();
 	const accountUninstall = cloudTrpc.plugins.uninstall.useMutation();
@@ -55,20 +63,24 @@ export function usePluginMutations() {
 
 	const machineSetEnabled = electronTrpc.plugins.setEnabled.useMutation();
 
-	const wasDisabled = (name: string, marketplace?: string) =>
+	const listed = (plugin: PluginRef) =>
 		utils.plugins.list
 			.getData(INCLUDE_ORGANIZATION)
-			?.some(
-				(row) =>
-					row.name === name &&
-					(!marketplace || row.marketplace === marketplace) &&
-					row.installed &&
-					!row.enabled,
-			) ?? false;
+			?.find((row) => isSamePlugin(row, plugin));
+
+	const displayName = (plugin: PluginRef) =>
+		listed(plugin)?.displayName ??
+		getPluginByName(plugin.name)?.interface.displayName ??
+		plugin.name;
+
+	const wasDisabled = (name: string, marketplace: string) => {
+		const row = listed({ name, marketplace });
+		return row?.installed === true && !row.enabled;
+	};
 
 	const syncAccountInstall = async (
 		name: string,
-		marketplace: string | undefined,
+		marketplace: string,
 		reenable: boolean,
 	): Promise<boolean> => {
 		try {
@@ -89,7 +101,7 @@ export function usePluginMutations() {
 		} catch (error) {
 			toast.warning(
 				t({
-					message: `${displayName(name)} is set up on this machine, but not on your account`,
+					message: `${displayName({ name, marketplace })} is set up on this machine, but not on your account`,
 				}),
 				{ description: errorMessage(error) },
 			);
@@ -99,11 +111,11 @@ export function usePluginMutations() {
 		}
 	};
 
-	const warnUnreachableTools = (name: string, mcpError: string | null) => {
+	const warnUnreachableTools = (plugin: PluginRef, mcpError: string | null) => {
 		if (!mcpError) return;
 		toast.warning(
 			t({
-				message: `Agents cannot reach ${displayName(name)}'s tools`,
+				message: `Agents cannot reach ${displayName(plugin)}'s tools`,
 			}),
 			{ description: mcpError },
 		);
@@ -112,10 +124,10 @@ export function usePluginMutations() {
 	const installMutation = electronTrpc.plugins.install.useMutation({
 		onSuccess: (data, variables) => {
 			posthog.capture("plugin_installed", { plugin: variables.name });
-			warnUnreachableTools(variables.name, data.mcpError);
+			warnUnreachableTools(variables, data.mcpError);
 			toast.success(
 				t({
-					message: `${displayName(variables.name)} installed`,
+					message: `${displayName(variables)} installed`,
 				}),
 				{
 					description: t({
@@ -157,7 +169,7 @@ export function usePluginMutations() {
 				}
 				toast.warning(
 					t({
-						message: `${displayName(variables.name)} is set up on this machine, but not on your account`,
+						message: `${displayName(variables)} is set up on this machine, but not on your account`,
 					}),
 					{ description: errorMessage(error) },
 				);
@@ -167,7 +179,7 @@ export function usePluginMutations() {
 			posthog.capture("plugin_uninstalled", { plugin: variables.name });
 			toast.warning(
 				t({
-					message: `${displayName(variables.name)} uninstalled`,
+					message: `${displayName(variables)} uninstalled`,
 				}),
 				{
 					description:
@@ -190,10 +202,10 @@ export function usePluginMutations() {
 	const updateMutation = electronTrpc.plugins.install.useMutation({
 		onSuccess: (data, variables) => {
 			posthog.capture("plugin_updated", { plugin: variables.name });
-			warnUnreachableTools(variables.name, data.mcpError);
+			warnUnreachableTools(variables, data.mcpError);
 			toast.success(
 				t({
-					message: `${displayName(variables.name)} updated`,
+					message: `${displayName(variables)} updated`,
 				}),
 				{
 					description: t({
@@ -214,7 +226,7 @@ export function usePluginMutations() {
 
 	const install = async (
 		name: string,
-		marketplace?: string,
+		marketplace: string = DEFAULT_MARKETPLACE,
 		options?: { disabled?: boolean },
 	): Promise<boolean> => {
 		const reenable = options?.disabled ?? wasDisabled(name, marketplace);
@@ -222,14 +234,18 @@ export function usePluginMutations() {
 		return await syncAccountInstall(name, marketplace, reenable);
 	};
 
-	const add = async (name: string, marketplace?: string): Promise<boolean> => {
-		navigate({ to: "/plugins/$pluginName", params: { pluginName: name } });
+	const add = async (name: string, marketplace: string): Promise<boolean> => {
+		navigate({
+			to: "/plugins/$pluginName",
+			params: { pluginName: name },
+			search: { marketplace },
+		});
 		return await install(name, marketplace);
 	};
 
 	const update = async (
 		name: string,
-		marketplace?: string,
+		marketplace: string,
 	): Promise<boolean> => {
 		const reenable = wasDisabled(name, marketplace);
 		await updateMutation.mutateAsync({ name, marketplace });
@@ -249,9 +265,12 @@ export function usePluginMutations() {
 				enabled: false,
 			});
 			posthog.capture("plugin_disabled", { plugin: name });
-			toast.success(t({ message: `${displayName(name)} disabled` }), {
-				description: t({ message: "Takes effect in new agent sessions." }),
-			});
+			toast.success(
+				t({ message: `${displayName({ name, marketplace })} disabled` }),
+				{
+					description: t({ message: "Takes effect in new agent sessions." }),
+				},
+			);
 		} catch (error) {
 			toast.error(t({ message: "Could not disable plugin" }), {
 				description: errorMessage(error),
@@ -268,7 +287,8 @@ export function usePluginMutations() {
 		disable,
 		uninstall: (name: string, marketplace?: string) =>
 			uninstallMutation.mutate({ name, marketplace }),
-		pendingPluginNames,
+		isPluginPending: (plugin: PluginRef) =>
+			pendingPlugins.some((pending) => isSamePlugin(pending, plugin)),
 		isBusy:
 			installMutation.isPending ||
 			updateMutation.isPending ||

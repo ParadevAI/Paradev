@@ -42,7 +42,7 @@ export function useInstallAfterConnect() {
 						entry.name === pluginName &&
 						(!marketplace || entry.marketplace === marketplace),
 				);
-				if (!row?.connector || row.connections.length === 0) return false;
+				if (!row?.connector || !row.connectorConnected) return false;
 				if (row.installed && row.enabled) return true;
 				await install(pluginName, row.marketplace, {
 					disabled: row.installed && !row.enabled,

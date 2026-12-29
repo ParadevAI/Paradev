@@ -55,12 +55,18 @@ export interface PageToolAccount {
 
 export type PageToolServerReply =
 	| { status: "ok"; result: unknown }
-	| { status: "needs_grant"; pluginLabel: string; accountless?: true }
+	| {
+			status: "needs_grant";
+			pluginLabel: string;
+			marketplace?: string;
+			accountless?: true;
+	  }
 	| { status: "needs_install"; pluginLabel: string }
 	| { status: "needs_connection"; pluginLabel: string; connectUrl: string }
 	| {
 			status: "needs_account";
 			pluginLabel: string;
+			marketplace?: string;
 			accounts: PageToolAccount[];
 	  }
 	| {

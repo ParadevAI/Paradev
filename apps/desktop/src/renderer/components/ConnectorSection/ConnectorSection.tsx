@@ -21,13 +21,13 @@ import {
 	LuUnplug,
 } from "react-icons/lu";
 import { RenameAccountDialog } from "./components/RenameAccountDialog";
-import { useConnector } from "./hooks/useConnector";
+import { type ConnectingPlugin, useConnector } from "./hooks/useConnector";
 
 interface ConnectorSectionProps {
 	slug: string;
 	organizationId?: string | null;
 	connectOnly?: boolean;
-	plugin?: string;
+	plugin?: ConnectingPlugin;
 	onConnected?: () => void;
 }
 

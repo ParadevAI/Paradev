@@ -1,4 +1,5 @@
 import { CLIError } from "@superset/cli-framework";
+import { isOrganizationMarketplace } from "@superset/shared/plugins";
 import type { RouterOutputs } from "@superset/trpc";
 import { getApiUrl } from "../config";
 import { findInstalled, type InstalledPlugin } from "./host";
@@ -13,6 +14,22 @@ interface CatalogEntry {
 	marketplace: string;
 	installed: boolean;
 	connector: string | null;
+}
+
+/** The connector of the plugin `install` picks: a bare name is never an organization's plugin here. */
+export function installTargetConnector(
+	catalog: readonly Pick<CatalogEntry, "name" | "marketplace" | "connector">[],
+	name: string,
+	marketplace?: string,
+): string | null {
+	const target = catalog.find(
+		(entry) =>
+			entry.name === name &&
+			(marketplace
+				? entry.marketplace === marketplace
+				: !isOrganizationMarketplace(entry.marketplace)),
+	);
+	return target?.connector ?? null;
 }
 
 /**

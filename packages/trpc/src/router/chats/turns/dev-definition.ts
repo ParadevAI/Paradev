@@ -24,11 +24,7 @@ import {
 	type PluginRef,
 	type SkillStore,
 } from "@superset/dev-runtime/skills";
-import {
-	DEFAULT_MARKETPLACE,
-	firstPartyManifest,
-	organizationMarketplace,
-} from "@superset/shared/plugins";
+import { organizationMarketplace } from "@superset/shared/plugins";
 import { and, eq } from "drizzle-orm";
 import { env } from "../../../env";
 import {
@@ -41,6 +37,7 @@ import { creatorPlugins } from "../../../lib/sandbox/plugins";
 import { toUser } from "../views";
 import { devPlugins, turnApps } from "./app-access";
 import { DAILY_TOKEN_LIMIT } from "./box-api";
+import { devPluginRefs } from "./dev-plugin-refs";
 
 /** The first-party plugin trees that ship with the API build, from apps/api's folder. */
 const SHIPPED_PLUGINS_DIR = join(process.cwd(), "../../plugins");
@@ -73,23 +70,7 @@ async function installedDevPlugins(
 ): Promise<PluginRef[]> {
 	if (names.length === 0) return [];
 	const installs = await creatorPlugins(ownerUserId, organizationId);
-	return names.flatMap((name): PluginRef[] => {
-		const install = installs.find((plugin) => plugin.name === name);
-		if (install)
-			return install.enabled
-				? [
-						{
-							name,
-							marketplace: install.marketplace,
-							version: install.version,
-						},
-					]
-				: [];
-		const manifest = firstPartyManifest(name);
-		return manifest
-			? [{ name, marketplace: DEFAULT_MARKETPLACE, version: manifest.version }]
-			: [];
-	});
+	return devPluginRefs(names, installs);
 }
 
 /** The same rule as the engine's: the turn is in a 1:1 between the Dev and its owner. */

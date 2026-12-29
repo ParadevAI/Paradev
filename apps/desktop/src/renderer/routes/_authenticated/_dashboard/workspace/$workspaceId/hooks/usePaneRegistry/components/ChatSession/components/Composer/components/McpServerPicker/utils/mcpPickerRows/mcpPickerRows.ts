@@ -1,5 +1,7 @@
 import type { McpServerEntry } from "@superset/shared/mcp-servers";
-import { SUPERSET_API_URL, sameMcpEndpoint } from "@superset/shared/plugins";
+import { sameMcpEndpoint } from "@superset/shared/plugins";
+import { mcpPluginEntry } from "@superset/shared/project-config";
+import { PLUGIN_PROXY_PREFIX } from "../../../../../../utils/mcpServerChips";
 import type { McpPickerPlugin } from "../../../../utils/mcpPickerPlugins";
 
 interface RowBase {
@@ -28,16 +30,22 @@ export type McpPickerRow = RowBase &
 export type McpPickerActionRow = Extract<McpPickerRow, { kind: "action" }>;
 
 const ORDER = { available: 0, action: 1, unavailable: 2 } as const;
-const PROXY_PREFIX = `${SUPERSET_API_URL}/mcp/plugins/`;
 
 function pluginOfServer(
 	server: McpServerEntry,
 	plugins: readonly McpPickerPlugin[],
 ): McpPickerPlugin | null {
 	const url = server.url;
-	if (url?.startsWith(PROXY_PREFIX)) {
-		const name = url.slice(PROXY_PREFIX.length).split("/")[1];
-		return plugins.find((candidate) => candidate.name === name) ?? null;
+	if (url?.startsWith(PLUGIN_PROXY_PREFIX)) {
+		const [marketplace, name] = url
+			.slice(PLUGIN_PROXY_PREFIX.length)
+			.split("/");
+		return (
+			plugins.find(
+				(candidate) =>
+					candidate.name === name && candidate.marketplace === marketplace,
+			) ?? null
+		);
 	}
 	return (
 		plugins.find(
@@ -79,16 +87,22 @@ function setupRows(
 	plugins: readonly McpPickerPlugin[],
 ): McpPickerRow[] {
 	const ours = servers.filter((server) => server.state !== "other-agent");
-	const configured = new Set(ours.map((server) => server.name));
-	const covered = new Set(
-		ours.flatMap((server) => pluginOfServer(server, plugins)?.name ?? []),
-	);
+	const configured = ours.map((server) => ({
+		name: server.name,
+		plugin: pluginOfServer(server, plugins),
+	}));
+	const covered = new Set(configured.map(({ plugin }) => plugin));
+	// A same-named plugin gives the name up when this one is installed.
+	const isTaken = (name: string, plugin: McpPickerPlugin) =>
+		configured.some(
+			(server) => server.name === name && server.plugin?.name !== plugin.name,
+		);
 	return plugins.flatMap((plugin) =>
-		(covered.has(plugin.name) ? [] : plugin.servers)
-			.filter((name) => !configured.has(name))
+		(covered.has(plugin) ? [] : plugin.servers)
+			.filter((name) => !isTaken(name, plugin))
 			.map((name): McpPickerRow => {
 				const base = {
-					key: `plugin:${plugin.name}:${name}`,
+					key: `plugin:${mcpPluginEntry(plugin)}:${name}`,
 					name,
 					plugin,
 					server: null,
