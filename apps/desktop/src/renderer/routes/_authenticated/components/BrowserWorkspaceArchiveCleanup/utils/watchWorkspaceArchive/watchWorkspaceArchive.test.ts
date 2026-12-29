@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import type {
 	HostConnectionState,
 	HostConnectionStatus,
@@ -164,6 +164,23 @@ describe("watchWorkspaceArchive", () => {
 		await settleReads();
 		expect(watch.destroy).not.toHaveBeenCalled();
 		expect(watch.timers.size).toBe(1);
+	});
+
+	it("reports a failed read after the socket reopens", async () => {
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const watch = setup({ connected: false });
+			watch.setConnection("open");
+			const error = new Error("Workspace not found");
+
+			watch.reads[0]?.reject(error);
+			await settleReads();
+
+			expect(warn).toHaveBeenCalledTimes(1);
+			expect(warn.mock.calls[0]).toContain(error);
+		} finally {
+			warn.mockRestore();
+		}
 	});
 
 	it("lets an event that arrives during the read win over the read", async () => {
