@@ -22588,6 +22588,9 @@ msgstr "その上に積まれたプルリクエストもキューから外れま
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "クラウドワークスペースの起動元となる出発点 — ベースイメージ、または設定済みでフォークしたいサンドボックス。"
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "対象のデバイスはこの組織に登録されていません。そのデバイスでオートメーションを実行するには、デバイスの設定でリモートアクセスをオンにしてから、もう一度お試しください。"
+
 msgid "the target host"
 msgstr "対象ホスト"
 

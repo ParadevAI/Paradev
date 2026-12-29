@@ -22588,6 +22588,9 @@ msgstr "Pull request bertumpuk di atasnya juga keluar dari antrean. Masing-masin
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Titik awal booting sebuah workspace cloud — sebuah image dasar, atau sandbox yang sudah Anda konfigurasikan dan ingin di-fork."
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "Perangkat target tidak terdaftar di organisasi ini. Untuk menjalankan otomatisasi di perangkat itu, aktifkan Akses Jarak Jauh di pengaturannya, lalu coba lagi."
+
 msgid "the target host"
 msgstr "host tujuan"
 

@@ -25,7 +25,7 @@ The list shows 7-day run health (successful, failed, and missed runs) and splits
 
 - **A paid plan**: Your organization needs [Pro, Team, Ultra, or Enterprise](https://paradev.com/pricing) to create, run, or resume an automation from the app, CLI, or SDK. After a downgrade, automations stay and can be edited, paused, or archived, but they stop firing until the organization upgrades.
 - **A project, or session mode**: automations usually run against a v2 project linked to a GitHub repo. Pick **No project** and each run creates a [session workspace](/workspaces#sessions) instead.
-- **A target device**: the device you pick when creating the automation.
+- **A target device**: the device you pick when creating the automation. Runs reach your own computer through the relay, so turn on [Remote Access](/remote-access) on it first, even if you only use that computer. **Cloud** does not need Remote Access.
 - **A connected integration, for event triggers**: connect GitHub, Slack, Linear, Sentry, Notion, or Microsoft Teams from **Integrations** before you add one of its triggers. Microsoft Teams triggers need an Enterprise plan; every other trigger works on Pro.
 
 ## Create an Automation

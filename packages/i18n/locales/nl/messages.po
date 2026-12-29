@@ -22588,6 +22588,9 @@ msgstr "De gestapelde pull requests erboven verlaten de wachtrij ook. Elk moet o
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Het startpunt waarvandaan een cloudwerkruimte opstart — een base image, of een sandbox die je hebt geconfigureerd en wilt forken."
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "Het doelapparaat is niet geregistreerd in deze organisatie. Als je er automatiseringen op wilt uitvoeren, zet je Externe toegang aan in de instellingen van dat apparaat en probeer je het opnieuw."
+
 msgid "the target host"
 msgstr "de doelhost"
 

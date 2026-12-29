@@ -1,6 +1,8 @@
 import { CLIError } from "@superset/cli-framework";
 import { getHostId } from "@superset/shared/host-info";
 import type { ApiClient } from "../../lib/api-client";
+import { checkLocalHostHealth, type HostHealth } from "../../lib/host/health";
+import { REMOTE_ACCESS_HINT } from "../../lib/host/remote-access";
 import { resolveHostTarget } from "../../lib/host-target";
 import { findWorkspaceOnHost } from "../../lib/host-workspaces";
 
@@ -18,8 +20,20 @@ export async function resolveAutomationTarget(args: {
 	hostId?: string;
 	workspaceId?: string;
 	projectId?: string;
+	checkLocalHost?: (organizationId: string) => Promise<HostHealth | null>;
 }): Promise<{ targetHostId: string; v2ProjectId: string | null }> {
 	const targetHostId = args.hostId ?? getHostId();
+
+	if (targetHostId === getHostId()) {
+		const checkLocalHost = args.checkLocalHost ?? checkLocalHostHealth;
+		const health = await checkLocalHost(args.organizationId);
+		if (health?.relayEnabled === false) {
+			throw new CLIError(
+				"Remote Access is off for this machine, so automations can't run on it",
+				`${REMOTE_ACCESS_HINT}, or use --cloud`,
+			);
+		}
+	}
 
 	// The cloud rejects automations whose target host has no v2Hosts row
 	// (the host-service registers one at startup, and that registration can

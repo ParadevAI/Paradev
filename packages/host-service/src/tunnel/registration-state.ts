@@ -11,16 +11,23 @@ export type RegistrationState = {
 	registered: boolean;
 	lastError: string | null;
 	lastAttemptAt: number | null;
+	/** False when the host started without a relay URL (Remote Access off). */
+	relayEnabled: boolean;
 };
 
 const state: RegistrationState = {
 	registered: false,
 	lastError: null,
 	lastAttemptAt: null,
+	relayEnabled: false,
 };
 
 export function getRegistrationState(): RegistrationState {
 	return { ...state };
+}
+
+export function recordRelayEnabled(): void {
+	state.relayEnabled = true;
 }
 
 export function recordRegistrationSuccess(): void {

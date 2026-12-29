@@ -22588,6 +22588,9 @@ msgstr "그 위에 쌓인 풀 리퀘스트도 대기열에서 빠집니다. 각�
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "클라우드 워크스페이스가 부팅되는 시작점입니다 — 베이스 이미지이거나, 직접 구성해 두고 포크하려는 샌드박스입니다."
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "대상 기기가 이 조직에 등록되어 있지 않습니다. 해당 기기에서 자동화를 실행하려면 기기 설정에서 원격 액세스를 켠 후 다시 시도하세요."
+
 msgid "the target host"
 msgstr "대상 호스트"
 

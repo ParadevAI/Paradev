@@ -24,6 +24,7 @@ import {
 } from "@superset/shared/cloud-agent-launch";
 import {
 	FAILED_RUN_STATUSES,
+	HOST_NOT_REGISTERED_ERROR_KEY,
 	MISSED_RUN_STATUSES,
 	UNSUCCESSFUL_RUN_STATUSES,
 } from "@superset/shared/constants";
@@ -151,9 +152,11 @@ async function verifyHostAccess(
 		.limit(1);
 
 	if (!host) {
-		throw new TRPCError({
+		throw userError({
 			code: "NOT_FOUND",
-			message: `Host ${hostId} is not registered in this organization`,
+			message:
+				"The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again.",
+			i18nKey: HOST_NOT_REGISTERED_ERROR_KEY,
 		});
 	}
 

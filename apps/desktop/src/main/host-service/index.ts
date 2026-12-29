@@ -179,6 +179,10 @@ async function main(): Promise<void> {
 					authProvider,
 					hostServiceSecret: env.HOST_SERVICE_SECRET,
 				});
+			} else if (!env.RELAY_URL) {
+				console.log(
+					"[host-service] Remote Access is off (no RELAY_URL): not registering with the cloud",
+				);
 			}
 		},
 	);
