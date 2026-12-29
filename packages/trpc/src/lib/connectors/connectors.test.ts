@@ -2961,13 +2961,15 @@ describe("probeIdentity", () => {
 			await expect(probe()).rejects.toThrow("identity probe failed: 401");
 		});
 
-		test("asks for the identity scope, and not for the alert scopes that no tool uses", () => {
+		test("asks for every scope Mixpanel lists except the alert scopes that no tool uses", () => {
 			const method = connectorMethod(requireConnector("mixpanel_mcp"));
 			if (method.type !== "oauth2") throw new Error("expected oauth2");
 
-			expect(method.scopes).toContain("user_details");
-			expect(method.scopes).not.toContain("alerts");
-			expect(method.scopes).not.toContain("custom_alerts");
+			const supported =
+				"projects analysis events insights segmentation retention data:read funnels flows data_definitions agent_flows alerts annotations bookmarks business_context cohorts context custom_alerts custom_events custom_properties dashboard_reports experiments feature_flags metrics user_details";
+			expect([...method.scopes, "alerts", "custom_alerts"].sort()).toEqual(
+				supported.split(" ").sort(),
+			);
 		});
 	});
 

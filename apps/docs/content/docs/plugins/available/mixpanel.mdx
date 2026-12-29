@@ -31,10 +31,12 @@ Tools come from Mixpanel's own MCP server at `https://mcp.mixpanel.com/mcp`. Par
 Some changes reach further than the item the agent edits:
 
 - `Update-Experiment` can launch or conclude an experiment, and `Update-Feature-Flag` can change a live flag. Both can change what the users of your product see.
-- `Edit-Event` and `Bulk-Edit-Events` can drop an event. Mixpanel does not store the events that you send while it is dropped, and they cannot be recovered.
+- `Get-Experiment` is a read tool, but Mixpanel can conclude a running experiment when the agent asks it to compute fresh results.
+- `Update-Metric` changes the metric in all experiments that use it.
+- `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events` and `Bulk-Edit-Properties` can drop an event or a property (Lexicon calls this "Block"). Mixpanel does not store the data that you send for it while it is dropped, and that data cannot be recovered.
 - `Merge-Group` maps events or properties, with their past data, to one name.
 - `Update-Business-Context` replaces the full text for the project or the organization, also text that other people wrote.
-- The server can also offer tools for chart annotations and Automations, which Mixpanel's docs do not list yet. An active Automation sends email and Slack messages.
+- The server can also offer tools for chart annotations and Automations, which Mixpanel's docs do not list yet. An active Automation can send email and Slack messages, and an update to a complete draft can activate it.
 
 Each tool runs as you, with your Mixpanel roles and project permissions. Mixpanel records the changes in your organization's audit log.
 
@@ -58,5 +60,5 @@ Each Mixpanel user is one connection. Paradev shows it by email. The connection 
 - The plugin uses Mixpanel's US server. Mixpanel has other MCP servers for EU data residency (`https://mcp-eu.mixpanel.com/mcp`) and India data residency (`https://mcp-in.mixpanel.com/mcp`). This plugin does not connect to them.
 - Mixpanel allows 600 MCP requests an hour for each user. Free plans can also have limits on the Query API.
 - `Get-Audit-Log` needs the organization admin or owner role.
-- `Run-Query` cannot filter or break down by cohort, and it does not work with saved metrics.
+- `Run-Query` cannot filter or break down by cohort, and it does not work with saved metrics or profile history.
 - The experiment, feature flag and Agent Intelligence tools are in beta. The experiment and feature flag tools cannot target audiences or cohorts.
