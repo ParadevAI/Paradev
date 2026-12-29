@@ -8,6 +8,8 @@ import {
 	initializeResponseSchema,
 } from "../wire";
 
+const STDIO_DRAIN_TIMEOUT_MS = 500;
+
 export type CodexTransport = {
 	send(line: string): void;
 	close(): Promise<void>;
@@ -45,8 +47,10 @@ export function spawnCodexTransport(
 	);
 
 	let pending = "";
+	let exitReported = false;
 	child.stdout.setEncoding("utf8");
 	child.stdout.on("data", (chunk: string) => {
+		if (exitReported) return;
 		pending += chunk;
 		let newline = pending.indexOf("\n");
 		while (newline !== -1) {
@@ -60,7 +64,7 @@ export function spawnCodexTransport(
 	child.stderr.on("data", (chunk: string) => handlers.onStderr(chunk));
 
 	let exited = false;
-	let exitReported = false;
+	let drainTimer: ReturnType<typeof setTimeout> | undefined;
 	const reportExit = (
 		code: number | null,
 		signal: string | null,
@@ -85,11 +89,17 @@ export function spawnCodexTransport(
 
 	child.on("exit", (code, signal) => {
 		exited = true;
-		reportExit(code, signal);
+		if (exitReported) return;
+		// Final frames can arrive after exit. A descendant can keep the pipe open.
+		drainTimer = setTimeout(
+			() => reportExit(code, signal),
+			STDIO_DRAIN_TIMEOUT_MS,
+		);
 	});
 
 	child.on("close", (code, signal) => {
 		exited = true;
+		clearTimeout(drainTimer);
 		reportExit(code, signal);
 	});
 

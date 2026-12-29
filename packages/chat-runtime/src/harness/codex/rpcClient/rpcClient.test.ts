@@ -1,4 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	jest,
+	spyOn,
+	test,
+} from "bun:test";
+import * as childProcess from "node:child_process";
+import { PassThrough } from "node:stream";
 import type {
 	CodexNotification,
 	CodexServerRequest,
@@ -139,4 +149,57 @@ test("rejects initialization once when the working directory is missing", async 
 	await expect(client.request("thread/start")).rejects.toThrow(/closed/);
 	expect(stderr.join("")).toContain("ENOENT");
 	expect(exits).toBe(1);
+});
+
+describe("Codex transport shutdown", () => {
+	beforeEach(() => {
+		jest.useFakeTimers();
+	});
+
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	function createProcessHarness() {
+		const stdout = new PassThrough();
+		const child = Object.defineProperties(new childProcess.ChildProcess(), {
+			stdin: { value: new PassThrough() },
+			stdout: { value: stdout },
+			stderr: { value: new PassThrough() },
+		});
+		const exits: [number | null, string | null][] = [];
+		const spawn = spyOn(childProcess, "spawn").mockReturnValue(child);
+		try {
+			const client = new CodexRpcClient({
+				createTransport: (handlers) => spawnCodexTransport({}, handlers),
+				onNotification: () => undefined,
+				onServerRequest: () => undefined,
+				onExit: (code, signal) => exits.push([code, signal]),
+			});
+			return { child, stdout, client, exits };
+		} finally {
+			spawn.mockRestore();
+		}
+	}
+
+	test("delivers a buffered response between exit and close", async () => {
+		const { child, stdout, client, exits } = createProcessHarness();
+		const pending = client.request("turn/start");
+		child.emit("exit", 0, null);
+		stdout.write('{"id":1,"result":{"turnId":"t1"}}\n');
+		child.emit("close", 0, null);
+		await expect(pending).resolves.toEqual({ turnId: "t1" });
+		expect(exits).toEqual([[0, null]]);
+		expect(jest.getTimerCount()).toBe(0);
+	});
+
+	test("reports exit once if a descendant keeps stdout open", () => {
+		const { child, exits } = createProcessHarness();
+		child.emit("exit", null, "SIGTERM");
+		expect(exits).toEqual([]);
+		jest.advanceTimersByTime(500);
+		expect(exits).toEqual([[null, "SIGTERM"]]);
+		child.emit("close", null, "SIGTERM");
+		expect(exits).toHaveLength(1);
+	});
 });
