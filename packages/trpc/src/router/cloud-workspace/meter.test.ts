@@ -8,6 +8,7 @@ import { AutumnError } from "autumn-js";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import { controlSink } from "../../lib/control-log";
 import * as realtime from "../../lib/realtime";
 import type { BoxSession } from "../../lib/sandbox";
 import * as sandbox from "../../lib/sandbox";
@@ -381,7 +382,7 @@ describe("attachBootSession", () => {
 
 describe("releaseBoot", () => {
 	const logged: [string, unknown][] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string, attributes: unknown) =>
 			logged.push([event, attributes]),
 	});

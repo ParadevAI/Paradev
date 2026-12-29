@@ -137,18 +137,13 @@ function axiomFor(token: string): AxiomWithoutBatching {
 	return axiom.client;
 }
 
-export function logControl(
+type ControlLineFields = Record<string, string | number | boolean>;
+
+function sendControlLine(
+	level: ControlLevel,
 	event: ControlEvent,
-	scope: ControlScope | BuildScope,
-	attributes: Record<string, string | number | boolean> = {},
-	level: ControlLevel = "info",
+	fields: ControlLineFields,
 ): void {
-	const fields = {
-		"log.source": "control",
-		...controlTags(scope),
-		...attributes,
-	};
-	Sentry.logger[level](event, fields);
 	const ingestToken = env.AXIOM_INGEST_TOKEN;
 	if (env.VERCEL_ENV !== "production" || !ingestToken) return;
 	waitUntil(
@@ -174,4 +169,27 @@ export function logControl(
 				);
 			}),
 	);
+}
+
+/** Where each control line goes, by level. Only production sends. */
+export const controlSink: Record<
+	ControlLevel,
+	(event: ControlEvent, fields: ControlLineFields) => void
+> = {
+	info: (event, fields) => sendControlLine("info", event, fields),
+	warn: (event, fields) => sendControlLine("warn", event, fields),
+	error: (event, fields) => sendControlLine("error", event, fields),
+};
+
+export function logControl(
+	event: ControlEvent,
+	scope: ControlScope | BuildScope,
+	attributes: ControlLineFields = {},
+	level: ControlLevel = "info",
+): void {
+	controlSink[level](event, {
+		"log.source": "control",
+		...controlTags(scope),
+		...attributes,
+	});
 }
