@@ -15,13 +15,15 @@ interface CreatePrFormProps {
 
 export function CreatePrForm({ actions }: CreatePrFormProps) {
 	const { t } = useLingui();
-	const { status, baseBranch, setBaseBranch, branches } = useChangesScope(
-		actions.workspaceId,
-	);
+	const { status, baseBranch, setBaseBranch, isSettingBaseBranch, branches } =
+		useChangesScope(actions.workspaceId);
 
 	return (
 		<div className="flex flex-col gap-2">
-			<div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+			<fieldset
+				disabled={actions.isShipping}
+				className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+			>
 				<span className="shrink-0">
 					<Trans>Base branch</Trans>
 				</span>
@@ -30,7 +32,7 @@ export function CreatePrForm({ actions }: CreatePrFormProps) {
 					currentValue={baseBranch ?? status.data?.defaultBranch.name ?? "main"}
 					onChange={setBaseBranch}
 				/>
-			</div>
+			</fieldset>
 			<Input
 				autoFocus
 				value={actions.prTitle}
@@ -62,7 +64,8 @@ export function CreatePrForm({ actions }: CreatePrFormProps) {
 					disabled={
 						!actions.prTitle.trim() ||
 						!actions.hasCommitsAhead ||
-						actions.isShipping
+						actions.isShipping ||
+						isSettingBaseBranch
 					}
 					className="flex h-7 items-center justify-center gap-1.5 rounded-md bg-primary px-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
 				>
