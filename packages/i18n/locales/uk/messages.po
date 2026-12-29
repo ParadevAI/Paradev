@@ -1445,6 +1445,9 @@ msgstr "Виконується {pending} з {total} перевірок"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# людина} few {# людини} many {# людей} other {# людини}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Залишилося {percent} ліміту Cloud у тарифі Pro"
+
 msgid "{percent} used"
 msgstr "Використано {percent}"
 
@@ -5289,6 +5292,9 @@ msgstr "Хмарні пісочниці"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
 
+msgid "Cloud shortcut hidden"
+msgstr "Кнопку запуску в хмарі приховано"
+
 msgid "Cloud usage"
 msgstr "Використання хмари"
 
@@ -5619,6 +5625,9 @@ msgstr "Порівняйте Paradev із Cursor, Claude Code, Codex, Windsurf, 
 
 msgid "Compare plans"
 msgstr "Порівняти тарифи"
+
+msgid "Compare Team"
+msgstr "Порівняти з Team"
 
 msgid "Compared against the default style"
 msgstr "Порівняно зі стилем за замовчуванням"
@@ -10753,6 +10762,9 @@ msgstr "Приховати вирішені ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Приховати вирішені коментарі"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Приховати кнопку «Запустити в хмарі»"
 
 msgid "Hide terminal"
 msgstr "Приховати термінал"
@@ -16961,6 +16973,12 @@ msgstr "Pro та Enterprise. Для тригерів Microsoft Teams потрі�
 msgid "Pro Features"
 msgstr "Функції Pro"
 
+msgid "Pro plan"
+msgstr "Тариф Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Ліміт Cloud у тарифі Pro вичерпано."
+
 msgid "Process"
 msgstr "Процес"
 
@@ -18957,6 +18975,9 @@ msgstr "Історія запусків"
 
 msgid "Run History"
 msgstr "Історія запусків"
+
+msgid "Run in Cloud"
+msgstr "Запустити в хмарі"
 
 msgid "Run in Workspace"
 msgstr "Запустити в робочому просторі"
@@ -21889,6 +21910,9 @@ msgstr "Командна співпраця"
 msgid "Team Collaboration"
 msgstr "Командна співпраця"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "У Team на кожне місце виділяється {gbHours} ГБ·год на місяць."
+
 msgid "Team members"
 msgstr "Учасники команди"
 
@@ -21897,6 +21921,12 @@ msgstr "Команду не знайдено в цій організації"
 
 msgid "Team settings"
 msgstr "Налаштування команди"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "У Team на кожне місце доступно до {count} середовищ."
+
+msgid "Team supports up to {count} environments."
+msgstr "Максимальна кількість середовищ у Team — {count}."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Колеги прикріплюють відгуки саме до тієї частини сторінки, про яку йдеться."

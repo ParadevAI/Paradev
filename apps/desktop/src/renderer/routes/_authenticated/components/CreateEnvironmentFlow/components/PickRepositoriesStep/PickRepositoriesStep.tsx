@@ -15,7 +15,7 @@ import {
 	DialogTitle,
 } from "@superset/ui/dialog";
 import { toast } from "@superset/ui/sonner";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { HiOutlineInformationCircle } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CreateActions } from "./components/CreateActions";
@@ -28,6 +28,7 @@ interface PickRepositoriesStepProps {
 	installation: GitHubInstallationOption | null;
 	isStarting: boolean;
 	reachedLimit?: number | null;
+	limitOffer?: ReactNode;
 	onManageEnvironments: () => void;
 	onUpgrade: () => void;
 	/** The primary repository comes first. */
@@ -42,6 +43,7 @@ export function PickRepositoriesStep({
 	installation,
 	isStarting,
 	reachedLimit = null,
+	limitOffer,
 	onManageEnvironments,
 	onUpgrade,
 	onSetUp,
@@ -146,6 +148,7 @@ export function PickRepositoriesStep({
 						</CommandList>
 					</Command>
 				</div>
+				{limitOffer}
 			</div>
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground">

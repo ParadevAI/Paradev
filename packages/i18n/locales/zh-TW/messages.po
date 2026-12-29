@@ -1451,6 +1451,9 @@ msgstr "{total}項檢查中有{pending}項執行中"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {# 人}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Pro 方案的雲端額度剩餘 {percent}"
+
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
@@ -5295,6 +5298,9 @@ msgstr "雲端沙箱"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
 
+msgid "Cloud shortcut hidden"
+msgstr "已隱藏雲端捷徑"
+
 msgid "Cloud usage"
 msgstr "雲端用量"
 
@@ -5625,6 +5631,9 @@ msgstr "將 Paradev 與 Cursor、Claude Code、Codex、Windsurf、Devin、GitHub
 
 msgid "Compare plans"
 msgstr "方案對比"
+
+msgid "Compare Team"
+msgstr "比較 Team"
 
 msgid "Compared against the default style"
 msgstr "與預設樣式做了對比"
@@ -10759,6 +10768,9 @@ msgstr "隱藏已解決 ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "隱藏已解決的留言"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "隱藏「在雲端執行」捷徑"
 
 msgid "Hide terminal"
 msgstr "隱藏終端"
@@ -16967,6 +16979,12 @@ msgstr "專業版和企業版。Microsoft Teams 觸發器需要企業版。降�
 msgid "Pro Features"
 msgstr "Pro功能"
 
+msgid "Pro plan"
+msgstr "Pro 方案"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Pro 方案的雲端額度已用完。"
+
 msgid "Process"
 msgstr "處理程序"
 
@@ -18963,6 +18981,9 @@ msgstr "執行歷史"
 
 msgid "Run History"
 msgstr "執行歷史"
+
+msgid "Run in Cloud"
+msgstr "在雲端執行"
 
 msgid "Run in Workspace"
 msgstr "在工作區中執行"
@@ -21895,6 +21916,9 @@ msgstr "團隊協作"
 msgid "Team Collaboration"
 msgstr "團隊協作"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team 每個席位每月包含 {gbHours} GB 小時。"
+
 msgid "Team members"
 msgstr "團隊成員"
 
@@ -21903,6 +21927,12 @@ msgstr "在此組織中未找到該團隊"
 
 msgid "Team settings"
 msgstr "團隊設定"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team 每個席位最多支援 {count} 個環境。"
+
+msgid "Team supports up to {count} environments."
+msgstr "Team 最多支援 {count} 個環境。"
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "團隊成員把回饋釘在頁面上他們所指的確切位置。"

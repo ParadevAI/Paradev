@@ -92,3 +92,16 @@ export const EmptyCatalog: Story = {
 	args: { catalog: [] },
 	play: opensPricing,
 };
+
+export const Pro: Story = {
+	args: { tier: "pro" },
+	play: async () => {
+		const link = await within(document.body).findByRole("menuitem", {
+			name: "Upgrade to Team",
+		});
+		await expect(link).toHaveAttribute(
+			"href",
+			"/settings/billing/plans?highlight=team",
+		);
+	},
+};

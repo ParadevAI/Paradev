@@ -1451,6 +1451,9 @@ msgstr "{pending} controlli su {total} in esecuzione"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# persona} other {# persone}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Resta il {percent} della quota Cloud del piano Pro"
+
 msgid "{percent} used"
 msgstr "{percent} utilizzato"
 
@@ -5295,6 +5298,9 @@ msgstr "Sandbox nel cloud"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configurazione cloud non è completa, quindi il prompt non è stato inviato. È ancora nel campo di scrittura."
 
+msgid "Cloud shortcut hidden"
+msgstr "Scorciatoia per il cloud nascosta"
+
 msgid "Cloud usage"
 msgstr "Utilizzo del cloud"
 
@@ -5625,6 +5631,9 @@ msgstr "Confronta Paradev con Cursor, Claude Code, Codex, Windsurf, Devin, GitHu
 
 msgid "Compare plans"
 msgstr "Confronta i piani"
+
+msgid "Compare Team"
+msgstr "Confronta Team"
 
 msgid "Compared against the default style"
 msgstr "Confrontato con lo stile predefinito"
@@ -10759,6 +10768,9 @@ msgstr "Nascondi i risolti ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Nascondi i commenti risolti"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Nascondi la scorciatoia Esegui nel cloud"
 
 msgid "Hide terminal"
 msgstr "Nascondi terminale"
@@ -16967,6 +16979,12 @@ msgstr "Pro ed Enterprise. I trigger di Microsoft Teams richiedono Enterprise. S
 msgid "Pro Features"
 msgstr "Funzioni Pro"
 
+msgid "Pro plan"
+msgstr "Piano Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "La quota Cloud del piano Pro è esaurita."
+
 msgid "Process"
 msgstr "Processo"
 
@@ -18963,6 +18981,9 @@ msgstr "Cronologia esecuzioni"
 
 msgid "Run History"
 msgstr "Cronologia esecuzioni"
+
+msgid "Run in Cloud"
+msgstr "Esegui nel cloud"
 
 msgid "Run in Workspace"
 msgstr "Esegui nel workspace"
@@ -21895,6 +21916,9 @@ msgstr "Collaborazione di team"
 msgid "Team Collaboration"
 msgstr "Collaborazione di team"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team include {gbHours} GB-ora al mese per licenza."
+
 msgid "Team members"
 msgstr "Membri del team"
 
@@ -21903,6 +21927,12 @@ msgstr "Team non trovato in questa organizzazione"
 
 msgid "Team settings"
 msgstr "Impostazioni del team"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team supporta fino a {count} ambienti per licenza."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team supporta fino a {count} ambienti."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "I colleghi fissano il feedback nel punto esatto della pagina a cui si riferiscono."

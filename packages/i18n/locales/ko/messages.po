@@ -1451,6 +1451,9 @@ msgstr "검사 {total}개 중 {pending}개 실행 중"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {#명}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Pro 요금제의 Cloud 사용량이 {percent} 남았습니다"
+
 msgid "{percent} used"
 msgstr "{percent} 사용됨"
 
@@ -5295,6 +5298,9 @@ msgstr "클라우드 샌드박스"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
 
+msgid "Cloud shortcut hidden"
+msgstr "클라우드 바로가기를 숨겼습니다"
+
 msgid "Cloud usage"
 msgstr "클라우드 사용량"
 
@@ -5625,6 +5631,9 @@ msgstr "Paradev를 Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot �
 
 msgid "Compare plans"
 msgstr "플랜 비교"
+
+msgid "Compare Team"
+msgstr "Team 비교"
 
 msgid "Compared against the default style"
 msgstr "기본 스타일과 비교함"
@@ -10759,6 +10768,9 @@ msgstr "해결된 항목 숨기기 ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "해결된 댓글 숨기기"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "클라우드에서 실행 바로가기 숨기기"
 
 msgid "Hide terminal"
 msgstr "터미널 숨기기"
@@ -16967,6 +16979,12 @@ msgstr "Pro와 Enterprise입니다. Microsoft Teams 트리거는 Enterprise가 �
 msgid "Pro Features"
 msgstr "Pro 기능"
 
+msgid "Pro plan"
+msgstr "Pro 요금제"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Pro 요금제의 Cloud 사용량을 모두 소진했습니다."
+
 msgid "Process"
 msgstr "프로세스"
 
@@ -18963,6 +18981,9 @@ msgstr "실행 기록"
 
 msgid "Run History"
 msgstr "실행 기록"
+
+msgid "Run in Cloud"
+msgstr "클라우드에서 실행"
 
 msgid "Run in Workspace"
 msgstr "워크스페이스에서 실행"
@@ -21895,6 +21916,9 @@ msgstr "팀 협업"
 msgid "Team Collaboration"
 msgstr "팀 협업"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team에는 시트당 매월 {gbHours}GB-시간이 포함됩니다."
+
 msgid "Team members"
 msgstr "팀 멤버"
 
@@ -21903,6 +21927,12 @@ msgstr "이 조직에서 팀을 찾을 수 없습니다"
 
 msgid "Team settings"
 msgstr "팀 설정"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team은 시트당 최대 {count}개의 환경을 지원합니다."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team은 최대 {count}개의 환경을 지원합니다."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "팀원이 가리키는 바로 그 부분에 피드백을 고정합니다."

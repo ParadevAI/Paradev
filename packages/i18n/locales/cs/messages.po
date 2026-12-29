@@ -1451,6 +1451,9 @@ msgstr "Běží {pending} z {total} kontrol"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# člověk} few {# lidé} many {# člověka} other {# lidí}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Zbývá {percent} cloudového limitu tarifu Pro"
+
 msgid "{percent} used"
 msgstr "Využito {percent}"
 
@@ -5295,6 +5298,9 @@ msgstr "Cloudové sandboxy"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Nastavení cloudu není dokončené, proto se prompt neodeslal. Je stále v poli pro psaní."
 
+msgid "Cloud shortcut hidden"
+msgstr "Zkratka pro cloud byla skryta"
+
 msgid "Cloud usage"
 msgstr "Využití cloudu"
 
@@ -5625,6 +5631,9 @@ msgstr "Porovnejte Paradev s Cursor, Claude Code, Codex, Windsurf, Devin, GitHub
 
 msgid "Compare plans"
 msgstr "Porovnat tarify"
+
+msgid "Compare Team"
+msgstr "Porovnat tarif Team"
 
 msgid "Compared against the default style"
 msgstr "Porovnáno s výchozím stylem"
@@ -10759,6 +10768,9 @@ msgstr "Skrýt vyřešené ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Skrýt vyřešené komentáře"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Skrýt zkratku Spustit v cloudu"
 
 msgid "Hide terminal"
 msgstr "Skrýt terminál"
@@ -16967,6 +16979,12 @@ msgstr "Pro a Enterprise. Spouštěče Microsoft Teams vyžadují Enterprise. Kd
 msgid "Pro Features"
 msgstr "Funkce Pro"
 
+msgid "Pro plan"
+msgstr "Tarif Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Cloudový limit tarifu Pro byl vyčerpán."
+
 msgid "Process"
 msgstr "Proces"
 
@@ -18963,6 +18981,9 @@ msgstr "Historie běhů"
 
 msgid "Run History"
 msgstr "Historie běhů"
+
+msgid "Run in Cloud"
+msgstr "Spustit v cloudu"
 
 msgid "Run in Workspace"
 msgstr "Spustit v pracovním prostoru"
@@ -21895,6 +21916,9 @@ msgstr "Týmová spolupráce"
 msgid "Team Collaboration"
 msgstr "Týmová spolupráce"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Tarif Team zahrnuje {gbHours} GB-hodin měsíčně na uživatele."
+
 msgid "Team members"
 msgstr "Členové týmu"
 
@@ -21903,6 +21927,12 @@ msgstr "Tým v této organizaci nenalezen"
 
 msgid "Team settings"
 msgstr "Nastavení týmu"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Tarif Team podporuje až {count} prostředí na uživatele."
+
+msgid "Team supports up to {count} environments."
+msgstr "Tarif Team podporuje až {count} prostředí."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Kolegové připnou zpětnou vazbu přesně k té části stránky, kterou myslí."

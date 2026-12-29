@@ -1451,6 +1451,9 @@ msgstr "{pending} van {total} checks bezig"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, one {# persoon} other {# personen}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Nog {percent} van de Cloud-bundel van Pro over"
+
 msgid "{percent} used"
 msgstr "{percent} gebruikt"
 
@@ -5295,6 +5298,9 @@ msgstr "Cloudsandboxen"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "De cloudconfiguratie is niet voltooid, dus je prompt is niet verstuurd. Hij staat nog in het invoerveld."
 
+msgid "Cloud shortcut hidden"
+msgstr "Cloudsnelkoppeling verborgen"
+
 msgid "Cloud usage"
 msgstr "Cloudgebruik"
 
@@ -5625,6 +5631,9 @@ msgstr "Vergelijk Paradev met Cursor, Claude Code, Codex, Windsurf, Devin, GitHu
 
 msgid "Compare plans"
 msgstr "Plannen vergelijken"
+
+msgid "Compare Team"
+msgstr "Team vergelijken"
 
 msgid "Compared against the default style"
 msgstr "Vergeleken met de standaardstijl"
@@ -10759,6 +10768,9 @@ msgstr "Opgeloste verbergen ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Opgeloste reacties verbergen"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Snelkoppeling Uitvoeren in de cloud verbergen"
 
 msgid "Hide terminal"
 msgstr "Terminal verbergen"
@@ -16967,6 +16979,12 @@ msgstr "Pro en Enterprise. Microsoft Teams-triggers vereisen Enterprise. Als je 
 msgid "Pro Features"
 msgstr "Pro-functies"
 
+msgid "Pro plan"
+msgstr "Pro-abonnement"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "De Cloud-bundel van Pro is op."
+
 msgid "Process"
 msgstr "Proces"
 
@@ -18963,6 +18981,9 @@ msgstr "Uitvoeringsgeschiedenis"
 
 msgid "Run History"
 msgstr "Uitvoeringsgeschiedenis"
+
+msgid "Run in Cloud"
+msgstr "In de cloud uitvoeren"
 
 msgid "Run in Workspace"
 msgstr "Uitvoeren in werkruimte"
@@ -21895,6 +21916,9 @@ msgstr "Teamsamenwerking"
 msgid "Team Collaboration"
 msgstr "Teamsamenwerking"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Team bevat {gbHours} GB-uur per gebruiker per maand."
+
 msgid "Team members"
 msgstr "Teamleden"
 
@@ -21903,6 +21927,12 @@ msgstr "Team niet gevonden in deze organisatie"
 
 msgid "Team settings"
 msgstr "Teaminstellingen"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Team ondersteunt maximaal {count} omgevingen per gebruiker."
+
+msgid "Team supports up to {count} environments."
+msgstr "Team ondersteunt maximaal {count} omgevingen."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Teamgenoten pinnen feedback op precies het deel van de pagina dat ze bedoelen."

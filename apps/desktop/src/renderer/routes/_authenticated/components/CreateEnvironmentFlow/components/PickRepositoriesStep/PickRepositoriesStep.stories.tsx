@@ -1,6 +1,8 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { Dialog, DialogContent } from "@superset/ui/dialog";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { TeamComparison } from "renderer/routes/_authenticated/components/CloudTeamOffer/components/TeamComparison";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PickRepositoriesStep } from "./PickRepositoriesStep";
 
@@ -22,15 +24,17 @@ const SEVERAL = ["web", "api", "design-system", "infra", "mobile"].map(
 const withRepositories: Decorator = (Story, { parameters }) => {
 	const list = parameters.repositories ?? SEVERAL;
 	return (
-		<StoryCloudTrpcProvider
-			answers={{ "integration.github.listRepositories": () => list }}
-		>
-			<Dialog open>
-				<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
-					<Story />
-				</DialogContent>
-			</Dialog>
-		</StoryCloudTrpcProvider>
+		<StoryRouter>
+			<StoryCloudTrpcProvider
+				answers={{ "integration.github.listRepositories": () => list }}
+			>
+				<Dialog open>
+					<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
+						<Story />
+					</DialogContent>
+				</Dialog>
+			</StoryCloudTrpcProvider>
+		</StoryRouter>
 	);
 };
 
@@ -144,5 +148,31 @@ export const PlanExcludesEnvironments: Story = {
 		await expectVisible("Not included in your plan");
 		await userEvent.click(dialog().getByRole("button", { name: "Upgrade" }));
 		await expect(args.onUpgrade).toHaveBeenCalled();
+	},
+};
+
+export const ProEnvironmentLimit: Story = {
+	args: { reachedLimit: 2 },
+	render: (args) => (
+		<PickRepositoriesStep
+			{...args}
+			limitOffer={
+				<TeamComparison
+					benefit={{ kind: "environments", count: 5 }}
+					onCompare={args.onUpgrade}
+				/>
+			}
+		/>
+	),
+	play: async ({ args }) => {
+		await expectVisible("Team supports up to 5 environments.");
+		await expect(
+			dialog().getByRole("button", { name: "Manage environments" }),
+		).toBeVisible();
+		await userEvent.click(
+			dialog().getByRole("link", { name: "Compare plans" }),
+		);
+		await expect(args.onUpgrade).toHaveBeenCalledOnce();
+		await expect(args.onSave).not.toHaveBeenCalled();
 	},
 };

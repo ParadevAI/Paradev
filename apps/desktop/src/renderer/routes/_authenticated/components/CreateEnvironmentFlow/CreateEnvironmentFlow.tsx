@@ -10,6 +10,7 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { environmentSetupAgentPrompt } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
+import { CloudTeamOffer } from "../CloudTeamOffer";
 import { PickRepositoriesStep } from "./components/PickRepositoriesStep";
 import type { PickedRepository } from "./components/PickRepositoriesStep/types";
 import { useStartSetupAgent } from "./hooks/useStartSetupAgent";
@@ -155,6 +156,16 @@ export function CreateEnvironmentFlow({
 						installation={github.activeInstallation}
 						isStarting={create.isPending || isLaunching}
 						reachedLimit={reachedLimit}
+						limitOffer={
+							reachedLimit !== null &&
+							reachedLimit > 0 &&
+							usage.data && (
+								<CloudTeamOffer
+									usedEnvironments={usage.data.used}
+									onCompare={() => handleOpenChange(false)}
+								/>
+							)
+						}
 						onManageEnvironments={() => {
 							handleOpenChange(false);
 							void navigate({ to: "/settings/environments" });

@@ -1451,6 +1451,9 @@ msgstr "{pending}/{total} check đang chạy"
 msgid "{people, plural, one {# person} other {# people}}"
 msgstr "{people, plural, other {# người}}"
 
+msgid "{percent} of Pro’s Cloud allowance left"
+msgstr "Còn {percent} hạn mức Cloud của gói Pro"
+
 msgid "{percent} used"
 msgstr "Đã dùng {percent}"
 
@@ -5295,6 +5298,9 @@ msgstr "Sandbox trên cloud"
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Thiết lập cloud chưa xong nên prompt của bạn chưa được gửi. Prompt vẫn còn trong ô soạn thảo."
 
+msgid "Cloud shortcut hidden"
+msgstr "Đã ẩn lối tắt đám mây"
+
 msgid "Cloud usage"
 msgstr "Mức sử dụng đám mây"
 
@@ -5625,6 +5631,9 @@ msgstr "So sánh Paradev với Cursor, Claude Code, Codex, Windsurf, Devin, GitH
 
 msgid "Compare plans"
 msgstr "So sánh gói"
+
+msgid "Compare Team"
+msgstr "So sánh với Team"
 
 msgid "Compared against the default style"
 msgstr "So sánh với kiểu mặc định"
@@ -10759,6 +10768,9 @@ msgstr "Ẩn các mục đã xử lý ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Ẩn bình luận đã giải quyết"
+
+msgid "Hide Run in Cloud shortcut"
+msgstr "Ẩn lối tắt Chạy trên đám mây"
 
 msgid "Hide terminal"
 msgstr "Ẩn terminal"
@@ -16967,6 +16979,12 @@ msgstr "Pro và Enterprise. Trigger Microsoft Teams cần Enterprise. Nếu bạ
 msgid "Pro Features"
 msgstr "Tính năng Pro"
 
+msgid "Pro plan"
+msgstr "Gói Pro"
+
+msgid "Pro’s Cloud allowance is used up."
+msgstr "Đã dùng hết hạn mức Cloud của gói Pro."
+
 msgid "Process"
 msgstr "Tiến trình"
 
@@ -18963,6 +18981,9 @@ msgstr "Lịch sử chạy"
 
 msgid "Run History"
 msgstr "Lịch sử chạy"
+
+msgid "Run in Cloud"
+msgstr "Chạy trên đám mây"
 
 msgid "Run in Workspace"
 msgstr "Chạy trong workspace"
@@ -21895,6 +21916,9 @@ msgstr "Cộng tác nhóm"
 msgid "Team Collaboration"
 msgstr "Cộng tác nhóm"
 
+msgid "Team includes {gbHours} GB-hours per seat each month."
+msgstr "Gói Team bao gồm {gbHours} GB-giờ mỗi tháng cho mỗi người dùng."
+
 msgid "Team members"
 msgstr "Thành viên nhóm"
 
@@ -21903,6 +21927,12 @@ msgstr "Không tìm thấy nhóm trong tổ chức này"
 
 msgid "Team settings"
 msgstr "Cài đặt nhóm"
+
+msgid "Team supports up to {count} environments per seat."
+msgstr "Gói Team hỗ trợ tối đa {count} môi trường cho mỗi người dùng."
+
+msgid "Team supports up to {count} environments."
+msgstr "Gói Team hỗ trợ tối đa {count} môi trường."
 
 msgid "Teammates pin feedback to the exact part of the page they mean."
 msgstr "Đồng đội ghim phản hồi đúng vào phần trang mà họ muốn nói tới."
