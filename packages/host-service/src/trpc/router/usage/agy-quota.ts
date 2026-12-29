@@ -150,7 +150,27 @@ async function readAgyCliQuota(
 	}
 }
 
-export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
+function companionProject(value: unknown): string | null {
+	if (typeof value !== "object" || value === null) return null;
+	const project = (value as { cloudaicompanionProject?: unknown })
+		.cloudaicompanionProject;
+	if (typeof project === "string") return project;
+	if (typeof project === "object" && project !== null) {
+		const id = (project as { id?: unknown }).id;
+		if (typeof id === "string") return id;
+	}
+	return null;
+}
+
+export async function fetchAgyAccounts({
+	readCliQuota = readAgyCliQuota,
+	readAuth = readAgyAuth,
+	fetchImpl = fetch,
+}: {
+	readCliQuota?: (signal: AbortSignal) => Promise<UsageQuotaWindow[]>;
+	readAuth?: (signal: AbortSignal) => Promise<AgyAuth | null>;
+	fetchImpl?: typeof fetch;
+} = {}): Promise<UsageAccount[]> {
 	if (platform() !== "darwin") return [];
 	const signal = AbortSignal.timeout(14_000);
 	const account = {
@@ -164,7 +184,7 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		isDefault: false,
 		fetchedAt: new Date(),
 	};
-	const cliWindows = await readAgyCliQuota(signal);
+	const cliWindows = await readCliQuota(signal);
 	if (cliWindows.length > 0) {
 		return [
 			{
@@ -178,7 +198,7 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		];
 	}
 
-	const auth = await readAgyAuth(signal);
+	const auth = await readAuth(signal);
 	const accessToken = auth?.token?.access_token;
 	if (!accessToken) return [];
 	const base = {
@@ -197,37 +217,42 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 			},
 		];
 	}
+	const tokenExpired: UsageAccount[] = [
+		{
+			...base,
+			status: "token_expired",
+			statusDetail: "Antigravity sign-in expired — run `agy` to refresh it.",
+			windows: [],
+		},
+	];
+	const post = (url: string, body: unknown) =>
+		fetchImpl(url, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+				"Content-Type": "application/json",
+				"User-Agent": "antigravity",
+			},
+			body: JSON.stringify(body),
+			signal: AbortSignal.any([signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]),
+		});
 	try {
 		let lastStatus = 0;
 		for (const baseUrl of BASE_URLS) {
-			const response = await fetch(
+			const assist = await post(`${baseUrl}/v1internal:loadCodeAssist`, {
+				metadata: { ideType: "ANTIGRAVITY", pluginType: "GEMINI" },
+			});
+			lastStatus = assist.status;
+			if (assist.status === 401 || assist.status === 403) return tokenExpired;
+			if (!assist.ok) continue;
+			const project = companionProject(await assist.json());
+			if (!project) continue;
+			const response = await post(
 				`${baseUrl}/v1internal:retrieveUserQuotaSummary`,
-				{
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${accessToken}`,
-						"Content-Type": "application/json",
-						"User-Agent": "antigravity",
-					},
-					body: "{}",
-					signal: AbortSignal.any([
-						signal,
-						AbortSignal.timeout(FETCH_TIMEOUT_MS),
-					]),
-				},
+				{ project },
 			);
 			lastStatus = response.status;
-			if (response.status === 401 || response.status === 403) {
-				return [
-					{
-						...base,
-						status: "token_expired",
-						statusDetail:
-							"Antigravity sign-in expired — run `agy` to refresh it.",
-						windows: [],
-					},
-				];
-			}
+			if (response.status === 401) return tokenExpired;
 			if (!response.ok) continue;
 			const windows = mapAgyQuotaWindows(await response.json());
 			if (windows.length > 0)

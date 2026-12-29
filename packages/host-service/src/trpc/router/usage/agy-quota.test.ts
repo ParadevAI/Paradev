@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { mapAgyCliQuotaWindows, mapAgyQuotaWindows } from "./agy-quota";
+import {
+	fetchAgyAccounts,
+	mapAgyCliQuotaWindows,
+	mapAgyQuotaWindows,
+} from "./agy-quota";
 
 describe("mapAgyQuotaWindows", () => {
 	it("maps the four stable session and weekly buckets", () => {
@@ -93,5 +97,45 @@ describe("mapAgyCliQuotaWindows", () => {
 				resetsAt: null,
 			},
 		]);
+	});
+});
+
+describe("fetchAgyAccounts", () => {
+	it("sends the Code Assist project when it falls back to the Keychain login", async () => {
+		const quotaBodies: unknown[] = [];
+		const fetchImpl = (async (url: string, init?: RequestInit) => {
+			if (url.endsWith(":loadCodeAssist"))
+				return Response.json({ cloudaicompanionProject: "proj-1" });
+			const body = JSON.parse(String(init?.body));
+			quotaBodies.push(body);
+			if (!body.project)
+				return Response.json({ error: { code: 403 } }, { status: 403 });
+			return Response.json({
+				groups: [
+					{
+						displayName: "Claude and GPT models",
+						buckets: [
+							{
+								bucketId: "3p-weekly",
+								window: "weekly",
+								remainingFraction: 0.6,
+							},
+						],
+					},
+				],
+			});
+		}) as typeof fetch;
+
+		const [account] = await fetchAgyAccounts({
+			readCliQuota: async () => [],
+			readAuth: async () => ({ token: { access_token: "t" } }),
+			fetchImpl,
+		});
+
+		expect(quotaBodies).toEqual([{ project: "proj-1" }]);
+		expect(account?.status).toBe("ok");
+		expect(
+			account?.windows.map(({ id, usedPercent }) => [id, usedPercent]),
+		).toEqual([["3p-weekly", 40]]);
 	});
 });
