@@ -1095,9 +1095,6 @@ msgstr "{devName} şimdi başlar ve o zaman size hatırlatır"
 msgid "{devName} starts then"
 msgstr "{devName} o zaman başlar"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Dev}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} bağlandı"
 
@@ -1447,9 +1444,6 @@ msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 msgid "{pending} of {total} checks running"
 msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# kişi} other {# kişi}}"
-
 msgid "{percent} used"
 msgstr "{percent} kullanıldı"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} belleğini ve kurallarını korur, temiz bir konuşmayla başlar
 msgid "{title}, needs you"
 msgstr "{title}, sizi bekliyor"
 
+msgid "{title}, running"
+msgstr "{title}, çalışıyor"
+
 msgid "{title}, unread"
 msgstr "{title}, okunmadı"
+
+msgid "{title}, waiting"
+msgstr "{title}, bekliyor"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
@@ -4651,9 +4651,6 @@ msgstr "Sohbet ({unreadChats} okunmamış)"
 
 msgid "Chat closed"
 msgstr "Sohbet kapatıldı"
-
-msgid "Chat details"
-msgstr "Sohbet ayrıntıları"
 
 msgid "Chat history"
 msgstr "Sohbet geçmişi"
@@ -14590,14 +14587,8 @@ msgstr "Kimse bu yüzden farklı inceleme yapmaz."
 msgid "None"
 msgstr "Yok"
 
-msgid "None active"
-msgstr "Etkin olan yok"
-
 msgid "None of this turn's files have changes here"
 msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
-
-msgid "None yet"
-msgstr "Henüz yok"
 
 msgid "None. This is the floor."
 msgstr "Yok. Bu, taban düzeydir."
@@ -14765,9 +14756,6 @@ msgstr "Bir şey gerekmedi"
 
 msgid "Nothing needs a retry"
 msgstr "Yeniden denenecek bir şey yok"
-
-msgid "Nothing open"
-msgstr "Açık bir şey yok"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Son 30 günde henüz hiçbir şey yayınlanmadı. Bu makinedeki kullanım eşitlendiğinde sıralamanız görünür; <0>{handle}</0> olarak yayınlanıyor."
@@ -22883,6 +22871,9 @@ msgstr "Bu model kullanılamıyor"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Bu taşıma durdu. Sohbet hâlâ eski çalışma alanında."
 
+msgid "This no longer exists."
+msgstr "Bu artık yok."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Bu yalnızca görünen adı değiştirir, dalı değil."
 
@@ -24761,9 +24752,6 @@ msgstr "Ne yaptığı ve nasıl çalışmasını istediğiniz"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Ne için olduğu ve nasıl çalışacağı. Her sohbette bunlara uyar."
-
-msgid "What it keeps"
-msgstr "Hatırladıkları"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev hangi platformlarda çalışıyor?"

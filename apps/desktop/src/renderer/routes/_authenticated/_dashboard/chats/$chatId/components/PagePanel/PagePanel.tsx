@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { LuMaximize2, LuX } from "react-icons/lu";
+import { LuMaximize2 } from "react-icons/lu";
 import { PageViewer } from "renderer/routes/_authenticated/_dashboard/components/PageViewer";
 
 const ACTION =
@@ -11,18 +10,15 @@ const ignore = () => {};
 
 interface PagePanelProps {
 	slug: string;
-	onClose: () => void;
+	/** Undefined until the page loads. */
+	title: string | undefined;
+	onTitle: (title: string) => void;
 }
 
 /** A page beside the thread: read it without leaving the conversation, or open it whole. */
-export function PagePanel({ slug, onClose }: PagePanelProps) {
+export function PagePanel({ slug, title, onTitle }: PagePanelProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const [resolved, setResolved] = useState<{
-		slug: string;
-		title: string | null;
-	} | null>(null);
-	const title = resolved?.slug === slug ? resolved.title : null;
 	return (
 		<aside className="flex h-full flex-col">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
@@ -46,14 +42,6 @@ export function PagePanel({ slug, onClose }: PagePanelProps) {
 						<Trans>Open page</Trans>
 					</TooltipContent>
 				</Tooltip>
-				<button
-					type="button"
-					aria-label={t({ message: "Close" })}
-					onClick={onClose}
-					className={ACTION}
-				>
-					<LuX className="size-4" />
-				</button>
 			</div>
 			<div className="relative min-h-0 flex-1">
 				<PageViewer
@@ -61,7 +49,9 @@ export function PagePanel({ slug, onClose }: PagePanelProps) {
 					slug={slug}
 					commentsEnabled={false}
 					onCommentsEnabledChange={ignore}
-					onResolved={(page) => setResolved({ slug, title: page.title })}
+					onResolved={(page) => {
+						if (page.title && page.title !== title) onTitle(page.title);
+					}}
 				/>
 			</div>
 		</aside>

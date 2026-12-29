@@ -1095,9 +1095,6 @@ msgstr "{devName} commence maintenant et vous le rappelle à ce moment-là"
 msgid "{devName} starts then"
 msgstr "{devName} commence à ce moment-là"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Devs}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} est connecté"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} vérification sur {total} en cours"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} vérifications sur {total} en cours"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# personne} other {# personnes}}"
-
 msgid "{percent} used"
 msgstr "{percent} utilisés"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} garde sa mémoire et ses règles, et commence avec une conversat
 msgid "{title}, needs you"
 msgstr "{title}, a besoin de vous"
 
+msgid "{title}, running"
+msgstr "{title}, en cours"
+
 msgid "{title}, unread"
 msgstr "{title}, non lu"
+
+msgid "{title}, waiting"
+msgstr "{title}, en attente"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrompu"
@@ -4651,9 +4651,6 @@ msgstr "Chat ({unreadChats} non lus)"
 
 msgid "Chat closed"
 msgstr "Chat fermé"
-
-msgid "Chat details"
-msgstr "Détails de la discussion"
 
 msgid "Chat history"
 msgstr "Historique des discussions"
@@ -14590,14 +14587,8 @@ msgstr "Personne ne relit différemment pour autant."
 msgid "None"
 msgstr "Aucun"
 
-msgid "None active"
-msgstr "Aucun actif"
-
 msgid "None of this turn's files have changes here"
 msgstr "Aucun fichier de ce tour n'a de modifications ici"
-
-msgid "None yet"
-msgstr "Aucun pour l'instant"
 
 msgid "None. This is the floor."
 msgstr "Aucune. C'est le point de départ."
@@ -14765,9 +14756,6 @@ msgstr "Rien à faire"
 
 msgid "Nothing needs a retry"
 msgstr "Rien à relancer"
-
-msgid "Nothing open"
-msgstr "Rien en cours"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Rien de publié sur les 30 derniers jours pour l'instant. Votre rang apparaîtra dès que l'usage de cette machine sera synchronisé, publié sous <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Ce modèle n'est pas disponible"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Ce déplacement s’est arrêté. La discussion est toujours dans son ancien espace de travail."
 
+msgid "This no longer exists."
+msgstr "Cet élément n’existe plus."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Cela ne change que le nom affiché, pas la branche."
 
@@ -24761,9 +24752,6 @@ msgstr "Ce qu'il fait et comment vous voulez qu'il travaille"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "À quoi il sert et comment travailler. Il les suit dans chaque chat."
-
-msgid "What it keeps"
-msgstr "Ce qu'il retient"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Sur quelles plateformes Paradev fonctionne-t-il ?"

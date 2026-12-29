@@ -1,8 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import {
+	type Chat,
 	type ChatState,
+	chatDevs,
 	findThread,
 	type Thread,
+	type ThreadStatus,
 	threadOfTask,
 	threadStatus,
 	threadTitle,
@@ -14,19 +17,20 @@ import { LuMessageSquare, LuSquareCheck } from "react-icons/lu";
 import { taskIdOfTab } from "../../../../../stores/threadTabsStore";
 import { isThreadGone } from "../../../../utils/isThreadGone";
 import { threadIcon } from "../../../../utils/threadIcon";
-
-/** `needsYou`: an open question. `unread`: messages the person did not see. */
-export type ThreadMark = "needsYou" | "unread";
+import { withoutAddressee } from "../../utils/withoutAddressee";
 
 export interface ThreadTabItem {
 	id: string;
 	title: string;
 	icon: IconType;
-	mark: ThreadMark | null;
+	status: ThreadStatus;
+	/** There are messages the person did not see. */
+	isUnread: boolean;
 }
 
 interface UseThreadTabItemsOptions {
 	state: ChatState | null;
+	chat: Chat | undefined;
 	tabs: string[];
 	active: string | null;
 	/** Loads a thread without its messages. */
@@ -34,15 +38,21 @@ interface UseThreadTabItemsOptions {
 	onGone: (tab: string) => void;
 }
 
-function markOf(state: ChatState, thread: Thread | undefined) {
-	if (!thread) return null;
-	if (threadStatus(state, thread) === "needsYou") return "needsYou";
-	return thread.unread > 0 ? "unread" : null;
+function whatGoesOn(
+	state: ChatState,
+	thread: Thread | undefined,
+	isActive: boolean,
+): Pick<ThreadTabItem, "status" | "isUnread"> {
+	return {
+		status: thread ? threadStatus(state, thread) : "done",
+		isUnread: !isActive && !!thread && thread.unread > 0,
+	};
 }
 
 /** The open tabs as they show. A thread from before the ones loaded is asked for, and one that is gone closes its tab. */
 export function useThreadTabItems({
 	state,
+	chat,
 	tabs,
 	active,
 	look,
@@ -68,6 +78,7 @@ export function useThreadTabItems({
 	}, [missing, look]);
 
 	if (!state) return [];
+	const devs = chat ? chatDevs(state, chat) : [];
 	return tabs.map((id) => {
 		const taskId = taskIdOfTab(id);
 		if (taskId) {
@@ -76,7 +87,7 @@ export function useThreadTabItems({
 				id,
 				title: task?.title ?? t({ message: "Task" }),
 				icon: LuSquareCheck,
-				mark: id === active ? null : markOf(state, threadOfTask(state, taskId)),
+				...whatGoesOn(state, threadOfTask(state, taskId), id === active),
 			};
 		}
 		if (isNewThread(id))
@@ -84,14 +95,16 @@ export function useThreadTabItems({
 				id,
 				title: t({ message: "New thread" }),
 				icon: LuMessageSquare,
-				mark: null,
+				...whatGoesOn(state, undefined, false),
 			};
 		const thread = findThread(state, id);
 		return {
 			id,
-			title: (thread && threadTitle(state, thread)) || t({ message: "Thread" }),
+			title:
+				withoutAddressee((thread && threadTitle(state, thread)) || "", devs) ||
+				t({ message: "Thread" }),
 			icon: threadIcon(state, thread ?? null),
-			mark: id === active ? null : markOf(state, thread),
+			...whatGoesOn(state, thread, id === active),
 		};
 	});
 }

@@ -1095,9 +1095,6 @@ msgstr "{devName} empieza ahora y te lo recuerda entonces"
 msgid "{devName} starts then"
 msgstr "{devName} empieza entonces"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Devs}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} está conectado"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} de {total} comprobación en ejecución"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} de {total} comprobaciones en ejecución"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# persona} other {# personas}}"
-
 msgid "{percent} used"
 msgstr "{percent} usado"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} conserva su memoria y sus reglas, y empieza con una conversació
 msgid "{title}, needs you"
 msgstr "{title}, te necesita"
 
+msgid "{title}, running"
+msgstr "{title}, en ejecución"
+
 msgid "{title}, unread"
 msgstr "{title}, sin leer"
+
+msgid "{title}, waiting"
+msgstr "{title}, en espera"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrumpido"
@@ -4651,9 +4651,6 @@ msgstr "Chat ({unreadChats} sin leer)"
 
 msgid "Chat closed"
 msgstr "Chat cerrado"
-
-msgid "Chat details"
-msgstr "Detalles del chat"
 
 msgid "Chat history"
 msgstr "Historial de chats"
@@ -14590,14 +14587,8 @@ msgstr "Nadie revisa de forma distinta por ello."
 msgid "None"
 msgstr "Ninguno"
 
-msgid "None active"
-msgstr "Ninguno activo"
-
 msgid "None of this turn's files have changes here"
 msgstr "Ninguno de los archivos de este turno tiene cambios aquí"
-
-msgid "None yet"
-msgstr "Ninguno todavía"
 
 msgid "None. This is the floor."
 msgstr "Ninguna. Este es el punto de partida."
@@ -14765,9 +14756,6 @@ msgstr "No hacía falta nada"
 
 msgid "Nothing needs a retry"
 msgstr "Nada necesita reintento"
-
-msgid "Nothing open"
-msgstr "Nada abierto"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Aún no has publicado nada en los últimos 30 días. Tu puesto aparecerá cuando se sincronice el uso de esta máquina, publicando como <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Este modelo no está disponible"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Este traslado se detuvo. El chat sigue en su espacio de trabajo anterior."
 
+msgid "This no longer exists."
+msgstr "Esto ya no existe."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Esto solo cambia el nombre mostrado, no la rama."
 
@@ -24761,9 +24752,6 @@ msgstr "Qué hace y cómo quieres que trabaje"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Para qué sirve y cómo trabajar. Lo sigue en todos los chats."
-
-msgid "What it keeps"
-msgstr "Lo que guarda"
 
 msgid "What platforms does Paradev run on?"
 msgstr "¿En qué plataformas funciona Paradev?"

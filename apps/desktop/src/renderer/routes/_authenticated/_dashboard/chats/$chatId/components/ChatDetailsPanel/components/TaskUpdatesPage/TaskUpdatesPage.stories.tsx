@@ -31,8 +31,6 @@ const meta = {
 		subscribe: null,
 		onOpenTask: fn(),
 		onShowMessage: fn(),
-		onBack: fn(),
-		onClose: fn(),
 	},
 } satisfies Meta<typeof TaskUpdatesPage>;
 

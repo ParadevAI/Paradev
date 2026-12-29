@@ -1095,9 +1095,6 @@ msgstr "{devName} 現在開始,並在那時提醒你"
 msgid "{devName} starts then"
 msgstr "{devName} 在那時開始"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {# 個 Dev}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} 已連線"
 
@@ -1447,9 +1444,6 @@ msgstr "{total}項檢查中有{pending}項執行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}項檢查中有{pending}項執行中"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {# 人}}"
-
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} 會保留記憶和規則，並從全新的對話開始。其他�
 msgid "{title}, needs you"
 msgstr "{title}，需要你處理"
 
+msgid "{title}, running"
+msgstr "{title}，執行中"
+
 msgid "{title}, unread"
 msgstr "{title}，未讀"
+
+msgid "{title}, waiting"
+msgstr "{title}，等待中"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中斷"
@@ -4651,9 +4651,6 @@ msgstr "聊天（{unreadChats} 則未讀）"
 
 msgid "Chat closed"
 msgstr "聊天已關閉"
-
-msgid "Chat details"
-msgstr "聊天詳細資訊"
 
 msgid "Chat history"
 msgstr "聊天記錄"
@@ -14590,14 +14587,8 @@ msgstr "沒有人因此改變審查方式。"
 msgid "None"
 msgstr "無"
 
-msgid "None active"
-msgstr "沒有啟用的"
-
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
-
-msgid "None yet"
-msgstr "尚無"
 
 msgid "None. This is the floor."
 msgstr "沒有。這是起點。"
@@ -14765,9 +14756,6 @@ msgstr "無需處理"
 
 msgid "Nothing needs a retry"
 msgstr "沒有需要重試的執行"
-
-msgid "Nothing open"
-msgstr "沒有未完成的"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "最近 30 天尚未發佈任何資料。這台機器的用量同步後即會顯示你的排名，將以 <0>{handle}</0> 發佈。"
@@ -22883,6 +22871,9 @@ msgstr "此模型無法使用"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"
 
+msgid "This no longer exists."
+msgstr "此內容已不存在。"
+
 msgid "This only changes the display name, not the branch."
 msgstr "這只會更改顯示名稱，不會更改分支。"
 
@@ -24761,9 +24752,6 @@ msgstr "它做什麼，以及你希望它如何工作"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
-
-msgid "What it keeps"
-msgstr "它記住的內容"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev支援哪些平臺？"

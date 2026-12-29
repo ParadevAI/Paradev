@@ -1095,9 +1095,6 @@ msgstr "{devName} mulai sekarang dan mengingatkan Anda saat itu"
 msgid "{devName} starts then"
 msgstr "{devName} mulai saat itu"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {# Dev}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} terhubung"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} dari {total} check berjalan"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} dari {total} check berjalan"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {# orang}}"
-
 msgid "{percent} used"
 msgstr "{percent} terpakai"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} menyimpan memori dan aturannya, dan memulai dengan percakapan be
 msgid "{title}, needs you"
 msgstr "{title}, membutuhkan Anda"
 
+msgid "{title}, running"
+msgstr "{title}, berjalan"
+
 msgid "{title}, unread"
 msgstr "{title}, belum dibaca"
+
+msgid "{title}, waiting"
+msgstr "{title}, menunggu"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} dihentikan"
@@ -4651,9 +4651,6 @@ msgstr "Chat ({unreadChats} belum dibaca)"
 
 msgid "Chat closed"
 msgstr "Chat ditutup"
-
-msgid "Chat details"
-msgstr "Detail chat"
 
 msgid "Chat history"
 msgstr "Riwayat obrolan"
@@ -14590,14 +14587,8 @@ msgstr "Tidak ada yang mereview secara berbeda karenanya."
 msgid "None"
 msgstr "Tidak ada"
 
-msgid "None active"
-msgstr "Tidak ada yang aktif"
-
 msgid "None of this turn's files have changes here"
 msgstr "Tidak ada file giliran ini yang berubah di sini"
-
-msgid "None yet"
-msgstr "Belum ada"
 
 msgid "None. This is the floor."
 msgstr "Tidak ada. Ini adalah lantai dasarnya."
@@ -14765,9 +14756,6 @@ msgstr "Tidak perlu apa-apa"
 
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
-
-msgid "Nothing open"
-msgstr "Tidak ada yang terbuka"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Belum ada yang dipublikasikan dalam 30 hari terakhir. Peringkat Anda muncul setelah penggunaan dari mesin ini tersinkron, dipublikasikan sebagai <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Model ini tidak tersedia"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Pemindahan ini berhenti. Chat masih ada di workspace lamanya."
 
+msgid "This no longer exists."
+msgstr "Ini sudah tidak ada."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Ini hanya mengubah nama tampilan, bukan branch-nya."
 
@@ -24761,9 +24752,6 @@ msgstr "Apa yang dilakukannya dan bagaimana Anda ingin ia bekerja"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Untuk apa ia ada dan cara bekerja. Ia mengikutinya di setiap chat."
-
-msgid "What it keeps"
-msgstr "Yang diingatnya"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev berjalan di platform apa saja?"

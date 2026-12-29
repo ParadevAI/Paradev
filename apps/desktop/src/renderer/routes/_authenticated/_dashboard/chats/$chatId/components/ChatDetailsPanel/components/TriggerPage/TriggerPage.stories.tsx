@@ -57,8 +57,6 @@ const meta = {
 		onOpenTask: fn(),
 		onShowMessage: fn(),
 		onTellDev: fn(),
-		onBack: fn(),
-		onClose: fn(),
 	},
 } satisfies Meta<typeof TriggerPage>;
 

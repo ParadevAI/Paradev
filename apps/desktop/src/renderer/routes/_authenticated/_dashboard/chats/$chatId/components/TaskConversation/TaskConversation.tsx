@@ -33,7 +33,7 @@ interface TaskConversationProps extends ConversationFrame {
 	>;
 	now: Date;
 	open: Pick<MessageActions, "details" | "openTask" | "openTrigger">;
-	/** The task's menu, where nothing above the task shows it. */
+	/** At the right of the task's title. */
 	menu?: ReactNode;
 }
 

@@ -1095,9 +1095,6 @@ msgstr "{devName} は今すぐ開始し、その時刻にリマインドしま�
 msgid "{devName} starts then"
 msgstr "{devName} はその時刻に開始します"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {# Devs}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} に接続済み"
 
@@ -1447,9 +1444,6 @@ msgstr "{total}件中{pending}件のチェックが実行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}件中{pending}件のチェックが実行中"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {# 人}}"
-
 msgid "{percent} used"
 msgstr "{percent} 使用済み"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} は記憶とルールを保ったまま、新しい会話から�
 msgid "{title}, needs you"
 msgstr "{title}、対応が必要"
 
+msgid "{title}, running"
+msgstr "{title}、実行中"
+
 msgid "{title}, unread"
 msgstr "{title}、未読"
+
+msgid "{title}, waiting"
+msgstr "{title}、待機中"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}が中断されました"
@@ -4651,9 +4651,6 @@ msgstr "チャット（未読 {unreadChats} 件）"
 
 msgid "Chat closed"
 msgstr "チャットを閉じました"
-
-msgid "Chat details"
-msgstr "チャットの詳細"
 
 msgid "Chat history"
 msgstr "チャット履歴"
@@ -14590,14 +14587,8 @@ msgstr "それによってレビューのやり方が変わることはない。
 msgid "None"
 msgstr "なし"
 
-msgid "None active"
-msgstr "有効なものなし"
-
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
-
-msgid "None yet"
-msgstr "まだありません"
 
 msgid "None. This is the floor."
 msgstr "なし。ここが出発点です。"
@@ -14765,9 +14756,6 @@ msgstr "対応不要"
 
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
-
-msgid "Nothing open"
-msgstr "未完了なし"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "直近30日に公開された実績はまだありません。このマシンの利用状況が同期されるとランクが表示されます(<0>{handle}</0>として公開)。"
@@ -22883,6 +22871,9 @@ msgstr "このモデルは利用できません"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "この移動は停止しました。チャットは元のワークスペースにあります。"
 
+msgid "This no longer exists."
+msgstr "これはもう存在しません。"
+
 msgid "This only changes the display name, not the branch."
 msgstr "変更されるのは表示名だけで、ブランチは変わりません。"
 
@@ -24761,9 +24752,6 @@ msgstr "何をするか、どのように動いてほしいか"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "役割と作業の進め方。すべてのチャットでこれに従います。"
-
-msgid "What it keeps"
-msgstr "覚えていること"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradevはどのプラットフォームで動きますか?"

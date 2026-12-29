@@ -49,8 +49,7 @@ const meta = {
 		subscribe: () => () => {},
 		live: LIVE,
 		now: NOW,
-		onBack: fn(),
-		onClose: fn(),
+		onDelete: fn(),
 	},
 	beforeEach: () => {
 		taskLabels.mockReturnValue([]);
@@ -63,10 +62,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	play: async ({ canvasElement, args }) => {
 		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Tasks" }),
+			within(canvasElement).getByRole("button", { name: "More" }),
 		);
-		await expect(args.onBack).toHaveBeenCalledOnce();
-		await expect(args.onClose).not.toHaveBeenCalled();
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Delete task",
+			}),
+		);
+		await expect(args.onDelete).toHaveBeenCalledOnce();
 	},
 };
 

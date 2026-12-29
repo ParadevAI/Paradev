@@ -1,11 +1,13 @@
 import type { Chat, ChatState } from "@superset/chats-core";
-import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import type { ComponentProps } from "react";
+import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import type { ThreadTabItem } from "../../hooks/useThreadTabItems";
-import { ChatDetailsButton } from "../ChatDetailsButton";
+import { ChatHeaderBar } from "../ChatHeaderBar";
 import { ThreadListButton } from "./components/ThreadListButton";
 import { ThreadTabs } from "./components/ThreadTabs";
 
-interface ThreadsHeaderProps {
+interface ThreadsHeaderProps
+	extends Pick<ComponentProps<typeof ChatHeaderBar>, "isCovered"> {
 	state: ChatState;
 	chat: Chat;
 	title: string;
@@ -14,6 +16,8 @@ interface ThreadsHeaderProps {
 	tabs: ThreadTabItem[];
 	/** Null for the main conversation. */
 	activeTab: string | null;
+	/** The keyboard is in the side panel. */
+	isDimmed: boolean;
 	onShowTab: (tab: string | null) => void;
 	onCloseTab: (tab: string) => void;
 	onNewThread: () => void;
@@ -35,6 +39,7 @@ export function ThreadsHeader({
 	unread,
 	tabs,
 	activeTab,
+	isDimmed,
 	onShowTab,
 	onCloseTab,
 	onNewThread,
@@ -46,15 +51,17 @@ export function ThreadsHeader({
 	onListOpenChange,
 	isPanelOpen,
 	onTogglePanel,
+	isCovered,
 }: ThreadsHeaderProps) {
 	return (
-		<PageHeader contentClassName="gap-0 pl-1.5 pr-2">
+		<ChatHeaderBar isCovered={isCovered} reservesWindowControls={!isPanelOpen}>
 			<ThreadTabs
 				chat={chat}
 				title={title}
 				unread={unread}
 				tabs={tabs}
 				active={activeTab}
+				isDimmed={isDimmed}
 				onShow={onShowTab}
 				onClose={onCloseTab}
 				onNew={onNewThread}
@@ -71,11 +78,10 @@ export function ThreadsHeader({
 					isOpen={isListOpen}
 					onOpenChange={onListOpenChange}
 				/>
-				<ChatDetailsButton
-					isPanelOpen={isPanelOpen}
-					onTogglePanel={onTogglePanel}
-				/>
+				{!isPanelOpen && (
+					<RightSidebarToggle compact isOpen={false} onToggle={onTogglePanel} />
+				)}
 			</div>
-		</PageHeader>
+		</ChatHeaderBar>
 	);
 }

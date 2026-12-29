@@ -17,23 +17,31 @@ import {
 	SUPPORT_EVENTS,
 	TRIGGERS,
 } from "./fixtures";
+import { useChatTriggers } from "./hooks/useChatTriggers";
 
-type Props = ComponentProps<typeof ChatDetailsPanel>;
+type Props = Omit<ComponentProps<typeof ChatDetailsPanel>, "triggers">;
 
 function Panel(args: Props) {
 	const [page, setPage] = useState(args.page);
 	const [scope, setScope] = useState(args.scope);
-	const [triggerId, setTriggerId] = useState(args.triggerId);
+	const triggers = useChatTriggers({
+		chatId: args.chat.id,
+		now: args.now,
+		subscribe: null,
+	});
 	return (
 		<ChatDetailsPanel
 			{...args}
 			page={page}
 			scope={scope}
-			triggerId={triggerId}
-			onTrigger={setTriggerId}
-			onPage={(next) => {
-				args.onPage(next);
-				setPage(next);
+			triggers={triggers}
+			onTrigger={(triggerId) => {
+				args.onTrigger(triggerId);
+				setPage({ kind: "trigger", triggerId });
+			}}
+			onPick={(kind) => {
+				args.onPick(kind);
+				setPage({ kind });
 			}}
 			onScope={(next) => {
 				args.onScope(next);
@@ -44,23 +52,21 @@ function Panel(args: Props) {
 }
 
 const meta = {
-	component: ChatDetailsPanel,
+	component: Panel,
 	args: {
 		state: STATE,
 		chat: GROUP,
 		title: GROUP.title,
 		now: NOW,
-		page: "home",
+		page: { kind: "new-tab" },
 		scope: undefined,
-		triggerId: null,
 		onTrigger: fn(),
-		onPage: fn(),
+		onPick: fn(),
 		onScope: fn(),
 		onOpenTask: fn(),
 		onToggleTask: fn(),
 		onShowMessage: fn(),
 		onSend: fn(),
-		onClose: fn(),
 	},
 	render: (args) => (
 		<StoryRouter>
@@ -84,7 +90,7 @@ const meta = {
 			</StoryCloudTrpcProvider>
 		</StoryRouter>
 	),
-} satisfies Meta<typeof ChatDetailsPanel>;
+} satisfies Meta<typeof Panel>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -102,7 +108,7 @@ const noFilter = (canvasElement: HTMLElement) =>
 		within(canvasElement).queryByRole("button", { name: /filter by Dev/i }),
 	).toBeNull();
 
-export const GroupHome: Story = {
+export const NewTabOfAGroup: Story = {
 	play: async ({ canvasElement }) => {
 		await noFilter(canvasElement);
 		await expect(
@@ -113,11 +119,23 @@ export const GroupHome: Story = {
 				name: "Triggers 2 active",
 			}),
 		).toBeVisible();
+		await expect(
+			within(canvasElement)
+				.getAllByRole("button")
+				.map((button) => button.firstElementChild?.nextSibling?.textContent),
+		).toEqual([
+			"Tasks",
+			"Triggers",
+			"Plugins",
+			"Memory",
+			"People",
+			"Edit group",
+		]);
 	},
 };
 
 export const FilterOpen: Story = {
-	args: { page: "tasks" },
+	args: { page: { kind: "tasks" } },
 	play: async ({ canvasElement }) => {
 		await userEvent.click(filterButton(canvasElement));
 		const items = within(await menu()).getAllByRole("menuitemcheckbox");
@@ -132,7 +150,7 @@ export const FilterOpen: Story = {
 };
 
 export const DevPicked: Story = {
-	args: { page: "tasks" },
+	args: { page: { kind: "tasks" } },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(filterButton(canvasElement));
@@ -149,15 +167,6 @@ export const DevPicked: Story = {
 		await expect(
 			canvas.queryByText("Find a dinner place for Saturday"),
 		).toBeNull();
-		const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
-		await userEvent.click(
-			within(breadcrumb).getByRole("button", { name: "Trip" }),
-		);
-		await noFilter(canvasElement);
-		await expect(
-			canvas.getByRole("button", { name: /^Tasks/ }),
-		).toHaveAccessibleName("Tasks 3 open");
-		await userEvent.click(canvas.getByRole("button", { name: /^Tasks/ }));
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Show all Devs" }),
 		);
@@ -168,7 +177,7 @@ export const DevPicked: Story = {
 	},
 };
 
-export const HomeIgnoresTheTasksFilter: Story = {
+export const NewTabIgnoresTheTasksFilter: Story = {
 	args: { scope: "m-trip" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -183,7 +192,7 @@ export const HomeIgnoresTheTasksFilter: Story = {
 };
 
 export const TasksOfEveryDev: Story = {
-	args: { page: "tasks" },
+	args: { page: { kind: "tasks" } },
 	play: async ({ canvasElement }) => {
 		await expect(filterButton(canvasElement)).toHaveAccessibleName(
 			"Filter by Dev",
@@ -198,7 +207,7 @@ export const TasksOfEveryDev: Story = {
 };
 
 export const TasksOfOneDev: Story = {
-	args: { page: "tasks", scope: "m-scout" },
+	args: { page: { kind: "tasks" }, scope: "m-scout" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(filterButton(canvasElement)).toHaveAccessibleName(
@@ -212,7 +221,7 @@ export const TasksOfOneDev: Story = {
 };
 
 export const NoTasksForThePickedDev: Story = {
-	args: { page: "tasks", scope: "m-me" },
+	args: { page: { kind: "tasks" }, scope: "m-me" },
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).getByText(
@@ -222,12 +231,12 @@ export const NoTasksForThePickedDev: Story = {
 	},
 };
 
-export const DirectHome: Story = {
+export const NewTabOfADev: Story = {
 	args: { chat: DIRECT, title: "Juniper" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await noFilter(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Edit Juniper" }));
 		await waitFor(() =>
 			expect(
 				within(document.body).getByRole("dialog", { name: "Edit Dev" }),
@@ -240,7 +249,7 @@ export const OpenATask: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole("button", { name: /^Tasks/ }));
-		await expect(args.onPage).toHaveBeenLastCalledWith("tasks");
+		await expect(args.onPick).toHaveBeenLastCalledWith("tasks");
 		await expect(
 			canvas.getByRole("complementary", { name: "Trip, Tasks" }),
 		).toBeVisible();
@@ -259,21 +268,15 @@ export const OpenATask: Story = {
 		);
 		await expect(args.onToggleTask).toHaveBeenCalledWith("t-flights");
 		await expect(args.onOpenTask).toHaveBeenCalledTimes(1);
-		const breadcrumb = canvas.getByRole("navigation", { name: "Breadcrumb" });
-		await userEvent.click(
-			within(breadcrumb).getByRole("button", { name: "Trip" }),
-		);
-		await expect(args.onPage).toHaveBeenLastCalledWith("home");
-		await expect(canvas.getByRole("button", { name: /^People/ })).toBeVisible();
 	},
 };
 
 export const NoTasks: Story = {
-	args: { chat: DIRECT, title: "Juniper", page: "tasks" },
+	args: { chat: DIRECT, title: "Juniper", page: { kind: "tasks" } },
 };
 
 export const Triggers: Story = {
-	args: { page: "triggers" },
+	args: { page: { kind: "triggers" } },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Watch #support")).toBeVisible();
@@ -293,7 +296,7 @@ export const Triggers: Story = {
 };
 
 export const TellTheDevToChangeATriggerInAGroup: Story = {
-	args: { page: "triggers" },
+	args: { page: { kind: "triggers" } },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
@@ -308,15 +311,11 @@ export const TellTheDevToChangeATriggerInAGroup: Story = {
 		await expect(args.onSend).toHaveBeenCalledWith(
 			"<@dev:m-me> Trigger “Watch #support”: Only on weekdays",
 		);
-		await userEvent.click(canvas.getByRole("button", { name: "Triggers" }));
-		await expect(
-			canvas.getByRole("button", { name: /^Morning summary/ }),
-		).toBeVisible();
 	},
 };
 
 export const TaskUpdatesOfEveryDev: Story = {
-	args: { page: "triggers" },
+	args: { page: { kind: "triggers" } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(
@@ -330,11 +329,11 @@ export const TaskUpdatesOfEveryDev: Story = {
 };
 
 export const Plugins: Story = {
-	args: { chat: DIRECT, title: "Juniper", page: "plugins" },
+	args: { chat: DIRECT, title: "Juniper", page: { kind: "plugins" } },
 };
 
 export const PluginsOfEveryDev: Story = {
-	args: { page: "plugins" },
+	args: { page: { kind: "plugins" } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await noFilter(canvasElement);
@@ -357,7 +356,7 @@ export const PluginsOfEveryDev: Story = {
 };
 
 export const PluginsIgnoreTheTasksFilter: Story = {
-	args: { page: "plugins", scope: "m-me" },
+	args: { page: { kind: "plugins" }, scope: "m-me" },
 	play: async ({ canvasElement }) => {
 		await noFilter(canvasElement);
 		await expect(
@@ -369,7 +368,7 @@ export const PluginsIgnoreTheTasksFilter: Story = {
 };
 
 export const Memory: Story = {
-	args: { page: "memory", scope: "m-trip" },
+	args: { page: { kind: "memory" }, scope: "m-trip" },
 	play: async ({ canvasElement }) => {
 		await noFilter(canvasElement);
 		await expect(
@@ -379,11 +378,20 @@ export const Memory: Story = {
 };
 
 export const People: Story = {
-	args: { page: "people" },
+	args: { page: { kind: "people" } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await noFilter(canvasElement);
 		await expect(await canvas.findByText("Mateo Alvarez")).toBeVisible();
 		await expect(canvas.queryAllByText("Priya")).toHaveLength(1);
+	},
+};
+
+export const ATriggerThatIsGone: Story = {
+	args: { page: { kind: "trigger", triggerId: "auto-gone" } },
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText("This no longer exists."),
+		).toBeVisible();
 	},
 };

@@ -1095,9 +1095,6 @@ msgstr "{devName} начнёт сейчас и напомнит вам в это
 msgid "{devName} starts then"
 msgstr "{devName} начнёт в это время"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} few {# Dev} many {# Dev} other {# Dev}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} подключён"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} из {total} проверки выполняется"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} из {total} проверок выполняется"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# человек} few {# человека} many {# человек} other {# человека}}"
-
 msgid "{percent} used"
 msgstr "Использовано {percent}"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} сохраняет память и правила и начин�
 msgid "{title}, needs you"
 msgstr "{title}, ждёт вас"
 
+msgid "{title}, running"
+msgstr "{title}, выполняется"
+
 msgid "{title}, unread"
 msgstr "{title}, не прочитано"
+
+msgid "{title}, waiting"
+msgstr "{title}, ожидает"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} прерван"
@@ -4651,9 +4651,6 @@ msgstr "Чат (непрочитанных: {unreadChats})"
 
 msgid "Chat closed"
 msgstr "Чат закрыт"
-
-msgid "Chat details"
-msgstr "Сведения о чате"
 
 msgid "Chat history"
 msgstr "История чатов"
@@ -14590,14 +14587,8 @@ msgstr "Из-за этого никто не проверяет код инач�
 msgid "None"
 msgstr "Нет"
 
-msgid "None active"
-msgstr "Нет активных"
-
 msgid "None of this turn's files have changes here"
 msgstr "Ни в одном из файлов этого хода здесь нет изменений"
-
-msgid "None yet"
-msgstr "Пока нет"
 
 msgid "None. This is the floor."
 msgstr "Нет. Это нижняя граница."
@@ -14765,9 +14756,6 @@ msgstr "Ничего не требовалось"
 
 msgid "Nothing needs a retry"
 msgstr "Повторять нечего"
-
-msgid "Nothing open"
-msgstr "Нет открытых"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За последние 30 дней ещё ничего не опубликовано. Ваше место появится, как только синхронизируется использование с этой машины; публикация как <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Эта модель недоступна"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Этот перенос остановлен. Чат всё ещё в прежней рабочей области."
 
+msgid "This no longer exists."
+msgstr "Этого больше нет."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Это меняет только отображаемое имя, а не ветку."
 
@@ -24761,9 +24752,6 @@ msgstr "Что он делает и как должен работать"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Для чего он нужен и как работать. Он следует этому в каждом чате."
-
-msgid "What it keeps"
-msgstr "Что он помнит"
 
 msgid "What platforms does Paradev run on?"
 msgstr "На каких платформах работает Paradev?"

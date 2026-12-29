@@ -22,19 +22,22 @@ const CHECKOUT: ThreadTabItem = {
 	id: ASKS,
 	title: "Checkout fails for EU cards",
 	icon: triggerProvider("slack")?.icon ?? LuMessageSquare,
-	mark: null,
+	status: "done",
+	isUnread: false,
 };
 const TASK: ThreadTabItem = {
 	id: "task:t-login",
 	title: "Fix the login redirect",
 	icon: LuSquareCheck,
-	mark: null,
+	status: "done",
+	isUnread: false,
 };
 const NEW_TAB: ThreadTabItem = {
 	id: NEW,
 	title: "New thread",
 	icon: LuMessageSquare,
-	mark: null,
+	status: "done",
+	isUnread: false,
 };
 
 const withOlder = (
@@ -86,6 +89,8 @@ const meta = {
 		onListOpenChange: fn(),
 		isPanelOpen: false,
 		onTogglePanel: fn(),
+		isCovered: false,
+		isDimmed: false,
 	},
 } satisfies Meta<typeof ThreadsHeader>;
 
@@ -133,21 +138,24 @@ export const CloseShowsOnFocus: Story = {
 		await expect(
 			tab.parentElement?.getBoundingClientRect().width,
 		).toBeLessThanOrEqual(200);
-		await expect(close).toHaveStyle({ opacity: "0" });
+		const cover = close.parentElement;
+		await expect(cover).toHaveStyle({ opacity: "0" });
 		tab.focus();
-		await waitFor(() => expect(close).toHaveStyle({ opacity: "1" }));
+		await waitFor(() => expect(cover).toHaveStyle({ opacity: "1" }));
 		await userEvent.click(close);
 		await expect(args.onCloseTab).toHaveBeenCalledWith(ASKS);
 		await expect(args.onShowTab).not.toHaveBeenCalled();
 	},
 };
 
-export const UnreadAndNeedsYou: Story = {
+export const WhatGoesOnInEach: Story = {
 	args: {
 		unread: 3,
 		tabs: [
-			{ ...TASK, mark: "unread" },
-			{ ...CHECKOUT, mark: "needsYou" },
+			{ ...TASK, isUnread: true },
+			{ ...CHECKOUT, status: "needsYou", isUnread: true },
+			{ ...TASK, id: "task:t-export", title: "Export", status: "running" },
+			{ ...TASK, id: "task:t-docs", title: "Docs", status: "waiting" },
 			NEW_TAB,
 		],
 		activeTab: NEW,
@@ -162,8 +170,14 @@ export const UnreadAndNeedsYou: Story = {
 			"Juniper, unread",
 			"Fix the login redirect, unread",
 			"Checkout fails for EU cards, needs you",
+			"Export, running",
+			"Docs, waiting",
 			"New thread",
 		]);
+		const docs = within(canvasElement).getByRole("button", {
+			name: "Docs, waiting",
+		});
+		await expect(docs.getBoundingClientRect().width).toBeLessThan(80);
 	},
 };
 
@@ -178,6 +192,11 @@ export const MoreTabsThanFit: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const strip = canvas.getByRole("navigation").getBoundingClientRect();
+		await expect(
+			canvas
+				.getAllByRole("button", { name: CHECKOUT.title })
+				.map((tab) => tab.parentElement?.getBoundingClientRect().width),
+		).toEqual([120, 120, 120, 120, 120]);
 		await waitFor(() =>
 			expect(
 				canvas.getByRole("button", { name: TASK.title }).getBoundingClientRect()
@@ -185,7 +204,7 @@ export const MoreTabsThanFit: Story = {
 			).toBeLessThanOrEqual(strip.right),
 		);
 		await expect(
-			canvas.getByRole("button", { name: "Chat details" }),
+			canvas.getByRole("button", { name: "Toggle Right Sidebar" }),
 		).toBeVisible();
 	},
 };
@@ -316,7 +335,7 @@ export const InAGroup: Story = {
 		await userEvent.click(canvas.getByRole("button", { name: "New thread" }));
 		await expect(args.onNewThread).toHaveBeenCalledOnce();
 		await expect(
-			canvas.getByRole("button", { name: "Chat details" }),
+			canvas.getByRole("button", { name: "Toggle Right Sidebar" }),
 		).toBeVisible();
 		await userEvent.click(
 			canvas.getByRole("button", { name: "1 thread running" }),

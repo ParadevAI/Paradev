@@ -41,6 +41,7 @@ const meta = {
 		onTalk: fn(),
 		isPanelOpen: false,
 		onTogglePanel: fn(),
+		isCovered: false,
 	},
 } satisfies Meta<typeof ChatHeader>;
 
@@ -50,7 +51,9 @@ type Story = StoryObj<typeof meta>;
 export const Running: Story = {
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole("button", { name: "Chat details" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Toggle Right Sidebar" }),
+		);
 		await expect(args.onTogglePanel).toHaveBeenCalledOnce();
 		await userEvent.click(
 			canvas.getByRole("button", { name: "2 events running" }),
@@ -77,7 +80,7 @@ export const NothingRuns: Story = {
 			within(canvasElement)
 				.getAllByRole("button")
 				.map((button) => button.getAttribute("aria-label")),
-		).toEqual(["Chat details"]);
+		).toEqual(["Toggle Right Sidebar"]);
 	},
 };
 
@@ -93,7 +96,7 @@ export const LongGroupNameWithPanelOpen: Story = {
 			canvas.getByRole("heading", { level: 1 }).getBoundingClientRect().width,
 		).toBeLessThanOrEqual(200);
 		await expect(
-			canvas.queryByRole("button", { name: "Chat details" }),
+			canvas.queryByRole("button", { name: "Toggle Right Sidebar" }),
 		).toBeNull();
 	},
 };

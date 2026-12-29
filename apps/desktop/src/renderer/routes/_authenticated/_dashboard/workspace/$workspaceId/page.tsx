@@ -23,6 +23,13 @@ import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/comp
 import { WindowChrome } from "renderer/routes/_authenticated/_dashboard/components/WindowChrome";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import {
+	type PaneArea,
+	WorkspaceSplitLayout,
+} from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSplitLayout";
+import { useCloseRightPaneAreaWhenEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useCloseRightPaneAreaWhenEmpty";
+import { useOpenNewTabWhenRightPaneOpensEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewTabWhenRightPaneOpensEmpty";
+import { useRightSidebarHotkeys } from "renderer/routes/_authenticated/_dashboard/hooks/useRightSidebarHotkeys";
+import {
 	titleBarTabBarProps,
 	useTitleBarMainSlot,
 } from "renderer/routes/_authenticated/_dashboard/providers/TitleBarSlotsProvider";
@@ -46,6 +53,7 @@ import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants"
 import {
 	createRightPane,
 	getRightPaneOptions,
+	NEW_TAB_PANE,
 	type RightPaneKind,
 } from "./components/RightPaneNewTab";
 import {
@@ -59,13 +67,8 @@ import { WorkspaceMoveBanner } from "./components/WorkspaceMoveBanner";
 import { WorkspaceOpenInButton } from "./components/WorkspaceOpenInButton";
 import { WorkspaceRunButton } from "./components/WorkspaceRunButton";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar";
-import {
-	type PaneArea,
-	WorkspaceSplitLayout,
-} from "./components/WorkspaceSplitLayout";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
-import { useCloseRightPaneAreaWhenEmpty } from "./hooks/useCloseRightPaneAreaWhenEmpty";
 import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink";
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
 import { useConsumeSubagentLink } from "./hooks/useConsumeSubagentLink";
@@ -76,7 +79,6 @@ import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
 import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
-import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
 import { usePaneRegistry } from "./hooks/usePaneRegistry";
 import { renderBrowserTabIcon } from "./hooks/usePaneRegistry/components/BrowserPane";
@@ -85,7 +87,6 @@ import { usePresetExecution } from "./hooks/usePresetExecution";
 import { usePullRequestPaneIntentOpener } from "./hooks/usePullRequestPaneIntentOpener";
 import { useReconcileAgentTabs } from "./hooks/useReconcileAgentTabs";
 import { useRestoreExpandedPaneArea } from "./hooks/useRestoreExpandedPaneArea";
-import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
@@ -303,6 +304,7 @@ function WorkspaceContent() {
 	});
 	useOpenNewTabWhenRightPaneOpensEmpty({
 		store: rightStore,
+		newTab: NEW_TAB_PANE,
 		isOpen: sidebarOpen,
 		enabled: isRightPaneAreaEnabled && isRightLayoutReady,
 	});
@@ -616,8 +618,13 @@ function WorkspaceContent() {
 		isMobilePaneEnabled,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
+	const focusCenterPane = useCallback(() => {
+		const state = store.getState();
+		const paneId = state.getActiveTab()?.activePaneId;
+		if (paneId) state.focusPane(paneId);
+	}, [store]);
 	useRightSidebarHotkeys({
-		centerStore: store,
+		focusCenter: focusCenterPane,
 		rightStore,
 		enabled: isRightPaneAreaEnabled,
 		isOpen: sidebarOpen,

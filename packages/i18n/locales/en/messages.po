@@ -1095,9 +1095,6 @@ msgstr "{devName} starts now and reminds you then"
 msgid "{devName} starts then"
 msgstr "{devName} starts then"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Devs}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} is connected"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} of {total} check running"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} of {total} checks running"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# person} other {# people}}"
-
 msgid "{percent} used"
 msgstr "{percent} used"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} keeps its memory and rules, and starts with a clean conversation
 msgid "{title}, needs you"
 msgstr "{title}, needs you"
 
+msgid "{title}, running"
+msgstr "{title}, running"
+
 msgid "{title}, unread"
 msgstr "{title}, unread"
+
+msgid "{title}, waiting"
+msgstr "{title}, waiting"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} interrupted"
@@ -4651,9 +4651,6 @@ msgstr "Chat ({unreadChats} unread)"
 
 msgid "Chat closed"
 msgstr "Chat closed"
-
-msgid "Chat details"
-msgstr "Chat details"
 
 msgid "Chat history"
 msgstr "Chat history"
@@ -14590,14 +14587,8 @@ msgstr "Nobody reviews differently because of it."
 msgid "None"
 msgstr "None"
 
-msgid "None active"
-msgstr "None active"
-
 msgid "None of this turn's files have changes here"
 msgstr "None of this turn's files have changes here"
-
-msgid "None yet"
-msgstr "None yet"
 
 msgid "None. This is the floor."
 msgstr "None. This is the floor."
@@ -14765,9 +14756,6 @@ msgstr "Nothing needed"
 
 msgid "Nothing needs a retry"
 msgstr "Nothing needs a retry"
-
-msgid "Nothing open"
-msgstr "Nothing open"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "This model isn't available"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "This move stopped. The chat is still in its old workspace."
 
+msgid "This no longer exists."
+msgstr "This no longer exists."
+
 msgid "This only changes the display name, not the branch."
 msgstr "This only changes the display name, not the branch."
 
@@ -24761,9 +24752,6 @@ msgstr "What it does, and how you want it to work"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "What it is for and how to work. It follows these in every chat."
-
-msgid "What it keeps"
-msgstr "What it keeps"
 
 msgid "What platforms does Paradev run on?"
 msgstr "What platforms does Paradev run on?"

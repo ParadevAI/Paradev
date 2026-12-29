@@ -1095,9 +1095,6 @@ msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
 msgid "{devName} starts then"
 msgstr "{devName} bắt đầu vào lúc đó"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {# Dev}}"
-
 msgid "{displayName} is connected"
 msgstr "Đã kết nối {displayName}"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending}/{total} check đang chạy"
 msgid "{pending} of {total} checks running"
 msgstr "{pending}/{total} check đang chạy"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {# người}}"
-
 msgid "{percent} used"
 msgstr "Đã dùng {percent}"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} giữ nguyên bộ nhớ và quy tắc, và bắt đầu với m
 msgid "{title}, needs you"
 msgstr "{title}, cần bạn"
 
+msgid "{title}, running"
+msgstr "{title}, đang chạy"
+
 msgid "{title}, unread"
 msgstr "{title}, chưa đọc"
+
+msgid "{title}, waiting"
+msgstr "{title}, đang chờ"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} bị gián đoạn"
@@ -4651,9 +4651,6 @@ msgstr "Trò chuyện ({unreadChats} chưa đọc)"
 
 msgid "Chat closed"
 msgstr "Đã đóng cuộc trò chuyện"
-
-msgid "Chat details"
-msgstr "Chi tiết cuộc trò chuyện"
 
 msgid "Chat history"
 msgstr "Lịch sử trò chuyện"
@@ -14590,14 +14587,8 @@ msgstr "Không ai review khác đi vì điều đó."
 msgid "None"
 msgstr "Không có"
 
-msgid "None active"
-msgstr "Không có mục nào hoạt động"
-
 msgid "None of this turn's files have changes here"
 msgstr "Không tệp nào của lượt này có thay đổi ở đây"
-
-msgid "None yet"
-msgstr "Chưa có"
 
 msgid "None. This is the floor."
 msgstr "Không có. Đây là mức sàn."
@@ -14765,9 +14756,6 @@ msgstr "Không cần làm gì"
 
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
-
-msgid "Nothing open"
-msgstr "Không có gì đang mở"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Chưa có gì được công khai trong 30 ngày qua. Thứ hạng của bạn sẽ xuất hiện khi dữ liệu sử dụng từ máy này đồng bộ, công khai dưới tên <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Mô hình này không khả dụng"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Việc chuyển này đã dừng. Cuộc trò chuyện vẫn ở không gian làm việc cũ."
 
+msgid "This no longer exists."
+msgstr "Mục này không còn tồn tại."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Việc này chỉ đổi tên hiển thị, không đổi nhánh."
 
@@ -24761,9 +24752,6 @@ msgstr "Nó làm gì và bạn muốn nó làm việc ra sao"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Nó dùng để làm gì và cách làm việc. Nó tuân theo điều này trong mọi cuộc trò chuyện."
-
-msgid "What it keeps"
-msgstr "Những gì nó ghi nhớ"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev chạy trên những nền tảng nào?"

@@ -10,7 +10,6 @@ import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { LuLoaderCircle } from "react-icons/lu";
 import { useTaskActivity } from "../../hooks/useTaskActivity";
 import { SidePanelComposer } from "../SidePanelComposer";
-import { SidePanelHeader } from "../SidePanelHeader";
 import { TaskDetails } from "../TaskDetails";
 import { TaskMenu } from "../TaskMenu";
 import { TaskActivityItem } from "./components/TaskActivityItem";
@@ -22,9 +21,7 @@ interface TaskPanelProps {
 	subscribe: (listener: (signal: SyncSignal) => void) => () => void;
 	live: LiveTurns;
 	now: Date;
-	/** Returns to the chat's Tasks in the side panel. */
-	onBack: () => void;
-	onClose: () => void;
+	onDelete: () => void;
 }
 
 export function TaskPanel({
@@ -34,8 +31,7 @@ export function TaskPanel({
 	subscribe,
 	live,
 	now,
-	onBack,
-	onClose,
+	onDelete,
 }: TaskPanelProps) {
 	const { t } = useLingui();
 	const assignee = taskAssignee(state, task);
@@ -50,27 +46,22 @@ export function TaskPanel({
 		: t({ message: "Add a comment…" });
 
 	return (
-		<aside className="flex h-full flex-col">
-			<SidePanelHeader
-				parent={<Trans>Tasks</Trans>}
-				title={task.title}
-				onParent={onBack}
-				onClose={onClose}
-			>
-				<TaskMenu
-					state={state}
-					task={task}
-					taskActions={taskActions}
-					onDelete={onBack}
-				/>
-			</SidePanelHeader>
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">
+		<aside aria-label={task.title} className="flex h-full flex-col">
+			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-6">
 				<TaskDetails
 					state={state}
 					task={task}
 					taskActions={taskActions}
 					now={now}
 					isWorking={workingOnTask(live, task)}
+					menu={
+						<TaskMenu
+							state={state}
+							task={task}
+							taskActions={taskActions}
+							onDelete={onDelete}
+						/>
+					}
 				/>
 				<section className="mt-8">
 					<h3 className="pb-1 font-medium text-muted-foreground text-xs">

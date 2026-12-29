@@ -1,5 +1,1 @@
-export {
-	type ThreadMark,
-	type ThreadTabItem,
-	useThreadTabItems,
-} from "./useThreadTabItems";
+export { type ThreadTabItem, useThreadTabItems } from "./useThreadTabItems";

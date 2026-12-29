@@ -1095,9 +1095,6 @@ msgstr "{devName} begint nu en herinnert je er dan aan"
 msgid "{devName} starts then"
 msgstr "{devName} begint dan"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Devs}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} is verbonden"
 
@@ -1447,9 +1444,6 @@ msgstr "{pending} van {total} check bezig"
 msgid "{pending} of {total} checks running"
 msgstr "{pending} van {total} checks bezig"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# persoon} other {# personen}}"
-
 msgid "{percent} used"
 msgstr "{percent} gebruikt"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} houdt geheugen en regels en begint met een schoon gesprek. De De
 msgid "{title}, needs you"
 msgstr "{title}, heeft je nodig"
 
+msgid "{title}, running"
+msgstr "{title}, bezig"
+
 msgid "{title}, unread"
 msgstr "{title}, ongelezen"
+
+msgid "{title}, waiting"
+msgstr "{title}, wacht"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} onderbroken"
@@ -4651,9 +4651,6 @@ msgstr "Chat ({unreadChats} ongelezen)"
 
 msgid "Chat closed"
 msgstr "Chat gesloten"
-
-msgid "Chat details"
-msgstr "Chatdetails"
 
 msgid "Chat history"
 msgstr "Chatgeschiedenis"
@@ -14590,14 +14587,8 @@ msgstr "Niemand reviewt er anders door."
 msgid "None"
 msgstr "Geen"
 
-msgid "None active"
-msgstr "Geen actief"
-
 msgid "None of this turn's files have changes here"
 msgstr "Geen van de bestanden van deze beurt heeft hier wijzigingen"
-
-msgid "None yet"
-msgstr "Nog geen"
 
 msgid "None. This is the floor."
 msgstr "Geen. Dit is de bodem."
@@ -14765,9 +14756,6 @@ msgstr "Niets nodig"
 
 msgid "Nothing needs a retry"
 msgstr "Niets hoeft opnieuw te worden geprobeerd"
-
-msgid "Nothing open"
-msgstr "Niets open"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Nog niets gepubliceerd in de laatste 30 dagen. Je positie verschijnt zodra het gebruik van deze machine is gesynchroniseerd, gepubliceerd als <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Dit model is niet beschikbaar"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Dit verplaatsen is gestopt. De chat staat nog in de oude werkruimte."
 
+msgid "This no longer exists."
+msgstr "Dit bestaat niet meer."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Dit verandert alleen de weergavenaam, niet de branch."
 
@@ -24761,9 +24752,6 @@ msgstr "Wat hij doet en hoe je wilt dat hij werkt"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Waarvoor het dient en hoe het moet werken. Het volgt dit in elke chat."
-
-msgid "What it keeps"
-msgstr "Wat die onthoudt"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Op welke platforms draait Paradev?"

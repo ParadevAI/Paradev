@@ -47,8 +47,9 @@ function press(id: HotkeyId) {
 
 function setup(active: string | null, enabled = true) {
 	const chat = document.createElement("div");
-	const beside = document.createElement("div");
-	for (const place of [chat, beside]) {
+	const list = document.createElement("div");
+	chat.dataset.paneArea = "center";
+	for (const place of [chat, list]) {
 		place.append(document.createElement("input"));
 		document.body.append(place);
 	}
@@ -56,16 +57,16 @@ function setup(active: string | null, enabled = true) {
 	renderHook(() =>
 		useThreadShortcuts({
 			enabled,
-			chatRef: { current: chat },
 			tabs: ["a", "b"],
 			active,
 			...calls,
+			onClose: active === null ? undefined : calls.onClose,
 		}),
 	);
 	return {
 		...calls,
-		focus: (place: "chat" | "beside") =>
-			(place === "chat" ? chat : beside).querySelector("input")?.focus(),
+		focus: (place: "chat" | "list") =>
+			(place === "chat" ? chat : list).querySelector("input")?.focus(),
 	};
 }
 
@@ -78,19 +79,19 @@ test("the keys step through the tabs, the main conversation first, and wrap", ()
 	expect(onShow.mock.calls).toEqual([["a"], ["b"], ["b"]]);
 });
 
-test("one press closes one thread, and the main conversation stays", () => {
+test("one press closes one tab, and the main conversation stays", () => {
 	const thread = setup("a");
 	press("CLOSE_PANE");
-	expect(thread.onClose.mock.calls).toEqual([["a"]]);
+	expect(thread.onClose).toHaveBeenCalledTimes(1);
 	cleanup();
 	const main = setup(null);
 	press("CLOSE_PANE");
 	expect(main.onClose).not.toHaveBeenCalled();
 });
 
-test("the keys act in the chat, not in a workspace open beside it", () => {
+test("the keys act in the chat, not in the list of chats", () => {
 	const { onNew, focus } = setup(null);
-	focus("beside");
+	focus("list");
 	press("NEW_GROUP");
 	expect(onNew).not.toHaveBeenCalled();
 	focus("chat");

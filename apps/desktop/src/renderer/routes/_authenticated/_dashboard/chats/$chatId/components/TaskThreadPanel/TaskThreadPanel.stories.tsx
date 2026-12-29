@@ -60,8 +60,7 @@ const meta = {
 		now: NOW,
 		open: { details: fn(), openTask: fn(), openTrigger: fn() },
 		onExpand: fn(),
-		onBack: fn(),
-		onClose: fn(),
+		onDelete: fn(),
 	},
 } satisfies Meta<typeof TaskThreadPanel>;
 

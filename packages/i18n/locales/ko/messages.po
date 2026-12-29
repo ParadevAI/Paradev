@@ -1095,9 +1095,6 @@ msgstr "{devName}이(가) 지금 시작하고 그때 알려 줍니다"
 msgid "{devName} starts then"
 msgstr "{devName}이(가) 그때 시작합니다"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {Dev #개}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} 연결됨"
 
@@ -1447,9 +1444,6 @@ msgstr "검사 {total}개 중 {pending}개 실행 중"
 msgid "{pending} of {total} checks running"
 msgstr "검사 {total}개 중 {pending}개 실행 중"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {#명}}"
-
 msgid "{percent} used"
 msgstr "{percent} 사용됨"
 
@@ -1643,8 +1637,14 @@ msgstr "{title}은(는) 기억과 규칙을 유지한 채 새 대화로 시작�
 msgid "{title}, needs you"
 msgstr "{title}, 확인 필요"
 
+msgid "{title}, running"
+msgstr "{title}, 실행 중"
+
 msgid "{title}, unread"
 msgstr "{title}, 읽지 않음"
+
+msgid "{title}, waiting"
+msgstr "{title}, 대기 중"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} 중단됨"
@@ -4651,9 +4651,6 @@ msgstr "채팅(읽지 않음 {unreadChats}개)"
 
 msgid "Chat closed"
 msgstr "채팅을 닫았습니다"
-
-msgid "Chat details"
-msgstr "채팅 세부 정보"
 
 msgid "Chat history"
 msgstr "채팅 기록"
@@ -14590,14 +14587,8 @@ msgstr "그 때문에 리뷰 방식을 바꾸는 사람은 없습니다."
 msgid "None"
 msgstr "없음"
 
-msgid "None active"
-msgstr "활성 항목 없음"
-
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
-
-msgid "None yet"
-msgstr "아직 없음"
 
 msgid "None. This is the floor."
 msgstr "없음. 여기가 바닥입니다."
@@ -14765,9 +14756,6 @@ msgstr "할 일 없음"
 
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
-
-msgid "Nothing open"
-msgstr "남은 작업 없음"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "최근 30일 동안 게시된 사용량이 아직 없습니다. 이 기기의 사용량이 동기화되면 <0>{handle}</0>(으)로 게시되며 순위가 표시됩니다."
@@ -22883,6 +22871,9 @@ msgstr "이 모델은 사용할 수 없습니다"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "이 옮기기가 중지되었습니다. 채팅은 이전 워크스페이스에 그대로 있습니다."
 
+msgid "This no longer exists."
+msgstr "더 이상 존재하지 않습니다."
+
 msgid "This only changes the display name, not the branch."
 msgstr "표시 이름만 변경되며 브랜치는 바뀌지 않습니다."
 
@@ -24761,9 +24752,6 @@ msgstr "무엇을 하고 어떻게 일하길 원하는지"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "무엇을 위한 것이며 어떻게 일하는지. 모든 채팅에서 이를 따릅니다."
-
-msgid "What it keeps"
-msgstr "기억하는 것"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Paradev는 어떤 플랫폼에서 실행되나요?"

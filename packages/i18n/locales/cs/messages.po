@@ -1095,9 +1095,6 @@ msgstr "{devName} začne hned a pak vám to připomene"
 msgid "{devName} starts then"
 msgstr "{devName} začne v ten čas"
 
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} few {# Devové} many {# Deva} other {# Devů}}"
-
 msgid "{displayName} is connected"
 msgstr "{displayName} je připojen"
 
@@ -1447,9 +1444,6 @@ msgstr "Běží {pending} z {total} kontroly"
 msgid "{pending} of {total} checks running"
 msgstr "Běží {pending} z {total} kontrol"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# člověk} few {# lidé} many {# člověka} other {# lidí}}"
-
 msgid "{percent} used"
 msgstr "Využito {percent}"
 
@@ -1643,8 +1637,14 @@ msgstr "{title} si ponechá paměť i pravidla a začne s čistou konverzací. M
 msgid "{title}, needs you"
 msgstr "{title}, čeká na vás"
 
+msgid "{title}, running"
+msgstr "{title}, běží"
+
 msgid "{title}, unread"
 msgstr "{title}, nepřečtené"
+
+msgid "{title}, waiting"
+msgstr "{title}, čeká"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} přerušeno"
@@ -4651,9 +4651,6 @@ msgstr "Chat (nepřečtené: {unreadChats})"
 
 msgid "Chat closed"
 msgstr "Chat zavřen"
-
-msgid "Chat details"
-msgstr "Podrobnosti chatu"
 
 msgid "Chat history"
 msgstr "Historie chatů"
@@ -14590,14 +14587,8 @@ msgstr "Nikdo kvůli tomu nereviduje jinak."
 msgid "None"
 msgstr "Žádný"
 
-msgid "None active"
-msgstr "Žádný aktivní"
-
 msgid "None of this turn's files have changes here"
 msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
-
-msgid "None yet"
-msgstr "Zatím žádné"
 
 msgid "None. This is the floor."
 msgstr "Žádná. Tohle je základ."
@@ -14765,9 +14756,6 @@ msgstr "Nic nebylo potřeba"
 
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
-
-msgid "Nothing open"
-msgstr "Nic otevřeného"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Za posledních 30 dní zatím nebylo nic publikováno. Vaše pozice se objeví, jakmile se synchronizuje využití z tohoto počítače; publikujete jako <0>{handle}</0>."
@@ -22883,6 +22871,9 @@ msgstr "Tento model není dostupný"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Tento přesun se zastavil. Chat je stále v původním pracovním prostoru."
 
+msgid "This no longer exists."
+msgstr "Tohle už neexistuje."
+
 msgid "This only changes the display name, not the branch."
 msgstr "Změní se jen zobrazovaný název, ne větev."
 
@@ -24761,9 +24752,6 @@ msgstr "Co dělá a jak chcete, aby pracoval"
 
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "K čemu slouží a jak má pracovat. Řídí se tím v každém chatu."
-
-msgid "What it keeps"
-msgstr "Co si pamatuje"
 
 msgid "What platforms does Paradev run on?"
 msgstr "Na jakých platformách Paradev běží?"

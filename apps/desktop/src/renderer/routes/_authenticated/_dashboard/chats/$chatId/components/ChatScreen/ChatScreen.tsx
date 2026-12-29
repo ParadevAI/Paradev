@@ -24,6 +24,8 @@ import {
 } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
+import type { PaneArea } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSplitLayout";
+import { useRightSidebarHotkeys } from "renderer/routes/_authenticated/_dashboard/hooks/useRightSidebarHotkeys";
 import { ChatFace } from "../../../components/ChatFace";
 import { useChats } from "../../../hooks/useChats";
 import {
@@ -40,33 +42,32 @@ import {
 	type ThreadTarget,
 	WorkspacePreviewProvider,
 } from "../../providers/WorkspacePreviewProvider";
-import { ChatDetailsPanel, type InfoPage } from "../ChatDetailsPanel";
 import { Conversation } from "../Conversation";
-import { MessageDetailsPanel } from "../MessageDetailsPanel";
-import { PagePanel } from "../PagePanel";
 import { TaskConversation } from "../TaskConversation";
 import { TaskMenu } from "../TaskMenu";
-import { TaskPanel } from "../TaskPanel";
-import { TaskThreadPanel } from "../TaskThreadPanel";
 import { ThreadConversation } from "../ThreadConversation";
-import { WorkspaceChatPanel } from "../WorkspaceChatPanel";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatSidePanel } from "./components/ChatSidePanel";
+import { ChatSplitLayout } from "./components/ChatSplitLayout";
 import { ThreadsHeader } from "./components/ThreadsHeader";
 import { useChatListShortcuts } from "./hooks/useChatListShortcuts";
+import { useCloseGonePanes } from "./hooks/useCloseGonePanes";
 import { useLinkedThread } from "./hooks/useLinkedThread";
+import { useSidePanel } from "./hooks/useSidePanel";
 import { useThreadShortcuts } from "./hooks/useThreadShortcuts";
 import { useThreadsOnScreen } from "./hooks/useThreadsOnScreen";
 import { useThreadTabItems } from "./hooks/useThreadTabItems";
-import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
-import type { Panel } from "./types";
+import type { SidePaneData } from "./types";
 import { tabOfThread } from "./utils/tabOfThread";
 
 const NOW_TICK_MS = 30_000;
 
+const taskIdOf = (data: SidePaneData) =>
+	data.kind === "task" ? data.taskId : null;
+
 interface ChatScreenProps {
 	chatId: string;
-	/** The task whose panel is open when the chat opens. */
+	/** The task that opens beside the conversation when the chat opens. */
 	initialTaskId?: string;
 	/** The thread a link led to, or `MAIN_CONVERSATION`. */
 	linkedThreadId?: string;
@@ -84,20 +85,7 @@ export function ChatScreen({
 	const chats = useChats();
 	const now = useNow(NOW_TICK_MS);
 	const navigate = useNavigate();
-	const [panel, setPanel] = useState<Panel | null>(() =>
-		initialTaskId ? { kind: "task", id: initialTaskId } : null,
-	);
-	const page = useChatSidePanelStore((store) => store.page);
-	const setPage = useChatSidePanelStore((store) => store.setPage);
-	const [triggerId, setTriggerId] = useState<string | null>(null);
 	const [scope, setScope] = useState<DevScope | undefined>(undefined);
-	const openPage = useCallback(
-		(next: InfoPage) => {
-			setPage(next);
-			setPanel({ kind: "info" });
-		},
-		[setPage],
-	);
 
 	const state = chats?.state ?? null;
 	const live = chats?.live;
@@ -108,6 +96,8 @@ export function ChatScreen({
 	const hasThreads = !!state?.threads;
 	const tabsKey = chatTabsKey(state?.meId ?? "", chatId);
 	const kept = useThreadTabs(tabsKey);
+	const panel = useSidePanel({ key: tabsKey, chatId });
+	const { openPane, closePanes, setOpen: setPanelOpen } = panel;
 	const tasks = state?.tasks;
 	const tabs = useMemo(
 		() =>
@@ -148,6 +138,15 @@ export function ChatScreen({
 		: null;
 	const activeTask = state?.tasks.find((task) => task.id === activeTaskId);
 
+	const isLoaded = state !== null;
+	const openedTaskId = useRef<string | null>(null);
+	useEffect(() => {
+		if (!isLoaded || !initialTaskId || openedTaskId.current === initialTaskId)
+			return;
+		openedTaskId.current = initialTaskId;
+		openPane({ kind: "task", taskId: initialTaskId });
+	}, [isLoaded, initialTaskId, openPane]);
+
 	const stateRef = useRef(state);
 	stateRef.current = state;
 	const openThread = useCallback(
@@ -182,33 +181,33 @@ export function ChatScreen({
 
 	const openInMessages = useMemo(
 		() => ({
-			details: ({ id }: { id: string }) => setPanel({ kind: "message", id }),
-			openTask: (id: string) => {
-				if (id !== activeTaskId) setPanel({ kind: "task", id });
+			details: ({ id }: { id: string }) =>
+				openPane({ kind: "message", messageId: id }),
+			openTask: (taskId: string) => {
+				if (taskId !== activeTaskId) openPane({ kind: "task", taskId });
 			},
-			openTrigger: (id: string) => {
-				setTriggerId(id);
-				openPage("triggers");
-			},
+			openTrigger: (triggerId: string) =>
+				openPane({ kind: "trigger", triggerId }),
 		}),
-		[openPage, activeTaskId],
+		[openPane, activeTaskId],
 	);
-	// A task is in one place: in the center, it leaves the panel.
-	const isInCenter = panel?.kind === "task" && panel.id === activeTaskId;
+	// A task is in one place: in the center, it leaves the side panel.
 	useLayoutEffect(() => {
-		if (isInCenter) openPage("tasks");
-	}, [isInCenter, openPage]);
+		if (activeTaskId) closePanes((data) => taskIdOf(data) === activeTaskId);
+	}, [activeTaskId, closePanes]);
+	useCloseGonePanes({ items: tasks, idOf: taskIdOf, closePanes });
 	const [isThreadListOpen, setThreadListOpen] = useState(false);
 	const preview = useMemo<Preview>(
 		() => ({
-			openWorkspace: (id) => setPanel({ kind: "workspace", id }),
-			openPage: (slug) => setPanel({ kind: "page", slug }),
+			openWorkspace: (workspaceId) =>
+				openPane({ kind: "workspace", workspaceId }),
+			openPage: (slug) => openPane({ kind: "page", slug }),
 			openThread: hasThreads ? openThread : undefined,
 			toggleThreadList: hasThreads
 				? () => setThreadListOpen((isOpen) => !isOpen)
 				: undefined,
 		}),
-		[hasThreads, openThread],
+		[hasThreads, openThread, openPane],
 	);
 
 	const watchChat = chats?.watchChat;
@@ -240,7 +239,7 @@ export function ChatScreen({
 	useThreadsOnScreen({
 		threadIds: [
 			activeTask ? threadOf(activeTask.id) : activeTab,
-			panel?.kind === "task" ? threadOf(panel.id) : null,
+			...panel.inFront.map((data) => threadOf(taskIdOf(data))),
 		].filter((id): id is string => !!id && !isNewThread(id)),
 		watch: hasThreads ? chats?.watchThreads : undefined,
 		threadSync,
@@ -262,9 +261,11 @@ export function ChatScreen({
 			void navigate({ to: "/chats/$chatId", params: { chatId: id } }),
 	});
 
-	const rowRef = useRef<HTMLDivElement>(null);
 	const chatRef = useRef<HTMLDivElement>(null);
 	const mainPlace = useRef<number | null>(null);
+	const activeAreaRef = useRef<PaneArea>("center");
+	const [activeArea, setActiveArea] = useState<PaneArea>("center");
+	const isSideFocused = panel.isOpen && activeArea === "right";
 	const startThread = () => {
 		const closed = useThreadTabsStore.getState().closedNew[tabsKey];
 		const unsent = closed?.findLast(
@@ -275,16 +276,38 @@ export function ChatScreen({
 	};
 	useThreadShortcuts({
 		enabled: hasThreads,
-		// A workspace beside the chat has tabs of its own; the chat's other panels have none.
-		chatRef: panel?.kind === "workspace" ? chatRef : rowRef,
 		tabs,
 		active: activeTab,
 		onShow: show,
-		onClose: close,
+		onClose: isSideFocused
+			? panel.closeFocused
+			: activeTab
+				? () => close(activeTab)
+				: undefined,
 		onNew: startThread,
+	});
+	useRightSidebarHotkeys({
+		focusCenter: useCallback(
+			() =>
+				[
+					...(chatRef.current?.querySelectorAll<HTMLElement>(
+						'[role="textbox"]',
+					) ?? []),
+				]
+					.at(-1)
+					?.focus(),
+			[],
+		),
+		rightStore: panel.store,
+		enabled: true,
+		isOpen: panel.isOpen,
+		isExpanded: panel.mode === "expanded",
+		open: useCallback(() => setPanelOpen(true), [setPanelOpen]),
+		activeAreaRef,
 	});
 	const tabItems = useThreadTabItems({
 		state,
+		chat,
 		tabs,
 		active: activeTab,
 		look: threadSync?.look,
@@ -313,7 +336,7 @@ export function ChatScreen({
 		[messages],
 	);
 
-	if (!chats || !state) return <StateScreenShell />;
+	if (!chats || !state || !live || !dispatch) return <StateScreenShell />;
 	if (!chat) {
 		return (
 			<StateScreenShell>
@@ -330,208 +353,147 @@ export function ChatScreen({
 		chat.kind === "group"
 			? chatDevs(state, chat).find((dev) => dev.kind === "group")?.name
 			: undefined;
-	const detailedMessage =
-		panel?.kind === "message"
-			? [
-					messages,
-					...Object.values(state.threadMessages ?? {}).map(
-						(held) => held.messages,
-					),
-				]
-					.flat()
-					.find((message) => message.id === panel.id)
-			: undefined;
-	const openTask =
-		panel?.kind === "task"
-			? state.tasks.find((task) => task.id === panel.id)
-			: undefined;
-	const closePanel = () => setPanel(null);
-	const takesFocusKey = panel?.kind !== "workspace";
-
-	const sidePanel =
-		panel?.kind === "workspace" ? (
-			<WorkspaceChatPanel
-				key={panel.id}
-				workspaceId={panel.id}
-				onClose={closePanel}
-			/>
-		) : panel?.kind === "page" ? (
-			<PagePanel slug={panel.slug} onClose={closePanel} />
-		) : detailedMessage && live ? (
-			<MessageDetailsPanel
-				state={state}
-				message={detailedMessage}
-				load={live.messageDetails}
-				showsWork={
-					!!detailedMessage.authorDevId &&
-					chats.showsWork(detailedMessage.authorDevId)
-				}
-				onClose={closePanel}
-			/>
-		) : openTask && live && hasThreads ? (
-			<TaskThreadPanel
-				key={openTask.id}
-				state={state}
-				chat={chat}
-				task={openTask}
-				chats={chats}
-				now={now}
-				open={openInMessages}
-				onExpand={() => openTab(tabsKey, taskTab(openTask.id))}
-				onBack={() => openPage("tasks")}
-				onClose={closePanel}
-			/>
-		) : openTask && live ? (
-			<TaskPanel
-				key={openTask.id}
-				state={state}
-				task={openTask}
-				taskActions={chats.taskActions}
-				subscribe={live.subscribe}
-				live={chats.turns}
-				now={now}
-				onBack={() => openPage("tasks")}
-				onClose={closePanel}
-			/>
-		) : panel?.kind === "info" ? (
-			<ChatDetailsPanel
-				state={state}
-				chat={chat}
-				title={title}
-				now={now}
-				page={page}
-				onPage={setPage}
-				triggerId={triggerId}
-				onTrigger={setTriggerId}
-				scope={scope}
-				onScope={setScope}
-				onOpenTask={openInMessages.openTask}
-				onShowMessage={(id) => {
-					showMain();
-					jumpTo(id);
-				}}
-				onOpenThread={hasThreads ? openOwnThread : undefined}
-				onSend={(text) => {
-					showMain();
-					dispatch?.({ type: "send", chatId, text });
-				}}
-				onToggleTask={(taskId) => dispatch?.({ type: "toggle-task", taskId })}
-				onClose={closePanel}
-			/>
-		) : null;
-	const headerPanel = {
-		isPanelOpen: sidePanel !== null,
-		onTogglePanel: () => (sidePanel ? closePanel() : openPage(page)),
+	const takesFocusKey = !panel.inFront.some(({ kind }) => kind === "workspace");
+	const header = {
+		state,
+		chat,
+		title,
+		now,
+		isPanelOpen: panel.isOpen,
+		onTogglePanel: panel.toggle,
+		isCovered: panel.mode === "expanded",
 	};
 
 	return (
 		<WorkspacePreviewProvider value={preview}>
-			<div
-				ref={rowRef}
-				className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
+			<ChatSplitLayout
+				chatRef={chatRef}
+				mode={panel.mode}
+				activeAreaRef={activeAreaRef}
+				onActiveAreaChange={setActiveArea}
+				side={
+					<ChatSidePanel
+						panel={panel}
+						isFocused={isSideFocused}
+						state={state}
+						chat={chat}
+						title={title}
+						now={now}
+						chats={chats}
+						findMessage={(messageId) =>
+							[
+								messages,
+								...Object.values(state.threadMessages ?? {}).map(
+									(held) => held.messages,
+								),
+							]
+								.flat()
+								.find(({ id }) => id === messageId)
+						}
+						scope={scope}
+						onScope={setScope}
+						open={openInMessages}
+						openPane={openPane}
+						onExpandTask={
+							hasThreads
+								? (taskId) => openTab(tabsKey, taskTab(taskId))
+								: undefined
+						}
+						onOpenThread={hasThreads ? openOwnThread : undefined}
+						onShowMessage={(messageId) => {
+							showMain();
+							jumpTo(messageId);
+						}}
+						onSend={(text) => {
+							showMain();
+							dispatch({ type: "send", chatId, text });
+						}}
+					/>
+				}
 			>
-				<div
-					ref={chatRef}
-					className="flex min-w-0 flex-1 flex-col overflow-hidden"
-				>
-					{hasThreads ? (
-						<ThreadsHeader
-							{...headerPanel}
-							state={state}
-							chat={chat}
-							title={title}
-							unread={readsMain ? 0 : (unreadInMain(state).get(chatId) ?? 0)}
-							tabs={tabItems}
-							activeTab={activeTab}
-							onShowTab={show}
-							onCloseTab={close}
-							onNewThread={startThread}
-							now={now}
-							onOpenThread={openOwnThread}
-							onLoadThread={chats.threadSync.open}
-							onLoadMoreThreads={loadMoreThreads}
-							isListOpen={isThreadListOpen}
-							onListOpenChange={setThreadListOpen}
-						/>
-					) : (
-						<ChatHeader
-							{...headerPanel}
-							state={state}
-							chat={chat}
-							title={title}
-							events={events}
-							now={now}
-							onTalk={main.actions.reply}
-						/>
-					)}
-					{activeTab && activeTask ? (
-						<TaskConversation
-							key={activeTask.id}
-							state={state}
-							chat={chat}
-							task={activeTask}
-							menu={
-								<TaskMenu
-									state={state}
-									task={activeTask}
-									taskActions={chats.taskActions}
-									onDelete={() => drop(activeTab)}
-								/>
-							}
-							chats={chats}
-							now={now}
-							open={openInMessages}
-							takesFocusKey={takesFocusKey}
-						/>
-					) : activeTab ? (
-						<ThreadConversation
-							key={activeTab}
-							state={state}
-							chat={chat}
-							threadId={activeTab}
-							onGone={drop}
-							chats={chats}
-							now={now}
-							open={openInMessages}
-							takesFocusKey={takesFocusKey}
-						/>
-					) : (
-						<Conversation
-							state={state}
-							chat={chat}
-							controls={main}
-							turns={chats.turns}
-							now={now}
-							draftKey={chatId}
-							scrollPlace={mainPlace}
-							placeholder={
-								groupDevName
-									? t({
-											message: `Message ${title}, or @${groupDevName} to ask its Dev`,
-										})
-									: t({ message: `Message ${title}` })
-							}
-							takesFocusKey={takesFocusKey}
-							intro={
-								<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
-									<ChatFace chat={chat} size={60} />
-									<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
-										{title}
-									</h2>
-									{agent?.description && (
-										<p className="max-w-md text-sm text-muted-foreground">
-											{agent.description}
-										</p>
-									)}
-								</div>
-							}
-						/>
-					)}
-				</div>
-				{sidePanel && (
-					<ChatSidePanel containerRef={rowRef}>{sidePanel}</ChatSidePanel>
+				{hasThreads ? (
+					<ThreadsHeader
+						{...header}
+						unread={readsMain ? 0 : (unreadInMain(state).get(chatId) ?? 0)}
+						tabs={tabItems}
+						activeTab={activeTab}
+						isDimmed={isSideFocused}
+						onShowTab={show}
+						onCloseTab={close}
+						onNewThread={startThread}
+						onOpenThread={openOwnThread}
+						onLoadThread={chats.threadSync.open}
+						onLoadMoreThreads={loadMoreThreads}
+						isListOpen={isThreadListOpen}
+						onListOpenChange={setThreadListOpen}
+					/>
+				) : (
+					<ChatHeader {...header} events={events} onTalk={main.actions.reply} />
 				)}
-			</div>
+				{activeTab && activeTask ? (
+					<TaskConversation
+						key={activeTask.id}
+						state={state}
+						chat={chat}
+						task={activeTask}
+						menu={
+							<TaskMenu
+								state={state}
+								task={activeTask}
+								taskActions={chats.taskActions}
+								onDelete={() => drop(activeTab)}
+							/>
+						}
+						chats={chats}
+						now={now}
+						open={openInMessages}
+						takesFocusKey={takesFocusKey}
+					/>
+				) : activeTab ? (
+					<ThreadConversation
+						key={activeTab}
+						state={state}
+						chat={chat}
+						threadId={activeTab}
+						onGone={drop}
+						chats={chats}
+						now={now}
+						open={openInMessages}
+						takesFocusKey={takesFocusKey}
+					/>
+				) : (
+					<Conversation
+						state={state}
+						chat={chat}
+						controls={main}
+						turns={chats.turns}
+						now={now}
+						draftKey={chatId}
+						scrollPlace={mainPlace}
+						placeholder={
+							groupDevName
+								? t({
+										message: `Message ${title}, or @${groupDevName} to ask its Dev`,
+									})
+								: t({ message: `Message ${title}` })
+						}
+						takesFocusKey={takesFocusKey}
+						intro={
+							<div className="flex flex-col items-center gap-2 px-8 pt-12 pb-4 text-center">
+								<ChatFace chat={chat} size={60} />
+								<h2 className="max-w-full truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+									{title}
+								</h2>
+								{agent?.description && (
+									<p className="max-w-md text-sm text-muted-foreground">
+										{agent.description}
+									</p>
+								)}
+							</div>
+						}
+					/>
+				)}
+			</ChatSplitLayout>
 		</WorkspacePreviewProvider>
 	);
 }

@@ -11,7 +11,6 @@ import {
 	triggerProvider,
 } from "../../../../utils/describeTrigger";
 import { SidePanelComposer } from "../../../SidePanelComposer";
-import { SidePanelHeader } from "../../../SidePanelHeader";
 import type { SubscribeToSignals } from "../../hooks/useTriggerSignals";
 import type { ChatTrigger } from "../../types";
 import { TriggerActivity } from "../TriggerActivity";
@@ -29,8 +28,6 @@ interface TriggerPageProps {
 	onShowMessage: (messageId: string) => void;
 	onOpenThread?: (threadId: string) => void;
 	onTellDev?: (text: string) => void;
-	onBack: () => void;
-	onClose: () => void;
 }
 
 export function TriggerPage({
@@ -44,8 +41,6 @@ export function TriggerPage({
 	onShowMessage,
 	onOpenThread,
 	onTellDev,
-	onBack,
-	onClose,
 }: TriggerPageProps) {
 	const { t } = useLingui();
 	const { id, title, devId, enabled, source, more, labels, canChange } =
@@ -62,18 +57,13 @@ export function TriggerPage({
 	const SourceIcon = (source && triggerProvider(source.kind)?.icon) ?? LuZap;
 	return (
 		<>
-			<SidePanelHeader
-				parent={<Trans>Triggers</Trans>}
-				title={title}
-				onParent={onBack}
-				onClose={onClose}
-			>
-				{canChange && <TriggerMenu trigger={trigger} onSettled={onChanged} />}
-			</SidePanelHeader>
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">
-				<h2 className="break-words font-semibold text-xl tracking-[-0.01em]">
-					{title}
-				</h2>
+			<div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-6">
+				<div className="flex items-start gap-2">
+					<h2 className="min-w-0 flex-1 break-words font-semibold text-xl tracking-[-0.01em]">
+						{title}
+					</h2>
+					{canChange && <TriggerMenu trigger={trigger} onSettled={onChanged} />}
+				</div>
 				<div className="mt-3 flex flex-wrap gap-1.5">
 					<span className={PANEL_CHIP}>
 						<span

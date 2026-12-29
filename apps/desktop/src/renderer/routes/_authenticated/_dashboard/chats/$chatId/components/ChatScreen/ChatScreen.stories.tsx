@@ -1,11 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChatState } from "@superset/chats-core";
 import { ApiError } from "@superset/chats-sync";
+import type { ReactNode } from "react";
+import { DndProvider } from "react-dnd";
 import { getDispatchChord, type HotkeyId } from "renderer/hotkeys";
+import { dragDropManager } from "renderer/lib/dnd";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryLocalHostService } from "renderer/lib/storybook/StoryLocalHostService";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { ContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
+import {
+	TitleBarSlotsProvider,
+	useTitleBarSideWidth,
+	useTitleBarSlots,
+} from "renderer/routes/_authenticated/_dashboard/providers/TitleBarSlotsProvider";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { ChatsStore } from "../../../hooks/useChatsStore";
 import { useChatsBridge } from "../../../stores/chatsBridge";
@@ -15,11 +24,13 @@ import {
 	useThreadTabsStore,
 } from "../../../stores/threadTabsStore";
 import {
+	ASKS,
 	chats,
 	GROUP_PERSONS,
 	GROUP_TRIGGERS,
 	LOADED,
 	NOW,
+	PERSONS,
 	TASK_ID,
 	TASK_THREAD,
 	talk,
@@ -27,6 +38,7 @@ import {
 	threadSync,
 } from "../ThreadConversation/fixtures";
 import { ChatScreen } from "./ChatScreen";
+import { useChatSidePanelStore } from "./stores/chatSidePanelStore";
 
 /** Presses the keys a hotkey has on this system where the focus is. */
 function pressHotkey(id: HotkeyId) {
@@ -45,6 +57,35 @@ function pressHotkey(id: HotkeyId) {
 		}),
 	);
 }
+
+function TitleBarRow() {
+	const { setMain, setSide } = useTitleBarSlots();
+	return (
+		<div className="flex h-11 shrink-0 items-stretch [--header-tab-selected:var(--shell-tab-selected)]">
+			<div
+				data-testid="title-bar"
+				className="flex min-w-0 flex-1"
+				ref={setMain}
+			/>
+			<div
+				className="flex shrink-0"
+				style={{ width: useTitleBarSideWidth() ?? 0 }}
+				ref={setSide}
+			/>
+		</div>
+	);
+}
+
+/** The window around a screen: its title bar, and the card the screen is on. */
+const InTheWindow = ({ children }: { children: ReactNode }) => (
+	<TitleBarSlotsProvider>
+		<div className="flex h-full min-w-0 flex-1 flex-col bg-shell-frame pl-1.5">
+			<TitleBarRow />
+			<ContentCard joinsSidebar={false}>{children}</ContentCard>
+		</div>
+	</TitleBarSlotsProvider>
+);
+
 const fileInput = (within: HTMLElement) =>
 	within.querySelector<HTMLInputElement>('input[type="file"]') as HTMLElement;
 
@@ -95,9 +136,11 @@ const meta = {
 			},
 			active: {},
 		});
+		useChatSidePanelStore.setState({ chats: {} });
 		return () => {
 			useChatsBridge.getState().setStore(null);
 			useThreadTabsStore.setState({ open: {}, active: {} });
+			useChatSidePanelStore.setState({ chats: {} });
 			unfreeze();
 		};
 	},
@@ -106,9 +149,11 @@ const meta = {
 			<StoryCloudTrpcProvider answers={{}}>
 				<StoryLocalHostService>
 					<StoryRouter>
-						<div className="flex h-[640px] w-[900px] bg-background">
-							<Story />
-						</div>
+						<DndProvider manager={dragDropManager}>
+							<div className="flex h-[640px] w-[1000px] bg-background">
+								<Story />
+							</div>
+						</DndProvider>
 					</StoryRouter>
 				</StoryLocalHostService>
 			</StoryCloudTrpcProvider>
@@ -131,7 +176,7 @@ export const GroupWithThreads: Story = {
 				.filter((name) => !name?.startsWith("Close"));
 		await expect(names()).toEqual([
 			"Trip",
-			"Your flight leaves 40 minutes later",
+			"Your flight leaves 40 minutes later, running",
 			"Where do we eat on Friday?",
 		]);
 		await userEvent.click(canvas.getByRole("button", { name: "New thread" }));
@@ -335,7 +380,9 @@ export const TaskInItsTab: Story = {
 		});
 		const tabs = within(canvas.getByRole("navigation"));
 		await userEvent.click(tabs.getByRole("button", { name: "Juniper" }));
-		await userEvent.click(canvas.getByRole("button", { name: "Chat details" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Toggle Right Sidebar" }),
+		);
 		const panel = async () => within(await canvas.findByRole("complementary"));
 		await userEvent.click(
 			await (await panel()).findByRole("button", { name: /^Tasks/ }),
@@ -344,7 +391,9 @@ export const TaskInItsTab: Story = {
 			await (await panel()).findByText("Fix the login redirect"),
 		);
 		await (await panel()).findByRole("textbox", { name: "Prompt" });
-		await userEvent.click(canvas.getByRole("button", tab));
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Open in a tab" }),
+		);
 		await waitFor(() =>
 			expect(canvas.getAllByRole("textbox", { name: "Prompt" })).toHaveLength(
 				1,
@@ -367,5 +416,65 @@ export const TaskInItsTab: Story = {
 		(await panel()).getAllByRole("button")[0]?.focus();
 		pressHotkey("NEW_GROUP");
 		await canvas.findByRole("button", { name: "New thread", current: "page" });
+	},
+};
+
+const sideTabs = (canvasElement: HTMLElement) =>
+	[
+		...canvasElement.querySelectorAll(
+			'[data-pane-area="right"] [data-tab-slot]',
+		),
+	].map((tab) => tab.textContent);
+
+export const InTheTitleBar: Story = {
+	args: { chatId: "g-me" },
+	decorators: [
+		(Story) => (
+			<InTheWindow>
+				<Story />
+			</InTheWindow>
+		),
+	],
+	beforeEach: () => {
+		useThreadTabsStore.setState({
+			open: {
+				[chatTabsKey(LOADED.meId, "g-me")]: [ASKS, taskTab(TASK_ID), PERSONS],
+			},
+			active: { [chatTabsKey(LOADED.meId, "g-me")]: PERSONS },
+		});
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const bar = within(await canvas.findByTestId("title-bar"));
+		await bar.findByRole("navigation", { name: "Threads" });
+		await userEvent.click(
+			bar.getByRole("button", { name: "Toggle Right Sidebar" }),
+		);
+		await waitFor(() => expect(sideTabs(canvasElement)).toEqual(["New Tab"]));
+		await expect(
+			bar.queryByRole("button", { name: "Toggle Right Sidebar" }),
+		).toBeNull();
+		await userEvent.click(
+			await canvas.findByRole("button", { name: /^Tasks/ }),
+		);
+		await waitFor(() => expect(sideTabs(canvasElement)).toEqual(["Tasks"]));
+		await userEvent.click(canvas.getByRole("button", { name: "New tab" }));
+		await waitFor(() =>
+			expect(sideTabs(canvasElement)).toEqual(["Tasks", "New Tab"]),
+		);
+		pressHotkey("CLOSE_PANE");
+		await waitFor(() => expect(sideTabs(canvasElement)).toEqual(["Tasks"]));
+		await userEvent.click(canvas.getByRole("button", { name: "Expand" }));
+		await waitFor(() =>
+			expect(
+				canvas.getByTestId("title-bar").querySelector("header"),
+			).toHaveClass("hidden"),
+		);
+		await userEvent.click(
+			await canvas.findByRole("button", { name: "Restore width" }),
+		);
+		await waitFor(() =>
+			expect(bar.getByRole("navigation", { name: "Threads" })).toBeVisible(),
+		);
 	},
 };

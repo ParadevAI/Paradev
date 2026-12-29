@@ -1,23 +1,21 @@
-import { type RefObject, useRef } from "react";
+import { useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
 
 interface UseThreadShortcutsOptions {
-	/** False while the server has no threads. */
+	/** False while the server has no threads. The keys that close still work. */
 	enabled: boolean;
-	/** Where the keys act. A workspace open beside the chat keeps them for its own tabs. */
-	chatRef: RefObject<HTMLElement | null>;
 	tabs: string[];
 	/** Null for the main conversation, the first tab. */
 	active: string | null;
 	onShow: (tab: string | null) => void;
-	onClose: (tab: string) => void;
+	/** Closes the tab in front where the person is; undefined where none can close. */
+	onClose: (() => void) | undefined;
 	onNew: () => void;
 }
 
-/** The keys that open, close and step through a workspace's tabs do the same to a chat's threads. */
+/** The keys that open, close and step through a workspace's tabs do the same to a chat's threads. They act in the chat, not in the list of chats. */
 export function useThreadShortcuts({
 	enabled,
-	chatRef,
 	tabs,
 	active,
 	onShow,
@@ -31,7 +29,7 @@ export function useThreadShortcuts({
 			return (
 				focused !== null &&
 				focused !== document.body &&
-				!chatRef.current?.contains(focused)
+				!focused.closest("[data-pane-area]")
 			);
 		},
 	};
@@ -47,11 +45,11 @@ export function useThreadShortcuts({
 	// Both ids have the same keys unless a person changed one, and one press closes one tab.
 	const closedBy = useRef<KeyboardEvent | null>(null);
 	const close = (event: KeyboardEvent) => {
-		if (closedBy.current === event || !active) return;
+		if (closedBy.current === event) return;
 		closedBy.current = event;
-		onClose(active);
+		onClose?.();
 	};
-	const closeOptions = { ...options, enabled: enabled && active !== null };
+	const closeOptions = { ...options, enabled: !!onClose };
 
 	useHotkey("NEW_GROUP", onNew, options);
 	useHotkey("CLOSE_PANE", close, closeOptions);

@@ -6,14 +6,15 @@ import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { headerTabClassName } from "@superset/ui/lib/header-controls";
 import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
 import { cn } from "@superset/ui/utils";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
 import { ChatFace } from "renderer/routes/_authenticated/_dashboard/chats/components/ChatFace";
-import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import { EventListPopover } from "../../../EventListPopover";
-import { ChatDetailsButton } from "../ChatDetailsButton";
+import { ChatHeaderBar } from "../ChatHeaderBar";
 
-interface ChatHeaderProps {
+interface ChatHeaderProps
+	extends Pick<ComponentProps<typeof ChatHeaderBar>, "isCovered"> {
 	state: ChatState;
 	chat: Chat;
 	title: string;
@@ -33,13 +34,14 @@ export function ChatHeader({
 	onTalk,
 	isPanelOpen,
 	onTogglePanel,
+	isCovered,
 }: ChatHeaderProps) {
 	const { t } = useLingui();
 	const { formatNumber } = useFormat();
 	const [isListOpen, setListOpen] = useState(false);
 	const running = events.filter((message) => !message.eventStatus).length;
 	return (
-		<PageHeader contentClassName="gap-0 pl-1.5 pr-2">
+		<ChatHeaderBar isCovered={isCovered} reservesWindowControls={!isPanelOpen}>
 			<div className="flex min-w-0 max-w-[200px] items-center px-0.5">
 				<h1
 					title={title}
@@ -85,11 +87,10 @@ export function ChatHeader({
 						</button>
 					</EventListPopover>
 				)}
-				<ChatDetailsButton
-					isPanelOpen={isPanelOpen}
-					onTogglePanel={onTogglePanel}
-				/>
+				{!isPanelOpen && (
+					<RightSidebarToggle compact isOpen={false} onToggle={onTogglePanel} />
+				)}
 			</div>
-		</PageHeader>
+		</ChatHeaderBar>
 	);
 }
