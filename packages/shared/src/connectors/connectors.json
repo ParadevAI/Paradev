@@ -2190,6 +2190,52 @@
 				}
 			]
 		},
+		"clerk_mcp": {
+			"displayName": "Clerk",
+			"icon": "clerk",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.clerk.com/mcp",
+					"scopes": [
+						"openid",
+						"email",
+						"offline_access",
+						"user:org:read",
+						"applications:read",
+						"applications:manage",
+						"application_logs:read",
+						"users:read",
+						"users:manage",
+						"organizations:read",
+						"application_domains:read",
+						"application_domains:manage"
+					],
+					"identity": {
+						"mcp": "https://mcp.clerk.com/mcp",
+						"tool": "whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.workspace_id",
+							"label": "$.workspace_id"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"webflow_mcp": {
 			"displayName": "Webflow",
 			"icon": "webflow",

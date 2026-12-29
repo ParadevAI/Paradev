@@ -80,6 +80,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 };
 
 const SVG_FILES: Record<string, string> = {
+	clerk: "clerk-icon.svg",
 	figma: "figma-icon.svg",
 	slack: "slack-icon.svg",
 	gmail: "gmail-icon.svg",
