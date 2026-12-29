@@ -546,6 +546,16 @@
 			"category": "data & apis",
 			"source": "./plugins/amplitude",
 			"version": "1.0.0"
+		},
+		{
+			"name": "mixpanel",
+			"description": "Analyze your product in Mixpanel: query events, funnels, flows and retention, manage boards, cohorts, metrics and Lexicon, and run experiments and feature flags.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/mixpanel",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

@@ -2524,6 +2524,65 @@
 				}
 			]
 		},
+		"mixpanel_mcp": {
+			"displayName": "Mixpanel",
+			"icon": "mixpanel",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.mixpanel.com/mcp",
+					"scopes": [
+						"projects",
+						"analysis",
+						"events",
+						"insights",
+						"segmentation",
+						"retention",
+						"data:read",
+						"funnels",
+						"flows",
+						"data_definitions",
+						"dashboard_reports",
+						"bookmarks",
+						"user_details",
+						"business_context",
+						"context",
+						"cohorts",
+						"custom_events",
+						"custom_properties",
+						"metrics",
+						"experiments",
+						"feature_flags",
+						"annotations",
+						"agent_flows"
+					],
+					"identity": {
+						"url": "https://mixpanel.com/api/app/me?include_workspace_users=false",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.results.user_id",
+							"label": "$.results.user_email"
+						},
+						"user": {
+							"id": "$.results.user_id",
+							"label": "$.results.user_name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

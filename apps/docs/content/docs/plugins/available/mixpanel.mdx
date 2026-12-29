@@ -1,0 +1,62 @@
+---
+title: Mixpanel
+seoTitle: Mixpanel Plugin
+description: "Analyze your product in Mixpanel from your coding agent: query events, funnels, flows and retention, manage boards, cohorts, metrics and Lexicon, and run experiments and feature flags."
+---
+
+Analyze your product in Mixpanel: query events, funnels, flows and retention, manage boards, cohorts, metrics and Lexicon, and run experiments and feature flags.
+
+## MCP Server
+
+Tools come from Mixpanel's own MCP server at `https://mcp.mixpanel.com/mcp`. Paradev proxies each call and adds your credentials. Mixpanel decides which tools the server offers. See [Mixpanel's MCP docs](https://docs.mixpanel.com/docs/mcp#available-tools) for the current list. These are the main tools:
+
+| Area | Read tools | Tools that change data |
+|:-----|:-----------|:-----------------------|
+| Analytics | `Run-Query`, `Get-Query-Schema`, `Get-Report`, `Display-Query` | |
+| Projects and events | `Get-Projects`, `List-Organizations`, `Get-Events`, `List-Properties`, `Get-Property-Values`, `Search-Entities` | |
+| Boards | `List-Dashboards`, `Get-Dashboard` | `Create-Dashboard`, `Update-Dashboard`, `Duplicate-Dashboard`, `Delete-Dashboard` |
+| Lexicon | `Get-Issues`, `Get-Lexicon-URL`, `Find-Duplicate-Groups` | `Edit-Event`, `Edit-Property`, `Bulk-Edit-Events`, `Bulk-Edit-Properties`, `Create-Tag`, `Rename-Tag`, `Delete-Tag`, `Dismiss-Issues`, `Dismiss-Duplicate-Group`, `Merge-Group` |
+| Tracking plans | `List-Tracking-Plans`, `Get-Tracking-Plan` | `Create-Tracking-Plan`, `Update-Tracking-Plan`, `Delete-Tracking-Plan` |
+| Custom properties | `Get-Custom-Property` | `Create-Custom-Property`, `Update-Custom-Property` |
+| Cohorts | `List-Cohorts`, `Get-Cohort`, `Describe-Cohort-Schema` | `Create-Cohort`, `Update-Cohort`, `Delete-Cohort` |
+| Lookup tables | `Get-Lookup-Table` | `Create-Lookup-Table`, `Update-Lookup-Table` |
+| Metrics | `List-Metrics`, `Get-Metric` | `Create-Metric`, `Update-Metric` |
+| Experiments | `List-Experiments`, `Get-Experiment`, `Search-Prior-Experiments`, `Run-Experiment-Pre-Launch-Checks` | `Create-Experiment`, `Update-Experiment` |
+| Feature flags | `List-Feature-Flags`, `Get-Feature-Flag` | `Create-Feature-Flag`, `Update-Feature-Flag` |
+| Business context | `Get-Business-Context`, `Recall-Context` | `Update-Business-Context` |
+| Session replays | `Get-User-Replays-Data` | |
+| Agent Intelligence | `List-Agent-Intelligence-Conversations`, `Get-Agent-Intelligence-Conversation`, `List-Agent-Intelligence-Usage-Reports`, `Run-Agent-Intelligence-Usage-Report` | |
+| Audit log | `Get-Audit-Log` | |
+
+Some changes reach further than the item the agent edits:
+
+- `Update-Experiment` can launch or conclude an experiment, and `Update-Feature-Flag` can change a live flag. Both can change what the users of your product see.
+- `Edit-Event` and `Bulk-Edit-Events` can drop an event. Mixpanel does not store the events that you send while it is dropped, and they cannot be recovered.
+- `Merge-Group` maps events or properties, with their past data, to one name.
+- `Update-Business-Context` replaces the full text for the project or the organization, also text that other people wrote.
+- The server can also offer tools for chart annotations and Automations, which Mixpanel's docs do not list yet. An active Automation sends email and Slack messages.
+
+Each tool runs as you, with your Mixpanel roles and project permissions. Mixpanel records the changes in your organization's audit log.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Mixpanel in your browser. Paradev registers itself with Mixpanel, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them. This plugin does not support Mixpanel service accounts.
+
+Paradev asks for the scopes that the tools use, and for `user_details` to read your user ID, name and email. It does not ask for the scopes for alerts. If Mixpanel gives a refresh token, Paradev uses it to renew the sign-in. If the sign-in ends, connect Mixpanel again from the plugin's page.
+
+## Accounts
+
+Each Mixpanel user is one connection. Paradev shows it by email. The connection covers all the organizations and projects that the user can open, so tell the agent which project to use. To add a second Mixpanel user, connect again and sign in as that user. If you connect the same user again, Paradev updates the connection.
+
+## Limits
+
+- An organization admin must turn on MCP in Mixpanel, in **Settings → Org → AI Settings**. It is already on for Free and Growth accounts created after August 1, 2026. A change can take up to 15 minutes.
+- The plugin uses Mixpanel's US server. Mixpanel has other MCP servers for EU data residency (`https://mcp-eu.mixpanel.com/mcp`) and India data residency (`https://mcp-in.mixpanel.com/mcp`). This plugin does not connect to them.
+- Mixpanel allows 600 MCP requests an hour for each user. Free plans can also have limits on the Query API.
+- `Get-Audit-Log` needs the organization admin or owner role.
+- `Run-Query` cannot filter or break down by cohort, and it does not work with saved metrics.
+- The experiment, feature flag and Agent Intelligence tools are in beta. The experiment and feature flag tools cannot target audiences or cohorts.

@@ -2901,6 +2901,76 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "42", label: "h@tegon.ai" });
 	});
 
+	describe("mixpanel_mcp", () => {
+		const signedIn = (id: number, name: string, email: string) => ({
+			status: "ok",
+			results: {
+				user_id: id,
+				user_name: name,
+				user_email: email,
+				organizations: {
+					"2000001": { id: 2000001, name: "Example Org", role: "admin" },
+					"2000002": { id: 2000002, name: "Second Org", role: "analyst" },
+				},
+			},
+		});
+		const probe = () =>
+			probeIdentity(
+				"mixpanel_mcp",
+				connectorMethod(requireConnector("mixpanel_mcp")),
+				"oauth-test",
+			);
+
+		test("reads the signed-in user from Mixpanel's app API", async () => {
+			const calls = respond(signedIn(3000001, "Test User", "one@example.com"));
+
+			const identity = await probe();
+
+			expect(calls).toEqual([
+				{
+					url: "https://mixpanel.com/api/app/me?include_workspace_users=false",
+					method: "GET",
+					auth: "Bearer oauth-test",
+				},
+			]);
+			expect(identity).toEqual({
+				account: { id: "3000001", label: "one@example.com" },
+				user: { id: "3000001", label: "Test User" },
+			});
+		});
+
+		test("gives two users of the same organizations two account ids", async () => {
+			respond(signedIn(3000001, "Test User", "one@example.com"));
+			const first = await probe();
+			respond(signedIn(3000002, "Other User", "two@example.com"));
+			const second = await probe();
+
+			expect(first.account.id).toBe("3000001");
+			expect(second.account.id).toBe("3000002");
+		});
+
+		test("fails the connect when the token lacks the scope for the app API", async () => {
+			respond(
+				{
+					status: "error",
+					error: "You do not have the required scope(s) for this request",
+				},
+				{ status: 401 },
+			);
+
+			await expect(probe()).rejects.toThrow("identity probe failed: 401");
+		});
+
+		test("asks for the identity scope, and not for the alert scopes that no tool uses", () => {
+			const method = connectorMethod(requireConnector("mixpanel_mcp"));
+			if (method.type !== "oauth2") throw new Error("expected oauth2");
+
+			expect(method.scopes).toContain("user_details");
+			expect(method.scopes).not.toContain("alerts");
+			expect(method.scopes).not.toContain("custom_alerts");
+		});
+	});
+
 	test("vercel_mcp asks the authorization server's userinfo endpoint", async () => {
 		const calls = respond({
 			sub: "user_abc",
