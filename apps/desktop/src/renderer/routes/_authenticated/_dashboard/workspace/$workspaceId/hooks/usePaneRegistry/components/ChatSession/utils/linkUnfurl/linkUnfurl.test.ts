@@ -116,6 +116,11 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "apollo" } },
 		],
 		["https://www.apollographql.com/docs", null],
+		[
+			"https://railway.com/project/00000000-0000-4000-8000-000000000001",
+			{ icon: { kind: "plugin", name: "railway" } },
+		],
+		["https://example-app.up.railway.app/about", null],
 		["https://example-site.netlify.app/about", null],
 		[
 			"https://acme.monday.com/boards/1234567890/pulses/9876543210",

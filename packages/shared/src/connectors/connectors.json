@@ -2404,6 +2404,45 @@
 				}
 			]
 		},
+		"railway_mcp": {
+			"displayName": "Railway",
+			"icon": "railway",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.railway.com",
+					"scopes": [
+						"openid",
+						"email",
+						"profile",
+						"offline_access",
+						"workspace:member"
+					],
+					"authorization_params": {
+						"prompt": "consent"
+					},
+					"identity": {
+						"account": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						},
+						"user": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",
