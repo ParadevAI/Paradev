@@ -277,8 +277,9 @@ plugin gets the plain key too, or `<name>-<first 8 characters of the organizatio
 first-party tool server or another organization's plugin has that name.
 
 A page names a plugin without a marketplace. When a viewer has two enabled plugins with that name,
-the call runs only if the viewer's approval holds a connection that just one of them can use.
-Otherwise the page gets an error: never pick one of two plugins that could both run the call.
+the call runs on the plugin that the viewer approved: `page_tool_grants.marketplace`. An approval from
+before that column existed counts only if just one of them can use its connection. Otherwise the page
+gets an error: never pick one of two plugins that could both run the call.
 
 ## Command surface
 

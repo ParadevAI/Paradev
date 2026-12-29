@@ -52,6 +52,20 @@ describe("createPageToolRunner", () => {
 		expect(log).toEqual(["call", "grant:neon:", "call"]);
 	});
 
+	test("an approval names the plugin that the prompt described", async () => {
+		const marketplace = "organization-org-1";
+		const { h } = host([
+			{ status: "needs_grant", pluginLabel: "Acme Neon", marketplace },
+			{ status: "ok", result: 1 },
+		]);
+		const granted: unknown[] = [];
+		h.grant = async (input) => {
+			granted.push(input);
+		};
+		await createPageToolRunner(h, async () => ({ allow: true }))(REQUEST);
+		expect(granted).toEqual([{ plugin: "neon", marketplace }]);
+	});
+
 	test("a grant for a plugin with no account says so in the prompt", async () => {
 		const { h } = host([
 			{ status: "needs_grant", pluginLabel: "Exa", accountless: true },

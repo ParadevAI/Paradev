@@ -7,7 +7,11 @@ import type {
 
 export interface PageToolHost {
 	callTool(request: PageToolCallRequest): Promise<PageToolServerReply>;
-	grant(input: { plugin: string; connectionId?: string }): Promise<void>;
+	grant(input: {
+		plugin: string;
+		marketplace?: string;
+		connectionId?: string;
+	}): Promise<void>;
 	install(plugin: string): Promise<void>;
 	openUrl(url: string): void;
 }
@@ -176,9 +180,13 @@ export function createPageToolRunner(
 					try {
 						await keptAlive(
 							() =>
-								prompt.kind === "install"
+								reply.status === "needs_install"
 									? host.install(plugin)
-									: host.grant({ plugin, connectionId: answer.connectionId }),
+									: host.grant({
+											plugin,
+											marketplace: reply.marketplace,
+											connectionId: answer.connectionId,
+										}),
 							onPending,
 						);
 					} catch (error) {

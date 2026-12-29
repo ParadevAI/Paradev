@@ -5,7 +5,7 @@ import * as pluginConnections from "../../plugins/connections";
 import type { PluginManifest } from "../../plugins/manifest";
 
 let enabled: pluginConnections.InstalledPlugin[] = [];
-let anyInstall: { manifest: PluginManifest }[] = [];
+let anyInstall: { manifest: PluginManifest; marketplace: string }[] = [];
 
 stub(pluginConnections, {
 	installedPlugin: async (
@@ -59,6 +59,7 @@ describe("installedPluginInfo", () => {
 		expect(await installedPluginInfo("viewer-1", "neon")).toEqual({
 			label: "Acme Neon",
 			accountless: true,
+			marketplace: "organization-org-1",
 		});
 	});
 
@@ -75,10 +76,13 @@ describe("installedPluginInfo", () => {
 	});
 
 	test("describes the Paradev plugin when the organization one is turned off", async () => {
-		anyInstall = [{ manifest: organizationNeon }];
+		anyInstall = [
+			{ manifest: organizationNeon, marketplace: "organization-org-1" },
+		];
 		expect(await installedPluginInfo("viewer-1", "neon")).toEqual({
 			label: "Neon",
 			accountless: false,
+			marketplace: "superset",
 		});
 	});
 

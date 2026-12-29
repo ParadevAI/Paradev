@@ -4,12 +4,13 @@ import { MAX_PAGE_TOOL_NAME_LENGTH } from "@superset/shared/page-tools";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../../env";
 import { connectionStillHolds } from "../../../lib/connectors/account-identity";
 import { pluginToolCallObserver } from "../../../lib/plugin-activation";
 import { personProcedure, userError } from "../../../trpc";
+import { enabledPlugins } from "../../plugins/connections";
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
@@ -71,6 +72,11 @@ async function withinRateLimit(key: string): Promise<boolean> {
 	}
 }
 
+async function onlyMarketplace(userId: string, plugin: string) {
+	const [only, ...others] = await enabledPlugins(userId, plugin);
+	return others.length ? undefined : only?.marketplace;
+}
+
 export const pageToolRouter = {
 	callTool: personProcedure
 		.input(
@@ -96,7 +102,10 @@ export const pageToolRouter = {
 				{
 					findGrant: async (pageId, viewerId, plugin) => {
 						const [grant] = await db
-							.select({ connectionId: pageToolGrants.connectionId })
+							.select({
+								connectionId: pageToolGrants.connectionId,
+								marketplace: pageToolGrants.marketplace,
+							})
 							.from(pageToolGrants)
 							.where(
 								and(
@@ -125,16 +134,26 @@ export const pageToolRouter = {
 						),
 					pluginInfo: installedPluginInfo,
 					approvedMarketplace,
-					pinGrant: async (pageId, viewerId, plugin, connectionId) => {
+					pinGrant: async (
+						pageId,
+						viewerId,
+						plugin,
+						connectionId,
+						marketplace,
+					) => {
 						const saved = await db
 							.update(pageToolGrants)
-							.set({ connectionId })
+							.set({ connectionId, marketplace })
 							.where(
 								and(
 									eq(pageToolGrants.pageId, pageId),
 									eq(pageToolGrants.userId, viewerId),
 									eq(pageToolGrants.plugin, plugin),
 									isNull(pageToolGrants.connectionId),
+									or(
+										isNull(pageToolGrants.marketplace),
+										eq(pageToolGrants.marketplace, marketplace),
+									),
 								),
 							)
 							.returning({ plugin: pageToolGrants.plugin });
@@ -157,6 +176,8 @@ export const pageToolRouter = {
 			z.object({
 				pageId: z.string().uuid(),
 				plugin: name,
+				/** The plugin the prompt described. Released clients do not send it. */
+				marketplace: name.optional(),
 				connectionId: z.string().uuid().optional(),
 			}),
 		)
@@ -164,12 +185,15 @@ export const pageToolRouter = {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await readablePage(input.pageId, organizationId, userId);
+			const marketplace =
+				input.marketplace ?? (await onlyMarketplace(userId, input.plugin));
 			const resolved = input.connectionId
 				? null
 				: await resolveTarget({
 						userId,
 						organizationId,
 						plugin: input.plugin,
+						marketplace,
 						connectionId: null,
 					}).catch(() => null);
 			const connectionId =
@@ -192,6 +216,7 @@ export const pageToolRouter = {
 								userId,
 								plugin: input.plugin,
 								connectionId,
+								marketplace,
 							})
 							.onConflictDoUpdate({
 								target: [
@@ -199,7 +224,7 @@ export const pageToolRouter = {
 									pageToolGrants.userId,
 									pageToolGrants.plugin,
 								],
-								set: { connectionId },
+								set: { connectionId, marketplace },
 							});
 					},
 				),

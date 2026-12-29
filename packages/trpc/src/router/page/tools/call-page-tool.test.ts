@@ -56,7 +56,7 @@ function deps(overrides: Partial<CallPageToolDeps> = {}): CallPageToolDeps & {
 		resolved,
 		called,
 		pins,
-		findGrant: async () => ({ connectionId: null }),
+		findGrant: async () => ({ connectionId: null, marketplace: null }),
 		resolveTarget: async (request) => {
 			resolved.push(request);
 			return REMOTE;
@@ -65,7 +65,11 @@ function deps(overrides: Partial<CallPageToolDeps> = {}): CallPageToolDeps & {
 			called.push({ target, tool, args });
 			return { content: [{ type: "text", text: "1" }] };
 		},
-		pluginInfo: async () => ({ label: "Neon", accountless: false }),
+		pluginInfo: async () => ({
+			label: "Neon",
+			accountless: false,
+			marketplace: "superset",
+		}),
 		approvedMarketplace: async () => null,
 		pinGrant: async (...args) => {
 			pins.push(args);
@@ -97,17 +101,53 @@ describe("callPageTool", () => {
 	test("an approval that fits one of two same-named installs keeps running that one", async () => {
 		const marketplace = "organization-1";
 		const d = deps({
-			findGrant: async () => ({ connectionId: "conn-1" }),
+			findGrant: async () => ({ connectionId: "conn-1", marketplace: null }),
 			approvedMarketplace: async () => marketplace,
 			pluginInfo: async (_userId, _plugin, named) => {
 				if (named !== marketplace) {
 					throw new AmbiguousPluginError("neon", [marketplace, "superset"]);
 				}
-				return { label: "Acme Neon", accountless: false };
+				return { label: "Acme Neon", accountless: false, marketplace };
 			},
 		});
 		expect(await callPageTool(d, INPUT)).toMatchObject({ status: "ok" });
 		expect(d.resolved).toMatchObject([{ marketplace, connectionId: "conn-1" }]);
+	});
+
+	test("an approval stays on its plugin when only the other one fits its connection now", async () => {
+		const marketplace = "organization-1";
+		const d = deps({
+			findGrant: async () => ({ connectionId: "conn-1", marketplace }),
+			approvedMarketplace: async () => "superset",
+			pluginInfo: async (_userId, _plugin, named) => {
+				if (!named) {
+					throw new AmbiguousPluginError("neon", [marketplace, "superset"]);
+				}
+				return { label: "Acme Neon", accountless: false, marketplace: named };
+			},
+		});
+		expect(await callPageTool(d, INPUT)).toMatchObject({ status: "ok" });
+		expect(d.resolved).toMatchObject([{ marketplace, connectionId: "conn-1" }]);
+	});
+
+	test("an approval of one plugin does not cover the other one with its name", async () => {
+		const d = deps({
+			findGrant: async () => ({
+				connectionId: "conn-1",
+				marketplace: "organization-1",
+			}),
+			pluginInfo: async () => ({
+				label: "Neon",
+				accountless: false,
+				marketplace: "superset",
+			}),
+		});
+		expect(await callPageTool(d, INPUT)).toEqual({
+			status: "needs_grant",
+			pluginLabel: "Neon",
+			marketplace: "superset",
+		});
+		expect(d.resolved).toEqual([]);
 	});
 
 	test("no grant asks for one and never reaches the proxy", async () => {
@@ -115,6 +155,7 @@ describe("callPageTool", () => {
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_grant",
 			pluginLabel: "Neon",
+			marketplace: "superset",
 		});
 		expect(d.resolved).toEqual([]);
 	});
@@ -122,11 +163,16 @@ describe("callPageTool", () => {
 	test("a plugin with no account says so when it asks for a grant", async () => {
 		const d = deps({
 			findGrant: async () => null,
-			pluginInfo: async () => ({ label: "Exa", accountless: true }),
+			pluginInfo: async () => ({
+				label: "Exa",
+				accountless: true,
+				marketplace: "superset",
+			}),
 		});
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_grant",
 			pluginLabel: "Exa",
+			marketplace: "superset",
 			accountless: true,
 		});
 	});
@@ -135,8 +181,8 @@ describe("callPageTool", () => {
 		const events: string[] = [];
 		const d = deps({
 			resolveTarget: async () => FIRST_PARTY,
-			pinGrant: async (pageId, userId, plugin, connectionId) => {
-				events.push(`pin ${pageId} ${userId} ${plugin} ${connectionId}`);
+			pinGrant: async (...args) => {
+				events.push(`pin ${args.join(" ")}`);
 				return true;
 			},
 			callTool: async () => {
@@ -148,12 +194,15 @@ describe("callPageTool", () => {
 			status: "ok",
 			result: "done",
 		});
-		expect(events).toEqual(["pin page-1 viewer-1 neon conn-9", "call"]);
+		expect(events).toEqual([
+			"pin page-1 viewer-1 neon conn-9 superset",
+			"call",
+		]);
 	});
 
 	test("a pinned grant is not pinned again", async () => {
 		const d = deps({
-			findGrant: async () => ({ connectionId: "conn-9" }),
+			findGrant: async () => ({ connectionId: "conn-9", marketplace: null }),
 			resolveTarget: async () => FIRST_PARTY,
 		});
 		await callPageTool(d, INPUT);
@@ -182,7 +231,9 @@ describe("callPageTool", () => {
 	});
 
 	test("the grant's account is the one used", async () => {
-		const d = deps({ findGrant: async () => ({ connectionId: "conn-2" }) });
+		const d = deps({
+			findGrant: async () => ({ connectionId: "conn-2", marketplace: null }),
+		});
 		await callPageTool(d, INPUT);
 		expect((d.resolved[0] as { connectionId: string }).connectionId).toBe(
 			"conn-2",
@@ -221,7 +272,7 @@ describe("callPageTool", () => {
 	test("a lost pinned account asks again even with one account left", async () => {
 		const resolved: unknown[] = [];
 		const d = deps({
-			findGrant: async () => ({ connectionId: "gone" }),
+			findGrant: async () => ({ connectionId: "gone", marketplace: null }),
 			resolveTarget: async (request) => {
 				resolved.push(request.connectionId);
 				return request.connectionId
@@ -235,6 +286,7 @@ describe("callPageTool", () => {
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_account",
 			pluginLabel: "Neon",
+			marketplace: "superset",
 			accounts: [{ connectionId: "conn-1", label: "me@home.com" }],
 		});
 		expect(resolved).toEqual(["gone", null]);
@@ -243,13 +295,14 @@ describe("callPageTool", () => {
 
 	test("a lost pinned account asks again when a first-party account is left", async () => {
 		const d = deps({
-			findGrant: async () => ({ connectionId: "gone" }),
+			findGrant: async () => ({ connectionId: "gone", marketplace: null }),
 			resolveTarget: async (request) =>
 				request.connectionId ? NEEDS_AUTH : FIRST_PARTY,
 		});
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_account",
 			pluginLabel: "Neon",
+			marketplace: "superset",
 			accounts: [{ connectionId: "conn-9", label: "work@acme.com" }],
 		});
 		expect(d.called).toEqual([]);
@@ -257,7 +310,7 @@ describe("callPageTool", () => {
 
 	test("a lost pinned account with several left asks for one", async () => {
 		const d = deps({
-			findGrant: async () => ({ connectionId: "gone" }),
+			findGrant: async () => ({ connectionId: "gone", marketplace: null }),
 			resolveTarget: async (request) =>
 				request.connectionId
 					? NEEDS_AUTH
@@ -281,7 +334,7 @@ describe("callPageTool", () => {
 
 	test("a lost pinned account with none left asks to connect", async () => {
 		const d = deps({
-			findGrant: async () => ({ connectionId: "gone" }),
+			findGrant: async () => ({ connectionId: "gone", marketplace: null }),
 			resolveTarget: async () => NEEDS_AUTH,
 		});
 		expect(await callPageTool(d, INPUT)).toEqual({
@@ -298,7 +351,10 @@ describe("callPageTool", () => {
 		const d = deps({
 			findGrant: async () => {
 				reads += 1;
-				return { connectionId: reads === 1 ? null : savedConnectionId };
+				return {
+					connectionId: reads === 1 ? null : savedConnectionId,
+					marketplace: null,
+				};
 			},
 			resolveTarget: async (request) => {
 				resolved.push(request.connectionId);
@@ -331,6 +387,7 @@ describe("callPageTool", () => {
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_account",
 			pluginLabel: "Neon",
+			marketplace: "superset",
 			accounts: [{ connectionId: "conn-a", label: "conn-a@acme.com" }],
 		});
 		expect(resolved).toEqual([null, "conn-b", null]);
@@ -349,7 +406,7 @@ describe("callPageTool", () => {
 		const d = deps({
 			findGrant: async () => {
 				reads += 1;
-				return reads === 1 ? { connectionId: null } : null;
+				return reads === 1 ? { connectionId: null, marketplace: null } : null;
 			},
 			resolveTarget: async () => FIRST_PARTY,
 			pinGrant: async () => false,
@@ -357,6 +414,7 @@ describe("callPageTool", () => {
 		expect(await callPageTool(d, INPUT)).toEqual({
 			status: "needs_grant",
 			pluginLabel: "Neon",
+			marketplace: "superset",
 		});
 		expect(d.called).toEqual([]);
 	});

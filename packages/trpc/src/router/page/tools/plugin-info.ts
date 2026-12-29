@@ -1,6 +1,10 @@
 import { db } from "@superset/db/client";
 import { pluginInstalls } from "@superset/db/schema";
-import { firstPartyManifest, getPluginByName } from "@superset/shared/plugins";
+import {
+	DEFAULT_MARKETPLACE,
+	firstPartyManifest,
+	getPluginByName,
+} from "@superset/shared/plugins";
 import { and, asc, eq } from "drizzle-orm";
 import { installedPlugin } from "../../plugins/connections";
 import {
@@ -13,12 +17,18 @@ import {
 interface PluginInfo {
 	label: string;
 	accountless: boolean;
+	marketplace: string;
 }
 
-function manifestInfo(plugin: string, manifest: PluginManifest): PluginInfo {
+function manifestInfo(
+	plugin: string,
+	manifest: PluginManifest,
+	marketplace: string,
+): PluginInfo {
 	return {
 		label: supersetExtension(manifest)?.interface?.displayName ?? plugin,
 		accountless: !pluginNeedsConnection(manifest),
+		marketplace,
 	};
 }
 
@@ -29,7 +39,7 @@ export async function installedPluginInfo(
 ): Promise<PluginInfo | null> {
 	const running = await installedPlugin(userId, plugin, marketplace);
 	if (running && !trustedManifest(running.marketplace)) {
-		return manifestInfo(plugin, running.manifest);
+		return manifestInfo(plugin, running.manifest, running.marketplace);
 	}
 	const known = getPluginByName(plugin);
 	if (known) {
@@ -37,10 +47,14 @@ export async function installedPluginInfo(
 		return {
 			label: known.interface.displayName,
 			accountless: manifest !== null && !pluginNeedsConnection(manifest),
+			marketplace: DEFAULT_MARKETPLACE,
 		};
 	}
 	const [install] = await db
-		.select({ manifest: pluginInstalls.manifest })
+		.select({
+			manifest: pluginInstalls.manifest,
+			marketplace: pluginInstalls.marketplace,
+		})
 		.from(pluginInstalls)
 		.where(
 			and(
@@ -51,6 +65,10 @@ export async function installedPluginInfo(
 		.orderBy(asc(pluginInstalls.marketplace))
 		.limit(1);
 	return install
-		? manifestInfo(plugin, install.manifest as PluginManifest)
+		? manifestInfo(
+				plugin,
+				install.manifest as PluginManifest,
+				install.marketplace,
+			)
 		: null;
 }
