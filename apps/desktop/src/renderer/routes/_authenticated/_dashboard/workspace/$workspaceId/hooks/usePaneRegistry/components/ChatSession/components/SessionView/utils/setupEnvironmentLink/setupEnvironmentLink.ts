@@ -9,6 +9,14 @@ function withoutSentenceEnd(link: string): string {
 	return link.slice(0, end);
 }
 
+function decodeEnvironmentId(segment: string): string | null {
+	try {
+		return decodeURIComponent(segment);
+	} catch {
+		return null;
+	}
+}
+
 /**
  * The environment a setup session works on: the one its first message links
  * when that message runs the setup skill, which is how Get started opens the
@@ -25,7 +33,9 @@ export function setupEnvironmentId(
 		const url = URL.canParse(href) ? new URL(href) : null;
 		const match =
 			url?.origin === origin ? ENVIRONMENT_PATH.exec(url.pathname) : null;
-		if (match?.[1]) return decodeURIComponent(match[1]);
+		if (!match?.[1]) continue;
+		const environmentId = decodeEnvironmentId(match[1]);
+		if (environmentId) return environmentId;
 	}
 	return null;
 }
