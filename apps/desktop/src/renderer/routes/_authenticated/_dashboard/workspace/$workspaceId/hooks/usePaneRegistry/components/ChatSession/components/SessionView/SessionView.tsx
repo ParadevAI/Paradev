@@ -91,7 +91,6 @@ import {
 } from "../WorkDrawer";
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
-import { GoalBar } from "./components/GoalBar";
 import { HistoryNotice } from "./components/HistoryNotice";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
@@ -993,27 +992,7 @@ export function SessionView({
 							</>
 						) : undefined
 					}
-					status={
-						setupRunningNotice || goal ? (
-							<>
-								{setupRunningNotice}
-								{goal && (
-									<div
-										className={cn(
-											setupRunningNotice && "border-border/60 border-t",
-										)}
-									>
-										<GoalBar
-											goal={goal}
-											onClear={() => onControlGoal("clear")}
-											onPause={() => onControlGoal("pause")}
-											onResume={onResumeGoal}
-										/>
-									</div>
-								)}
-							</>
-						) : undefined
-					}
+					status={setupRunningNotice || undefined}
 					onExit={returnToComposer}
 					paneRef={paneRef}
 					queue={drawerQueue}
@@ -1032,6 +1011,7 @@ export function SessionView({
 					onSetMode={onSetMode}
 					goal={goal}
 					onControlGoal={onControlGoal}
+					onResumeGoal={onResumeGoal}
 					draftKey={subagent.draftKey}
 					dictationSendTarget={dictationSendTarget({
 						draftKey: subagent.draftKey,
