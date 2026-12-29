@@ -20,6 +20,14 @@ describe("mcpServerToken", () => {
 	});
 });
 
+describe("mcpServerChip", () => {
+	it("keeps no URL of a server that the user configured, which can hold a key", () => {
+		const url = "https://mcp.example.test/mcp?key=fake";
+		const chip = mcpServerChip({ name: "mine", url }, "@mcp/mine");
+		expect(JSON.stringify(chip)).not.toContain("example.test");
+	});
+});
+
 describe("findMcpServerTokens", () => {
 	it("finds whole tokens and leaves trailing punctuation and lookalikes alone", () => {
 		const text = "use @mcp/linear. and @mcp/local/docs, not foo@mcp/x";
@@ -76,5 +84,8 @@ describe("resolveMcpServerName", () => {
 				"claude",
 			),
 		).toBe("linear-aaaaaaaa");
+		expect(
+			resolveMcpServerName(chip, [server("linear", "superset")], "claude"),
+		).toBeNull();
 	});
 });

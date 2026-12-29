@@ -1,5 +1,8 @@
 import type { ComposerChip } from "@superset/chat-ui/PromptInput";
 import type { McpServerEntry } from "@superset/shared/mcp-servers";
+import { SUPERSET_API_URL } from "@superset/shared/plugins";
+
+export const PLUGIN_PROXY_PREFIX = `${SUPERSET_API_URL}/mcp/plugins/`;
 
 const TOKEN_PREFIX = "@mcp/";
 const SEGMENT = "[\\w-]+(?:\\.[\\w-]+)*";
@@ -43,7 +46,7 @@ export function mcpServerChip(
 		data: {
 			elementKind: "other",
 			mcpServer: name,
-			...(url ? { url } : {}),
+			...(url?.startsWith(PLUGIN_PROXY_PREFIX) ? { url } : {}),
 		} satisfies McpChipData,
 	};
 }
@@ -56,7 +59,7 @@ function mcpServerOfChip(chip: ComposerChip): string | null {
 /**
  * The server a chip names, read from the catalog by its token: a chip
  * restored before the catalog loaded holds only a guess from the token.
- * A picked chip also holds the URL, which stays when another server takes the name.
+ * A picked plugin server also holds its URL: another plugin can take the name.
  */
 export function resolveMcpServerName(
 	chip: ComposerChip,
@@ -70,11 +73,11 @@ export function resolveMcpServerName(
 	const named = ofAgent.find(
 		(candidate) => mcpServerToken(candidate, servers) === chip.serialized,
 	);
-	const moved =
-		url && named?.url !== url
-			? ofAgent.find((candidate) => candidate.url === url)
-			: undefined;
-	return (moved ?? named)?.name ?? fallback;
+	if (url && named?.url !== url) {
+		const moved = ofAgent.find((candidate) => candidate.url === url);
+		if (moved || named) return moved?.name ?? null;
+	}
+	return named?.name ?? fallback;
 }
 
 interface McpTokenMatch {

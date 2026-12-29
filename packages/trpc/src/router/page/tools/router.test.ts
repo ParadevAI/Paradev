@@ -13,8 +13,15 @@ let saved: unknown;
 
 stub(orgMembership, { verifyOrgMembership: async () => ({}) });
 stub(pluginConnections, {
-	enabledPlugins: async () =>
-		marketplaces.map((marketplace) => ({ marketplace })),
+	installedPlugin: async (_userId: string, plugin: string) => {
+		const [marketplace, ...others] = marketplaces;
+		if (others.length) {
+			throw new pluginConnections.AmbiguousPluginError(plugin, marketplaces);
+		}
+		return marketplace
+			? { marketplace, manifest: { name: plugin, version: "1.0.0" } }
+			: null;
+	},
 });
 stub(db, {
 	select: () => ({
@@ -79,6 +86,14 @@ test("an approval from a released client records the one plugin the viewer runs"
 	expect(await grant()).toEqual({
 		connectionId: CONNECTION_ID,
 		marketplace: "organization-org-1",
+	});
+});
+
+test("an approval from a released client records Paradev's plugin when none is enabled", async () => {
+	marketplaces = [];
+	expect(await grant()).toEqual({
+		connectionId: CONNECTION_ID,
+		marketplace: "superset",
 	});
 });
 

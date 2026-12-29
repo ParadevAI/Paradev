@@ -66,6 +66,27 @@ describe("createPageToolRunner", () => {
 		expect(granted).toEqual([{ plugin: "neon", marketplace }]);
 	});
 
+	test("one answer never approves two plugins with the same name", async () => {
+		const reply = (marketplace: string): PageToolServerReply => ({
+			status: "needs_grant",
+			pluginLabel: marketplace,
+			marketplace,
+		});
+		const { h } = host([
+			reply("organization-org-1"),
+			reply("superset"),
+			{ status: "ok", result: 1 },
+			{ status: "ok", result: 2 },
+		]);
+		const prompts: string[] = [];
+		const run = createPageToolRunner(h, async (prompt) => {
+			prompts.push(prompt.pluginLabel);
+			return { allow: true };
+		});
+		await Promise.all([run(REQUEST), run(REQUEST)]);
+		expect(prompts).toEqual(["organization-org-1", "superset"]);
+	});
+
 	test("a grant for a plugin with no account says so in the prompt", async () => {
 		const { h } = host([
 			{ status: "needs_grant", pluginLabel: "Exa", accountless: true },

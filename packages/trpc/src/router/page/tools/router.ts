@@ -10,7 +10,7 @@ import { env } from "../../../env";
 import { connectionStillHolds } from "../../../lib/connectors/account-identity";
 import { pluginToolCallObserver } from "../../../lib/plugin-activation";
 import { personProcedure, userError } from "../../../trpc";
-import { enabledPlugins } from "../../plugins/connections";
+import { AmbiguousPluginError } from "../../plugins/connections";
 import { buildPluginServer, resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
 import { loadPageShareRole } from "../access";
@@ -72,9 +72,13 @@ async function withinRateLimit(key: string): Promise<boolean> {
 	}
 }
 
-async function onlyMarketplace(userId: string, plugin: string) {
-	const [only, ...others] = await enabledPlugins(userId, plugin);
-	return others.length ? undefined : only?.marketplace;
+async function describedMarketplace(userId: string, plugin: string) {
+	try {
+		return (await installedPluginInfo(userId, plugin))?.marketplace;
+	} catch (error) {
+		if (error instanceof AmbiguousPluginError) return undefined;
+		throw error;
+	}
 }
 
 export const pageToolRouter = {
@@ -186,7 +190,7 @@ export const pageToolRouter = {
 			const userId = ctx.session.user.id;
 			const page = await readablePage(input.pageId, organizationId, userId);
 			const marketplace =
-				input.marketplace ?? (await onlyMarketplace(userId, input.plugin));
+				input.marketplace ?? (await describedMarketplace(userId, input.plugin));
 			const resolved = input.connectionId
 				? null
 				: await resolveTarget({

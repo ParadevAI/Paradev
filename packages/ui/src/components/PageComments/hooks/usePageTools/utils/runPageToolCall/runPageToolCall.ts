@@ -79,8 +79,12 @@ export function createPageToolRunner(
 		return answer;
 	};
 
-	const askOnce = (plugin: string, prompt: PageToolPrompt) => {
-		const key = `${prompt.kind}:${plugin}`;
+	const askOnce = (
+		plugin: string,
+		prompt: PageToolPrompt,
+		marketplace = "",
+	) => {
+		const key = `${prompt.kind}:${plugin}:${marketplace}`;
 		let answer = asking.get(key);
 		if (!answer) {
 			answer = (
@@ -165,7 +169,14 @@ export function createPageToolRunner(
 										accounts: reply.accounts,
 									};
 					const answer = await keptAlive(
-						() => askOnce(plugin, prompt),
+						() =>
+							askOnce(
+								plugin,
+								prompt,
+								reply.status === "needs_install"
+									? undefined
+									: reply.marketplace,
+							),
 						onPending,
 					);
 					if (!answer.allow) {
