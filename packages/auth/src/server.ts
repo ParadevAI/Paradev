@@ -136,7 +136,7 @@ const desktopDevOrigins =
 			]
 		: [];
 
-const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
+export const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
 	(method) => method.type === "oauth2",
 )?.authorization_url;
 
