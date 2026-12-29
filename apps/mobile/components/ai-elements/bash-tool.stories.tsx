@@ -95,3 +95,12 @@ done`}
 		</View>
 	),
 };
+
+/** The agent has not written the command yet. */
+export const StreamingInput: Story = {
+	render: () => (
+		<View className="w-full">
+			<BashTool state="input-streaming" />
+		</View>
+	),
+};

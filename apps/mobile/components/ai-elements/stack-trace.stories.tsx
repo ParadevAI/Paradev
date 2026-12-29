@@ -35,6 +35,9 @@ const LONG_TRACE = `Error: connect ECONNREFUSED 127.0.0.1:5432
     at logger (node_modules/hono/dist/middleware/logger/index.js:25:9)
     at processTicksAndRejections (node:internal/process/task_queues:95:5)`;
 
+const MESSAGE_ONLY_TRACE =
+	"Error: Network request failed while syncing workspaces";
+
 const meta = {
 	title: "ai-elements/StackTrace",
 	component: StackTrace,
@@ -103,4 +106,9 @@ export const Collapsed: Story = {
 			</StackTrace>
 		</View>
 	),
+};
+
+export const NoFrames: Story = {
+	args: { trace: MESSAGE_ONLY_TRACE },
+	render: () => renderStackTrace(MESSAGE_ONLY_TRACE),
 };
