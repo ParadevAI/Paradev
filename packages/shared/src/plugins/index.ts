@@ -830,6 +830,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "sanity",
+		version: "1.0.0",
+		description: "Query, edit and publish content in Sanity",
+		interface: { displayName: "Sanity", category: "Developer tools" },
+		mcpServers: {
+			sanity: { type: "http", url: "https://mcp.sanity.io" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",

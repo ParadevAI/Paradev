@@ -61,6 +61,7 @@ import { NetlifyIcon } from "./components/NetlifyIcon";
 import { PeecIcon } from "./components/PeecIcon";
 import { RailwayIcon } from "./components/RailwayIcon";
 import { ResendIcon } from "./components/ResendIcon";
+import { SanityIcon } from "./components/SanityIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
 import { TavilyIcon } from "./components/TavilyIcon";
@@ -128,6 +129,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	prisma: { icon: SiPrisma },
 	railway: { icon: RailwayIcon },
 	resend: { icon: ResendIcon },
+	sanity: { icon: SanityIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },

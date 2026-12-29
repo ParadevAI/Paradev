@@ -1,0 +1,96 @@
+---
+title: Sanity
+seoTitle: Sanity Plugin
+description: "Work with Sanity from your coding agent: query, edit and publish content, and manage schemas, Studios, datasets, releases, workflows and media."
+---
+
+Work with Sanity: query, edit and publish content, and manage schemas, Studios, datasets, releases, workflows and media.
+
+## MCP Server
+
+Tools come from Sanity's own MCP server at `https://mcp.sanity.io`. Paradev proxies each call and adds your credentials. Sanity decides which tools the server offers. These are the main tools. The server offers more, and [Sanity's MCP docs](https://www.sanity.io/docs/ai/mcp-server) list most of them. Ask the agent for the full list.
+
+| Area | Read tools | Tools that change data or start work |
+|:-----|:-----------|:-------------------------------------|
+| Account and projects | `whoami`, `list_organizations`, `list_projects`, `get_project_studios` | `create_project` |
+| Documents | `query_documents`, `get_document`, `documents_history_get`, `documents_validate` | `create_documents`, `patch_documents`, `publish_documents`, `unpublish_documents`, `discard_drafts` |
+| Releases | `list_releases` | `create_release`, `releases_metadata_patch`, `create_version`, `version_discard` |
+| Schemas and Studios | `get_schema`, `schema_type_get` | `deploy_schema`, `schema_fields_patch`, `schema_types_delete`, `undeploy_schema`, `studio_deploy`, `studio_schema_update` |
+| Datasets and CORS origins | `list_datasets`, `cors_origins_list` | `create_dataset`, `update_dataset`, `add_cors_origin`, `cors_origins_delete` |
+| Files and AI images | `assets_upload_status` | `dataset_assets_upload_from_url`, `dataset_assets_upload_from_file`, `generate_image`, `transform_image` |
+| Media Library | `media_library_list`, `media_library_get_schema`, `media_library_query_documents`, `media_library_get_document`, `media_library_list_asset_references` | `media_library_upload_from_url`, `media_library_upload_from_file`, `media_library_create_documents`, `media_library_patch_documents`, `media_library_publish_documents`, `media_library_discard_drafts`, `media_library_link_assets` |
+| Workflows | `workflows_list_definitions`, `workflows_get_definition`, `workflows_list_instances`, `workflows_get_state`, `workflows_diagnose`, `workflows_validate_definition` | `workflows_deploy_definition`, `workflows_start`, `workflows_fire_action` |
+| Usage and plans | `usage_snapshot_get`, `usage_history_get`, `subscriptions_get` | |
+| Docs and rules | `search_docs`, `read_docs`, `list_sanity_rules`, `get_sanity_rules` | |
+| Other | | `run_sanity_cli`, `give_sanity_feedback` |
+
+## Before the agent changes data
+
+Your agent's own permission prompt is the approval step. Read these calls before you approve them.
+
+**The Sanity CLI**
+
+- `run_sanity_cli` runs commands of the Sanity CLI as you, so it can do much more than the other tools. Sanity blocks some commands, for example those for API tokens. The commands that Sanity's CLI allows over MCP include commands that delete documents, datasets and organizations, make a dataset public, and create webhooks, which send data to other URLs. They also include `api`, which can send almost any request to Sanity's HTTP API, for example to invite people or change their roles. Read the full command each time.
+
+**Published content**
+
+- `publish_documents` makes drafts live. `unpublish_documents` takes live documents down, or marks them to go down when a release runs.
+- `create_documents` and `patch_documents` normally change drafts or release versions. For document types with `liveEdit`, they can change published content immediately.
+- `media_library_publish_documents` makes edits to an asset's title and metadata live.
+- A content change can start the webhooks and Functions that your project has, for example a site build.
+
+**Deletes and data loss**
+
+- `discard_drafts`, `version_discard` and `media_library_discard_drafts` throw away unpublished changes. `unpublish_documents` and then `discard_drafts` deletes a document.
+- `deploy_schema`, `studio_schema_update` and `schema_fields_patch` replace or change a live schema. `schema_types_delete` removes document types from it, and `undeploy_schema` removes a schema that was deployed over MCP. Editors and tools that use the schema see the change.
+
+**Public access**
+
+- `update_dataset` can make a dataset public. Anyone can then read its published content without signing in. `create_dataset` also sets who can read the new dataset. `create_project` makes a `production` dataset. Check that its visibility is what you want.
+- Files in a dataset are public to anyone who has the URL, also when the dataset is private.
+- `media_library_patch_documents` can change an asset's access policy from private to public. This takes effect immediately, with no draft. In Sanity's own app, new uploads to a Media Library are public by default, so check the access policy after the agent uploads a file.
+- `add_cors_origin` lets a website call your project from the browser. If the origin allows credentials, that website can send requests as any signed-in visitor. `create_project` can also add an origin. `cors_origins_delete` stops browser requests from a website.
+- `studio_deploy` puts a new Studio on the web and returns its URL.
+
+**Costs**
+
+- `generate_image` and `transform_image` use AI credits, which Sanity bills to your organization after the free monthly amount. You can set a monthly limit in Sanity.
+- API requests, documents and uploaded files count toward the usage of your Sanity plan. `run_sanity_cli` can also start work that uses AI credits.
+
+**Workflows and data that leaves your project**
+
+- `workflows_start` and `workflows_fire_action` move a real workflow. One action can move it more than one stage, and can start steps that your team connected, for example a Slack message. `workflows_deploy_definition` changes the workflow for new runs. Runs that already started keep their version.
+- The upload tools send a file from a URL or from the agent's machine to Sanity.
+- `give_sanity_feedback` sends a message to Sanity. Check that it holds no private data.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Sanity in your browser. Paradev registers itself with Sanity when you first connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+Paradev asks for the scope `global`. It is the only scope that Sanity's MCP server offers, and **there is no read-only choice**. The tools act as you, so they can change what your Sanity roles let you change. To give the agent less access, connect a Sanity account that has a smaller role.
+
+An access token lasts about 7 days, and Paradev renews it. If the renewal fails, connect Sanity again from the plugin's page.
+
+To revoke access, open your account settings in Sanity and remove the application.
+
+## Accounts
+
+Each Sanity account is its own connection. Paradev shows the connection by the account's email. Sanity makes a separate account for each way to sign in, such as Google, GitHub, or email and password, also when the email is the same. Two such accounts are two connections that show the same email.
+
+To use a second Sanity account, connect again and sign in with that account. This adds a connection and does not replace the first one. If you connect the same account again, Paradev updates its connection.
+
+Sanity can limit a sign-in to one organization. In that case, connecting the same account again for another organization **replaces** the first connection, because both belong to the same Sanity account.
+
+## Limits
+
+- **Disabled apps:** Sanity can show an app as disabled for your organization when you sign in. Ask an administrator of the organization to allow it.
+- **Plans:** private datasets need a plan that includes them, such as Growth.
+- **Workflows** is in early access, and its tools work only where Sanity has turned it on.
+- **Releases:** the release tools cannot schedule, publish, archive or delete a release. Do this in Sanity Studio.
+- **Validation:** Sanity skips custom validation rules over MCP. Publishing checks the other rules only when the project has a deployed schema.
+- **Size:** Sanity refuses requests over 100 KB and query results over 64 KiB. A call can create or patch at most 25 documents. A file from the agent's machine can be at most 50 MiB.
+- **Semantic search:** `semantic_search` and `list_embeddings_indices` stop working on March 31, 2027.

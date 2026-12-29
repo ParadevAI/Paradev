@@ -1868,6 +1868,66 @@ describe("probeIdentity", () => {
 			);
 		});
 
+		test("reads a JSON string that holds JSON", async () => {
+			respondMcpToolResult({
+				content: [textItem(JSON.stringify(JSON.stringify(member("one"))))],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test("prefers a later JSON item to JSON after prose", async () => {
+			respondMcpToolResult({
+				content: [
+					textItem(`Signed in as:\n\n${JSON.stringify(member("one"))}`),
+					textItem(JSON.stringify(member("two"))),
+				],
+			});
+
+			expect((await probe()).account.id).toBe("two");
+		});
+
+		test("reads the JSON object after a prose paragraph", async () => {
+			respondMcpToolResult({
+				content: [
+					textItem(
+						`Signed in as:\r\n \t\r\n${JSON.stringify(member("one"), null, 2)}\n`,
+					),
+				],
+			});
+
+			expect((await probe()).account.id).toBe("one");
+		});
+
+		test.each([
+			["no blank line before it", `Signed in as: {"id":"one"}`],
+			["only a line break before it", `Signed in as:\n{"id":"one"}`],
+			["text after it", `Signed in as:\n\n{"id":"one"}\n\nWelcome.`],
+			["an array", `Signed in as:\n\n[{"id":"one"}]`],
+			["a string", `Signed in as:\n\n"one"`],
+			["a second paragraph", 'Signed in.\n\nWelcome.\n\n{"id":"one"}'],
+			["no JSON", "Signed in.\n\nWelcome back."],
+		])("refuses prose with %s", async (_, text) => {
+			respondMcpToolResult({ content: [textItem(text)] });
+
+			await expect(probe()).rejects.toThrow(
+				`Connector "launchdarkly_mcp" identity tool returned text that is not JSON: ${text}`,
+			);
+		});
+
+		test("still fails an errored result that has JSON after prose", async () => {
+			respondMcpToolResult({
+				isError: true,
+				content: [
+					textItem(`Not authorized.\n\n${JSON.stringify(member("one"))}`),
+				],
+			});
+
+			await expect(probe()).rejects.toThrow(
+				'Connector "launchdarkly_mcp" identity tool errored: Not authorized.',
+			);
+		});
+
 		test("keeps the error text of a single item", async () => {
 			respondMcpToolResult({
 				isError: true,
@@ -2595,6 +2655,65 @@ describe("probeIdentity", () => {
 				account: { id: WORKSPACE_A, label: WORKSPACE_A },
 				user: null,
 			});
+		});
+	});
+
+	describe("sanity_mcp", () => {
+		const account = (id: string, email: string) => ({
+			user: {
+				id,
+				name: "Test User",
+				email,
+				sanityUserId: `s-${id}`,
+				givenName: "Test",
+				familyName: "User",
+				profileImage: "https://example.com/avatar.png",
+				tosAcceptedAt: "2026-01-01T00:00:00.000Z",
+				provider: "google",
+				mcpAuthMethod: "OAuth",
+			},
+		});
+
+		const whoami = (id: string, email: string) => ({
+			content: [
+				textItem(
+					`Authenticated Sanity account. When answering account or access questions, report the returned name, email, provider, and MCP authentication method:\n\n${JSON.stringify(account(id, email))}`,
+				),
+			],
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"sanity_mcp",
+				connectorMethod(requireConnector("sanity_mcp")),
+				"opaque-access-token",
+			);
+
+		test("reads the signed-in user from the JSON after the prose", async () => {
+			const calls = respondMcpToolResult(
+				whoami("gA0000001", "one@example.com"),
+			);
+
+			const identity = await probe();
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.sanity.io",
+				method: "tools/call",
+				auth: "Bearer opaque-access-token",
+				params: { name: "whoami", arguments: {} },
+			});
+			const user = { id: "gA0000001", label: "one@example.com" };
+			expect(identity).toEqual({ account: user, user });
+		});
+
+		test("keeps two Sanity accounts with one email apart", async () => {
+			respondMcpToolResult(whoami("gA0000001", "one@example.com"));
+			const first = await probe();
+			respondMcpToolResult(whoami("gB0000002", "one@example.com"));
+			const second = await probe();
+
+			expect(first.account.id).toBe("gA0000001");
+			expect(second.account.id).toBe("gB0000002");
 		});
 	});
 

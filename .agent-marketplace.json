@@ -546,6 +546,16 @@
 			"category": "data & apis",
 			"source": "./plugins/amplitude",
 			"version": "1.0.0"
+		},
+		{
+			"name": "sanity",
+			"description": "Work with Sanity: query, edit and publish content, and manage schemas, Studios, datasets, releases, workflows and media.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/sanity",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
