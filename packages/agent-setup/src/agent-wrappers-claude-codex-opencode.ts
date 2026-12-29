@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
 import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
 	buildClaudeRouterBlock,
@@ -50,6 +52,11 @@ export function getOpenCodePluginPath(): string {
 
 export function getOpenCodeTuiPluginPath(): string {
 	return path.join(getOpenCodeTuiPluginDir(), "tui.js");
+}
+
+/** OpenCode config that only lists our plugins. The wrapper adds it to the user's. */
+export function getOpenCodePluginConfigPath(): string {
+	return path.join(getOpenCodeConfigDir(), "superset-config.json");
 }
 
 /** @see https://opencode.ai/docs/plugins */
@@ -320,6 +327,18 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
 }
 
 /**
+ * V1 reads `plugin` and skips `plugins`. V2 reads both, and ignores the V1
+ * entry because it is a file, not a directory.
+ */
+function getOpenCodePluginConfigContent(): string {
+	return JSON.stringify({
+		$schema: "https://opencode.ai/config.json",
+		plugin: [pathToFileURL(getOpenCodePluginPath()).href],
+		plugins: [getOpenCodeTuiPluginDir()],
+	});
+}
+
+/**
  * Wrapper for Claude: forwards SUPERSET_* env vars into the agent process
  * tree and follows the Usage-tab account switch at launch time. Hooks live
  * in ~/.claude/settings.json (createClaudeSettingsJson).
@@ -396,13 +415,35 @@ export function createOpenCodePlugin(): void {
 	const notifyPath = getNotifyScriptPath();
 	const content = getOpenCodePluginContent(notifyPath);
 	const changed = writeFileIfChanged(pluginPath, content, 0o644);
+	writeFileIfChanged(
+		getOpenCodePluginConfigPath(),
+		getOpenCodePluginConfigContent(),
+		0o644,
+	);
 	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} OpenCode plugin`,
 	);
 }
 
 export function createOpenCodeTuiPlugin(): void {
-	fs.mkdirSync(getOpenCodeTuiPluginDir(), { recursive: true });
+	const pluginDir = getOpenCodeTuiPluginDir();
+	fs.mkdirSync(pluginDir, { recursive: true });
+	// V2 only loads a configured plugin that has a server entry, so add an empty one.
+	writeFileIfChanged(
+		path.join(pluginDir, "server.js"),
+		'export default { id: "superset-notify", setup() {} };\n',
+		0o644,
+	);
+	writeFileIfChanged(
+		path.join(pluginDir, "package.json"),
+		`${JSON.stringify({
+			name: "superset-notify",
+			version: "1.0.0",
+			type: "module",
+			exports: { "./server": "./server.js", "./tui": "./tui.js" },
+		})}\n`,
+		0o644,
+	);
 	const content = getOpenCodeTuiPluginContent(getNotifyScriptPath());
 	const changed = writeFileIfChanged(
 		getOpenCodeTuiPluginPath(),
@@ -420,6 +461,10 @@ export function removeOpenCodeTuiPlugin(): void {
 		OPENCODE_TUI_PLUGIN_SIGNATURE,
 		"OpenCode TUI plugin",
 	);
+	if (fs.existsSync(getOpenCodeTuiPluginPath())) return;
+	for (const file of ["server.js", "package.json"]) {
+		fs.rmSync(path.join(getOpenCodeTuiPluginDir(), file), { force: true });
+	}
 }
 
 /**
@@ -447,12 +492,36 @@ export function cleanupGlobalOpenCodePlugin(): void {
 }
 
 /**
- * Creates the OpenCode wrapper with an environment-scoped config directory.
+ * Adds our plugins without setting `OPENCODE_CONFIG_DIR`, which OpenCode V2
+ * uses instead of the user's own config directory.
+ *
+ * V2's background server may have started outside Superset, without our config.
+ * The TUI reads `OPENCODE_CLI_CONFIG_CONTENT` itself, so it covers that case.
+ * It replaces the `plugins` list in the user's `cli.json`, so skip it when they
+ * have one.
  */
+function buildOpenCodeWrapperExecLine(): string {
+	const configPath = quoteSingleShell(getOpenCodePluginConfigPath());
+	const configContent = quoteSingleShell(getOpenCodePluginConfigContent());
+	const cliConfigContent = quoteSingleShell(
+		JSON.stringify({ plugins: [getOpenCodeTuiPluginDir()] }),
+	);
+	return `if [ -z "$OPENCODE_CONFIG" ]; then
+  export OPENCODE_CONFIG=${configPath}
+elif [ -z "$OPENCODE_CONFIG_CONTENT" ]; then
+  export OPENCODE_CONFIG_CONTENT=${configContent}
+fi
+_superset_opencode_dir="\${OPENCODE_CONFIG_DIR:-\${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
+if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"' "$_superset_opencode_dir/cli.json"; then
+  export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigContent}
+fi
+exec "$REAL_BIN" "$@"`;
+}
+
 export function createOpenCodeWrapper(): void {
 	const script = buildWrapperScript(
 		"opencode",
-		`export OPENCODE_CONFIG_DIR="${getOpenCodeConfigDir()}"\nexec "$REAL_BIN" "$@"`,
+		buildOpenCodeWrapperExecLine(),
 		{ agentId: "opencode" },
 	);
 	createWrapper("opencode", script);
