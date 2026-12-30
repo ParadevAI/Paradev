@@ -143,6 +143,14 @@ test("the web list moves by the older rows only when newer ones grow too", () =>
 	expect(show(messages(1, 61))).toBe(20 * ROW);
 });
 
+test("the web list keeps its place when older rows give its first row a new key", () => {
+	const { scrollTo, show } = setup(["activity:m21", ...messages(22, 60)]);
+	scrollTo(0);
+	expect(show([...messages(1, 9), "activity:m10", ...messages(22, 60)])).toBe(
+		9 * ROW,
+	);
+});
+
 test("the web list leaves the position alone where the browser anchors it", () => {
 	CSS.supports = () => true;
 	const { scrollTo, show } = setup(messages(21, 60));

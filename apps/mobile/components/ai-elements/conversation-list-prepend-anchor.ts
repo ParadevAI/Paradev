@@ -21,8 +21,12 @@ function browserAnchors(scroller: HTMLElement): boolean {
 /** A class because only `getSnapshotBeforeUpdate` sees the layout that a commit replaces. */
 export class PrependAnchor extends Component<PrependAnchorProps> {
 	getSnapshotBeforeUpdate({ keys }: PrependAnchorProps): RowOffsets | null {
+		const { keys: next } = this.props;
+		if (next[0] === keys[0]) return null;
+		const survivor = keys.findIndex((key) => next.includes(key));
+		if (survivor < 0 || next.indexOf(keys[survivor]) < survivor) return null;
 		const scroller = this.props.scroller();
-		if (!scroller || this.props.keys.indexOf(keys[0]) < 1) return null;
+		if (!scroller) return null;
 		return new Map(rowElements(scroller).map((row) => [row, row.offsetTop]));
 	}
 
