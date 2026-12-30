@@ -1,33 +1,9 @@
 import { useContext } from "react";
-import { StyleSheet } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
-import { useDelayElapsed } from "../../hooks/useDelayElapsed";
 import { LoadClockContext } from "../../hooks/useLoadClock";
-import { useWaitStart } from "../../hooks/useWaitStart";
-import { WaitNotice } from "./components/WaitNotice";
+import { DelayedWait } from "./components/DelayedWait";
 
-const SHOW_AFTER_MS = 500;
-const SLOW_AFTER_MS = 45_000;
-const FADE_IN = FadeIn.duration(500);
-
-/** Nothing for the first half second, then a fade, so an open that ends just after it does not flash. */
+/** Another chat opened under the same view is another wait. */
 export function WorkspaceWaitState({ label }: { label?: string }) {
-	const wait = useWaitStart();
-	const shown = useDelayElapsed(
-		true,
-		SHOW_AFTER_MS,
-		useContext(LoadClockContext),
-	);
-	const slow = useDelayElapsed(true, SLOW_AFTER_MS, wait.startedAt);
-	if (!shown) return null;
-	return (
-		<Animated.View
-			entering={wait.continued ? undefined : FADE_IN}
-			style={styles.fill}
-		>
-			<WaitNotice label={label} slow={slow} />
-		</Animated.View>
-	);
+	const openedAt = useContext(LoadClockContext);
+	return <DelayedWait key={openedAt} label={label} />;
 }
-
-const styles = StyleSheet.create({ fill: { flex: 1 } });

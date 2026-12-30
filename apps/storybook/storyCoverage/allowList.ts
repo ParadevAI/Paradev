@@ -120,6 +120,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI. It gives the wait views the time the open started.",
 	[`${MOBILE_WORKSPACE}/components/TerminalComposer`]:
 		"Draws the native composer in a window overlay and uploads attachments. The composer's parts have stories.",
+	[`${MOBILE_WORKSPACE}/components/WorkspaceWaitState/components/DelayedWait`]:
+		"Its delay needs the load clock. WorkspaceWaitState, which gives it one, has stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalWebView`]:
 		"A WebView with a live terminal socket to a host.",
 	[`${MOBILE_WORKSPACE}/files-changed/components/AnimatedCellContainer`]:
