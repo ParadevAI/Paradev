@@ -72,7 +72,6 @@ interface WorkspaceMenuItemsProps {
 	openInItem?: ReactNode;
 	/** Items above the shared ones, with their own separator. */
 	leadingItems?: ReactNode;
-	/** Items between the status group and Move to, with their own separator. */
 	groupItems?: ReactNode;
 	/** Items right after Move, with their own separator. */
 	afterMoveItems?: ReactNode;
@@ -185,16 +184,14 @@ export function WorkspaceMenuItems({
 					<Trans>Remove PR Link</Trans>
 				</Item>
 			)}
+			{(groupItems || move) && <Separator />}
 			{groupItems}
 			{move && (
-				<>
-					<Separator />
-					<WorkspaceMoveMenu
-						parts={parts}
-						workspace={move.workspace}
-						directions={move.directions}
-					/>
-				</>
+				<WorkspaceMoveMenu
+					parts={parts}
+					workspace={move.workspace}
+					directions={move.directions}
+				/>
 			)}
 			{afterMoveItems}
 			{(actions.onRemoveFromSidebar ||
