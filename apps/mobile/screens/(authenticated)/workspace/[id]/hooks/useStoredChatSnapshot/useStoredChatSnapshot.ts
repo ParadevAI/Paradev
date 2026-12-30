@@ -1,8 +1,7 @@
 import {
 	type FetchStoredPage,
-	loadStoredFirstPage,
 	type SessionSnapshot,
-	STORED_FIRST_PAGE,
+	STORED_OPENING_PAGE,
 	type StoredEventsPage,
 } from "@superset/chat/core";
 import {
@@ -21,7 +20,11 @@ import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
 import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
 import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
-import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
+import { rowsDrawn } from "./utils/rowsDrawn";
+import {
+	loadNewestIntoCache,
+	loadOlderIntoCache,
+} from "./utils/storedChatCache";
 import { storedChatTarget } from "./utils/storedChatTarget";
 
 const STALE_MS = 60_000;
@@ -49,7 +52,11 @@ export function newestPageQuery(workspaceId: string | null) {
 			return timedDecode(
 				"chatHistory.newestOfWorkspace",
 				apiClient.chatHistory.newestOfWorkspace.query(
-					{ workspaceId: workspaceId as string, limit: STORED_FIRST_PAGE },
+					{
+						workspaceId: workspaceId as string,
+						limit: STORED_OPENING_PAGE,
+						outline: true,
+					},
 					{ context: { skipBatch: true } },
 				),
 			);
@@ -61,16 +68,22 @@ export function newestPageQuery(workspaceId: string | null) {
 
 function storedPages(
 	chatSessionId: string,
-	newest: NewestPage | null = null,
+	{
+		newest = null,
+		outline = false,
+	}: { newest?: NewestPage | null; outline?: boolean } = {},
 ): FetchStoredPage {
 	return (beforeSeq, limit) => {
 		if (beforeSeq === undefined && newest) return Promise.resolve(newest);
 		if (__DEV__)
-			logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+			logChatTiming(
+				`request events sent beforeSeq=${beforeSeq} outline=${outline}`,
+				null,
+			);
 		return timedDecode(
 			"chatHistory.events",
 			apiClient.chatHistory.events.query(
-				{ chatSessionId, latest: true, beforeSeq, limit },
+				{ chatSessionId, latest: true, beforeSeq, limit, outline },
 				{ context: { skipBatch: true } },
 			),
 		);
@@ -91,10 +104,14 @@ function storedSnapshotQuery(
 		queryFn: async () => {
 			const id = storedId as string;
 			const newest = newestPageFor(await newestPage(), id);
-			return loadStoredFirstPage(id, storedPages(id, newest))
-				.then((fresh) =>
-					withCachedOlder(queryClient, storedSnapshotKey(storedId), fresh),
-				)
+			return loadNewestIntoCache({
+				queryClient,
+				key: storedSnapshotKey(storedId),
+				chatSessionId: id,
+				fetchOpening: storedPages(id, { newest, outline: true }),
+				fetchFull: storedPages(id),
+				rowsDrawn,
+			})
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(
@@ -114,7 +131,9 @@ function storedSnapshotQuery(
 				});
 		},
 		staleTime: STALE_MS,
-		retry: false,
+		retry: (failures: number) =>
+			failures < 2 &&
+			queryClient.getQueryData(storedSnapshotKey(storedId)) != null,
 	};
 }
 

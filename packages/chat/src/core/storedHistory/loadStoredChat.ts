@@ -1,4 +1,5 @@
-import type { DurableEnvelope, DurableEvent } from "../../protocol";
+import type { DurableEnvelope, DurableEvent, ToolCall } from "../../protocol";
+import { hasOmittedBody } from "../outline";
 import {
 	emptySnapshot,
 	reduceMany,
@@ -6,6 +7,8 @@ import {
 } from "../reducer/reducer";
 import { storedEnvelopes } from "./storedEnvelopes";
 
+/** Enough to fill a phone's screen; the first page replaces it after it shows. */
+export const STORED_OPENING_PAGE = 40;
 export const STORED_FIRST_PAGE = 200;
 export const STORED_OLDER_PAGE = 200;
 export const STORED_MAX_EVENTS = 5000;
@@ -68,6 +71,77 @@ export async function loadStoredFirstPage(
 	);
 }
 
+function toolCallOf(envelope: DurableEnvelope | undefined): ToolCall | null {
+	return envelope?.event.type === "item" &&
+		envelope.event.item.kind === "tool_call"
+		? (envelope.event.item as ToolCall)
+		: null;
+}
+
+function lacksBodies(stored: StoredChat): boolean {
+	return stored.envelopes.some((envelope) => {
+		const call = toolCallOf(envelope);
+		return call !== null && hasOmittedBody(call);
+	});
+}
+
+/** An outlined page with the bodies `kept` already had, for each call that did not change since. */
+export function withKeptBodies(
+	fresh: StoredChat,
+	kept: StoredChat | null | undefined,
+): StoredChat {
+	if (
+		!kept ||
+		kept.chatSessionId !== fresh.chatSessionId ||
+		kept.epoch !== fresh.epoch ||
+		!lacksBodies(fresh)
+	) {
+		return fresh;
+	}
+	const bySeq = new Map(
+		kept.envelopes.map((envelope) => [envelope.cursor.seq, envelope]),
+	);
+	return storedChat(
+		fresh.chatSessionId,
+		fresh.epoch,
+		fresh.envelopes.map((envelope) => {
+			const outlined = toolCallOf(envelope);
+			if (!outlined || !hasOmittedBody(outlined)) return envelope;
+			const before = bySeq.get(envelope.cursor.seq);
+			const full = toolCallOf(before);
+			return before &&
+				full &&
+				full.id === outlined.id &&
+				!hasOmittedBody(full) &&
+				outlined.status !== "running" &&
+				full.completedAtMs === outlined.completedAtMs
+				? before
+				: envelope;
+		}),
+		fresh.nextBeforeSeq,
+	);
+}
+
+/** Whether showing `fresh` over `kept` leaves no events missing between them. */
+export function reachesKept(
+	fresh: StoredChat,
+	kept: StoredChat | null | undefined,
+): boolean {
+	const cut = fresh.nextBeforeSeq;
+	return (
+		!kept ||
+		cut === null ||
+		(kept.chatSessionId === fresh.chatSessionId &&
+			kept.epoch === fresh.epoch &&
+			kept.envelopes.some((envelope) => envelope.cursor.seq >= cut))
+	);
+}
+
+/** Every event of the chat is here, with its body. */
+export function isWholeChat(stored: StoredChat): boolean {
+	return stored.nextBeforeSeq === null && !lacksBodies(stored);
+}
+
 /**
  * A reread newest page with the older pages `kept` already had. They stay
  * only when they reach the new page, so no events are missing between them.
@@ -77,15 +151,7 @@ export function withLoadedOlder(
 	kept: StoredChat | null | undefined,
 ): StoredChat {
 	const cut = fresh.nextBeforeSeq;
-	if (
-		cut === null ||
-		!kept ||
-		kept.chatSessionId !== fresh.chatSessionId ||
-		kept.epoch !== fresh.epoch ||
-		!kept.envelopes.some((envelope) => envelope.cursor.seq >= cut)
-	) {
-		return fresh;
-	}
+	if (cut === null || !kept || !reachesKept(fresh, kept)) return fresh;
 	const older = kept.envelopes.filter((envelope) => envelope.cursor.seq < cut);
 	if (older.length === 0) return fresh;
 	return storedChat(

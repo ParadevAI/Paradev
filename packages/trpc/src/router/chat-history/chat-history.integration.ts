@@ -430,6 +430,48 @@ describe("stored chats of a sleeping cloud workspace", () => {
 		).toBeNull();
 	});
 
+	test("an outline leaves out tool call bodies; without it they are sent", async () => {
+		const chat = newSession();
+		const call = toolCall("tool-1", "completed", "ls");
+		const body = {
+			content: [{ type: "text", text: "a.ts" }],
+			rawInput: { command: "ls" },
+		};
+		const full = {
+			...call,
+			item: { ...(call as { item: object }).item, ...body },
+		} as DurableEvent;
+		await push(chat, [{ seq: 1, event: full }], { workspaceId: MY_CLOUD });
+
+		const byWorkspace = { workspaceId: MY_CLOUD };
+		const byChat = { chatSessionId: chat, latest: true };
+		for (const page of [
+			await owner.newestOfWorkspace(byWorkspace),
+			await owner.events(byChat),
+		]) {
+			expect(page?.events).toEqual([{ seq: 1, event: full }]);
+		}
+		for (const page of [
+			await owner.newestOfWorkspace({ ...byWorkspace, outline: true }),
+			await owner.events({ ...byChat, outline: true }),
+			await owner.events({ chatSessionId: chat, outline: true }),
+		]) {
+			expect(page?.events).toEqual([
+				{
+					seq: 1,
+					event: {
+						...call,
+						item: {
+							...(call as { item: object }).item,
+							content: [],
+							bodyOmitted: true,
+						},
+					} as DurableEvent,
+				},
+			]);
+		}
+	});
+
 	test("another person's newer chat in the same workspace is not the newest", async () => {
 		const mine = newSession();
 		await push(mine, [{ seq: 1, event: agentMessage("m1", "mine") }], {

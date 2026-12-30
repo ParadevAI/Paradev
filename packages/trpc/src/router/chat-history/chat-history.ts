@@ -38,6 +38,7 @@ import { isChatHistorySyncEnabled } from "./utils/isChatHistorySyncEnabled";
 import { listedOrMember } from "./utils/listedOrMember";
 import { loadChatHistory } from "./utils/loadChatHistory";
 import { loadLatestChatHistory } from "./utils/loadLatestChatHistory";
+import { outlineEvents } from "./utils/outlineEvents";
 import { searchChats } from "./utils/searchChats";
 
 type ProtectedCtx = Parameters<typeof requireActiveOrgMembership>[0] & {
@@ -417,7 +418,7 @@ export const chatHistoryRouter = {
 			return {
 				chatSessionId: session.id,
 				epoch: session.epoch,
-				events,
+				events: input.outline ? outlineEvents(events) : events,
 				nextBeforeSeq,
 			};
 		}),
@@ -447,7 +448,7 @@ export const chatHistoryRouter = {
 				});
 				return {
 					epoch: session.epoch,
-					events,
+					events: input.outline ? outlineEvents(events) : events,
 					nextAfterSeq: null,
 					nextBeforeSeq,
 				};
@@ -458,7 +459,7 @@ export const chatHistoryRouter = {
 			});
 			return {
 				epoch: session.epoch,
-				events,
+				events: input.outline ? outlineEvents(events) : events,
 				nextAfterSeq:
 					events.length === input.limit ? (events.at(-1)?.seq ?? null) : null,
 				nextBeforeSeq: null,
