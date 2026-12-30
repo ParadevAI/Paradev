@@ -9,6 +9,11 @@ afterAll(unregisterDom);
 const VIEWPORT = 700;
 const ROW = 100;
 
+const heights = new Map<string | null, number>();
+const heightOf = (row: Element) => heights.get(row.textContent) ?? ROW;
+const total = (rows: Element[]) =>
+	rows.reduce((sum, row) => sum + heightOf(row), 0);
+
 let viewport = VIEWPORT;
 let scroller: HTMLDivElement;
 let list: {
@@ -23,7 +28,7 @@ interface ScrollViewProps {
 	onContentSizeChange: () => void;
 }
 
-/** A browser scroller whose rows are all one height: happy-dom lays nothing out. */
+/** A browser scroller that stacks its rows: happy-dom lays nothing out. */
 function ScrollView({ children, ref, ...handlers }: ScrollViewProps) {
 	const node = useRef<HTMLDivElement>(null);
 	list = handlers;
@@ -42,13 +47,13 @@ function ScrollView({ children, ref, ...handlers }: ScrollViewProps) {
 				Object.defineProperties(element, {
 					clientHeight: { get: () => viewport, configurable: true },
 					scrollHeight: {
-						get: () => viewport && element.querySelectorAll("p").length * ROW,
+						get: () => viewport && total([...element.querySelectorAll("p")]),
 						configurable: true,
 					},
 				});
 			}}
 		>
-			{children}
+			<div>{children}</div>
 		</div>
 	);
 }
@@ -57,11 +62,19 @@ mockNative({ "react-native": { ScrollView } });
 const { act, cleanup, render } = await import("@testing-library/react");
 const { ConversationList } = await import("./conversation-list.web");
 
+Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+	get(this: HTMLElement) {
+		const siblings = [...(this.parentElement?.children ?? [])];
+		return total(siblings.slice(0, siblings.indexOf(this)));
+	},
+});
+
 const { supports } = CSS;
 
 afterEach(() => {
 	cleanup();
 	viewport = VIEWPORT;
+	heights.clear();
 	CSS.supports = supports;
 });
 
@@ -121,6 +134,13 @@ test("the web list keeps the row at its top in place when older rows arrive", ()
 	const { scrollTo, show } = setup(messages(21, 60));
 	scrollTo(0);
 	expect(show(messages(1, 60))).toBe(20 * ROW);
+});
+
+test("the web list moves by the older rows only when newer ones grow too", () => {
+	const { scrollTo, show } = setup(messages(21, 60));
+	scrollTo(0);
+	heights.set("m60", 5 * ROW);
+	expect(show(messages(1, 61))).toBe(20 * ROW);
 });
 
 test("the web list leaves the position alone where the browser anchors it", () => {

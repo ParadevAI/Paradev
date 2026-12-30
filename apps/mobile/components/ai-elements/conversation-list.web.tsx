@@ -7,7 +7,6 @@ import {
 	useCallback,
 	useEffect,
 	useImperativeHandle,
-	useLayoutEffect,
 	useRef,
 } from "react";
 import {
@@ -17,6 +16,7 @@ import {
 	type ScrollViewInstance,
 } from "react-native";
 import type { ConversationListComponent } from "./conversation-list.types";
+import { PrependAnchor } from "./conversation-list-prepend-anchor";
 
 const AT_BOTTOM_THRESHOLD = 48;
 const START_REACHED_VIEWPORTS = 0.5;
@@ -28,11 +28,6 @@ function slot(component: ComponentType | ReactElement | null | undefined) {
 
 function scrollNode(list: ScrollViewInstance | null): HTMLElement | null {
 	return (list?.getScrollableNode() ?? null) as HTMLElement | null;
-}
-
-/** No browser anchors at the very top, and one without `overflow-anchor` never does. */
-function browserAnchors(node: HTMLElement): boolean {
-	return node.scrollTop > 0 && CSS.supports("overflow-anchor", "auto");
 }
 
 /**
@@ -59,9 +54,7 @@ export const ConversationList: ConversationListComponent = ({
 	const pinned = useRef(true);
 	const lastOffset = useRef(0);
 	const atStart = useRef(false);
-	const contentHeight = useRef(0);
-	const firstKey = data[0] && keyExtractor?.(data[0], 0);
-	const lastFirstKey = useRef(firstKey);
+	const scroller = useCallback(() => scrollNode(scrollRef.current), []);
 
 	const setPinned = useCallback(
 		(next: boolean) => {
@@ -80,25 +73,14 @@ export const ConversationList: ConversationListComponent = ({
 	}));
 
 	const reportStart = useCallback(() => {
-		const node = scrollNode(scrollRef.current);
+		const node = scroller();
 		if (!node?.clientHeight) return;
 		const wasAtStart = atStart.current;
 		atStart.current =
 			node.scrollTop <= node.clientHeight * START_REACHED_VIEWPORTS;
 		if (atStart.current && !wasAtStart)
 			onStartReached?.({ distanceFromStart: node.scrollTop });
-	}, [onStartReached]);
-
-	useLayoutEffect(() => {
-		const previous = lastFirstKey.current;
-		lastFirstKey.current = firstKey;
-		const node = scrollNode(scrollRef.current);
-		if (!node || previous === undefined || previous === firstKey) return;
-		if (!data.some((item, index) => keyExtractor?.(item, index) === previous))
-			return;
-		if (browserAnchors(node)) return;
-		node.scrollTop += node.scrollHeight - contentHeight.current;
-	}, [data, firstKey, keyExtractor]);
+	}, [scroller, onStartReached]);
 
 	const handleScroll = useCallback(
 		(event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -122,35 +104,40 @@ export const ConversationList: ConversationListComponent = ({
 
 	const handleContentSizeChange = useCallback(() => {
 		followContent();
-		contentHeight.current = scrollNode(scrollRef.current)?.scrollHeight ?? 0;
 		atStart.current = false;
 		reportStart();
 	}, [followContent, reportStart]);
 
 	return (
-		<ScrollView
-			ref={scrollRef}
-			contentContainerStyle={contentContainerStyle}
-			keyboardDismissMode={keyboardDismissMode}
-			keyboardShouldPersistTaps="handled"
-			onContentSizeChange={handleContentSizeChange}
-			onLayout={followContent}
-			onScroll={handleScroll}
-			scrollEventThrottle={16}
-		>
-			{slot(ListHeaderComponent)}
-			{data.map((item, index) => (
-				<Fragment key={keyExtractor?.(item, index) ?? index}>
-					{renderItem?.({
-						item,
-						index,
-						data,
-						extraData: undefined,
-						type: undefined,
-					})}
-				</Fragment>
-			))}
-			{slot(ListFooterComponent)}
-		</ScrollView>
+		<>
+			<ScrollView
+				ref={scrollRef}
+				contentContainerStyle={contentContainerStyle}
+				keyboardDismissMode={keyboardDismissMode}
+				keyboardShouldPersistTaps="handled"
+				onContentSizeChange={handleContentSizeChange}
+				onLayout={followContent}
+				onScroll={handleScroll}
+				scrollEventThrottle={16}
+			>
+				{slot(ListHeaderComponent)}
+				{data.map((item, index) => (
+					<Fragment key={keyExtractor?.(item, index) ?? index}>
+						{renderItem?.({
+							item,
+							index,
+							data,
+							extraData: undefined,
+							type: undefined,
+						})}
+					</Fragment>
+				))}
+				{slot(ListFooterComponent)}
+			</ScrollView>
+			<PrependAnchor
+				keys={data.map((item, index) => keyExtractor?.(item, index))}
+				scroller={scroller}
+			/>
+		</>
 	);
 };
