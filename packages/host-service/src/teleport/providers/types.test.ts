@@ -18,4 +18,12 @@ describe("parseBundleManifest", () => {
 		).toEqual({ ...base, selections: { modeId: "bypassPermissions" } });
 		expect(parseBundleManifest({ ...base, selections: "full" })).toEqual(base);
 	});
+
+	test("keeps the mark of a chat that goes on with its stopped turn", () => {
+		expect(parseBundleManifest({ ...base, resumeTurn: true })).toEqual({
+			...base,
+			resumeTurn: true,
+		});
+		expect(parseBundleManifest({ ...base, resumeTurn: "yes" })).toEqual(base);
+	});
 });

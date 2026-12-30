@@ -11,6 +11,8 @@ export type BundleManifest = {
 	sourceDir: string;
 	/** The chat's permission mode and model, which its history does not carry. */
 	selections?: { modeId?: string; modelId?: string };
+	/** The move stopped the agent in a turn, and the mover asked that it go on at the destination. */
+	resumeTurn?: true;
 };
 
 const MAX_SELECTION_LENGTH = 200;
@@ -64,6 +66,7 @@ export function parseBundleManifest(value: unknown): BundleManifest | null {
 					},
 				}
 			: {}),
+		...(manifest.resumeTurn === true ? { resumeTurn: true as const } : {}),
 	};
 }
 

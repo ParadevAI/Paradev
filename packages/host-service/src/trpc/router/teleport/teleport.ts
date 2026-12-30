@@ -178,8 +178,11 @@ function withSelections(
 	};
 }
 
-/** Cancels the running turn and waits until the chat is idle. */
-async function stopRunningTurn(chat: ChatRuntime, sessionId: string) {
+/** Cancels the running turn and waits until the chat is idle. Answers whether a turn was running. */
+async function stopRunningTurn(
+	chat: ChatRuntime,
+	sessionId: string,
+): Promise<boolean> {
 	const outline = chat.commands.getOutline({ sessionId });
 	const running = outline.ok
 		? outline.outline.turns.find((turn) => turn.status === "running")
@@ -189,12 +192,14 @@ async function stopRunningTurn(chat: ChatRuntime, sessionId: string) {
 			commandId: randomUUID(),
 			sessionId,
 			turnId: running.id,
+			// A queued message would start the next turn as soon as this one stops.
+			pauseQueue: true,
 		});
 	}
 	const deadline = Date.now() + STOP_TIMEOUT_MS;
 	while (Date.now() < deadline) {
 		const status = chat.commands.getSession({ sessionId }).session?.status;
-		if (!status || !BUSY_STATUSES.has(status)) return;
+		if (!status || !BUSY_STATUSES.has(status)) return running !== undefined;
 		await new Promise((resolve) => setTimeout(resolve, STOP_POLL_MS));
 	}
 	throw new TRPCError({
@@ -220,6 +225,8 @@ export const teleportRouter = router({
 				workspaceId: z.string(),
 				stopIfBusy: z.boolean().optional(),
 				moveTerminals: z.boolean().optional(),
+				/** A chat whose agent this stops in a turn goes on with its work at the destination. */
+				resumeStopped: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -281,13 +288,24 @@ export const teleportRouter = router({
 			const { worktreePath, gitEnv, target, repository } =
 				await resolveSnapshotTarget(ctx, input.workspaceId);
 
-			for (const { sessionId } of busy()) {
-				await stopRunningTurn(chat, sessionId);
-			}
+			const stoppedInTurn = new Set<string>();
+			const continueHere = (sessionIds: Iterable<string>) => {
+				if (input.resumeStopped) continueWhereStopped(chat, sessionIds);
+			};
 			const assertIdle = () => {
 				if (busy().length > 0) throw busyError();
 			};
-			assertIdle();
+			try {
+				for (const { sessionId } of busy()) {
+					if (await stopRunningTurn(chat, sessionId)) {
+						stoppedInTurn.add(sessionId);
+					}
+				}
+				assertIdle();
+			} catch (error) {
+				continueHere(stoppedInTurn);
+				throw error;
+			}
 
 			const stopState: StopState = {
 				stopped: [],
@@ -388,7 +406,12 @@ export const teleportRouter = router({
 							api: ctx.api,
 							chatSessionId: session.sessionId,
 							harness: session.harness,
-							manifest: withSelections(manifest, chat, session.sessionId),
+							manifest: {
+								...withSelections(manifest, chat, session.sessionId),
+								...(input.resumeStopped && stoppedInTurn.has(session.sessionId)
+									? { resumeTurn: true as const }
+									: {}),
+							},
 							stageDir,
 						});
 						return "uploaded" as const;
@@ -430,13 +453,20 @@ export const teleportRouter = router({
 						resumeError,
 					),
 				);
+				continueHere(stoppedInTurn);
 				throw error;
 			}
 
+			const leaves = new Set(prepared.map((chat) => chat.chatSessionId));
+			const stoppedChatSessionIds = [...stoppedInTurn].filter((sessionId) =>
+				leaves.has(sessionId),
+			);
+			continueHere([...stoppedInTurn].filter((id) => !leaves.has(id)));
 			return {
 				branch,
 				repositoryFullName: `${repository.owner}/${repository.name}`,
 				chats: prepared,
+				stoppedChatSessionIds,
 				skipped,
 				terminals: movedTerminals,
 				skippedTerminals,
@@ -466,6 +496,8 @@ export const teleportRouter = router({
 						hostId: z.string().min(1).max(200),
 					}),
 				]),
+				/** Agents that the move stops in a turn go on with their work at the destination. */
+				resumeStopped: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -504,6 +536,7 @@ export const teleportRouter = router({
 			}
 			movesInFlight.add(input.workspaceId);
 			const teleport = createTeleportCaller(ctx);
+			const stoppedInTurn = new Set<string>();
 			try {
 				const { workspaceMoveId, done } = await beginWorkspaceMove(
 					{
@@ -517,11 +550,27 @@ export const teleportRouter = router({
 							);
 							return `${repository.owner}/${repository.name}`;
 						},
-						prepare: (workspaceId) =>
-							teleport.prepareWorkspace({ workspaceId, stopIfBusy: true }),
+						prepare: async (workspaceId) => {
+							const prepared = await teleport.prepareWorkspace({
+								workspaceId,
+								stopIfBusy: true,
+								resumeStopped: input.resumeStopped,
+							});
+							for (const sessionId of prepared.stoppedChatSessionIds) {
+								stoppedInTurn.add(sessionId);
+							}
+							return prepared;
+						},
 						releaseChats: async (chatSessionIds) => {
 							if (chatSessionIds.length === 0) return;
 							await teleport.releaseChats({ chatSessionIds });
+							if (!input.resumeStopped) return;
+							continueWhereStopped(
+								requireChatRuntime(ctx),
+								chatSessionIds.filter((sessionId) =>
+									stoppedInTurn.delete(sessionId),
+								),
+							);
 						},
 						destinationHost: async (hostId) => {
 							const endpoint = await ctx.api.host.relayEndpoint.query();
@@ -545,7 +594,10 @@ export const teleportRouter = router({
 				void done
 					.catch(() => {})
 					.finally(() => movesInFlight.delete(input.workspaceId));
-				return { workspaceMoveId };
+				return {
+					workspaceMoveId,
+					resumesStopped: input.resumeStopped === true,
+				};
 			} catch (error) {
 				movesInFlight.delete(input.workspaceId);
 				throw error;
@@ -724,7 +776,7 @@ export const teleportRouter = router({
 				});
 			}
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
-			const selections = await withStage(async (stageDir) => {
+			const { selections, resumeTurn } = await withStage(async (stageDir) => {
 				const manifest = await downloadBundle({
 					bundle: {
 						...input.bundle,
@@ -743,7 +795,7 @@ export const teleportRouter = router({
 					},
 					{ timeoutMs: 120_000 },
 				);
-				return manifest.selections;
+				return manifest;
 			});
 			if (chat.live.get(input.chatSessionId)) {
 				await chat.commands.closeSession({ sessionId: input.chatSessionId });
@@ -777,6 +829,8 @@ export const teleportRouter = router({
 				});
 			}
 			ctx.runtime.chatSync?.forget(input.chatSessionId);
+			if (resumeTurn) chatsToResume.add(input.chatSessionId);
+			else chatsToResume.delete(input.chatSessionId);
 			return { sessionId: input.chatSessionId };
 		}),
 
@@ -798,6 +852,9 @@ export const teleportRouter = router({
 				harnessSessionId: input.harnessSessionId,
 				terminalId: input.chatSessionId,
 			});
+			if (chatsToResume.delete(input.chatSessionId)) {
+				promptStoppedAgent(chat, input.chatSessionId, MOVED_PROMPT);
+			}
 			return {
 				sessionId: input.chatSessionId,
 				terminalId:
@@ -808,6 +865,43 @@ export const teleportRouter = router({
 
 /** Workspaces whose move this host is carrying out. */
 const movesInFlight = new Set<string>();
+
+/** Chats imported here whose agent goes on with its stopped turn when it starts. */
+const chatsToResume = new Set<string>();
+
+const MOVED_PROMPT =
+	"This workspace moved here from another machine while you were working, and the move stopped your turn. You are now in the new workspace: its files, uncommitted changes included, came with you, but terminals and background processes did not. Check where you stopped, then continue the task.";
+
+const STAYED_PROMPT =
+	"A move of this workspace stopped your turn, but this chat did not move: you are still in the same workspace. Read what happened with `paradev workspaces move-status`, tell the user, and do not start the move again unless the user asks. Then continue the task.";
+
+/** A failed prompt leaves the agent idle, as a move without `resumeStopped` does. */
+function promptStoppedAgent(
+	chat: ChatRuntime,
+	sessionId: string,
+	text: string,
+) {
+	try {
+		chat.commands.prompt({
+			commandId: randomUUID(),
+			sessionId,
+			clientId: randomUUID(),
+			content: [{ type: "text", text }],
+		});
+	} catch (error) {
+		console.warn(
+			`[teleport] could not continue the stopped turn of ${sessionId}`,
+			error,
+		);
+	}
+}
+
+/** Agents that a move stopped in a turn go on in the chats that stay on this host. */
+function continueWhereStopped(chat: ChatRuntime, sessionIds: Iterable<string>) {
+	for (const sessionId of sessionIds) {
+		promptStoppedAgent(chat, sessionId, STAYED_PROMPT);
+	}
+}
 
 // Declared after the router; the procedures dereference it only at request time.
 const createTeleportCaller = createCallerFactory(teleportRouter);
