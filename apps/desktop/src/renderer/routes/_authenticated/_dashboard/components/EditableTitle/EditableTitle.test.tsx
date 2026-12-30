@@ -32,3 +32,28 @@ test("keeps editing a title until IME composition finishes", () => {
 	expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
 	expect(onRename).toHaveBeenCalledWith("日本語");
 });
+
+test("Escape restores the title and blurs without saving the draft", async () => {
+	const onRename = mock(() => {});
+	const { getByRole } = render(
+		<EditableTitle
+			label="Project name"
+			maxLength={64}
+			name="Original"
+			onRename={onRename}
+		/>,
+	);
+	const input = getByRole("textbox") as HTMLTextAreaElement;
+	act(() => input.focus());
+	fireEvent.change(input, { target: { value: "Discard me" } });
+	fireEvent.keyDown(input, { key: "Escape" });
+
+	await act(async () => {
+		await new Promise<void>((resolve) =>
+			requestAnimationFrame(() => resolve()),
+		);
+	});
+	expect(input.value).toBe("Original");
+	expect(document.activeElement).not.toBe(input);
+	expect(onRename).not.toHaveBeenCalled();
+});

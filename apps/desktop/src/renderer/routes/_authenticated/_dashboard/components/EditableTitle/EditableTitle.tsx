@@ -46,7 +46,8 @@ export function EditableTitle({
 				} else if (event.key === "Escape") {
 					setDraft(name);
 					setIsEditing(false);
-					requestAnimationFrame(() => event.currentTarget?.blur());
+					const target = event.currentTarget;
+					requestAnimationFrame(() => target.blur());
 				}
 			}}
 			className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent p-0 text-[22px] font-semibold leading-snug outline-none"
