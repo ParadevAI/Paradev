@@ -29,7 +29,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithCards: Story = {};
+export const WithCards: Story = {
+	play: async ({ canvasElement }) => {
+		const lane = within(canvasElement).getByRole("list", {
+			name: "Needs attention",
+		});
+		await expect(within(lane).getAllByRole("listitem")).toHaveLength(2);
+		await expect(
+			within(lane).getByRole("button", { name: /Needs input/ }),
+		).toBeVisible();
+	},
+};
 
 export const Empty: Story = {
 	args: { column: "review", workspaces: [] },
