@@ -62,6 +62,7 @@ const FIRST_ROW_Y = 184;
 const ROW_HEIGHT = 40;
 const HOME_READY = "markdown code ";
 const HOME_BUTTON = 'label="Home" role="button"';
+const BACK_AT = ["38", "84"];
 const PRESS_WAIT_MS = 2_000;
 /** Past the 2 s after which the app may save a chat to disk. */
 const AFTER_OPEN_MS = 2_500;
@@ -191,7 +192,7 @@ async function goHome() {
 		}
 	};
 	for (let attempt = 0; attempt < 4 && inChat(); attempt += 1) {
-		device("press", HOME_BUTTON);
+		device("press", ...BACK_AT);
 		await sleep(1_000);
 	}
 	if (inChat()) throw new Error("The app did not go back to Home");
