@@ -207,43 +207,52 @@ export function liveStream(
 	return snapshot.liveStreams.get(streamKey(channel, itemId));
 }
 
-const shownReplies = new WeakMap<
+type AgentReply = ReturnType<typeof parseAgentReply>;
+
+const parsedReplies = new WeakMap<
 	Item,
 	{
 		source: string;
 		harness: string | undefined;
 		streaming: boolean;
-		shown: string;
+		reply: AgentReply;
 	}
 >();
 
-function shownReply(
-	item: Item,
-	source: string,
-	harness: string | undefined,
-	streaming: boolean,
-): string {
-	const cached = shownReplies.get(item);
+function sourceText(snapshot: SessionSnapshot, itemId: string): string {
+	const item = snapshot.items.get(itemId)?.item;
+	return (
+		liveStream(snapshot, "text", itemId) ??
+		(item ? snapshotTextFor("text", item) : "")
+	);
+}
+
+/** The same object until the message's own text, turn state or harness changes. */
+export function agentReply(
+	snapshot: SessionSnapshot,
+	itemId: string,
+): AgentReply | undefined {
+	const stored = snapshot.items.get(itemId);
+	if (stored?.item.kind !== "agent_message") return undefined;
+	const { item, turnId } = stored;
+	const source = sourceText(snapshot, itemId);
+	const harness = snapshot.session?.harness;
+	const turn = snapshot.turns.get(turnId);
+	const streaming = turn
+		? turn.status === "running" && item.completedAtMs === undefined
+		: liveStream(snapshot, "text", itemId) !== undefined;
+	const cached = parsedReplies.get(item);
 	if (
 		cached?.source === source &&
 		cached.harness === harness &&
 		cached.streaming === streaming
 	)
-		return cached.shown;
-	const shown = parseAgentReply(source, harness, streaming).text;
-	shownReplies.set(item, { source, harness, streaming, shown });
-	return shown;
+		return cached.reply;
+	const reply = parseAgentReply(source, harness, streaming);
+	parsedReplies.set(item, { source, harness, streaming, reply });
+	return reply;
 }
 
 export function displayText(snapshot: SessionSnapshot, itemId: string): string {
-	const live = liveStream(snapshot, "text", itemId);
-	const stored = snapshot.items.get(itemId);
-	const item = stored?.item;
-	const text = live ?? (item ? snapshotTextFor("text", item) : "");
-	if (!stored || item?.kind !== "agent_message") return text;
-	const turn = snapshot.turns.get(stored.turnId);
-	const streaming = turn
-		? turn.status === "running" && item.completedAtMs === undefined
-		: live !== undefined;
-	return shownReply(item, text, snapshot.session?.harness, streaming);
+	return agentReply(snapshot, itemId)?.text ?? sourceText(snapshot, itemId);
 }

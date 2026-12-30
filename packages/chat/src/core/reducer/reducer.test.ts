@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { DurableEnvelope, Envelope } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
 import {
+	agentReply,
 	displayText,
 	emptySnapshot,
 	liveStream,
@@ -283,6 +284,20 @@ test("one item shows new text when its stream, turn or harness changes", () => {
 		expect(displayText(running, "m")).toBe("Done.\n");
 		expect(displayText(changed, "m")).toBe(shown);
 	}
+});
+
+test("a delta or a tool call elsewhere keeps a settled reply's parsed object", () => {
+	const seeded = reduceMany(emptySnapshot(), [
+		itemEvent(agentMessage("settled", "Done.")),
+		itemEvent(agentMessage("live", "")),
+	]);
+	const later = reduceMany(seeded, [
+		textDelta("live", "Next"),
+		itemEvent(toolCall("tc1", "running")),
+	]);
+	const settled = agentReply(seeded, "settled");
+	expect(settled).toEqual({ text: "Done.", metadata: [] });
+	expect(agentReply(later, "settled")).toBe(settled);
 });
 
 describe("Codex browser completion", () => {
