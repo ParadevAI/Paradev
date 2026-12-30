@@ -1,60 +1,92 @@
 ---
 name: paradev-mcp
-description: Connect to the Paradev MCP server to create Git-worktree workspaces, launch coding-agent sessions, schedule automations, and manage tasks on a user's Paradev account. Use when an agent needs to orchestrate parallel coding agents programmatically over MCP instead of the CLI.
+description: Connect to the Paradev MCP server to manage workspaces, run coding agents, schedule automations, and track tasks. Use when an agent needs to work with Paradev over MCP.
 ---
 
-# Paradev MCP Server
+# Paradev MCP server
 
-[Paradev](https://paradev.com) runs parallel AI coding agents in isolated Git worktrees on a user's registered machines. Its MCP server (Streamable HTTP, JSON-RPC 2.0) exposes the full orchestration surface as tools.
-
-```
-https://api.paradev.com/mcp
-```
+Use `https://api.paradev.com/mcp` with a client that supports Streamable HTTP.
+The [Paradev plugin](https://github.com/paradevai/skills) already declares this server.
+If your client has a connection to this URL, reuse it.
 
 ## Setup
 
+To add the server directly, run the command for your client.
+
 ```bash
 # Claude Code
-claude mcp add superset --transport http https://api.paradev.com/mcp
+claude mcp add --transport http paradev https://api.paradev.com/mcp
 
 # OpenAI Codex
-codex mcp add superset --url https://api.paradev.com/mcp
+codex mcp add paradev --url https://api.paradev.com/mcp
 
 # Gemini CLI
-gemini mcp add --transport http superset https://api.paradev.com/mcp
+gemini mcp add --transport http paradev https://api.paradev.com/mcp
 ```
-
-Any MCP client that speaks Streamable HTTP works — point it at the URL above.
 
 ## Authentication
 
-Unauthenticated requests return `401` with `WWW-Authenticate: Bearer resource_metadata="https://api.paradev.com/.well-known/oauth-protected-resource/mcp"`. Two options:
+Sign in to Paradev in the browser when your client prompts you. The server supports OAuth 2.1
+with PKCE and dynamic client registration. For a headless client, configure a Paradev API key
+as a Bearer token in the client's credential store.
 
-1. **OAuth 2.1 (recommended)** — authorization code + PKCE with RFC 7591 dynamic client registration; the user approves access in a browser. Most MCP clients handle this automatically on first connect.
-2. **API key** — the user creates one in the Paradev app and the agent sends it as a Bearer token.
+An unauthenticated POST returns `401`. Follow the `resource_metadata` URL in the
+`WWW-Authenticate` header for OAuth discovery. See the [authentication guide](https://paradev.com/auth.md).
 
-Full walkthrough: <https://paradev.com/auth.md>
+## Discover tools
 
-## Tools
+Call `tools/list` on the connected server for the current tools, descriptions, input schemas
+and annotations. If the response includes `nextCursor`, pass it as `cursor` in the next request.
+You can also inspect the public [server card](https://api.paradev.com/.well-known/mcp/server-card.json)
+without signing in.
 
-27 tools across seven families (call `tools/list` for the live catalog with input schemas, or fetch <https://api.paradev.com/.well-known/mcp/server-card.json>):
+Read the description and check the target and arguments before acting. The annotations are hints.
 
-- **hosts / projects** — `hosts_list`, `projects_list`: enumerate the user's registered machines and checked-out repos. IDs are host-scoped, so start here.
-- **workspaces** — create (branch- or PR-scoped Git worktrees), list, rename, delete.
-- **agents** — launch a coding-agent session (Claude Code, Codex, OpenCode, ...) with a prompt inside a workspace; list installed agent presets.
-- **terminals** — open a PTY in a workspace, optionally running a one-off command.
-- **automations** — schedule recurring agent runs (RFC 5545 RRULE), pause/resume/dispatch, read run logs.
-- **tasks** — create, search, update, delete tasks; list statuses and organization members.
+- `readOnlyHint: true` marks a read, such as `workspaces_list`, `tasks_list` or `automations_list`.
+- `destructiveHint: true` can mean deleting or replacing data, or stopping work. Confirm the
+  intended change with the user before calling the tool. For example, `workspaces_update`
+  replaces the entire tag list when you pass `tags`, and `sessions_close` stops a running chat.
+- `openWorldHint: true` means the tool can reach outside Paradev, for example by calling a
+  connected service or running an agent on a user's machine.
 
-Tools carry MCP behavioral annotations: reads are `readOnlyHint`, the three `*_delete` tools are `destructiveHint` — confirm with the user before calling those.
+Also confirm any action whose description says it can stop work or delete data, even later
+or with `destructiveHint: false`. For example, `workspaces_archive` stops a cloud workspace
+and deletes its contents after seven days unless restored. On a host, archiving stops chats
+and terminals. Worktree cleanup keeps the branch and saves uncommitted changes, excluding
+Git-ignored files. Save any files you need before archiving.
 
-## Typical flow
+## Run an agent
 
-1. `hosts_list` → pick an online host.
-2. `projects_list` (on that host) → pick a repo.
-3. Call `workspaces_create` with `branch` or `pr`. Give related workspaces the same tag (e.g. `tags: ["auth-migration"]`) to group them in a sidebar folder within each project. Optionally pass `agents` to launch a coding agent in the same call. If `alreadyExists: true`, check the tags with `workspaces_list` on that host and leave them unchanged unless the user requests a change.
-4. Track follow-up work with `tasks_create` / `automations_create`.
+Use `workspaces_list` to find an existing workspace. Omit `hostId` for the cloud or pass
+the machine's ID from `hosts_list`. Keep the same choice for subsequent calls.
 
-## Learning surface
+To create a workspace, call `workspaces_create` with a `name` and choose where to run it.
 
-The documentation is also served over MCP, unauthenticated, at `https://docs.paradev.com/mcp` (`docs_search` + `docs_read`). Human-readable docs: <https://docs.paradev.com/mcp-server>.
+- **Cloud.** Use `environments_list` to find the environment with the right repositories.
+  Pass its ID as `environment`. Wait for `workspaces_list` to show `awake` before using the workspace.
+- **Registered machine.** Use `projects_list` with `hostId` to find the repository.
+  Pass `hostId`, `projectId` and a `branch` or `pr` for a new worktree.
+
+Give related workspaces the same tag, such as `tags: ["auth-migration"]`, to group them in
+the sidebar. If `workspaces_create` returns `alreadyExists: true`, check the existing tags
+with `workspaces_list` and leave them unchanged unless the user requests a change.
+
+For a ready workspace, call `agents_create` with `workspaceId`, `agent` and `prompt`. It returns
+`kind` and `sessionId`. To launch during setup, include `agents` in `workspaces_create` instead.
+
+- **Host.** Check each entry in the returned `agents` array. Entries with `ok: true` include
+  `kind` and `sessionId`. Report the `error` for any failed launch.
+- **Cloud.** Pass at most one agent. The response contains the workspace record. Once it is
+  `awake`, use its `id` as `workspaceId` with `sessions_list` or `terminals_list` to find the run.
+  Checkout can still be in progress. If the run is missing, check both lists again every few
+  seconds for up to a minute. If it still hasn't appeared, report that you couldn't find it.
+  Don't launch a duplicate.
+
+Include `workspaceId` on each follow-up call. For a chat, pass the chat ID as `sessionId` to
+`agents_wait` and `sessions_read`. For a terminal, pass the terminal ID as `terminalId` to
+`agents_wait` and `terminals_read`. A launch result with `kind: terminal` carries that ID in `sessionId`.
+
+## Documentation
+
+Read the [MCP server guide](https://docs.paradev.com/mcp-server) or use `docs_search` and
+`docs_read` on the public documentation server at `https://docs.paradev.com/mcp`.
