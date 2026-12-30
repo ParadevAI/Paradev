@@ -37,6 +37,14 @@ export function fileName(path: string): string {
 	return index === -1 ? trimmed : trimmed.slice(index + 1);
 }
 
+const ABSOLUTE_PATH = /^(?:[a-zA-Z]:)?[\\/~]/;
+
+/** An absolute path is mostly the checkout's own prefix, so a row shows its name only. */
+export function pathLabel(path: string, line?: number): string {
+	const shown = ABSOLUTE_PATH.test(path) ? fileName(path) : path;
+	return line === undefined ? shown : `${shown}:${line}`;
+}
+
 /** Every path a call's diffs touch, once each; empty for a call without diffs. */
 export function changedPaths(item: ToolCall): string[] {
 	return [

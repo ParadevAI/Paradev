@@ -244,6 +244,13 @@ export function unwrapShellCommand(command: string): string {
 	return current;
 }
 
+/** `title` without the shell wrapper, when it ends in the command itself. */
+export function commandTitle(title: string, command: string): string {
+	return title.endsWith(command)
+		? title.slice(0, -command.length) + unwrapShellCommand(command)
+		: title;
+}
+
 function shellInput(item: ToolCall): Record<string, unknown> {
 	const raw = item.rawInput;
 	return typeof raw === "object" && raw !== null && !Array.isArray(raw)
