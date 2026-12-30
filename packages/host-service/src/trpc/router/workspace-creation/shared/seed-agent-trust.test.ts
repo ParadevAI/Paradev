@@ -21,12 +21,14 @@ import type { HostDb } from "../../../../db";
 import * as schema from "../../../../db/schema";
 import {
 	inheritAgyWorktreeTrust,
+	inheritGeminiWorktreeTrust,
 	resolveTrustFamily,
 	resolveTrustTarget,
 	seedAgentFolderTrust,
 	seedAgyFolderTrust,
 	seedClaudeFolderTrust,
 	seedCodexFolderTrust,
+	seedGeminiFolderTrust,
 } from "./seed-agent-trust";
 
 function createTestDb(): HostDb {
@@ -114,9 +116,7 @@ describe("resolveTrustFamily", () => {
 	});
 
 	test("returns null for providers without a known trust store", () => {
-		expect(resolveTrustFamily({ presetId: "gemini", command: "gemini" })).toBe(
-			null,
-		);
+		expect(resolveTrustFamily({ presetId: "amp", command: "amp" })).toBe(null);
 		expect(
 			resolveTrustFamily({ presetId: "custom-xyz", command: "my-agent" }),
 		).toBe(null);
@@ -375,6 +375,68 @@ describe("inheritAgyWorktreeTrust", () => {
 		expect(JSON.parse(readFileSync(file, "utf-8"))).toEqual({
 			trustedWorkspaces: ["/repo", "/worktrees/a"],
 		});
+	});
+});
+
+describe("Gemini folder trust", () => {
+	const caseInsensitive =
+		process.platform === "darwin" || process.platform === "win32";
+	const key = (path: string) => (caseInsensitive ? path.toLowerCase() : path);
+	const writeRules = (rules: Record<string, string>) => {
+		const file = join(dir, "trustedFolders.json");
+		writeFileSync(file, JSON.stringify(rules));
+		return file;
+	};
+	const readRules = (file: string) => JSON.parse(readFileSync(file, "utf-8"));
+
+	test("trusts a worktree only when its main checkout is trusted", async () => {
+		const rules = { [key("/Code/Repo")]: "TRUST_FOLDER" };
+		const file = writeRules(rules);
+		await inheritGeminiWorktreeTrust(file, "/Code/Other", "/Worktrees/b");
+		expect(readRules(file)).toEqual(rules);
+		await inheritGeminiWorktreeTrust(file, "/Code/Repo", "/Worktrees/a");
+		expect(readRules(file)).toEqual({
+			...rules,
+			[key("/Worktrees/a")]: "TRUST_FOLDER",
+		});
+	});
+
+	test("honours a trusted parent of the main checkout", async () => {
+		const file = writeRules({ "/code/sibling": "TRUST_PARENT" });
+		await inheritGeminiWorktreeTrust(file, "/code/repo", "/worktrees/a");
+		expect(readRules(file)["/worktrees/a"]).toBe("TRUST_FOLDER");
+	});
+
+	test("keeps an explicit distrust of the worktrees folder", async () => {
+		const rules = { "/repo": "TRUST_FOLDER", "/worktrees": "DO_NOT_TRUST" };
+		const file = writeRules(rules);
+		await inheritGeminiWorktreeTrust(file, "/repo", "/worktrees/a");
+		expect(readRules(file)).toEqual(rules);
+	});
+
+	test("leaves a never-set-up Gemini alone", async () => {
+		await seedGeminiFolderTrust(
+			join(dir, "missing", "trustedFolders.json"),
+			"/tmp/session-a",
+		);
+		expect(readdirSync(dir)).toEqual([]);
+	});
+
+	test("reads the trust file location from the agent env", () => {
+		const config = { presetId: "gemini", command: "gemini" };
+		const db = createTestDb();
+		expect(
+			resolveTrustTarget(db, { ...config, env: { GEMINI_CLI_HOME: "/g" } }),
+		).toEqual({
+			family: "gemini",
+			file: join("/g", ".gemini", "trustedFolders.json"),
+		});
+		expect(
+			resolveTrustTarget(db, {
+				...config,
+				env: { GEMINI_CLI_TRUSTED_FOLDERS_PATH: "/g/trust.json" },
+			}),
+		).toEqual({ family: "gemini", file: "/g/trust.json" });
 	});
 });
 

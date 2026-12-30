@@ -12,8 +12,9 @@
  * Each store is the CLI's own sanctioned escape hatch: Claude's untrusted-
  * folder error says to set `projects[<path>].hasTrustDialogAccepted: true`
  * in its state file, Codex persists `trust_level = "trusted"` in
- * config.toml the same way, and Antigravity lists trusted folders under
- * `trustedWorkspaces` in its settings.json. Everything here is best-effort — a failed seed
+ * config.toml the same way, Antigravity lists trusted folders under
+ * `trustedWorkspaces` in its settings.json, and Gemini maps folders to a
+ * trust level in trustedFolders.json. Everything here is best-effort — a failed seed
  * just means the dialog shows once.
  */
 
@@ -28,14 +29,14 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { resolveWriteTarget } from "@superset/agent-setup";
 import { parse } from "shell-quote";
 import type { HostDb } from "../../../../db";
 import { getLocalProject } from "../../../../projects/local-project-store";
 import { resolveDefaultAccountEnv } from "../../usage/default-account";
 
-type TrustFamily = "claude" | "codex" | "agy";
+type TrustFamily = "claude" | "codex" | "agy" | "gemini";
 
 type LaunchCommand = { command: string; args?: readonly string[] };
 
@@ -131,7 +132,7 @@ export function resolveTrustFamily(
 	config: LaunchCommand & { presetId: string },
 ): TrustFamily | null {
 	const { executable } = unwrapEnvCommand(config);
-	for (const family of ["claude", "codex", "agy"] as const) {
+	for (const family of ["claude", "codex", "agy", "gemini"] as const) {
 		if (config.presetId === family || executable === family) return family;
 	}
 	return null;
@@ -162,10 +163,21 @@ export function resolveTrustTarget(
 	const wrapper = unwrapEnvCommand(config);
 	const inherited: Record<string, string> = wrapper.clearsInherited
 		? {}
-		: { ...resolveDefaultAccountEnv(db, family), ...config.env };
+		: {
+				...(family === "gemini" ? {} : resolveDefaultAccountEnv(db, family)),
+				...config.env,
+			};
 	for (const name of wrapper.unset) delete inherited[name];
 	const env = { ...inherited, ...wrapper.env };
 	const home = env.HOME || homedir();
+	if (family === "gemini") {
+		return {
+			family,
+			file:
+				env.GEMINI_CLI_TRUSTED_FOLDERS_PATH ||
+				join(env.GEMINI_CLI_HOME || home, ".gemini", "trustedFolders.json"),
+		};
+	}
 	if (family === "claude") {
 		const configDir = env.CLAUDE_CONFIG_DIR;
 		return {
@@ -329,6 +341,76 @@ export async function inheritAgyWorktreeTrust(
 	await seedAgyFolderTrust(settingsFile, normalizeFolderPath(worktreePath));
 }
 
+type GeminiTrustRules = Record<string, unknown>;
+
+async function readGeminiTrustRules(file: string): Promise<GeminiTrustRules> {
+	return existsSync(file) ? JSON.parse(await readFile(file, "utf-8")) : {};
+}
+
+// Gemini saves lowercased paths on macOS and Windows.
+function geminiPathKey(path: string): string {
+	const normalized = normalizeFolderPath(path);
+	return process.platform === "darwin" || process.platform === "win32"
+		? normalized.toLowerCase()
+		: normalized;
+}
+
+function containsPath(parent: string, child: string): boolean {
+	const path = relative(parent, child);
+	return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+}
+
+/** Gemini's own lookup: the longest rule that covers the folder wins. */
+function resolveGeminiFolderTrust(
+	rules: GeminiTrustRules,
+	folderPath: string,
+): boolean | undefined {
+	const folder = geminiPathKey(folderPath);
+	let longest = -1;
+	let trusted: boolean | undefined;
+	for (const [rulePath, level] of Object.entries(rules)) {
+		const root = geminiPathKey(
+			level === "TRUST_PARENT" ? dirname(rulePath) : rulePath,
+		);
+		if (rulePath.length <= longest || !containsPath(root, folder)) continue;
+		longest = rulePath.length;
+		trusted = level === "TRUST_FOLDER" || level === "TRUST_PARENT";
+	}
+	return trusted;
+}
+
+/**
+ * Add a `TRUST_FOLDER` rule to Gemini's trustedFolders.json. A folder that a
+ * rule already covers is left untouched, so an explicit "do not trust" stays.
+ */
+export async function seedGeminiFolderTrust(
+	trustFile: string,
+	folderPath: string,
+): Promise<void> {
+	if (!existsSync(dirname(trustFile))) return;
+	const rules = await readGeminiTrustRules(trustFile);
+	if (resolveGeminiFolderTrust(rules, folderPath) !== undefined) return;
+	await atomicWrite(
+		trustFile,
+		JSON.stringify(
+			{ ...rules, [geminiPathKey(folderPath)]: "TRUST_FOLDER" },
+			null,
+			2,
+		),
+	);
+}
+
+/** Trust the worktree when the user already trusted the main checkout. */
+export async function inheritGeminiWorktreeTrust(
+	trustFile: string,
+	mainRepoPath: string,
+	worktreePath: string,
+): Promise<void> {
+	const rules = await readGeminiTrustRules(trustFile);
+	if (resolveGeminiFolderTrust(rules, mainRepoPath) !== true) return;
+	await seedGeminiFolderTrust(trustFile, worktreePath);
+}
+
 function normalizeFolderPath(path: string): string {
 	try {
 		return realpathSync(path);
@@ -358,6 +440,8 @@ export async function seedAgentFolderTrust(
 			await seedClaudeFolderTrust(file, normalized);
 		} else if (target.family === "agy") {
 			await seedAgyFolderTrust(file, normalized);
+		} else if (target.family === "gemini") {
+			await seedGeminiFolderTrust(file, normalized);
 		} else {
 			await seedCodexFolderTrust(file, normalized);
 		}
@@ -385,11 +469,15 @@ export async function seedWorkspaceAgentTrust(
 	}
 	try {
 		const target = resolveTrustTarget(db, config);
-		if (target?.family !== "agy") return;
+		if (target?.family !== "agy" && target?.family !== "gemini") return;
 		const project = getLocalProject(db, workspace.projectId);
 		if (!project) return;
-		await inheritAgyWorktreeTrust(
-			target.file,
+		const inheritTrust =
+			target.family === "gemini"
+				? inheritGeminiWorktreeTrust
+				: inheritAgyWorktreeTrust;
+		await inheritTrust(
+			resolve(workspace.worktreePath, target.file),
 			project.repoPath,
 			workspace.worktreePath,
 		);

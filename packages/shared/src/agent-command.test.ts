@@ -223,6 +223,16 @@ describe("agy agent registration", () => {
 	});
 });
 
+describe("gemini agent registration", () => {
+	it("launches and resumes with full access", () => {
+		const preset = getPresetById("gemini");
+		expect(preset?.command).toBe("gemini");
+		expect(preset?.args).toEqual(["--approval-mode=yolo"]);
+		expect(preset?.promptArgs).toEqual([]);
+		expect(preset?.resumeArgs).toEqual(["--resume"]);
+	});
+});
+
 describe("fx agent registration", () => {
 	it("is a registered terminal agent with the right label", () => {
 		expect(AGENT_TYPES).toContain("fx");
