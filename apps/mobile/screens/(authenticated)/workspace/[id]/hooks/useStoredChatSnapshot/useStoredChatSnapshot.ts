@@ -23,6 +23,7 @@ import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
 import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
 import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
 import { storedChatTarget } from "./utils/storedChatTarget";
+import { readStoredCopy, storedCopyWriter } from "./utils/storedCopy";
 
 const STALE_MS = 60_000;
 
@@ -90,11 +91,17 @@ function storedSnapshotQuery(
 		queryKey: storedSnapshotKey(storedId),
 		queryFn: async () => {
 			const id = storedId as string;
+			const keepCopy = storedCopyWriter();
 			const newest = newestPageFor(await newestPage(), id);
 			return loadStoredFirstPage(id, storedPages(id, newest))
-				.then((fresh) =>
-					withCachedOlder(queryClient, storedSnapshotKey(storedId), fresh),
-				)
+				.then((fresh) => {
+					keepCopy(id, fresh);
+					return withCachedOlder(
+						queryClient,
+						storedSnapshotKey(storedId),
+						fresh,
+					);
+				})
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(
@@ -108,11 +115,15 @@ function storedSnapshotQuery(
 					if (
 						error instanceof TRPCClientError &&
 						error.data?.code === "NOT_FOUND"
-					)
+					) {
+						keepCopy(id, null);
 						return null;
+					}
 					throw error;
 				});
 		},
+		initialData: () => (storedId ? readStoredCopy(storedId) : undefined),
+		initialDataUpdatedAt: 0,
 		staleTime: STALE_MS,
 		retry: false,
 	};

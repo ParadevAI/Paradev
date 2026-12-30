@@ -18,6 +18,9 @@ import {
 	sandboxBearer,
 	sandboxSocketToken,
 } from "../sandbox-access";
+import { chatStore } from "./chatStore";
+import { withSavedTranscript } from "./savedTranscript";
+import { warmOutline, withWarmOutline } from "./warmOutlines";
 
 // Hermes has no crypto.randomUUID, and the chat outbox mints prompt ids with it.
 const scope = globalThis as { crypto?: { randomUUID?: () => string } };
@@ -106,11 +109,13 @@ function createDeferredSocket(
 	return socket;
 }
 
-export function createChatSessionClient(options: {
+interface ChatSessionTarget {
 	sessionId: string;
 	host: ChatHost;
 	hostUrl: string;
-}): SessionClient {
+}
+
+function createHostSessionClient(options: ChatSessionTarget): SessionClient {
 	return createSessionClient({
 		sessionId: options.sessionId,
 		transport: getChatTransport(options.hostUrl),
@@ -119,4 +124,25 @@ export function createChatSessionClient(options: {
 			createDeferredSocket(options.host, options.hostUrl, url),
 		mintId: randomUUID,
 	});
+}
+
+export function createChatSessionClient(
+	options: ChatSessionTarget,
+): SessionClient {
+	return withSavedTranscript(
+		withWarmOutline(createHostSessionClient(options)),
+		chatStore.writer("live"),
+	);
+}
+
+/** Loads a chat ahead of its screen, on the press that opens it. */
+export async function warmChatSession(
+	options: ChatSessionTarget,
+): Promise<void> {
+	const client = createHostSessionClient(options);
+	try {
+		await warmOutline(client);
+	} finally {
+		client.close();
+	}
 }

@@ -8,3 +8,11 @@ test("the chat setting a launch waits on and the gate origin are kept, a sandbox
 	);
 	expect(isPersistedQuery(["cloud", "sandbox-access", "ws-1"])).toBe(false);
 });
+
+test("a cloud workspace's chat list is kept, its transcripts are not", () => {
+	const kept = (name: string) =>
+		isPersistedQuery(["cloud", "chatHistory", name, "id"]);
+	expect(kept("ofWorkspace")).toBe(true);
+	expect(kept("newestPage")).toBe(false);
+	expect(kept("snapshot")).toBe(false);
+});

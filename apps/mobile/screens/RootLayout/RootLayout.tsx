@@ -21,7 +21,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Uniwind } from "uniwind";
 import { ActionSheetHost } from "@/lib/action-sheet";
 import { AlertHost, installAlert } from "@/lib/alert";
-import { useSession } from "@/lib/auth/client";
+import { authClient, useSession } from "@/lib/auth/client";
+import { chatStore, saveOpenChats } from "@/lib/chat";
 import { watchNetworkState } from "@/lib/errors";
 import { installInputModality } from "@/lib/input-modality";
 import { NAV_THEME } from "@/lib/theme";
@@ -36,6 +37,7 @@ import {
 	isPersistedQuery,
 	PERSISTED_QUERY_PREFIXES,
 } from "./utils/isPersistedQuery";
+import { keepChatsOnDisk } from "./utils/keepChatsOnDisk";
 import { queryCacheStorage } from "./utils/queryCacheStorage";
 
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -69,12 +71,16 @@ const deviceLocale = resolveLocale(
 watchNetworkState();
 installAlert();
 installInputModality();
+keepChatsOnDisk(authClient.$store.atoms.session);
 
 // React Query cannot see app focus on native, so without this no query ever
 // refetches on returning to the foreground — data went stale for the whole
 // app session.
 AppState.addEventListener("change", (status) => {
 	focusManager.setFocused(status === "active");
+	if (status !== "background") return;
+	saveOpenChats();
+	chatStore.flush();
 });
 
 export function RootLayout() {

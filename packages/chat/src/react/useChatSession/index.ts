@@ -9,3 +9,11 @@ export {
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
+export {
+	cachedSnapshot,
+	clearSnapshots,
+	decodeSnapshot,
+	encodeSnapshot,
+	type SnapshotStorage,
+	setSnapshotStorage,
+} from "./utils/snapshotCache";

@@ -7,6 +7,8 @@ import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
+import { warmChatSession } from "@/lib/chat";
+import { useLastSessionTabStore } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import {
 	PULL_REQUEST_STATUS,
@@ -27,6 +29,7 @@ import {
 } from "./components/WorkspaceRowMenu";
 import { useWorkspaceMove } from "./hooks/useWorkspaceMove";
 import { useWorkspaceRowActions } from "./hooks/useWorkspaceRowActions";
+import { rememberedChat } from "./utils/rememberedChat";
 
 export function WorkspaceRow({
 	workspace,
@@ -139,7 +142,15 @@ export function WorkspaceRow({
 					card={card}
 					grouped={group !== undefined}
 					bar={group?.bar ?? null}
-					onPress={() => router.navigate(`/(authenticated)${href}`)}
+					onPress={() => {
+						const chat = rememberedChat(
+							useLastSessionTabStore.getState(),
+							workspace,
+							cache.resolveHostUrl,
+						);
+						if (chat) void warmChatSession(chat).catch(() => {});
+						router.navigate(`/(authenticated)${href}`);
+					}}
 					disabled={disabled}
 					accessibilityLabel={[
 						workspace.name,

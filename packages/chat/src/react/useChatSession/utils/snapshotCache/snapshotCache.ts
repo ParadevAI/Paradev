@@ -1,18 +1,48 @@
 import type { SessionSnapshot } from "../../../../core";
+import { decodeSnapshot, encodeSnapshot } from "./utils/snapshotCodec";
+
+/** Keeps snapshots past the app's life. With none set, the cache is memory only. */
+export type SnapshotStorage = {
+	/** Synchronous, so a chat's first render has it. */
+	read(sessionId: string): string | null;
+	/** `encode` may run later; null means nothing of the chat can be kept. */
+	write(sessionId: string, encode: () => string | null): void;
+	remove(sessionId: string): void;
+};
 
 const MAX_CACHED_SNAPSHOTS = 5;
 
 const snapshots = new Map<string, SessionSnapshot>();
 const primed = new Set<string>();
+let storage: SnapshotStorage | null = null;
+
+export function setSnapshotStorage(next: SnapshotStorage | null): void {
+	storage = next;
+}
 
 export function cachedSnapshot(sessionId: string): SessionSnapshot | undefined {
-	return snapshots.get(sessionId);
+	const held = snapshots.get(sessionId);
+	if (held || !storage) return held;
+	const text = storage.read(sessionId);
+	if (text === null) return undefined;
+	const saved = decodeSnapshot(text);
+	if (!saved) {
+		storage.remove(sessionId);
+		return undefined;
+	}
+	holdSnapshot(sessionId, saved);
+	return saved;
 }
 
 export function cacheSnapshot(
 	sessionId: string,
 	snapshot: SessionSnapshot,
 ): void {
+	holdSnapshot(sessionId, snapshot);
+	storage?.write(sessionId, () => encodeSnapshot(snapshot));
+}
+
+function holdSnapshot(sessionId: string, snapshot: SessionSnapshot): void {
 	primed.delete(sessionId);
 	snapshots.delete(sessionId);
 	snapshots.set(sessionId, snapshot);
@@ -42,4 +72,11 @@ export function takePrimedSnapshot(
 export function forgetSnapshot(sessionId: string): void {
 	snapshots.delete(sessionId);
 	primed.delete(sessionId);
+	storage?.remove(sessionId);
+}
+
+/** Drops every snapshot in memory. The storage clears its own. */
+export function clearSnapshots(): void {
+	snapshots.clear();
+	primed.clear();
 }
