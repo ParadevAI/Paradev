@@ -3920,6 +3920,9 @@ msgstr "Baking the chip style into tooltip.tsx"
 msgid "Bar"
 msgstr "Bar"
 
+msgid "Base branch"
+msgstr "Base branch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Base directory for new worktree workspaces on this host."
 
@@ -7232,6 +7235,12 @@ msgstr "Create an account"
 
 msgid "Create an automation from this prompt"
 msgstr "Create an automation from this prompt"
+
+msgid "Create draft PR"
+msgstr "Create draft PR"
+
+msgid "Create draft pull request"
+msgstr "Create draft pull request"
 
 msgid "Create environment"
 msgstr "Create environment"

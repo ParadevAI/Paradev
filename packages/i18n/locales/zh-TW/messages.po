@@ -3920,6 +3920,9 @@ msgstr "把chip樣式內建到tooltip.tsx"
 msgid "Bar"
 msgstr "豎線"
 
+msgid "Base branch"
+msgstr "基底分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主機上新建worktree工作區的基準目錄。"
 
@@ -7232,6 +7235,12 @@ msgstr "建立帳戶"
 
 msgid "Create an automation from this prompt"
 msgstr "根據此提示詞建立自動化"
+
+msgid "Create draft PR"
+msgstr "建立草稿 PR"
+
+msgid "Create draft pull request"
+msgstr "建立草稿提取請求"
 
 msgid "Create environment"
 msgstr "建立環境"

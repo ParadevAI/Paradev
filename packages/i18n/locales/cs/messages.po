@@ -3920,6 +3920,9 @@ msgstr "Zapékám styl čipu do tooltip.tsx"
 msgid "Bar"
 msgstr "Čára"
 
+msgid "Base branch"
+msgstr "Základní větev"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Základní adresář pro nové pracovní prostory s worktree na tomto hostu."
 
@@ -7232,6 +7235,12 @@ msgstr "Vytvořit účet"
 
 msgid "Create an automation from this prompt"
 msgstr "Vytvořit automatizaci z tohoto promptu"
+
+msgid "Create draft PR"
+msgstr "Vytvořit koncept PR"
+
+msgid "Create draft pull request"
+msgstr "Vytvořit koncept pull requestu"
 
 msgid "Create environment"
 msgstr "Vytvořit prostředí"

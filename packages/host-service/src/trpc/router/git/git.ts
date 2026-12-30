@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
+import { getLocalProject } from "../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../runtime/git";
 import { createUserSimpleGit } from "../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../types";
@@ -112,6 +113,15 @@ function resolveGitTaskEnv(
 	return createGitEnvResolver(ctx.credentials)(worktreePath);
 }
 
+function getProjectRemoteName(
+	ctx: Pick<HostServiceContext, "db">,
+	workspaceId: string,
+): string | undefined {
+	const projectId = getLocalWorkspace(ctx.db, workspaceId)?.projectId;
+	if (!projectId) return undefined;
+	return getLocalProject(ctx.db, projectId)?.remoteName || undefined;
+}
+
 /** Delete for a discard. Recursive because an untracked or staged-as-added
  * path can be a directory (an embedded git repository is reported as one
  * entry, never expanded into files), and confined to the worktree because
@@ -167,7 +177,7 @@ const CHECKOUT_REFUSALS = {
 
 function runStatusSnapshot(
 	ctx: Parameters<typeof resolveWorktreePath>[0] &
-		Pick<HostServiceContext, "credentials" | "eventBus">,
+		Pick<HostServiceContext, "credentials" | "db" | "eventBus">,
 	input: {
 		workspaceId: string;
 		baseBranch?: string;
@@ -189,7 +199,12 @@ function runStatusSnapshot(
 				const snapshotStartedAt = Date.now();
 				const result = await workerPool.run(
 					gitStatusSnapshotTask,
-					{ worktreePath, baseBranch, gitEnv },
+					{
+						worktreePath,
+						baseBranch,
+						preferredRemote: getProjectRemoteName(ctx, input.workspaceId),
+						gitEnv,
+					},
 					{ timeoutMs: 15_000 },
 				);
 				if (result.baseRefFetchTarget) {
@@ -297,35 +312,45 @@ function resolveStagingTargetPaths(
 
 export const gitRouter = router({
 	listBranches: checkoutQueryProcedure
-		.input(z.object({ workspaceId: z.string() }))
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				includeRemote: z.boolean().optional(),
+			}),
+		)
 		.query(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
+			const remote = getProjectRemoteName(ctx, input.workspaceId) ?? "origin";
+			const remotePrefix = `refs/remotes/${remote}/`;
 
 			// `%(HEAD)` emits "*" for the checked-out branch, " " otherwise.
 			// Single spawn — independent of branch count. Only `name`/`isHead`
 			// are read by the v2 sidebar's BaseBranchSelector; the other
 			// per-branch fields the previous implementation computed (upstream,
 			// ahead/behind, last-commit) cost 4 spawns each and were unused.
-			let branches: { name: string; isHead: boolean }[] = [];
+			const branches: { name: string; isHead: boolean }[] = [];
 			try {
 				const raw = await git.raw([
 					"for-each-ref",
 					"refs/heads/",
-					"--format=%(HEAD)\t%(refname:short)",
+					...(input.includeRemote ? [remotePrefix] : []),
+					"--format=%(HEAD)\t%(refname)\t%(refname:short)",
 				]);
-				branches = raw
-					.trim()
-					.split("\n")
-					.filter(Boolean)
-					.map((line) => {
-						const tab = line.indexOf("\t");
-						if (tab < 0) return { name: line, isHead: false };
-						return {
-							isHead: line.slice(0, tab) === "*",
-							name: line.slice(tab + 1),
-						};
-					});
+				const localNames = new Set<string>();
+				// Git sorts by refname, so every local branch precedes the remote ones.
+				for (const line of raw.split("\n").filter(Boolean)) {
+					const [head, refname = "", shortName = ""] = line.split("\t");
+					if (refname.startsWith("refs/heads/")) {
+						localNames.add(refname.slice("refs/heads/".length));
+						branches.push({ name: shortName, isHead: head === "*" });
+						continue;
+					}
+					const name = refname.slice(remotePrefix.length);
+					if (name !== "HEAD" && !localNames.has(name)) {
+						branches.push({ name, isHead: false });
+					}
+				}
 			} catch {}
 
 			return { branches };
@@ -420,7 +445,11 @@ export const gitRouter = router({
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 
-			const base = await resolveBaseComparison(git, input.baseBranch);
+			const base = await resolveBaseComparison(
+				git,
+				input.baseBranch,
+				getProjectRemoteName(ctx, input.workspaceId),
+			);
 			const baseRef = base?.baseRef ?? "HEAD";
 
 			const commits: Commit[] = [];
@@ -878,7 +907,10 @@ export const gitRouter = router({
 			assertSafeRelativePath(input.path);
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
-			const refs = await resolveDiffCategoryRefs(git, input.category, input);
+			const refs = await resolveDiffCategoryRefs(git, input.category, {
+				...input,
+				preferredRemote: getProjectRemoteName(ctx, input.workspaceId),
+			});
 			return loadFileDiffContent(
 				git,
 				worktreePath,
@@ -926,6 +958,7 @@ export const gitRouter = router({
 					path: input.path,
 					maxBytes: input.maxBytes ?? DIFF_SIDE_FILE_MAX_BYTES,
 					baseBranch: input.baseBranch,
+					preferredRemote: getProjectRemoteName(ctx, input.workspaceId),
 					commitHash: input.commitHash,
 					fromHash: input.fromHash,
 					includeFrom: input.includeFrom,
@@ -968,6 +1001,7 @@ export const gitRouter = router({
 					paths: input.paths,
 					category: input.category,
 					baseBranch: input.baseBranch,
+					preferredRemote: getProjectRemoteName(ctx, input.workspaceId),
 					commitHash: input.commitHash,
 					fromHash: input.fromHash,
 					includeFrom: input.includeFrom,
@@ -1010,6 +1044,7 @@ export const gitRouter = router({
 						paths: input.paths,
 						untrackedPaths: input.untrackedPaths,
 						baseBranch: input.baseBranch,
+						preferredRemote: getProjectRemoteName(ctx, input.workspaceId),
 						commitHash: input.commitHash,
 						fromHash: input.fromHash,
 						includeFrom: input.includeFrom,

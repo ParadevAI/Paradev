@@ -3920,6 +3920,9 @@ msgstr "Çip stilini tooltip.tsx içine gömme"
 msgid "Bar"
 msgstr "Çubuk"
 
+msgid "Base branch"
+msgstr "Temel dal"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Bu host'taki yeni worktree çalışma alanları için temel dizin."
 
@@ -7232,6 +7235,12 @@ msgstr "Hesap oluşturun"
 
 msgid "Create an automation from this prompt"
 msgstr "Bu istemden otomasyon oluştur"
+
+msgid "Create draft PR"
+msgstr "Taslak PR oluştur"
+
+msgid "Create draft pull request"
+msgstr "Taslak pull request oluştur"
 
 msgid "Create environment"
 msgstr "Ortam oluştur"

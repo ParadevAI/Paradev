@@ -186,15 +186,35 @@ async function findConventionalOriginDefault(
 	return null;
 }
 
+async function findBaseRemote(
+	git: SimpleGit,
+	branch: string,
+	preferredRemote?: string,
+): Promise<string> {
+	// Remote names can contain slashes, so a ref cannot be split into remote and branch.
+	const remotes = await git.raw(["remote"]).catch(() => "");
+	const candidates = [preferredRemote, "origin", ...remotes.split("\n")].filter(
+		(remote): remote is string => Boolean(remote),
+	);
+	const refOf = (remote: string) => `refs/remotes/${remote}/${branch}`;
+	const refs = await git
+		.raw(["for-each-ref", "--format=%(refname)", ...candidates.map(refOf)])
+		.catch(() => "");
+	const found = new Set(refs.split("\n"));
+	return candidates.find((remote) => found.has(refOf(remote))) ?? "origin";
+}
+
 /**
  * Resolve the base comparison for "this branch vs its upstream default"
- * views. Honors the local default branch's configured upstream
- * (e.g. `upstream/main`) before falling back to `origin/<name>`. Returns
- * null when no default branch can be determined.
+ * views. Honors the local branch's configured upstream (e.g.
+ * `upstream/main`), then the preferred remote, then `origin`, then any other
+ * remote that has the branch. Returns null when no default branch can be
+ * determined.
  */
 export async function resolveBaseComparison(
 	git: SimpleGit,
 	explicitBranch?: string,
+	preferredRemote?: string,
 ): Promise<{
 	branchName: string;
 	baseRef: string;
@@ -223,10 +243,11 @@ export async function resolveBaseComparison(
 					},
 				};
 	}
+	const remote = await findBaseRemote(git, branchName, preferredRemote);
 	return {
 		branchName,
-		baseRef: `origin/${branchName}`,
-		fetchTarget: { remote: "origin", branch: branchName },
+		baseRef: `${remote}/${branchName}`,
+		fetchTarget: { remote, branch: branchName },
 	};
 }
 
@@ -577,10 +598,15 @@ export async function resolveDiffCategoryRefs(
 		commitHash?: string;
 		fromHash?: string;
 		includeFrom?: boolean;
+		preferredRemote?: string;
 	},
 ): Promise<DiffCategoryRefs> {
 	if (category === "against-base") {
-		const base = await resolveBaseComparison(git, opts.baseBranch);
+		const base = await resolveBaseComparison(
+			git,
+			opts.baseBranch,
+			opts.preferredRemote,
+		);
 		const baseRef = base?.baseRef ?? "HEAD";
 		// Use the merge base so the diff excludes unrelated changes landed on
 		// the base branch after we forked — matches what the file list

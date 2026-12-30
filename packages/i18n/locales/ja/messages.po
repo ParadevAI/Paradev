@@ -3920,6 +3920,9 @@ msgstr "チップスタイルをtooltip.tsxに組み込む"
 msgid "Bar"
 msgstr "バー"
 
+msgid "Base branch"
+msgstr "ベースブランチ"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースのベースディレクトリ。"
 
@@ -7232,6 +7235,12 @@ msgstr "アカウントを作成"
 
 msgid "Create an automation from this prompt"
 msgstr "このプロンプトからオートメーションを作成"
+
+msgid "Create draft PR"
+msgstr "下書き PR を作成"
+
+msgid "Create draft pull request"
+msgstr "下書きプルリクエストを作成"
 
 msgid "Create environment"
 msgstr "環境を作成"

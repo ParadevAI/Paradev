@@ -72,13 +72,23 @@ export interface GitTaskEnv {
 }
 
 export const gitStatusSnapshotTask = defineWorkerTask<
-	{ worktreePath: string; baseBranch?: string; gitEnv: GitTaskEnv },
+	{
+		worktreePath: string;
+		baseBranch?: string;
+		preferredRemote?: string;
+		gitEnv: GitTaskEnv;
+	},
 	GitStatusSnapshotComputation
 >({
 	type: "git/getStatusSnapshot",
-	handler: async ({ worktreePath, baseBranch, gitEnv }) => {
+	handler: async ({ worktreePath, baseBranch, preferredRemote, gitEnv }) => {
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
-		return getGitStatusSnapshot({ git, worktreePath, baseBranch });
+		return getGitStatusSnapshot({
+			git,
+			worktreePath,
+			baseBranch,
+			preferredRemote,
+		});
 	},
 });
 
@@ -149,6 +159,7 @@ export const gitDiffBulkTask = defineWorkerTask<
 		paths: string[];
 		category: DiffCategory;
 		baseBranch?: string;
+		preferredRemote?: string;
 		commitHash?: string;
 		fromHash?: string;
 		includeFrom?: boolean;
@@ -168,6 +179,7 @@ export const gitDiffBulkTask = defineWorkerTask<
 		paths,
 		category,
 		baseBranch,
+		preferredRemote,
 		commitHash,
 		fromHash,
 		includeFrom,
@@ -176,7 +188,7 @@ export const gitDiffBulkTask = defineWorkerTask<
 		const refs = await resolveDiffCategoryRefs(
 			createUserSimpleGit(worktreePath, { env: gitEnv }),
 			category,
-			{ baseBranch, commitHash, fromHash, includeFrom },
+			{ baseBranch, preferredRemote, commitHash, fromHash, includeFrom },
 		);
 
 		const diffs = await mapWithConcurrency(
@@ -210,6 +222,7 @@ export const gitDiffPatchTask = defineWorkerTask<
 		paths?: string[];
 		untrackedPaths?: string[];
 		baseBranch?: string;
+		preferredRemote?: string;
 		commitHash?: string;
 		fromHash?: string;
 		includeFrom?: boolean;
@@ -224,6 +237,7 @@ export const gitDiffPatchTask = defineWorkerTask<
 		paths,
 		untrackedPaths,
 		baseBranch,
+		preferredRemote,
 		commitHash,
 		fromHash,
 		includeFrom,
@@ -232,6 +246,7 @@ export const gitDiffPatchTask = defineWorkerTask<
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
 		const refs = await resolveDiffCategoryRefs(git, category, {
 			baseBranch,
+			preferredRemote,
 			commitHash,
 			fromHash,
 			includeFrom,
@@ -266,6 +281,7 @@ export const gitDiffSideBlobTask = defineWorkerTask<
 		path: string;
 		maxBytes: number;
 		baseBranch?: string;
+		preferredRemote?: string;
 		commitHash?: string;
 		fromHash?: string;
 		includeFrom?: boolean;
@@ -281,6 +297,7 @@ export const gitDiffSideBlobTask = defineWorkerTask<
 		path,
 		maxBytes,
 		baseBranch,
+		preferredRemote,
 		commitHash,
 		fromHash,
 		includeFrom,
@@ -289,6 +306,7 @@ export const gitDiffSideBlobTask = defineWorkerTask<
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
 		const refs = await resolveDiffCategoryRefs(git, category, {
 			baseBranch,
+			preferredRemote,
 			commitHash,
 			fromHash,
 			includeFrom,

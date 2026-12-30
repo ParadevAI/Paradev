@@ -94,7 +94,11 @@ import {
 	type PullRequestEntry,
 	PullRequestRow,
 } from "./components/PullRequestRow";
-import { ShipActionsMenu, type ShipView } from "./components/ShipActionsMenu";
+import {
+	ShipActionsMenu,
+	type ShipMenuChoice,
+	type ShipView,
+} from "./components/ShipActionsMenu";
 import { StackLayerRows } from "./components/StackLayerRows";
 import {
 	PANEL_EXIT_MS,
@@ -241,9 +245,13 @@ export function WorkspaceActivityMenu({
 		canPush: shipMenu.canPush,
 		hasCommitsAhead: shipActions.hasCommitsAhead,
 		isBusy: shipActions.isShipping || shipActions.isCommitting,
-		onOpenView: (view: ShipView) => {
-			if (view === "pr") shipActions.seedPrTitle();
-			setShipView(view);
+		onOpenView: (choice: ShipMenuChoice) => {
+			if (choice === "commit") {
+				setShipView(choice);
+				return;
+			}
+			shipActions.openPrForm(choice === "draft-pr");
+			setShipView("pr");
 		},
 		onPush: shipActions.push,
 		onNoCommitsAhead: () =>

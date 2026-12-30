@@ -3920,6 +3920,9 @@ msgstr "Đưa kiểu chip vào thẳng tooltip.tsx"
 msgid "Bar"
 msgstr "Thanh"
 
+msgid "Base branch"
+msgstr "Nhánh gốc"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Thư mục gốc cho workspace worktree mới trên host này."
 
@@ -7232,6 +7235,12 @@ msgstr "Tạo tài khoản"
 
 msgid "Create an automation from this prompt"
 msgstr "Tạo tự động hóa từ prompt này"
+
+msgid "Create draft PR"
+msgstr "Tạo PR nháp"
+
+msgid "Create draft pull request"
+msgstr "Tạo pull request nháp"
 
 msgid "Create environment"
 msgstr "Tạo môi trường"

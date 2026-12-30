@@ -19,6 +19,7 @@ export interface ChangesScope {
 	setFilter: (next: ChangesFilter) => void;
 	baseBranch: string | null;
 	setBaseBranch: (branchName: string | null) => void;
+	isSettingBaseBranch: boolean;
 	commits: { data: RouterOutputs["git"]["listCommits"] | undefined };
 	branches: { data: RouterOutputs["git"]["listBranches"] | undefined };
 	canRenameBranch: boolean;
@@ -92,7 +93,7 @@ export function useChangesScope(workspaceId: string): ChangesScope {
 	);
 
 	const branches = workspaceTrpc.git.listBranches.useQuery(
-		{ workspaceId },
+		{ workspaceId, includeRemote: true },
 		{ refetchInterval: 30_000, refetchOnWindowFocus: true },
 	);
 
@@ -134,6 +135,7 @@ export function useChangesScope(workspaceId: string): ChangesScope {
 		setFilter,
 		baseBranch,
 		setBaseBranch,
+		isSettingBaseBranch: setBaseBranchMutation.isPending,
 		commits,
 		branches,
 		canRenameBranch: !status.data?.currentBranch.upstream,
