@@ -21,7 +21,7 @@ export type PreparedWorkspace = {
 	skipped: { reason: string }[];
 };
 
-type DestinationHost = Pick<
+export type DestinationHost = Pick<
 	RelayHostClient,
 	"teleport" | "workspaces" | "workspace" | "workspaceCleanup"
 >;
@@ -214,7 +214,7 @@ async function carryOut(
 				});
 				return {
 					refused: attached.skipped.map((chat) => chat.chatSessionId),
-					chatMoves: attached.moves.map((move) => move.moveId),
+					chatMoves: attached.moves,
 					host: target.host,
 				};
 			}
@@ -252,7 +252,7 @@ async function carryOut(
 				});
 			return {
 				refused: attached.skipped.map((chat) => chat.chatSessionId),
-				chatMoves: attached.moves.map((move) => move.moveId),
+				chatMoves: attached.moves,
 				host,
 			};
 		},
@@ -283,9 +283,19 @@ async function carryOut(
 	);
 	const { host } = moved;
 	if (!host) return;
-	for (const moveId of moved.chatMoves) {
-		await carryOutChatMove({ api, host, moveId }).catch((error: unknown) =>
-			console.warn(`[workspace-move] chat move ${moveId} failed`, error),
+	for (const { moveId, chatSessionId } of moved.chatMoves) {
+		await carryOutChatMove({ api, host, moveId }).catch(
+			async (error: unknown) => {
+				console.warn(`[workspace-move] chat move ${moveId} failed`, error);
+				const stayed = await api.chatMove.latest.query({ chatSessionId }).then(
+					(latest) => latest?.id === moveId && latest.status === "failed",
+					() => false,
+				);
+				await deps.releaseChats(
+					[chatSessionId],
+					stayed ? abandonReason(error) : null,
+				);
+			},
 		);
 	}
 }
@@ -328,8 +338,7 @@ function abandonReason(error: unknown): string {
 }
 
 function codeOf(error: unknown): string | undefined {
-	if (typeof error !== "object" || error === null || !("data" in error)) {
-		return undefined;
-	}
-	return (error as { data?: { code?: string } }).data?.code;
+	if (typeof error !== "object" || error === null) return undefined;
+	const { data, code } = error as { data?: { code?: string }; code?: unknown };
+	return data?.code ?? (typeof code === "string" ? code : undefined);
 }

@@ -730,6 +730,85 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(source.runtime.live.get(moves.chatSessionId)).not.toBeNull();
 	});
 
+	test("a chat moves to another workspace of this computer with no relay and no sign-in to other computers", async () => {
+		let chat: Chat | undefined;
+		const other = { workspaceId: "" };
+		const moveEnded = Promise.withResolvers<void>();
+		const source = await createHost([NEVER_ENDS], {
+			api: {
+				host: {
+					relayEndpoint: {
+						query: async () => {
+							throw new Error("The relay is not reachable");
+						},
+					},
+				},
+				workspaceMove: {
+					begin: { mutate: async () => ({ workspaceMoveId: "move" }) },
+					heartbeat: { mutate: async () => ({}) },
+					abandon: { mutate: async () => ({}) },
+					latest: { query: async () => ({ id: "move", status: "failed" }) },
+					attach: {
+						mutate: async () => ({
+							skipped: [],
+							moves: [
+								{ moveId: "chat-move", chatSessionId: chat?.chatSessionId },
+							],
+						}),
+					},
+				},
+				chatMove: {
+					claim: {
+						mutate: async () => {
+							if (!chat) throw new Error("No chat");
+							const bundle = uploaded.get(chat.chatSessionId);
+							return {
+								workspaceId: other.workspaceId,
+								chatSessionId: chat.chatSessionId,
+								session: {
+									harness: "claude-acp",
+									harnessSessionId: chat.harnessSessionId,
+									title: null,
+									epoch: "epoch",
+									lastSeq: 0,
+								},
+								bundle: { url: bundleUrl(chat.chatSessionId), ...bundle },
+							};
+						},
+					},
+					events: { query: async () => ({ events: [], nextAfterSeq: null }) },
+					complete: {
+						mutate: async () => {
+							moveEnded.resolve();
+							return {};
+						},
+					},
+					fail: {
+						mutate: async ({ error }: { error: string }) => {
+							moveEnded.reject(new Error(error));
+							return {};
+						},
+					},
+					latest: { query: async () => null },
+				},
+			},
+		});
+		chat = await startChat(source);
+		other.workspaceId = (await addWorkspace(source)).workspaceId;
+
+		await source.caller.moveChat({
+			workspaceId: source.workspaceId,
+			chatSessionId: chat.chatSessionId,
+			toWorkspaceId: other.workspaceId,
+		});
+		await moveEnded.promise;
+
+		expect(
+			source.runtime.commands.getSession({ sessionId: chat.chatSessionId })
+				.session?.scopeId,
+		).toBe(other.workspaceId);
+	});
+
 	test("a chat that is not open in the workspace cannot move alone", async () => {
 		const source = await createHost([NEVER_ENDS]);
 		await startChat(source);

@@ -13,6 +13,8 @@ function fakes(options: {
 	statusAfterLostReply?: string;
 	endsWhilePreparing?: boolean;
 	chatCannotMove?: boolean;
+	importFails?: boolean;
+	chatMoveStatus?: string;
 }) {
 	const calls: Call[] = [];
 	const record =
@@ -87,6 +89,12 @@ function fakes(options: {
 			},
 			complete: { mutate: record("complete", () => ({ ok: true })) },
 			fail: { mutate: record("fail", () => ({ ok: true })) },
+			latest: {
+				query: record("chatLatest", () => ({
+					id: "chat-move-1",
+					status: options.chatMoveStatus ?? "failed",
+				})),
+			},
 		},
 	} as unknown as ApiClient;
 	const host = {
@@ -110,7 +118,12 @@ function fakes(options: {
 					return { branch: "superset/teleport-1" };
 				}),
 			},
-			importChat: { mutate: record("importChat", () => ({})) },
+			importChat: {
+				mutate: record("importChat", () => {
+					if (options.importFails) throw new Error("disk full");
+					return {};
+				}),
+			},
 			continueChat: { mutate: record("continueChat", () => ({})) },
 		},
 		workspaces: {
@@ -273,6 +286,25 @@ describe("beginWorkspaceMove", () => {
 			branch: "feature",
 			chatSessionIds: ["chat-1", "chat-2"],
 		});
+	});
+
+	test.each([
+		["failed", "disk full"],
+		["ready", null],
+	])("a chat whose move ends %s after the hand-off is released with %p", async (chatMoveStatus, reason) => {
+		const { deps, released, reasons } = fakes({
+			importFails: true,
+			chatMoveStatus,
+		});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "workspace", hostId: "host-b", workspaceId: "ws-9" },
+		});
+
+		await done;
+		expect(released).toEqual([["chat-2"], ["chat-1"]]);
+		expect(reasons).toEqual(["The destination did not take this chat", reason]);
 	});
 
 	test("a chat that cannot move into a workspace fails the move with the reason", async () => {

@@ -21,6 +21,7 @@ import {
 import {
 	beginWorkspaceMove,
 	createRelayHostClient,
+	type DestinationHost,
 } from "../../../teleport/moveWorkspace";
 import {
 	type BundleManifest,
@@ -29,6 +30,7 @@ import {
 	MAX_CONTINUATION_NOTE_LENGTH,
 	teleportProviderFor,
 } from "../../../teleport/providers";
+import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	gitPushSnapshotTask,
@@ -118,6 +120,33 @@ function requireChat(
 		});
 	}
 	return session;
+}
+
+/** This computer as the destination of a chat move. It needs no relay to reach itself. */
+function thisHost(ctx: HostServiceContext): DestinationHost {
+	const teleport = createTeleportCaller(ctx);
+	return {
+		workspace: {
+			get: {
+				query: async ({ id }: { id: string }) => {
+					const workspace = ctx.db.query.workspaces
+						.findFirst({ where: eq(workspaces.id, id) })
+						.sync();
+					if (!workspace) {
+						throw new TRPCError({
+							code: "NOT_FOUND",
+							message: "Workspace not found",
+						});
+					}
+					return workspace;
+				},
+			},
+		},
+		teleport: {
+			importChat: { mutate: teleport.importChat },
+			continueChat: { mutate: teleport.continueChat },
+		},
+	} as unknown as DestinationHost;
 }
 
 function busyError() {
@@ -713,7 +742,10 @@ export const teleportRouter = router({
 				});
 			}
 			const auth = ctx.apiAuth;
-			if (destination.kind !== "cloud" && !auth) {
+			const staysOnThisHost =
+				destination.kind === "workspace" &&
+				(destination.hostId ?? fromHostId) === fromHostId;
+			if (destination.kind !== "cloud" && !staysOnThisHost && !auth) {
 				throw new TRPCError({
 					code: "PRECONDITION_FAILED",
 					message: "This device cannot reach your other devices",
@@ -771,6 +803,7 @@ export const teleportRouter = router({
 							);
 						},
 						destinationHost: async (hostId) => {
+							if (hostId === fromHostId) return thisHost(ctx);
 							const endpoint = await ctx.api.host.relayEndpoint.query();
 							if (!endpoint?.url || !auth) {
 								throw new Error("This device cannot reach the relay");
