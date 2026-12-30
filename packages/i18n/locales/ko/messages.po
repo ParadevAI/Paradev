@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {풀 리퀘스트 #개를 머지할까요?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {자동화 #개를 {group}(으)로 이동했습니다} other {자동화 #개를 {group}(으)로 이동했습니다}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {{device}에 보관된 내 항목에만 적용됩니다. 몇 분 안에 최대 #개의 폴더가 삭제될 수 있습니다. 브랜치는 유지되지만 Git에서 무시하는 파일은 손실됩니다.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {{device}에서 내가 보관한 항목 중 #개가 이미 이 기한에 도달했습니다. 몇 분 안에 해당 폴더가 삭제될 수 있습니다.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {명령 #개 실행} other {명령 #개 실행}}"
@@ -2584,6 +2584,9 @@ msgstr "1일 후"
 msgid "After 1 hour"
 msgstr "1시간 후"
 
+msgid "After 1 minute"
+msgstr "1분 후"
+
 msgid "After 3 days"
 msgstr "3일 후"
 
@@ -3315,6 +3318,9 @@ msgstr "페이지 메뉴와 터미널, 채팅, 다른 페이지의 페이지 링
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "터미널, 채팅 메시지, 작업 브라우저의 URL에 적용됩니다."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "{selectedHostName}에서 이미 보관했거나 앞으로 보관할 내 작업 공간에 적용됩니다. 작업 공간을 보관한 시점부터 시간이 계산됩니다."
+
 msgid "Apply"
 msgstr "적용"
 
@@ -3738,6 +3744,9 @@ msgstr "자동 삭제를 건너뛰었습니다"
 
 msgid "Automatic installation requires macOS."
 msgstr "자동 설치에는 macOS가 필요합니다."
+
+msgid "Automatically delete my archives"
+msgstr "내 보관 항목 자동 삭제"
 
 msgid "Automation"
 msgstr "자동화"
@@ -4531,8 +4540,8 @@ msgstr "인증서 오류"
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
 
-msgid "Change archive retention?"
-msgstr "보관 기간을 변경할까요?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "자동 삭제 시간을 {duration}(으)로 변경할까요?"
 
 msgid "Change avatar"
 msgstr "아바타 변경"
@@ -4636,9 +4645,6 @@ msgstr "변경 사항이 저장되었습니다"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "환경 설정 변경 중"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "이 설정을 변경하면 이미 보관된 워크스페이스에도 적용됩니다. “즉시”를 선택해도 1분 이내에 취소할 수 있습니다. 삭제 시 브랜치는 유지되고 커밋하지 않은 변경 사항은 저장됩니다."
 
 msgid "Changing to {label}…"
 msgstr "{label}(으)로 변경하는 중…"
@@ -7739,12 +7745,6 @@ msgstr "메시지 삭제"
 msgid "Delete mine…"
 msgstr "내 항목 삭제…"
 
-msgid "Delete my archived workspaces"
-msgstr "내가 보관한 워크스페이스 삭제"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "이 기기에서 내가 보관한 워크스페이스 삭제"
-
 msgid "Delete organization"
 msgstr "조직 삭제"
 
@@ -10397,6 +10397,9 @@ msgstr "Git 및 worktree"
 msgid "Git author name"
 msgstr "Git 작성자 이름"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git 브랜치는 유지됩니다. Git이 무시하는 파일은 손실됩니다."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "이 위치에서는 Git을 실행할 수 없습니다. 다른 위치를 선택하고 다시 시도하세요."
 
@@ -11097,10 +11100,6 @@ msgstr "{0}의 이미지 미리 보기입니다. 플러스와 마이너스로 �
 
 msgid "Images"
 msgstr "이미지"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "즉시"
 
 msgid "Impersonates someone"
 msgstr "타인 사칭"
@@ -19175,6 +19174,9 @@ msgstr "환경설정 저장"
 
 msgid "Save profile"
 msgstr "프로필 저장"
+
+msgid "Save setting"
+msgstr "설정 저장"
 
 msgid "save the agent"
 msgstr "에이전트를 저장할"

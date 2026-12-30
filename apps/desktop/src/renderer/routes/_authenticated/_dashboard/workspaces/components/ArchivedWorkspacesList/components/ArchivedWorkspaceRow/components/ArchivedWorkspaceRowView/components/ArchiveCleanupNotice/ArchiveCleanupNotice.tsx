@@ -1,5 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { useState } from "react";
 import { LuCirclePause } from "react-icons/lu";
 import type { ArchiveCleanupReason } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 
@@ -46,21 +48,29 @@ export function ArchiveCleanupNotice({
 	reason: ArchiveCleanupReason;
 }) {
 	const { t } = useLingui();
+	const [open, setOpen] = useState(false);
 	const { label, detail } = useCleanupMessage(reason);
 	const heading = t({ message: "Automatic deletion skipped" });
 	return (
-		<Popover>
-			<PopoverTrigger
-				type="button"
-				aria-label={`${heading} · ${label}`}
-				className="flex h-7 max-w-48 shrink-0 items-center gap-1.5 rounded-sm px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground"
-			>
-				<LuCirclePause
-					aria-hidden
-					className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
-				/>
-				<span className="truncate @max-lg:sr-only">{label}</span>
-			</PopoverTrigger>
+		<Popover open={open} onOpenChange={setOpen}>
+			<Tooltip delayDuration={350}>
+				<TooltipTrigger asChild>
+					<PopoverTrigger
+						type="button"
+						aria-label={`${heading} · ${label}`}
+						className="flex h-7 max-w-48 shrink-0 items-center gap-1.5 rounded-sm px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-foreground"
+					>
+						<LuCirclePause
+							aria-hidden
+							className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+						/>
+						<span className="truncate @max-lg:sr-only">{label}</span>
+					</PopoverTrigger>
+				</TooltipTrigger>
+				{!open && (
+					<TooltipContent className="max-w-64 p-2">{detail}</TooltipContent>
+				)}
+			</Tooltip>
 			<PopoverContent
 				align="end"
 				className="space-y-1 p-3 text-xs"

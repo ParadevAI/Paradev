@@ -126,9 +126,7 @@ export function ArchivedWorkspacesList({
 								{retention.supported && (
 									<>
 										<span className="text-[11px] text-muted-foreground">
-											<Trans>
-												Delete my archived workspaces on this device
-											</Trans>
+											<Trans>Automatically delete my archives</Trans>
 										</span>
 										<ArchivedRetentionSetting
 											key={JSON.stringify([hostUrl, retention.userId])}

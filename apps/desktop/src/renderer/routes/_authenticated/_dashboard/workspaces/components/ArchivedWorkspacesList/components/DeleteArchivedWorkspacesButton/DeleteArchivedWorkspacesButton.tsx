@@ -31,28 +31,30 @@ export function DeleteArchivedWorkspacesButton({
 	if (targets.length === 0) return null;
 
 	return (
-		<Button
-			type="button"
-			variant="ghost"
-			size="sm"
-			disabled={disabled || isDeleting}
-			className={cn(
-				"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
-				className,
-			)}
-			onClick={() =>
-				useBulkDeleteWorkspacesIntent.getState().request(
-					targets.map(({ id, name, branch, hostId }) => ({
-						id,
-						name,
-						branch,
-						hostId,
-					})),
-				)
-			}
-		>
-			<LuTrash2 className="size-3" />
-			<Trans>Delete mine…</Trans> ({formatNumber(targets.length)})
-		</Button>
+		<div className="not-first:border-l not-first:pl-2">
+			<Button
+				type="button"
+				variant="ghost"
+				size="sm"
+				disabled={disabled || isDeleting}
+				className={cn(
+					"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
+					className,
+				)}
+				onClick={() =>
+					useBulkDeleteWorkspacesIntent.getState().request(
+						targets.map(({ id, name, branch, hostId }) => ({
+							id,
+							name,
+							branch,
+							hostId,
+						})),
+					)
+				}
+			>
+				<LuTrash2 className="size-3" />
+				<Trans>Delete mine…</Trans> ({formatNumber(targets.length)})
+			</Button>
+		</div>
 	);
 }

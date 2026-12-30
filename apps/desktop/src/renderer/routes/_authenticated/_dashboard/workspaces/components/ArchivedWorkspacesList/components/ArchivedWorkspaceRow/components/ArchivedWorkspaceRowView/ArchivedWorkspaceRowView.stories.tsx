@@ -69,10 +69,15 @@ export const CleanupStatuses: Story = {
 		for (const row of canvasElement.querySelectorAll("[data-archived-row]")) {
 			await expect(row.getBoundingClientRect().height).toBe(45);
 		}
-		await userEvent.click(
-			canvas.getByRole("button", { name: /skipped.*Nested repository/ }),
-		);
+		const notice = canvas.getByRole("button", {
+			name: /skipped.*Nested repository/,
+		});
 		const body = within(document.body);
+		await userEvent.hover(notice);
+		await expect(await body.findByRole("tooltip")).toHaveTextContent(
+			/submodule/,
+		);
+		await userEvent.click(notice);
 		const dialog = await body.findByRole("dialog");
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(dialog).toHaveTextContent(/submodule/);

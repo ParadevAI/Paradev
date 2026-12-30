@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Sloučit # pull request?} few {Sloučit # pull requ
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatizace přesunuta do skupiny {group}} few {# automatizace přesunuty do skupiny {group}} many {# automatizace přesunuto do skupiny {group}} other {# automatizací přesunuto do skupiny {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Týká se jen vašich archivů na {device}. Úklid může během několika minut smazat jednu složku. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.} other {Týká se jen vašich archivů na {device}. Úklid může během několika minut smazat složky v počtu až #. Větve zůstanou zachovány. Soubory ignorované Gitem budou ztraceny.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Jeden z vašich archivů na {device} již dosáhl tohoto limitu. Jeho složka může být během několika minut smazána.} other {Počet vašich archivů na {device}, které již dosáhly limitu, je #. Jejich složky mohou být během několika minut smazány.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {spuštěn # příkaz} few {spuštěny # příkazy} many {spuštěno # příkazu} other {spuštěno # příkazů}}"
@@ -2584,6 +2584,9 @@ msgstr "Po 1 dni"
 msgid "After 1 hour"
 msgstr "Po 1 hodině"
 
+msgid "After 1 minute"
+msgstr "Po 1 minutě"
+
 msgid "After 3 days"
 msgstr "Po 3 dnech"
 
@@ -3315,6 +3318,9 @@ msgstr "Platí pro nabídku Stránky a odkazy na stránky v terminálech, chatu 
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Platí pro URL v terminálech, zprávách chatu a prohlížečích úkolů."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Platí pro vaše stávající i budoucí archivy na {selectedHostName}. Čas se počítá od archivace pracovního prostoru."
+
 msgid "Apply"
 msgstr "Použít"
 
@@ -3738,6 +3744,9 @@ msgstr "Automatické odstranění přeskočeno"
 
 msgid "Automatic installation requires macOS."
 msgstr "Automatická instalace vyžaduje macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Automaticky mazat mé archivy"
 
 msgid "Automation"
 msgstr "Automatizace"
@@ -4531,8 +4540,8 @@ msgstr "Chyba certifikátu"
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
 
-msgid "Change archive retention?"
-msgstr "Změnit dobu uchovávání archivů?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Nastavit interval automatického mazání na {duration}?"
 
 msgid "Change avatar"
 msgstr "Změnit avatar"
@@ -4636,9 +4645,6 @@ msgstr "Změny uloženy"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Měním konfiguraci prostředí"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Změna tohoto nastavení se vztahuje i na stávající archivy. Volba „Ihned“ vám dá 1 minutu na vrácení akce. Při smazání se větev zachová a necommitnuté změny se uloží."
 
 msgid "Changing to {label}…"
 msgstr "Mění se na {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Smazat zprávu"
 msgid "Delete mine…"
 msgstr "Smazat moje…"
 
-msgid "Delete my archived workspaces"
-msgstr "Mazat moje archivované pracovní prostory"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Mazat moje archivované pracovní prostory na tomto zařízení"
-
 msgid "Delete organization"
 msgstr "Smazat organizaci"
 
@@ -10397,6 +10397,9 @@ msgstr "Git a worktree"
 msgid "Git author name"
 msgstr "Jméno autora v Gitu"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Větve Git zůstanou zachovány. Soubory ignorované systémem Git budou ztraceny."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git v tomto umístění nemůže běžet. Vyberte jiné umístění a zkuste to znovu."
 
@@ -11097,10 +11100,6 @@ msgstr "Náhled obrázku {0}. Přibližujte klávesami plus a minus, posouvejte 
 
 msgid "Images"
 msgstr "Obrázky"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Okamžitě"
 
 msgid "Impersonates someone"
 msgstr "Vydává se za někoho jiného"
@@ -19175,6 +19174,9 @@ msgstr "Uložit předvolby"
 
 msgid "Save profile"
 msgstr "Uložit profil"
+
+msgid "Save setting"
+msgstr "Uložit nastavení"
 
 msgid "save the agent"
 msgstr "uložit agenta"

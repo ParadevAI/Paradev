@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {# 件のプルリクエストをマージしま�
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {#件のオートメーションを {group} へ移動しました} other {#件のオートメーションを {group} へ移動しました}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {{device}上の自分のアーカイブだけが対象です。数分以内に最大 # 個のフォルダーが削除される可能性があります。ブランチは保持されます。Git の無視対象ファイルは失われます。}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {{device}上の自分のアーカイブのうち # 件がすでにこの期限に達しています。数分以内にフォルダーが削除される可能性があります。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {#件のコマンドを実行} other {#件のコマンドを実行}}"
@@ -2584,6 +2584,9 @@ msgstr "1日後"
 msgid "After 1 hour"
 msgstr "1時間後"
 
+msgid "After 1 minute"
+msgstr "1分後"
+
 msgid "After 3 days"
 msgstr "3日後"
 
@@ -3315,6 +3318,9 @@ msgstr "ページメニューと、ターミナル・チャット・他のペー
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "ターミナル、チャットメッセージ、タスクのブラウザ内のURLに適用されます。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "{selectedHostName}上の既存および今後の自分のアーカイブに適用されます。ワークスペースをアーカイブした時点から時間を計算します。"
+
 msgid "Apply"
 msgstr "適用"
 
@@ -3738,6 +3744,9 @@ msgstr "自動削除をスキップしました"
 
 msgid "Automatic installation requires macOS."
 msgstr "自動インストールには macOS が必要です。"
+
+msgid "Automatically delete my archives"
+msgstr "自分のアーカイブを自動削除"
 
 msgid "Automation"
 msgstr "オートメーション"
@@ -4531,8 +4540,8 @@ msgstr "証明書エラー"
 msgid "Chain of Thought"
 msgstr "思考プロセス"
 
-msgid "Change archive retention?"
-msgstr "アーカイブの保存期間を変更しますか？"
+msgid "Change automatic deletion to {duration}?"
+msgstr "自動削除までの時間を{duration}に変更しますか？"
 
 msgid "Change avatar"
 msgstr "アバターを変更"
@@ -4636,9 +4645,6 @@ msgstr "変更を保存しました"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "環境設定を変更中"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "この設定の変更は、アーカイブ済みのワークスペースにも適用されます。「すぐに」を選んでも、1 分以内なら取り消せます。削除時にはブランチが保持され、未コミットの変更が保存されます。"
 
 msgid "Changing to {label}…"
 msgstr "{label} に変更中…"
@@ -7739,12 +7745,6 @@ msgstr "メッセージを削除"
 msgid "Delete mine…"
 msgstr "自分のものを削除…"
 
-msgid "Delete my archived workspaces"
-msgstr "自分のアーカイブ済みワークスペースを削除"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "このデバイスで自分のアーカイブ済みワークスペースを削除"
-
 msgid "Delete organization"
 msgstr "組織を削除"
 
@@ -10397,6 +10397,9 @@ msgstr "Gitとワークツリー"
 msgid "Git author name"
 msgstr "Gitの作成者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git ブランチは残ります。Git の管理対象から除外されたファイルは失われます。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "この場所では Git を実行できません。別の場所を選んで、もう一度お試しください。"
 
@@ -11097,10 +11100,6 @@ msgstr "{0}の画像プレビュー。プラスとマイナスでズーム、矢
 
 msgid "Images"
 msgstr "画像"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "すぐに"
 
 msgid "Impersonates someone"
 msgstr "他人へのなりすまし"
@@ -19175,6 +19174,9 @@ msgstr "設定を保存"
 
 msgid "Save profile"
 msgstr "プロフィールを保存"
+
+msgid "Save setting"
+msgstr "設定を保存"
 
 msgid "save the agent"
 msgstr "エージェントを保存する"

@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {# Pull Request zusammenführen?} other {# Pull Requ
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# Automatisierung nach {group} verschoben} other {# Automatisierungen nach {group} verschoben}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Nur deine Archive auf {device} sind betroffen. Die Bereinigung kann in wenigen Minuten einen Ordner löschen. Branches bleiben erhalten. Von Git ignorierte Dateien gehen verloren.} other {Nur deine Archive auf {device} sind betroffen. Die Bereinigung kann in wenigen Minuten bis zu # Ordner löschen. Branches bleiben erhalten. Von Git ignorierte Dateien gehen verloren.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Eines deiner Archive auf {device} hat diese Frist bereits erreicht. Der Ordner kann innerhalb weniger Minuten gelöscht werden.} other {# deiner Archive auf {device} haben diese Frist bereits erreicht. Die Ordner können innerhalb weniger Minuten gelöscht werden.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# Befehl ausgeführt} other {# Befehle ausgeführt}}"
@@ -2584,6 +2584,9 @@ msgstr "Nach 1 Tag"
 msgid "After 1 hour"
 msgstr "Nach 1 Stunde"
 
+msgid "After 1 minute"
+msgstr "Nach 1 Minute"
+
 msgid "After 3 days"
 msgstr "Nach 3 Tagen"
 
@@ -3315,6 +3318,9 @@ msgstr "Gilt für das Seiten-Menü und Seiten-Links in Terminals, Chat und ander
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Gilt für URLs in Terminals, Chat-Nachrichten und Aufgaben-Browsern."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Gilt für deine bestehenden und künftigen Archive auf {selectedHostName}. Die Frist beginnt, wenn du einen Arbeitsbereich archivierst."
+
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -3738,6 +3744,9 @@ msgstr "Automatisches Löschen übersprungen"
 
 msgid "Automatic installation requires macOS."
 msgstr "Für die automatische Installation ist macOS erforderlich."
+
+msgid "Automatically delete my archives"
+msgstr "Meine Archive automatisch löschen"
 
 msgid "Automation"
 msgstr "Automatisierung"
@@ -4531,8 +4540,8 @@ msgstr "Zertifikatsfehler"
 msgid "Chain of Thought"
 msgstr "Gedankenkette"
 
-msgid "Change archive retention?"
-msgstr "Aufbewahrungsdauer ändern?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Automatische Löschung auf {duration} ändern?"
 
 msgid "Change avatar"
 msgstr "Avatar ändern"
@@ -4636,9 +4645,6 @@ msgstr "Änderungen gespeichert"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Umgebungskonfiguration wird geändert"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Diese Änderung gilt auch für bereits archivierte Workspaces. Bei „Sofort“ kannst du die Aktion 1 Minute lang rückgängig machen. Beim Löschen bleibt der Branch erhalten und nicht committete Änderungen werden gespeichert."
 
 msgid "Changing to {label}…"
 msgstr "Wird auf {label} geändert…"
@@ -7739,12 +7745,6 @@ msgstr "Nachricht löschen"
 msgid "Delete mine…"
 msgstr "Meine löschen…"
 
-msgid "Delete my archived workspaces"
-msgstr "Meine archivierten Arbeitsbereiche löschen"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Meine archivierten Arbeitsbereiche auf diesem Gerät löschen"
-
 msgid "Delete organization"
 msgstr "Organisation löschen"
 
@@ -10397,6 +10397,9 @@ msgstr "Git & Worktrees"
 msgid "Git author name"
 msgstr "Git-Autorenname"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git-Branches bleiben erhalten. Von Git ignorierte Dateien gehen verloren."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git kann an diesem Ort nicht ausgeführt werden. Wähle einen anderen Ort und versuche es erneut."
 
@@ -11097,10 +11100,6 @@ msgstr "Bildvorschau von {0}. Mit Plus und Minus zoomen, mit den Pfeiltasten ver
 
 msgid "Images"
 msgstr "Bilder"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Sofort"
 
 msgid "Impersonates someone"
 msgstr "Gibt sich als jemand anderes aus"
@@ -19175,6 +19174,9 @@ msgstr "Einstellungen speichern"
 
 msgid "Save profile"
 msgstr "Profil speichern"
+
+msgid "Save setting"
+msgstr "Einstellung speichern"
 
 msgid "save the agent"
 msgstr "den Agenten speichern"

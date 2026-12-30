@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Merge # pull request?} other {Merge # pull requests
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {ran # command} other {ran # commands}}"
@@ -2584,6 +2584,9 @@ msgstr "After 1 day"
 msgid "After 1 hour"
 msgstr "After 1 hour"
 
+msgid "After 1 minute"
+msgstr "After 1 minute"
+
 msgid "After 3 days"
 msgstr "After 3 days"
 
@@ -3315,6 +3318,9 @@ msgstr "Applies to the Pages menu and page links in terminals, chat, and other p
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Applies to URLs in terminals, chat messages, and task browsers."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+
 msgid "Apply"
 msgstr "Apply"
 
@@ -3738,6 +3744,9 @@ msgstr "Automatic deletion skipped"
 
 msgid "Automatic installation requires macOS."
 msgstr "Automatic installation requires macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Automatically delete my archives"
 
 msgid "Automation"
 msgstr "Automation"
@@ -4531,8 +4540,8 @@ msgstr "Certificate Error"
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
 
-msgid "Change archive retention?"
-msgstr "Change archive retention?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Change automatic deletion to {duration}?"
 
 msgid "Change avatar"
 msgstr "Change avatar"
@@ -4636,9 +4645,6 @@ msgstr "Changes saved"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Changing environment config"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
 
 msgid "Changing to {label}…"
 msgstr "Changing to {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Delete message"
 msgid "Delete mine…"
 msgstr "Delete mine…"
 
-msgid "Delete my archived workspaces"
-msgstr "Delete my archived workspaces"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Delete my archived workspaces on this device"
-
 msgid "Delete organization"
 msgstr "Delete organization"
 
@@ -10397,6 +10397,9 @@ msgstr "Git & Worktrees"
 msgid "Git author name"
 msgstr "Git author name"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git branches are kept. Files ignored by Git will be lost."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git can't run in this location. Choose a different location and try again."
 
@@ -11097,10 +11100,6 @@ msgstr "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, pre
 
 msgid "Images"
 msgstr "Images"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Immediately"
 
 msgid "Impersonates someone"
 msgstr "Impersonates someone"
@@ -19175,6 +19174,9 @@ msgstr "Save preferences"
 
 msgid "Save profile"
 msgstr "Save profile"
+
+msgid "Save setting"
+msgstr "Save setting"
 
 msgid "save the agent"
 msgstr "save the agent"

@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomatisasi dipindahkan ke {group}} other {# otomatisasi dipindahkan ke {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {Hanya arsip Anda di {device} yang terpengaruh. Pembersihan dapat menghapus hingga # folder dalam beberapa menit. Branch tetap disimpan. File yang diabaikan Git akan hilang.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {# arsip Anda di {device} sudah mencapai batas ini. Foldernya mungkin dihapus dalam beberapa menit.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {menjalankan # perintah} other {menjalankan # perintah}}"
@@ -2584,6 +2584,9 @@ msgstr "Setelah 1 hari"
 msgid "After 1 hour"
 msgstr "Setelah 1 jam"
 
+msgid "After 1 minute"
+msgstr "Setelah 1 menit"
+
 msgid "After 3 days"
 msgstr "Setelah 3 hari"
 
@@ -3315,6 +3318,9 @@ msgstr "Berlaku untuk menu Halaman dan tautan halaman di terminal, chat, dan hal
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Berlaku untuk URL di terminal, pesan chat, dan browser tugas."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Berlaku untuk arsip Anda yang ada sekarang dan yang akan datang di {selectedHostName}. Waktu dihitung sejak Anda mengarsipkan ruang kerja."
+
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -3738,6 +3744,9 @@ msgstr "Penghapusan otomatis dilewati"
 
 msgid "Automatic installation requires macOS."
 msgstr "Instalasi otomatis memerlukan macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Hapus arsip saya secara otomatis"
 
 msgid "Automation"
 msgstr "Otomatisasi"
@@ -4531,8 +4540,8 @@ msgstr "Kesalahan Sertifikat"
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
 
-msgid "Change archive retention?"
-msgstr "Ubah masa penyimpanan arsip?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Ubah waktu penghapusan otomatis menjadi {duration}?"
 
 msgid "Change avatar"
 msgstr "Ganti avatar"
@@ -4636,9 +4645,6 @@ msgstr "Perubahan disimpan"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Sedang mengubah konfigurasi environment"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Perubahan pengaturan ini juga berlaku untuk arsip yang sudah ada. Dengan opsi “Segera”, Anda punya 1 menit untuk membatalkan. Saat ruang kerja dihapus, branch tetap ada dan perubahan yang belum di-commit disimpan."
 
 msgid "Changing to {label}…"
 msgstr "Mengubah ke {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Hapus pesan"
 msgid "Delete mine…"
 msgstr "Hapus milik saya…"
 
-msgid "Delete my archived workspaces"
-msgstr "Hapus ruang kerja saya yang diarsipkan"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Hapus ruang kerja saya yang diarsipkan di perangkat ini"
-
 msgid "Delete organization"
 msgstr "Hapus organisasi"
 
@@ -10397,6 +10397,9 @@ msgstr "Git & Worktree"
 msgid "Git author name"
 msgstr "Nama author Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Branch Git tetap disimpan. File yang diabaikan Git akan hilang."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git tidak dapat berjalan di lokasi ini. Pilih lokasi lain, lalu coba lagi."
 
@@ -11097,10 +11100,6 @@ msgstr "Pratinjau gambar {0}. Zoom dengan plus dan minus, geser dengan tombol pa
 
 msgid "Images"
 msgstr "Gambar"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Segera"
 
 msgid "Impersonates someone"
 msgstr "Menyamar sebagai orang lain"
@@ -19175,6 +19174,9 @@ msgstr "Simpan preferensi"
 
 msgid "Save profile"
 msgstr "Simpan profil"
+
+msgid "Save setting"
+msgstr "Simpan pengaturan"
 
 msgid "save the agent"
 msgstr "menyimpan agen"

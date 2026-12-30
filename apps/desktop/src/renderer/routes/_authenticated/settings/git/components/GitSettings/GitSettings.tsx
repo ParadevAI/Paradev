@@ -298,10 +298,9 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 				) &&
 					retention.supported && (
 						<SettingsRow
-							label={t({ message: "Delete my archived workspaces" })}
+							label={t({ message: "Automatically delete my archives" })}
 							hint={t({
-								message:
-									"Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes.",
+								message: `Applies to your existing and future archives on ${selectedHostName}. Time starts when you archive a workspace.`,
 							})}
 						>
 							<ArchivedRetentionSetting

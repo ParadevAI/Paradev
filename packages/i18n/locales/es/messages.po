@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {¿Fusionar # pull request?} other {¿Fusionar # pul
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatización movida a {group}} other {# automatizaciones movidas a {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Solo se verán afectados tus espacios archivados en {device}. La limpieza podría eliminar una carpeta en unos minutos. Se conservarán las ramas. Se perderán los archivos que Git ignora.} other {Solo se verán afectados tus espacios archivados en {device}. La limpieza podría eliminar hasta # carpetas en unos minutos. Se conservarán las ramas. Se perderán los archivos que Git ignora.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Uno de tus espacios archivados en {device} ya ha alcanzado este límite. Su carpeta podría eliminarse en unos minutos.} other {# de tus espacios archivados en {device} ya han alcanzado este límite. Sus carpetas podrían eliminarse en unos minutos.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {ejecutó # comando} other {ejecutó # comandos}}"
@@ -2584,6 +2584,9 @@ msgstr "Tras 1 día"
 msgid "After 1 hour"
 msgstr "Tras 1 hora"
 
+msgid "After 1 minute"
+msgstr "Tras 1 minuto"
+
 msgid "After 3 days"
 msgstr "A los 3 días"
 
@@ -3315,6 +3318,9 @@ msgstr "Se aplica al menú Páginas y a los enlaces a páginas en terminales, ch
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Se aplica a las URL en terminales, mensajes de chat y navegadores de tareas."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Se aplica a tus espacios de trabajo archivados, tanto actuales como futuros, en {selectedHostName}. El plazo empieza cuando archivas un espacio de trabajo."
+
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -3738,6 +3744,9 @@ msgstr "Se omitió la eliminación automática"
 
 msgid "Automatic installation requires macOS."
 msgstr "La instalación automática requiere macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Eliminar automáticamente mis espacios archivados"
 
 msgid "Automation"
 msgstr "Automatización"
@@ -4531,8 +4540,8 @@ msgstr "Error de certificado"
 msgid "Chain of Thought"
 msgstr "Cadena de razonamiento"
 
-msgid "Change archive retention?"
-msgstr "¿Cambiar el período de conservación de los archivos?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "¿Cambiar el plazo de eliminación automática a {duration}?"
 
 msgid "Change avatar"
 msgstr "Cambiar el avatar"
@@ -4636,9 +4645,6 @@ msgstr "Cambios guardados"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Cambiando configuración del entorno"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Este cambio también se aplica a los espacios de trabajo ya archivados. Con «Inmediatamente» tienes 1 minuto para deshacer la acción. Al eliminar el espacio de trabajo se conserva la rama y se guardan los cambios sin confirmar."
 
 msgid "Changing to {label}…"
 msgstr "Cambiando a {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Eliminar mensaje"
 msgid "Delete mine…"
 msgstr "Eliminar los míos…"
 
-msgid "Delete my archived workspaces"
-msgstr "Eliminar mis espacios de trabajo archivados"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Eliminar mis espacios de trabajo archivados en este dispositivo"
-
 msgid "Delete organization"
 msgstr "Eliminar la organización"
 
@@ -10397,6 +10397,9 @@ msgstr "Git y worktrees"
 msgid "Git author name"
 msgstr "Nombre del autor de Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Se conservan las ramas de Git. Se perderán los archivos que Git ignora."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git no puede ejecutarse en esta ubicación. Elige otra ubicación e inténtalo de nuevo."
 
@@ -11097,10 +11100,6 @@ msgstr "Vista previa de la imagen de {0}. Haz zoom con más y menos, desplázate
 
 msgid "Images"
 msgstr "Imágenes"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Inmediatamente"
 
 msgid "Impersonates someone"
 msgstr "Suplanta a alguien"
@@ -19175,6 +19174,9 @@ msgstr "Guardar las preferencias"
 
 msgid "Save profile"
 msgstr "Guardar perfil"
+
+msgid "Save setting"
+msgstr "Guardar ajuste"
 
 msgid "save the agent"
 msgstr "guardar el agente"

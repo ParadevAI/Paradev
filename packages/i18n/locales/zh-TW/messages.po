@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已將 # 個自動化移動到 {group}} other {已將 # 個自動化移動到 {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {僅影響你在{device}上的封存。清理程序可能會在幾分鐘內刪除最多 # 個資料夾。分支會保留，Git 忽略的檔案將遺失。}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {你在{device}上已有 # 個封存項目達到此期限。相關資料夾可能會在幾分鐘內遭到刪除。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {執行了 # 個命令} other {執行了 # 個命令}}"
@@ -2584,6 +2584,9 @@ msgstr "1 天後"
 msgid "After 1 hour"
 msgstr "1 小時後"
 
+msgid "After 1 minute"
+msgstr "1 分鐘後"
+
 msgid "After 3 days"
 msgstr "3 天後"
 
@@ -3315,6 +3318,9 @@ msgstr "適用於頁面選單，以及終端機、聊天和其他頁面中的頁
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "適用於終端、聊天訊息和任務瀏覽器中的URL。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "適用於你在{selectedHostName}上現有和未來的封存項目。時間從封存工作區時開始計算。"
+
 msgid "Apply"
 msgstr "應用"
 
@@ -3738,6 +3744,9 @@ msgstr "已略過自動刪除"
 
 msgid "Automatic installation requires macOS."
 msgstr "自動安裝需要 macOS。"
+
+msgid "Automatically delete my archives"
+msgstr "自動刪除我的封存項目"
 
 msgid "Automation"
 msgstr "自動化"
@@ -4531,8 +4540,8 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
-msgid "Change archive retention?"
-msgstr "變更封存保留時間？"
+msgid "Change automatic deletion to {duration}?"
+msgstr "將自動刪除時間改為{duration}後嗎？"
 
 msgid "Change avatar"
 msgstr "更換頭像"
@@ -4636,9 +4645,6 @@ msgstr "更改已儲存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
@@ -7739,12 +7745,6 @@ msgstr "刪除訊息"
 msgid "Delete mine…"
 msgstr "刪除我的工作區…"
 
-msgid "Delete my archived workspaces"
-msgstr "刪除我的已封存工作區"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "刪除此裝置上我的已封存工作區"
-
 msgid "Delete organization"
 msgstr "刪除組織"
 
@@ -10397,6 +10397,9 @@ msgstr "Git與worktree"
 msgid "Git author name"
 msgstr "Git作者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git 分支會保留。Git 忽略的檔案將會遺失。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git 無法在此位置執行。請選擇其他位置後再試一次。"
 
@@ -11097,10 +11100,6 @@ msgstr "{0}的圖片預覽。用加號和減號縮放，用方向鍵平移，按
 
 msgid "Images"
 msgstr "圖片"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "立即"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"
@@ -19175,6 +19174,9 @@ msgstr "儲存偏好設定"
 
 msgid "Save profile"
 msgstr "儲存個人資料"
+
+msgid "Save setting"
+msgstr "儲存設定"
 
 msgid "save the agent"
 msgstr "儲存代理程式"

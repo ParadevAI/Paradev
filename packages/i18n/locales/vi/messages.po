@@ -1014,8 +1014,8 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Đã chuyển # tự động hóa vào {group}} other {Đã chuyển # tự động hóa vào {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, other {Chỉ các mục lưu trữ của bạn trên {device} bị ảnh hưởng. Quá trình dọn dẹp có thể xóa tối đa # thư mục trong vài phút tới. Các nhánh được giữ lại. Các tệp bị Git bỏ qua sẽ bị mất.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {# bản lưu trữ của bạn trên {device} đã đạt giới hạn này. Các thư mục tương ứng có thể bị xóa trong vài phút tới.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {đã chạy # lệnh} other {đã chạy # lệnh}}"
@@ -2584,6 +2584,9 @@ msgstr "Sau 1 ngày"
 msgid "After 1 hour"
 msgstr "Sau 1 giờ"
 
+msgid "After 1 minute"
+msgstr "Sau 1 phút"
+
 msgid "After 3 days"
 msgstr "Sau 3 ngày"
 
@@ -3315,6 +3318,9 @@ msgstr "Áp dụng cho menu Trang và liên kết trang trong terminal, chat và
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Áp dụng cho URL trong terminal, tin nhắn chat và trình duyệt của tác vụ."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Áp dụng cho các bản lưu trữ hiện tại và tương lai của bạn trên {selectedHostName}. Thời gian được tính từ lúc bạn lưu trữ không gian làm việc."
+
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -3738,6 +3744,9 @@ msgstr "Đã bỏ qua thao tác xóa tự động"
 
 msgid "Automatic installation requires macOS."
 msgstr "Cần có macOS để cài đặt tự động."
+
+msgid "Automatically delete my archives"
+msgstr "Tự động xóa bản lưu trữ của tôi"
 
 msgid "Automation"
 msgstr "Tự động hóa"
@@ -4531,8 +4540,8 @@ msgstr "Lỗi chứng chỉ"
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
 
-msgid "Change archive retention?"
-msgstr "Thay đổi thời hạn lưu trữ?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Đổi thời gian tự động xóa thành {duration}?"
 
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
@@ -4636,9 +4645,6 @@ msgstr "Đã lưu thay đổi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Đang thay đổi cấu hình môi trường"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Thay đổi này cũng áp dụng cho các không gian làm việc đã lưu trữ. Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
 
 msgid "Changing to {label}…"
 msgstr "Đang đổi sang {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Xóa tin nhắn"
 msgid "Delete mine…"
 msgstr "Xóa của tôi…"
 
-msgid "Delete my archived workspaces"
-msgstr "Xóa không gian làm việc đã lưu trữ của tôi"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Xóa không gian làm việc đã lưu trữ của tôi trên thiết bị này"
-
 msgid "Delete organization"
 msgstr "Xóa tổ chức"
 
@@ -10397,6 +10397,9 @@ msgstr "Git & Worktree"
 msgid "Git author name"
 msgstr "Tên tác giả Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Các nhánh Git được giữ lại. Các tệp mà Git bỏ qua sẽ bị mất."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git không thể chạy ở vị trí này. Hãy chọn vị trí khác rồi thử lại."
 
@@ -11097,10 +11100,6 @@ msgstr "Xem trước ảnh của {0}. Thu phóng bằng phím cộng và trừ, 
 
 msgid "Images"
 msgstr "Hình ảnh"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Ngay lập tức"
 
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
@@ -19175,6 +19174,9 @@ msgstr "Lưu tùy chọn"
 
 msgid "Save profile"
 msgstr "Lưu hồ sơ"
+
+msgid "Save setting"
+msgstr "Lưu cài đặt"
 
 msgid "save the agent"
 msgstr "lưu agent"

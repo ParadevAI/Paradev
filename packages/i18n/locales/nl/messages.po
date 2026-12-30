@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {# pull request mergen?} other {# pull requests merg
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatisering verplaatst naar {group}} other {# automatiseringen verplaatst naar {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Dit geldt alleen voor je archieven op {device}. Bij het opschonen kan binnen enkele minuten één map worden verwijderd. Branches blijven behouden. Bestanden die Git negeert, gaan verloren.} other {Dit geldt alleen voor je archieven op {device}. Bij het opschonen kunnen binnen enkele minuten maximaal # mappen worden verwijderd. Branches blijven behouden. Bestanden die Git negeert, gaan verloren.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Een van je archieven op {device} heeft deze limiet al bereikt. De map kan binnen enkele minuten worden verwijderd.} other {# van je archieven op {device} hebben deze limiet al bereikt. De mappen kunnen binnen enkele minuten worden verwijderd.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# opdracht uitgevoerd} other {# opdrachten uitgevoerd}}"
@@ -2584,6 +2584,9 @@ msgstr "Na 1 dag"
 msgid "After 1 hour"
 msgstr "Na 1 uur"
 
+msgid "After 1 minute"
+msgstr "Na 1 minuut"
+
 msgid "After 3 days"
 msgstr "Na 3 dagen"
 
@@ -3315,6 +3318,9 @@ msgstr "Geldt voor het Pagina's-menu en paginalinks in terminals, chat en andere
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Geldt voor URL's in terminals, chatberichten en taakbrowsers."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Geldt voor je huidige en toekomstige archieven op {selectedHostName}. De termijn begint zodra je een werkruimte archiveert."
+
 msgid "Apply"
 msgstr "Toepassen"
 
@@ -3738,6 +3744,9 @@ msgstr "Automatisch verwijderen overgeslagen"
 
 msgid "Automatic installation requires macOS."
 msgstr "Voor automatische installatie is macOS vereist."
+
+msgid "Automatically delete my archives"
+msgstr "Mijn archieven automatisch verwijderen"
 
 msgid "Automation"
 msgstr "Automatisering"
@@ -4531,8 +4540,8 @@ msgstr "Certificaatfout"
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
 
-msgid "Change archive retention?"
-msgstr "Bewaartermijn van archieven wijzigen?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Automatische verwijdering instellen op {duration}?"
 
 msgid "Change avatar"
 msgstr "Avatar wijzigen"
@@ -4636,9 +4645,6 @@ msgstr "Wijzigingen opgeslagen"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Omgevingsconfiguratie wijzigen"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Deze wijziging geldt ook voor bestaande archieven. Bij ‘Meteen’ heb je 1 minuut om de actie ongedaan te maken. Bij verwijdering blijft de branch behouden en worden niet-gecommitte wijzigingen opgeslagen."
 
 msgid "Changing to {label}…"
 msgstr "Wijzigen naar {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Bericht verwijderen"
 msgid "Delete mine…"
 msgstr "Die van mij verwijderen…"
 
-msgid "Delete my archived workspaces"
-msgstr "Mijn gearchiveerde werkruimten verwijderen"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Mijn gearchiveerde werkruimten op dit apparaat verwijderen"
-
 msgid "Delete organization"
 msgstr "Organisatie verwijderen"
 
@@ -10397,6 +10397,9 @@ msgstr "Git en worktrees"
 msgid "Git author name"
 msgstr "Naam van git-auteur"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git-branches blijven behouden. Bestanden die Git negeert gaan verloren."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git kan op deze locatie niet worden uitgevoerd. Kies een andere locatie en probeer het opnieuw."
 
@@ -11097,10 +11100,6 @@ msgstr "Voorbeeld van afbeelding {0}. Zoom met plus en min, verschuif met de pij
 
 msgid "Images"
 msgstr "Afbeeldingen"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Meteen"
 
 msgid "Impersonates someone"
 msgstr "Doet zich voor als iemand anders"
@@ -19175,6 +19174,9 @@ msgstr "Voorkeuren opslaan"
 
 msgid "Save profile"
 msgstr "Profiel opslaan"
+
+msgid "Save setting"
+msgstr "Instelling opslaan"
 
 msgid "save the agent"
 msgstr "de agent opslaan"

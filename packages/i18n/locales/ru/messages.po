@@ -1014,8 +1014,8 @@ msgstr "{count, plural, one {Объединить # пул-реквест?} few 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# автоматизация перемещена в {group}} few {# автоматизации перемещены в {group}} many {# автоматизаций перемещено в {group}} other {# автоматизации перемещено в {group}}}"
 
-msgid "{count, plural, one {Only your archives on {device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.} other {Only your archives on {device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.}}"
-msgstr "{count, plural, =1 {Это касается только ваших архивов на выбранном устройстве («{device}»). В течение нескольких минут очистка может удалить одну папку. Ветки сохранятся. Файлы, игнорируемые Git, будут потеряны.} other {Это касается только ваших архивов на выбранном устройстве («{device}»). В течение нескольких минут очистка может удалить до # папок. Ветки сохранятся. Файлы, игнорируемые Git, будут потеряны.}}"
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, =1 {Устройство — {device}. Срок хранения одного из ваших архивов уже истёк. Его папка может быть удалена в течение нескольких минут.} other {Устройство — {device}. Число ваших архивов с истёкшим сроком хранения — #. Их папки могут быть удалены в течение нескольких минут.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {выполнена # команда} few {выполнено # команды} many {выполнено # команд} other {выполнено # команды}}"
@@ -2584,6 +2584,9 @@ msgstr "Через 1 день"
 msgid "After 1 hour"
 msgstr "Через 1 час"
 
+msgid "After 1 minute"
+msgstr "Через 1 минуту"
+
 msgid "After 3 days"
 msgstr "Через 3 дня"
 
@@ -3315,6 +3318,9 @@ msgstr "Применяется к меню «Страницы» и ссылка�
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Применяется к URL в терминалах, сообщениях чата и браузерах задач."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Устройство — {selectedHostName}. Настройка действует для ваших текущих и будущих архивов. Отсчёт начинается при архивации рабочего пространства."
+
 msgid "Apply"
 msgstr "Применить"
 
@@ -3738,6 +3744,9 @@ msgstr "Автоматическое удаление пропущено"
 
 msgid "Automatic installation requires macOS."
 msgstr "Для автоматической установки требуется macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Автоматически удалять мои архивы"
 
 msgid "Automation"
 msgstr "Автоматизация"
@@ -4531,8 +4540,8 @@ msgstr "Ошибка сертификата"
 msgid "Chain of Thought"
 msgstr "Цепочка рассуждений"
 
-msgid "Change archive retention?"
-msgstr "Изменить срок хранения архивов?"
+msgid "Change automatic deletion to {duration}?"
+msgstr "Установить срок до автоматического удаления на {duration}?"
 
 msgid "Change avatar"
 msgstr "Сменить аватар"
@@ -4636,9 +4645,6 @@ msgstr "Изменения сохранены"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Изменение конфигурации окружения"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Изменение этой настройки также влияет на уже архивированные рабочие пространства. При выборе «Сразу» у вас есть 1 минута на отмену. При удалении сохраняются ветка и незакоммиченные изменения."
 
 msgid "Changing to {label}…"
 msgstr "Переход на {label}…"
@@ -7739,12 +7745,6 @@ msgstr "Удалить сообщение"
 msgid "Delete mine…"
 msgstr "Удалить мои…"
 
-msgid "Delete my archived workspaces"
-msgstr "Удалять мои архивные рабочие области"
-
-msgid "Delete my archived workspaces on this device"
-msgstr "Удалять мои архивные рабочие области на этом устройстве"
-
 msgid "Delete organization"
 msgstr "Удалить организацию"
 
@@ -10397,6 +10397,9 @@ msgstr "Git и worktree"
 msgid "Git author name"
 msgstr "Имя автора Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Ветки Git сохранятся. Файлы, игнорируемые Git, будут потеряны."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git не может работать в этом расположении. Выберите другое расположение и попробуйте ещё раз."
 
@@ -11097,10 +11100,6 @@ msgstr "Предпросмотр изображения {0}. Масштаб — 
 
 msgid "Images"
 msgstr "Изображения"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Сразу"
 
 msgid "Impersonates someone"
 msgstr "Выдаёт себя за другого"
@@ -19175,6 +19174,9 @@ msgstr "Сохранить настройки"
 
 msgid "Save profile"
 msgstr "Сохранить профиль"
+
+msgid "Save setting"
+msgstr "Сохранить настройку"
 
 msgid "save the agent"
 msgstr "сохранить агента"

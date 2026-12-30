@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { useFormat } from "@superset/i18n/react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -42,6 +43,7 @@ export function ArchivedRetentionSetting({
 	triggerClassName?: string;
 }) {
 	const { t } = useLingui();
+	const { formatNumber } = useFormat();
 	const [pending, setPending] = useState<{
 		hours: ArchivedWorkspaceRetentionHours;
 		expiredCount: number;
@@ -50,6 +52,12 @@ export function ArchivedRetentionSetting({
 
 	const device = hostName ?? t({ message: "this device" });
 	const count = pending?.expiredCount ?? 0;
+	const hours = pending?.hours ?? 0;
+	const duration = formatNumber(hours >= 24 ? hours / 24 : 1, {
+		style: "unit",
+		unit: hours === 0 ? "minute" : hours === 1 ? "hour" : "day",
+		unitDisplay: "long",
+	});
 
 	// Counted from a fresh host answer: cached rows can be missing or stale,
 	// and a wrong zero would skip the confirmation.
@@ -82,6 +90,7 @@ export function ArchivedRetentionSetting({
 		<>
 			<ArchivedWorkspaceRetentionSelect
 				value={retention.hours}
+				selectedHostName={device}
 				hasPreviousDefaults={!!retention.overrides?.length}
 				supportsHours={retention.supportsHours}
 				disabled={
@@ -103,14 +112,19 @@ export function ArchivedRetentionSetting({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							<Trans>Change archive retention?</Trans>
+							<Trans>Change automatic deletion to {duration}?</Trans>
 						</AlertDialogTitle>
 						<AlertDialogDescription>
 							<Plural
 								value={count}
-								one={`Only your archives on ${device} are affected. Cleanup may delete one folder within minutes. Branches are kept. Files ignored by Git will be lost.`}
-								other={`Only your archives on ${device} are affected. Cleanup may delete up to # folders within minutes. Branches are kept. Files ignored by Git will be lost.`}
+								one={`One of your archives on ${device} has already reached this limit. Its folder may be deleted within minutes.`}
+								other={`# of your archives on ${device} have already reached this limit. Their folders may be deleted within minutes.`}
 							/>
+							<span className="mt-2 block">
+								<Trans>
+									Git branches are kept. Files ignored by Git will be lost.
+								</Trans>
+							</span>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
@@ -123,7 +137,7 @@ export function ArchivedRetentionSetting({
 								if (pending) retention.setHours(pending.hours);
 							}}
 						>
-							<Trans>Apply</Trans>
+							<Trans>Save setting</Trans>
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
