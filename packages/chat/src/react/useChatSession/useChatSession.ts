@@ -317,6 +317,8 @@ export type ChatSession = {
 	status: ChatSessionStatus;
 	connection: StreamStatus;
 	history: ChatHistoryStatus;
+	/** Tries to load the chat since it was opened, also the ones that failed. */
+	loadAttempts: number;
 	retryHistory(): void;
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
@@ -377,6 +379,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
+	const [loadAttempts, setLoadAttempts] = useState(0);
+	const countAttempt = useCallback(
+		() => setLoadAttempts((count) => count + 1),
+		[],
+	);
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
 	const [hasOlder, setHasOlder] = useState(false);
 	const hasOlderRef = useRef(hasOlder);
@@ -576,6 +583,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				do {
 					resyncAgainRef.current = false;
 					resyncBufferRef.current = [];
+					countAttempt();
 					const seed = await fetchSeed(
 						client,
 						pageSize,
@@ -601,7 +609,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				resyncBufferRef.current = null;
 			}
 		},
-		[client, pageSize, applySeed],
+		[client, pageSize, applySeed, countAttempt],
 	);
 
 	useEffect(() => {
@@ -615,6 +623,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 		setStatus("loading");
 		setHistory("loaded");
+		setLoadAttempts(0);
 		setConnection("connecting");
 		loadGenerationRef.current += 1;
 		const primed = takePrimedSnapshot(client.sessionId);
@@ -699,6 +708,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		let sharedReadHangs = false;
 
 		const seed = async (attempt: number) => {
+			countAttempt();
 			let initial: InitialLoad;
 			try {
 				initial = await fetchInitialLoad({
@@ -761,6 +771,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			});
 		};
 		if (primed) {
+			countAttempt();
 			const seeded = applySeed({ kind: "whole", snapshot: primed }, false);
 			loaded = true;
 			setStatus("ready");
@@ -792,7 +803,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			pendingRef.current = [];
 			stream?.close();
 		};
-	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
+	}, [client, deltasKey, pageSize, enqueue, resync, applySeed, countAttempt]);
 
 	const sendPrompt = useCallback(
 		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
@@ -899,6 +910,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		status,
 		connection,
 		history,
+		loadAttempts,
 		retryHistory,
 		outbox: outboxEntries,
 		hasOlder,

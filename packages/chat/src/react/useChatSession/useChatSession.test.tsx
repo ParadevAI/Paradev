@@ -1209,6 +1209,56 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("counts the load tries of the current open", async () => {
+		const stack = await openedOnce();
+		let online = false;
+		const host = unreachableUntil(stack.transport, () => online);
+		const reads = recordedReads(host.transport);
+		const clock = createClock();
+		const client = stack.makeClient({ transport: reads.transport });
+		const view = render(<Probe client={client} wait={clock.wait} />);
+		await domWaitFor(() => expect(session().connection).toBe("closed"));
+		expect(session().loadAttempts).toBe(1);
+
+		online = true;
+		await clock.advanceTo(250);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(reads.reads).toEqual(["getSession", "getSession"]);
+		expect(session().loadAttempts).toBe(2);
+
+		act(() =>
+			stack.runtime.subscriptions.publish({
+				v: 1,
+				sessionId: stack.sessionId,
+				ts: Date.now(),
+				reset: { reason: "journal_missing" },
+			}),
+		);
+		await domWaitFor(() => expect(reads.reads).toContain("getOutline"));
+		expect(session().loadAttempts).toBe(3);
+		view.unmount();
+		client.close();
+
+		const prefetcher = stack.makeClient();
+		await prefetchChatSession(prefetcher);
+		prefetcher.close();
+		const again = stack.makeClient();
+		const againView = render(<Probe client={again} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(session().loadAttempts).toBe(1);
+
+		const other = await startStack();
+		const switched = other.makeClient();
+		againView.rerender(<Probe client={switched} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().loadAttempts).toBe(1);
+		againView.unmount();
+		again.close();
+		switched.close();
+		await stack.runtime.dispose();
+		await other.runtime.dispose();
+	});
+
 	test("a re-open reads only the events it missed, and ends as a full seed would", async () => {
 		const stack = await openedOnce();
 		const cached = cachedSnapshot(stack.sessionId);
