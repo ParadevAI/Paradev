@@ -27,8 +27,11 @@ type Places = z.infer<typeof placesSchema>;
 function newestPage(stored: StoredChat): StoredChat {
 	const { chatSessionId, epoch, envelopes } = stored;
 	const inOrder = [...envelopes].sort((a, b) => a.cursor.seq - b.cursor.seq);
-	const cut = inOrder.at(-STORED_FIRST_PAGE)?.cursor.seq;
-	if (cut === undefined || cut === inOrder[0]?.cursor.seq) return stored;
+	// A turn that began before the page comes with it, but the events after that turn do not.
+	const start = stored.nextBeforeSeq ?? 0;
+	const complete = inOrder.filter(({ cursor }) => cursor.seq >= start);
+	const cut = complete.at(-STORED_FIRST_PAGE)?.cursor.seq;
+	if (cut === undefined || cut === complete[0]?.cursor.seq) return stored;
 	const newest = inOrder.filter(({ cursor }) => cursor.seq >= cut);
 	const turnIds = new Set(
 		newest.flatMap(({ event }) => (event.type === "item" ? event.turnId : [])),

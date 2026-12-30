@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	loadOlderIntoCache,
 	loadStoredFirstPage,
+	STORED_FIRST_PAGE,
 	type StoredChat,
 	withLoadedOlder,
 } from "@superset/chat/core";
@@ -126,6 +127,37 @@ test("a copy cut to the size cap loads its older messages from the API", async (
 	expect(asked).toEqual([5]);
 	const shown = queryClient.getQueryData<StoredChat>(["c1"]);
 	expect([...(shown?.snapshot.items.keys() ?? [])]).toEqual(["m4", "m5"]);
+});
+
+test("a copy of a page asks for the events before it, not only for those before its earlier turns", async () => {
+	const { store, keep } = openStore();
+	const turn = (seq: number) => ({
+		seq,
+		version: seq,
+		event: {
+			type: "turn",
+			turn: { id: `t${seq}`, status: "completed", startedAtMs: seq },
+		} as DurableEvent,
+	});
+	const { envelopes } = await page(
+		"hi",
+		Array.from({ length: STORED_FIRST_PAGE - 1 }, (_, index) => 100 + index),
+	);
+	const items = envelopes.map(({ cursor, version, event }, index) => ({
+		seq: cursor.seq,
+		version,
+		event: { ...event, turnId: `t${1 + (index % 2)}` } as DurableEvent,
+	}));
+	const kept = await loadStoredFirstPage("c1", async () => ({
+		epoch: "e1",
+		events: [turn(1), turn(2), ...items],
+		nextBeforeSeq: 100,
+	}));
+	keep("c1", kept);
+
+	const copy = readStoredCopy("c1", store);
+	expect(copy?.nextBeforeSeq).toBe(100);
+	expect(copy?.snapshot).toEqual(kept?.snapshot);
 });
 
 test("a chat the API no longer has leaves the device", async () => {
