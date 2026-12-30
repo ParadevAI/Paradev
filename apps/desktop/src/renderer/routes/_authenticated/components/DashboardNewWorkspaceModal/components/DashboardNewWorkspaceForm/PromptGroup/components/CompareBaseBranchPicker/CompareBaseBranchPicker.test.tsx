@@ -251,4 +251,50 @@ describe("CompareBaseBranchPicker load failures", () => {
 		const retry = page.getByRole("button", { name: "Retrying…" });
 		expect((retry as HTMLButtonElement).disabled).toBe(true);
 	});
+
+	test("keeps a long branch picker viewport-safe and selectable", async () => {
+		const onSelectCompareBaseBranch = mock(() => {});
+		const branches = Array.from({ length: 80 }, (_, index) => ({
+			name: `feature/${index}`,
+			lastCommitDate: 0,
+			isLocal: true,
+			isRemote: false,
+			recency: null,
+			worktreePath: null,
+			hasWorkspace: false,
+			isCheckedOut: false,
+		}));
+		const page = renderPicker({ branches, onSelectCompareBaseBranch });
+
+		await act(async () => {
+			fireEvent.click(
+				page.getByRole("button", { name: "Select base branch…" }),
+			);
+		});
+
+		const popover = page.getByRole("dialog");
+		expect(popover.className).toContain(
+			"--radix-popover-content-available-height",
+		);
+		expect(popover.className).toContain("h-fit");
+		expect(popover.className).toContain(
+			"max-h-[min(32rem,var(--radix-popover-content-available-height))]",
+		);
+		expect(page.getByPlaceholderText("Search branches...")).toBeTruthy();
+		expect(page.getByText("feature/79")).toBeTruthy();
+		const list = page
+			.getByRole("dialog")
+			.querySelector('[data-slot="command-list"]');
+		expect(list?.className).toContain("min-h-0");
+		expect(list?.className).toContain("flex-1");
+		expect(list?.className).toContain("overflow-y-auto");
+
+		await act(async () => {
+			fireEvent.click(page.getByRole("option", { name: /feature\/79/ }));
+		});
+		expect(onSelectCompareBaseBranch).toHaveBeenCalledWith(
+			"feature/79",
+			"local",
+		);
+	});
 });
