@@ -3,11 +3,13 @@ import { ATTACHMENT_PARTS_MIN_HOST_VERSION } from "./attachment-limits";
 import {
 	CHAT_LAUNCH_EFFORT_MIN_HOST_VERSION,
 	CHAT_SELECTIONS_MIN_HOST_VERSION,
+	CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION,
 	deriveHostVersionState,
 	hostLaunchesChatWithEffort,
 	hostNeedsUpdate,
 	hostReadsAttachmentParts,
 	hostRemembersChatSelections,
+	hostTakesCustomAgentChatMode,
 	isHostUpdateTarget,
 	parseHostInstallSource,
 } from "./host-version";
@@ -116,5 +118,15 @@ describe("hostLaunchesChatWithEffort", () => {
 		).toBe(true);
 		expect(hostLaunchesChatWithEffort("2.0.8")).toBe(false);
 		expect(hostLaunchesChatWithEffort(null)).toBe(false);
+	});
+});
+
+describe("hostTakesCustomAgentChatMode", () => {
+	test("a host at or above the floor takes a custom agent's chat mode; an older or unknown one does not", () => {
+		expect(
+			hostTakesCustomAgentChatMode(CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION),
+		).toBe(true);
+		expect(hostTakesCustomAgentChatMode("2.2.0")).toBe(false);
+		expect(hostTakesCustomAgentChatMode(null)).toBe(false);
 	});
 });

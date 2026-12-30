@@ -134,6 +134,20 @@ export function hostLaunchesChatWithEffort(
 	);
 }
 
+/** The first host that takes a chat mode for a custom agent. Older hosts reject the launch. */
+export const CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION = "2.2.1";
+
+/** Whether a custom agent that runs claude or codex can start a chat in a picked mode. */
+export function hostTakesCustomAgentChatMode(
+	hostVersion: string | null | undefined,
+): boolean {
+	const version = semver.coerce(hostVersion ?? "");
+	return (
+		version !== null &&
+		semver.gte(version, CUSTOM_AGENT_CHAT_MODE_MIN_HOST_VERSION)
+	);
+}
+
 /** The first host that remembers the model, effort and mode a user picks in a chat. */
 export const CHAT_SELECTIONS_MIN_HOST_VERSION = "2.0.6";
 

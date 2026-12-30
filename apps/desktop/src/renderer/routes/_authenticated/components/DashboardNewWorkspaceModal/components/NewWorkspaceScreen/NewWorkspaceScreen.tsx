@@ -11,7 +11,10 @@ import {
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
+import {
+	hostLaunchesChatWithEffort,
+	hostTakesCustomAgentChatMode,
+} from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
 import { isEnterSubmit } from "@superset/ui/lib/keyboard";
 import { toast } from "@superset/ui/sonner";
@@ -631,13 +634,18 @@ export function NewWorkspaceScreen({
 	const selectedAgent =
 		isCloudHost && !pickedUnderCloud ? defaultAgent : preferredAgent;
 
+	const acpChatEnabled = useAcpChatEnabled();
+	// A chat starts with full access unless a mode is picked, so a custom agent
+	// opens in one only where its modes can be offered.
+	const customAgentsChat =
+		acpChatEnabled &&
+		hostTakesCustomAgentChatMode(launchHostInfo.data?.version);
 	const selectedPresetId = useMemo(() => {
 		const agent = agentConfigs.find(
 			(candidate) => candidate.id === selectedAgent,
 		);
-		return agent ? launchPresetIdOf(agent) : null;
-	}, [agentConfigs, selectedAgent]);
-	const acpChatEnabled = useAcpChatEnabled();
+		return agent ? launchPresetIdOf(agent, customAgentsChat) : null;
+	}, [agentConfigs, selectedAgent, customAgentsChat]);
 	const { choices, selection, setModel, setEffort, launchModel, launchEffort } =
 		useLaunchSelection({
 			agents: agentConfigs,
@@ -645,6 +653,7 @@ export function NewWorkspaceScreen({
 			selectedPresetId,
 			hostUrl: launchHostUrl,
 			projectId: isCloudHost ? undefined : (projectId ?? undefined),
+			customAgentsChat,
 		});
 	const modeSupport = selectedPresetId
 		? getAgentModeSupport(selectedPresetId)

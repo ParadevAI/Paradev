@@ -368,15 +368,14 @@ export function validateAgentLaunchOptions(
 		config.presetId,
 		config.command,
 	);
-	const chat =
-		input.surface === "chat" &&
-		!!acpHarnessForPreset(chatLaunchPresetId(config));
+	const chatPresetId = chatLaunchPresetId(config);
+	const chat = input.surface === "chat" && !!acpHarnessForPreset(chatPresetId);
 	if (!chat)
 		validateAgentModelSelection(launchPresetId, config.label, input.model);
 	if (!chat)
 		validateAgentEffortSelection(launchPresetId, config.label, input.effort);
 	validateAgentModeSelection(
-		launchPresetId,
+		chat ? chatPresetId : launchPresetId,
 		config.label,
 		input.mode,
 		input.surface,

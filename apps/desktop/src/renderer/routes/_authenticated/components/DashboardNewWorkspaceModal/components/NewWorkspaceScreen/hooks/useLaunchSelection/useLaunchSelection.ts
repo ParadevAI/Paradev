@@ -19,18 +19,21 @@ export function useLaunchSelection({
 	selectedPresetId,
 	hostUrl,
 	projectId,
+	customAgentsChat,
 }: {
 	agents: readonly AgentSelectAgent[];
 	selectedAgent: string;
 	selectedPresetId: string | null;
 	hostUrl: string | null;
 	projectId?: string;
+	customAgentsChat?: boolean;
 }) {
 	const { catalog, choices } = useLaunchModelCatalogs({
 		agents,
 		selectedAgent,
 		hostUrl,
 		projectId,
+		customAgentsChat,
 	});
 	const [savedModel, setModel] = usePresetChoice(
 		MODEL_STORAGE_KEY,

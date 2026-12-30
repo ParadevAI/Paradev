@@ -16,19 +16,22 @@ export function useLaunchModelCatalogs({
 	hostUrl,
 	projectId,
 	workspaceId,
+	customAgentsChat = false,
 }: {
 	agents: readonly AgentSelectAgent[];
 	selectedAgent: string;
 	hostUrl: string | null;
 	projectId?: string;
 	workspaceId?: string;
+	/** Whether custom agents that run claude or codex open in chat here. */
+	customAgentsChat?: boolean;
 }) {
 	const acpChatEnabled = useAcpChatEnabled();
 	const acpChatSettled = useAcpChatSettled();
 	const modelAgents = useMemo(
 		() =>
 			agents.flatMap((agent) => {
-				const presetId = launchPresetIdOf(agent);
+				const presetId = launchPresetIdOf(agent, customAgentsChat);
 				const chat = acpChatEnabled && Boolean(acpHarnessForPreset(presetId));
 				if (!chat && !getAgentModelSupport(presetId)) return [];
 				return [
@@ -38,7 +41,7 @@ export function useLaunchModelCatalogs({
 					},
 				];
 			}),
-		[agents, acpChatEnabled],
+		[agents, acpChatEnabled, customAgentsChat],
 	);
 	const catalogs = useAgentModelCatalog(
 		acpChatSettled ? hostUrl : null,
@@ -64,7 +67,8 @@ export function useLaunchModelCatalogs({
 			onLoad: entry?.load,
 			catalogKey: entry?.key,
 			models: entry?.models ?? [
-				...(getAgentModelSupport(launchPresetIdOf(agent))?.models ?? []),
+				...(getAgentModelSupport(launchPresetIdOf(agent, customAgentsChat))
+					?.models ?? []),
 			],
 		};
 	});
