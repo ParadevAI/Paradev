@@ -4,4 +4,3 @@ export {
 	getChatTransport,
 	warmChatSession,
 } from "./client";
-export { saveOpenChats } from "./savedTranscript";

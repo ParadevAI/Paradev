@@ -1,6 +1,7 @@
 import { PortalHost } from "@rn-primitives/portal";
 import { AlertPromptHost } from "@superset/alert-prompt";
 import { AttachmentsSheetHost } from "@superset/attachments-sheet";
+import { saveOpenSnapshots } from "@superset/chat/react";
 import { CloudClientProvider } from "@superset/cloud-client";
 import { resolveLocale } from "@superset/i18n";
 import { I18nProvider } from "@superset/i18n/react";
@@ -22,7 +23,6 @@ import { Uniwind } from "uniwind";
 import { ActionSheetHost } from "@/lib/action-sheet";
 import { AlertHost, installAlert } from "@/lib/alert";
 import { authClient, useSession } from "@/lib/auth/client";
-import { saveOpenChats } from "@/lib/chat";
 import { chatStore } from "@/lib/chat-store";
 import { watchNetworkState } from "@/lib/errors";
 import { installInputModality } from "@/lib/input-modality";
@@ -80,7 +80,7 @@ keepChatsOnDisk(authClient.$store.atoms.session);
 AppState.addEventListener("change", (status) => {
 	focusManager.setFocused(status === "active");
 	if (status !== "background") return;
-	saveOpenChats();
+	saveOpenSnapshots();
 	chatStore.flush();
 });
 

@@ -45,6 +45,7 @@ import type {
 } from "../../protocol/items";
 
 import { newerThan } from "./utils/newerThan";
+import { registerOpenSnapshot } from "./utils/openSnapshots";
 import {
 	cachedSnapshot,
 	cacheSnapshot,
@@ -155,7 +156,7 @@ async function fetchPage(
 async function fetchSeed(
 	client: SessionClient,
 	pageSize: number | undefined,
-	timed: Timed = untimed,
+	timed: Timed,
 ): Promise<Seed | null> {
 	return (
 		(await fetchOutline(client, timed)) ?? fetchPage(client, pageSize, timed)
@@ -209,11 +210,40 @@ function cacheTranscript(
 	cacheSnapshot(sessionId, complete ? snapshot : { ...snapshot, cursor: null });
 }
 
-export async function prefetchChatSession(
+type Prefetch = {
+	outline: Promise<WholeSeed | null>;
+	cached: Promise<boolean>;
+};
+
+const prefetches = new Map<string, Prefetch>();
+
+/** Loads a chat before it mounts. While that is under way, a second call and the mounting chat join it. */
+export function prefetchChatSession(
 	client: SessionClient,
 	pageSize?: number,
 ): Promise<boolean> {
-	const seed = await fetchSeed(client, pageSize).catch(() => null);
+	const { sessionId } = client;
+	const underWay = prefetches.get(sessionId);
+	if (underWay) return underWay.cached;
+	const outline = fetchOutline(client, untimed);
+	const prefetch: Prefetch = {
+		outline,
+		cached: cachePrefetched(client, outline, pageSize).finally(() => {
+			if (prefetches.get(sessionId) === prefetch) prefetches.delete(sessionId);
+		}),
+	};
+	prefetches.set(sessionId, prefetch);
+	return prefetch.cached;
+}
+
+async function cachePrefetched(
+	client: SessionClient,
+	outline: Promise<WholeSeed | null>,
+	pageSize: number | undefined,
+): Promise<boolean> {
+	const seed = await outline
+		.then((whole) => whole ?? fetchPage(client, pageSize, untimed))
+		.catch(() => null);
 	if (!seed) return false;
 	if (seed.kind === "whole") {
 		primeSnapshot(client.sessionId, seed.snapshot);
@@ -225,6 +255,21 @@ export async function prefetchChatSession(
 		);
 	}
 	return true;
+}
+
+/** Joins a prefetch only once, so a retry does not wait for a read that hangs. */
+async function fetchFirstOutline(
+	client: SessionClient,
+	timed: Timed,
+): Promise<WholeSeed | null> {
+	const prefetch = prefetches.get(client.sessionId);
+	if (!prefetch) return fetchOutline(client, timed);
+	prefetches.delete(client.sessionId);
+	return timed(
+		prefetch.outline.then(
+			(outline) => outline ?? fetchOutline(client, untimed),
+		),
+	).catch(() => null);
 }
 
 export type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
@@ -253,7 +298,7 @@ async function fetchInitialLoad({
 		const seed = await fetchMissed(client, cached, answer.cursor, timed);
 		if (seed) return { seed, answer };
 	}
-	const outlined = fetchOutline(client, timed);
+	const outlined = fetchFirstOutline(client, timed);
 	const outline = await Promise.race([outlined, session.then(() => outlined)]);
 	if (outline?.snapshot.cursor) return { seed: outline, answer: null };
 	const [answer, seed] = await Promise.all([
@@ -306,6 +351,9 @@ export type ChatSessionStatus = "loading" | "ready";
 
 export type ChatHistoryStatus = "loaded" | "retrying" | "failed";
 
+/** Whose transcript the snapshot is, once it has loaded. State, so that it commits together with the snapshot. */
+type Loaded = { client: SessionClient; missedEvents: boolean };
+
 type HistoryControl = {
 	failed(): void;
 	recovered(): void;
@@ -348,6 +396,20 @@ export type ChatSession = {
 	): Promise<void>;
 };
 
+/** The stream can be behind an outline read during it, and its older events would undo the newer ones. */
+function withoutCovered(
+	covered: Cursor | null,
+	batch: readonly Envelope[],
+): Envelope[] {
+	return batch.filter(
+		(envelope) =>
+			!covered ||
+			!isDurableEnvelope(envelope) ||
+			!sameEpoch(envelope.cursor, covered) ||
+			isAfter(envelope.cursor, covered),
+	);
+}
+
 function confirmEchoes(outbox: Outbox, batch: readonly Envelope[]): void {
 	for (const envelope of batch) {
 		if (!isDurableEnvelope(envelope)) continue;
@@ -372,10 +434,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const [snapshot, setSnapshot] = useState<SessionSnapshot>(
 		() => cachedSnapshot(client.sessionId) ?? emptySnapshot(),
 	);
-	const snapshotRef = useRef(snapshot);
-	useLayoutEffect(() => {
-		snapshotRef.current = snapshot;
-	}, [snapshot]);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
@@ -386,10 +444,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	);
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
 	const [hasOlder, setHasOlder] = useState(false);
-	const hasOlderRef = useRef(hasOlder);
+	const [loaded, setLoaded] = useState<Loaded | null>(null);
+	const committedRef = useRef({ snapshot, hasOlder, loaded });
 	useLayoutEffect(() => {
-		hasOlderRef.current = hasOlder;
-	}, [hasOlder]);
+		committedRef.current = { snapshot, hasOlder, loaded };
+	}, [snapshot, hasOlder, loaded]);
 
 	const schedulerRef = useRef(options.scheduler ?? defaultScheduler);
 	schedulerRef.current = options.scheduler ?? defaultScheduler;
@@ -450,7 +509,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		if (batch.length === 0) return;
 		confirmEchoes(outbox, batch);
 		resyncBufferRef.current?.push(...batch);
-		setSnapshot((prev) => reduceMany(prev, batch));
+		setSnapshot((prev) => reduceMany(prev, withoutCovered(prev.cursor, batch)));
 	}, [outbox]);
 
 	const enqueue = useCallback(
@@ -630,8 +689,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const cached = cachedSnapshot(client.sessionId);
 		setSnapshot(cached ?? emptySnapshot());
 		setHasOlder(false);
-		let loaded = false;
-		let missedEvents = false;
+		setLoaded(null);
 		nextBeforeRef.current = null;
 		pendingRef.current = [];
 
@@ -691,8 +749,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					historyScheduled = false;
 				}
 				historyAttempts = 0;
-				loaded = true;
-				missedEvents = false;
+				// Older pages do not replace what is shown, so a missed change they hold stays missed.
+				setLoaded({ client, missedEvents: nextBeforeRef.current !== null });
 				setHistory("loaded");
 			},
 			retry: () => {
@@ -747,7 +805,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					withSessionRow(otherEpoch ? emptySnapshot() : prev, row),
 				);
 			}
-			loaded = loadedSeed !== null;
+			setLoaded(loadedSeed && { client, missedEvents: false });
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? answer?.cursor ?? null);
 			if (!loadedSeed && answer?.session) scheduleHistory();
@@ -760,7 +818,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					if (!isResetEnvelope(envelope)) enqueue(envelope);
 				},
 				onReset: () => {
-					missedEvents = true;
+					setLoaded((prev) => prev && { ...prev, missedEvents: true });
 					void resync(true);
 				},
 				onStatusChange: (next) => {
@@ -773,25 +831,28 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		if (primed) {
 			countAttempt();
 			const seeded = applySeed({ kind: "whole", snapshot: primed }, false);
-			loaded = true;
+			setLoaded({ client, missedEvents: false });
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? null);
 		} else {
 			void seed(0);
 		}
 
+		const save = () => {
+			const { snapshot, hasOlder, loaded } = committedRef.current;
+			if (loaded?.client !== client || snapshot.pendingReset) return;
+			const complete = !loaded.missedEvents && !hasOlder;
+			cacheTranscript(client.sessionId, snapshot, complete);
+		};
+		const unregister = registerOpenSnapshot(save);
+
 		return () => {
 			if (historyControlRef.current === historyControl) {
 				historyControlRef.current = null;
 			}
 			loadGenerationRef.current += 1;
-			if (loaded && !snapshotRef.current.pendingReset) {
-				cacheTranscript(
-					client.sessionId,
-					snapshotRef.current,
-					!missedEvents && !hasOlderRef.current,
-				);
-			}
+			unregister();
+			save();
 			cancelled = true;
 			if (retryNowRef.current === retryNow) retryNowRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
