@@ -18,6 +18,9 @@ interface WorkspacesBoardProps {
 
 export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
+	const statusFilters = useWorkspacesFilterStore(
+		(state) => state.statusFilters,
+	);
 
 	const byColumn = useMemo(() => {
 		const map = new Map<BoardColumnKey, AccessibleV2Workspace[]>(
@@ -38,11 +41,12 @@ export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 
 	const visibleColumns = getVisibleBoardColumns(
 		(column) => byColumn.get(column)?.length ?? 0,
+		statusFilters,
 	);
 
 	return (
 		<div className="flex-1 overflow-x-auto overflow-y-hidden">
-			<div className="flex h-full min-w-max gap-3 px-6 py-4">
+			<div className="flex h-full gap-3 py-4 pl-6 after:w-3 after:shrink-0 after:content-['']">
 				{visibleColumns.map((column) => (
 					<WorkspacesBoardColumn
 						key={column}

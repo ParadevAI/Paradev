@@ -35,6 +35,25 @@ export const Empty: Story = {
 	args: { column: "review", workspaces: [] },
 };
 
+export const EmptyWithoutRoom: Story = {
+	args: { column: "finished", workspaces: [] },
+	decorators: [
+		(Story) => (
+			<div className="flex w-11">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const lane = canvas.getByTitle("Finished · unread");
+		const count = canvas.getByText("0").getBoundingClientRect();
+		await expect(count.right).toBeLessThanOrEqual(
+			lane.getBoundingClientRect().right,
+		);
+	},
+};
+
 export const Overflowing: Story = {
 	args: { column: "working", workspaces: manyWorkingWorkspaces },
 	play: async ({ canvasElement }) => {

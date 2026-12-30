@@ -81,8 +81,26 @@ export const EmptyColumns: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("In review")).toBeVisible();
 		await expect(canvas.queryByText("Merged")).toBeNull();
+		const lastLane = canvas.getByText("In review").getBoundingClientRect();
+		await expect(lastLane.right).toBeLessThanOrEqual(
+			canvasElement.getBoundingClientRect().right,
+		);
+		await expect(
+			canvas.getByText("Search projects").getBoundingClientRect().width,
+		).toBeGreaterThan(200);
+	},
+};
+
+export const FilteredByStatus: Story = {
+	args: { workspaces: [needsPermissionWorkspace, finishedWorkspace] },
+	beforeEach: () => {
+		store.getState().applyView("needs-me");
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Needs attention")).toBeVisible();
+		await expect(canvas.queryByText("Working")).toBeNull();
 	},
 };
 
