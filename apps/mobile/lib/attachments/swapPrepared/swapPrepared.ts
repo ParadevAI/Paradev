@@ -10,11 +10,8 @@ export type PreparedAttachment =
 	| { status: "removed" };
 
 /**
- * Swaps an attachment already in the tray for what `prepare` makes of it.
- *
- * The attachment holds an upload entry while it waits. The composer reads
- * that as an upload in flight and keeps Send disabled, so a message cannot
- * leave with the bytes as they were picked.
+ * Swaps a `preparing` attachment in the tray for what `prepare` makes of it.
+ * Discards each of the two files that the tray does not keep.
  */
 export async function swapPrepared(
 	draftKey: string,
@@ -22,22 +19,24 @@ export async function swapPrepared(
 	prepare: () => Promise<PromptInputAttachmentInput | null>,
 	discard: (uri: string) => void,
 ): Promise<PreparedAttachment> {
+	const prepared = await Promise.resolve()
+		.then(prepare)
+		.catch(() => null);
 	const store = useComposerDraftsStore.getState();
-	store.beginUpload(draftKey, held.id);
-	const prepared = await prepare().catch(() => null);
-
-	const stillHeld = useComposerDraftsStore
-		.getState()
-		.draftsByKey[draftKey]?.attachments.some((item) => item.id === held.id);
-	if (!stillHeld) {
-		if (prepared && prepared.uri !== held.uri) discard(prepared.uri);
-		return { status: "removed" };
+	const stillHeld = store.draftsByKey[draftKey]?.attachments.some(
+		(item) => item.id === held.id,
+	);
+	const kept = stillHeld ? prepared : null;
+	for (const uri of new Set([held.uri, prepared?.uri])) {
+		if (uri && uri !== kept?.uri) discard(uri);
 	}
-	if (!prepared) {
+
+	if (!stillHeld) return { status: "removed" };
+	if (!kept) {
 		store.removeAttachment(draftKey, held.id);
 		return { status: "unreadable" };
 	}
-	const item = { ...prepared, id: held.id };
+	const item = { ...kept, id: held.id };
 	store.replaceAttachment(draftKey, item);
 	return { status: "ready", item };
 }

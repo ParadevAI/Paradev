@@ -130,10 +130,8 @@ export function useComposerDraft(key: string) {
 		async (items: AttachmentCandidate[], source: AttachmentSource) => {
 			if (items.length === 0) return;
 
-			// A candidate with `prepare` is measured once it is ready: what it
-			// shows meanwhile is not what is sent.
 			const sized = items.filter(
-				(item) => item.prepare || sizeOf(item) <= MAX_ATTACHMENT_BYTES,
+				(item) => sizeOf(item) <= MAX_ATTACHMENT_BYTES,
 			);
 			// From the store, not the rendered list: two adds in one tick — a
 			// paste landing while a picker returns — would both measure the
@@ -149,7 +147,11 @@ export function useComposerDraft(key: string) {
 			if (accepted.length === 0) return;
 
 			const held = accepted.map(({ prepare, ...item }) => ({
-				item: { ...item, id: createAttachmentId() },
+				item: {
+					...item,
+					id: createAttachmentId(),
+					preparing: prepare !== undefined,
+				},
 				prepare,
 			}));
 			addForKey(
@@ -165,7 +167,6 @@ export function useComposerDraft(key: string) {
 			);
 
 			const unreadable: string[] = [];
-			let tooLarge = false;
 			let added = accepted.length;
 			await Promise.all(
 				held.map(async ({ item, prepare }) => {
@@ -177,15 +178,10 @@ export function useComposerDraft(key: string) {
 						discardAttachmentFile,
 					);
 					if (outcome.status === "ready") {
-						if (sizeOf(outcome.item) <= MAX_ATTACHMENT_BYTES) {
-							startAttachmentUploads(key, [outcome.item]);
-							return;
-						}
-						removeForKey(key, item.id);
-						tooLarge = true;
-					} else if (outcome.status === "unreadable") {
-						unreadable.push(item.name ?? "");
+						startAttachmentUploads(key, [outcome.item]);
+						return;
 					}
+					if (outcome.status === "unreadable") unreadable.push(item.name ?? "");
 					added -= 1;
 				}),
 			);
@@ -197,8 +193,6 @@ export function useComposerDraft(key: string) {
 					}),
 					unreadable.filter(Boolean).join("\n") || undefined,
 				);
-			} else if (tooLarge) {
-				alertTooLarge();
 			}
 			if (added > 0) {
 				posthog.capture("attachment_added", {
@@ -208,7 +202,7 @@ export function useComposerDraft(key: string) {
 				});
 			}
 		},
-		[key, addForKey, removeForKey, room, alertFull, alertTooLarge, t],
+		[key, addForKey, room, alertFull, alertTooLarge, t],
 	);
 
 	const remove = useCallback(

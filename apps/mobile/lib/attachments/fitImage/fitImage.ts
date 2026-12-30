@@ -36,24 +36,26 @@ const CONVERTED_TYPES = new Set(["image/heic", "image/heif", "image/tiff"]);
 // app out of memory.
 let queue: Promise<unknown> = Promise.resolve();
 
+function queued<Result>(work: () => Promise<Result>): Promise<Result> {
+	const result = queue.then(work);
+	queue = result.catch(() => {});
+	return result;
+}
+
 export interface FittedImage {
 	uri: string;
 	format: FitImageFormat;
 }
 
 /**
- * Renders the image inside the agent's edge and byte caps. The render carries
- * no EXIF. A PNG that is over the byte cap at full size comes back as a JPEG:
- * it is a photograph, and shrinking it to fit would cost far more detail.
- * Rejects when the image cannot be decoded.
+ * Renders the image inside the agent's edge and byte caps, without EXIF. A PNG
+ * over the byte cap comes back as a JPEG. Rejects when it cannot be decoded.
  */
 export function fitImage(
 	uri: string,
 	format: FitImageFormat,
 ): Promise<FittedImage> {
-	const fitted = queue.then(() => render(uri, format));
-	queue = fitted.catch(() => {});
-	return fitted;
+	return queued(() => render(uri, format));
 }
 
 /** The attachment fields a fitted image replaces. */
@@ -69,8 +71,7 @@ export function fittedFields(name: string | undefined, fitted: FittedImage) {
 
 /**
  * Fits a JPEG or PNG that is over the caps and turns a format the agent
- * cannot read into a JPEG. Anything else comes back as it is: a source that
- * arrives small and readable keeps its own bytes.
+ * cannot read into a JPEG. Anything else keeps its own bytes.
  */
 export async function fitOversizedImage(
 	item: PromptInputAttachmentInput,
@@ -88,7 +89,7 @@ export async function fitOversizedImage(
 		const bytes = item.size ?? attachmentSize(item.uri);
 		const inside =
 			bytes <= MAX_AGENT_IMAGE_BYTES &&
-			fitWithinEdge(await measure(item.uri)) === null;
+			fitWithinEdge(await queued(() => measure(item.uri))) === null;
 		if (inside) return item;
 		return {
 			...item,
@@ -154,7 +155,7 @@ async function render(
 	}
 }
 
-// The context holds its own copy of the bitmap until it is released.
+// The context keeps its image in memory until it is released.
 async function renderAndRelease(context: ImageManipulatorContext) {
 	try {
 		return await context.renderAsync();

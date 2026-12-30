@@ -44,7 +44,6 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea } from "@/components/ui/textarea";
-import { discardAttachmentFile } from "@/lib/attachments/attachmentFile";
 import { fitImage, fittedFields } from "@/lib/attachments/fitImage";
 import { cn } from "@/lib/utils";
 
@@ -57,14 +56,18 @@ export interface PromptInputAttachmentItem {
 	name?: string;
 	mediaType?: string;
 	size?: number;
+	/** The file is still being made ready: `uri` is a stand-in, not what is sent. */
+	preparing?: boolean;
 }
 
-export type PromptInputAttachmentInput = Omit<PromptInputAttachmentItem, "id">;
+export type PromptInputAttachmentInput = Omit<
+	PromptInputAttachmentItem,
+	"id" | "preparing"
+>;
 
 /**
- * What a source hands the tray. With `prepare`, the fields are a stand-in
- * shown while it runs, and what it resolves to is what is sent: null when the
- * source cannot be read.
+ * What a source hands the tray. `prepare` makes the file that is sent out of
+ * this stand-in: null when the source cannot be read.
  */
 export type AttachmentCandidate = PromptInputAttachmentInput & {
 	prepare?: () => Promise<PromptInputAttachmentInput | null>;
@@ -107,14 +110,12 @@ export const imageAssetToAttachment = async (
 			asset.uri,
 			asset.mimeType === "image/png" ? "png" : "jpeg",
 		);
-		discardAttachmentFile(asset.uri);
 		return {
 			...fittedFields(asset.fileName ?? undefined, fitted),
 			type: "image",
 		};
 	} catch {
 		// Never attach undecodable originals: they may carry EXIF GPS.
-		discardAttachmentFile(asset.uri);
 		return null;
 	}
 };
