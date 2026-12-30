@@ -37,9 +37,40 @@ type Chat = { chatSessionId: string; harnessSessionId: string };
 
 /** Reports `idle` when its turn is cancelled, as a real agent does. */
 class StoppableHarness extends FakeHarness {
+	cancelled = 0;
+	private ended = false;
+
 	override cancelTurn(): void {
+		this.cancelled += 1;
 		super.cancelTurn();
 		this.emit({ kind: "session", session: { status: "idle" } });
+	}
+
+	endTurn(): void {
+		if (this.ended) return;
+		this.ended = true;
+		this.emit({
+			kind: "turn",
+			turn: turn("t1", { status: "completed", completedAtMs: 2 }),
+		});
+		this.emit({ kind: "session", session: { status: "idle" } });
+	}
+
+	startSubagent(): void {
+		this.emit({
+			kind: "session",
+			session: {
+				backgroundTasks: [
+					{
+						id: "task",
+						kind: "subagent",
+						name: "explore",
+						canStop: true,
+						startedAtMs: 1,
+					},
+				],
+			},
+		});
 	}
 }
 
@@ -119,7 +150,12 @@ const bundleUrl = (chatSessionId: string) =>
 /** A host with one workspace on `acme/web`, whose pushes go to a local repository. */
 async function createHost(
 	turns: Turns,
-	options: { sshCommand?: string; api?: Record<string, unknown> } = {},
+	options: {
+		sshCommand?: string;
+		api?: Record<string, unknown>;
+		/** Runs after the move has recorded which agents are in a turn. */
+		whenMoveStarts?: (host: Host) => void;
+	} = {},
 ): Promise<Host> {
 	const db = drizzle(new Database(":memory:"), {
 		schema,
@@ -179,12 +215,15 @@ async function createHost(
 			chatSync: { syncSession: async () => {}, follow() {}, forget() {} },
 		},
 		credentials: {
-			getCredentials: async () => ({
-				env: {
-					...(process.env as Record<string, string>),
-					GIT_SSH_COMMAND: options.sshCommand ?? pushesToRemote,
-				},
-			}),
+			getCredentials: async () => {
+				options.whenMoveStarts?.(host);
+				return {
+					env: {
+						...(process.env as Record<string, string>),
+						GIT_SSH_COMMAND: options.sshCommand ?? pushesToRemote,
+					},
+				};
+			},
 			getToken: async () => null,
 			credentialRemedy: () => "",
 		},
@@ -293,8 +332,18 @@ const promptsOf = (host: Host) =>
 
 const textOf = (prompt: unknown) => JSON.stringify(prompt);
 
-describe("a move that stops an agent in a turn", () => {
-	test("with resumeStopped, that agent goes on at the destination and an idle one waits", async () => {
+const promptsSentTo = (host: Host, chat: Chat) =>
+	host.runtime.live.get(chat.chatSessionId)?.promptsSent ?? 0;
+
+function endsItsTurn(host: Host) {
+	for (const harness of host.harnesses) harness.endTurn();
+}
+
+const cancelsOf = (host: Host) =>
+	host.harnesses.reduce((count, harness) => count + harness.cancelled, 0);
+
+describe("a move of a workspace whose agent is in a turn", () => {
+	test("with resumeStopped, an agent that the move stops goes on at the destination and an idle one waits", async () => {
 		const source = await createHost([NEVER_ENDS]);
 		const working = await startChat(source);
 		const idle = await startChat(source);
@@ -305,9 +354,11 @@ describe("a move that stops an agent in a turn", () => {
 			workspaceId: source.workspaceId,
 			stopIfBusy: true,
 			resumeStopped: true,
+			turnGraceMs: 0,
 		});
 
-		expect(prepared.stoppedChatSessionIds).toEqual([working.chatSessionId]);
+		expect(prepared.continuedChatSessionIds).toEqual([working.chatSessionId]);
+		expect(prepared.cutChatSessionIds).toEqual([working.chatSessionId]);
 		expect(
 			execFileSync(
 				"git",
@@ -321,12 +372,80 @@ describe("a move that stops an agent in a turn", () => {
 		await land(destination, working);
 		await waitFor(() => promptsOf(destination).length === 1);
 		expect(textOf(promptsOf(destination)[0])).toContain("moved here");
+		expect(textOf(promptsOf(destination)[0])).toContain("stopped your turn");
 
 		await destination.caller.continueChat({
 			workspaceId: destination.workspaceId,
 			...working,
 		});
 		expect(promptsOf(destination)).toHaveLength(1);
+	});
+
+	test("a turn that ends in the grace time is not stopped, and that agent gets the note without the words for a stopped turn", async () => {
+		const source = await createHost([NEVER_ENDS], {
+			whenMoveStarts: endsItsTurn,
+		});
+		const working = await startChat(source);
+		await startTurn(source, working);
+		const prepared = await source.caller.prepareWorkspace({
+			workspaceId: source.workspaceId,
+			stopIfBusy: true,
+			resumeStopped: true,
+			turnGraceMs: 2_000,
+			continuationNote: "Run the tests, then open the PR.",
+		});
+		expect(cancelsOf(source)).toBe(0);
+		expect(prepared.cutChatSessionIds).toEqual([]);
+
+		const destination = await createHost([ENDS]);
+		await land(destination, working);
+
+		await waitFor(() => promptsOf(destination).length === 1);
+		const prompt = textOf(promptsOf(destination)[0]);
+		expect(prompt).toContain("Run the tests, then open the PR.");
+		expect(prompt).not.toContain("stopped your turn");
+	});
+
+	test("a new message while the move waits cancels the move, and no agent is stopped", async () => {
+		let working: Chat | undefined;
+		const source = await createHost([NEVER_ENDS, NEVER_ENDS], {
+			whenMoveStarts: (host) => {
+				if (working && promptsSentTo(host, working) === 1) send(host, working);
+			},
+		});
+		working = await startChat(source);
+		await startTurn(source, working);
+
+		await expect(
+			source.caller.prepareWorkspace({
+				workspaceId: source.workspaceId,
+				stopIfBusy: true,
+				resumeStopped: true,
+				turnGraceMs: 2_000,
+			}),
+		).rejects.toThrow("new message");
+		expect(cancelsOf(source)).toBe(0);
+		expect(statusOf(source, working.chatSessionId)).toBe("running");
+		expect(promptsOf(source)).toHaveLength(1);
+	});
+
+	test("subagents that are still at work after the grace time refuse the move", async () => {
+		const source = await createHost([NEVER_ENDS]);
+		const chat = await startChat(source);
+		source.harnesses[0]?.startSubagent();
+		await waitFor(
+			() =>
+				source.runtime.live.get(chat.chatSessionId)?.state.backgroundTasks
+					?.length === 1,
+		);
+
+		await expect(
+			source.caller.prepareWorkspace({
+				workspaceId: source.workspaceId,
+				stopIfBusy: true,
+				turnGraceMs: 0,
+			}),
+		).rejects.toThrow("subagents");
 	});
 
 	test("without resumeStopped, the moved chat waits for a message", async () => {
@@ -344,7 +463,7 @@ describe("a move that stops an agent in a turn", () => {
 		expect(promptsOf(destination)).toEqual([]);
 	});
 
-	test("stops an agent that has a queued message behind its turn", async () => {
+	test("without a grace time, stops an agent that has a queued message behind its turn", async () => {
 		const source = await createHost([NEVER_ENDS, NEVER_ENDS]);
 		const working = await startChat(source);
 		await startTurn(source, working);
@@ -359,23 +478,32 @@ describe("a move that stops an agent in a turn", () => {
 		expect(promptsOf(source)).toHaveLength(1);
 	});
 
-	test("the agent goes on at the source when the push fails", async () => {
+	test("the agent goes on at the source, with the reason, when the push fails", async () => {
 		const source = await createHost([NEVER_ENDS, ENDS], {
 			sshCommand: "false",
 		});
 		const working = await startChat(source);
 		await startTurn(source, working);
 
-		await expect(
-			source.caller.prepareWorkspace({
+		const failure = await source.caller
+			.prepareWorkspace({
 				workspaceId: source.workspaceId,
 				stopIfBusy: true,
 				resumeStopped: true,
-			}),
-		).rejects.toThrow();
+			})
+			.then(
+				() => null,
+				(error: Error) => error,
+			);
 
 		await waitFor(() => promptsOf(source).length === 2);
-		expect(textOf(promptsOf(source)[1])).toContain("did not move");
+		const prompt = textOf(promptsOf(source)[1]);
+		expect(prompt).toContain("did not move");
+		expect(prompt).toContain("stopped your turn");
+		expect(failure?.message).toBeTruthy();
+		expect(JSON.parse(prompt)[0].text).toContain(
+			`The reason: ${failure?.message.trim().slice(0, 500).replace(/\.$/, "")}.`,
+		);
 	});
 
 	test("a stopped chat that cannot move goes on at the source while the other chat moves", async () => {
@@ -398,12 +526,12 @@ describe("a move that stops an agent in a turn", () => {
 			resumeStopped: true,
 		});
 
-		expect(prepared.stoppedChatSessionIds).toEqual([leaves.chatSessionId]);
+		expect(prepared.continuedChatSessionIds).toEqual([leaves.chatSessionId]);
 		await waitFor(() => source.harnesses[0]?.prompted.length === 2);
 		expect(source.harnesses[1]?.prompted).toHaveLength(1);
 	});
 
-	test("the agent goes on at the source when the cloud refuses the workspace", async () => {
+	test("the agent goes on at the source, with the reason, when the cloud refuses the workspace", async () => {
 		const source = await createHost([NEVER_ENDS, ENDS], {
 			api: {
 				environment: {
@@ -432,11 +560,14 @@ describe("a move that stops an agent in a turn", () => {
 			workspaceId: source.workspaceId,
 			destination: { kind: "cloud", environmentId: ENVIRONMENT_ID },
 			resumeStopped: true,
+			turnGraceMs: 0,
 		});
 
 		expect(moved.resumesStopped).toBe(true);
 		await waitFor(() => promptsOf(source).length === 2);
-		expect(textOf(promptsOf(source)[1])).toContain("did not move");
+		expect(textOf(promptsOf(source)[1])).toContain(
+			"The reason: The cloud refused the workspace.",
+		);
 	});
 
 	test("an agent that cannot take the message still starts at the destination", async () => {

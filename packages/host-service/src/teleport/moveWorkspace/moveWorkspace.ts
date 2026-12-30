@@ -39,7 +39,8 @@ export type WorkspaceMoveDeps = {
 	/** The GitHub repository the workspace's work is pushed to, as `owner/name`. */
 	repositoryOf: (workspaceId: string) => Promise<string>;
 	prepare: (workspaceId: string) => Promise<PreparedWorkspace>;
-	releaseChats: (chatSessionIds: string[]) => Promise<void>;
+	/** The move did not take these chats; `reason` says why when it is known. */
+	releaseChats: (chatSessionIds: string[], reason?: string) => Promise<void>;
 	destinationHost: (hostId: string) => Promise<DestinationHost>;
 	heartbeatMs?: number;
 	createPollMs?: number;
@@ -199,10 +200,13 @@ async function carryOut(
 					abandonError,
 				),
 			);
-		await deps.releaseChats(leaving);
+		await deps.releaseChats(leaving, abandonReason(error));
 		throw error;
 	});
-	await deps.releaseChats(moved.refused);
+	await deps.releaseChats(
+		moved.refused,
+		"The destination did not take this chat",
+	);
 	const { host } = moved;
 	if (!host) return;
 	for (const moveId of moved.chatMoves) {
