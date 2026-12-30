@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import * as shell from "shell-env";
+import * as shell from "./read-shell-env/read-shell-env";
 import {
 	applyShellEnvToProcess,
 	clearShellEnvCache,
@@ -74,7 +74,7 @@ describe("getProcessEnvWithShellPath preserves user git env vars", () => {
 
 describe("getToolEnv", () => {
 	test("finds tools on the login-shell PATH when the app starts with the Dock's PATH", async () => {
-		const readShell = spyOn(shell, "shellEnv").mockResolvedValue({
+		const readShell = spyOn(shell, "readShellEnv").mockResolvedValue({
 			PATH: "/Users/me/.nix-profile/bin:/usr/bin:/bin",
 		});
 		clearShellEnvCache();
@@ -94,7 +94,7 @@ describe("getToolEnv", () => {
 
 describe("shell env cache", () => {
 	test("getShellEnvironment forceRefresh bypasses cached values", async () => {
-		const readShell = spyOn(shell, "shellEnv")
+		const readShell = spyOn(shell, "readShellEnv")
 			.mockResolvedValueOnce({ PATH: "/first" })
 			.mockResolvedValue({ PATH: "/second" });
 		clearShellEnvCache();
