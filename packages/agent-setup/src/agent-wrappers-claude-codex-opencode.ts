@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
 import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
 	buildClaudeRouterBlock,
@@ -7,15 +8,14 @@ import {
 	buildWrapperScript,
 	createWrapper,
 	getManagedArtifactGuardHookCommand,
-	getManagedCodexImageHookCommand,
 	getManagedNotifyHookCommand,
 	isManagedArtifactGuardCommand,
-	isManagedCodexImageCommand,
 	isManagedNotifyCommand,
 	removeOwnedFileIfMarked,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
 import { getArtifactGuardScriptPath } from "./artifact-guard-hook";
+import { getCodexImageHookArgs } from "./codex-image-hook";
 import { getTemplatePath } from "./config";
 import { managedAgentBinaryPath } from "./managed-agent-binaries";
 import {
@@ -220,22 +220,9 @@ const CODEX_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	SubagentStop: {},
 };
 
-const CODEX_IMAGE_TOOL_MATCHER = "^view_image$";
-
 function codexHooksSpec(
 	notifyScriptPath: string,
 ): ManagedJsonHooksSpec<ClaudeHookDefinition> {
-	const desiredEntriesByEvent = buildNestedDesiredEntries<ClaudeHookDefinition>(
-		CODEX_MANAGED_EVENTS,
-		getManagedNotifyHookCommand("codex"),
-	);
-	desiredEntriesByEvent.PreToolUse = [
-		...(desiredEntriesByEvent.PreToolUse ?? []),
-		{
-			matcher: CODEX_IMAGE_TOOL_MATCHER,
-			hooks: [{ type: "command", command: getManagedCodexImageHookCommand() }],
-		},
-	];
 	return {
 		fileLabel: "Codex hooks.json",
 		agentLabel: "Codex",
@@ -245,13 +232,13 @@ function codexHooksSpec(
 		// launched outside Superset terminals. Superset terminals without the
 		// PATH wrapper still export SUPERSET_HOME_DIR, so the outside-wrapper
 		// fallback this file provides keeps working.
-		desiredEntriesByEvent,
+		desiredEntriesByEvent: buildNestedDesiredEntries(
+			CODEX_MANAGED_EVENTS,
+			getManagedNotifyHookCommand("codex"),
+		),
 		cleanEntry: (definition) =>
-			cleanNestedHookDefinition(
-				definition,
-				(command) =>
-					isManagedNotifyCommand(command, notifyScriptPath) ||
-					isManagedCodexImageCommand(command),
+			cleanNestedHookDefinition(definition, (command) =>
+				isManagedNotifyCommand(command, notifyScriptPath),
 			),
 		dropEmptyContainerOnRemove: true,
 	};
@@ -399,7 +386,10 @@ export function buildCodexWrapperExecLine(
 	return template
 		.replaceAll("{{NOTIFY_PATH}}", notifyPath)
 		.replaceAll("{{SUPERSET_BIN}}", supersetBin)
-		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER);
+		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER)
+		.replaceAll("{{IMAGE_HOOK_ARGS}}", () =>
+			getCodexImageHookArgs().map(quoteSingleShell).join(" "),
+		);
 }
 
 /**

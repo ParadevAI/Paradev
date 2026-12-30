@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { getTemplatePath } from "./config";
@@ -8,6 +9,46 @@ export const CODEX_IMAGE_SCRIPT_NAME = "codex-image.sh";
 export const CODEX_IMAGE_SCRIPT_MARKER = "# Paradev Codex image hook v1";
 export const CODEX_IMAGE_HOOK_PATH = "/agent-hooks/codex-image";
 export const CODEX_IMAGE_HOOK_TERMINAL_HEADER = "x-paradev-terminal-id";
+
+const HOOK_COMMAND = `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/hooks/${CODEX_IMAGE_SCRIPT_NAME}" ] && "$SUPERSET_HOME_DIR/hooks/${CODEX_IMAGE_SCRIPT_NAME}" || true`;
+const HOOK_MATCHER = "^view_image$";
+/** How Codex names the first PreToolUse hook that a launch flag defines. */
+const HOOK_KEY = "/<session-flags>/config.toml:pre_tool_use:0:0";
+
+/**
+ * Codex's own hash of the hook: SHA-256 of its JSON with sorted keys and the
+ * default timeout. With a different hash, Codex skips the hook.
+ */
+function codexHookHash(): string {
+	const identity = {
+		event_name: "pre_tool_use",
+		hooks: [
+			{ async: false, command: HOOK_COMMAND, timeout: 600, type: "command" },
+		],
+		matcher: HOOK_MATCHER,
+	};
+	const hash = createHash("sha256").update(JSON.stringify(identity));
+	return `sha256:${hash.digest("hex")}`;
+}
+
+/**
+ * Defines the hook for one launch and trusts only it. `codex app-server`, which
+ * chats use, ignores `--dangerously-bypass-hook-trust`.
+ */
+export function getCodexImageHookArgs(): string[] {
+	const [matcher, command, key, hash] = [
+		HOOK_MATCHER,
+		HOOK_COMMAND,
+		HOOK_KEY,
+		codexHookHash(),
+	].map((value) => JSON.stringify(value));
+	return [
+		"-c",
+		`hooks.PreToolUse=[{matcher=${matcher},hooks=[{type="command",command=${command}}]}]`,
+		"-c",
+		`hooks.state={${key}={trusted_hash=${hash}}}`,
+	];
+}
 
 export function getCodexImageScriptPath(): string {
 	return path.join(getHooksDir(), CODEX_IMAGE_SCRIPT_NAME);

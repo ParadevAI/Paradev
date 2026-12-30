@@ -5,6 +5,7 @@ import path from "node:path";
 import {
 	CODEX_IMAGE_HOOK_PATH,
 	CODEX_IMAGE_HOOK_TERMINAL_HEADER,
+	getCodexImageHookArgs,
 	getCodexImageScriptContent,
 } from "./codex-image-hook";
 
@@ -82,5 +83,11 @@ describe("codex image hook", () => {
 
 	it("prints nothing when no host-service answers", async () => {
 		expect(await runHook({})).toEqual({ exitCode: 0, output: "" });
+	});
+
+	it("trusts the hook with the hash that Codex 0.180 gives it", () => {
+		expect(getCodexImageHookArgs().at(-1)).toBe(
+			'hooks.state={"/<session-flags>/config.toml:pre_tool_use:0:0"={trusted_hash="sha256:df3a98a135ad6a9c6f39ed7815ba1fe0f24c7348a43747f60d12b5300e271f5b"}}',
+		);
 	});
 });

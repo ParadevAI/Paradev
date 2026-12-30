@@ -110,11 +110,9 @@ const {
 	PI_EXTENSION_MARKER,
 	removeClaudeManagedHooks,
 } = await import("./agent-wrappers");
-const {
-	getManagedArtifactGuardHookCommand,
-	getManagedCodexImageHookCommand,
-	getManagedNotifyHookCommand,
-} = await import("./agent-wrappers-common");
+const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
+	await import("./agent-wrappers-common");
+const { getCodexImageHookArgs } = await import("./codex-image-hook");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
@@ -886,6 +884,7 @@ exit 0
 			`${[
 				"-c",
 				`projects={"${workspacePath}"={trust_level="trusted"}}`,
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",
@@ -924,6 +923,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",
@@ -973,6 +973,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-approvals-and-sandbox",
@@ -998,6 +999,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",
@@ -2350,12 +2352,6 @@ describe("agent-wrappers codex hooks.json", () => {
 				matcher: "^request_user_input$",
 				hooks: [{ type: "command", command: expectedCommand }],
 			},
-			{
-				matcher: "^view_image$",
-				hooks: [
-					{ type: "command", command: getManagedCodexImageHookCommand() },
-				],
-			},
 		]);
 		expect(parsed.hooks.PostToolUse).toEqual([
 			{
@@ -2487,11 +2483,11 @@ describe("agent-wrappers codex hooks.json", () => {
 			).toBe(true);
 		}
 
-		for (const [eventName, matcher, count] of [
-			["PreToolUse", "^request_user_input$", 3],
-			["PostToolUse", "*", 2],
+		for (const [eventName, matcher] of [
+			["PreToolUse", "^request_user_input$"],
+			["PostToolUse", "*"],
 		] as const) {
-			expect(parsed.hooks[eventName]).toHaveLength(count);
+			expect(parsed.hooks[eventName]).toHaveLength(2);
 			expect(parsed.hooks[eventName]).toContainEqual({
 				matcher,
 				hooks: [{ type: "command", command: expectedManagedCommand }],
