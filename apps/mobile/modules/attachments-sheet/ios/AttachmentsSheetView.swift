@@ -83,7 +83,7 @@ internal final class SheetModel: ObservableObject {
 /// often HEIC, which the agent API rejects.
 private enum AssetExporter {
   /// MAX_AGENT_IMAGE_EDGE in packages/shared; JS fits whatever arrives larger.
-  private static let maxEdge: CGFloat = 2000
+  private static let maxEdge: CGFloat = 2576
 
   static func export(_ assets: [PHAsset], completion: @escaping ([[String: Any]]) -> Void) {
     DispatchQueue.global(qos: .userInitiated).async {

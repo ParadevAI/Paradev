@@ -3,15 +3,15 @@ import { encodeWithinBytes, fitWithinEdge, type ImageSize } from "./fitSize";
 
 describe("fitWithinEdge", () => {
 	test("leaves an image that is already inside the cap", () => {
-		expect(fitWithinEdge({ width: 2000, height: 1200 })).toBeNull();
+		expect(fitWithinEdge({ width: 2000, height: 1200 }, 2000)).toBeNull();
 	});
 
 	test("scales the longer edge to the cap and keeps the aspect ratio", () => {
-		expect(fitWithinEdge({ width: 4032, height: 3024 })).toEqual({
+		expect(fitWithinEdge({ width: 4032, height: 3024 }, 2000)).toEqual({
 			width: 2000,
 			height: 1500,
 		});
-		expect(fitWithinEdge({ width: 1290, height: 2796 })).toEqual({
+		expect(fitWithinEdge({ width: 1290, height: 2796 }, 2000)).toEqual({
 			width: 923,
 			height: 2000,
 		});

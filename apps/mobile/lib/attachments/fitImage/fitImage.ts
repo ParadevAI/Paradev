@@ -13,8 +13,8 @@ import type {
 	PromptInputAttachmentInput,
 } from "@/components/ai-elements/prompt-input";
 import {
-	attachmentSize,
 	discardAttachmentFile,
+	openAttachmentFile,
 } from "@/lib/attachments/attachmentFile";
 import { encodeWithinBytes, fitWithinEdge, type ImageSize } from "./fitSize";
 
@@ -71,43 +71,38 @@ export function fittedFields(name: string | undefined, fitted: FittedImage) {
 
 /**
  * Fits a JPEG or PNG that is over the caps and turns a format the agent
- * cannot read into a JPEG. Anything else keeps its own bytes.
+ * cannot read into a JPEG. Anything else keeps its own bytes. Rejects when the
+ * image cannot be decoded.
  */
 export async function fitOversizedImage(
 	item: PromptInputAttachmentInput,
 ): Promise<PromptInputAttachmentInput> {
-	const mediaType = item.mediaType ?? "";
-	try {
-		if (CONVERTED_TYPES.has(mediaType)) {
-			return {
-				...item,
-				...fittedFields(item.name, await fitImage(item.uri, "jpeg")),
-			};
-		}
-		const format = KEPT_FORMATS[mediaType];
-		if (!format) return item;
-		const bytes = item.size ?? attachmentSize(item.uri);
+	const format = fittedFormat(item.mediaType);
+	if (!format) return item;
+	if (!CONVERTED_TYPES.has(item.mediaType ?? "")) {
+		const bytes = item.size ?? (await openAttachmentFile(item.uri)).size;
 		const inside =
 			bytes <= MAX_AGENT_IMAGE_BYTES &&
 			fitWithinEdge(await queued(() => measure(item.uri))) === null;
 		if (inside) return item;
-		return {
-			...item,
-			...fittedFields(item.name, await fitImage(item.uri, format)),
-		};
-	} catch {
-		return item;
 	}
+	return {
+		...item,
+		...fittedFields(item.name, await fitImage(item.uri, format)),
+	};
 }
 
 /** An attachment that `fitOversizedImage` may change, as a tray candidate. */
 export function oversizedImageCandidate(
 	item: PromptInputAttachmentInput,
 ): AttachmentCandidate {
-	const looked =
-		CONVERTED_TYPES.has(item.mediaType ?? "") ||
-		(item.mediaType ?? "") in KEPT_FORMATS;
-	return looked ? { ...item, prepare: () => fitOversizedImage(item) } : item;
+	return fittedFormat(item.mediaType)
+		? { ...item, prepare: () => fitOversizedImage(item) }
+		: item;
+}
+
+function fittedFormat(mediaType = ""): FitImageFormat | undefined {
+	return CONVERTED_TYPES.has(mediaType) ? "jpeg" : KEPT_FORMATS[mediaType];
 }
 
 async function render(
@@ -129,7 +124,8 @@ async function render(
 				compress: JPEG_QUALITY,
 				format: as === "png" ? SaveFormat.PNG : SaveFormat.JPEG,
 			});
-			return { size: attachmentSize(saved.uri), uri: saved.uri };
+			const { size } = await openAttachmentFile(saved.uri);
+			return { size, uri: saved.uri };
 		} finally {
 			if (!unchanged) image.release();
 		}
