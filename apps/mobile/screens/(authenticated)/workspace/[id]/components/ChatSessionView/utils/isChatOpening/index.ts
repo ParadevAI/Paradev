@@ -1,0 +1,1 @@
+export { isChatOpening } from "./isChatOpening";
