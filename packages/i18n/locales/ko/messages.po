@@ -12641,9 +12641,6 @@ msgstr "에이전트 설정을 불러올"
 msgid "Load diff"
 msgstr "차이 불러오기"
 
-msgid "Load earlier messages"
-msgstr "이전 메시지 불러오기"
-
 msgid "Load more"
 msgstr "더 보기"
 

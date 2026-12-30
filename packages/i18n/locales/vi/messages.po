@@ -12641,9 +12641,6 @@ msgstr "tải cài đặt agent"
 msgid "Load diff"
 msgstr "Tải diff"
 
-msgid "Load earlier messages"
-msgstr "Tải tin nhắn cũ hơn"
-
 msgid "Load more"
 msgstr "Tải thêm"
 

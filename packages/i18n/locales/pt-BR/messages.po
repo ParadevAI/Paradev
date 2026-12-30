@@ -12641,9 +12641,6 @@ msgstr "carregar as configurações do agente"
 msgid "Load diff"
 msgstr "Carregar o diff"
 
-msgid "Load earlier messages"
-msgstr "Carregar mensagens anteriores"
-
 msgid "Load more"
 msgstr "Carregar mais"
 

@@ -12641,9 +12641,6 @@ msgstr "加载智能体设置"
 msgid "Load diff"
 msgstr "加载差异"
 
-msgid "Load earlier messages"
-msgstr "加载更早的消息"
-
 msgid "Load more"
 msgstr "加载更多"
 
