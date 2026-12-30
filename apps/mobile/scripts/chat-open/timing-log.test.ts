@@ -27,6 +27,8 @@ test("reads one chat open's milestones, reads and waits from a Metro log", () =>
 		addressKnown: 200,
 		firstRows: 250,
 		firstRowsFrom: "stored",
+		answersBeforeRows: 1,
+		charsBeforeRows: 500,
 		boxAnswers: 6100,
 		seedReady: 6200,
 		streamOpen: 6200,

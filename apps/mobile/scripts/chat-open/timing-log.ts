@@ -28,6 +28,9 @@ export interface ChatOpen {
 	addressKnown: number | null;
 	firstRows: number | null;
 	firstRowsFrom: string | null;
+	/** Answers that carried any of the chat before its first rows, and their size. */
+	answersBeforeRows: number;
+	charsBeforeRows: number;
 	boxAnswers: number | null;
 	seedReady: number | null;
 	streamOpen: number | null;
@@ -42,6 +45,8 @@ export interface ChatOpen {
 const LINE = /\[chat-timing\] (.*?) at=(\d+)(?: \+-?\d+ms)?\s*$/;
 const READ =
 	/^read #(\d+) (\S+?)( wake)? (sent|headers|body|failed)(?: (.*))?$/;
+const CHAT_READ =
+	/^(chatHistory\.(events|newestOfWorkspace)|getSession|getOutline|getItems)$/;
 const API_READ = /^(chatHistory|cloudWorkspace|environment)\./;
 
 export function timingLines(log: string): TimingLine[] {
@@ -123,12 +128,22 @@ export function chatOpenFrom(log: string): ChatOpen | null {
 	const drawn = lines.find((line) =>
 		/^rows \S+ rows=[1-9]\d* drawn$/.test(line.label),
 	);
+	const early = reads.filter(
+		(read) =>
+			drawn &&
+			CHAT_READ.test(read.name) &&
+			read.status === 200 &&
+			read.endAt !== null &&
+			read.endAt <= drawn.at,
+	);
 	return {
 		pressedAt,
 		storedParsed: after((label) => label.startsWith("events parsed items=")),
 		addressKnown: after((label) => label.startsWith("send gate ")),
 		firstRows: drawn ? drawn.at - pressedAt : null,
 		firstRowsFrom: drawn?.label.split(" ")[1] ?? null,
+		answersBeforeRows: early.length,
+		charsBeforeRows: early.reduce((sum, read) => sum + read.chars, 0),
 		boxAnswers: gate("hostReady=true"),
 		seedReady: gate("status=ready"),
 		streamOpen: gate("status=ready", "conn=open"),

@@ -9,6 +9,7 @@
  *
  * --plan-cache cold  wait on Home until the API's 60 s cache of the plan ends;
  *                  warm (the default) reads the workspace list just before the press
+ * --prime          open each chat once, not counted, before its runs
  * --app-data cleared  wipe the app's saved data before each relaunch, as after an install
  * --faults <json>  what the stand-in holds or refuses, as in its DEFAULTS
  * --rig box        a real box instead of the stand-in: --row <y> is the row's
@@ -42,6 +43,7 @@ const { values: options } = parseArgs({
 		"plan-cache": { type: "string", default: "warm" },
 		faults: { type: "string", default: "{}" },
 		"app-data": { type: "string", default: "kept" },
+		prime: { type: "boolean", default: false },
 		deadline: { type: "string", default: "30" },
 		rig: { type: "string", default: "stand-in" },
 		row: { type: "string" },
@@ -60,6 +62,8 @@ const FIRST_ROW_Y = 184;
 const ROW_HEIGHT = 40;
 const HOME_READY = "markdown code ";
 const PRESS_WAIT_MS = 2_000;
+/** Past the 2 s after which the app may save a chat to disk. */
+const AFTER_OPEN_MS = 2_500;
 const PLAN_CACHE_MS = 62_000;
 const PLAN_MEMORY_MS = 11_000;
 const PLAN_CHECK_MS = 1_000;
@@ -153,7 +157,7 @@ async function openChat(y: number): Promise<string> {
 		Number(options.deadline) * 1_000,
 		() => opened()?.canPrompt != null,
 	);
-	await sleep(700);
+	await sleep(AFTER_OPEN_MS);
 	return logSince(offset);
 }
 
@@ -189,7 +193,7 @@ for (const size of sizes) {
 		options.row ?? FIRST_ROW_Y + CHAT_SIZES.indexOf(size) * ROW_HEIGHT,
 	);
 	for (const scenario of scenarios) {
-		if (scenario === "C") {
+		if (scenario === "C" || options.prime) {
 			await relaunch();
 			await setBox(true);
 			await openChat(y);

@@ -11,6 +11,8 @@ const MILESTONES: [string, (open: ChatOpen) => number | null][] = [
 	["stored page parsed", (open) => open.storedParsed],
 	["chat mounted (address known)", (open) => open.addressKnown],
 	["first rows drawn", (open) => open.firstRows],
+	["chat answers before rows", (open) => open.answersBeforeRows],
+	["KB before rows", (open) => Math.round(open.charsBeforeRows / 1024)],
 	["box answers", (open) => open.boxAnswers],
 	["live seed applied", (open) => open.seedReady],
 	["stream open", (open) => open.streamOpen],
