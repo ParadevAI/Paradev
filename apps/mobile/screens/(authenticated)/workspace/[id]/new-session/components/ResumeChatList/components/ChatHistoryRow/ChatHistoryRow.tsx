@@ -35,7 +35,7 @@ export function ChatHistoryRow({
 				<Text className="text-base" numberOfLines={2}>
 					{entry.title ?? t({ message: "Untitled chat" })}
 				</Text>
-				<Text className="text-muted-foreground text-sm" numberOfLines={1}>
+				<Text className="text-muted-foreground text-sm" numberOfLines={2}>
 					{entry.updatedAt > 0
 						? `${entry.agentLabel} · ${formatRelativeTime(entry.updatedAt)}`
 						: entry.agentLabel}

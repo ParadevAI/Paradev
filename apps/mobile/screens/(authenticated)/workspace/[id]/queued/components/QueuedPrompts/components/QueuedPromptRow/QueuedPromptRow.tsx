@@ -1,8 +1,8 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { UserMessage } from "@superset/chat/protocol";
 import { Paperclip, Pencil, Trash2 } from "lucide-react-native";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Keyboard, Pressable, View, type ViewInstance } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -17,6 +17,8 @@ interface QueuedPromptRowProps {
 	/** Resolves to whether the host took the new text. */
 	onUpdate: (prompt: UserMessage, text: string) => Promise<boolean>;
 	onEditingChange: (prompt: UserMessage, isEditing: boolean) => void;
+	/** The editor changed size, or the keyboard opened over it. */
+	onEditorLayout: (editor: ViewInstance) => void;
 }
 
 export function QueuedPromptRow({
@@ -26,10 +28,25 @@ export function QueuedPromptRow({
 	onRemove,
 	onUpdate,
 	onEditingChange,
+	onEditorLayout,
 }: QueuedPromptRowProps) {
 	const { t } = useLingui();
 	const [draft, setDraft] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
+	const editorRef = useRef<ViewInstance>(null);
+	const isEditing = draft !== null;
+
+	const showEditor = () => {
+		if (editorRef.current) onEditorLayout(editorRef.current);
+	};
+	const onKeyboardShown = useEffectEvent(showEditor);
+	useEffect(() => {
+		if (!isEditing) return;
+		const shown = Keyboard.addListener("keyboardDidShow", () =>
+			onKeyboardShown(),
+		);
+		return () => shown.remove();
+	}, [isEditing]);
 
 	const { text, label, fileCount: count, lines } = describePrompt(prompt);
 
@@ -54,7 +71,7 @@ export function QueuedPromptRow({
 
 	if (draft !== null) {
 		return (
-			<View className="gap-2 py-2.5">
+			<View className="gap-2 py-2.5" onLayout={showEditor} ref={editorRef}>
 				<Textarea
 					accessibilityLabel={t({ message: "Edit queued message" })}
 					autoFocus
@@ -63,13 +80,20 @@ export function QueuedPromptRow({
 					onChangeText={setDraft}
 					value={draft}
 				/>
-				<View className="flex-row justify-end gap-2">
-					<Button disabled={saving} onPress={endEdit} size="sm" variant="ghost">
+				<View className="flex-row flex-wrap justify-end gap-2">
+					<Button
+						className="h-auto min-h-9 sm:h-auto"
+						disabled={saving}
+						onPress={endEdit}
+						size="sm"
+						variant="ghost"
+					>
 						<Text>
 							<Trans>Cancel</Trans>
 						</Text>
 					</Button>
 					<Button
+						className="h-auto min-h-9 sm:h-auto"
 						disabled={saving || !actionable || draft.trim() === ""}
 						onPress={() => void save()}
 						size="sm"
@@ -129,10 +153,10 @@ export function QueuedPromptRow({
 								message: "Stops the agent and sends this now",
 							})}
 							accessibilityRole="button"
-							className="shrink rounded-full bg-white px-3 py-1.5 active:opacity-70"
+							className="shrink rounded-2xl bg-white px-3 py-1.5 active:opacity-70"
 							onPress={() => onSteer(prompt.id)}
 						>
-							<Text className="text-[13px] font-medium text-black">
+							<Text className="text-center text-[13px] font-medium text-black">
 								<Trans>Send now</Trans>
 							</Text>
 						</Pressable>

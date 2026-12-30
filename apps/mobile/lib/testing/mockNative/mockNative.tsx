@@ -99,6 +99,10 @@ const reactNative = {
 	AppState: { addEventListener: () => ({ remove: () => {} }) },
 	Dimensions: { get: () => SCREEN },
 	FlatList: List,
+	Keyboard: {
+		addListener: () => ({ remove: () => {} }),
+		metrics: () => undefined,
+	},
 	Platform: {
 		OS: "ios",
 		select: (choices: Record<string, unknown>) =>

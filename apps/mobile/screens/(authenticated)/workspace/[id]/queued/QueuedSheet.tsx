@@ -6,6 +6,7 @@ import { Alert, ScrollView } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
 import { useActiveChat } from "../stores/activeChatStore";
 import { QueuedPrompts } from "./components/QueuedPrompts";
+import { useEditorInView } from "./hooks/useEditorInView";
 
 export function QueuedSheet() {
 	const { t } = useLingui();
@@ -25,6 +26,7 @@ export function QueuedSheet() {
 		resumeQueue,
 	} = useActiveChat(session);
 
+	const { scrollRef, onScroll, showEditor } = useEditorInView();
 	const [editing, setEditing] = useState<UserMessage[]>([]);
 	const leftWhileEdited = editing.filter(
 		(edited) => !queued.some((prompt) => prompt.id === edited.id),
@@ -65,6 +67,9 @@ export function QueuedSheet() {
 				contentContainerClassName="px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				ref={scrollRef}
+				scrollToOverflowEnabled
 			>
 				<QueuedPrompts
 					actionable={queueControls}
@@ -75,6 +80,7 @@ export function QueuedSheet() {
 							...(isEditing ? [prompt] : []),
 						])
 					}
+					onEditorLayout={showEditor}
 					onRemove={removeQueued}
 					onResume={resumeQueue}
 					onSteer={(itemId) => {

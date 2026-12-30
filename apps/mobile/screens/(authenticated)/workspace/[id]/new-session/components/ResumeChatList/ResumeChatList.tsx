@@ -127,7 +127,7 @@ export function ResumeChatList() {
 								accessibilityLabel={t({ message: "Search chats..." })}
 								autoCapitalize="none"
 								autoCorrect={false}
-								className="rounded-full pl-9"
+								className="h-auto min-h-10 rounded-full pl-9 leading-normal sm:h-auto"
 								onChangeText={setQuery}
 								placeholder={t({ message: "Search chats..." })}
 								returnKeyType="search"
@@ -155,7 +155,12 @@ export function ResumeChatList() {
 							</Text>
 						) : null}
 						{history.hasMore && !history.isLoading ? (
-							<Button onPress={history.loadMore} size="sm" variant="secondary">
+							<Button
+								className="h-auto min-h-9 sm:h-auto"
+								onPress={history.loadMore}
+								size="sm"
+								variant="secondary"
+							>
 								<Text>
 									<Trans>Load more</Trans>
 								</Text>
@@ -170,7 +175,12 @@ export function ResumeChatList() {
 										<Trans>Some chat history could not be loaded.</Trans>
 									)}
 								</Text>
-								<Button onPress={history.retry} size="sm" variant="ghost">
+								<Button
+									className="h-auto min-h-9 sm:h-auto"
+									onPress={history.retry}
+									size="sm"
+									variant="ghost"
+								>
 									<Text>
 										<Trans>Try again</Trans>
 									</Text>

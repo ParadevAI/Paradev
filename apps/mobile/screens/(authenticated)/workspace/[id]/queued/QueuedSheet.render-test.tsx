@@ -28,6 +28,7 @@ mockNative({
 		useLocalSearchParams: () => ({ session: "session-1" }),
 		useRouter: () => ({ canGoBack: () => true, back: () => closed++ }),
 	},
+	"expo-router/react-navigation": { useHeaderHeight: () => 58 },
 });
 const { act, fireEvent, render } = await import("@testing-library/react");
 const { useActiveChatStore } = await import("../stores/activeChatStore");

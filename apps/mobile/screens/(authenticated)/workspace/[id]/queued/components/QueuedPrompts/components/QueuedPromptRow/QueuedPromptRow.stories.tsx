@@ -34,6 +34,7 @@ const meta = {
 		onSteer: action("send now"),
 		onRemove: action("delete"),
 		onEditingChange: action("editing"),
+		onEditorLayout: () => {},
 		onUpdate: async (prompt, text): Promise<boolean> => {
 			action("save")(prompt.id, text);
 			return true;

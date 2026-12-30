@@ -57,6 +57,7 @@ function edit(
 		<QueuedPromptRow
 			actionable
 			onEditingChange={noop}
+			onEditorLayout={() => {}}
 			onRemove={noop}
 			onSteer={noop}
 			onUpdate={onUpdate}

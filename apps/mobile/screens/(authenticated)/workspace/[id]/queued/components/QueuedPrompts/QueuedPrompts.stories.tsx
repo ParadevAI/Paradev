@@ -57,6 +57,7 @@ const meta = {
 		onSteer: action("send now"),
 		onRemove: action("delete"),
 		onEditingChange: action("editing"),
+		onEditorLayout: () => {},
 		onUpdate: async (item, text) => {
 			action("save")(item.id, text);
 			return true;
