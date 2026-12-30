@@ -2,11 +2,13 @@ import { Trans } from "@lingui/react/macro";
 import { EmberDot } from "../../../EmberDot";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 const TOTAL = 64;
 const MERGED = 37;
 const PARTS = Array.from({ length: TOTAL }, (_, index) => ({
 	id: `part-${index}`,
+	step: 1 + index * 0.16,
 	color:
 		index < MERGED
 			? "bg-ink/90"
@@ -38,7 +40,8 @@ export function MigrationsCard({ className }: { className?: string }) {
 					{PARTS.map((part) => (
 						<i
 							key={part.id}
-							className={`aspect-square rounded-[4px] ${part.color}`}
+							style={playStep(part.step)}
+							className={`play-pop aspect-square rounded-[4px] ${part.color}`}
 						/>
 					))}
 				</div>

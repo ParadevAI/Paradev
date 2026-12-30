@@ -4,6 +4,7 @@ import { ChatMessage } from "../../../ChatMessage";
 import { FeatureCard } from "../../../FeatureCard";
 import { MergeChip } from "../../../MergeChip";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 export function BugTriageCard({ className }: { className?: string }) {
 	return (
@@ -21,14 +22,17 @@ export function BugTriageCard({ className }: { className?: string }) {
 					<Hash strokeWidth={1.5} className="size-[0.9375rem]" />
 					bugs
 				</p>
-				<ChatMessage author="Maya" meta="9:41" tone="stone">
+				<ChatMessage step={1} author="Maya" meta="9:41" tone="stone">
 					Export does nothing on Safari 18. Can you take a look?
 				</ChatMessage>
-				<ChatMessage author="Paradev" meta="9:58">
+				<ChatMessage step={5} author="Paradev" meta="9:58">
 					Reproduced it. Safari blocks the download when the link is made after
 					a wait. Fixed, with a test.
 				</ChatMessage>
-				<div className="flex items-center gap-2.5 rounded-[10px] border border-border py-[11px] pr-[11px] pl-3.5 sm:ml-10">
+				<div
+					style={playStep(8)}
+					className="play-step flex items-center gap-2.5 rounded-[10px] border border-border py-[11px] pr-[11px] pl-3.5 sm:ml-10"
+				>
 					<GitPullRequest
 						strokeWidth={1.5}
 						className="size-[0.9375rem] shrink-0 text-leaf"

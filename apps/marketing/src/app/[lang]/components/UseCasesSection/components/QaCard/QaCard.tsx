@@ -50,7 +50,7 @@ export function QaCard({ className }: { className?: string }) {
 							<svg
 								aria-hidden="true"
 								viewBox="0 0 26 30"
-								className="absolute top-4 left-[72%] h-[30px] w-[26px]"
+								className="play-cursor absolute top-4 left-[72%] h-[30px] w-[26px]"
 							>
 								<path
 									d="M3 2l19 11-8.4 2.2L9 23z"
@@ -64,10 +64,12 @@ export function QaCard({ className }: { className?: string }) {
 				</Panel>
 				<Panel className="mt-10 hidden w-[14.625rem] shrink-0 overflow-hidden sm:block lg:max-xl:hidden">
 					<div className="px-4 pt-3 pb-2.5">
-						<CheckItem>Opens the cart</CheckItem>
-						<CheckItem>Adds a code</CheckItem>
-						<CheckItem>Keeps the address</CheckItem>
-						<CheckItem pending>Pays by card</CheckItem>
+						<CheckItem step={2}>Opens the cart</CheckItem>
+						<CheckItem step={4}>Adds a code</CheckItem>
+						<CheckItem step={6}>Keeps the address</CheckItem>
+						<CheckItem step={8} pending>
+							Pays by card
+						</CheckItem>
 					</div>
 					<div className="flex items-center justify-between bg-ink px-4 py-[11px] text-[0.8125rem] text-white">
 						<span className="flex items-center gap-2">

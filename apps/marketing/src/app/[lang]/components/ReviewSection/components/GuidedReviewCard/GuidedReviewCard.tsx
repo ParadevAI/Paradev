@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Check } from "lucide-react";
 import { type DiffLine, DiffLines } from "../../../DiffLines";
 import { FeatureCard } from "../../../FeatureCard";
+import { playStep } from "../../../PlayOnView";
 
 const CHAPTERS = [
 	{ name: "The bug", done: true },
@@ -39,7 +40,8 @@ export function GuidedReviewCard({ className }: { className?: string }) {
 					{CHAPTERS.map((chapter, index) => (
 						<div
 							key={chapter.name}
-							className={`flex h-[2.375rem] items-center gap-2.5 rounded-lg px-2.5 ${chapter.current ? "bg-card shadow-[0_1px_2px_#1f1f1c14]" : "text-muted-foreground"}`}
+							style={playStep(1 + index)}
+							className={`play-step flex h-[2.375rem] items-center gap-2.5 rounded-lg px-2.5 ${chapter.current ? "bg-card shadow-[0_1px_2px_#1f1f1c14]" : "text-muted-foreground"}`}
 						>
 							<span className="font-mono text-[0.8125rem]">{index + 1}</span>
 							<span className="flex-1">{chapter.name}</span>
@@ -60,7 +62,7 @@ export function GuidedReviewCard({ className }: { className?: string }) {
 					<p className="mb-1.5 border-border border-y bg-[#faf9f6] px-[1.125rem] py-2 font-mono text-[0.8125rem] text-muted-foreground">
 						SignUpForm.tsx
 					</p>
-					<DiffLines lines={CHAPTER_DIFF} />
+					<DiffLines step={5} lines={CHAPTER_DIFF} />
 				</div>
 			</div>
 		</FeatureCard>

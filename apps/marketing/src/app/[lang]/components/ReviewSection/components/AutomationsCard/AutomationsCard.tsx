@@ -9,6 +9,7 @@ import {
 import { FeatureCard } from "../../../FeatureCard";
 import { IconTile, type TileTone } from "../../../IconTile";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 const RULES: {
 	trigger: string;
@@ -57,8 +58,12 @@ export function AutomationsCard({ className }: { className?: string }) {
 			}
 		>
 			<Panel className="mx-5 my-auto divide-y divide-border px-[1.125rem] py-1 sm:mx-6">
-				{RULES.map((rule) => (
-					<div key={rule.trigger} className="flex items-center gap-3 py-[11px]">
+				{RULES.map((rule, index) => (
+					<div
+						key={rule.trigger}
+						style={playStep(1 + index * 2)}
+						className="play-step flex items-center gap-3 py-[11px]"
+					>
 						<IconTile tone={rule.tone}>
 							<rule.icon strokeWidth={1.5} className="size-[0.9375rem]" />
 						</IconTile>
@@ -69,9 +74,14 @@ export function AutomationsCard({ className }: { className?: string }) {
 							</p>
 						</div>
 						<span
-							className={`flex h-[19px] w-8 rounded-full p-0.5 ${rule.on ? "justify-end bg-ember" : "bg-[#dad7ce]"}`}
+							className={`relative flex h-[19px] w-8 rounded-full bg-[#dad7ce] p-0.5 ${rule.on ? "justify-end" : ""}`}
 						>
-							<i className="size-[15px] rounded-full bg-white" />
+							{rule.on && (
+								<i className="play-fade absolute inset-0 rounded-full bg-ember" />
+							)}
+							<i
+								className={`relative size-[15px] rounded-full bg-white ${rule.on ? "play-switch" : ""}`}
+							/>
 						</span>
 					</div>
 				))}

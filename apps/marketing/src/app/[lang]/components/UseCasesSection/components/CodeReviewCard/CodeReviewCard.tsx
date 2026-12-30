@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { type DiffLine, DiffLines } from "../../../DiffLines";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 const REFUND_DIFF: DiffLine[] = [
 	{ number: 41, text: "export async function refund(order) {" },
@@ -33,9 +34,12 @@ export function CodeReviewCard({ className }: { className?: string }) {
 					<span className="ml-auto font-mono text-leaf">+2</span>
 				</div>
 				<div className="py-2">
-					<DiffLines lines={REFUND_DIFF} />
+					<DiffLines step={1} lines={REFUND_DIFF} />
 				</div>
-				<div className="mx-[1.125rem] mt-1.5 mb-6 rounded-r-[10px] rounded-l-[3px] border border-border border-l-[3px] border-l-ember px-4 py-3.5 sm:mr-10 sm:ml-14">
+				<div
+					style={playStep(6)}
+					className="play-step mx-[1.125rem] mt-1.5 mb-6 rounded-r-[10px] rounded-l-[3px] border border-border border-l-[3px] border-l-ember px-4 py-3.5 sm:mr-10 sm:ml-14"
+				>
 					<div className="mb-1.5 flex items-center justify-between gap-3">
 						<Trans>Review agent</Trans>
 						<span className="rounded-md bg-ember/12 px-2 py-0.5 text-xs text-ember-ink">

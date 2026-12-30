@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { type DiffLine, DiffLines } from "../../../DiffLines";
+import { playStep } from "../../../PlayOnView";
 
 const FORM_DIFF: DiffLine[] = [
 	{ text: "async function onSubmit(values) {" },
@@ -44,17 +45,17 @@ export function ThreadDiff() {
 			</div>
 			<FileHeader name="SignUpForm.tsx" status={<Trans>Viewed</Trans>} />
 			<div className="py-2">
-				<DiffLines lines={FORM_DIFF} />
+				<DiffLines step={8} lines={FORM_DIFF} />
 			</div>
 			<FileHeader name="SignUpForm.test.tsx" status={<Trans>New</Trans>} />
 			<div className="border-b border-border py-2">
-				<DiffLines lines={TEST_DIFF} />
+				<DiffLines step={13} lines={TEST_DIFF} />
 			</div>
 			<div className="px-[1.125rem] py-4">
 				<p className="mb-1.5 text-[0.8125rem] text-muted-foreground">
 					<Trans>Review agent</Trans>
 				</p>
-				<p className="flex items-center gap-2">
+				<p style={playStep(18)} className="play-step flex items-center gap-2">
 					<Check strokeWidth={1.5} className="size-[0.9375rem] text-leaf" />
 					Handles two errors at once
 				</p>

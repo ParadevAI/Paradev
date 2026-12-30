@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PlayOnView, playStep } from "../PlayOnView";
 
 interface SectionIntroProps {
 	eyebrow: ReactNode;
@@ -14,7 +15,7 @@ export function SectionIntro({
 	centered = false,
 }: SectionIntroProps) {
 	return (
-		<div
+		<PlayOnView
 			className={
 				centered
 					? "text-center"
@@ -22,16 +23,19 @@ export function SectionIntro({
 			}
 		>
 			<div>
-				<p className="mb-3.5 text-sm">{eyebrow}</p>
-				<h2 className="display-heading">{title}</h2>
+				<p className="play-step mb-3.5 text-sm">{eyebrow}</p>
+				<h2 className="play-step display-heading" style={playStep(1)}>
+					{title}
+				</h2>
 			</div>
 			{children && (
 				<p
-					className={`text-[1.0625rem] leading-normal tracking-[-0.012em] text-muted-foreground ${centered ? "mx-auto mt-4 max-w-[46rem] text-balance" : "pb-1 text-pretty"}`}
+					style={playStep(2)}
+					className={`play-step text-[1.0625rem] leading-normal tracking-[-0.012em] text-muted-foreground ${centered ? "mx-auto mt-4 max-w-[46rem] text-balance" : "pb-1 text-pretty"}`}
 				>
 					{children}
 				</p>
 			)}
-		</div>
+		</PlayOnView>
 	);
 }

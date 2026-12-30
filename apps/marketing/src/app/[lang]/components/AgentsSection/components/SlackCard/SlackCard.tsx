@@ -15,10 +15,10 @@ export function SlackCard({ className }: { className?: string }) {
 			}
 		>
 			<Panel className="mx-5 my-auto flex flex-col gap-4 p-[1.125rem] max-lg:my-6 sm:mx-6">
-				<ChatMessage author="Tom" meta="2:12" tone="sky">
+				<ChatMessage step={1} author="Tom" meta="2:12" tone="sky">
 					@Paradev the login button hides behind the keyboard.
 				</ChatMessage>
-				<ChatMessage author="Paradev" meta="2:29">
+				<ChatMessage step={5} author="Paradev" meta="2:29">
 					Fixed on every screen with a form.
 				</ChatMessage>
 			</Panel>

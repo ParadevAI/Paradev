@@ -2,15 +2,13 @@
 
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import { Check, Github } from "lucide-react";
-import Image from "next/image";
+import { Github } from "lucide-react";
 import { useState } from "react";
 import { DownloadButton } from "../DownloadButton";
-import { EmberDot } from "../EmberDot";
-import { MergeChip } from "../MergeChip";
-import { Panel } from "../Panel";
+import { LoopingArt } from "../LoopingArt";
 import { TrackedLink } from "../TrackedLink";
 import { WaitlistModal } from "../WaitlistModal";
+import { ApprovalCard } from "./components/ApprovalCard";
 import { CustomerLogos } from "./components/CustomerLogos";
 
 export function HeroSection() {
@@ -65,36 +63,15 @@ export function HeroSection() {
 							</TrackedLink>
 						</div>
 					</div>
-					<Image
-						src="/vision/factory/tower.webp"
-						alt=""
-						width={1672}
-						height={1713}
-						preload
-						unoptimized
-						className="pointer-events-none mx-auto mt-6 h-auto w-full max-w-[34rem] select-none lg:absolute lg:top-1.5 lg:left-[calc(50%-11.5rem)] lg:mt-0 lg:w-[min(58vw,52.25rem)] lg:max-w-none"
+					<LoopingArt
+						name="tower"
+						width={1476}
+						height={1512}
+						priority
+						className="relative mx-auto mt-2 w-full max-w-[36rem] lg:absolute lg:-top-9 lg:left-[calc(50%-12.45rem)] lg:mt-0 lg:w-[min(60.8vw,54.7rem)] lg:max-w-none"
+						controlClassName="right-[9%] bottom-[9%]"
 					/>
-					<Panel className="absolute top-[6.75rem] right-8 z-10 hidden min-w-[14.625rem] px-3.5 whitespace-nowrap pt-3.5 pb-3 xl:block">
-						<div aria-hidden>
-							<div className="flex items-center justify-between text-[0.8125rem]">
-								<span className="flex items-center gap-2 text-ember-ink">
-									<EmberDot />
-									<Trans>Waiting for you</Trans>
-								</span>
-								<span className="font-mono text-xs text-muted-foreground">
-									#484
-								</span>
-							</div>
-							<p className="mt-2 mb-2.5">Keep what they typed</p>
-							<div className="flex items-center justify-between gap-4">
-								<span className="flex items-center gap-1.5 text-[0.8125rem] text-leaf">
-									<Check strokeWidth={1.5} className="size-3.5" />
-									<Trans>5 checks passed</Trans>
-								</span>
-								<MergeChip />
-							</div>
-						</div>
-					</Panel>
+					<ApprovalCard className="absolute top-[6.75rem] right-8 z-10 hidden xl:grid" />
 				</div>
 				<div className="relative mx-auto max-w-7xl px-5 pt-10 pb-10 sm:px-8 lg:pt-0">
 					<CustomerLogos />

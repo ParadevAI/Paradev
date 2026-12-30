@@ -17,9 +17,11 @@ export function LinearCard({ className }: { className?: string }) {
 				<p className="mt-0.5 mb-2 text-base tracking-[-0.015em]">
 					Offline mode for the trip list
 				</p>
-				<CheckItem>Plan written</CheckItem>
-				<CheckItem>Trips saved on the phone</CheckItem>
-				<CheckItem pending>Syncing changes back</CheckItem>
+				<CheckItem step={2}>Plan written</CheckItem>
+				<CheckItem step={5}>Trips saved on the phone</CheckItem>
+				<CheckItem step={8} pending>
+					Syncing changes back
+				</CheckItem>
 			</Panel>
 		</FeatureCard>
 	);

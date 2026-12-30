@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@superset/ui/globals.css";
+@import "./play.css";
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 @source "./*/pages";
 

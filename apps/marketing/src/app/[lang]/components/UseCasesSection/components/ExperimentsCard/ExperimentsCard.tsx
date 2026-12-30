@@ -1,5 +1,7 @@
 import { Trans } from "@lingui/react/macro";
+import { CountUp } from "../../../CountUp";
 import { FeatureCard } from "../../../FeatureCard";
+import { playStep } from "../../../PlayOnView";
 
 const VERSIONS = [
 	{ name: "A", passRate: 61, height: 70 },
@@ -21,12 +23,12 @@ export function ExperimentsCard({ className }: { className?: string }) {
 			}
 		>
 			<div className="mt-auto flex items-end gap-3 px-5 pt-10 sm:px-6">
-				{VERSIONS.map((version) => (
+				{VERSIONS.map((version, index) => (
 					<div key={version.name} className="min-w-0 flex-1">
 						<p
 							className={`tracking-[-0.04em] ${version.best ? "text-[1.625rem] leading-tight text-ember-ink" : "text-xl"}`}
 						>
-							{version.passRate}%
+							<CountUp value={version.passRate} />%
 						</p>
 						<p className="mb-2 truncate text-[0.8125rem] text-muted-foreground">
 							{version.name}
@@ -37,8 +39,8 @@ export function ExperimentsCard({ className }: { className?: string }) {
 							)}
 						</p>
 						<div
-							className={`rounded-t-lg bg-linear-to-b ${version.best ? "from-[#ff8a4a] to-[#eb4f10]" : "from-[#d3d0c7] to-[#e9e7e1]"}`}
-							style={{ height: version.height }}
+							className={`play-grow rounded-t-lg bg-linear-to-b ${version.best ? "from-[#ff8a4a] to-[#eb4f10]" : "from-[#d3d0c7] to-[#e9e7e1]"}`}
+							style={{ height: version.height, ...playStep(index) }}
 						/>
 					</div>
 				))}

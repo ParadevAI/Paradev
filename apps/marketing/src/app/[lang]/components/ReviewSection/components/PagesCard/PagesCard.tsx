@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 const LOAD_LIMIT = 1200;
 const LOADS = [
@@ -33,18 +34,23 @@ export function PagesCard({ className }: { className?: string }) {
 					Checkout holds up to 1,200 requests a second.
 				</p>
 				<div className="mt-auto flex h-44 items-end gap-2">
-					{LOADS.map((bar) => (
+					{LOADS.map((bar, index) => (
 						<i
 							key={bar.load}
-							className={`flex-1 rounded-t-[5px] ${bar.load > LOAD_LIMIT ? "bg-ember" : "bg-[#d9d6cd]"}`}
-							style={{ height: bar.height }}
+							className={`play-grow flex-1 rounded-t-[5px] ${bar.load > LOAD_LIMIT ? "bg-ember" : "bg-[#d9d6cd]"}`}
+							style={{ height: bar.height, ...playStep(index * 0.7) }}
 						/>
 					))}
 				</div>
-				<Panel className="absolute top-[6.25rem] left-5 w-[11.125rem] px-[13px] py-[9px] text-[0.8125rem]">
-					<span className="text-ember-ink">Tom</span>
-					<p className="text-foreground/80">What happens at 2,000?</p>
-				</Panel>
+				<div
+					style={playStep(9)}
+					className="play-step absolute top-[6.25rem] left-5 w-[11.125rem]"
+				>
+					<Panel className="px-[13px] py-[9px] text-[0.8125rem]">
+						<span className="text-ember-ink">Tom</span>
+						<p className="text-foreground/80">What happens at 2,000?</p>
+					</Panel>
+				</div>
 			</Panel>
 		</FeatureCard>
 	);

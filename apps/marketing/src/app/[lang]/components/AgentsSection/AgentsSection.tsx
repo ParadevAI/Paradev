@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import Image from "next/image";
 import { AgentLogo } from "../AgentLogo";
+import { PlayOnView, playStep } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
 import { LinearCard } from "./components/LinearCard";
 import { SlackCard } from "./components/SlackCard";
@@ -29,17 +30,25 @@ export function AgentsSection() {
 						keys you already pay for.
 					</Trans>
 				</SectionIntro>
-				<ul className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-border bg-border sm:grid-cols-4 lg:grid-cols-7">
-					{SUPPORTED_AGENTS.map((agent) => (
+				<PlayOnView
+					as="ul"
+					className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-border bg-border sm:grid-cols-4 lg:grid-cols-7"
+				>
+					{SUPPORTED_AGENTS.map((agent, index) => (
 						<li
 							key={agent.id}
-							className="flex h-28 flex-col sm:max-lg:last:col-span-3 justify-between bg-background p-5 text-sm lg:h-[8.25rem]"
+							style={playStep(index * 0.5)}
+							className="group flex h-28 flex-col sm:max-lg:last:col-span-3 justify-between bg-background p-5 text-sm lg:h-[8.25rem]"
 						>
-							<AgentLogo agent={agent.id} size={24} />
+							<span className="play-pop w-fit">
+								<span className="block transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-110">
+									<AgentLogo agent={agent.id} size={24} />
+								</span>
+							</span>
 							{agent.name}
 						</li>
 					))}
-				</ul>
+				</PlayOnView>
 				<div className="mt-3 grid gap-3 lg:grid-cols-3">
 					<SlackCard className="lg:h-[22.5rem]" />
 					<LinearCard className="lg:h-[22.5rem]" />

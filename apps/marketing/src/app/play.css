@@ -1,0 +1,96 @@
+@theme {
+	--animate-tick: tick 1s steps(8) infinite;
+}
+
+@keyframes tick {
+	to {
+		rotate: 1turn;
+	}
+}
+
+[data-play] {
+	--ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-play] :is(.play-step, .play-pop, .play-grow, .play-fade, .play-switch) {
+	--wait: calc(var(--step, 0) * 90ms + 120ms);
+}
+
+[data-play="run"].play-card {
+	transition:
+		opacity 700ms var(--ease-settle),
+		translate 700ms var(--ease-settle);
+}
+[data-play="run"] .play-step {
+	transition:
+		opacity 500ms var(--ease-settle) var(--wait),
+		translate 500ms var(--ease-settle) var(--wait);
+}
+[data-play="run"] .play-pop {
+	transition:
+		opacity 240ms ease-out calc(var(--wait) + 160ms),
+		scale 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--wait) + 160ms);
+}
+[data-play="run"] .play-grow {
+	transition: scale 900ms var(--ease-settle) var(--wait);
+}
+[data-play="run"] :is(.play-fade, .play-switch) {
+	transition:
+		opacity 260ms ease-out calc(var(--wait) + 320ms),
+		translate 320ms var(--ease-settle) calc(var(--wait) + 320ms);
+}
+[data-play="run"] .play-cursor {
+	transition: translate 1400ms cubic-bezier(0.6, 0, 0.2, 1) 700ms;
+}
+
+[data-play="idle"].play-card {
+	opacity: 0;
+	translate: 0 1.5rem;
+}
+[data-play="idle"] .play-step {
+	opacity: 0;
+	translate: 0 0.5rem;
+}
+[data-play="idle"] .play-pop {
+	opacity: 0;
+	scale: 0.4;
+}
+[data-play="idle"] .play-fade {
+	opacity: 0;
+}
+[data-play="idle"] .play-switch {
+	translate: -13px 0;
+}
+[data-play="idle"] .play-cursor {
+	translate: -9rem -10rem;
+}
+.play-grow {
+	transform-origin: bottom;
+}
+[data-play="idle"] .play-grow {
+	scale: 1 0;
+}
+
+details::details-content {
+	block-size: 0;
+	overflow: clip;
+}
+details[open]::details-content {
+	block-size: auto;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.play-card:hover > div > .panel {
+		translate: 0 -0.25rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	details {
+		interpolate-size: allow-keywords;
+	}
+	details::details-content {
+		transition:
+			block-size 280ms ease-out,
+			content-visibility 280ms allow-discrete;
+	}
+}

@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import Image from "next/image";
+import { PlayOnView } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
 import { ThreadChat } from "./components/ThreadChat";
 import { ThreadDiff } from "./components/ThreadDiff";
@@ -36,16 +37,16 @@ export function AppSection() {
 						the checks in one window.
 					</Trans>
 				</SectionIntro>
-				<div
+				<PlayOnView
 					aria-hidden
-					className="mt-14 h-[42.5rem] overflow-hidden rounded-[14px] bg-[url(/vision/factory/ember-wide.webp)] bg-cover bg-center px-3 pt-6 select-none sm:px-[4.2%] sm:pt-[3.25rem]"
+					className="play-card mt-14 h-[42.5rem] overflow-hidden rounded-[14px] bg-[url(/vision/factory/ember-wide.webp)] bg-cover bg-center px-3 pt-6 select-none sm:px-[4.2%] sm:pt-[3.25rem]"
 				>
 					<div className="flex h-[40rem] overflow-hidden rounded-t-[14px] bg-card text-sm shadow-[0_30px_80px_-20px_#280a008c]">
 						<ThreadList />
 						<ThreadChat />
 						<ThreadDiff />
 					</div>
-				</div>
+				</PlayOnView>
 			</div>
 		</section>
 	);

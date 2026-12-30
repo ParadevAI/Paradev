@@ -4,6 +4,7 @@ import Image from "next/image";
 import { EmberDot } from "../EmberDot";
 import { IconTile } from "../IconTile";
 import { Panel } from "../Panel";
+import { PlayOnView, playStep } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
 
 const PROGRESS = [
@@ -71,7 +72,10 @@ export function DevsSection() {
 					</Trans>
 				</SectionIntro>
 			</div>
-			<div aria-hidden className="relative select-none lg:-mt-2.5 lg:h-[40rem]">
+			<PlayOnView
+				aria-hidden
+				className="relative select-none lg:-mt-2.5 lg:h-[40rem]"
+			>
 				<Image
 					src="/vision/factory/floor.webp"
 					alt=""
@@ -93,8 +97,12 @@ export function DevsSection() {
 							Ship everything on the Q4 roadmap.
 						</p>
 						<div className="mt-4 flex flex-col gap-[7px] border-t border-border pt-3 text-muted-foreground">
-							{PROGRESS.map((step) => (
-								<span key={step.text} className="flex items-center gap-2.5">
+							{PROGRESS.map((step, index) => (
+								<span
+									key={step.text}
+									style={playStep(3 + index * 2)}
+									className="play-step flex items-center gap-2.5"
+								>
 									<step.icon strokeWidth={1.5} className="size-[0.9375rem]" />
 									{step.text}
 								</span>
@@ -112,13 +120,14 @@ export function DevsSection() {
 									{DECISIONS.length}
 								</span>
 							</div>
-							{DECISIONS.map((decision) => (
+							{DECISIONS.map((decision, index) => (
 								<div
 									key={decision.text}
+									style={playStep(9 + index * 2)}
 									className="flex h-11 items-center justify-between gap-3"
 								>
-									<span className="truncate">{decision.text}</span>
-									<span className="text-[0.8125rem] text-muted-foreground">
+									<span className="play-step truncate">{decision.text}</span>
+									<span className="play-step text-[0.8125rem] text-muted-foreground">
 										{decision.source}
 									</span>
 								</div>
@@ -129,7 +138,7 @@ export function DevsSection() {
 						</p>
 					</Panel>
 				</div>
-			</div>
+			</PlayOnView>
 			<div className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:pt-2">
 				<ul className="grid gap-7 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
 					{points.map((point) => (

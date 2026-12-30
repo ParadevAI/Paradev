@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Coffee, LampDesk, Notebook } from "lucide-react";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 const PRODUCTS = [
 	{ name: "Desk lamp", price: "$48", icon: LampDesk, color: "bg-[#fbe3d2]" },
@@ -27,8 +28,12 @@ export function LivePreviewsCard({ className }: { className?: string }) {
 						New for autumn
 					</p>
 					<div className="flex gap-2.5">
-						{PRODUCTS.map((product) => (
-							<div key={product.name} className="w-28 shrink-0">
+						{PRODUCTS.map((product, index) => (
+							<div
+								key={product.name}
+								style={playStep(2 + index)}
+								className="play-step w-28 shrink-0"
+							>
 								<div
 									className={`grid h-[6.5rem] place-items-center rounded-[9px] ${product.color}`}
 								>

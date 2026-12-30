@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { CheckItem } from "../../../CheckItem";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
+import { playStep } from "../../../PlayOnView";
 
 export function MobileQaCard({ className }: { className?: string }) {
 	return (
@@ -25,9 +26,11 @@ export function MobileQaCard({ className }: { className?: string }) {
 						</span>
 					</div>
 					<div className="px-4 py-1.5">
-						<CheckItem>Installed the build</CheckItem>
-						<CheckItem>Opened Lisbon</CheckItem>
-						<CheckItem pending>Tapping Book</CheckItem>
+						<CheckItem step={2}>Installed the build</CheckItem>
+						<CheckItem step={5}>Opened Lisbon</CheckItem>
+						<CheckItem step={8} pending>
+							Tapping Book
+						</CheckItem>
 					</div>
 				</Panel>
 				<div className="h-[19rem] w-[13.375rem] shrink-0 self-end rounded-t-[34px] border-[7px] border-[#161513] border-b-0 bg-card p-4 text-sm text-foreground shadow-[0_24px_50px_-12px_#0009]">
@@ -48,7 +51,10 @@ export function MobileQaCard({ className }: { className?: string }) {
 					</div>
 					<div className="relative mt-2.5 grid h-9 place-items-center rounded-[10px] bg-ember text-white">
 						Book
-						<i className="absolute top-3 left-[66%] size-7 rounded-full bg-white/45 ring-1 ring-white/70" />
+						<i
+							style={playStep(9)}
+							className="play-pop absolute top-3 left-[66%] size-7 rounded-full bg-white/45 ring-1 ring-white/70"
+						/>
 					</div>
 				</div>
 			</div>

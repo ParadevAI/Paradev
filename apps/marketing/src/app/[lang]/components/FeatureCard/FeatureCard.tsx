@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PlayOnView } from "../PlayOnView";
 
 const BACKDROPS = {
 	ember: "bg-[url(/vision/factory/ember.webp)]",
@@ -21,8 +22,9 @@ export function FeatureCard({
 	children,
 }: FeatureCardProps) {
 	return (
-		<article
-			className={`relative flex min-w-0 flex-col overflow-hidden rounded-[14px] ${backdrop ? `bg-cover bg-center text-white ${BACKDROPS[backdrop]}` : "border border-border bg-muted"} ${className}`}
+		<PlayOnView
+			as="article"
+			className={`play-card group relative flex min-w-0 flex-col overflow-hidden rounded-[14px] ${backdrop ? `bg-cover bg-center text-white ${BACKDROPS[backdrop]}` : "border border-border bg-muted"} ${className}`}
 		>
 			<div className="px-5 pt-5 sm:px-6 sm:pt-[1.375rem]">
 				<h3 className="text-lg leading-snug tracking-[-0.014em]">{title}</h3>
@@ -38,6 +40,6 @@ export function FeatureCard({
 			>
 				{children}
 			</div>
-		</article>
+		</PlayOnView>
 	);
 }

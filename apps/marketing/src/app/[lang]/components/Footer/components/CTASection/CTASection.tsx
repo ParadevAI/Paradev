@@ -1,11 +1,11 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../../../DownloadButton";
+import { LoopingArt } from "../../../LoopingArt";
 import { WaitlistModal } from "../../../WaitlistModal";
 
 export function CTASection() {
@@ -15,13 +15,12 @@ export function CTASection() {
 	return (
 		<>
 			<section className="relative mx-auto w-full max-w-7xl overflow-x-clip px-5 pt-24 pb-14 sm:px-8 lg:pt-[11.875rem] lg:pb-[9.375rem]">
-				<Image
-					alt=""
-					src="/vision/factory/gate.webp"
-					width={1100}
-					height={1000}
-					unoptimized
-					className="pointer-events-none ml-auto h-auto w-full max-w-[26rem] select-none max-lg:mb-4 lg:absolute lg:top-[8.125rem] lg:-right-12 lg:w-[48%] lg:max-w-[38.5rem]"
+				<LoopingArt
+					name="gate"
+					width={1056}
+					height={960}
+					className="relative ml-auto w-full max-w-[26rem] max-lg:mb-4 lg:absolute lg:top-[8.125rem] lg:-right-12 lg:w-[48%] lg:max-w-[38.5rem]"
+					controlClassName="right-[10%] bottom-[12%]"
 				/>
 				<div className="relative">
 					<p className="mb-3.5 text-sm">
