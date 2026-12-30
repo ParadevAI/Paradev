@@ -18,31 +18,52 @@ const desktopDevOrigins =
 			]
 		: [];
 
-function getAllowedOrigins(deploymentOrigin: string) {
+function getCredentialedOrigins(deploymentOrigin: string) {
 	return [
 		...withOwnDomainTwins([
 			env.NEXT_PUBLIC_WEB_URL,
 			env.NEXT_PUBLIC_ADMIN_URL,
-			env.NEXT_PUBLIC_MARKETING_URL,
 			env.NEXT_PUBLIC_DESKTOP_URL,
 		]),
 		...parseOriginList(env.MOBILE_WEB_ORIGINS),
-		...getTrustedVercelPreviewOrigins(deploymentOrigin),
+		...getTrustedVercelPreviewOrigins(deploymentOrigin).filter(
+			(origin) => !isMarketingPreview(origin),
+		),
 		...desktopDevOrigins,
 	];
 }
 
-function getCorsHeaders(origin: string | null, deploymentOrigin: string) {
-	const allowedOrigins = getAllowedOrigins(deploymentOrigin);
-	const isAllowed = origin && allowedOrigins.includes(origin);
+// Marketing reads only public procedures from the browser, so it gets no cookies.
+function getPublicOrigins(deploymentOrigin: string) {
+	return [
+		...withOwnDomainTwins([env.NEXT_PUBLIC_MARKETING_URL]),
+		...getTrustedVercelPreviewOrigins(deploymentOrigin).filter(
+			isMarketingPreview,
+		),
+	];
+}
+
+function isMarketingPreview(origin: string) {
+	return origin.startsWith("https://marketing-");
+}
+
+function getCorsHeaders(
+	origin: string | null,
+	deploymentOrigin: string,
+): Record<string, string> {
+	const credentialed =
+		!!origin && getCredentialedOrigins(deploymentOrigin).includes(origin);
+	const isAllowed =
+		credentialed ||
+		(!!origin && getPublicOrigins(deploymentOrigin).includes(origin));
 	return {
-		"Access-Control-Allow-Origin": isAllowed ? origin : "",
+		"Access-Control-Allow-Origin": isAllowed && origin ? origin : "",
 		"Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 		// The desktop sends ORGANIZATION_HEADER per window; without it in the
 		// preflight allow list every scoped request dies before reaching tRPC.
 		"Access-Control-Allow-Headers": `Content-Type, Authorization, x-trpc-source, trpc-accept, x-superset-client, ${ORGANIZATION_HEADER}, ${TELEMETRY_HEADER}`,
 		"Access-Control-Expose-Headers": "ETag",
-		"Access-Control-Allow-Credentials": "true",
+		...(credentialed && { "Access-Control-Allow-Credentials": "true" }),
 	};
 }
 
