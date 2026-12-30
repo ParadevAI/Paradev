@@ -111,7 +111,7 @@ function pageValues(
 	for (const text of texts) {
 		const choice = matchingChoice(field, text);
 		if (choice === undefined) typed.push(text);
-		else chosen.push(choice);
+		else if (!chosen.includes(choice)) chosen.push(choice);
 	}
 	if (typed.length > 0 && !other)
 		throw invalid(

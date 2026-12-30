@@ -122,6 +122,15 @@ describe("requestDecision", () => {
 		).toThrow(/asks 2 questions/);
 	});
 
+	test("a choice given twice is sent once", () => {
+		expect(
+			requestDecision(question(size), {
+				type: "answer",
+				answer: ["Small", "s"],
+			}),
+		).toEqual({ type: "form", values: { size: ["s"] } });
+	});
+
 	test("an approval is not an answer to a question", () => {
 		expect(() => requestDecision(question(colour), { type: "accept" })).toThrow(
 			/takes an answer, not an approval/,

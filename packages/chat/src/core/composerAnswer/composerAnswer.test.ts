@@ -29,6 +29,21 @@ describe("composerAnswer", () => {
 		).toEqual({ type: "form", values: { answer: "opt-b" } });
 	});
 
+	it("takes the exact label before one that differs in case", () => {
+		const country: FormField = {
+			id: "country",
+			input: "single",
+			options: [
+				{ value: "pronoun", label: "us" },
+				{ value: "country", label: "US" },
+			],
+		};
+		expect(composerAnswer(request([country]), reply("US"))).toEqual({
+			type: "form",
+			values: { country: "country" },
+		});
+	});
+
 	it("puts any other reply in the free-text answer", () => {
 		expect(
 			composerAnswer(request([choice, other]), reply("Neither, use C")),

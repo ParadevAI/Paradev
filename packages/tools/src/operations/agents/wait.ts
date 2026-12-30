@@ -1,3 +1,4 @@
+import { visibleLine } from "@superset/shared/chat-session-text";
 import { z } from "zod";
 import { ToolError } from "../../errors";
 import { resolveAgentTerminal, waitForAgent } from "../../lib/agent-binding";
@@ -78,7 +79,9 @@ export const agentsWait = defineOperation({
 						.catch(() => undefined)
 				: undefined;
 		if (timedOut) {
-			const asked = pendingRequests?.map(({ id }) => id).join(", ");
+			const asked = visibleLine(
+				(pendingRequests ?? []).map(({ id }) => id).join(", "),
+			);
 			throw new ToolError(
 				`Timed out after ${input.timeoutSeconds}s; agent is ${state}`,
 				sessionId

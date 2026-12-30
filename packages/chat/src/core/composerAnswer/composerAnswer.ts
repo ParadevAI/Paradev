@@ -20,11 +20,15 @@ export function matchingChoice(
 		if (NO.test(text)) return "false";
 		return undefined;
 	}
+	const options = field.options ?? [];
 	const wanted = text.toLowerCase();
-	return field.options?.find(
-		(option) =>
-			option.label.toLowerCase() === wanted ||
-			option.value.toLowerCase() === wanted,
+	return (
+		options.find(({ label }) => label === text) ??
+		options.find(({ value }) => value === text) ??
+		options.find(
+			({ label, value }) =>
+				label.toLowerCase() === wanted || value.toLowerCase() === wanted,
+		)
 	)?.value;
 }
 

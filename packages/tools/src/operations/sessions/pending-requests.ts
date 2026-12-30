@@ -2,13 +2,8 @@ import {
 	type ChatRequest,
 	chatRequestLines,
 	requestQuestions,
+	shellArg,
 } from "@superset/shared/chat-session-text";
-
-const SAFE_ARG = /^[\w@%+=:,./-]+$/;
-
-function shellArg(value: string): string {
-	return SAFE_ARG.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
-}
 
 export interface RequestTarget {
 	workspaceId: string;

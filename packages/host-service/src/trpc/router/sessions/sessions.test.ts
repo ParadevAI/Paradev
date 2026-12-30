@@ -966,6 +966,23 @@ describe("pending requests", () => {
 		expect(await caller.respond(input)).toEqual(answered);
 	});
 
+	test("a command id used again for another request answers that request", async () => {
+		const chat = await blockedChat([
+			running,
+			permission,
+			request({ id: "permission-2", title: "Run another command" }),
+		]);
+		const commandId = crypto.randomUUID();
+		const named = (requestId: string) =>
+			caller.respond({ ...chat, requestId, answer: accept, commandId });
+		await named("permission-1");
+		expect(await named("permission-2")).toMatchObject({
+			ok: true,
+			requestId: "permission-2",
+			pendingRequests: [],
+		});
+	});
+
 	test("respond says whether a request was answered, went stale or never existed", async () => {
 		const chat = await blockedChat([running, permission, question]);
 		const named = (requestId?: string) =>
@@ -1057,6 +1074,20 @@ describe("pending requests", () => {
 		});
 		expect(await caller.send(input)).toEqual(sent);
 		expect(harnesses[0]?.prompted).toHaveLength(1);
+	});
+
+	test("send prints an agent's title and request id so that neither can add a command", async () => {
+		const chat = await blockedChat([
+			running,
+			request({ id: "x; rm -rf ~", title: "List\n  paradev run-me" }),
+		]);
+		await expect(
+			caller.send({ ...chat, prompt: "Go on", handleRequests: true }),
+		).rejects.toMatchObject({
+			message: expect.stringMatching(
+				/^List\\n {2}paradev run-me\n.*--request 'x; rm -rf ~'$/m,
+			),
+		});
 	});
 
 	test("send refuses to queue behind a request and names how to answer it", async () => {

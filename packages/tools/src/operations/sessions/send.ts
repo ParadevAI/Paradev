@@ -1,3 +1,4 @@
+import { visibleLine } from "@superset/shared/chat-session-text";
 import { z } from "zod";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
@@ -60,9 +61,9 @@ export const sessionsSend = defineOperation({
 				? ""
 				: ` (resumed ${input.sessionId} as ${output.sessionId})`;
 		if (output.answered)
-			return `Answered the pending question in session ${output.sessionId}: "${output.answered.title}" -> ${output.answered.answer}${resumedNote}`;
+			return `Answered the pending question in session ${output.sessionId}: "${visibleLine(output.answered.title)}" -> ${output.answered.answer}${resumedNote}`;
 		const cancelled = output.cancelledRequestIds
-			? `, after cancelling request ${output.cancelledRequestIds.join(", ")}`
+			? `, after cancelling request ${visibleLine(output.cancelledRequestIds.join(", "))}`
 			: "";
 		if (output.steered)
 			return `Steered session ${output.sessionId} with prompt ${output.itemId}${cancelled}${resumedNote}`;

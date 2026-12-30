@@ -1,3 +1,5 @@
+import { visibleLine } from "@superset/shared/chat-session-text";
+
 export type RequestErrorCode =
 	| "request_answered"
 	| "request_stale"
@@ -13,7 +15,7 @@ export class RequestError extends Error {
 		message: string,
 		readonly requestId?: string,
 	) {
-		super(message);
+		super(visibleLine(message));
 		this.name = "RequestError";
 	}
 }

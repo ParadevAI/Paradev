@@ -6,6 +6,7 @@ import {
 import type { UserContent } from "@superset/chat/protocol";
 import { cursorSchema } from "@superset/chat/protocol";
 import type { ChatRuntime } from "@superset/chat-runtime";
+import { shellArg, visibleLine } from "@superset/shared/chat-session-text";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
@@ -111,7 +112,7 @@ async function sendPromptPastRequests(
 				"The prompt was not sent: the agent waits for an answer first.",
 				...holding.map(
 					({ id, title }) =>
-						`${title}\n  paradev sessions respond --workspace ${input.workspaceId} --session ${sessionId} --request ${id}`,
+						`${visibleLine(title)}\n  paradev sessions respond --workspace ${input.workspaceId} --session ${shellArg(sessionId)} --request ${shellArg(id)}`,
 				),
 				"Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer cancels the request and sends the prompt now.",
 			].join("\n"),
@@ -279,7 +280,7 @@ export const sessionsRouter = router({
 			const commandId = input.commandId ?? crypto.randomUUID();
 			try {
 				const result = await resultsOf(chat).run(
-					`respond:${input.sessionId}:${commandId}`,
+					`respond:${input.sessionId}:${input.requestId ?? ""}:${commandId}`,
 					() => respondToRequest(chat, input),
 				);
 				return {
@@ -323,7 +324,9 @@ export const sessionsRouter = router({
 			if (!modes.some((mode) => mode.id === input.mode))
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message: `Unknown mode "${input.mode}" for this chat session. Choose one of: ${modes.map((mode) => mode.id).join(", ")}.`,
+					message: visibleLine(
+						`Unknown mode "${input.mode}" for this chat session. Choose one of: ${modes.map((mode) => mode.id).join(", ")}.`,
+					),
 				});
 			// `commands.setMode` would also save the mode as the start mode of the user's next chats.
 			if (!(await live.setMode(input.mode)))

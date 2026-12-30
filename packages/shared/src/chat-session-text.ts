@@ -127,15 +127,42 @@ export function chatRequest(
 	};
 }
 
-const HIDING_CHARS = /(?![\n\t])[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;
+const HIDING_CHARS =
+	/(?!\r?\n|\t)[\p{Cc}\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu;
 const MAX_DETAIL_LINES = 40;
+const MAX_LINE_CHARS = 2000;
+const SAFE_SHELL_ARG = /^[\w@%+=:,./-]+$/;
+
+function escapedChar(char: string): string {
+	return `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
+}
 
 /** The agent writes this text, and it could hide part of a command from the person who approves it. */
 function visible(text: string): string {
-	return text.replace(
-		HIDING_CHARS,
-		(char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
-	);
+	return text.replace(HIDING_CHARS, escapedChar);
+}
+
+/** A line break in an agent's title, label or id could start a line that looks like ours. */
+export function visibleLine(text: string): string {
+	return visible(text).replace(/\r?\n/g, "\\n");
+}
+
+function capped(line: string): string {
+	const left = line.length - MAX_LINE_CHARS;
+	return left > 0
+		? `${line.slice(0, MAX_LINE_CHARS)} … ${left} more character(s), see --json`
+		: line;
+}
+
+export function shellArg(value: string): string {
+	if (SAFE_SHELL_ARG.test(value)) return value;
+	if (visibleLine(value) === value)
+		return `'${value.replaceAll("'", "'\\''")}'`;
+	const escaped = value
+		.replace(/[\\']/g, "\\$&")
+		.replace(HIDING_CHARS, escapedChar)
+		.replace(/[\r\n]/g, escapedChar);
+	return `$'${escaped}'`;
 }
 
 function indented(text: string): string[] {
@@ -143,7 +170,7 @@ function indented(text: string): string[] {
 	const shown = lines.slice(0, MAX_DETAIL_LINES);
 	const left = lines.length - shown.length;
 	return [
-		...shown.map((line) => `    ${line}`),
+		...shown.map((line) => `    ${capped(line)}`),
 		...(left > 0 ? [`    … ${left} more line(s), see --json`] : []),
 	];
 }
@@ -154,7 +181,7 @@ function detailLines(detail: RequestDetail): string[] {
 	const prefixed = (sign: string, text: string | null) =>
 		text ? text.split("\n").map((line) => `${sign} ${line}`) : [];
 	return [
-		`  ${detail.deleted ? "delete" : "edit"}: ${visible(detail.path)}`,
+		`  ${detail.deleted ? "delete" : "edit"}: ${visibleLine(detail.path)}`,
 		...indented(
 			[...prefixed("-", detail.oldText), ...prefixed("+", detail.newText)].join(
 				"\n",
@@ -166,10 +193,10 @@ function detailLines(detail: RequestDetail): string[] {
 function fieldLines(field: ChatRequestField): string[] {
 	const about = [field.title, field.description].filter(Boolean).join(": ");
 	return [
-		`  field ${visible(field.id)} (${field.input}${field.required ? ", required" : ""})${about ? ` ${visible(about)}` : ""}`,
+		`  field ${visibleLine(field.id)} (${field.input}${field.required ? ", required" : ""})${about ? ` ${capped(visibleLine(about))}` : ""}`,
 		...(field.options ?? []).map(
 			(option) =>
-				`    - ${visible(option.label)}${option.value === option.label ? "" : ` [${visible(option.value)}]`}${option.description ? `: ${visible(option.description)}` : ""}`,
+				`    - ${visibleLine(option.label)}${option.value === option.label ? "" : ` [${visibleLine(option.value)}]`}${option.description ? `: ${visibleLine(option.description)}` : ""}`,
 		),
 	];
 }
@@ -199,10 +226,10 @@ export function chatDecisionText(
 			const chosen = request.options.find(
 				(option) => option.id === decision.optionId,
 			);
-			return visible(chosen?.label ?? decision.optionId);
+			return visibleLine(chosen?.label ?? decision.optionId);
 		}
 		case "form":
-			return visible(
+			return visibleLine(
 				Object.entries(decision.values)
 					.map(([id, value]) => {
 						const options = request.fields.find(
@@ -229,7 +256,7 @@ export function chatDecisionText(
 
 export function chatRequestLines(request: ChatRequest): string[] {
 	const head = `[request:${request.kind}]`;
-	const title = visible(request.title);
+	const title = capped(visibleLine(request.title));
 	if (request.status === "answered")
 		return [
 			`${head} ${title} -> ${chatDecisionText(request.decision, request)}`,
@@ -239,8 +266,8 @@ export function chatRequestLines(request: ChatRequest): string[] {
 	const command = request.tool?.command;
 	return [
 		`${head} PENDING ${title}`,
-		`  id: ${visible(request.id)}`,
-		...(request.tool ? [`  tool: ${visible(request.tool.name)}`] : []),
+		`  id: ${visibleLine(request.id)}`,
+		...(request.tool ? [`  tool: ${visibleLine(request.tool.name)}`] : []),
 		...(command ? ["  command:", ...indented(command)] : []),
 		...(request.tool &&
 		!command &&
@@ -248,7 +275,9 @@ export function chatRequestLines(request: ChatRequest): string[] {
 		request.tool.input !== undefined
 			? ["  input:", ...indented(JSON.stringify(request.tool.input, null, 2))]
 			: []),
-		...(request.reason ? [`  reason: ${visible(request.reason)}`] : []),
+		...(request.reason
+			? [`  reason: ${capped(visibleLine(request.reason))}`]
+			: []),
 		...request.detail
 			.filter(
 				(detail) =>
@@ -256,12 +285,12 @@ export function chatRequestLines(request: ChatRequest): string[] {
 					(detail.text !== command && detail.text !== request.link),
 			)
 			.flatMap(detailLines),
-		...(request.link ? [`  link: ${visible(request.link)}`] : []),
+		...(request.link ? [`  link: ${visibleLine(request.link)}`] : []),
 		...request.fields.flatMap(fieldLines),
 		...(request.options.length ? ["  options:"] : []),
 		...request.options.map(
 			(option) =>
-				`    - ${visible(option.label)} [${visible(option.id)}]${option.kind ? ` ${option.kind}` : ""}`,
+				`    - ${visibleLine(option.label)} [${visibleLine(option.id)}]${option.kind ? ` ${option.kind}` : ""}`,
 		),
 	];
 }
@@ -322,6 +351,11 @@ function envelopeLine(
 	return `[item:${item.kind ?? "unknown"}]`;
 }
 
+/** Only a real request may start a line the way a request does. */
+function withoutRequestLines(text: string): string {
+	return visible(text).replace(/^\[request:/gm, "\\[request:");
+}
+
 /** A streamed item is journaled once per update; its last version takes its first place. */
 export function chatSessionLines(
 	envelopes: readonly ChatSessionEnvelope[],
@@ -335,8 +369,10 @@ export function chatSessionLines(
 		const item = envelope.event.item as ChatItem | undefined;
 		if (envelope.event.type === "item" && item?.kind === "tool_call" && item.id)
 			toolCalls.set(item.id, item as RequestedToolCall);
-		const line = envelopeLine(envelope, toolCalls);
-		if (!line) continue;
+		const text = envelopeLine(envelope, toolCalls);
+		if (!text) continue;
+		const line =
+			item?.kind === "approval_request" ? text : withoutRequestLines(text);
 		const { type } = envelope.event;
 		if (type === "turn") {
 			if (turnLines.has(line)) continue;

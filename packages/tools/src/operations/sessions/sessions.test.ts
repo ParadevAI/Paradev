@@ -38,6 +38,7 @@ function contextWith(
 				},
 			]),
 		),
+		agents: { modes: { query: procedure("agents.modes") } },
 		terminalAgents: {
 			listByWorkspace: { query: procedure("terminalAgents.listByWorkspace") },
 		},
@@ -146,6 +147,34 @@ describe("sessions operations", () => {
 			sessionId: "chat-new",
 			openedInDesktop: false,
 		});
+	});
+
+	test("create refuses a mode its agent does not list, and starts it on a host that cannot list modes", async () => {
+		const start = (handlers: Parameters<typeof contextWith>[0]) => {
+			const calls: Array<[string, unknown]> = [];
+			const run = sessionsCreate.run(
+				sessionsCreate.input.parse({
+					workspaceId: WORKSPACE_ID,
+					agent: "claude",
+					mode: "yolo",
+				}),
+				contextWith(
+					{ "sessions.create": () => ({ sessionId: "chat-new" }), ...handlers },
+					calls,
+				),
+			);
+			return { run, calls };
+		};
+		const modes = [{ id: "default" }, { id: "plan" }];
+		const refused = start({
+			"agents.modes": () => [{ label: "Claude", surface: "chat", modes }],
+		});
+		await expect(refused.run).rejects.toMatchObject({
+			message: 'Unknown mode "yolo" for Claude',
+			hint: "Choose one of: default, plan",
+		});
+		expect(refused.calls.map(([path]) => path)).toEqual(["agents.modes"]);
+		expect(await start({}).run).toMatchObject({ sessionId: "chat-new" });
 	});
 
 	test("an old host without sessions procedures asks for a host-service update", async () => {

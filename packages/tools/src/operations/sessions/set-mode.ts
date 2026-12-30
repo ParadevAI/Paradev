@@ -1,3 +1,4 @@
+import { visibleLine } from "@superset/shared/chat-session-text";
 import { z } from "zod";
 import { defineOperation } from "../../operation";
 import { callModes } from "../agents/inputs";
@@ -39,9 +40,10 @@ export const sessionsSetMode = defineOperation({
 		);
 	},
 	summary(output, input) {
-		const current = output.modeId ?? "not reported";
+		const current = visibleLine(output.modeId ?? "not reported");
 		if (input.mode) return `Session ${output.sessionId} is in mode ${current}`;
-		const offered = output.modes.map((mode) => mode.id).join(", ") || "none";
+		const offered =
+			visibleLine(output.modes.map((mode) => mode.id).join(", ")) || "none";
 		return `Session ${output.sessionId} is in mode ${current}. Modes on offer: ${offered}`;
 	},
 });

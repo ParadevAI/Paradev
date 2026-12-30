@@ -1,3 +1,4 @@
+import { visibleLine } from "@superset/shared/chat-session-text";
 import { z } from "zod";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
@@ -120,7 +121,7 @@ export const sessionsRespond = defineOperation({
 			throw new ToolError(
 				`${result.message} (${result.code})`,
 				open.length
-					? `Pending now: ${open.join(", ")}`
+					? `Pending now: ${visibleLine(open.join(", "))}`
 					: "Nothing is pending now. Read the chat with `paradev sessions read`",
 				{
 					error: { code: result.code, requestId: result.requestId },
@@ -137,6 +138,6 @@ export const sessionsRespond = defineOperation({
 				? "; your message runs after this turn"
 				: "; your message went to the agent"
 			: "";
-		return `Answered request ${output.requestId}: ${output.answer}${told}`;
+		return `Answered request ${visibleLine(output.requestId)}: ${output.answer}${told}`;
 	},
 });

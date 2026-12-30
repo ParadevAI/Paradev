@@ -1,4 +1,5 @@
 import { number, table } from "@superset/cli-framework";
+import { visibleLine } from "@superset/shared/chat-session-text";
 import { sessionsList } from "@superset/tools/operations/sessions/list";
 import { pendingRequestsText } from "@superset/tools/operations/sessions/pending-requests";
 import { command } from "../../../lib/command";
@@ -29,7 +30,11 @@ export default command({
 			data,
 			message: [
 				table(
-					data.map((session) => ({ ...session })),
+					data.map((session) => ({
+						...session,
+						modeId: session.modeId && visibleLine(session.modeId),
+						title: session.title && visibleLine(session.title),
+					})),
 					["sessionId", "harness", "status", "modeId", "live", "title"],
 					["SESSION", "HARNESS", "STATUS", "MODE", "LIVE", "TITLE"],
 				),
