@@ -191,4 +191,49 @@ describe("codex session files", () => {
 			)?.text,
 		).toBe("User: from the hook's path");
 	});
+
+	test("keeps the first real user request instead of injected boilerplate on long rollouts", () => {
+		const middle = Array.from({ length: 120 }, (_, i) =>
+			responseItem(
+				message(
+					"assistant",
+					`progress turn ${i} ${"z".repeat(450)}`,
+					"output_text",
+				),
+			),
+		);
+		seedRollout(".codex-work", [
+			JSON.stringify({ type: "session_meta", payload: { id: sessionId } }),
+			responseItem(
+				message("user", "# AGENTS.md instructions for /repo\n\nrules"),
+			),
+			responseItem(
+				message("user", "<environment_context>\n  <cwd>/repo</cwd>"),
+			),
+			responseItem(
+				message("user", "CODEX-ORIGINAL-REQUEST refactor session store"),
+			),
+			...middle,
+			responseItem(
+				message(
+					"assistant",
+					"CODEX-LATEST-STATE completed final step",
+					"output_text",
+				),
+			),
+		]);
+
+		const text = read();
+		expect(text).toBeDefined();
+		if (!text) throw new Error("Expected Codex transcript text");
+		expect(text.length).toBeLessThanOrEqual(36_000);
+		expect(text).toContain(
+			"User: CODEX-ORIGINAL-REQUEST refactor session store",
+		);
+		expect(text).not.toContain("AGENTS.md instructions");
+		expect(text).toContain("[earlier middle turns omitted]");
+		expect(text).toContain(
+			"Assistant: CODEX-LATEST-STATE completed final step",
+		);
+	});
 });

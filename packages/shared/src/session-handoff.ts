@@ -20,6 +20,13 @@ export const TERMINAL_HANDOFF_MAX_CHARS = 36_000;
  */
 export const TRANSCRIPT_TRUNCATION_NOTICE = "[earlier output omitted]";
 
+/**
+ * Marks omitted intermediate turns when a long session keeps both its opening
+ * user turns and its recent tail inside the handoff character budget.
+ */
+export const TRANSCRIPT_MIDDLE_OMITTED_NOTICE =
+	"[earlier middle turns omitted]";
+
 const ESCAPE = String.fromCharCode(27);
 const BELL = String.fromCharCode(7);
 const OSC_PATTERN = new RegExp(
