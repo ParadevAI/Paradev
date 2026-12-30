@@ -48,6 +48,7 @@ export function EditMessageSheet() {
 				className="bg-background flex-1"
 				contentContainerClassName="gap-3 px-3 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
+				keyboardDismissMode="on-drag"
 				keyboardShouldPersistTaps="handled"
 			>
 				<TextInput
