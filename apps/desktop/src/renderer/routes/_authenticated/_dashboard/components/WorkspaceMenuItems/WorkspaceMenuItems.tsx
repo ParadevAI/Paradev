@@ -72,11 +72,9 @@ interface WorkspaceMenuItemsProps {
 	openInItem?: ReactNode;
 	/** Items above the shared ones, with their own separator. */
 	leadingItems?: ReactNode;
-	/** Items between the status group and Move to, with their own separator. */
 	groupItems?: ReactNode;
 	/** Items right after Move, with their own separator. */
 	afterMoveItems?: ReactNode;
-	showMoveSeparator?: boolean;
 	showDeleteHotkey?: boolean;
 }
 
@@ -90,7 +88,6 @@ export function WorkspaceMenuItems({
 	openInItem,
 	groupItems,
 	afterMoveItems,
-	showMoveSeparator = true,
 	showDeleteHotkey = false,
 }: WorkspaceMenuItemsProps) {
 	const { Item, Separator, Sub, SubTrigger, SubContent, Shortcut } = parts;
@@ -187,16 +184,14 @@ export function WorkspaceMenuItems({
 					<Trans>Remove PR Link</Trans>
 				</Item>
 			)}
+			{(groupItems || move) && <Separator />}
 			{groupItems}
 			{move && (
-				<>
-					{showMoveSeparator && <Separator />}
-					<WorkspaceMoveMenu
-						parts={parts}
-						workspace={move.workspace}
-						directions={move.directions}
-					/>
-				</>
+				<WorkspaceMoveMenu
+					parts={parts}
+					workspace={move.workspace}
+					directions={move.directions}
+				/>
 			)}
 			{afterMoveItems}
 			{(actions.onRemoveFromSidebar ||

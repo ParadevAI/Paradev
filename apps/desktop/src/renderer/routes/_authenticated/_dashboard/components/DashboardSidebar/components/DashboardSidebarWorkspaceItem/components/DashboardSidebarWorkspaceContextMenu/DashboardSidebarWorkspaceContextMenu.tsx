@@ -99,49 +99,45 @@ export function DashboardSidebarWorkspaceContextMenu({
 						onRename: onRename && (() => runAfterClose(onRename)),
 					}}
 					move={move}
-					showMoveSeparator={!showGroupActions}
 					showDeleteHotkey={showDeleteHotkey}
 					groupItems={
 						// Group actions change placement (sectionId/tabOrder), which a
 						// pinned row doesn't show; the change would only appear on unpin.
-						<>
-							{showGroupActions && (
-								<>
-									<ContextMenuSeparator />
-									<ContextMenuItem onSelect={onCreateSection}>
-										<LuFolderPlus className="size-4 mr-2" />
-										<Trans>Add to new group</Trans>
-									</ContextMenuItem>
-									<ContextMenuSub>
-										<ContextMenuSubTrigger>
-											<LuFolderSymlink className="size-4 mr-2" />
-											<Trans>Add to group</Trans>
-										</ContextMenuSubTrigger>
-										<ContextMenuSubContent>
-											<MoveToGroupItems
-												projectId={projectId}
-												onMoveToSection={onMoveToSection}
-											/>
-											<ContextMenuItem onSelect={onCreateSection}>
-												<LuFolderPlus className="size-4 mr-2" />
-												<Trans>Create new group</Trans>
-											</ContextMenuItem>
-										</ContextMenuSubContent>
-									</ContextMenuSub>
-									{isInSection && (
-										<ContextMenuItem onSelect={() => onMoveToSection(null)}>
-											<LuArrowUp className="size-4 mr-2" />
-											<Trans>Ungroup</Trans>
+						showGroupActions && (
+							<>
+								<ContextMenuItem onSelect={onCreateSection}>
+									<LuFolderPlus className="size-4 mr-2" />
+									<Trans>Add to new group</Trans>
+								</ContextMenuItem>
+								<ContextMenuSub>
+									<ContextMenuSubTrigger>
+										<LuFolderSymlink className="size-4 mr-2" />
+										<Trans>Add to group</Trans>
+									</ContextMenuSubTrigger>
+									<ContextMenuSubContent>
+										<MoveToGroupItems
+											projectId={projectId}
+											onMoveToSection={onMoveToSection}
+										/>
+										<ContextMenuItem onSelect={onCreateSection}>
+											<LuFolderPlus className="size-4 mr-2" />
+											<Trans>Create new group</Trans>
 										</ContextMenuItem>
-									)}
-								</>
-							)}
-							{renderEnvironmentItems?.(runAfterClose)}
-						</>
+									</ContextMenuSubContent>
+								</ContextMenuSub>
+								{isInSection && (
+									<ContextMenuItem onSelect={() => onMoveToSection(null)}>
+										<LuArrowUp className="size-4 mr-2" />
+										<Trans>Ungroup</Trans>
+									</ContextMenuItem>
+								)}
+							</>
+						)
 					}
 					afterMoveItems={
 						isCloudWorkspace && (
 							<>
+								{renderEnvironmentItems?.(runAfterClose)}
 								<ContextMenuSeparator />
 								<ContextMenuSub>
 									<ContextMenuSubTrigger>
