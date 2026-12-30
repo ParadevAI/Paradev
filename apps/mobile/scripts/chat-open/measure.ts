@@ -13,9 +13,10 @@
  * --killed-on-screen  restart the app without sending it to the background first
  * --app-data cleared  wipe the app's saved data before each relaunch, as after an install
  * --faults <json>  what the stand-in holds or refuses, as in its DEFAULTS
- * --rig box        a real box instead of the stand-in: --row <y> is the row's
- *                  height on screen, --asleep and --awake are the shell commands
- *                  that put the box in that state
+ * --row <y>        the row's height on screen, when Home shows other rows or a
+ *                  project's header above it
+ * --rig box        a real box instead of the stand-in: needs --row, and --asleep
+ *                  and --awake, the shell commands that put the box in that state
  */
 import { spawnSync } from "node:child_process";
 import {
