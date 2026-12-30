@@ -862,6 +862,18 @@ step_validate_env() {
   return 0
 }
 
+step_drop_unreadable_jwks() {
+  echo "🔑 Removing signing keys this workspace cannot decrypt..."
+
+  if ! ( set -a; . ./.env; set +a; bun run db:drop-unreadable-jwks ); then
+    error "Could not remove the inherited signing keys; sessions on the local API will return 500"
+    return 1
+  fi
+
+  success "Signing keys match this workspace's BETTER_AUTH_SECRET"
+  return 0
+}
+
 # A no-op anywhere this machine has never signed into desktop — see
 # packages/auth/src/seed-local-mobile-token.ts. Never worth failing setup over.
 step_seed_local_mobile_token() {

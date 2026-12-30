@@ -113,6 +113,7 @@ cloud_setup_main() {
   allocate_port_base || step_failed "Allocate port base"
   step_write_env || step_failed "Write .env file"
   step_seed_env_placeholders || step_failed "Seed .env placeholders"
+  step_drop_unreadable_jwks || step_failed "Remove inherited signing keys"
   ( set -a; . "$ROOT_DIR/.env"; set +a; NODE_ENV=development bun run db:seed-dev ) ||
     step_failed "Seed dev account"
   ( set -a; . "$ROOT_DIR/.env"; set +a; bun run db:seed-cloud-auth-token ) ||
