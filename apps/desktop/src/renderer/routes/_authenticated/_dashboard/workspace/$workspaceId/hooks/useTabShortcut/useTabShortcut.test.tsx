@@ -154,26 +154,32 @@ test("shortcuts keep working without tracking before and after the study", () =>
 
 test("default Mac New Chat and Split Right follow terminal focus", () => {
 	for (const id of ["NEW_CHAT", "SPLIT_RIGHT"] as const) {
-		expect(shortcutPaneKind(id, "mac", true, "terminal")).toBe("terminal");
-		expect(shortcutPaneKind(id, "mac", true, "chat")).toBe("chat");
-		expect(shortcutPaneKind(id, "mac", true, "file")).toBe("chat");
+		expect(shortcutPaneKind(id, "mac", "terminal")).toBe("terminal");
+		expect(shortcutPaneKind(id, "mac", "chat")).toBe("chat");
+		expect(shortcutPaneKind(id, "mac", "file")).toBe("chat");
 	}
-	expect(shortcutPaneKind("NEW_CHAT", "mac", true, "none")).toBe("chat");
-	expect(shortcutPaneKind("NEW_GROUP", "mac", true, "chat")).toBe("terminal");
+	expect(shortcutPaneKind("NEW_CHAT", "mac", "none")).toBe("chat");
+	expect(shortcutPaneKind("NEW_GROUP", "mac", "chat")).toBe("terminal");
 });
 
-test("custom and non-Mac bindings keep their original actions", () => {
-	expect(shortcutPaneKind("NEW_CHAT", "mac", false, "terminal")).toBe("chat");
-	expect(shortcutPaneKind("SPLIT_RIGHT", "mac", false, "chat")).toBe(
-		"terminal",
-	);
+test("an explicit Mac chat binding keeps opening chat when it becomes the default", () => {
+	useHotkeyOverridesStore.getState().setOverride("NEW_CHAT", {
+		version: 2,
+		mode: "logical",
+		chord: "meta+t",
+	});
+	expect(shortcutPaneKind("NEW_CHAT", "mac", "terminal")).toBe("chat");
+});
+
+test("a remapped Split Right keeps opening a terminal", () => {
+	useHotkeyOverridesStore.getState().setOverride("SPLIT_RIGHT", "meta+shift+x");
+	expect(shortcutPaneKind("SPLIT_RIGHT", "mac", "chat")).toBe("terminal");
+});
+
+test("non-Mac bindings keep their original actions", () => {
 	for (const platform of ["windows", "linux"] as const) {
-		expect(shortcutPaneKind("NEW_CHAT", platform, true, "terminal")).toBe(
-			"chat",
-		);
-		expect(shortcutPaneKind("SPLIT_RIGHT", platform, true, "chat")).toBe(
-			"terminal",
-		);
+		expect(shortcutPaneKind("NEW_CHAT", platform, "terminal")).toBe("chat");
+		expect(shortcutPaneKind("SPLIT_RIGHT", platform, "chat")).toBe("terminal");
 	}
 });
 

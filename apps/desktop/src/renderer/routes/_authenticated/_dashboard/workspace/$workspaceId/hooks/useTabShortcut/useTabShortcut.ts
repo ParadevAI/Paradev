@@ -5,6 +5,7 @@ import {
 	PLATFORM,
 	type Platform,
 	useHotkey,
+	useHotkeyOverridesStore,
 } from "renderer/hotkeys";
 import { track } from "renderer/lib/analytics";
 import {
@@ -30,27 +31,20 @@ type Shortcut = "NEW_CHAT" | "NEW_GROUP" | "SPLIT_RIGHT";
 export function shortcutPaneKind(
 	id: Shortcut,
 	platform: Platform,
-	isDefault: boolean,
 	pane: string,
 ) {
 	if (id === "NEW_GROUP") return "terminal";
-	if (platform === "mac" && isDefault) {
+	if (
+		platform === "mac" &&
+		!(id in useHotkeyOverridesStore.getState().overrides)
+	) {
 		return pane === "terminal" ? "terminal" : "chat";
 	}
 	return id === "NEW_CHAT" ? "chat" : "terminal";
 }
 
 export function splitRightPaneKind(pane: string) {
-	return shortcutPaneKind(
-		"SPLIT_RIGHT",
-		PLATFORM,
-		isDefaultBinding("SPLIT_RIGHT"),
-		pane,
-	);
-}
-
-function isDefaultBinding(id: Shortcut) {
-	return bindingsEqual(getBinding(id), HOTKEYS[id].key);
+	return shortcutPaneKind("SPLIT_RIGHT", PLATFORM, pane);
 }
 
 export function useTabShortcut(
@@ -59,13 +53,12 @@ export function useTabShortcut(
 ) {
 	useHotkey(id, () => {
 		const pane = focusedPane();
-		const isDefault = isDefaultBinding(id);
-		const kind = shortcutPaneKind(id, PLATFORM, isDefault, pane);
+		const kind = shortcutPaneKind(id, PLATFORM, pane);
 		if (id !== "SPLIT_RIGHT" && isTabShortcutStudyActive(Date.now())) {
 			track(TAB_SHORTCUT_EVENT, {
 				action: kind === "chat" ? "new_chat" : "new_terminal",
 				focused_pane: pane,
-				is_default: isDefault,
+				is_default: bindingsEqual(getBinding(id), HOTKEYS[id].key),
 			});
 		}
 		open(kind);
