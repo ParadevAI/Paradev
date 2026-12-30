@@ -11,6 +11,8 @@ import type { HostClient, ToolContext } from "../../context";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
 
+const MAX_CONTINUE_WITH_LENGTH = 20_000;
+
 const input = z.object({
 	id: z.string().min(1).describe("UUID of the workspace to move."),
 	hostId: z
@@ -51,7 +53,16 @@ const input = z.object({
 		.boolean()
 		.optional()
 		.describe(
-			"True makes each agent that the move stops in a turn go on with its work: at the destination, or on the computer when its chat does not move. Without it, the moved chats wait at the destination for the person's next message.",
+			"True makes each agent that is in a turn when the move starts go on with its work: at the destination, or on the computer when its chat does not move. Without it, the moved chats wait at the destination for the person's next message.",
+		),
+	continueWith: z
+		.string()
+		.trim()
+		.min(1)
+		.max(MAX_CONTINUE_WITH_LENGTH)
+		.optional()
+		.describe(
+			"What is left to do, in your words: the agents that go on get it as a note. Implies `continue`. Write it for a reader that has only the chat's history: the next steps, and what you were about to run.",
 		),
 	confirm: z
 		.literal(true)
@@ -60,12 +71,15 @@ const input = z.object({
 
 type Input = z.output<typeof input>;
 
+/** How long the turns that are running get to end before the move stops them. */
+const TURN_GRACE_MS = 120_000;
+
 export const workspacesMove = defineOperation({
 	name: "workspaces_move",
 	cli: ["workspaces", "move"],
 	title: "Move workspace",
 	description:
-		"Move (teleport) a workspace from a computer to the cloud or to another of the person's computers. Ask the person before you call it, unless they asked for this move themselves, then pass `confirm: true`. Agents that are working in the workspace's chats stop first, which includes you when you run in one of them; with `continue: true` they go on with their work at the destination, or on the computer when their chat does not move (`continues` in the result says whether the computer can do that), and without it the chats wait there for the person's next message. The workspace's work, uncommitted changes included, is pushed to a new branch on its GitHub remote; a new workspace starts from that branch at the destination, and each Claude chat continues there. Terminals and chats of other agents stay on the computer. A move to the cloud starts a cloud workspace, which bills until it is archived. Returns once the move is recorded; the computer carries it out. Follow it with workspaces_move_status.",
+		"Move (teleport) a workspace from a computer to the cloud or to another of the person's computers. Ask the person before you call it, unless they asked for this move themselves, then pass `confirm: true`. Call it at a safe point, then end your turn when you run in one of the workspace's chats: the move waits up to two minutes for the turns that are running to end, then stops them. A new message in a chat in that time cancels the move, and so do subagents that are still at work when it ends. With `continue: true` the agents that were in a turn go on with their work at the destination, or on the computer when their chat does not move or the move fails, where they also get the reason (`continues` in the result says whether the computer can do that); put what is left to do in `continueWith`. Without it the chats wait at the destination for the person's next message. The workspace's work, uncommitted changes included, is pushed to a new branch on its GitHub remote; a new workspace starts from that branch at the destination, and each Claude chat continues there. Terminals and chats of other agents stay on the computer. A move to the cloud starts a cloud workspace, which bills until it is archived. Returns once the move is recorded; the computer carries it out. Follow it with workspaces_move_status.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,
@@ -83,12 +97,16 @@ export const workspacesMove = defineOperation({
 					...(input.machineSize ? { machineSize: input.machineSize } : {}),
 				}
 			: { kind: "computer" as const, hostId: input.to };
+		const wantsContinue =
+			input.continue === true || input.continueWith !== undefined;
 		const moved = await host.teleport.moveWorkspace
 			.mutate({
 				workspaceId: input.id,
 				...(input.name ? { name: input.name } : {}),
 				destination,
-				...(input.continue ? { resumeStopped: true } : {}),
+				...(wantsContinue ? { resumeStopped: true } : {}),
+				...(input.continueWith ? { continuationNote: input.continueWith } : {}),
+				turnGraceMs: TURN_GRACE_MS,
 			})
 			.catch((error: unknown) => {
 				if (isMissingProcedureError(error)) {
@@ -111,8 +129,12 @@ export const workspacesMove = defineOperation({
 		`Moving workspace ${workspaceId} to ${
 			destination.kind === "cloud" ? "the cloud" : `host ${destination.hostId}`
 		} (move ${workspaceMoveId}).${
-			input.continue && !continues
+			(input.continue || input.continueWith) && !continues
 				? " Its agents will not continue there: update Paradev on the computer."
+				: ""
+		}${
+			continues
+				? " An agent in this workspace: end your turn now. A message tells you where you are when you go on."
 				: ""
 		} Follow it with: paradev workspaces move-status ${workspaceId}`,
 });

@@ -75,6 +75,7 @@ describe("workspaces_move", () => {
 					environmentId: "env-web",
 					machineSize: "large",
 				},
+				turnGraceMs: 120_000,
 			},
 		]);
 		expect(moved.workspaceMoveId).toBe("move-1");
@@ -114,6 +115,7 @@ describe("workspaces_move", () => {
 				workspaceId: WORKSPACE,
 				name: "Checkout fix",
 				destination: { kind: "computer", hostId: "desktop" },
+				turnGraceMs: 120_000,
 			},
 		]);
 	});
@@ -142,16 +144,21 @@ describe("workspaces_move", () => {
 		expect(sent).toEqual([]);
 	});
 
-	test("asks the host to continue stopped agents, and says when it cannot", async () => {
+	test("asks the host to continue the agents with the note, and says when it cannot", async () => {
 		const { ctx, sent } = context();
 
-		const moved = await run(ctx, { to: "desktop", continue: true });
+		const moved = await run(ctx, {
+			to: "desktop",
+			continueWith: "Run the tests",
+		});
 
 		expect(sent).toEqual([
 			{
 				workspaceId: WORKSPACE,
 				destination: { kind: "computer", hostId: "desktop" },
 				resumeStopped: true,
+				continuationNote: "Run the tests",
+				turnGraceMs: 120_000,
 			},
 		]);
 		expect(moved.continues).toBe(false);

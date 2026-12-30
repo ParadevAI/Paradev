@@ -965,7 +965,8 @@ paradev workspaces sleep ws_a
 		{ flag: "--name <name>", description: "Name of the new workspace. Defaults to this workspace's name." },
 		{ flag: "--host <id>", description: "Computer the workspace is on. Defaults to this machine." },
 		{ flag: "--local", description: "The workspace is on this machine." },
-		{ flag: "--continue", description: "Agents that the move stops in a turn go on with their work, at the destination or on the computer when their chat does not move. Without it, the moved chats wait for your next message." },
+		{ flag: "--continue", description: "Agents that are in a turn when the move starts go on with their work, at the destination or on the computer when their chat does not move. Without it, the moved chats wait for your next message." },
+		{ flag: "--continue-with <note>", description: "What is left to do, as a note for the agents that go on. Implies `--continue`." },
 		{ flag: "--yes", description: "Move without asking. Required without a terminal." },
 	]}
 	output={`{ workspaceMoveId: string; workspaceId: string; destination: { kind: "cloud"; environmentId: string } | { kind: "computer"; hostId: string }; continues: boolean }`}
@@ -974,11 +975,15 @@ Move a workspace from a computer to the cloud or to another of your computers.
 Its files, uncommitted and untracked ones included, are pushed to a new
 `superset/teleport-…` branch on its GitHub remote. A new workspace starts from
 that branch at the destination, and each Claude chat continues there with its
-history. Agents that are working in those chats stop first. With `--continue`
-they go on with their work at the destination, or on the computer when their
-chat does not move; `continues: false` in the result means that Paradev on the
-computer is too old to do that. Terminals and chats of other agents stay on the
-computer, and so does the workspace itself.
+history. Agents that are working in those chats get two minutes to end their
+turn, and the move stops the ones that do not. A new message in a chat in that
+time cancels the move, and so do subagents that are still at work after it.
+With `--continue` the agents that were in a turn go on with their work at the
+destination, or on the computer, with the reason, when their chat does not
+move; `--continue-with` gives them a note about what is left. `continues: false`
+in the result means that Paradev on the computer is too old to do that.
+Terminals and chats of other agents stay on the computer, and so does the
+workspace itself.
 
 The command returns when the move is recorded, and the computer carries it out.
 Without a terminal it needs `--yes`: an agent must ask you before it passes the
@@ -986,7 +991,7 @@ flag. A cloud workspace does not move with this command. Workspace moves are
 not yet available to every account.
 
 ```bash
-paradev workspaces move --to cloud --continue --yes
+paradev workspaces move --to cloud --continue-with "Run the tests, then open the PR." --yes
 paradev workspaces move ws_a --host host_laptop --to host_desktop --yes
 ```
 </Command>

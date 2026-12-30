@@ -27,9 +27,10 @@ Tell the user these facts when you ask (step 2). Do not shorten them to "I will 
 
 - The workspace's files go to a new branch on its GitHub remote, named `superset/teleport-<id>`. This includes uncommitted and untracked files. It does not include gitignored files, such as `.env` files and installed dependencies.
 - A new workspace starts from that branch at the destination.
-- Each Claude chat in the workspace moves, with its history. An agent that is working in one of them stops first.
-- With `--continue`, each agent that the move stopped goes on with its work at the destination. Without it, the moved chats wait there for the user's next message.
-- A message that the user queued behind the stopped turn does not start at the destination. The queue is paused, and the message stays in the chat.
+- Each Claude chat in the workspace moves, with its history. An agent that is working in one of them gets two minutes to end its turn. After that, the move stops it.
+- With `--continue`, each agent that was in a turn when the move started goes on with its work at the destination. Without it, the moved chats wait there for the user's next message.
+- A new message from the user in one of the chats in those two minutes cancels the move. So does a message that waits in a chat's queue. The newer instruction wins, and no agent is stopped.
+- Subagents that are still at work after those two minutes make the move fail. No agent is stopped.
 - Terminals, and chats of agents other than Claude, stay on the computer.
 - The workspace on the computer and its files stay. Nothing is deleted. A chat that moved is closed there, with a note that says where it went.
 - A move to the cloud starts a cloud workspace. It bills until someone archives it.
@@ -63,8 +64,8 @@ Ask before every move. Give the workspace name, the destination, and the facts f
 ```text
 Move "<workspace name>" to <the cloud | computer name>?
 - Its files, uncommitted changes included, are pushed to a new branch on GitHub.
-- <If you run in a chat of this workspace, with `--continue`:> This chat stops here, and I continue the task there.
-- <If you run in a chat of this workspace, without it:> This chat stops here and waits there. Send a message in it to start me again.
+- <If you run in a chat of this workspace and the work goes on:> This chat stops here, and I continue the task there. A message that you send here before it moves cancels the move.
+- <If you run in a chat of this workspace and the work does not go on:> This chat stops here and waits there. Send a message in it to start me again.
 - <To the cloud:> The cloud workspace bills until it is archived.
 ```
 
@@ -72,30 +73,31 @@ You can skip the question only when the user's own message in this conversation 
 
 If the user says no, stop. Do not ask again in the same task.
 
-## 3. Prepare to stop
+## 3. Get to a safe point
 
-Do this when the workspace is the one you run in. The move stops an agent that is working in a chat of the workspace.
+Do this when the workspace is the one you run in. The move takes your chat with it.
 
 Decide if the work continues at the destination:
 
-- Pass `--continue` when the task is not complete and the user wants it to go on there, such as "move this to the cloud and keep going". The destination starts you again with a message that says the workspace moved.
-- Do not pass it when the task is complete, or when the user wants to take over. The chat then waits at the destination for the user's next message.
+- Pass `--continue-with "<what is left>"` when the task is not complete and the user wants it to go on there, such as "move this to the cloud and keep going". The destination starts you again with a message that says the workspace moved, and that has your note.
+- Pass neither `--continue-with` nor `--continue` when the task is complete, or when the user wants to take over. The chat then waits at the destination for the user's next message.
 
 Say which one you will do when you ask (step 2). Then, before the command:
 
-1. Save your work to files. Uncommitted files move. The chat history moves too.
+1. Complete the step that you are in. Save your work to files. Uncommitted files move. The chat history moves too.
 2. Stop the processes that you started and that must not run in two places, such as a deploy or a migration.
-3. Write a message: what is done and what is next. With `--continue`, you read it again at the destination. Without it, also tell the user to send a message in the moved chat to continue. You cannot write it after the move.
+3. Let your subagents finish, or stop them. A subagent that is still at work makes the move fail.
+4. Write the note for `--continue-with`: the steps that are left, and the command that you were about to run. Write it for a reader that has only this chat's history. Without a note, also tell the user to send a message in the moved chat to continue.
 
 A dev server or other terminal process does not move. Start it again at the destination, or tell the user to.
 
-## 4. Move
+## 4. Move, then end your turn
 
 ```bash
-paradev workspaces move --to cloud --continue --yes                   # the current workspace; its agents go on there
+paradev workspaces move --to cloud --continue-with "Run the tests, then open the PR." --yes   # the current workspace; its agents go on there
 paradev workspaces move --to cloud --yes                              # the chats wait there for the user
 paradev workspaces move --to cloud --environment <environment-id> --yes
-paradev workspaces move --to <host-id> --continue --yes               # another computer
+paradev workspaces move --to <host-id> --continue --yes               # another computer; the agents go on with no note
 paradev workspaces move <workspace-id> --host <host-id> --to cloud --yes   # a workspace on another computer
 ```
 
@@ -103,26 +105,31 @@ Pass `--yes` (MCP: `confirm: true`) only after step 2. Without it, the command r
 
 The command returns when the move is recorded. The computer does the rest, and can take some minutes for a large repository. The result has `workspaceMoveId`.
 
-With `--continue` (MCP: `continue: true`), the result has `continues`. If it is `false`, Paradev on the computer is too old to continue agents: the move still runs, and the chats wait at the destination. Tell the user at once, before your turn stops. Only an agent that is in a turn when the move starts is continued, so run the command in step 5 next and do not end your turn yourself.
+If you run in a chat of the moved workspace, end your turn when the command returns. Say in one line that the move started. Do not do more work, and do not wait for the move: it waits for your turn to end. If your turn runs for two more minutes, the move stops it.
 
-## 5. Follow the move
+If the command's reply is lost, for example on a timeout, do not run it again at once. Read `paradev workspaces move-status` first: the move can be in progress, and a second move makes a second workspace.
+
+With `--continue` or `--continue-with` (MCP: `continue: true`, `continueWith`), the result has `continues`. If it is `false`, Paradev on the computer is too old to continue agents: the move still runs, and the chats wait at the destination. Tell the user before you end your turn.
+
+## 5. What comes next
+
+You get no reply in the turn that you ended. What starts you again depends on the move:
+
+- The chat moved, with `--continue`: a message starts you at the destination. See step 6.
+- The move was cancelled or failed, with `--continue`: a message starts you at the source. It gives the reason. Tell the user, and continue the task where you are. Do not move the workspace again unless the user asks.
+- Without `--continue`, nothing starts you again. The user must send you a message.
+- One case has no message with or without it: the new workspace was made, but your chat failed on its way there. The status is then `partial` or `failed`, and the user must send you a message.
+
+If you do not run in a chat of the moved workspace (you run in a terminal, or you moved another workspace), follow the move:
 
 ```bash
 paradev workspaces move-status --wait --json     # the current workspace
 paradev workspaces move-status <workspace-id> --wait --timeout 900 --json
 ```
 
-If you run in a chat of the moved workspace, your turn stops during this command. That is the move, not a failure.
-
-If your chat does not move after the move stopped you, what comes next depends on `--continue`:
-
-- With it, a message starts you again at the source. It says that the chat did not move. Read the status, tell the user why, and continue the task where you are. Do not move the workspace again unless the user asks.
-- Without it, nothing starts you again. The user must send you a message.
-- One case has no message with or without it: the new workspace was made, but your chat failed on its way there. The status is then `partial` or `failed`, and the user must send you a message.
-
 | `status` | Meaning | What you do |
 | --- | --- | --- |
-| `pending` | The files are being pushed and the destination is being made. | Wait. |
+| `pending` | The agents are ending their turns, the files are being pushed, and the destination is being made. | Wait. |
 | `moving` | The destination exists. The chats are moving. | Wait. |
 | `ready` | The move is complete. | Report `toWorkspaceId`. |
 | `partial` | Some chats did not move. They stay on the computer. | Report the counts in `chats`. The user can try each one again in the desktop app. |
@@ -135,14 +142,15 @@ If your chat does not move after the move stopped you, what comes next depends o
 A message says that the workspace moved while you were working. You are in the new workspace, in the same chat.
 
 - Do not move the workspace again.
-- Read your last messages for what is next, and check the files (`git status`).
+- Read the note in the message, if it has one, and your last messages for what is next. Check the files (`git status`).
+- If the message says that the move stopped your turn, check whether your last action completed before you do it again. A question or an approval that shows as declined was declined by the move, not by the user: ask again if you still need the answer.
 - Gitignored files did not come: `.env` files, installed dependencies and build output. If the task needs them, check that they are there, and run the project's setup when they are not.
 - Start the dev server or other processes again if the task needs them.
 - Continue the task.
 
 ## 7. If you are still at the source
 
-If you still run after the move (you run in a terminal, or you moved another workspace), you are at the source. Do not continue the task in the old workspace: its files now change in two places.
+If you do not run in a chat of the moved workspace (you run in a terminal, or you moved another workspace), you are at the source after the move. Do not continue the task in the old workspace: its files now change in two places.
 
 - Report the new workspace and its link.
 - If the user wants an agent to continue there, start one with the `paradev:orchestrate` skill: `paradev agents create --workspace <toWorkspaceId> --agent claude --prompt "..."`, with `--host <toHostId>` for a computer.

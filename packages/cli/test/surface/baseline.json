@@ -4910,6 +4910,12 @@
 					"required": false
 				},
 				{
+					"name": "continue-with",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
 					"name": "environment",
 					"aliases": [],
 					"type": "string",

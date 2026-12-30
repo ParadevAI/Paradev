@@ -18,7 +18,7 @@ const FROM_DESKTOP_HINT =
 
 export default command({
 	description:
-		"Move (teleport) a workspace from a computer to the cloud or to another of your computers. Its work, uncommitted changes included, is pushed to a new branch on its GitHub remote; a new workspace starts from that branch at the destination, and each Claude chat continues there. Agents that are working in its chats stop first; terminals and chats of other agents stay on the computer. A move to the cloud starts a cloud workspace, which bills until it is archived. Returns once the move is recorded: follow it with workspaces move-status",
+		"Move (teleport) a workspace from a computer to the cloud or to another of your computers. Its work, uncommitted changes included, is pushed to a new branch on its GitHub remote; a new workspace starts from that branch at the destination, and each Claude chat continues there. Agents that are working in its chats get two minutes to end their turn, then stop; a new message in a chat in that time cancels the move. Terminals and chats of other agents stay on the computer. A move to the cloud starts a cloud workspace, which bills until it is archived. Returns once the move is recorded: follow it with workspaces move-status",
 	args: [
 		positional("id").desc("Workspace ID (defaults to $SUPERSET_WORKSPACE_ID)"),
 	],
@@ -42,7 +42,10 @@ export default command({
 		host: string().desc("Computer the workspace is on (default: this machine)"),
 		local: boolean().desc("The workspace is on this machine"),
 		continue: boolean().desc(
-			"Agents that the move stops in a turn go on with their work, at the destination or here when their chat does not move; without it the moved chats wait for your next message",
+			"Agents that are in a turn when the move starts go on with their work, at the destination or here when their chat does not move; without it the moved chats wait for your next message",
+		),
+		continueWith: string().desc(
+			"What is left to do, as a note for the agents that go on; implies --continue",
 		),
 		yes: boolean().desc("Move without asking; required without a terminal"),
 	},
@@ -73,11 +76,13 @@ export default command({
 			machineSize: options.machineSize ?? undefined,
 		});
 		const toCloud = to.toLowerCase() === CLOUD_HOST_ID;
+		const continueWith = options.continueWith?.trim() || undefined;
+		const continues = Boolean(options.continue || continueWith);
 		await confirmMove({
 			consequence: `Moving workspace ${id} to ${
 				toCloud ? "the cloud" : `host ${to}`
 			} stops the agents that work in its chats${
-				options.continue ? ", which go on at the destination," : ""
+				continues ? ", which go on at the destination," : ""
 			} and pushes its work, uncommitted changes included, to a new branch on GitHub${
 				toCloud ? ". The new cloud workspace bills until it is archived" : ""
 			}`,
@@ -92,7 +97,11 @@ export default command({
 					: []),
 				...(options.name ? [`--name ${shellQuote(options.name)}`] : []),
 				...(flags.host ? [`--host ${flags.host}`] : []),
-				...(options.continue ? ["--continue"] : []),
+				...(continueWith
+					? [`--continue-with ${shellQuote(continueWith)}`]
+					: continues
+						? ["--continue"]
+						: []),
 			].join(" "),
 		});
 		return runOperation(
@@ -104,7 +113,8 @@ export default command({
 				environment: options.environment ?? undefined,
 				machineSize: options.machineSize ?? undefined,
 				name: options.name ?? undefined,
-				continue: options.continue ?? undefined,
+				continue: continues || undefined,
+				continueWith,
 				confirm: true,
 			},
 			createCliToolContext(ctx, flags),
