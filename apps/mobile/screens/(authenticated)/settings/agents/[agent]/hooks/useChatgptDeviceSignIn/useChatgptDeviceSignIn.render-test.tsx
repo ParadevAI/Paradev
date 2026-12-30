@@ -29,7 +29,7 @@ function render(
 			isAlreadySaved: () => Promise.resolve(false),
 			isMissedCheck: (error) => error === dropped,
 			describeError: (error) => (error as Error).message,
-			onConnected: () => {
+			onConnected: async () => {
 				connected += 1;
 			},
 			...overrides,
@@ -49,7 +49,7 @@ test("a dropped check keeps the code, and an approval connects once", async () =
 	});
 	await act(() => view.result.current.start());
 	expect(connected()).toBe(1);
-	expect(view.result.current.failure).toBeNull();
+	expect(view.result.current).toMatchObject({ code: null, failure: null });
 });
 
 test("an approval whose answer was lost still connects", async () => {

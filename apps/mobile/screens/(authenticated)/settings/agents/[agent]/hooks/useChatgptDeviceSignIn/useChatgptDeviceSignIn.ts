@@ -27,7 +27,7 @@ export function useChatgptDeviceSignIn({
 	/** The check did not reach the provider; the code is still good. */
 	isMissedCheck: (error: unknown) => boolean;
 	describeError: (error: unknown) => string;
-	onConnected: () => void;
+	onConnected: () => Promise<void>;
 }) {
 	const [code, setCode] = useState<DeviceCode | null>(null);
 	const [starting, setStarting] = useState(false);
@@ -67,7 +67,8 @@ export function useChatgptDeviceSignIn({
 				signal,
 			});
 			if (outcome === "approved") {
-				onConnected();
+				await onConnected();
+				if (!signal.aborted) setCode(null);
 				return;
 			}
 			setCode(null);

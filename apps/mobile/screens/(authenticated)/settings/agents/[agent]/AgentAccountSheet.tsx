@@ -72,7 +72,7 @@ export function AgentAccountSheet() {
 		onConnected: () => {
 			// Only iOS can close it, and it rejects when the person already did.
 			void Promise.resolve(WebBrowser.dismissBrowser()).catch(() => {});
-			void signIn.signedIn();
+			return signIn.signedIn();
 		},
 	});
 
