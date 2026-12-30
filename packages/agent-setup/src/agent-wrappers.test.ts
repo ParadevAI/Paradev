@@ -15,6 +15,7 @@ import {
 	mkdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -110,8 +111,25 @@ const {
 	PI_EXTENSION_MARKER,
 	removeClaudeManagedHooks,
 } = await import("./agent-wrappers");
-const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
-	await import("./agent-wrappers-common");
+const {
+	WRAPPER_MARKER,
+	getManagedArtifactGuardHookCommand,
+	getManagedNotifyHookCommand,
+} = await import("./agent-wrappers-common");
+
+// mock.module leaks across test files in the same bun process — hold the real
+// module and restore it after this file. setupAgentCapabilities() starts skill
+// provisioning with Bun's cached os.homedir(), which would otherwise write to
+// the real home directory from these temp-HOME tests.
+const realManagedSkills = { ...(await import("./managed-skills")) };
+afterAll(() => {
+	mock.module("./managed-skills", () => realManagedSkills);
+});
+mock.module("./managed-skills", () => ({
+	...realManagedSkills,
+	createManagedSkills: async () => {},
+}));
+const { setupAgentCapabilities } = await import("./agent-setup");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
@@ -801,7 +819,7 @@ echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
 		expect(wrapper).not.toContain("-c 'notify=");
 		expect(wrapper).toContain('export SUPERSET_AGENT_ID="codex"');
 
-		expect(wrapper).toContain("# Superset agent-wrapper v5");
+		expect(wrapper).toContain(WRAPPER_MARKER);
 
 		// Native hooks remain enabled, but the process-scoped TUI session log is
 		// the reliable Start signal for installed Codex TUI builds.
@@ -2729,6 +2747,115 @@ describe("agent-wrappers codex hooks.json", () => {
 		expect(
 			getCodexGlobalHooksJsonContent("/tmp/.superset/hooks/notify.sh"),
 		).toBeNull();
+	});
+});
+
+describe("disabled agent wrapper refresh", () => {
+	const STALE_WRAPPER =
+		"#!/bin/bash\n# Superset agent-wrapper v5\n# stale wrapper\n";
+
+	beforeEach(() => {
+		mkdirSync(TEST_BIN_DIR, { recursive: true });
+		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
+		// setupAgentCapabilities provisions every agent; pre-create OpenCode's
+		// plugin parent so its unrelated writer doesn't warn in these tests.
+		mkdirSync(path.join(TEST_HOOKS_DIR, "opencode", "plugin"), {
+			recursive: true,
+		});
+	});
+
+	afterEach(() => {
+		rmSync(TEST_ROOT, { recursive: true, force: true });
+	});
+
+	it("refreshes a stale codex wrapper and removes managed hooks when codex hooks are disabled", () => {
+		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
+		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
+		writeFileSync(wrapperPath, STALE_WRAPPER, { mode: 0o755 });
+		chmodSync(wrapperPath, 0o755);
+		writeFileSync(
+			codexHooksPath,
+			JSON.stringify({
+				hooks: {
+					Stop: [
+						{
+							hooks: [{ type: "command", command: managedCodexHookCommand }],
+						},
+						{ hooks: [{ type: "command", command: "/opt/user-stop.sh" }] },
+					],
+					SessionStart: [
+						{
+							hooks: [{ type: "command", command: managedCodexHookCommand }],
+						},
+					],
+				},
+			}),
+		);
+
+		setupAgentCapabilities({ disabledAgentIds: ["codex"] });
+
+		const wrapper = readFileSync(wrapperPath, "utf-8");
+		expect(wrapper).not.toBe(STALE_WRAPPER);
+		expect(wrapper).not.toContain("# stale wrapper");
+		expect(wrapper).toContain(WRAPPER_MARKER);
+		expect(wrapper).toContain("find_real_binary()");
+		expect(wrapper).toContain("SUPERSET_WRAPPER_DEPTH_codex");
+		expect(wrapper).toContain("Paradev: codex wrapper started");
+
+		const hooks = JSON.parse(readFileSync(codexHooksPath, "utf-8"));
+		expect(hooks.hooks.Stop).toEqual([
+			{ hooks: [{ type: "command", command: "/opt/user-stop.sh" }] },
+		]);
+		expect(hooks.hooks.SessionStart).toBeUndefined();
+	});
+
+	it("refreshed codex wrapper finds the real binary without recursing when the wrapper bin dir leads PATH", () => {
+		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
+		const realBinDir = path.join(TEST_ROOT, "real-bin");
+		const realCodex = path.join(realBinDir, "codex");
+		const legacyBinDir = path.join(TEST_HOME_DIR, ".paradev", "bin");
+		const invocationLog = path.join(TEST_ROOT, "codex-invocations.txt");
+
+		mkdirSync(realBinDir, { recursive: true });
+		writeFileSync(wrapperPath, STALE_WRAPPER, { mode: 0o755 });
+		chmodSync(wrapperPath, 0o755);
+		writeFileSync(
+			realCodex,
+			`#!/bin/bash
+printf '%s %s\\n' "$SUPERSET_AGENT_ID" "$SUPERSET_WRAPPER_DEPTH_codex" >> "${invocationLog}"
+printf 'real-codex %s\\n' "$SUPERSET_WRAPPER_DEPTH_codex"
+`,
+			{ mode: 0o755 },
+		);
+		chmodSync(realCodex, 0o755);
+
+		setupAgentCapabilities({ disabledAgentIds: ["codex"] });
+
+		const refreshed = readFileSync(wrapperPath, "utf-8");
+		expect(refreshed).toContain(WRAPPER_MARKER);
+		expect(refreshed).toContain("Paradev: codex wrapper started");
+
+		mkdirSync(legacyBinDir, { recursive: true });
+		symlinkSync(wrapperPath, path.join(legacyBinDir, "codex"));
+
+		const result = spawnSync(wrapperPath, ["--version"], {
+			encoding: "utf8",
+			timeout: 4000,
+			env: {
+				HOME: TEST_HOME_DIR,
+				SUPERSET_HOME_DIR: TEST_SUPERSET_HOME_DIR,
+				PATH: `${legacyBinDir}:${TEST_BIN_DIR}:${realBinDir}:/usr/bin:/bin`,
+				SUPERSET_TERMINAL_ID: "",
+				SUPERSET_TAB_ID: "",
+				SUPERSET_PANE_ID: "",
+				SUPERSET_WORKSPACE_PATH: "",
+			},
+		});
+
+		expect(result.status).toBe(0);
+		expect(result.stdout.trim()).toBe("real-codex 1");
+		expect(readFileSync(invocationLog, "utf-8")).toBe("codex 1\n");
 	});
 });
 
