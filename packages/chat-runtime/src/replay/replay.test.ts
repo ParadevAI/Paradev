@@ -5,7 +5,7 @@ import type { ChatRuntime } from "../index";
 import { ChatJournal } from "../journal";
 import { agentMessage } from "../testing/fixtures";
 import { createTestRuntime } from "../testing/testRuntime";
-import { readPage, readSince } from "./replay";
+import { journalRowsSince, readPage, readSince } from "./replay";
 
 const SESSION = "session-1";
 
@@ -69,6 +69,15 @@ describe("readSince", () => {
 		expect(
 			replay.ok && replay.envelopes.map((envelope) => envelope.cursor.seq),
 		).toEqual(Array.from({ length: 22 }, (_, i) => i + 4));
+	});
+
+	test("reads rows only when they are asked for", () => {
+		const { epoch } = runtime.journal.open(init());
+		seed(runtime, 10);
+		const rows = journalRowsSince(runtime.db, SESSION, { epoch, seq: 0 });
+		rows.next();
+		seed(runtime, 5);
+		expect([...rows].at(-1)?.seq).toBe(runtime.journal.cursor(SESSION).seq);
 	});
 
 	test("cuts a tool result stored before results had a limit", () => {
