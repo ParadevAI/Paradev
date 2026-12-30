@@ -278,6 +278,7 @@ export const ChatSessionView = forwardRef<
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
+	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
 	const live = chat.status === "ready" && session?.status !== "dead";
 	const backgroundTasks = live ? session?.backgroundTasks : undefined;
 	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
@@ -327,11 +328,11 @@ export const ChatSessionView = forwardRef<
 	);
 
 	const stop = useCallback(() => {
-		if (!turnId || !loaded) return;
+		if (!stoppableTurnId || !loaded) return;
 		void chat
-			.cancelTurn(turnId, { pauseQueue: true })
+			.cancelTurn(stoppableTurnId, { pauseQueue: true })
 			.catch(failAlert(t({ message: "Could not stop the agent" })));
-	}, [chat, turnId, loaded, failAlert, t]);
+	}, [chat, stoppableTurnId, loaded, failAlert, t]);
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
@@ -468,7 +469,7 @@ export const ChatSessionView = forwardRef<
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
 			configOptions,
-			running: turnId !== null,
+			running: stoppableTurnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByLimit,
@@ -494,7 +495,7 @@ export const ChatSessionView = forwardRef<
 		pendingModeId,
 		confirmedModeId,
 		configOptions,
-		turnId,
+		stoppableTurnId,
 		queued,
 		queuePaused,
 		queuePausedByLimit,
