@@ -44,7 +44,8 @@ export interface WorkspaceActions {
 	open: () => void;
 	addToSidebar: () => void;
 	removeFromSidebar: () => void;
-
+	/** False for your own cloud workspace, which is in the sidebar by definition. */
+	canRemoveFromSidebar: boolean;
 	archive: () => void;
 	/** Deletes for good, through the global dialog. Only a workspace the user archived. */
 	openDeleteDialog: () => void;
@@ -97,6 +98,8 @@ export function WorkspaceContextMenu({
 	const canDelete = workspace.isCreatedByCurrentUser && isUserArchived;
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
 	const unarchiveWorkspace = useUnarchiveWorkspace();
+	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
+	const hasSidebarItem = !workspace.isInSidebar || canRemoveFromSidebar;
 
 	// Opening the row is looking at it: the finished-unread mark clears the
 	// same way it does from the sidebar. Written once the navigation has
@@ -161,7 +164,7 @@ export function WorkspaceContextMenu({
 	]);
 
 	const removeFromSidebar = useCallback(() => {
-		if (isCurrentRoute) return;
+		if (isCurrentRoute || !canRemoveFromSidebar) return;
 		if (isCloud) {
 			if (organizationId) {
 				useCloudSidebarStore
@@ -181,6 +184,7 @@ export function WorkspaceContextMenu({
 		// the hidden state.
 		hideWorkspaceInSidebar(workspace.id, workspace.projectId);
 	}, [
+		canRemoveFromSidebar,
 		isCloud,
 		isCurrentRoute,
 		hideWorkspaceInSidebar,
@@ -267,6 +271,7 @@ export function WorkspaceContextMenu({
 					open,
 					addToSidebar,
 					removeFromSidebar,
+					canRemoveFromSidebar,
 					archive,
 					openDeleteDialog,
 					canDelete,
@@ -311,28 +316,30 @@ export function WorkspaceContextMenu({
 				{isArchived ? null : (
 					<>
 						<ContextMenuSeparator />
-						{workspace.isInSidebar ? (
-							<ContextMenuItem
-								onSelect={removeFromSidebar}
-								disabled={isCurrentRoute}
-							>
-								<LuPanelLeftClose className="size-4" />
-								<Trans>Hide from Sidebar</Trans>
-							</ContextMenuItem>
-						) : (
-							<ContextMenuItem onSelect={addToSidebar}>
-								<LuPanelLeftOpen className="size-4" />
-								<Trans>Show on Sidebar</Trans>
-							</ContextMenuItem>
-						)}
-						{workspace.isCreatedByCurrentUser && (
+						{hasSidebarItem ? (
 							<>
-								<ContextMenuSeparator />
-								<ContextMenuItem onSelect={archive}>
-									<LuArchive className="size-4" />
-									<Trans>Archive</Trans>
-								</ContextMenuItem>
+								{workspace.isInSidebar ? (
+									<ContextMenuItem
+										onSelect={removeFromSidebar}
+										disabled={isCurrentRoute}
+									>
+										<LuPanelLeftClose className="size-4" />
+										<Trans>Hide from Sidebar</Trans>
+									</ContextMenuItem>
+								) : (
+									<ContextMenuItem onSelect={addToSidebar}>
+										<LuPanelLeftOpen className="size-4" />
+										<Trans>Show on Sidebar</Trans>
+									</ContextMenuItem>
+								)}
+								{workspace.isCreatedByCurrentUser && <ContextMenuSeparator />}
 							</>
+						) : null}
+						{workspace.isCreatedByCurrentUser && (
+							<ContextMenuItem onSelect={archive}>
+								<LuArchive className="size-4" />
+								<Trans>Archive</Trans>
+							</ContextMenuItem>
 						)}
 					</>
 				)}

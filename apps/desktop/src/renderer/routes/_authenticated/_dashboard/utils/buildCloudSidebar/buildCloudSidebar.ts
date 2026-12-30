@@ -23,7 +23,7 @@ export function isInCloudSidebar(
 	entry: CloudSidebarEntry | undefined,
 	userId: string | null,
 ): boolean {
-	return entry?.inSidebar ?? isMyCloudWorkspace(workspace, userId);
+	return isMyCloudWorkspace(workspace, userId) || entry?.inSidebar === true;
 }
 
 export interface CloudSidebarLayout<Workspace extends SidebarWorkspace> {

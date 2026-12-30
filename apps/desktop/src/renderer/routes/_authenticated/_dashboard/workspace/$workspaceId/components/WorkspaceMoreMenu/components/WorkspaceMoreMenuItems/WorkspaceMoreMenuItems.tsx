@@ -47,7 +47,10 @@ export function WorkspaceMoreMenuItems({
 				onToggleUnread: actions.handleToggleUnread,
 				onClearStatus: actions.handleClearStatus,
 				onRemovePullRequest: actions.handleRemovePullRequest,
-				onRemoveFromSidebar: actions.handleRemoveFromSidebar,
+				onRemoveFromSidebar:
+					state.isCloudWorkspace && isMine
+						? undefined
+						: actions.handleRemoveFromSidebar,
 				onArchive: isMine
 					? () => actions.requestArchive("workspace-menu")
 					: undefined,

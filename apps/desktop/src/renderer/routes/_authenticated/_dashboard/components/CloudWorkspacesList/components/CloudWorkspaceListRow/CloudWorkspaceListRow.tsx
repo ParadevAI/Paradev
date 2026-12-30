@@ -105,7 +105,7 @@ export function CloudWorkspaceListRow({
 				</span>
 			</td>
 			<td className="w-0 pr-3 text-right">
-				{isArchived ? null : (
+				{isArchived || item.isMine ? null : (
 					<span className="inline-grid justify-items-end *:[grid-area:1/1]">
 						<Button
 							variant="outline"

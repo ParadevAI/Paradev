@@ -52,7 +52,7 @@ export interface WorkspaceMenuActions {
 	onToggleUnread: () => void;
 	onClearStatus: () => void;
 	onRemovePullRequest: () => void;
-
+	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
 	onRemoveFromSidebar?: () => void;
 	onArchive?: () => void;
 	/** Opens the delete dialog. Not shown for a cloud workspace. */

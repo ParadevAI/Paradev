@@ -110,7 +110,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 	const renderHoverActions = (actions: WorkspaceActions) => (
 		<>
 			{workspace.isInSidebar ? (
-				!isCurrentRoute ? (
+				actions.canRemoveFromSidebar && !isCurrentRoute ? (
 					<RowHoverAction
 						label={t({ message: "Hide from Sidebar" })}
 						onClick={actions.removeFromSidebar}

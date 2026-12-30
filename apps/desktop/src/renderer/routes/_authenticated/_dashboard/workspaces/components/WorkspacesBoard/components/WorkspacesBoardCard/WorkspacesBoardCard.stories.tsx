@@ -76,6 +76,19 @@ export const MenuOnOwnAsleepCloudWorkspace: Story = {
 		await expect(
 			body.queryByRole("menuitem", { name: "Hide from Sidebar" }),
 		).toBeNull();
+		await expect(body.getByRole("menuitem", { name: "Archive" })).toBeVisible();
+		await expect(body.getAllByRole("separator")).toHaveLength(1);
+	},
+};
+
+export const MenuOnTeammateCloudWorkspace: Story = {
+	args: { workspace: { ...checksFailedCloudWorkspace, isInSidebar: true } },
+	play: async ({ canvasElement }) => {
+		const body = await openMenu(canvasElement);
+		await expect(
+			body.getByRole("menuitem", { name: "Hide from Sidebar" }),
+		).toBeVisible();
+		await expect(body.queryByRole("menuitem", { name: "Archive" })).toBeNull();
 		await expect(body.getAllByRole("separator")).toHaveLength(1);
 	},
 };

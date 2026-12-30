@@ -80,21 +80,22 @@ export const workspaceProvider: CommandProvider = {
 				renderFrame: () => <LinkTaskFrame workspaceId={workspace.id} />,
 			},
 		];
-		commands.push({
-			id: `workspace.removeFromSidebar:${workspace.id}`,
-			title: msg({
-				message: "Remove from sidebar",
-			}),
-			section: "workspace",
-			icon: ArchiveIcon,
-			keywords: ["hide"],
-			run: () =>
-				useRemoveFromSidebarIntent.getState().request({
-					workspaceId: workspace.id,
-					workspaceName: workspace.name,
-					projectId: workspace.projectId ?? null,
+		if (!workspace.isCloud || !workspace.isMine)
+			commands.push({
+				id: `workspace.removeFromSidebar:${workspace.id}`,
+				title: msg({
+					message: "Remove from sidebar",
 				}),
-		});
+				section: "workspace",
+				icon: ArchiveIcon,
+				keywords: ["hide"],
+				run: () =>
+					useRemoveFromSidebarIntent.getState().request({
+						workspaceId: workspace.id,
+						workspaceName: workspace.name,
+						projectId: workspace.projectId ?? null,
+					}),
+			});
 		if (workspace.isMine)
 			commands.push({
 				id: `workspace.archive:${workspace.id}`,

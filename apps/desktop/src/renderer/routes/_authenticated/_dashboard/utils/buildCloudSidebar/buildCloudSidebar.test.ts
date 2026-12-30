@@ -25,7 +25,7 @@ describe("buildCloudSidebar", () => {
 		expect(layout.ungrouped.map((workspace) => workspace.id)).toEqual(["mine"]);
 	});
 
-	test("honors an explicit sidebar choice for teammates and owners", () => {
+	test("shows someone else's box you added and always keeps your own", () => {
 		const layout = buildCloudSidebar({
 			workspaces: [
 				{
@@ -50,6 +50,7 @@ describe("buildCloudSidebar", () => {
 
 		expect(layout.ungrouped.map((workspace) => workspace.id)).toEqual([
 			"kiets",
+			"mine",
 		]);
 	});
 

@@ -63,6 +63,7 @@ export function CommandContextProvider({ children }: { children: ReactNode }) {
 		const cloud = cloudWorkspaces?.find((row) => row.id === routeWorkspaceId);
 		return {
 			id: workspace.id,
+			isCloud: !!cloud,
 			isMine:
 				!!userId &&
 				(cloud ? cloud.createdBy?.userId : workspace.createdByUserId) ===
@@ -97,6 +98,7 @@ export function CommandContextProvider({ children }: { children: ReactNode }) {
 				? {
 						id: hostWorkspace.id,
 						isMine: hostWorkspace.isMine,
+						isCloud: hostWorkspace.isCloud,
 						name: hostWorkspace.name,
 						projectId: hostWorkspace.projectId ?? undefined,
 						workspaceType: hostWorkspace.type,

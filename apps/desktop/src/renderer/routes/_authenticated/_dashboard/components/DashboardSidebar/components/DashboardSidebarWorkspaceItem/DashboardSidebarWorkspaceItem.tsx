@@ -134,6 +134,11 @@ export function DashboardSidebarWorkspaceItem({
 		branch,
 		isPinned: workspace.isPinned,
 	});
+	// A cloud workspace you created is in the sidebar by definition; only an
+	// opted-in teammate's can be taken back out.
+	const removeFromSidebarIfAllowed =
+		isCloudWorkspace && isMine ? undefined : handleRemoveFromSidebar;
+
 	// Renders the submitted name until the store reports it, so the row never
 	// falls back to the pre-rename value for a frame.
 	const displayWorkspace = useMemo(
@@ -306,7 +311,7 @@ export function DashboardSidebarWorkspaceItem({
 							onCopyPath={handleCopyPath}
 							onCopyBranchName={handleCopyBranchName}
 							onCopyWorkspaceId={handleCopyWorkspaceId}
-							onRemoveFromSidebar={handleRemoveFromSidebar}
+							onRemoveFromSidebar={removeFromSidebarIfAllowed}
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
 							onArchive={
@@ -404,7 +409,7 @@ export function DashboardSidebarWorkspaceItem({
 						onCopyPath={handleCopyPath}
 						onCopyBranchName={handleCopyBranchName}
 						onCopyWorkspaceId={handleCopyWorkspaceId}
-						onRemoveFromSidebar={handleRemoveFromSidebar}
+						onRemoveFromSidebar={removeFromSidebarIfAllowed}
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
 						onArchive={
