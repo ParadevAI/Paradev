@@ -112,6 +112,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatRowView/components/UserMessageBubble/components/AutomationName`]:
 		"Reads the auth session and the automation's runs. UserMessageBubble shows its fallback.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/ArchiveWorkspaceButton`]:
+		"Its press archives the workspace through the API.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFilesGoneState`]:
+		"Its buttons create and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalComposer`]:
 		"Draws the native composer in a window overlay and uploads attachments. The composer's parts have stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalWebView`]:
