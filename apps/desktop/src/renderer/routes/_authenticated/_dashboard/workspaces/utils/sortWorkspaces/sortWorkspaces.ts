@@ -1,5 +1,6 @@
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import type { V2WorkspacesOrderBy } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
+import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 
 type ActivityInputs = Pick<
 	AccessibleV2Workspace,
@@ -31,8 +32,11 @@ export function compareWorkspacesBy(
 			return (a, b) => b.createdAt.getTime() - a.createdAt.getTime();
 		case "name":
 			return (a, b) =>
-				a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-				compareWorkspaces(a, b);
+				getWorkspaceDisplayName(a).localeCompare(
+					getWorkspaceDisplayName(b),
+					undefined,
+					{ sensitivity: "base" },
+				) || compareWorkspaces(a, b);
 		default:
 			return compareWorkspaces;
 	}

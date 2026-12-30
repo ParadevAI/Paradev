@@ -1,2 +1,9 @@
 export type { ChatResetReason, PageResult, ReplayResult } from "./replay";
-export { latestSeq, parseJournalRow, readPage, readSince } from "./replay";
+export {
+	foldSince,
+	journalRowsSince,
+	latestSeq,
+	parseJournalRow,
+	readPage,
+	readSince,
+} from "./replay";

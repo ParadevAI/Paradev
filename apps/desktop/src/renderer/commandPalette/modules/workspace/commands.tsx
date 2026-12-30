@@ -80,8 +80,7 @@ export const workspaceProvider: CommandProvider = {
 				renderFrame: () => <LinkTaskFrame workspaceId={workspace.id} />,
 			},
 		];
-
-		if (workspace.projectId) {
+		if (!workspace.isCloud || !workspace.isMine)
 			commands.push({
 				id: `workspace.removeFromSidebar:${workspace.id}`,
 				title: msg({
@@ -94,25 +93,25 @@ export const workspaceProvider: CommandProvider = {
 					useRemoveFromSidebarIntent.getState().request({
 						workspaceId: workspace.id,
 						workspaceName: workspace.name,
-						projectId: workspace.projectId ?? "",
+						projectId: workspace.projectId ?? null,
 					}),
 			});
-		}
-		commands.push({
-			id: `workspace.archive:${workspace.id}`,
-			title: msg({
-				message: "Archive workspace",
-			}),
-			section: "workspace",
-			icon: ArchiveIcon,
-			keywords: ["delete", "remove", "close"],
-			hotkeyId: "CLOSE_WORKSPACE",
-			run: () =>
-				useArchiveWorkspaceIntent.getState().request({
-					workspaceIds: [workspace.id],
-					source: "command-palette",
+		if (workspace.isMine)
+			commands.push({
+				id: `workspace.archive:${workspace.id}`,
+				title: msg({
+					message: "Archive workspace",
 				}),
-		});
+				section: "workspace",
+				icon: ArchiveIcon,
+				keywords: ["delete", "remove", "close"],
+				hotkeyId: "CLOSE_WORKSPACE",
+				run: () =>
+					useArchiveWorkspaceIntent.getState().request({
+						workspaceIds: [workspace.id],
+						source: "command-palette",
+					}),
+			});
 
 		return commands;
 	},

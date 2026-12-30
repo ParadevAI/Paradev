@@ -890,9 +890,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const before = nextBeforeRef.current;
 		if (!client || !before) return true;
 		nextBeforeRef.current = null;
-		const page = await client.getItems({ before, limit: pageSize });
+		const page = await client
+			.getItems({ before, limit: pageSize })
+			.catch(() => null);
 		if (clientRef.current !== client) return true;
-		if (!page.ok) {
+		if (!page?.ok) {
 			nextBeforeRef.current = before;
 			return false;
 		}

@@ -22,4 +22,6 @@ const compile = ({ message, context, values }: MacroDescriptor) => ({
 mock.module("@lingui/core/macro", () => ({
 	msg: (descriptor: MacroDescriptor) => compile(descriptor),
 	t: (descriptor: MacroDescriptor) => i18n._(compile(descriptor)),
+	plural: (count: number, forms: { one?: string; other: string }) =>
+		((count === 1 && forms.one) || forms.other).replaceAll("#", String(count)),
 }));

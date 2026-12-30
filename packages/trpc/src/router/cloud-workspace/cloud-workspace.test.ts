@@ -31,6 +31,7 @@ import * as wake from "./wake";
 const WORKSPACE_ID = "0b8f4c1e-2a3d-4e5f-8a9b-1c2d3e4f5a6b";
 const ROW = {
 	...tableRow(cloudWorkspaces, "null"),
+	createdByUserId: "user-1",
 	id: WORKSPACE_ID,
 	organizationId: "org-1",
 	status: "awake",
@@ -284,6 +285,7 @@ const callerAs = (client: string | null) =>
 	);
 
 beforeEach(() => {
+	foundRow = ROW;
 	peakDescribing = 0;
 	describeHeld = null;
 	running = false;
@@ -537,6 +539,17 @@ describe("an address read that finds the box stopped", () => {
 		expect(endedBoots).toEqual([]);
 		expect(recordedAsleep).toEqual([]);
 	});
+});
+
+test("shared access does not grant cloud archive or restore", async () => {
+	foundRow = { ...ROW, createdByUserId: "another-user", visibility: "org" };
+	await expect(
+		caller.cloudWorkspace.delete({ id: WORKSPACE_ID }),
+	).rejects.toMatchObject({ code: "FORBIDDEN" });
+	foundRow = { ...foundRow, status: "archived" };
+	await expect(
+		caller.cloudWorkspace.unarchive({ id: WORKSPACE_ID }),
+	).rejects.toMatchObject({ code: "FORBIDDEN" });
 });
 
 describe("cloudWorkspace.delete when the reap cannot be queued", () => {

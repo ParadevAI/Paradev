@@ -323,10 +323,6 @@ msgstr "{0, plural, one {No se pudo eliminar # espacio de trabajo} other {No se 
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Creando # espacio de trabajo...} other {Creando # espacios de trabajo...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {¿Eliminar # espacio de trabajo archivado ahora?} other {¿Eliminar # espacios de trabajo archivados ahora?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {¿Eliminar # automatización de forma permanente?} other {¿Eliminar # automatizaciones de forma permanente?}}"
@@ -520,10 +516,6 @@ msgstr "{0} no es un repositorio en el que esté instalada la GitHub App"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} no está en ejecución."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} está sin conexión"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -997,6 +989,9 @@ msgstr "{count, plural, one {¿Fusionar # pull request?} other {¿Fusionar # pul
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automatización movida a {group}} other {# automatizaciones movidas a {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Uno de tus espacios archivados en {device} ya ha alcanzado este límite. Su carpeta podría eliminarse en unos minutos.} other {# de tus espacios archivados en {device} ya han alcanzado este límite. Sus carpetas podrían eliminarse en unos minutos.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {ejecutó # comando} other {ejecutó # comandos}}"
 
@@ -1404,6 +1399,9 @@ msgstr "{othersCount, plural, one {También cambió en este espacio de trabajo: 
 
 msgid "{own} of {total} calls"
 msgstr "{own} de {total} llamadas"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# página} other {# páginas}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} puede leer y cambiar datos de tu cuenta de {pluginLabel} en tu nombre, también en futuras versiones de esta página. Puede enviar lo que lea a otros sitios web. Permite solo páginas en las que confíes."
@@ -2498,8 +2496,14 @@ msgstr "Añadir al diccionario"
 msgid "Add to favorites"
 msgstr "Añadir a favoritos"
 
+msgid "Add to group"
+msgstr "Añadir a un grupo"
+
 msgid "Add to merge queue"
 msgstr "Añadir a la cola de fusión"
+
+msgid "Add to new group"
+msgstr "Añadir a un grupo nuevo"
 
 msgid "Add to project"
 msgstr "Añadir a un proyecto"
@@ -2602,6 +2606,9 @@ msgstr "Tras 1 día"
 
 msgid "After 1 hour"
 msgstr "Tras 1 hora"
+
+msgid "After 1 minute"
+msgstr "Tras 1 minuto"
 
 msgid "After 3 days"
 msgstr "A los 3 días"
@@ -3334,6 +3341,9 @@ msgstr "Se aplica al menú Páginas y a los enlaces a páginas en terminales, ch
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Se aplica a las URL en terminales, mensajes de chat y navegadores de tareas."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Se aplica a tus espacios de trabajo archivados, tanto actuales como futuros, en {selectedHostName}. El plazo empieza cuando archivas un espacio de trabajo."
+
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -3530,6 +3540,9 @@ msgstr "Pregunta a la IA sobre estas líneas…"
 
 msgid "Ask the AI…"
 msgstr "Pregunta a la IA…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Pide al propietario que archive este espacio de trabajo."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Pide al propietario del espacio de trabajo que gestione esta conexión."
@@ -3749,8 +3762,14 @@ msgstr "Automatizar tareas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatiza la preparación de espacios de trabajo para {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Se omitió la eliminación automática"
+
 msgid "Automatic installation requires macOS."
 msgstr "La instalación automática requiere macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Eliminar automáticamente mis espacios archivados"
 
 msgid "Automation"
 msgstr "Automatización"
@@ -4401,8 +4420,14 @@ msgstr "¿Puedes unificar los tooltips de toda la app?"
 msgid "can’t check"
 msgstr "no se puede comprobar"
 
+msgid "Can’t check"
+msgstr "No se puede comprobar"
+
 msgid "Can’t check {hostName}"
 msgstr "No se puede comprobar {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "No se puede comprobar el host de este espacio de trabajo"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "No se puede contraer la sección del espacio de trabajo actual"
@@ -4541,6 +4566,9 @@ msgstr "Error de certificado"
 msgid "Chain of Thought"
 msgstr "Cadena de razonamiento"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "¿Cambiar el plazo de eliminación automática a {duration}?"
+
 msgid "Change avatar"
 msgstr "Cambiar el avatar"
 
@@ -4640,9 +4668,6 @@ msgstr "Cambios guardados"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Cambiando configuración del entorno"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Este cambio también se aplica a los espacios de trabajo ya archivados. Con «Inmediatamente» tienes 1 minuto para deshacer la acción. Al eliminar el espacio de trabajo se conserva la rama y se guardan los cambios sin confirmar."
 
 msgid "Changing to {label}…"
 msgstr "Cambiando a {label}…"
@@ -4959,6 +4984,12 @@ msgstr "Claude ya se está ejecutando en el espacio de trabajo component-showcas
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpiar los TODO obsoletos…"
+
+msgid "Cleanup failed"
+msgstr "Error de limpieza"
+
+msgid "Cleanup pending"
+msgstr "Limpieza pendiente"
 
 msgid "Clear"
 msgstr "Transparente"
@@ -6345,6 +6376,9 @@ msgstr "No se pudo cambiar quién recibe este plugin"
 msgid "Could not change who has access"
 msgstr "No se pudo cambiar quién tiene acceso"
 
+msgid "Could not check who has access"
+msgstr "No se pudo comprobar quién tiene acceso"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "No se pudo comprobar tu plan. Revisa tu conexión e inténtalo de nuevo."
 
@@ -6356,6 +6390,9 @@ msgstr "No se pudo cerrar la sesión"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "No se pudo conectar {plugin}. Inténtalo de nuevo."
+
+msgid "Could not connect GitHub"
+msgstr "No se pudo conectar GitHub"
 
 msgid "Could not copy the link"
 msgstr "No se pudo copiar el enlace"
@@ -6389,6 +6426,9 @@ msgstr "No se pudo eliminar esta página"
 
 msgid "Could not disable plugin"
 msgstr "No se pudo desactivar el plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "No se pudo desconectar GitHub"
 
 msgid "Could not download {names}."
 msgstr "No se pudo descargar {names}."
@@ -6424,6 +6464,12 @@ msgstr "No se pudieron cargar las claves de API."
 msgid "Could not load billing."
 msgstr "No se pudo cargar la facturación."
 
+msgid "Could not load branches"
+msgstr "No se pudieron cargar las ramas"
+
+msgid "Could not load chats"
+msgstr "No se pudieron cargar los chats"
+
 msgid "Could not load environments"
 msgstr "No se pudieron cargar los entornos"
 
@@ -6451,11 +6497,23 @@ msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo d
 msgid "Could not load presets from the host"
 msgstr "No se pudieron cargar los preajustes del host"
 
+msgid "Could not load projects"
+msgstr "No se pudieron cargar los proyectos"
+
 msgid "Could not load repositories."
 msgstr "No se pudieron cargar los repositorios."
 
 msgid "Could not load teams."
 msgstr "No se pudieron cargar los equipos."
+
+msgid "Could not load the changes."
+msgstr "No se pudieron cargar los cambios."
+
+msgid "Could not load the pull requests."
+msgstr "No se pudieron cargar las pull requests."
+
+msgid "Could not load the sessions"
+msgstr "No se pudieron cargar las sesiones"
 
 msgid "Could not load this diff"
 msgstr "No se pudo cargar este diff"
@@ -6465,6 +6523,9 @@ msgstr "No se pudo cargar este archivo."
 
 msgid "Could not load this pull request."
 msgstr "No se pudo cargar esta pull request."
+
+msgid "Could not load workspaces"
+msgstr "No se pudieron cargar los espacios de trabajo"
 
 msgid "Could not load your agent accounts."
 msgstr "No se pudieron cargar las cuentas de tus agentes."
@@ -6546,6 +6607,9 @@ msgstr "No se pudo registrar el espacio de trabajo en la nube"
 
 msgid "Could not record environment"
 msgstr "No se pudo guardar el entorno"
+
+msgid "Could not refresh this pull request."
+msgstr "No se pudo actualizar esta pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "No se pudo reinstalar {name}"
@@ -7736,12 +7800,6 @@ msgstr "Eliminar de todos modos"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Eliminar de todos modos omitirá por completo el script de limpieza."
 
-msgid "Delete archived workspaces"
-msgstr "Eliminar espacios de trabajo archivados"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Eliminar los espacios de trabajo archivados en este dispositivo"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Eliminar el comando {0}"
@@ -7776,6 +7834,9 @@ msgstr "Eliminar imagen"
 
 msgid "Delete message"
 msgstr "Eliminar mensaje"
+
+msgid "Delete mine…"
+msgstr "Eliminar los míos…"
 
 msgid "Delete organization"
 msgstr "Eliminar la organización"
@@ -10449,11 +10510,17 @@ msgstr "Git y worktrees"
 msgid "Git author name"
 msgstr "Nombre del autor de Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Se conservan las ramas de Git. Se perderán los archivos que Git ignora."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git no puede ejecutarse en esta ubicación. Elige otra ubicación e inténtalo de nuevo."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git no puede ejecutarse hasta que aceptes la licencia de Xcode. Ejecuta sudo xcodebuild -license en Terminal y vuelve a intentarlo."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git no puede guardar un repositorio anidado o un submódulo junto con el resto de este espacio de trabajo."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git aún no está instalado en este Mac. Instala las Command Line Tools de Apple y vuelve a intentarlo."
@@ -11158,10 +11225,6 @@ msgstr "Vista previa de la imagen de {0}. Haz zoom con más y menos, desplázate
 
 msgid "Images"
 msgstr "Imágenes"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Inmediatamente"
 
 msgid "Impersonates someone"
 msgstr "Suplanta a alguien"
@@ -12647,9 +12710,6 @@ msgstr "cargar la configuración del agente"
 msgid "Load diff"
 msgstr "Cargar el diff"
 
-msgid "Load earlier messages"
-msgstr "Cargar los mensajes anteriores"
-
 msgid "Load more"
 msgstr "Cargar más"
 
@@ -12767,6 +12827,9 @@ msgstr "Las cuentas locales solo funcionan en este host. Usa Gestionada para los
 
 msgid "Local and cloud"
 msgstr "Local y en la nube"
+
+msgid "Local commits"
+msgstr "Commits locales"
 
 msgid "Local Device"
 msgstr "Dispositivo local"
@@ -13517,6 +13580,9 @@ msgstr "Mover a"
 msgid "Move to {companyName} in minutes."
 msgstr "Pásate a {companyName} en minutos."
 
+msgid "Move to another machine"
+msgstr "Mover a otra máquina"
+
 msgid "Move to background"
 msgstr "Mover a segundo plano"
 
@@ -13714,6 +13780,9 @@ msgstr "Te necesita"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "Repositorio anidado"
+
 msgid "Network"
 msgstr "Red"
 
@@ -13799,9 +13868,6 @@ msgstr "Carpeta nueva..."
 
 msgid "New group"
 msgstr "Nuevo grupo"
-
-msgid "New group from workspace"
-msgstr "Nuevo grupo desde el espacio de trabajo"
 
 msgid "New group name…"
 msgstr "Nombre del nuevo grupo…"
@@ -18789,9 +18855,6 @@ msgstr "Reanudando sesión de chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Se reanuda en {resumeSeconds} s"
 
-msgid "Retention expired"
-msgstr "Plazo de conservación vencido"
-
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -19273,6 +19336,9 @@ msgstr "Guardar las preferencias"
 
 msgid "Save profile"
 msgstr "Guardar perfil"
+
+msgid "Save setting"
+msgstr "Guardar ajuste"
 
 msgid "save the agent"
 msgstr "guardar el agente"
@@ -22776,9 +22842,6 @@ msgstr "Estas carpetas aún tienen tus archivos, pero no se pasaron solas al nue
 msgid "These ports are still in use"
 msgstr "Estos puertos siguen en uso"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Superan el nuevo límite, así que este dispositivo elimina sus carpetas en los próximos minutos. Las ramas se conservan y los cambios sin commit se guardan. Los archivos que git ignora se pierden."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Funcionan con las suscripciones y claves que ya tienes."
 
@@ -22938,6 +23001,9 @@ msgstr "Este dispositivo"
 
 msgid "this device ({id})"
 msgstr "este dispositivo ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Este dispositivo no pudo completar la limpieza. Volverá a intentarlo."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Este dispositivo no está conectado al relay de Paradev, así que se omitirán las ejecuciones de las automatizaciones."
@@ -23176,6 +23242,12 @@ msgstr "Esta programación no es válida."
 
 msgid "This screen doesn't exist"
 msgstr "Esta pantalla no existe"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Esta sesión tiene commits locales. Incluso el commit inicial cuenta."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Esta sesión tiene cambios sin confirmar. Restáurala para revisarlos."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Este espacio de trabajo de Slack ya está conectado por {owner}. Pídele que lo desconecte primero."

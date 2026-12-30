@@ -26,6 +26,7 @@ const MATERIAL_SYMBOL: Record<ToolbarIconName, string> = {
 	fix: "build",
 	jumpToFile: "find_in_page",
 	link: "link",
+	menu: "menu",
 	mic: "mic/fill1",
 	micOff: "mic_off/fill1",
 	more: "more_horiz",

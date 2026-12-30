@@ -1,3 +1,4 @@
+import { CODEX_IMAGE_ENDPOINT_ENV } from "@superset/agent-setup/codex-image-hook";
 import {
 	getBinDir,
 	getToolsBinDir,
@@ -78,6 +79,15 @@ function withoutReplacedKeys(
 }
 
 /**
+ * Not SUPERSET_HOST_AGENT_HOOK_URL: the status hooks read that one, and a chat
+ * reports its own status.
+ */
+function codexImageEndpoint(): Record<string, string> {
+	const port = process.env.HOST_SERVICE_PORT || process.env.PORT;
+	return port ? { [CODEX_IMAGE_ENDPOINT_ENV]: `http://127.0.0.1:${port}` } : {};
+}
+
+/**
  * A chat agent is launched with the env a terminal would launch it with, so
  * the same CLI resolves the same tools and auth either way. `~/.paradev/bin`
  * leads PATH because a terminal picks that up from the shell bootstrap, which
@@ -125,6 +135,7 @@ export async function buildChatAgentEnv(options: {
 			}),
 			overlay,
 		),
+		...codexImageEndpoint(),
 		...overlay,
 	});
 }

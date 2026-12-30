@@ -3509,6 +3509,30 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("stores a cut copy of a large Codex MCP result", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const text = `HEAD${"x".repeat(1_000_000)}TAIL`;
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-rows",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "neon", tool: "run_sql", arguments: {} },
+			rawOutput: { result: { content: [{ type: "text", text }] }, error: null },
+			status: "completed",
+		});
+		await flush();
+		const call = itemsOf(events).find((i) => i.kind === "tool_call");
+		expect(call).toMatchObject({
+			toolName: "neon/run_sql",
+			status: "completed",
+			content: [{ type: "text", text: expect.stringMatching(/^HEAD.*TAIL$/s) }],
+		});
+		expect(JSON.stringify(call).length).toBeLessThan(110_000);
+		await adapter.dispose();
+	});
+
 	it("refreshes the inferred body when a sparse MCP failure replaces progress", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);

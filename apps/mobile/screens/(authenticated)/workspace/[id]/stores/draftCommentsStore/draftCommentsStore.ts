@@ -25,7 +25,8 @@ interface DraftCommentsStore {
 	addComment: (workspaceId: string, comment: DraftComment) => void;
 	updateComment: (workspaceId: string, id: string, body: string) => void;
 	removeComment: (workspaceId: string, id: string) => void;
-	clearWorkspace: (workspaceId: string) => void;
+	/** Drafts added or edited after the send began were not in it, so they stay. */
+	removeSent: (workspaceId: string, sent: readonly DraftComment[]) => void;
 }
 
 export const useDraftCommentsStore = create<DraftCommentsStore>()(
@@ -60,11 +61,13 @@ export const useDraftCommentsStore = create<DraftCommentsStore>()(
 						).filter((comment) => comment.id !== id),
 					},
 				})),
-			clearWorkspace: (workspaceId) =>
+			removeSent: (workspaceId, sent) =>
 				set((state) => ({
 					commentsByWorkspace: {
 						...state.commentsByWorkspace,
-						[workspaceId]: [],
+						[workspaceId]: (
+							state.commentsByWorkspace[workspaceId] ?? []
+						).filter((comment) => !sent.includes(comment)),
 					},
 				})),
 		}),

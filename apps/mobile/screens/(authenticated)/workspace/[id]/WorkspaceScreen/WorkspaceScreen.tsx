@@ -34,6 +34,7 @@ import {
 	Plus,
 	SquareTerminal,
 	TriangleAlert,
+	WifiOff,
 } from "lucide-react-native";
 import {
 	useCallback,
@@ -56,6 +57,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-input";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
@@ -68,6 +70,7 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
+import { useSession } from "@/lib/auth/client";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
@@ -151,6 +154,7 @@ import {
 import { useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
+import { useSessionsFailed } from "../hooks/useSessionsFailed";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useStoredChats } from "../hooks/useStoredChats";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
@@ -188,6 +192,7 @@ import { CloudWorkspaceRefusedState } from "./components/CloudWorkspaceRefusedSt
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
+import { WorkspaceDrawerButton } from "./components/WorkspaceDrawerButton";
 import {
 	type WorkspaceHeaderActions,
 	WorkspaceHeaderToolbar,
@@ -209,6 +214,7 @@ import {
 } from "./utils/pendingLaunch";
 import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
+import { refreshHost } from "./utils/refreshHost";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -274,8 +280,20 @@ export function WorkspaceScreen() {
 	const router = useRouter();
 	const navigation =
 		useNavigation<NativeStackNavigationProp<Record<string, WorkspaceParams>>>();
+	// A back-swipe unmounts this screen without clearing the pending entry, so
+	// the check needs its own liveness signal before it acts on the answer.
+	const screenLive = useRef(true);
+	useEffect(() => {
+		screenLive.current = true;
+		return () => {
+			screenLive.current = false;
+		};
+	}, []);
+	// The route can outlive this screen and show another workspace.
 	const setScreenParams = useCallback(
-		(next: { tab?: string; fresh?: string }) => navigation.setParams(next),
+		(next: { tab?: string; fresh?: string }) => {
+			if (screenLive.current) navigation.setParams(next);
+		},
 		[navigation],
 	);
 	const insets = useSafeAreaInsets();
@@ -301,6 +319,7 @@ export function WorkspaceScreen() {
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
+		hostUnchecked,
 	} = useWorkspaceHost(id ?? null, { refresh: true, wake: true });
 	const { isResolved, canManagePlan, openBillingSettings } = useUpgrade();
 	const refusedForPlan = cloud !== null && sandboxRefusal !== null;
@@ -308,6 +327,8 @@ export function WorkspaceScreen() {
 		if (refusedForPlan && isResolved && !canManagePlan)
 			recordUpgradeIntent("cloud-workspaces");
 	}, [refusedForPlan, isResolved, canManagePlan]);
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
@@ -414,6 +435,11 @@ export function WorkspaceScreen() {
 		failed: terminalsFailed,
 		empty: rows.length === 0,
 		settling: wakeSettling,
+	});
+	const sessionsFailed = useSessionsFailed({
+		workspaceId: id ?? null,
+		ready: terminalsReady,
+		failed: terminalsFailed,
 	});
 	const unknownSessions = sessionsUnknown({
 		listed,
@@ -524,15 +550,6 @@ export function WorkspaceScreen() {
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
-	// A back-swipe unmounts this screen without clearing the pending entry, so
-	// the check needs its own liveness signal before it acts on the answer.
-	const screenLive = useRef(true);
-	useEffect(() => {
-		screenLive.current = true;
-		return () => {
-			screenLive.current = false;
-		};
-	}, []);
 	const isCreating =
 		!!pendingCreate && !pendingCreate.failure && rows.length === 0;
 	const workspaceResolved = workspace !== null;
@@ -852,9 +869,8 @@ export function WorkspaceScreen() {
 		openedAt: openStart?.at,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	const chatPath =
-		cloud !== null &&
-		(tabKind === "chat" || storedChat.isChat || storedChat.loading);
+	const waitLabel =
+		tabKind === "chat" ? t({ message: "Loading chat" }) : undefined;
 	const queuePrompt = useCallback(
 		(content: UserContent[]) => {
 			if (activeTerminalId)
@@ -1002,7 +1018,8 @@ export function WorkspaceScreen() {
 		kind:
 			refusal || archivedCloud || hostCompatibility.incompatible
 				? null
-				: (tabKind ?? (chatPath ? "unknown" : null)),
+				: (tabKind ??
+					(cloud !== null && storedChat.loading ? "unknown" : null)),
 		listed: activeRow !== undefined,
 		creating:
 			isCreating ||
@@ -1251,9 +1268,7 @@ export function WorkspaceScreen() {
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true);
-		await queryClient
-			.refetchQueries({ queryKey: ["host-service", "workspaces", "list"] })
-			.catch(() => {});
+		await refreshHost(queryClient);
 		invalidateTerminals();
 		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
 		setRefreshing(false);
@@ -1788,6 +1803,7 @@ export function WorkspaceScreen() {
 						}),
 					}}
 				/>
+				<WorkspaceDrawerButton />
 				{createFailed && pendingCreate.failure ? (
 					<WorkspaceCreateFailedState
 						subtitle={subtitle}
@@ -1837,6 +1853,7 @@ export function WorkspaceScreen() {
 				}}
 			/>
 
+			<WorkspaceDrawerButton />
 			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
 			{workspace || cloud ? (
 				<WorkspaceHeaderToolbar
@@ -1846,6 +1863,11 @@ export function WorkspaceScreen() {
 					badge={sessionsBadge}
 					pinned={pinned}
 					cloud={!!cloud}
+					canDelete={
+						!!viewerId &&
+						(cloud ? cloud.createdByUserId : workspace?.createdByUserId) ===
+							viewerId
+					}
 					actions={headerActions}
 				/>
 			) : null}
@@ -1981,6 +2003,7 @@ export function WorkspaceScreen() {
 								notice={unreachableNotice}
 								pendingPrompts={pendingPrompts}
 								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
+								loading={storedChat.loading}
 								truncated={storedChat.truncated}
 								hasOlder={storedChat.hasOlder}
 								onLoadOlder={storedChat.loadOlder}
@@ -1988,7 +2011,7 @@ export function WorkspaceScreen() {
 								workspaceId={id}
 							/>
 						) : kindPending && !sandboxUnreachable ? (
-							<WorkspaceWaitState quiet={chatPath} />
+							<WorkspaceWaitState label={waitLabel} />
 						) : activeTerminalId && host && id ? (
 							<>
 								<TerminalWebView
@@ -2054,7 +2077,27 @@ export function WorkspaceScreen() {
 								unreachable={sandboxUnreachable}
 								onRetry={retrySandbox}
 								retrying={sandboxRetrying}
-								quiet={chatPath}
+								waitLabel={waitLabel}
+							/>
+						) : sessionsFailed && host && !cloud ? (
+							<WorkspacePlaceholder
+								action={
+									<Pressable
+										accessibilityRole="button"
+										accessibilityState={{ busy: refreshing }}
+										className="bg-secondary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
+										disabled={refreshing}
+										onPress={() => void onRefresh()}
+									>
+										<Text className="font-medium text-[15px]">
+											<Trans>Try again</Trans>
+										</Text>
+									</Pressable>
+								}
+								icon={TriangleAlert}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({ message: "Could not load the sessions" })}
 							/>
 						) : isResolving ||
 							((!terminalsReady ||
@@ -2062,7 +2105,33 @@ export function WorkspaceScreen() {
 								!tabsHydrated ||
 								(cloud && terminalsFailed && rows.length === 0)) &&
 								host) ? (
-							<WorkspaceWaitState quiet={chatPath} />
+							<WorkspaceWaitState label={waitLabel} />
+						) : hostUnchecked ? (
+							<WorkspacePlaceholder
+								action={
+									<Button
+										disabled={refreshing}
+										onPress={onRefresh}
+										variant="secondary"
+									>
+										<Text>
+											{refreshing
+												? t({ message: "Checking…" })
+												: t({ message: "Try again" })}
+										</Text>
+									</Button>
+								}
+								body={t({
+									message:
+										"We couldn’t reach this host. Check your connection and try again.",
+								})}
+								icon={WifiOff}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "Can’t check this workspace’s host",
+								})}
+							/>
 						) : !host ? (
 							<WorkspacePlaceholder
 								body={t({

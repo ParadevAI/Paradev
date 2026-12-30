@@ -19,6 +19,7 @@ import {
 	sandboxBearer,
 	sandboxSocketToken,
 } from "../sandbox-access";
+import { chatFetch } from "./notServed";
 
 export interface ChatHost {
 	organizationId: string;
@@ -36,6 +37,7 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 			transportRetryLink(),
 			httpLink({
 				url: `${hostUrl}/chat-v3/trpc`,
+				fetch: chatFetch,
 				headers: async (): Promise<Record<string, string>> => {
 					const bearer = await sandboxBearer(hostUrl, getJwt);
 					return bearer ? { Authorization: `Bearer ${bearer}` } : {};

@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from "react";
-import { type LoadClock, LoadClockContext } from "../../../useLoadClock";
+import { LoadClockProvider } from "../../../../components/LoadClockProvider";
+import type { LoadClock } from "../../../useLoadClock";
 import type { ChatOpenProgress } from "../../utils/chatOpenTracker";
 
 type Report = (progress: ChatOpenProgress) => void;
@@ -17,9 +18,9 @@ export function ChatOpenProvider({
 	children: ReactNode;
 }) {
 	return (
-		<LoadClockContext.Provider value={clock.at}>
+		<LoadClockProvider openedAt={clock.at}>
 			<ReportContext.Provider value={report}>{children}</ReportContext.Provider>
-		</LoadClockContext.Provider>
+		</LoadClockProvider>
 	);
 }
 

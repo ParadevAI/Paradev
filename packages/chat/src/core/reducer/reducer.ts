@@ -184,12 +184,14 @@ function applyEnvelope(draft: Draft, envelope: Envelope): void {
 
 export function reduceMany(
 	prev: SessionSnapshot,
-	envelopes: readonly Envelope[],
+	envelopes: Iterable<Envelope>,
 ): SessionSnapshot {
-	if (envelopes.length === 0) return prev;
-	const draft = startDraft(prev);
-	for (const envelope of envelopes) applyEnvelope(draft, envelope);
-	return finishDraft(draft);
+	let draft: Draft | null = null;
+	for (const envelope of envelopes) {
+		draft ??= startDraft(prev);
+		applyEnvelope(draft, envelope);
+	}
+	return draft ? finishDraft(draft) : prev;
 }
 
 export function reduce(

@@ -86,7 +86,7 @@ export const PausedByLimit: Story = {
 	args: { paused: true, pausedByLimit: true },
 };
 
-/** A prompt with only a file has no label in the queue. */
+/** A prompt with only a file shows the file name. */
 export const AttachmentOnly: Story = {
 	args: { prompts: [ATTACHMENT_ONLY, ...PROMPTS] },
 };

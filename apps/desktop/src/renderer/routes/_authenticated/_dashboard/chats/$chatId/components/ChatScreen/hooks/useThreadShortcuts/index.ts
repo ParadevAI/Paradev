@@ -1,1 +1,1 @@
-export { useThreadShortcuts } from "./useThreadShortcuts";
+export { useNewThreadHotkey, useThreadShortcuts } from "./useThreadShortcuts";

@@ -95,17 +95,6 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
-	it("keeps a newly pinned linked account if the local login goes away", () => {
-		const linked = account({ accountKey: "router:work" });
-		const merged = { ...linked, login: account({ quotaIdentity: "team" }) };
-		const ids = railUsageAccounts([merged], "claude").map(({ id }) => id);
-		expect(
-			selectRailUsage([linked], null, {
-				selectedAccounts: { claude: ids },
-			}),
-		).toHaveLength(1);
-	});
-
 	it("keeps all readable providers when the user selects all", () => {
 		const entries = selectRailUsage(
 			[
@@ -162,18 +151,21 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
-	it("keeps both local and linked pins when the linked accounts arrive", () => {
-		const login = account({ accountKey: "work", quotaIdentity: "team" });
-		const linked = account({ accountKey: "router:work" });
-		const merged = { ...linked, login };
-		for (const previous of [login, linked]) {
-			const ids = railUsageAccounts([previous], "claude").map(({ id }) => id);
-			const entries = selectRailUsage([merged], null, {
-				selectedAccounts: { claude: ids },
-			});
-			expect(entries.map(({ account }) => account.accountKey)).toEqual([
-				"router:work",
-			]);
+	it("keeps a pin on its row when a managed account and a local login of one subscription change places", () => {
+		const managed = account({ accountKey: "router:work" });
+		const local = account({ accountKey: "work", quotaIdentity: "team" });
+		for (const pinned of [managed, local]) {
+			const ids = railUsageAccounts([pinned], "claude").map(({ id }) => id);
+			for (const accounts of [
+				[managed, local],
+				[local, managed],
+			]) {
+				expect(
+					selectRailUsage(accounts, null, {
+						selectedAccounts: { claude: ids },
+					}).map((entry) => entry.account.accountKey),
+				).toEqual([pinned.accountKey]);
+			}
 		}
 	});
 

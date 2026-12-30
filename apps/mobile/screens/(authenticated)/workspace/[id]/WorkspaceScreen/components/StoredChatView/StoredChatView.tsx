@@ -10,6 +10,7 @@ import { useColumnInset } from "@/lib/layout";
 import { ChatBodiesProvider } from "../../../components/ChatBodiesProvider";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { WorkspaceWaitState } from "../../../components/WorkspaceWaitState";
 import {
 	useChatOpenReport,
 	useRowsDrawn,
@@ -22,14 +23,16 @@ import {
 	type TextRow,
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
+import {
+	OLDER_PAGES_KEEP_POSITION,
+	useLoadOlderOnStart,
+} from "../../../hooks/useLoadOlderOnStart";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import type { ActivityBodies } from "../../../stores/chatActivityStore";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
-import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
 const ignore = () => {};
 const noOlder = async () => false;
-const OLDER_PAGES_KEEP_POSITION = { data: true, size: true };
 
 export function StoredChatView({
 	workspaceId,
@@ -37,6 +40,7 @@ export function StoredChatView({
 	snapshot,
 	pendingPrompts,
 	history,
+	loading = false,
 	truncated = false,
 	hasOlder = false,
 	onLoadOlder = noOlder,
@@ -52,6 +56,7 @@ export function StoredChatView({
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	history: "loaded" | "failed" | "retrying";
+	loading?: boolean;
 	truncated?: boolean;
 	hasOlder?: boolean;
 	onLoadOlder?: () => Promise<boolean>;
@@ -167,6 +172,11 @@ export function StoredChatView({
 						refreshing={refreshing}
 						renderItem={renderRow}
 					/>
+					{loading && textRows.length === 0 ? (
+						<View className="absolute inset-0" pointerEvents="none">
+							<WorkspaceWaitState label={t({ message: "Loading chat" })} />
+						</View>
+					) : null}
 				</View>
 			</ChatBodiesProvider>
 			{notice ? <ChatNotice {...notice} /> : null}

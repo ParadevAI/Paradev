@@ -12,6 +12,7 @@ import {
 	createBasicScenario,
 	createProjectScenario,
 } from "../helpers/scenarios";
+import { seedWorkspace } from "../helpers/seed";
 
 describe("workspaceCreation.adopt integration", () => {
 	let dispose: (() => Promise<void>) | undefined;
@@ -108,6 +109,48 @@ describe("workspaceCreation.adopt integration", () => {
 		}
 	});
 
+	test("a teammate conflict leaves the renamed archive and all earlier conflicts untouched", async () => {
+		const scenario = await createProjectScenario({
+			hostOptions: { apiOverrides: cloudFlows.workspaceCreateOk() },
+		});
+		dispose = scenario.dispose;
+		const { host, projectId, repo } = scenario;
+		const worktreePath = join(repo.repoPath, ".worktrees", "renamed");
+		const branch = "feature/renamed";
+		await repo.git.raw(["worktree", "add", "-b", branch, worktreePath]);
+		const archived = seedWorkspace(host, {
+			projectId,
+			branch: "old",
+			worktreePath,
+		});
+		host.db
+			.update(workspaces)
+			.set({ archivedAt: 1, archiveReason: "user" })
+			.where(eq(workspaces.id, archived.id))
+			.run();
+		const duplicate = seedWorkspace(host, {
+			projectId,
+			branch,
+			worktreePath: `${worktreePath}-stale`,
+		});
+		seedWorkspace(host, {
+			projectId,
+			branch,
+			worktreePath: `${worktreePath}-other`,
+			createdByUserId: "other",
+		});
+		await expect(
+			host.trpc.workspaceCreation.adopt.mutate({
+				projectId,
+				branch,
+				worktreePath,
+				workspaceName: "adopt",
+			}),
+		).rejects.toMatchObject({ data: { code: "FORBIDDEN" } });
+		const rows = host.db.select().from(workspaces).all();
+		expect(rows.find((r) => r.id === archived.id)?.archiveReason).toBe("user");
+		expect(rows.some((r) => r.id === duplicate.id)).toBe(true);
+	});
 	test("adopts a worktree at an explicit path, creates cloud row + local row", async () => {
 		const scenario = await createProjectScenario({
 			hostOptions: { apiOverrides: cloudFlows.workspaceCreateOk() },

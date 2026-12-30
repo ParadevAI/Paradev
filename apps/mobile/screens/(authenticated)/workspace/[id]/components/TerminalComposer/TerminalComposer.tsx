@@ -15,6 +15,7 @@ import type {
 	PromptInputAttachmentItem,
 	PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
+import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { errorCopy } from "@/lib/errors";
 import { posthog } from "@/lib/posthog";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
@@ -181,7 +182,8 @@ export const TerminalComposer = forwardRef<
 					divider: key.divider,
 				}));
 
-	const submit = async ({ text, attachments: files }: PromptInputMessage) => {
+	const submit = async ({ text, attachments: held }: PromptInputMessage) => {
+		const files = allowAttachments ? await waitForPrepared(draftKey, held) : [];
 		let body = text;
 		let sent: PromptInputAttachmentItem[] | undefined;
 		// The tray is shared across tabs, so files attached in an agent session
@@ -294,9 +296,11 @@ export const TerminalComposer = forwardRef<
 										? ("image" as const)
 										: ("file" as const),
 								name: item.name,
-								progress: uploads[item.id]?.fileId
-									? undefined
-									: uploads[item.id]?.progress,
+								progress: item.preparing
+									? 0
+									: uploads[item.id]?.fileId
+										? undefined
+										: uploads[item.id]?.progress,
 								failed: uploads[item.id]?.error !== undefined,
 							}))
 						: []

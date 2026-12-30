@@ -14,6 +14,8 @@ import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useAr
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useNow } from "renderer/hooks/useNow";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
+import { ArchivedRetentionSetting } from "renderer/routes/_authenticated/components/ArchivedRetentionSetting";
+import { archivedDeletesAt } from "renderer/routes/_authenticated/components/ArchivedRetentionSetting/utils/archivedDeletesAt";
 import { useCurrentViewFilters } from "../../hooks/useCurrentViewFilters";
 import {
 	EMPTY_VIEW_FILTERS,
@@ -33,10 +35,8 @@ import {
 	WORKSPACE_ROW_HEIGHT,
 	WORKSPACE_ROW_OVERSCAN,
 } from "../WorkspaceRowLayout/constants";
-import { ArchivedRetentionSetting } from "./components/ArchivedRetentionSetting";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
-import { archivedDeletesAt } from "./utils/archivedDeletesAt";
 
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
@@ -68,7 +68,15 @@ export function ArchivedWorkspacesList({
 	const hasFilters =
 		period !== "all" || !sameViewFilters(filters, EMPTY_VIEW_FILTERS);
 	const isFiltered = searchQuery.trim() !== "" || hasFilters;
-	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
+	const hostUrl = useHostUrl(null);
+	const retention = useArchivedWorkspaceRetention(hostUrl, {
+		watchCleanup: true,
+	});
+	const { hours, overrides, skipped } = retention;
+	const skippedById = useMemo(
+		() => new Map(skipped?.map((row) => [row.id, row])),
+		[skipped],
+	);
 	const rows = useMemo(
 		() => filterArchives(archivedWorkspaces, period, now),
 		[archivedWorkspaces, period, now],
@@ -115,7 +123,18 @@ export function ArchivedWorkspacesList({
 								</span>
 							)}
 							<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-								<ArchivedRetentionSetting />
+								{retention.supported && (
+									<>
+										<span className="text-[11px] text-muted-foreground">
+											<Trans>Automatically delete my archives</Trans>
+										</span>
+										<ArchivedRetentionSetting
+											key={JSON.stringify([hostUrl, retention.userId])}
+											retention={retention}
+											triggerClassName="h-7! w-auto gap-1.5 px-2 text-xs"
+										/>
+									</>
+								)}
 								<DeleteArchivedWorkspacesButton
 									workspaces={rows}
 									disabled={searchPending}
@@ -153,6 +172,10 @@ export function ArchivedWorkspacesList({
 						{virtualizer.getVirtualItems().map((virtualItem) => {
 							const workspace = rows[virtualItem.index];
 							if (!workspace) return null;
+							const isMine =
+								workspace.isCreatedByCurrentUser &&
+								workspace.hostType === "local-device";
+							const skip = isMine ? skippedById.get(workspace.id) : undefined;
 							return (
 								<div
 									key={virtualItem.key}
@@ -164,10 +187,16 @@ export function ArchivedWorkspacesList({
 									<ArchivedWorkspaceRow
 										workspace={workspace}
 										now={now}
-										deletesAt={archivedDeletesAt(workspace, {
-											hours,
-											overrides,
-										})}
+										cleanupReason={
+											skip?.archivedAt === workspace.archivedAt
+												? skip?.reason
+												: undefined
+										}
+										deletesAt={
+											isMine
+												? archivedDeletesAt(workspace, { hours, overrides })
+												: null
+										}
 									/>
 								</div>
 							);

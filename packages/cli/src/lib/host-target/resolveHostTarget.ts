@@ -50,7 +50,7 @@ export interface ResolveHostTargetOptions {
 	userJwt: string;
 	/** Resolves the relay a remote host is on; unused for local targets. */
 	api: ApiClient;
-	/** Trades an API key for the JWT the relay takes. */
+	/** Trades an API key for a user JWT. */
 	fetchImpl?: typeof fetch;
 }
 
@@ -59,7 +59,6 @@ export async function resolveHostTarget(
 ): Promise<ResolvedHostTarget> {
 	const localHostId = getHostId();
 	const targetHostId = options.requestedHostId;
-	const userId = readJwtSubject(options.userJwt);
 
 	if (targetHostId === localHostId) {
 		const manifest = readManifest(options.organizationId);
@@ -84,13 +83,23 @@ export async function resolveHostTarget(
 						url: `${manifest.endpoint}/trpc`,
 						maxURLLength: HOST_MAX_URL_LENGTH,
 						transformer: SuperJSON,
-						headers: {
-							Authorization: `Bearer ${manifest.authToken}`,
-							"x-superset-client-machine-id": localHostId,
-							[SUPERSET_LAUNCH_SOURCE_HEADER]: "cli",
-							// Names the user to the local host so it can stamp
-							// createdByUserId; the relay does this for remote hosts.
-							...(userId ? { [SUPERSET_USER_ID_HEADER]: userId } : {}),
+						headers: async ({ opList }) => {
+							const jwt = await jwtForApiKey(
+								options.userJwt,
+								options.fetchImpl,
+							).catch((error) => {
+								if (opList.some((op) => op.type !== "query")) throw error;
+								return "";
+							});
+							const userId = readJwtSubject(jwt);
+							return {
+								Authorization: `Bearer ${manifest.authToken}`,
+								"x-superset-client-machine-id": localHostId,
+								[SUPERSET_LAUNCH_SOURCE_HEADER]: "cli",
+								// Names the user to the local host so it can stamp
+								// createdByUserId; the relay does this for remote hosts.
+								...(userId ? { [SUPERSET_USER_ID_HEADER]: userId } : {}),
+							};
 						},
 					}),
 				],

@@ -10,6 +10,7 @@ import { useLayoutEffect, useRef } from "react";
 import { LuPlus } from "react-icons/lu";
 import { HotkeyTooltip } from "renderer/hotkeys";
 import { ChatFace } from "renderer/routes/_authenticated/_dashboard/chats/components/ChatFace";
+import { useNewThreadHotkey } from "../../../../hooks/useThreadShortcuts";
 import type { ThreadTabItem } from "../../../../hooks/useThreadTabItems";
 import { ThreadTab } from "./components/ThreadTab";
 import { ThreadTabIcon } from "./components/ThreadTabIcon";
@@ -41,6 +42,7 @@ export function ThreadTabs({
 	onNew,
 }: ThreadTabsProps) {
 	const { t } = useLingui();
+	const newThreadHotkey = useNewThreadHotkey();
 	const row = useRef<HTMLDivElement>(null);
 	const openTabs = tabs.length;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: another tab in front, or one more tab, can push the open one out of view
@@ -102,7 +104,7 @@ export function ThreadTabs({
 					))}
 				</OverflowFadeContainer>
 			</nav>
-			<HotkeyTooltip id="NEW_GROUP">
+			<HotkeyTooltip id={newThreadHotkey}>
 				<button
 					type="button"
 					aria-label={t({ message: "New thread" })}

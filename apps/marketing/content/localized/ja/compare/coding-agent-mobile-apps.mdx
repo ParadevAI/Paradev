@@ -2,7 +2,7 @@
 title: "コーディングエージェントのスマホアプリ比較 2026：Claude Code、Codexなどをスマートフォンから操作"
 description: "2026年にスマートフォンからコーディングエージェントを実行・確認する方法をすべて比較します。Paradev、ChatGPTのCodex、Cursor、Claude CodeのRemote Control、GitHub Copilot、Amp、Orca、Paseo、T3 Codeを取り上げます。"
 date: 2026-10-13
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-30
 type: "roundup"
 competitors:
   - codex-app
@@ -32,7 +32,7 @@ Androidスマートフォンで、Claude CodeとCodexを確認して返信でき
 
 どれか1つを選ぶ必要はありません。Paradevは本物のターミナルで本物の`claude` CLIを実行するため、Paradevで開始したセッションでもClaude CodeのRemote Controlはそのまま使えます。1つのエージェントとそのプッシュ通知にはベンダーのアプリを、複数のエージェントと複数のマシンをまとめて見るにはParadevを使うか、同じセッションで両方を使ってください。
 
-アプリには重要な違いがあります。スマートフォンが**自分のマシン上のエージェント**とやり取りするのか、**ベンダーのクラウド上のエージェント**とやり取りするのか、そして**1社のエージェント**だけに対応するのか、**あらゆるエージェント**に対応するのかです。各情報は2026年10月13日に各ベンダーのドキュメントと変更履歴で確認し、ParadevのRemote Control対応は2026年10月14日に再テストしました。Androidの対応状況は2026年12月7日に再確認しました。
+アプリには重要な違いがあります。スマートフォンが**自分のマシン上のエージェント**とやり取りするのか、**ベンダーのクラウド上のエージェント**とやり取りするのか、そして**1社のエージェント**だけに対応するのか、**あらゆるエージェント**に対応するのかです。各情報は2026年10月13日に各ベンダーのドキュメントと変更履歴で確認し、ParadevのRemote Control対応は2026年10月14日に再テストしました。Androidの対応状況は2026年12月7日に再確認し、Google Antigravityは2026年12月29日に追加しました。
 
 ---
 
@@ -46,6 +46,7 @@ Androidスマートフォンで、Claude CodeとCodexを確認して返信でき
 | **Claude Code** | Claude Code | 自分のコンピューター（Remote Control）またはAnthropicのクラウドセッション | iOSおよびAndroid向けClaudeアプリ |
 | **GitHub Copilot** | Copilot | Copilotのクラウドエージェント。CLIセッションの操作も可能 | iOSおよびAndroid向けGitHub Mobile |
 | **Amp** | Amp | Ampのクラウドマシン（orb）または自分のランナー | iPhone、iPad、Android |
+| **Google Antigravity** | Antigravityのエージェント | 自分のコンピューター（Remote Control）またはGoogleのクラウド（[Remote Agents](/compare/run-antigravity-remote-agents-in-parallel)） | iPhone、iPad、Android。EEA、英国、スイスでは利用不可 |
 | **Orca、Paseo、T3 Code** | 複数のエージェント | 自分のマシン | iOSとAndroid |
 
 ## AndroidスマートフォンからClaude CodeとCodexを確認できるアプリは？
@@ -61,7 +62,7 @@ Androidスマートフォンで、Claude CodeとCodexを確認して返信でき
 | **Paseo** | 対応 | 対応 | エージェントを実行するマシン上のPaseoデーモン | Google Play |
 | **T3 Code** | 対応 | 対応 | エージェントをインストールしてサインイン済みの、コンピューター上のT3 Code | Google Play |
 
-GitHub MobileとAmpもAndroidで動きますが、対象はCopilotとAmpです。Cursorの変更履歴に記載されているのはiOSアプリだけです。
+GitHub Mobile、Amp、Google AntigravityもAndroidで動きますが、対象はそれぞれCopilot、Amp、Antigravityです。Cursorの変更履歴に記載されているのはiOSアプリだけです。
 
 AndroidからParadevを使う手順：
 
@@ -111,6 +112,12 @@ GitHub.comまたはGitHub MobileからCopilot CLIのセッションを操作で�
 Ampのスレッドは、ターミナルUI、Web、デスクトップアプリ、iPhone、iPad、Androidアプリの間で引き継がれます。「orb」と呼ばれるクラウドマシンは、ノートパソコンを閉じたあとも作業を続けます。
 
 **向いている用途**：管理されたクラウドマシンを使いたいAmpユーザー。
+
+### Google Antigravity
+
+Googleは2026年12月21日に[AndroidとiOS向けのネイティブアプリを公開しました](https://antigravity.google/blog/antigravity-mobile)。Googleのクラウドで動くRemote Agentsを開始して進行を確認でき、Remote Controlを通じて自分のコンピューター上のAntigravityも操作できます。Android 14、iOS 26、iPadOS 26以降が必要です。
+
+**向いている用途**：EEA、英国、スイス以外のAntigravityユーザー。
 
 ### Orca、Paseo、T3 Code
 

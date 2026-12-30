@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useWorkspacePagesQuery } from "@/screens/(authenticated)/pages/hooks/usePages";
-import { PageCard } from "./components/PageCard";
+import { PageCard } from "../../../components/PageCard";
 
 /** The pages this workspace published, as Cursor's grid of cards. */
 export function WorkspacePages({
