@@ -129,7 +129,7 @@ exists only in this worktree, read the from-source CLI with
 `bun run --cwd packages/cli dev schema 2>/dev/null | jq ...`; it can list commands the installed
 CLI does not have yet.
 
-`superset sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
+`superset sessions` (`create`, `list`, `read`, `send`, `respond`, `close`, `resume`, `open`, `import`) is the
 chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
 cloud API instead. The host accepts only supported chat providers, with
 no fallback to `agents.run` or `terminal.*`; `superset agents` and
@@ -162,6 +162,7 @@ superset sessions list --local --workspace WORKSPACE_ID
 superset sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 superset sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --limit 50 --before '{"epoch":"EPOCH","seq":42}'
 superset sessions send --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --prompt "Continue"
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --request REQUEST_ID --allow
 superset sessions open --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 superset sessions close --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
 superset sessions resume --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
@@ -199,6 +200,43 @@ ends; `--mode steer` sends it at the running turn: an agent that supports steeri
 turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a
 steering agent declines waits in the queue. `sessions list` lists Paradev-saved sessions for the workspace;
 native provider discovery remains available in the chat header's history menu.
+
+### Answer a blocked chat
+
+A chat agent that needs a permission, an answer or a sign-in is `blocked`, and its request is a
+row in the chat, not a prompt on a screen. `terminals send --keys` cannot approve it. The request is
+in `pendingRequests` of `agents wait`, `sessions list`, `sessions read` and the host's
+`sessions.get`. Without `--json`, `agents wait` and `sessions list` end with the exact command that
+answers it.
+
+```bash
+superset agents wait --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --allow
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --decline --message "Use the staging database"
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --option OPTION_ID_OR_LABEL
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --answer "Blue"
+superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --field FIELD_ID=ANSWER --field OTHER_FIELD_ID=ANSWER
+```
+
+- `--request` may be left out when exactly one request is pending.
+- `--allow` and `--decline` pick the request's own one-time option, never a standing rule.
+  `--allow-session` works only when an option ends with the session. Name any other option with
+  `--option`; an `allow_always` option can write a rule that outlasts the chat.
+- `--cancel` dismisses a request. Some agents then stop the turn.
+- `--message` goes with a refusal. No ACP agent takes a reason with its decision, so the host sends
+  it as a prompt right after: into the running turn when the agent supports that, else as the next one.
+- The first answer wins. Under `--json` a refused answer carries `error.code`: `request_answered`,
+  `request_stale`, `request_unknown`, `request_ambiguous`, `no_pending_request`, `answer_invalid`
+  or `answer_not_taken`.
+- `--command-id UUID` makes a retry safe: the same one answers once and returns the first result.
+  The host keeps these results in memory, so a restart forgets them.
+
+`sessions send` never waits behind a request. A prompt that answers the one pending question answers
+it (`answered`), `--mode steer` cancels what blocks the agent and sends the prompt now
+(`cancelledRequestIds`), and any other prompt fails and names each request.
+
+A host without `sessions.respond` returns an update instruction. `agents wait` still returns
+`blocked` there, without `pendingRequests`.
 
 `sessions create`, `import` and `resume` also open the chat in a background tab of the host's
 desktop app when one is attached; a desktop never opens a chat by finding it. To show an existing

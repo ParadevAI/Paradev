@@ -1,5 +1,11 @@
-import { presetForAcpHarness } from "@superset/chat/core";
+import {
+	composerApprovals,
+	isBlockingApproval,
+	presetForAcpHarness,
+} from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
 import { cursorSchema } from "@superset/chat/protocol";
+import type { ChatRuntime } from "@superset/chat-runtime";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
@@ -18,7 +24,102 @@ import {
 	requireSessionWorkspace,
 	restartStoppedChat,
 } from "./session-service";
+import { CommandResults } from "./utils/commandResults";
+import { pendingApprovals, pendingRequests } from "./utils/pendingRequests";
+import { requestAnswerSchema } from "./utils/requestDecision";
+import { RequestError } from "./utils/requestError";
+import {
+	answerApproval,
+	decisionText,
+	respondToRequest,
+} from "./utils/respondToRequest";
 import { sessionsClientId } from "./utils/sessionsClientId";
+
+const commandResults = new WeakMap<ChatRuntime, CommandResults>();
+
+function resultsOf(chat: ChatRuntime): CommandResults {
+	const results = commandResults.get(chat) ?? new CommandResults();
+	commandResults.set(chat, results);
+	return results;
+}
+
+/**
+ * The apps' composer rule. Text that answers the one pending question answers
+ * it. Otherwise a steer cancels what blocks the agent, and a queued prompt is
+ * refused, as the turn it would wait for cannot end.
+ */
+async function sendPrompt(
+	chat: ChatRuntime,
+	input: {
+		workspaceId: string;
+		sessionId: string;
+		prompt: string;
+		mode?: "queue" | "steer";
+		commandId: string;
+	},
+) {
+	const { sessionId } = input;
+	const content: UserContent[] = [{ type: "text", text: input.prompt }];
+	const pending = pendingApprovals(chat, sessionId);
+	const { answer, blocking } = composerApprovals(pending, content);
+	const question = pending.find(({ id }) => id === answer?.id);
+	if (answer && question) {
+		try {
+			await answerApproval(chat, sessionId, question, answer.decision);
+		} catch (error) {
+			if (!(error instanceof RequestError)) throw error;
+			throw new TRPCError({ code: "CONFLICT", message: error.message });
+		}
+		return {
+			itemId: question.id,
+			queued: false,
+			steered: false,
+			answered: {
+				requestId: question.id,
+				title: question.title,
+				answer: decisionText(question, answer.decision),
+			},
+		};
+	}
+	const live = chat.live.get(sessionId);
+	const turn = live?.turn?.status === "running" ? live.turn : null;
+	const holding =
+		blocking.length || turn ? pending.filter(isBlockingApproval) : [];
+	if (input.mode !== "steer" && holding.length > 0)
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: [
+				"The prompt was not sent: the agent waits for an answer first.",
+				...holding.map(
+					({ id, title }) =>
+						`${title}\n  paradev sessions respond --workspace ${input.workspaceId} --session ${sessionId} --request ${id}`,
+				),
+				"Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer cancels the request and sends the prompt now.",
+			].join("\n"),
+		});
+	for (const { id } of blocking)
+		chat.commands.respondToApproval({
+			commandId: crypto.randomUUID(),
+			sessionId,
+			approvalId: id,
+			decision: { type: "cancel" },
+		});
+	const steer = input.mode === "steer" ? turn : null;
+	const result = chat.commands.prompt({
+		commandId: input.commandId,
+		sessionId,
+		clientId: sessionsClientId(input.commandId),
+		content,
+		...(steer ? { steer: { expectedTurnId: steer.id } } : {}),
+	});
+	return {
+		...result,
+		steered: steer !== null,
+		...(blocking.length
+			? { cancelledRequestIds: blocking.map(({ id }) => id) }
+			: {}),
+	};
+}
 
 const sessionInput = z.object({
 	workspaceId: z.string().uuid(),
@@ -68,20 +169,28 @@ export const sessionsRouter = router({
 		)
 		.query(({ ctx, input }) => {
 			requireSessionWorkspace(ctx, input.workspaceId);
-			return requireChatRuntime(ctx)
-				.commands.listSessions({
+			const chat = requireChatRuntime(ctx);
+			return chat.commands
+				.listSessions({
 					scopeId: input.workspaceId,
 					limit: input.limit,
 				})
-				.filter((session) => presetForAcpHarness(session.harness));
+				.filter((session) => presetForAcpHarness(session.harness))
+				.map((session) => ({
+					...session,
+					pendingRequests: pendingRequests(chat, session.sessionId),
+				}));
 		}),
 	get: protectedProcedure.input(sessionInput).query(({ ctx, input }) => {
-		const { chat: _chat, ...result } = requireChatSession(
+		const { chat, ...result } = requireChatSession(
 			ctx,
 			input.workspaceId,
 			input.sessionId,
 		);
-		return result;
+		return {
+			...result,
+			pendingRequests: pendingRequests(chat, input.sessionId),
+		};
 	}),
 	read: protectedProcedure
 		.input(
@@ -96,11 +205,16 @@ export const sessionsRouter = router({
 				input.workspaceId,
 				input.sessionId,
 			);
-			return chat.commands.getItems({
+			const page = chat.commands.getItems({
 				sessionId: input.sessionId,
 				limit: input.limit,
 				before: input.before,
 			});
+			if (!page.ok) return page;
+			return {
+				...page,
+				pendingRequests: pendingRequests(chat, input.sessionId),
+			};
 		}),
 	send: protectedProcedure
 		.input(
@@ -110,7 +224,7 @@ export const sessionsRouter = router({
 				mode: z.enum(["queue", "steer"]).optional(),
 			}),
 		)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const { chat, live } = requireChatSession(
 				ctx,
 				input.workspaceId,
@@ -123,18 +237,52 @@ export const sessionsRouter = router({
 						"This chat session is stopped. Resume it before sending a prompt.",
 				});
 			const commandId = input.commandId ?? crypto.randomUUID();
-			const turn =
-				input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
-			const steered = turn?.status === "running";
-			const result = chat.commands.prompt({
-				commandId,
-				sessionId: input.sessionId,
-				clientId: sessionsClientId(commandId),
-				content: [{ type: "text", text: input.prompt }],
-				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
-			});
+			const result = await resultsOf(chat).run(
+				`send:${input.sessionId}:${commandId}`,
+				() => sendPrompt(chat, { ...input, commandId }),
+			);
 			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
-			return { ...result, steered };
+			return result;
+		}),
+	/** Answers what the agent asks. First answer wins; a refused answer comes back as `ok: false`. */
+	respond: protectedProcedure
+		.input(
+			sessionInput.extend({
+				/** May be left out when exactly one request is pending. */
+				requestId: z.string().min(1).optional(),
+				answer: requestAnswerSchema,
+				/** Tells the agent why, with an answer that declines or cancels. */
+				message: z.string().optional(),
+				commandId: z.string().uuid().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { chat } = requireChatSession(
+				ctx,
+				input.workspaceId,
+				input.sessionId,
+			);
+			const commandId = input.commandId ?? crypto.randomUUID();
+			try {
+				const result = await resultsOf(chat).run(
+					`respond:${input.sessionId}:${commandId}`,
+					() => respondToRequest(chat, input),
+				);
+				return {
+					ok: true as const,
+					...result,
+					pendingRequests: pendingRequests(chat, input.sessionId),
+				};
+			} catch (error) {
+				if (!(error instanceof RequestError)) throw error;
+				return {
+					ok: false as const,
+					code: error.code,
+					message: error.message,
+					requestId: error.requestId ?? null,
+					pendingRequests: pendingRequests(chat, input.sessionId),
+				};
+			}
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
 		const { chat } = requireChatSession(

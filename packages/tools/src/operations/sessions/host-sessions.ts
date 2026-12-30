@@ -15,7 +15,10 @@ export const sessionIdInput = z
 		"Paradev chat session id, as returned by sessions_list or sessions_create.",
 	);
 
-export async function callSessions<T>(call: () => Promise<T>): Promise<T> {
+export async function callSessions<T>(
+	call: () => Promise<T>,
+	command = "paradev sessions",
+): Promise<T> {
 	try {
 		return await call();
 	} catch (error) {
@@ -24,7 +27,7 @@ export async function callSessions<T>(call: () => Promise<T>): Promise<T> {
 			/No procedure found on path "?sessions\./.test(error.message)
 		) {
 			throw new ToolError(
-				"This host is too old for `paradev sessions` — update host-service",
+				`This host is too old for \`${command}\` — update host-service`,
 				"Update host-service or the Paradev desktop app on that host",
 			);
 		}

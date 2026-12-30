@@ -12,7 +12,7 @@ export const agentsWait = defineOperation({
 	cli: ["agents", "wait"],
 	title: "Wait for agent",
 	description:
-		"Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working. Pass `terminalId` for an agent in a terminal, or `sessionId` for an agent launched as a chat (the `sessionId` agents_create returned for each). Returns the `state` it reached and the last hook event. Fails when the agent exited or the timeout passes. Use it after agents_create or terminals_send, then read the reply with terminals_read or agents_read (sessions_read for a chat).",
+		"Block until an agent reaches a state: settled (finished its turn or needs input), idle, blocked, or working. Pass `terminalId` for an agent in a terminal, or `sessionId` for an agent launched as a chat (the `sessionId` agents_create returned for each). Returns the `state` it reached and the last hook event, and for a `blocked` chat the `pendingRequests` it asks, which sessions_respond answers. Fails when the agent exited or the timeout passes. Use it after agents_create or terminals_send, then read the reply with terminals_read or agents_read (sessions_read for a chat).",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,
@@ -69,10 +69,23 @@ export const agentsWait = defineOperation({
 				"It exited, or the terminal was closed",
 			);
 		}
+		const { sessionId } = input;
+		const pendingRequests =
+			sessionId && state === "blocked"
+				? await host.sessions.get
+						.query({ workspaceId: input.workspaceId, sessionId })
+						.then((session) => session.pendingRequests)
+						.catch(() => undefined)
+				: undefined;
 		if (timedOut) {
+			const asked = pendingRequests?.map(({ id }) => id).join(", ");
 			throw new ToolError(
 				`Timed out after ${input.timeoutSeconds}s; agent is ${state}`,
-				"Wait longer, or check it with terminals read",
+				sessionId
+					? asked
+						? `It waits for an answer to request ${asked}. Read it with \`paradev sessions read\` and answer with \`paradev sessions respond\``
+						: "Wait longer, or check it with sessions read"
+					: "Wait longer, or check it with terminals read",
 			);
 		}
 		return {
@@ -80,8 +93,16 @@ export const agentsWait = defineOperation({
 			terminalId,
 			state,
 			lastEventType: observation.binding?.lastEventType ?? null,
+			...(pendingRequests ? { pendingRequests } : {}),
 		};
 	},
-	summary: (output) =>
-		`Agent in ${output.sessionId ? `chat session ${output.sessionId}` : `terminal ${output.terminalId}`} is ${output.state}`,
+	summary(output) {
+		if (!output.sessionId)
+			return `Agent in terminal ${output.terminalId} is ${output.state}`;
+		const unread =
+			output.state === "blocked" && !output.pendingRequests
+				? ". This host did not say what it asks: read it with `paradev sessions read`, and update host-service to answer from here"
+				: "";
+		return `Agent in chat session ${output.sessionId} is ${output.state}${unread}`;
+	},
 });

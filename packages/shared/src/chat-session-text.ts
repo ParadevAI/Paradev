@@ -2,7 +2,277 @@ export interface ChatSessionEnvelope {
 	event: { type: string } & Record<string, unknown>;
 }
 
+type RequestDecision =
+	| { type: "accept" | "accept_for_session" | "decline" | "cancel" }
+	| { type: "option"; optionId: string }
+	| { type: "form"; values: Record<string, string | string[]> };
+
+type RequestDetail =
+	| { type: "text"; text: string }
+	| {
+			type: "diff";
+			path: string;
+			oldText: string | null;
+			newText: string;
+			deleted?: boolean;
+	  }
+	| { type: "terminal"; command: string; output: string };
+
+export interface ChatRequestField {
+	id: string;
+	title?: string;
+	description?: string;
+	input: "single" | "multi" | "text" | "number" | "integer" | "boolean";
+	required?: boolean;
+	options?: { value: string; label: string; description?: string }[];
+}
+
+export interface ApprovalRequestItem {
+	id: string;
+	parentItemId?: string;
+	targetItemId: string | null;
+	startedAtMs: number;
+	title: string;
+	detail?: RequestDetail[];
+	reason?: string;
+	options?: {
+		optionId: string;
+		label: string;
+		kind?: "allow_once" | "allow_always" | "reject_once" | "reject_always";
+	}[];
+	form?: {
+		message: string;
+		fields: ChatRequestField[];
+		nonBlocking?: boolean;
+	};
+	link?: { url: string };
+	status: "pending" | "answered" | "stale";
+	decision?: RequestDecision;
+}
+
+export interface RequestedToolCall {
+	toolName: string;
+	toolKind: string;
+	title: string;
+	rawInput?: unknown;
+}
+
+/** What a chat agent asks before it goes on, as the CLI, MCP and host give it. */
+export interface ChatRequest {
+	id: string;
+	kind: "permission" | "question" | "sign_in";
+	status: ApprovalRequestItem["status"];
+	/** False for a question the agent keeps working beside. */
+	blocking: boolean;
+	title: string;
+	reason?: string;
+	tool?: {
+		name: string;
+		kind: string;
+		title: string;
+		command?: string;
+		input?: unknown;
+	};
+	detail: RequestDetail[];
+	options: {
+		id: string;
+		label: string;
+		kind?: NonNullable<ApprovalRequestItem["options"]>[number]["kind"];
+	}[];
+	fields: ChatRequestField[];
+	link?: string;
+	/** The subagent's tool call, when a subagent asks. */
+	parentItemId?: string;
+	requestedAtMs: number;
+	decision?: RequestDecision;
+}
+
+function shellCommand(input: unknown): string | undefined {
+	const command = (input as { command?: unknown } | null | undefined)?.command;
+	if (typeof command === "string") return command;
+	return Array.isArray(command) ? command.join(" ") : undefined;
+}
+
+export function chatRequest(
+	item: ApprovalRequestItem,
+	tool?: RequestedToolCall,
+): ChatRequest {
+	const command = shellCommand(tool?.rawInput);
+	return {
+		id: item.id,
+		kind: item.link ? "sign_in" : item.form ? "question" : "permission",
+		status: item.status,
+		blocking: item.form?.nonBlocking !== true,
+		title: item.title,
+		...(item.reason ? { reason: item.reason } : {}),
+		...(tool
+			? {
+					tool: {
+						name: tool.toolName,
+						kind: tool.toolKind,
+						title: tool.title,
+						...(command === undefined ? {} : { command }),
+						...(tool.rawInput === undefined ? {} : { input: tool.rawInput }),
+					},
+				}
+			: {}),
+		detail: item.detail ?? [],
+		options: (item.options ?? []).map(({ optionId, label, kind }) => ({
+			id: optionId,
+			label,
+			...(kind ? { kind } : {}),
+		})),
+		fields: item.form?.fields ?? [],
+		...(item.link ? { link: item.link.url } : {}),
+		...(item.parentItemId ? { parentItemId: item.parentItemId } : {}),
+		requestedAtMs: item.startedAtMs,
+		...(item.decision ? { decision: item.decision } : {}),
+	};
+}
+
+const HIDING_CHARS = /(?![\n\t])[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;
+const MAX_DETAIL_LINES = 40;
+
+/** Agent text decides an approval, so characters that could hide part of it show as escapes. */
+function visible(text: string): string {
+	return text.replace(
+		HIDING_CHARS,
+		(char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+	);
+}
+
+function indented(text: string): string[] {
+	const lines = visible(text).split("\n");
+	const shown = lines.slice(0, MAX_DETAIL_LINES);
+	const left = lines.length - shown.length;
+	return [
+		...shown.map((line) => `    ${line}`),
+		...(left > 0 ? [`    … ${left} more line(s), see --json`] : []),
+	];
+}
+
+function detailLines(detail: RequestDetail): string[] {
+	if (detail.type === "text") return indented(detail.text);
+	if (detail.type === "terminal") return indented(detail.command);
+	const prefixed = (sign: string, text: string | null) =>
+		text ? text.split("\n").map((line) => `${sign} ${line}`) : [];
+	return [
+		`  ${detail.deleted ? "delete" : "edit"}: ${visible(detail.path)}`,
+		...indented(
+			[...prefixed("-", detail.oldText), ...prefixed("+", detail.newText)].join(
+				"\n",
+			),
+		),
+	];
+}
+
+function fieldLines(field: ChatRequestField): string[] {
+	const about = [field.title, field.description].filter(Boolean).join(": ");
+	return [
+		`  field ${visible(field.id)} (${field.input}${field.required ? ", required" : ""})${about ? ` ${visible(about)}` : ""}`,
+		...(field.options ?? []).map(
+			(option) =>
+				`    - ${visible(option.label)}${option.value === option.label ? "" : ` [${visible(option.value)}]`}${option.description ? `: ${visible(option.description)}` : ""}`,
+		),
+	];
+}
+
+/** Fields that ask something themselves, without the free-text line beside a list of choices. */
+export function requestQuestions(
+	fields: readonly ChatRequestField[],
+): ChatRequestField[] {
+	return fields.filter(
+		(field) => !fields.some((other) => field.id === `${other.id}_custom`),
+	);
+}
+
+export function chatDecisionText(
+	decision: RequestDecision | undefined,
+	request: Pick<ChatRequest, "options" | "fields">,
+): string {
+	switch (decision?.type) {
+		case "accept":
+			return "allowed";
+		case "accept_for_session":
+			return "allowed for the session";
+		case "decline":
+			return "declined";
+		case "cancel":
+			return "cancelled";
+		case "option": {
+			const chosen = request.options.find(
+				(option) => option.id === decision.optionId,
+			);
+			return visible(chosen?.label ?? decision.optionId);
+		}
+		case "form":
+			return visible(
+				Object.entries(decision.values)
+					.map(([id, value]) => {
+						const options = request.fields.find(
+							(field) => field.id === id,
+						)?.options;
+						const answers = [value]
+							.flat()
+							.map(
+								(answer) =>
+									options?.find((option) => option.value === answer)?.label ??
+									answer,
+							)
+							.join(", ");
+						return requestQuestions(request.fields).length > 1
+							? `${id}: ${answers}`
+							: answers;
+					})
+					.join("; "),
+			);
+		default:
+			return "answered";
+	}
+}
+
+/** A request as text: everything needed to decide while it is open, its answer after. */
+export function chatRequestLines(request: ChatRequest): string[] {
+	const head = `[request:${request.kind}]`;
+	const title = visible(request.title);
+	if (request.status === "answered")
+		return [
+			`${head} ${title} -> ${chatDecisionText(request.decision, request)}`,
+		];
+	if (request.status === "stale")
+		return [`${head} ${title} -> closed without an answer`];
+	const command = request.tool?.command;
+	return [
+		`${head} PENDING ${title}`,
+		`  id: ${visible(request.id)}`,
+		...(request.tool ? [`  tool: ${visible(request.tool.name)}`] : []),
+		...(command ? ["  command:", ...indented(command)] : []),
+		...(request.tool &&
+		!command &&
+		request.fields.length === 0 &&
+		request.tool.input !== undefined
+			? ["  input:", ...indented(JSON.stringify(request.tool.input, null, 2))]
+			: []),
+		...(request.reason ? [`  reason: ${visible(request.reason)}`] : []),
+		...request.detail
+			.filter(
+				(detail) =>
+					detail.type !== "text" ||
+					(detail.text !== command && detail.text !== request.link),
+			)
+			.flatMap(detailLines),
+		...(request.link ? [`  link: ${visible(request.link)}`] : []),
+		...request.fields.flatMap(fieldLines),
+		...(request.options.length ? ["  options:"] : []),
+		...request.options.map(
+			(option) =>
+				`    - ${visible(option.label)} [${visible(option.id)}]${option.kind ? ` ${option.kind}` : ""}`,
+		),
+	];
+}
+
 interface ChatItem {
+	id?: string;
 	kind?: string;
 	text?: string;
 	title?: string;
@@ -11,7 +281,12 @@ interface ChatItem {
 	content?: Array<{ type?: string; text?: string; name?: string }>;
 }
 
-function envelopeLine(envelope: ChatSessionEnvelope): string | null {
+type ToolCalls = ReadonlyMap<string, RequestedToolCall>;
+
+function envelopeLine(
+	envelope: ChatSessionEnvelope,
+	toolCalls: ToolCalls,
+): string | null {
 	const event = envelope.event;
 	if (event.type === "session") {
 		const session = event.session as
@@ -26,6 +301,12 @@ function envelopeLine(envelope: ChatSessionEnvelope): string | null {
 	if (event.type !== "item") return null;
 	const item = event.item as ChatItem | undefined;
 	if (!item) return null;
+	if (item.kind === "approval_request") {
+		const request = event.item as ApprovalRequestItem;
+		return chatRequestLines(
+			chatRequest(request, toolCalls.get(request.targetItemId ?? "")),
+		).join("\n");
+	}
 	if (item.kind === "user_message") {
 		const parts = (item.content ?? [])
 			.map((part) =>
@@ -52,10 +333,14 @@ export function chatSessionLines(
 ): string[] {
 	const lines: string[] = [];
 	const itemIndex = new Map<string, number>();
+	const toolCalls = new Map<string, RequestedToolCall>();
 	const turnLines = new Set<string>();
 	let lastSessionLine: string | null = null;
 	for (const envelope of envelopes) {
-		const line = envelopeLine(envelope);
+		const item = envelope.event.item as ChatItem | undefined;
+		if (envelope.event.type === "item" && item?.kind === "tool_call" && item.id)
+			toolCalls.set(item.id, item as RequestedToolCall);
+		const line = envelopeLine(envelope, toolCalls);
 		if (!line) continue;
 		const { type } = envelope.event;
 		if (type === "turn") {
