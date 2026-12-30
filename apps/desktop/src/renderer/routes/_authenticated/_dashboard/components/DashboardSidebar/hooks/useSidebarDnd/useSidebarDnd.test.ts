@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	hasInFlightRowWrite,
-	laneRectAfterTravel,
+	laneDropRect,
 	planExternalSync,
 } from "./useSidebarDnd";
 
@@ -85,25 +85,37 @@ describe("planExternalSync", () => {
 	});
 });
 
-describe("laneRectAfterTravel", () => {
-	const folded = {
-		top: 132,
-		bottom: 160,
+describe("laneDropRect", () => {
+	const laneRect = {
+		top: 1017,
+		bottom: 1045,
 		left: 0,
 		right: 280,
 		width: 280,
 		height: 28,
 	};
+	const ghostRect = { ...laneRect, top: 150, bottom: 178 };
 
-	test("a drop without travel stays on the lane, wherever the pointer is", () => {
-		expect(laneRectAfterTravel(folded, 0)).toEqual(folded);
+	test("a dragged lane drops where its ghost is", () => {
+		expect(
+			laneDropRect({ laneRect, ghostRect, travel: -835, hasScrolled: false }),
+		).toEqual(ghostRect);
 	});
 
-	test("moves the lane's own rect by the distance dragged", () => {
-		expect(laneRectAfterTravel(folded, -44)).toMatchObject({
-			top: 88,
-			bottom: 116,
-			height: 28,
-		});
+	test("a pickup without travel stays in place, wherever the ghost is", () => {
+		expect(
+			laneDropRect({
+				laneRect,
+				ghostRect: { ...laneRect, top: 979, bottom: 1007 },
+				travel: -6,
+				hasScrolled: false,
+			}),
+		).toEqual(laneRect);
+	});
+
+	test("a scroll during the drag is travel", () => {
+		expect(
+			laneDropRect({ laneRect, ghostRect, travel: 0, hasScrolled: true }),
+		).toEqual(ghostRect);
 	});
 });

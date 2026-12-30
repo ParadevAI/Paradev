@@ -140,6 +140,22 @@ export const DraggingSessionsAbovePinnedPutsItFirst: Story = {
 	},
 };
 
+export const DraggingTheLastLaneLeavesNoGapAboveTheList: Story = {
+	play: async ({ canvasElement }) => {
+		const firstTop = () => top(laneHeader(canvasElement, "Pinned"));
+		const atRest = firstTop();
+		let foldedTop = atRest;
+		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
+			ghostText: "Sessions",
+			travel: () => {
+				foldedTop = firstTop();
+				return 0;
+			},
+		});
+		expect(foldedTop).toBe(atRest);
+	},
+};
+
 export const PickingUpALaneAndReleasingItChangesNothing: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
