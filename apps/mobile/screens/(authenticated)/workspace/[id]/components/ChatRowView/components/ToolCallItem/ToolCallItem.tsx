@@ -1,3 +1,9 @@
+import {
+	effectiveToolKind,
+	fileChangeOf,
+	toolCallCommand,
+	unwrapShellCommand,
+} from "@superset/chat/core";
 import type { ToolCall, ToolKind } from "@superset/chat/protocol";
 import { useItemBody } from "@superset/chat/react";
 import {
@@ -24,12 +30,6 @@ import { TextContent } from "./components/TextContent";
 import { ToolCallTitle } from "./components/ToolCallTitle";
 import { ToolContentList } from "./components/ToolContentList";
 import { diffText } from "./utils/diffText";
-import { fileChangeOf } from "./utils/fileChange";
-import {
-	effectiveToolKind,
-	toolCallCommand,
-	unwrapShellCommand,
-} from "./utils/shellIntent";
 
 const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 	read: FileText,

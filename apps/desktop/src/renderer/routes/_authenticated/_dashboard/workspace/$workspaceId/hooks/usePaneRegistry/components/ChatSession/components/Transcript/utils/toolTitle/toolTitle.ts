@@ -1,18 +1,19 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { isCodexMcpTitle, mcpServerOf } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
-import { fileChangeOf } from "../fileChange";
-import { paradevToolLabel } from "../paradevToolDisplay";
-import { pluginForTool } from "../pluginForMcpServer";
 import {
+	fileChangeOf,
+	isCodexMcpTitle,
+	mcpServerOf,
 	type ShellIntent,
 	type ShellVerb,
 	toolCallCommand,
 	toolCallIntent,
 	unwrapShellCommand,
-} from "../shellIntent";
+} from "@superset/chat/core";
+import type { ToolCall } from "@superset/chat/protocol";
+import { i18n } from "@superset/i18n";
+import { paradevToolLabel } from "../paradevToolDisplay";
+import { pluginForTool } from "../pluginForMcpServer";
 
 const translate = (message: MessageDescriptor) => i18n._(message);
 

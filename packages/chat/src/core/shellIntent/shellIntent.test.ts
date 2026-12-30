@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "../../protocol/items";
 import {
 	effectiveToolKind,
 	inferShellIntent,

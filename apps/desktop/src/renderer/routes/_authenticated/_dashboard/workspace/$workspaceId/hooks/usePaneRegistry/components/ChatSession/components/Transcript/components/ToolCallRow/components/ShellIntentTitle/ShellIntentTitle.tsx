@@ -1,14 +1,14 @@
 import { Trans } from "@lingui/react/macro";
+import {
+	fileName,
+	intentLocation,
+	type ShellIntent,
+} from "@superset/chat/core";
 import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
 import { cn } from "@superset/ui/utils";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { isLocalPathText } from "renderer/lib/pathText";
 import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
-import { fileName } from "../../../../utils/fileChange";
-import {
-	intentLocation,
-	type ShellIntent,
-} from "../../../../utils/shellIntent";
 
 const CHIP_CLASSNAME =
 	"flex min-w-0 max-w-full items-center gap-1 rounded bg-foreground/[0.06] px-1 py-0.5 text-left font-mono text-[13px] text-foreground/70";

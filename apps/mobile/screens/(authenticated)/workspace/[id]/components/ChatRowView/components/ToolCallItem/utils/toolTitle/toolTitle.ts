@@ -1,12 +1,13 @@
-import type { ToolCall } from "@superset/chat/protocol";
-import { toolCallTitle } from "../../../../../../utils/toolCallTitle";
-import { type FileChange, fileChangeOf } from "../fileChange";
 import {
+	type FileChange,
+	fileChangeOf,
 	type ShellIntent,
 	toolCallCommand,
 	toolCallIntent,
 	unwrapShellCommand,
-} from "../shellIntent";
+} from "@superset/chat/core";
+import type { ToolCall } from "@superset/chat/protocol";
+import { toolCallTitle } from "../../../../../../utils/toolCallTitle";
 
 export type ToolTitle =
 	| { kind: "change"; change: FileChange }

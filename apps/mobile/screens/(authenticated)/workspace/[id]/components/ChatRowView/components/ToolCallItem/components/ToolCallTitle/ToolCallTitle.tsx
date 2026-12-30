@@ -1,11 +1,15 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import {
+	type FileChange,
+	fileName,
+	type ShellIntent,
+	type ShellVerb,
+} from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { View } from "react-native";
 import { Text } from "@/components/ui/text";
-import { type FileChange, fileName } from "../../utils/fileChange";
-import type { ShellIntent, ShellVerb } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
 
 type Verb = { running: MessageDescriptor; settled: MessageDescriptor };

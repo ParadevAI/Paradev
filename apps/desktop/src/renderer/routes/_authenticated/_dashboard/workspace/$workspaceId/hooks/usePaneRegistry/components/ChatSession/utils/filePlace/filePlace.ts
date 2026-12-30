@@ -1,3 +1,4 @@
+import { directoryOf, fileName } from "@superset/chat/core";
 import type { DiffPaneFilter } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import {
 	isAbsoluteFilesystemPath,
@@ -6,10 +7,6 @@ import {
 	toAbsoluteWorkspacePath,
 	toRelativeWorkspacePath,
 } from "shared/absolute-paths";
-import {
-	directoryOf,
-	fileName,
-} from "../../components/Transcript/utils/fileChange";
 
 export type FilePlace = {
 	absolutePath: string;
