@@ -1,6 +1,7 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { HOTKEYS, PLATFORM, useHotkeyOverridesStore } from "renderer/hotkeys";
+import { migrateHotkeyOverrides } from "renderer/hotkeys/stores/hotkeyOverridesStore";
 import * as analytics from "renderer/lib/analytics";
 import { browserRuntimeRegistry } from "../usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { shortcutPaneKind, useTabShortcut } from "./useTabShortcut";
@@ -111,6 +112,31 @@ test("only the remapped shortcut fires and its keys stay private", () => {
 			},
 		],
 	]);
+});
+
+test("a saved Mac chat shortcut opens only chat after upgrading", () => {
+	using _track = spyOn(analytics, "track").mockImplementation(() => {});
+	const state = migrateHotkeyOverrides(
+		{
+			overrides: {
+				NEW_CHAT: { version: 2, mode: "logical", chord: "meta+shift+t" },
+			},
+		},
+		1,
+		"mac",
+	);
+	expect(state.overrides.NEW_GROUP).toMatchObject({ chord: "meta+t" });
+	useHotkeyOverridesStore.setState(state);
+	const open = mock(() => {});
+	renderHook(() => {
+		useTabShortcut("NEW_CHAT", open);
+		useTabShortcut("NEW_GROUP", open);
+	});
+	const init = { key: "t", code: "KeyT", metaKey: true, shiftKey: true };
+	fireEvent.keyDown(document, init);
+	fireEvent.keyUp(document, init);
+	expect(open).toHaveBeenCalledTimes(1);
+	expect(open).toHaveBeenCalledWith("chat");
 });
 
 test("shortcuts keep working without tracking before and after the study", () => {

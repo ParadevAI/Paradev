@@ -1,6 +1,9 @@
+import { canonicalizeChord } from "shared/hotkey-chord";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { ShortcutBinding } from "../types";
+import { PLATFORM } from "../registry";
+import type { Platform, ShortcutBinding } from "../types";
+import { parseBinding, serializeBinding } from "../utils/binding";
 
 interface HotkeyOverridesState {
 	/** Per-hotkey-id override. `null` = explicit unassignment. Stored as the
@@ -17,17 +20,36 @@ type PersistedOverrides = Pick<HotkeyOverridesState, "overrides">;
 export function migrateHotkeyOverrides(
 	persisted: unknown,
 	version: number,
+	platform: Platform = PLATFORM,
 ): PersistedOverrides {
-	const state = persisted as PersistedOverrides;
-	if (version >= 1 || !state?.overrides) return state;
-	const { UNDO_ARCHIVE_WORKSPACE, ...overrides } = state.overrides;
-	return {
-		...state,
-		overrides:
-			UNDO_ARCHIVE_WORKSPACE === undefined
-				? overrides
-				: { ...overrides, UNDO: UNDO_ARCHIVE_WORKSPACE },
-	};
+	let state = persisted as PersistedOverrides;
+	if (!state?.overrides || version >= 2) return state;
+	if (version < 1 && "UNDO_ARCHIVE_WORKSPACE" in state.overrides) {
+		const { UNDO_ARCHIVE_WORKSPACE, ...overrides } = state.overrides;
+		state = { overrides: { ...overrides, UNDO: UNDO_ARCHIVE_WORKSPACE } };
+	}
+	if (platform !== "mac") return state;
+
+	const { overrides } = state;
+	const taken = new Set(
+		Object.values(overrides).flatMap((binding) =>
+			binding ? [canonicalizeChord(parseBinding(binding).chord)] : [],
+		),
+	);
+	if (
+		(!("NEW_GROUP" in overrides) &&
+			taken.has(canonicalizeChord("meta+shift+t"))) ||
+		(!("NEW_CHAT" in overrides) && taken.has(canonicalizeChord("meta+t")))
+	) {
+		return {
+			overrides: {
+				NEW_GROUP: serializeBinding({ mode: "logical", chord: "meta+t" }),
+				NEW_CHAT: serializeBinding({ mode: "logical", chord: "meta+shift+j" }),
+				...overrides,
+			},
+		};
+	}
+	return state;
 }
 
 export const useHotkeyOverridesStore = create<HotkeyOverridesState>()(
@@ -50,7 +72,7 @@ export const useHotkeyOverridesStore = create<HotkeyOverridesState>()(
 			name: "hotkey-overrides",
 			storage: createJSONStorage(() => localStorage),
 			partialize: (state) => ({ overrides: state.overrides }),
-			version: 1,
+			version: 2,
 			migrate: migrateHotkeyOverrides,
 		},
 	),

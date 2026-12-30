@@ -6,7 +6,9 @@ import type { HotkeyId } from "renderer/hotkeys";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
-const { getDispatchChord } = await import("renderer/hotkeys");
+const { getDispatchChord, PLATFORM, useHotkeyOverridesStore } = await import(
+	"renderer/hotkeys"
+);
 const { useThreadShortcuts } = await import("./useThreadShortcuts");
 
 afterEach(() => {
@@ -107,15 +109,27 @@ test("one press closes one tab, and the main conversation stays", () => {
 test("the keys act in the chat, not in the list of chats", () => {
 	const { onNew, focus } = setup(null);
 	focus("list");
-	press("NEW_GROUP");
+	press(PLATFORM === "mac" ? "NEW_CHAT" : "NEW_GROUP");
 	expect(onNew).not.toHaveBeenCalled();
 	focus("chat");
-	press("NEW_GROUP");
+	press(PLATFORM === "mac" ? "NEW_CHAT" : "NEW_GROUP");
 	expect(onNew).toHaveBeenCalledTimes(1);
 });
 
 test("the keys do nothing while the server has no threads", () => {
 	const { onNew } = setup(null, false);
-	press("NEW_GROUP");
+	press(PLATFORM === "mac" ? "NEW_CHAT" : "NEW_GROUP");
 	expect(onNew).not.toHaveBeenCalled();
+});
+
+test("a custom new tab binding still opens a thread", () => {
+	const { overrides, setOverride } = useHotkeyOverridesStore.getState();
+	try {
+		setOverride("NEW_GROUP", "meta+shift+j");
+		const { onNew } = setup(null);
+		press("NEW_GROUP");
+		expect(onNew).toHaveBeenCalledTimes(1);
+	} finally {
+		useHotkeyOverridesStore.setState({ overrides });
+	}
 });

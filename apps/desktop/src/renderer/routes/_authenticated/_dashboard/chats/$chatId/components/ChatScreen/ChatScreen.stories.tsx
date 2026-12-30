@@ -3,7 +3,7 @@ import type { ChatState } from "@superset/chats-core";
 import { ApiError } from "@superset/chats-sync";
 import type { ReactNode } from "react";
 import { DndProvider } from "react-dnd";
-import { getDispatchChord, type HotkeyId } from "renderer/hotkeys";
+import { getDispatchChord, type HotkeyId, PLATFORM } from "renderer/hotkeys";
 import { dragDropManager } from "renderer/lib/dnd";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
@@ -416,7 +416,7 @@ export const TaskInItsTab: Story = {
 		await waitFor(() => expect(canvas.queryByRole("button", tab)).toBeNull());
 
 		(await panel()).getAllByRole("button")[0]?.focus();
-		pressHotkey("NEW_GROUP");
+		pressHotkey(PLATFORM === "mac" ? "NEW_CHAT" : "NEW_GROUP");
 		await canvas.findByRole("button", { name: "New thread", current: "page" });
 	},
 };
