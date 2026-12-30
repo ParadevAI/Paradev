@@ -243,7 +243,7 @@ function prepareNativeModules() {
 	}
 
 	copyParcelWatcherPlatformPackages(nodeModulesDir);
-	copySharpPlatformPackages(nodeModulesDir);
+	if (TARGET_PLATFORM !== "linux") copySharpPlatformPackages(nodeModulesDir);
 
 	console.log("\nDone!");
 }
