@@ -353,6 +353,19 @@ function validateParcelWatcherPrepared(): void {
 	);
 }
 
+function validateSharpPrepared(): void {
+	const platform = process.env.TARGET_PLATFORM || process.platform;
+	const target =
+		platform === "linux"
+			? "wasm32"
+			: `${platform}-${process.env.TARGET_ARCH || process.arch}`;
+	assertExists(
+		join(projectRoot, "node_modules", "@img", `sharp-${target}`),
+		"Missing platform-specific sharp package. Run `bun run copy:native-modules` first.",
+	);
+	console.log(`[validate:native-runtime] OK: sharp-${target} present`);
+}
+
 // Without these the browser pane still loads extensions, but with none of the
 // Chrome APIs they call, and only a console error says so.
 function validateBrowserExtensionPreloadsBuilt(): void {
@@ -378,6 +391,7 @@ function main(): void {
 	validateParcelWatcherNotBundled();
 	validateNativeModulesPrepared();
 	validateParcelWatcherPrepared();
+	validateSharpPrepared();
 	console.log("[validate:native-runtime] All checks passed");
 }
 

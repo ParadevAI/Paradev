@@ -515,10 +515,6 @@ msgstr "GitHub App не встановлено в репозиторії {0}"
 msgid "{0} is not running."
 msgstr "{0} не запущено."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} не в мережі"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} на тарифі Free. {appName} Mobile доступний організаціям на тарифі Pro."
@@ -1398,6 +1394,9 @@ msgstr "{othersCount, plural, one {Також змінено в цьому ро�
 
 msgid "{own} of {total} calls"
 msgstr "{own} з {total} викликів"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# сторінка} few {# сторінки} many {# сторінок} other {# сторінки}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
@@ -4403,8 +4402,14 @@ msgstr "Можеш уніфікувати підказки в усьому за�
 msgid "can’t check"
 msgstr "не вдається перевірити"
 
+msgid "Can’t check"
+msgstr "Не вдається перевірити"
+
 msgid "Can’t check {hostName}"
 msgstr "Не вдається перевірити {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Не вдається перевірити хост цього робочого простору"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Не можна згорнути розділ поточного робочого простору"
@@ -6355,6 +6360,9 @@ msgstr "Не вдалося змінити, хто отримує цей пла�
 msgid "Could not change who has access"
 msgstr "Не вдалося змінити, хто має доступ"
 
+msgid "Could not check who has access"
+msgstr "Не вдалося перевірити, хто має доступ"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не вдалося перевірити ваш тариф. Перевірте з'єднання та спробуйте ще раз."
 
@@ -6366,6 +6374,9 @@ msgstr "Не вдалося закрити сеанс"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Не вдалося підключити {plugin}. Спробуйте ще раз."
+
+msgid "Could not connect GitHub"
+msgstr "Не вдалося підключити GitHub"
 
 msgid "Could not copy the link"
 msgstr "Не вдалося скопіювати посилання"
@@ -6399,6 +6410,9 @@ msgstr "Не вдалося видалити цю сторінку"
 
 msgid "Could not disable plugin"
 msgstr "Не вдалося вимкнути плагін"
+
+msgid "Could not disconnect GitHub"
+msgstr "Не вдалося від'єднати GitHub"
 
 msgid "Could not download {names}."
 msgstr "Не вдалося завантажити: {names}."
@@ -6434,6 +6448,12 @@ msgstr "Не вдалося завантажити ключі API."
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
+msgid "Could not load branches"
+msgstr "Не вдалося завантажити гілки"
+
+msgid "Could not load chats"
+msgstr "Не вдалося завантажити чати"
+
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
 
@@ -6461,11 +6481,23 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
 
+msgid "Could not load projects"
+msgstr "Не вдалося завантажити проєкти"
+
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
 
 msgid "Could not load teams."
 msgstr "Не вдалося завантажити команди."
+
+msgid "Could not load the changes."
+msgstr "Не вдалося завантажити зміни."
+
+msgid "Could not load the pull requests."
+msgstr "Не вдалося завантажити пул-реквести."
+
+msgid "Could not load the sessions"
+msgstr "Не вдалося завантажити сеанси"
 
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
@@ -6475,6 +6507,9 @@ msgstr "Не вдалося завантажити цей файл."
 
 msgid "Could not load this pull request."
 msgstr "Не вдалося завантажити цей пул-реквест."
+
+msgid "Could not load workspaces"
+msgstr "Не вдалося завантажити робочі простори"
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."
@@ -6556,6 +6591,9 @@ msgstr "Не вдалося зберегти хмарний робочий пр�
 
 msgid "Could not record environment"
 msgstr "Не вдалося зберегти середовище"
+
+msgid "Could not refresh this pull request."
+msgstr "Не вдалося оновити цей пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не вдалося перевстановити {name}"
@@ -12650,9 +12688,6 @@ msgstr "завантажити налаштування агента"
 
 msgid "Load diff"
 msgstr "Завантажити diff"
-
-msgid "Load earlier messages"
-msgstr "Завантажити попередні повідомлення"
 
 msgid "Load more"
 msgstr "Завантажити ще"

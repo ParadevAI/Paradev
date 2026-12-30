@@ -1,12 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SquareTerminal } from "lucide-react-native";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
@@ -17,8 +16,12 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { CLOUD_TARGET_ID } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/hooks/useRefreshHostsPresence";
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
+import { placeStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { AgentPickerNotice } from "./components/AgentPickerNotice";
+import { hostNotice } from "./utils/hostNotice";
 
 const CLOUD_AGENT_CONFIGS = HOST_AGENT_PRESETS.filter((preset) =>
 	isCloudAgentId(preset.presetId),
@@ -54,7 +57,7 @@ export function AgentMark({
  * matches what the host can actually run.
  */
 export function AgentPickerScreen() {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
@@ -68,12 +71,14 @@ export function AgentPickerScreen() {
 			? "claude"
 			: agentId;
 
-	const { hosts, query: hostsQuery } = useOrgHosts();
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
+	const refreshPresence = useRefreshHostsPresence();
 	const host =
 		machineId && machineId !== CLOUD_TARGET_ID
 			? (hosts.find((entry) => entry.machineId === machineId) ?? null)
 			: null;
 	const isOnline = host?.isOnline ?? false;
+	const status = placeStatus(isOnline, presenceStatus);
 
 	const configsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? null,
@@ -93,7 +98,7 @@ export function AgentPickerScreen() {
 
 	let notice: string | null = null;
 	let isLoading = false;
-	let retry: (() => void) | null = null;
+	let retry: (() => Promise<unknown>) | null = null;
 	if (!machineId) {
 		notice = t({
 			message: "No project selected",
@@ -107,22 +112,23 @@ export function AgentPickerScreen() {
 			notice = t({
 				message: "Could not load your machines",
 			});
-			retry = () => void hostsQuery.refetch();
+			retry = hostsQuery.refetch;
 		} else {
 			notice = t({
 				message: "That machine is no longer available",
 			});
 		}
 	} else if (!isOnline) {
-		notice = t({
-			message: `${host.name} is offline`,
-		});
+		const unreachable = hostNotice(host.name, status);
+		notice = unreachable && i18n._(unreachable);
+		isLoading = status === "pending" && configs.length === 0;
+		if (status === "unknown") retry = refreshPresence;
 	} else if (configs.length === 0) {
 		if (configsQuery.isError) {
 			notice = t({
 				message: `Could not load agents from ${host.name}`,
 			});
-			retry = () => void configsQuery.refetch();
+			retry = configsQuery.refetch;
 		} else if (configsQuery.isPending) {
 			isLoading = true;
 		} else {
@@ -153,23 +159,7 @@ export function AgentPickerScreen() {
 					<Spinner />
 				</View>
 			) : null}
-			{notice ? (
-				<View className="items-center gap-3 py-6">
-					<Text
-						className="text-center text-sm"
-						style={{ color: theme.mutedForeground }}
-					>
-						{notice}
-					</Text>
-					{retry ? (
-						<Button size="sm" variant="secondary" onPress={retry}>
-							<Text>
-								<Trans>Try again</Trans>
-							</Text>
-						</Button>
-					) : null}
-				</View>
-			) : null}
+			{notice ? <AgentPickerNotice message={notice} onRetry={retry} /> : null}
 			{notice === null &&
 				configs.map((config) => {
 					// Persist the presetId, not the row id: config ids are per-host

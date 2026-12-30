@@ -521,10 +521,6 @@ msgstr "{0} は GitHub App がインストールされているリポジトリ�
 msgid "{0} is not running."
 msgstr "{0} は起動していません。"
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}はオフラインです"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}はFreeプランです。{appName} MobileはProプランの組織でご利用いただけます。"
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {このワークスペースで他にも変更
 
 msgid "{own} of {total} calls"
 msgstr "{total} 回中 {own} 回の呼び出し"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {#件のページ}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} は、あなたとして {pluginLabel} アカウントのデータを読み取り、変更できます。このページの今後のバージョンも含みます。読み取った内容を他のウェブサイトに送信できます。信頼できるページだけを許可してください。"
@@ -4409,8 +4408,14 @@ msgstr "アプリ全体のtooltipを統一できますか?"
 msgid "can’t check"
 msgstr "確認できません"
 
+msgid "Can’t check"
+msgstr "確認できません"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName}を確認できません"
+
+msgid "Can’t check this workspace’s host"
+msgstr "このワークスペースのホストを確認できません"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "現在のワークスペースのセクションは折りたためません"
@@ -6361,6 +6366,9 @@ msgstr "このプラグインの対象を変更できませんでした"
 msgid "Could not change who has access"
 msgstr "アクセスできるユーザーを変更できませんでした"
 
+msgid "Could not check who has access"
+msgstr "アクセスできるユーザーを確認できませんでした"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "プランを確認できませんでした。接続を確認してもう一度お試しください。"
 
@@ -6372,6 +6380,9 @@ msgstr "セッションを閉じられませんでした"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} に接続できませんでした。もう一度お試しください。"
+
+msgid "Could not connect GitHub"
+msgstr "GitHub を接続できませんでした"
 
 msgid "Could not copy the link"
 msgstr "リンクをコピーできませんでした"
@@ -6405,6 +6416,9 @@ msgstr "このページを削除できませんでした"
 
 msgid "Could not disable plugin"
 msgstr "プラグインを無効にできませんでした"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub の接続を解除できませんでした"
 
 msgid "Could not download {names}."
 msgstr "{names} をダウンロードできませんでした。"
@@ -6440,6 +6454,12 @@ msgstr "API キーを読み込めませんでした。"
 msgid "Could not load billing."
 msgstr "請求情報を読み込めませんでした。"
 
+msgid "Could not load branches"
+msgstr "ブランチを読み込めませんでした"
+
+msgid "Could not load chats"
+msgstr "チャットを読み込めませんでした"
+
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
 
@@ -6467,11 +6487,23 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 msgid "Could not load presets from the host"
 msgstr "ホストからプリセットを読み込めませんでした"
 
+msgid "Could not load projects"
+msgstr "プロジェクトを読み込めませんでした"
+
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
 
 msgid "Could not load teams."
 msgstr "チームを読み込めませんでした。"
+
+msgid "Could not load the changes."
+msgstr "変更を読み込めませんでした。"
+
+msgid "Could not load the pull requests."
+msgstr "プルリクエストを読み込めませんでした。"
+
+msgid "Could not load the sessions"
+msgstr "セッションを読み込めませんでした"
 
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
@@ -6481,6 +6513,9 @@ msgstr "このファイルを読み込めませんでした。"
 
 msgid "Could not load this pull request."
 msgstr "このプルリクエストを読み込めませんでした。"
+
+msgid "Could not load workspaces"
+msgstr "ワークスペースを読み込めませんでした"
 
 msgid "Could not load your agent accounts."
 msgstr "エージェントのアカウントを読み込めませんでした。"
@@ -6562,6 +6597,9 @@ msgstr "クラウドワークスペースを記録できませんでした"
 
 msgid "Could not record environment"
 msgstr "環境を保存できませんでした"
+
+msgid "Could not refresh this pull request."
+msgstr "このプルリクエストを更新できませんでした。"
 
 msgid "Could not reinstall {name}"
 msgstr "{name} を再インストールできませんでした"
@@ -12656,9 +12694,6 @@ msgstr "エージェント設定を読み込む"
 
 msgid "Load diff"
 msgstr "差分を読み込む"
-
-msgid "Load earlier messages"
-msgstr "以前のメッセージを読み込む"
 
 msgid "Load more"
 msgstr "もっと見る"

@@ -1,6 +1,7 @@
 import { File } from "expo-file-system";
 import type {
 	AttachmentSize,
+	DiscardAttachmentFile,
 	OpenAttachmentFile,
 	ReadAttachmentBase64,
 } from "./attachmentFile.types";
@@ -18,3 +19,10 @@ export const openAttachmentFile: OpenAttachmentFile = async (uri) => {
 
 export const readAttachmentBase64: ReadAttachmentBase64 = (uri) =>
 	new File(uri).base64();
+
+export const discardAttachmentFile: DiscardAttachmentFile = (uri) => {
+	try {
+		const file = new File(uri);
+		if (file.exists) file.delete();
+	} catch {}
+};

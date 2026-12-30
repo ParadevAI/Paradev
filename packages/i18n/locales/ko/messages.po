@@ -521,10 +521,6 @@ msgstr "{0}은(는) GitHub App이 설치된 리포지토리가 아닙니다"
 msgid "{0} is not running."
 msgstr "{0}이(가) 실행 중이 아닙니다."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}이(가) 오프라인입니다"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}은(는) Free 플랜을 사용 중입니다. {appName} Mobile은 Pro 플랜 조직에서 사용할 수 있습니다."
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {이 워크스페이스에서 함께 변경됨
 
 msgid "{own} of {total} calls"
 msgstr "호출 {total}회 중 {own}회"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {페이지 #개}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}은(는) 사용자 본인으로서 {pluginLabel} 계정의 데이터를 읽고 변경할 수 있으며, 이 페이지의 향후 버전에도 적용됩니다. 읽은 내용을 다른 웹사이트로 보낼 수 있습니다. 신뢰하는 페이지만 허용하세요."
@@ -4409,8 +4408,14 @@ msgstr "앱 전반의 툴팁을 표준화해 줄 수 있나요?"
 msgid "can’t check"
 msgstr "확인할 수 없음"
 
+msgid "Can’t check"
+msgstr "확인할 수 없음"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName}을(를) 확인할 수 없습니다"
+
+msgid "Can’t check this workspace’s host"
+msgstr "이 워크스페이스의 호스트를 확인할 수 없습니다"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "현재 워크스페이스의 섹션은 접을 수 없습니다"
@@ -6361,6 +6366,9 @@ msgstr "이 플러그인을 받을 대상을 변경할 수 없습니다"
 msgid "Could not change who has access"
 msgstr "접근 권한이 있는 사람을 변경할 수 없습니다"
 
+msgid "Could not check who has access"
+msgstr "접근 권한이 있는 사람을 확인할 수 없습니다"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "플랜을 확인할 수 없습니다. 연결 상태를 확인한 후 다시 시도하세요."
 
@@ -6372,6 +6380,9 @@ msgstr "세션을 닫지 못했습니다"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin}을(를) 연결하지 못했습니다. 다시 시도하세요."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub를 연결하지 못했습니다"
 
 msgid "Could not copy the link"
 msgstr "링크를 복사할 수 없습니다"
@@ -6405,6 +6416,9 @@ msgstr "이 페이지를 삭제할 수 없습니다"
 
 msgid "Could not disable plugin"
 msgstr "플러그인을 비활성화할 수 없습니다"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub 연결을 해제하지 못했습니다"
 
 msgid "Could not download {names}."
 msgstr "{names}을(를) 다운로드할 수 없습니다."
@@ -6440,6 +6454,12 @@ msgstr "API 키를 불러올 수 없습니다."
 msgid "Could not load billing."
 msgstr "결제 정보를 불러올 수 없습니다."
 
+msgid "Could not load branches"
+msgstr "브랜치를 불러오지 못했습니다"
+
+msgid "Could not load chats"
+msgstr "채팅을 불러오지 못했습니다"
+
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
 
@@ -6467,11 +6487,23 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 
+msgid "Could not load projects"
+msgstr "프로젝트를 불러오지 못했습니다"
+
 msgid "Could not load repositories."
 msgstr "저장소를 불러오지 못했습니다."
 
 msgid "Could not load teams."
 msgstr "팀을 불러올 수 없습니다."
+
+msgid "Could not load the changes."
+msgstr "변경 사항을 불러오지 못했습니다."
+
+msgid "Could not load the pull requests."
+msgstr "풀 리퀘스트를 불러오지 못했습니다."
+
+msgid "Could not load the sessions"
+msgstr "세션을 불러오지 못했습니다"
 
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"
@@ -6481,6 +6513,9 @@ msgstr "이 파일을 불러올 수 없습니다."
 
 msgid "Could not load this pull request."
 msgstr "이 풀 리퀘스트를 불러오지 못했습니다."
+
+msgid "Could not load workspaces"
+msgstr "워크스페이스를 불러오지 못했습니다"
 
 msgid "Could not load your agent accounts."
 msgstr "에이전트 계정을 불러오지 못했습니다."
@@ -6562,6 +6597,9 @@ msgstr "클라우드 워크스페이스를 기록할 수 없습니다"
 
 msgid "Could not record environment"
 msgstr "환경을 저장할 수 없습니다"
+
+msgid "Could not refresh this pull request."
+msgstr "이 풀 리퀘스트를 새로 고치지 못했습니다."
 
 msgid "Could not reinstall {name}"
 msgstr "{name}을(를) 다시 설치할 수 없습니다"
@@ -12656,9 +12694,6 @@ msgstr "에이전트 설정을 불러올"
 
 msgid "Load diff"
 msgstr "차이 불러오기"
-
-msgid "Load earlier messages"
-msgstr "이전 메시지 불러오기"
 
 msgid "Load more"
 msgstr "더 보기"

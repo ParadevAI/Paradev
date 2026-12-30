@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { HeaderToolbar } from "@/lib/navigation";
@@ -16,6 +17,7 @@ import {
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
 import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDot";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 export function PlacePickerScreen() {
 	const { t } = useLingui();
@@ -23,10 +25,12 @@ export function PlacePickerScreen() {
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
 	const params = useLocalSearchParams<{ placeId?: string }>();
-	const { places, place: selected } = useNewChatTargets(
-		[],
-		params.placeId || null,
-	);
+	const {
+		places,
+		place: selected,
+		placesAnswer,
+		retryPlaces,
+	} = useNewChatTargets([], params.placeId || null);
 	const setPlaceId = useNewSessionPreferencesStore((state) => state.setPlaceId);
 
 	const select = (place: NewChatPlace) => {
@@ -85,6 +89,17 @@ export function PlacePickerScreen() {
 					) : null}
 				</Pressable>
 			))}
+			{placesAnswer === "loading" ? (
+				<View className="items-center py-6">
+					<Spinner />
+				</View>
+			) : null}
+			{placesAnswer === "failed" ? (
+				<LoadFailedNotice
+					message={t({ message: "Could not load your machines" })}
+					onRetry={retryPlaces}
+				/>
+			) : null}
 		</ScrollView>
 	);
 }

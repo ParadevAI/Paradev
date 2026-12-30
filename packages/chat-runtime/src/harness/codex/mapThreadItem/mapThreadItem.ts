@@ -6,6 +6,7 @@ import type {
 	ToolContent,
 	ToolKind,
 } from "@superset/chat/protocol";
+import { limitToolOutput } from "../../limitToolOutput";
 import type {
 	CodexCommandAction,
 	CodexFileUpdateChange,
@@ -255,7 +256,7 @@ export function mapThreadItem(
 				status: toolCallStatus(known.status),
 				content: [],
 				rawInput: known.arguments,
-				rawOutput: known.error ?? known.result,
+				rawOutput: limitToolOutput(known.error ?? known.result),
 				mcpServer: { name: known.server, tool: known.tool },
 			});
 			if (!call.content.length && call.rawOutput != null) {

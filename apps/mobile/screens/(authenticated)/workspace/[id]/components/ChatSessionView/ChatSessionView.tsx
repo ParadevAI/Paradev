@@ -1,4 +1,5 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import {
 	composerApprovals,
 	promptSteer,
@@ -21,7 +22,7 @@ import {
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { ListEnd } from "lucide-react-native";
+import { FileText, ListEnd } from "lucide-react-native";
 import {
 	type ComponentProps,
 	forwardRef,
@@ -32,7 +33,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { showActionSheet } from "@/lib/action-sheet";
@@ -45,6 +46,7 @@ import {
 import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
+import { useWorkspacePagesQuery } from "@/screens/(authenticated)/pages/hooks/usePages";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
@@ -54,6 +56,10 @@ import {
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
+import {
+	OLDER_PAGES_KEEP_POSITION,
+	useLoadOlderOnStart,
+} from "../../hooks/useLoadOlderOnStart";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
@@ -67,7 +73,8 @@ import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
 import { ChatRecovery } from "./components/ChatRecovery";
-import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
+import { DockChip } from "./components/DockChip";
+import { DockRow } from "./components/DockRow";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
@@ -162,6 +169,10 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => () => client.close(), [client]);
 
 	const chat = useChatSession({ client, hostReady });
+	const olderPages = useLoadOlderOnStart({
+		hasOlder: chat.hasOlder,
+		onLoadOlder: chat.loadOlder,
+	});
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -260,6 +271,16 @@ export const ChatSessionView = forwardRef<
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
+
+	const { items: pages, refetch: refetchPages } =
+		useWorkspacePagesQuery(workspaceId);
+	const pageCount = pages.length;
+	const previousTurnId = useRef(turnId);
+	useEffect(() => {
+		const endedTurnId = previousTurnId.current;
+		previousTurnId.current = turnId;
+		if (endedTurnId !== null && endedTurnId !== turnId) void refetchPages();
+	}, [turnId, refetchPages]);
 
 	const hasPendingLaunch = usePendingChatLaunchStore(
 		(state) => sessionId in state.bySessionId,
@@ -514,6 +535,21 @@ export const ChatSessionView = forwardRef<
 	const router = useRouter();
 	const headerHeight = useHeaderHeight();
 
+	const openPages = () => {
+		const [page] = pages;
+		if (pages.length === 1 && page) {
+			router.push({
+				pathname: "/(authenticated)/pages/[slug]",
+				params: { slug: page.slug },
+			});
+			return;
+		}
+		router.push({
+			pathname: "/(authenticated)/workspace/[id]/pages",
+			params: { id: workspaceId },
+		});
+	};
+
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
 			<ChatTranscriptRow
@@ -589,20 +625,21 @@ export const ChatSessionView = forwardRef<
 									retrying={chat.history === "retrying"}
 									onRetry={chat.retryHistory}
 								/>
-							) : chat.hasOlder ? (
-								<Pressable
-									accessibilityRole="button"
-									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
-									onPress={() => void chat.loadOlder()}
-								>
-									<Text className="text-foreground text-xs font-medium">
-										<Trans>Load earlier messages</Trans>
-									</Text>
-								</Pressable>
+							) : olderPages.failed ? (
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
+									onRetry={olderPages.retry}
+								/>
+							) : olderPages.loading ? (
+								<ChatNotice retrying />
 							) : null
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
+						onStartReached={olderPages.onStartReached}
 						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
@@ -653,27 +690,8 @@ export const ChatSessionView = forwardRef<
 							}
 						/>
 					)}
-				{pullRequestChip || queued.length > 0 ? (
-					<View
-						className="flex-row flex-wrap gap-2"
-						pointerEvents="box-none"
-						style={{ paddingRight: DOCK_CHIP_HEIGHT + 8 }}
-					>
-						{pullRequestChip && onOpenPullRequests ? (
-							<DockChip
-								icon={PULL_REQUEST_STATUS[pullRequestChip.status].icon}
-								iconClassName={PULL_REQUEST_STATUS[pullRequestChip.status].ink}
-								label={pullRequestChip.label}
-								onPress={onOpenPullRequests}
-							>
-								{pullRequestChip.diffstat ? (
-									<Diffstat
-										{...pullRequestChip.diffstat}
-										className="text-[15px]"
-									/>
-								) : null}
-							</DockChip>
-						) : null}
+				{pullRequestChip || pageCount > 0 || queued.length > 0 ? (
+					<DockRow>
 						{queued.length > 0 ? (
 							<DockChip
 								count={queued.length}
@@ -690,7 +708,34 @@ export const ChatSessionView = forwardRef<
 								}
 							/>
 						) : null}
-					</View>
+						{pullRequestChip && onOpenPullRequests ? (
+							<DockChip
+								icon={PULL_REQUEST_STATUS[pullRequestChip.status].icon}
+								iconClassName={PULL_REQUEST_STATUS[pullRequestChip.status].ink}
+								label={pullRequestChip.label}
+								onPress={onOpenPullRequests}
+							>
+								{pullRequestChip.diffstat ? (
+									<Diffstat
+										{...pullRequestChip.diffstat}
+										className="text-[15px]"
+									/>
+								) : null}
+							</DockChip>
+						) : null}
+						{pageCount > 0 ? (
+							<DockChip
+								icon={FileText}
+								label={t({
+									message: plural(pageCount, {
+										one: "# page",
+										other: "# pages",
+									}),
+								})}
+								onPress={openPages}
+							/>
+						) : null}
+					</DockRow>
 				) : null}
 			</View>
 		</View>
