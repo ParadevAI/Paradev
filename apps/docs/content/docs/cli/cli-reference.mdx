@@ -1817,9 +1817,10 @@ reject an explicit effort override.
 
 ### sessions
 
-Chat agent sessions in a workspace. A chat session is separate from an agent that runs in a
-terminal, and `terminals read` cannot read it. See [Chat](/chat). If a host is too old for these
-commands, update the Paradev desktop app or host service on it.
+Chat agent sessions in a workspace. See [Chat](/chat). To read a chat, use `sessions read`: it
+returns structured events and can page to older ones. `terminals read` with a chat's terminal ID
+returns only its recent messages as text. If a host is too old for these commands, update the
+Paradev desktop app or host service on it.
 
 <Command
 	name="paradev sessions list"
@@ -2809,13 +2810,14 @@ version history.
 		{ flag: "--key <key>", description: "The key to read or write. Without `--set` or `--remove`, shows each person's value for it." },
 		{ flag: "--scope <scope>", description: "`slot` (default), `private`, or `shared`. See [Pages](/pages)." },
 		{ flag: "--set <json>", description: "Store this JSON value under `--key`. Mutually exclusive with `--remove`." },
-		{ flag: "--remove", description: "Remove your value under `--key`." },
+		{ flag: "--remove", description: "Remove your value under `--key`. With `--scope shared`, removes the one value everyone shares." },
 	]}
-	output="{ pageId, keys: Array<{ key, scope, records, updatedAt }> } | { pageId, key, scope, records: Array<{ userId, name, image, value, updatedAt }> }"
+	output="{ pageId, keys: Array<{ key, scope, records, updatedAt }> } | { pageId, key, scope, records: Array<{ userId, name, image, value, updatedAt }> } | { ok: true }"
 >
 Read or write what viewers stored with `window.superset.storage` on a page.
 Without `--key`, lists each key with its record count (KEY, SCOPE, RECORDS, UPDATED).
 With `--key`, lists each person's value for that key (NAME, VALUE, UPDATED).
+`--set` and `--remove` return `{ ok: true }`.
 On a `just_me` page only the creator can read storage. On an `org` or
 `everyone` page, members of the page's organization can read it, even when the
 page is public.

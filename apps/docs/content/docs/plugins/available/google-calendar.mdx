@@ -21,7 +21,7 @@ Paradev hosts the tools for this plugin itself. Calls go from the Paradev API to
 | `list_calendars` | Read | Lists the calendars you can see, with their access role and time zone |
 | `list_events` | Read | Lists events in a time range, with recurring events expanded. Defaults to upcoming events |
 | `get_event` | Read | Gets one event with its attendees and their responses, Meet link, recurrence, and notes |
-| `find_free_time` | Read | Finds windows when up to 50 calendars are all free. Ignores working hours |
+| `find_free_time` | Read | Finds windows when up to 50 calendars are all free. Ignores working hours. Lists any calendar it cannot read, and does not count that calendar's events |
 | `create_event` | Write | Creates an event, with a Google Meet link if you ask for one |
 | `update_event` | Write | Changes the given fields of one event, one occurrence, or a whole series |
 | `delete_event` | Destructive | Deletes an event |
