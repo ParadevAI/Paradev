@@ -1,4 +1,6 @@
+import { msg } from "@lingui/core/macro";
 import type { TeardownFailureCause } from "@superset/host-service";
+import { i18n } from "@superset/i18n";
 import { useCallback } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
@@ -11,6 +13,7 @@ import {
 	useWorkspaceHostTarget,
 	type WorkspaceHostTarget,
 } from "../useWorkspaceHostUrl";
+import { destroyPastUnstartableTeardown } from "./utils/destroyPastUnstartableTeardown";
 import { normalizeDestroyWorkspaceError } from "./utils/normalizeDestroyWorkspaceError";
 
 interface DestroyWorkspaceInput {
@@ -79,16 +82,34 @@ export async function destroyWorkspaceAtHost(
 	input: DestroyWorkspaceInput = {},
 ): Promise<DestroyWorkspaceSuccess> {
 	const client = getReadyClient(hostUrl, hostStatus);
-	try {
-		return await client.workspaceCleanup.destroy.mutate({
-			workspaceId,
-			deleteBranch: input.deleteBranch ?? false,
-			force: input.force ?? false,
-			skipTeardown: input.skipTeardown ?? false,
-		});
-	} catch (error) {
-		throw normalizeDestroyWorkspaceError(error, relayContext(hostUrl));
-	}
+	return destroyPastUnstartableTeardown({
+		skipTeardown: input.skipTeardown ?? false,
+		destroy: async ({ skipTeardown }) => {
+			try {
+				return await client.workspaceCleanup.destroy.mutate({
+					workspaceId,
+					deleteBranch: input.deleteBranch ?? false,
+					force: input.force ?? false,
+					skipTeardown,
+				});
+			} catch (error) {
+				throw normalizeDestroyWorkspaceError(error, relayContext(hostUrl));
+			}
+		},
+		isWorktreeMissing: async () => {
+			const workspace = await client.workspace.get.query({ id: workspaceId });
+			return workspace.worktreeExists === false;
+		},
+		withSkippedTeardownWarning: (result) => ({
+			...result,
+			warnings: [
+				...result.warnings,
+				i18n._(
+					msg({ message: "Skipped teardown: the worktree folder is missing" }),
+				),
+			],
+		}),
+	});
 }
 
 export async function inspectWorkspaceAtHost({

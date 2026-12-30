@@ -202,4 +202,20 @@ describe("workspace delete teardown integration", () => {
 		expect(existsSync(markerPath)).toBe(false);
 		expect(existsSync(scenario.worktreePath)).toBe(false);
 	});
+
+	test("workspaceCleanup.destroy deletes a workspace whose worktree folder is gone, with a warning that teardown did not run", async () => {
+		const { scenario, markerPath } = await setup("printf ran > {{MARKER}}");
+		rmSync(scenario.worktreePath, { recursive: true, force: true });
+
+		const result = await scenario.host.trpc.workspaceCleanup.destroy.mutate({
+			workspaceId: scenario.featureWorkspaceId,
+		});
+
+		expect(result.success).toBe(true);
+		expect(result.worktreeRemoved).toBe(true);
+		expect(existsSync(markerPath)).toBe(false);
+		expect(result.warnings).toEqual([
+			`Skipped teardown: worktree folder at ${scenario.worktreePath} is missing`,
+		]);
+	});
 });

@@ -18,7 +18,7 @@ const KILL_GRACE_MS = 2_000;
 
 export type TeardownResult =
 	| { status: "ok"; output?: string }
-	| { status: "skipped" }
+	| { status: "skipped"; reason: "no-teardown" | "worktree-gone" }
 	| {
 			status: "failed";
 			exitCode: number | null;
@@ -51,7 +51,8 @@ interface RunTeardownOptions {
  * The teardown to run is resolved by {@link resolveTeardownCommand}: the
  * configured `teardown` commands from the repo's config take precedence,
  * falling back to a `teardown.sh` script in the config dir (worktree first, then main
- * repo). Skipped (as a success) when no source resolves to anything runnable.
+ * repo). Skipped (as a success) when no source resolves to anything runnable,
+ * or when the worktree folder is gone and the teardown has nowhere to run.
  *
  * Silent by design — the PTY session is transient and not surfaced as a
  * visible pane. The renderer only sees the output tail on failure.
@@ -72,7 +73,7 @@ export async function runTeardown({
 		worktreePath,
 		appHomeDir,
 	});
-	if (resolved === null) return { status: "skipped" };
+	if (resolved === null) return { status: "skipped", reason: "no-teardown" };
 
 	const terminalId = randomUUID();
 
@@ -85,6 +86,9 @@ export async function runTeardown({
 		listed: false,
 	});
 	if ("error" in session) {
+		if (session.kind === "WORKTREE_GONE") {
+			return { status: "skipped", reason: "worktree-gone" };
+		}
 		return {
 			status: "failed",
 			exitCode: null,
