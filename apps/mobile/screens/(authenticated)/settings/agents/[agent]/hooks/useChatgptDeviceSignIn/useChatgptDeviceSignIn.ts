@@ -13,6 +13,7 @@ export interface DeviceCode {
 export function useChatgptDeviceSignIn({
 	requestCode,
 	isApproved,
+	isAlreadySaved,
 	isMissedCheck,
 	describeError,
 	onConnected,
@@ -21,6 +22,8 @@ export function useChatgptDeviceSignIn({
 		DeviceCode & { handle: string; intervalSeconds: number }
 	>;
 	isApproved: (handle: string) => Promise<boolean>;
+	/** The API answers an approval once, so a missed check can be the one that saved it. */
+	isAlreadySaved: () => Promise<boolean>;
 	/** The check did not reach the provider; the code is still good. */
 	isMissedCheck: (error: unknown) => boolean;
 	describeError: (error: unknown) => string;
@@ -51,9 +54,14 @@ export function useChatgptDeviceSignIn({
 			if (signal.aborted) return;
 			setCode({ userCode, verificationUrl });
 			setStarting(false);
+			let missed = false;
 			const outcome = await waitForApproval({
-				isApproved: () => isApproved(handle),
-				isRetryable: isMissedCheck,
+				isApproved: async () =>
+					(missed && (await isAlreadySaved())) || isApproved(handle),
+				isRetryable: (error) => {
+					missed ||= isMissedCheck(error);
+					return isMissedCheck(error);
+				},
 				intervalMs: intervalSeconds * 1000,
 				lifetimeMs: CHATGPT_DEVICE_CODE_LIFETIME_MS,
 				signal,

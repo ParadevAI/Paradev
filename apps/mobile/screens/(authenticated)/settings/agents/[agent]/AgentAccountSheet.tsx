@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -41,10 +40,6 @@ export function AgentAccountSheet() {
 	const current = credentials.data?.find((row) => row.agent === agentId);
 	const running = useRunningCloudWorkspaces();
 
-	const [restartedIds, setRestartedIds] = useState<ReadonlySet<string>>(
-		new Set(),
-	);
-
 	const signIn = useAccountSignIn({
 		agentId,
 		workspaceId,
@@ -63,6 +58,14 @@ export function AgentAccountSheet() {
 			const { status } =
 				await apiClient.agentCredential.pollChatgptSignIn.mutate({ handle });
 			return status === "connected";
+		},
+		isAlreadySaved: async () => {
+			const accounts = await apiClient.agentCredential.list.query();
+			const saved = accounts.find((row) => row.agent === agentId);
+			return (
+				saved?.kind === "subscription" &&
+				saved.updatedAt.getTime() > (current?.updatedAt.getTime() ?? 0)
+			);
 		},
 		isMissedCheck,
 		describeError: errorCopy,
@@ -96,7 +99,7 @@ export function AgentAccountSheet() {
 			),
 		networkMode: "always",
 		onSuccess: (_, id) => {
-			setRestartedIds((ids) => new Set(ids).add(id));
+			signIn.restarted(id);
 			return queryClient.invalidateQueries({
 				queryKey: [...SANDBOX_WAKE_QUERY_KEY, id],
 			});
@@ -245,7 +248,7 @@ export function AgentAccountSheet() {
 							restartingId={
 								restart.isPending ? (restart.variables ?? null) : null
 							}
-							restartedIds={restartedIds}
+							restartedIds={signIn.restartedIds}
 							onRestart={confirmRestart}
 						/>
 					) : null}

@@ -30,3 +30,9 @@ test.each(
 test("says nothing about who must act until that is known", () => {
 	expect(signInInstructions({ by: "unknown" }, true)).toEqual([]);
 });
+
+test("a sign-in that could not be checked is not reported as missing", () => {
+	expect(text({ by: "viewer", state: "unchecked" }, true)).toBe(
+		"Could not load your agent accounts.",
+	);
+});

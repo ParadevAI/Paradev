@@ -100,6 +100,38 @@ test("a change to another kind offers the restart, and a new key does not", asyn
 	expect(renewed.view.result.current.offersRestart).toBe(false);
 });
 
+test("the restart offer stays until agents have it, and a later change asks again", async () => {
+	const accounts = { current: apiKey };
+	const saved = [subscription, subscription, apiKey];
+	const { view } = render({
+		get current() {
+			return accounts.current;
+		},
+		reread: () => {
+			accounts.current = saved.shift() ?? apiKey;
+			return Promise.resolve([accounts.current]);
+		},
+	});
+	const save = () => view.result.current.save("api_key", "sk");
+	await act(save);
+	await act(save);
+	expect(view.result.current.offersRestart).toBe(true);
+
+	act(() => view.result.current.restarted("box"));
+	expect(view.result.current.restartedIds.has("box")).toBe(true);
+	await act(save);
+	expect(view.result.current.restartedIds.size).toBe(0);
+});
+
+test("a change that could not be read back still offers the restart", async () => {
+	const { view } = render({
+		current: subscription,
+		reread: () => Promise.resolve(undefined),
+	});
+	await act(() => view.result.current.save("api_key", "sk"));
+	expect(view.result.current.offersRestart).toBe(true);
+});
+
 test("from a chat, the sheet closes only after the workspace has the sign-in", async () => {
 	const answers = [
 		() => Promise.reject(new Error("box unreachable")),

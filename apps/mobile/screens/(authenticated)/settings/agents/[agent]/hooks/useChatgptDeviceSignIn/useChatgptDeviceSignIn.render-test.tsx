@@ -26,6 +26,7 @@ function render(
 		useChatgptDeviceSignIn({
 			requestCode: () => Promise.resolve(code("ABCD-12345")),
 			isApproved: () => new Promise<boolean>(() => {}),
+			isAlreadySaved: () => Promise.resolve(false),
 			isMissedCheck: (error) => error === dropped,
 			describeError: (error) => (error as Error).message,
 			onConnected: () => {
@@ -49,6 +50,16 @@ test("a dropped check keeps the code, and an approval connects once", async () =
 	await act(() => view.result.current.start());
 	expect(connected()).toBe(1);
 	expect(view.result.current.failure).toBeNull();
+});
+
+test("an approval whose answer was lost still connects", async () => {
+	const answers = [() => Promise.reject(dropped)];
+	const { view, connected } = render({
+		isApproved: () => answers.shift()?.() ?? Promise.resolve(false),
+		isAlreadySaved: () => Promise.resolve(true),
+	});
+	await act(() => view.result.current.start());
+	expect(connected()).toBe(1);
 });
 
 test("a code that cannot be requested can be asked for again", async () => {

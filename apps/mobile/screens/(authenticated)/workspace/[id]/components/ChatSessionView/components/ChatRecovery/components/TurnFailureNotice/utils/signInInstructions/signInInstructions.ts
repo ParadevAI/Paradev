@@ -60,6 +60,8 @@ function signInStep(
 							"Manual mode is on. Sign it in with your script, then continue.",
 					})
 				: msg({ message: "Manual mode is on. Sign it in with your script." });
+		case "unchecked":
+			return msg({ message: "Could not load your agent accounts." });
 	}
 }
 

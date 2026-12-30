@@ -22,6 +22,7 @@ export function useCloudSignIn({
 	const credentials = useAgentCredentials({ enabled: own });
 	if (!workspaceId) return undefined;
 	if (!row || (own && credentials.isPending)) return { by: "unknown" };
+	if (own && !credentials.data) return { by: "viewer", state: "unchecked" };
 	return cloudSignInFor({
 		userId,
 		creator: {

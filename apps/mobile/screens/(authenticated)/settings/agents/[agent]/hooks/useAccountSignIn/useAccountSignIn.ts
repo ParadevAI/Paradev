@@ -33,6 +33,9 @@ export function useAccountSignIn({
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [offersRestart, setOffersRestart] = useState(false);
+	const [restartedIds, setRestartedIds] = useState<ReadonlySet<string>>(
+		new Set(),
+	);
 	const pending = useRef(false);
 
 	const { mutate, status } = useMutation({
@@ -53,9 +56,10 @@ export function useAccountSignIn({
 		const saved = accounts?.find((row) => row.agent === agentId);
 		setSigningIn(false);
 		setWithApiKey(false);
-		setOffersRestart(
-			!!current && !!saved && !keepsRunningAgents(current, saved),
-		);
+		if (current && !(saved && keepsRunningAgents(current, saved))) {
+			setOffersRestart(true);
+			setRestartedIds(new Set());
+		}
 	};
 
 	// Not a mutation: React Query would keep the secret in its cache as variables.
@@ -82,6 +86,7 @@ export function useAccountSignIn({
 		saving,
 		error,
 		offersRestart,
+		restartedIds,
 		applyStatus: status,
 		apply,
 		save,
@@ -91,6 +96,7 @@ export function useAccountSignIn({
 			setError(null);
 			setWithApiKey((shown) => !shown);
 		},
+		restarted: (id: string) => setRestartedIds((ids) => new Set(ids).add(id)),
 		withdrawRestart: () => setOffersRestart(false),
 	};
 }

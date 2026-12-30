@@ -136,6 +136,12 @@ export const CloudOwnerManual: Story = {
 		cloudSignIn: { by: "viewer", state: "manual" },
 	},
 };
+export const CloudOwnerUnchecked: Story = {
+	args: {
+		label: "Claude Code",
+		cloudSignIn: { by: "viewer", state: "unchecked" },
+	},
+};
 export const CloudGuest: Story = {
 	args: {
 		label: "Claude Code",
