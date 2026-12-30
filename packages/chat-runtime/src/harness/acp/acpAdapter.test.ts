@@ -2646,6 +2646,36 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("shows the plan that Claude sends only as the input of the approval", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: {
+					toolCallId: "exit-plan",
+					title: "Approve Plan",
+					kind: "switch_mode",
+					rawInput: { plan: "# Word count CLI\n\n1. Write wc.js\n" },
+				},
+				options: [
+					{ optionId: "allow", name: "Yes", kind: "allow_once" },
+					{ optionId: "deny", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9001,
+		);
+		await flush();
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({
+			targetItemId: "exit-plan",
+			detail: [{ type: "text", text: "# Word count CLI\n\n1. Write wc.js" }],
+		});
+		await adapter.dispose();
+	});
+
 	it("keeps the proposed edit that Antigravity sends only with the approval", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
