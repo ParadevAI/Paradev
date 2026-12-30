@@ -130,5 +130,15 @@ export async function validateAgentCredential(input: {
 			},
 		);
 	}
+	if (agent === "opencode") {
+		return probe(
+			"https://opencode.ai/inference/go/openai/v1/models",
+			{ Authorization: `Bearer ${value}` },
+			{
+				message: "OpenCode rejected this API key.",
+				i18nKey: "serverError.agentCredential.opencodeRejectedKey",
+			},
+		);
+	}
 	return { ok: true };
 }

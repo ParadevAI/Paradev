@@ -7,7 +7,7 @@
  * hands over as a file, not a variable. An API key is the provider key,
  * optionally against a compatible endpoint. A gateway key is an API key
  * against the gateway's endpoint for that agent, sent the way the gateway
- * documents for it.
+ * documents for it. An OpenCode API key unlocks OpenCode Go and Zen models.
  */
 export const AGENT_CREDENTIAL_ENV_NAMES = [
 	"ANTHROPIC_API_KEY",
@@ -16,6 +16,7 @@ export const AGENT_CREDENTIAL_ENV_NAMES = [
 	"CLAUDE_CODE_OAUTH_TOKEN",
 	"OPENAI_API_KEY",
 	"OPENAI_BASE_URL",
+	"OPENCODE_API_KEY",
 ] as const;
 
 export type AgentCredentialEnvName =
@@ -33,6 +34,7 @@ export const CLOUD_WORKSPACE_IGNORED_ENV_NAMES = [
 	"CODEX_ACCESS_TOKEN",
 	"CODEX_API_KEY",
 	"OPENAI_API_KEY",
+	"OPENCODE_API_KEY",
 ] as const;
 
 export function isCloudWorkspaceIgnoredEnvName(name: string): boolean {
@@ -97,6 +99,9 @@ export function agentCredentialToEnv(
 			OPENAI_API_KEY: value,
 			...(baseUrl ? { OPENAI_BASE_URL: baseUrl } : {}),
 		};
+	}
+	if (agent === "opencode" && kind === "api_key" && provider !== "gateway") {
+		return { OPENCODE_API_KEY: value };
 	}
 	return {};
 }

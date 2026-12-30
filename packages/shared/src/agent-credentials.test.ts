@@ -67,4 +67,32 @@ describe("agentCredentialToEnv", () => {
 			}),
 		).toEqual({});
 	});
+
+	test("an OpenCode API key is the key variable OpenCode Go and Zen read", () => {
+		expect(
+			agentCredentialToEnv({
+				agent: "opencode",
+				kind: "api_key",
+				value: "oc_1",
+			}),
+		).toEqual({ OPENCODE_API_KEY: "oc_1" });
+	});
+
+	test("OpenCode takes no subscription or gateway credential", () => {
+		expect(
+			agentCredentialToEnv({
+				agent: "opencode",
+				kind: "subscription",
+				value: "oc_1",
+			}),
+		).toEqual({});
+		expect(
+			agentCredentialToEnv({
+				agent: "opencode",
+				kind: "api_key",
+				value: "oc_1",
+				provider: "gateway",
+			}),
+		).toEqual({});
+	});
 });

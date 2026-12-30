@@ -57,7 +57,11 @@ export default command({
 	sandbox: false,
 	description:
 		"Choose how an agent signs in to your cloud workspaces: a subscription token or API key (read from stdin or a prompt), or manual",
-	args: [positional("agent").required().desc("Agent: claude or codex")],
+	args: [
+		positional("agent")
+			.required()
+			.desc("Agent: claude, codex, or opencode (api_key only)"),
+	],
 	options: {
 		kind: string()
 			.enum("subscription", "api_key", "manual")
@@ -99,10 +103,24 @@ export default command({
 				message: "Signed codex in for your cloud workspaces (ChatGPT)",
 			};
 		}
+		if (agent === "opencode" && options.kind !== "api_key") {
+			throw new CLIError(
+				"OpenCode uses an API key",
+				"Run with --kind api_key and an OpenCode Go key from OpenCode Console",
+			);
+		}
+		if (agent === "opencode" && (options.gateway || options.baseUrl)) {
+			throw new CLIError(
+				"OpenCode keys use OpenCode's endpoint",
+				"Remove --gateway and --base-url",
+			);
+		}
 		const hint =
 			options.kind === "subscription" && agent === "claude"
 				? "Run `claude setup-token` and paste the token it prints"
-				: `Paste the ${agent} ${options.kind === "subscription" ? "token" : "API key"}`;
+				: agent === "opencode"
+					? "Paste your OpenCode Go API key from OpenCode Console"
+					: `Paste the ${agent} ${options.kind === "subscription" ? "token" : "API key"}`;
 		let value: string | undefined;
 		if (!process.stdin.isTTY) {
 			value = await readStdin();

@@ -62,6 +62,12 @@ export const serverErrorMessages: Record<
 				message: "OpenAI rejected this API key.",
 			}),
 		),
+	"serverError.agentCredential.opencodeRejectedKey": () =>
+		i18n._(
+			msg({
+				message: "OpenCode rejected this API key.",
+			}),
+		),
 	"serverError.agentCredential.providerAnswered": (params) =>
 		i18n._(
 			msg({

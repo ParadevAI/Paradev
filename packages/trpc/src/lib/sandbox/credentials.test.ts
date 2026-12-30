@@ -6,6 +6,7 @@ import {
 	CODEX_SYSTEM_CONFIG_PATH,
 	deriveSandboxCredentials,
 	gitAuthorFor,
+	OPENCODE_CREDENTIAL_PLACEHOLDER,
 	sandboxApiUrl,
 } from "./credentials";
 
@@ -23,6 +24,13 @@ type Policy = {
 const rules = (
 	policy: Awaited<ReturnType<typeof deriveSandboxCredentials>>["networkPolicy"],
 ) => (policy as Policy).allow;
+
+const swapOf = (header: string, placeholder: string, value: string) => ({
+	match: {
+		headers: [{ key: { exact: header }, value: { exact: placeholder } }],
+	},
+	transform: [{ headers: { [header]: value } }],
+});
 
 function restore(key: string, value: string | undefined): void {
 	if (value === undefined) delete process.env[key];
@@ -117,6 +125,60 @@ describe("deriveSandboxCredentials", () => {
 		expect(managedEnv.OPENAI_BASE_URL).toBe(
 			"https://ai-gateway.vercel.sh/codex/v1",
 		);
+	});
+
+	test("an OpenCode key is swapped in every header OpenCode's model formats send, and never reaches the box", async () => {
+		const { networkPolicy, managedEnv } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: {},
+			userAgentEnv: { OPENCODE_API_KEY: "oc-mine" },
+			githubToken: null,
+			gitAuthor: author,
+		});
+		expect(rules(networkPolicy)["opencode.ai"]).toEqual([
+			swapOf(
+				"authorization",
+				`Bearer ${OPENCODE_CREDENTIAL_PLACEHOLDER}`,
+				"Bearer oc-mine",
+			),
+			swapOf("x-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+			swapOf("x-goog-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+		]);
+		expect(rules(networkPolicy)["*"]).toEqual([]);
+		expect(managedEnv.OPENCODE_API_KEY).toBe(OPENCODE_CREDENTIAL_PLACEHOLDER);
+		expect(JSON.stringify(managedEnv)).not.toContain("oc-mine");
+	});
+
+	test("a Claude endpoint on opencode.ai keeps its own key beside an OpenCode key", async () => {
+		const { networkPolicy } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: {},
+			userAgentEnv: {
+				ANTHROPIC_API_KEY: "zen-claude",
+				ANTHROPIC_BASE_URL: "https://opencode.ai/zen",
+				OPENCODE_API_KEY: "oc-mine",
+			},
+			githubToken: null,
+			gitAuthor: author,
+		});
+		const opencodeHost = rules(networkPolicy)["opencode.ai"];
+		expect(opencodeHost).toContainEqual(
+			swapOf("x-api-key", SANDBOX_CREDENTIAL_PLACEHOLDER, "zen-claude"),
+		);
+		expect(opencodeHost).toContainEqual(
+			swapOf("x-api-key", OPENCODE_CREDENTIAL_PLACEHOLDER, "oc-mine"),
+		);
+	});
+
+	test("an environment's OpenCode key is ignored: only the person's sign-in reaches the box", async () => {
+		const { managedEnv } = await deriveSandboxCredentials({
+			workspaceId: WORKSPACE_ID,
+			environmentEnv: { OPENCODE_API_KEY: "oc-app" },
+			userAgentEnv: {},
+			githubToken: null,
+			gitAuthor: author,
+		});
+		expect(managedEnv.OPENCODE_API_KEY).toBeUndefined();
 	});
 
 	test("the GitHub installation token is a rule for git and the API, never a value on the box", async () => {

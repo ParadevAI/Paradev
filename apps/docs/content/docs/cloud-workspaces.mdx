@@ -39,7 +39,7 @@ An environment can also hold its own config: open it in **Settings → Environme
 
 Click the environment in **Settings → Environments** to add variables and secrets. Every sandbox started from the environment gets them.
 
-Cloud workspaces ignore `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `GH_TOKEN`, and `GITHUB_TOKEN`. Agents use your sign-in from **Settings → Agents**, and GitHub access comes from your connected GitHub account (see [Credentials](#credentials)).
+Cloud workspaces ignore `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `OPENCODE_API_KEY`, `GH_TOKEN`, and `GITHUB_TOKEN`. Agents use your sign-in from **Settings → Agents**, and GitHub access comes from your connected GitHub account (see [Credentials](#credentials)).
 
 ### 3. Start a workspace
 
@@ -138,7 +138,7 @@ Each plan limits how many environments an organization can hold. When you reach 
 
 ## Credentials
 
-No API key or token is copied into the sandbox. Agents and `gh` see a placeholder, and Paradev adds the real credential to outgoing requests: your agent sign-in, and your GitHub token if you connected GitHub (otherwise the Paradev GitHub App's token).
+No API key or token is copied into the sandbox. Agents and `gh` see a placeholder, and Paradev adds the real credential to outgoing requests: your agent sign-in, and your GitHub token if you connected GitHub (otherwise the Paradev GitHub App's token). OpenCode inside a cloud workspace uses the OpenCode Go API key you add under **Settings → Agents**, or `paradev connections agents set opencode --kind api_key`.
 
 ## Files
 

@@ -26,9 +26,11 @@ export function agentSignInKinds(signIns: AgentSignIns): string {
 			: env.OPENAI_API_KEY
 				? `api-key@${env.OPENAI_BASE_URL ?? ""}`
 				: null;
+	const opencode = env.OPENCODE_API_KEY ? "api-key" : "none";
 	return JSON.stringify({
 		claude: claude ? `${claude}@${env.ANTHROPIC_BASE_URL ?? ""}` : "none",
 		codex: codex ?? "none",
+		opencode,
 	});
 }
 

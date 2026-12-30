@@ -43,6 +43,30 @@ describe("agentsToRestart", () => {
 		).toEqual(["claude"]);
 	});
 
+	test("a new OpenCode key of the same kind restarts nothing, and first adding one names only OpenCode", () => {
+		const withOpencode = kinds({
+			ANTHROPIC_API_KEY: "a",
+			OPENAI_API_KEY: "o",
+			OPENCODE_API_KEY: "oc-1",
+		});
+		expect(
+			agentsToRestart(
+				withOpencode,
+				kinds({
+					ANTHROPIC_API_KEY: "b",
+					OPENAI_API_KEY: "p",
+					OPENCODE_API_KEY: "oc-2",
+				}),
+			),
+		).toEqual([]);
+		expect(
+			agentsToRestart(
+				kinds({ ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }),
+				withOpencode,
+			),
+		).toEqual(["opencode"]);
+	});
+
 	test("a disconnect restarts nothing", () => {
 		expect(agentsToRestart(booted, kinds({ OPENAI_API_KEY: "o" }))).toEqual([]);
 	});
