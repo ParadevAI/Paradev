@@ -3,16 +3,14 @@ import { useIsTabVisible } from "@superset/panes";
 import { cn } from "@superset/ui/utils";
 import { useCallback, useLayoutEffect, useState } from "react";
 import {
-	CENTERED_CONTENT_WIDTH_PX,
-	PANEL_CONTENT_GAP_PX,
 	PANEL_EDGE_GAP_PX,
 	PANEL_TOP_GAP_PX,
 	PANEL_WIDTH_PX,
 } from "../../constants";
 import { useActivityPanelVisibility } from "../../hooks/useActivityPanelVisibility";
 import { useActivityPanelStore } from "../../stores/activityPanelStore";
-
-const INSET_PX = PANEL_WIDTH_PX + PANEL_EDGE_GAP_PX + PANEL_CONTENT_GAP_PX;
+import { INSET_PX } from "./constants";
+import { useHasPanelRoom } from "./hooks/useHasPanelRoom";
 
 export function ActivityPanelAside({ workspaceId }: { workspaceId: string }) {
 	const { t } = useLingui();
@@ -21,7 +19,7 @@ export function ActivityPanelAside({ workspaceId }: { workspaceId: string }) {
 	const clearAsideNode = useActivityPanelStore((state) => state.clearAsideNode);
 	const setFits = useActivityPanelStore((state) => state.setFits);
 	const [sentinel, setSentinel] = useState<HTMLElement | null>(null);
-	const [hasRoom, setHasRoom] = useState(false);
+	const hasRoom = useHasPanelRoom(sentinel?.parentElement ?? null);
 	const setAnchorNode = useActivityPanelStore((state) => state.setAnchorNode);
 	const clearAnchorNode = useActivityPanelStore(
 		(state) => state.clearAnchorNode,
@@ -29,16 +27,6 @@ export function ActivityPanelAside({ workspaceId }: { workspaceId: string }) {
 	const { hidden } = useActivityPanelVisibility(workspaceId);
 	const fits = hasRoom && isTabVisible;
 	const shown = fits && !hidden;
-
-	useLayoutEffect(() => {
-		const host = sentinel?.parentElement;
-		if (!host) return;
-		const measure = () =>
-			setHasRoom(host.clientWidth >= CENTERED_CONTENT_WIDTH_PX + 2 * INSET_PX);
-		const observer = new ResizeObserver(measure);
-		observer.observe(host);
-		return () => observer.disconnect();
-	}, [sentinel]);
 
 	useLayoutEffect(() => {
 		setFits(workspaceId, fits);

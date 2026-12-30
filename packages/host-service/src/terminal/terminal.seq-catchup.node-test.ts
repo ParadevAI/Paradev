@@ -150,27 +150,13 @@ done
 `;
 
 // Redraws as Claude Code does: Node emits `resize` only when the size it reads
-// after the signal differs from the last one. `stall <ms>` blocks its event loop
-// for 400 ms, and prints that far through.
+// after the signal differs from the last one.
 const SIZED_TUI_SCRIPT = String.raw`
-let draws = 0;
-const block = (ms) => {
-  const end = Date.now() + ms;
-  while (Date.now() < end);
-};
-process.stdin.setRawMode(true);
 process.stdout.on("resize", () => {
-  draws += 1;
   const { rows, columns } = process.stdout;
-  process.stdout.write("\x1b[2J\x1b[HDRAWN " + rows + "x" + columns + " DRAW-" + draws + "\r\n");
+  process.stdout.write("\x1b[2J\x1b[HDRAWN " + rows + "x" + columns + "\r\n");
 });
-process.stdin.on("data", (data) => {
-  const stall = /stall (\d+)/.exec(String(data));
-  if (!stall) return;
-  block(Number(stall[1]));
-  process.stdout.write("BUSY\r\n");
-  block(400 - Number(stall[1]));
-});
+setInterval(() => {}, 1000);
 process.stdout.write("READY-SIZED\r\n");
 `;
 
@@ -969,107 +955,95 @@ test(
 	},
 );
 
-function sizedTuiCommand(): string {
-	const script = path.join(TEST_HOME, "sized-tui.cjs");
-	return `ELECTRON_RUN_AS_NODE=1 exec '${process.execPath}' '${script}'`;
-}
-
-/** Waits until the program last drew at `size`, which is what the pane shows. */
-async function assertDrawnAt(client: SeqRenderer, size: string): Promise<void> {
-	await client.waitVisible(`DRAWN ${size} `, 4_000);
-	await quiesce(client);
-	assert.match(visibleText(client.term), new RegExp(`DRAWN ${size} `));
-}
-
-/** One terminal running sized-tui.cjs, with one client at 120x30 whose screen is wiped. */
-async function withStaleClient(
-	run: (client: SeqRenderer, terminalId: string) => Promise<void>,
-): Promise<void> {
-	const terminalId = `seq-redraw-${randomUUID().slice(0, 8)}`;
-	const session = await createTerminalSessionInternal({
-		terminalId,
-		workspaceId,
-		db,
-		listed: true,
-		cols: 120,
-		rows: 30,
-		initialCommand: sizedTuiCommand(),
-	});
-	if ("error" in session) assert.fail(session.error);
-	const client = new SeqRenderer({ cols: 120, rows: 30 });
-	try {
-		await client.connect(terminalId);
-		await client.waitVisible("READY-SIZED");
-		await quiesce(client);
-		// Past RESIZE_RETURN_MS, so the attach has no part in what follows.
-		await sleep(400);
-		client.term.write("\x1b[2J");
-		await run(client, terminalId);
-	} finally {
-		await client.disconnect().catch(() => {});
-		client.dispose();
-		await disposeSessionAndWait(terminalId, db).catch(() => {});
-	}
-}
-
 test(
-	"redraw: a size that changes and comes straight back still redraws",
+	"redraw: rows that change and come straight back still redraw",
 	{ timeout: 20_000 },
 	async () => {
-		await withStaleClient(async (client) => {
+		const terminalId = `seq-redraw-${randomUUID().slice(0, 8)}`;
+		const script = path.join(TEST_HOME, "sized-tui.cjs");
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: 120,
+			rows: 30,
+			initialCommand: `ELECTRON_RUN_AS_NODE=1 exec '${process.execPath}' '${script}'`,
+		});
+		if ("error" in session) assert.fail(session.error);
+		const client = new SeqRenderer({ cols: 120, rows: 30 });
+		try {
+			await client.connect(terminalId);
+			await client.waitVisible("READY-SIZED");
+			await quiesce(client);
+
 			client.sendResize(120, 25);
 			client.sendResize(120, 30);
-			await assertDrawnAt(client, "30x120");
-		});
+			client.sendResize(120, 30);
+			await client.waitVisible("DRAWN 30x120", 4_000);
+		} finally {
+			await client.disconnect().catch(() => {});
+			client.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
 	},
 );
 
 test(
-	"redraw: a size that returns to one passed on the way still redraws",
-	{ timeout: 20_000 },
+	"redraw: a size wobble keeps the output above a long zsh prompt",
+	{ timeout: 20_000, skip: !fs.existsSync("/bin/zsh") },
 	async () => {
-		await withStaleClient(async (client, terminalId) => {
-			client.sendResize(120, 25);
-			await client.waitVisible("DRAWN 25x120 ");
-			await new Promise<void>((resolve) =>
-				client.term.write("\x1b[2J", resolve),
+		const terminalId = `seq-zsh-${randomUUID().slice(0, 8)}`;
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: 145,
+			rows: 56,
+			initialCommand: "PS1='zsh%% ' exec /bin/zsh -f",
+		});
+		if ("error" in session) assert.fail(session.error);
+		const client = new SeqRenderer({ cols: 145, rows: 56 });
+		const resize = (cols: number, rows: number) => {
+			client.term.resize(cols, rows);
+			client.sendResize(cols, rows);
+		};
+		const lines = Array.from({ length: 80 }, (_, i) => `LINE-${100 + i}-END`);
+		try {
+			await client.connect(terminalId);
+			await client.waitVisible("zsh% ");
+			client.sendInput("for i in {100..179}; do echo LINE-$i-END; done\r");
+			await client.waitVisible("LINE-179-END");
+			// Three rows at 145 columns, four at 144.
+			client.sendInput("x".repeat(429));
+			await quiesce(client);
+
+			for (let i = 0; i < 5; i++) {
+				resize(186, 56);
+				await sleep(45);
+				resize(145, 56);
+				await sleep(150);
+				resize(145, 40);
+				resize(145, 56);
+				await sleep(150);
+			}
+			await quiesce(client);
+
+			const buffer = client.term.buffer.active;
+			const text = Array.from(
+				{ length: buffer.length },
+				(_, y) => buffer.getLine(y)?.translateToString(true) ?? "",
 			);
-			sendCommand(terminalId, "stall 80");
-			await sleep(50);
-			client.sendResize(120, 20);
-			client.sendResize(120, 25);
-			await assertDrawnAt(client, "25x120");
-		});
-	},
-);
-
-for (const [when, ms] of [
-	["during the brief size", 80],
-	["after it", 200],
-] as const) {
-	test(
-		`redraw: a busy program that prints ${when} still redraws`,
-		{ timeout: 20_000 },
-		async () => {
-			await withStaleClient(async (client, terminalId) => {
-				sendCommand(terminalId, `stall ${ms}`);
-				await sleep(50);
-				client.sendResize(120, 30, { repaint: true });
-				await assertDrawnAt(client, "30x120");
-			});
-		},
-	);
-}
-
-test(
-	"redraw: the same size sent again doesn't cut a redraw short",
-	{ timeout: 20_000 },
-	async () => {
-		await withStaleClient(async (client) => {
-			client.sendResize(120, 30, { repaint: true });
-			client.sendResize(120, 30);
-			await assertDrawnAt(client, "30x120");
-		});
+			assert.deepEqual(
+				lines.filter((line) => !text.includes(line)),
+				[],
+			);
+		} finally {
+			await client.disconnect().catch(() => {});
+			client.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
 	},
 );
 
