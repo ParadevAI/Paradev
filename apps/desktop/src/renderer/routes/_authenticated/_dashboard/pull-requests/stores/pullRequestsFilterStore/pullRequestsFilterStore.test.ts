@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	migratePullRequestsFilterState,
 	pullRequestsSearchFromFilters,
+	resolvePullRequestProjectFilters,
 	usePullRequestsFilterStore,
 } from "./pullRequestsFilterStore";
 
@@ -24,12 +25,47 @@ describe("usePullRequestsFilterStore.setProjectFilters", () => {
 	});
 });
 
+test("opening a PR and clearing its organization never pins the list to that PR's repository", () => {
+	const detail = { project: "api", selectedPrNumber: 42 };
+	expect(resolvePullRequestProjectFilters({ ...detail, orgs: "acme" })).toEqual(
+		[],
+	);
+	expect(resolvePullRequestProjectFilters(detail)).toBeUndefined();
+	expect(
+		resolvePullRequestProjectFilters({
+			...detail,
+			projects: "web",
+			orgs: "acme",
+		}),
+	).toEqual(["web"]);
+});
+
+test("only valid organizations override a legacy repository link", () => {
+	const list = { project: "api", selectedPrNumber: null };
+	expect(resolvePullRequestProjectFilters({ ...list, orgs: "@@" })).toEqual([
+		"api",
+	]);
+	expect(resolvePullRequestProjectFilters({ ...list, orgs: "@acme" })).toEqual(
+		[],
+	);
+});
+
+test("legacy list links still select a single repository", () => {
+	expect(
+		resolvePullRequestProjectFilters({
+			project: "api",
+			selectedPrNumber: null,
+		}),
+	).toEqual(["api"]);
+});
+
 describe("pullRequestsSearchFromFilters", () => {
 	test("omits default filters", () => {
 		expect(
 			pullRequestsSearchFromFilters({
 				search: "",
 				projectFilters: [],
+				orgFilter: null,
 				authorFilter: null,
 				reviewerFilter: null,
 				reviewFilter: null,
@@ -44,6 +80,7 @@ describe("pullRequestsSearchFromFilters", () => {
 			pullRequestsSearchFromFilters({
 				search: "remote host",
 				projectFilters: ["project-1", "project-2"],
+				orgFilter: "ParadevAI,acme",
 				authorFilter: "octocat,teammate",
 				reviewerFilter: "reviewer-one,reviewer-two",
 				reviewFilter: "changes-requested",
@@ -53,6 +90,7 @@ describe("pullRequestsSearchFromFilters", () => {
 		).toEqual({
 			search: "remote host",
 			projects: "project-1,project-2",
+			orgs: "ParadevAI,acme",
 			author: "octocat,teammate",
 			reviewer: "reviewer-one,reviewer-two",
 			review: "changes-requested",
@@ -65,6 +103,7 @@ describe("pullRequestsSearchFromFilters", () => {
 			pullRequestsSearchFromFilters({
 				search: "",
 				projectFilters: [],
+				orgFilter: null,
 				authorFilter: null,
 				reviewerFilter: null,
 				reviewFilter: null,
@@ -85,6 +124,7 @@ describe("migratePullRequestsFilterState", () => {
 			}),
 		).toMatchObject({
 			projectFilters: ["project-1"],
+			orgFilter: null,
 			authorFilter: "octocat",
 			reviewFilter: "approved",
 		});

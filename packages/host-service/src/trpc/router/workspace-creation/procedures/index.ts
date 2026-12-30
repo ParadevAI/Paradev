@@ -1,4 +1,5 @@
 export { adopt } from "./adopt";
+export { getProjectRepositories } from "./get-project-repositories";
 export { getPullRequestRowDetails } from "./get-pull-request-row-details";
 export { getRepoContributors } from "./get-repo-contributors";
 export { listProjectWorktrees } from "./list-project-worktrees";

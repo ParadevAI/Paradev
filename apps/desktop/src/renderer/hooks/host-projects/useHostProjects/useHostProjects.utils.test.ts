@@ -53,3 +53,16 @@ describe("old-host tag settings compatibility", () => {
 		expect(next?.[0]?.tagSettings).toEqual(tagSettings);
 	});
 });
+
+test("a project event cannot seed a partial list before project.list returns", () => {
+	const project = normalizeHostProjectRow({
+		id: "docs",
+		repoPath: "/tmp/docs",
+		repoOwner: "Other",
+	});
+	const event = { eventType: "created" as const, project };
+	expect(
+		applyProjectChangedEvent(undefined, event, project.id),
+	).toBeUndefined();
+	expect(applyProjectChangedEvent([], event, project.id)).toEqual([project]);
+});

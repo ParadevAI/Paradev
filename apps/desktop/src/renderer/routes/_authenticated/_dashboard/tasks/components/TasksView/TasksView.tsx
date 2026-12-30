@@ -362,6 +362,8 @@ export function TasksView({
 				onViewModeChange={setViewMode}
 				taskSource={taskSource}
 				onTaskSourceChange={handleTaskSourceChange}
+				hostProjects={hostProjects}
+				areProjectsReady={areProjectsReady}
 				projectFilters={projectFilters}
 				onProjectFiltersChange={handleProjectFiltersChange}
 				linearTeamFilter={linearTeamFilter}

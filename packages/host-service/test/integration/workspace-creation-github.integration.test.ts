@@ -640,6 +640,24 @@ describe("resolveGithubRepo prefers the user-configured remoteName", () => {
 		rmSync(repoDir, { recursive: true, force: true });
 	});
 
+	test("organization filters follow the configured remote when it changes", async () => {
+		const repositories = () =>
+			host.trpc.workspaceCreation.getProjectRepositories.query({
+				projectIds: [projectId],
+			});
+		expect(await repositories()).toEqual([
+			{ projectId, owner: "upstream-org", name: "cli" },
+		]);
+		await simpleGit(repoDir).remote([
+			"set-url",
+			"upstream",
+			"https://github.com/other/renamed.git",
+		]);
+		expect(await repositories()).toEqual([
+			{ projectId, owner: "other", name: "renamed" },
+		]);
+	});
+
 	test("searchPullRequests routes against `upstream`, not `origin`", async () => {
 		const result = await host.trpc.workspaceCreation.searchPullRequests.query({
 			projectId,

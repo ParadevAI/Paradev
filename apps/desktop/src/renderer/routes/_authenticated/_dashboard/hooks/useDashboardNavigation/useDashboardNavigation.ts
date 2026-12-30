@@ -87,6 +87,7 @@ export function useDashboardNavigation() {
 				search: pullRequestsSearchFromFilters({
 					search: pullRequestsFilters.search,
 					projectFilters: pullRequestsFilters.projectFilters,
+					orgFilter: pullRequestsFilters.orgFilter,
 					authorFilter: pullRequestsFilters.authorFilter,
 					reviewerFilter: pullRequestsFilters.reviewerFilter,
 					reviewFilter: pullRequestsFilters.reviewFilter,

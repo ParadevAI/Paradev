@@ -1,12 +1,12 @@
 import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
-import { resolveProjectFilterParams } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter/project-filter-utils";
 import { WindowChromeScope } from "renderer/routes/_authenticated/_dashboard/components/WindowChromeScope";
 import { parsePositiveIntegerParam } from "renderer/routes/_authenticated/_dashboard/utils/parsePositiveIntegerParam";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import { PullRequestListToggle } from "./components/PullRequestListToggle";
 import { PullRequestsView } from "./components/PullRequestsView";
+import { resolvePullRequestProjectFilters } from "./stores/pullRequestsFilterStore";
 import {
 	DEFAULT_PULL_REQUESTS_LIST_WIDTH,
 	MAX_PULL_REQUESTS_LIST_WIDTH,
@@ -28,6 +28,7 @@ export type PullRequestsSearch = {
 	project?: string;
 	repo?: string;
 	projects?: string;
+	orgs?: string;
 	author?: string;
 	reviewer?: string;
 	review?: string;
@@ -43,6 +44,7 @@ export const Route = createFileRoute(
 		repo: typeof search.repo === "string" ? search.repo : undefined,
 		project: typeof search.project === "string" ? search.project : undefined,
 		projects: typeof search.projects === "string" ? search.projects : undefined,
+		orgs: typeof search.orgs === "string" ? search.orgs : undefined,
 		author: typeof search.author === "string" ? search.author : undefined,
 		reviewer: typeof search.reviewer === "string" ? search.reviewer : undefined,
 		review: typeof search.review === "string" ? search.review : undefined,
@@ -62,8 +64,17 @@ export const Route = createFileRoute(
  * always reveals the other, since hiding both would leave nothing on screen.
  */
 function PullRequestsLayout() {
-	const { search, project, repo, projects, author, reviewer, review, state } =
-		Route.useSearch();
+	const {
+		search,
+		project,
+		repo,
+		projects,
+		orgs,
+		author,
+		reviewer,
+		review,
+		state,
+	} = Route.useSearch();
 	const params = useParams({ strict: false }) as { prNumber?: string };
 	const selectedPrNumber = params.prNumber
 		? parsePositiveIntegerParam(params.prNumber)
@@ -78,8 +89,14 @@ function PullRequestsLayout() {
 	const setListWidth = usePullRequestsSplitViewStore((s) => s.setWidth);
 	// Stable identity: effects downstream key off this array.
 	const initialProjects = useMemo(
-		() => resolveProjectFilterParams(projects, project, undefined),
-		[projects, project],
+		() =>
+			resolvePullRequestProjectFilters({
+				projects,
+				project,
+				orgs,
+				selectedPrNumber,
+			}),
+		[projects, project, orgs, selectedPrNumber],
 	);
 
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -110,6 +127,7 @@ function PullRequestsLayout() {
 		<PullRequestsView
 			initialSearch={search}
 			initialProjects={initialProjects}
+			initialOrgs={orgs}
 			initialAuthor={author}
 			initialReviewer={reviewer}
 			initialReview={review}

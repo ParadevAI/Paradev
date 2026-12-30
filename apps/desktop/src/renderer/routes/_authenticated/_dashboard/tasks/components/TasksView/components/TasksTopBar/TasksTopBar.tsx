@@ -13,6 +13,7 @@ import {
 	HiOutlineViewColumns,
 	HiXMark,
 } from "react-icons/hi2";
+import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
 import { CreateTaskDialog } from "renderer/routes/_authenticated/_dashboard/components/CreateTaskDialog";
 import { OpenClosedFilter } from "renderer/routes/_authenticated/_dashboard/components/OpenClosedFilter";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
@@ -57,6 +58,8 @@ interface TasksTopBarProps {
 	onViewModeChange: (mode: ViewMode) => void;
 	taskSource: TaskSource;
 	onTaskSourceChange: (taskSource: TaskSource) => void;
+	hostProjects: HostProjectItem[];
+	areProjectsReady: boolean;
 	projectFilters: string[];
 	onProjectFiltersChange: (projectIds: string[]) => void;
 	linearTeamFilter: string | null;
@@ -92,6 +95,8 @@ export function TasksTopBar({
 	onViewModeChange,
 	taskSource,
 	onTaskSourceChange,
+	hostProjects,
+	areProjectsReady,
 	projectFilters,
 	onProjectFiltersChange,
 	linearTeamFilter,
@@ -233,6 +238,8 @@ export function TasksTopBar({
 												<Trans>Repository</Trans>
 											</span>
 											<ProjectFilter
+												hostProjects={hostProjects}
+												isReady={areProjectsReady}
 												value={projectFilters}
 												onChange={onProjectFiltersChange}
 											/>

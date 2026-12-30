@@ -23,6 +23,7 @@ import { PullRequestRowSkeleton } from "./components/PullRequestRowSkeleton";
 interface PullRequestsContentProps {
 	list: PullRequestsList;
 	projectFilters: string[];
+	orgFilter: string | null;
 	projectTargets: ProjectQueryTarget[];
 	areProjectsReady: boolean;
 	hasProjects: boolean;
@@ -52,6 +53,7 @@ const SKELETON_TITLE_WIDTHS = [
 export function PullRequestsContent({
 	list,
 	projectFilters,
+	orgFilter,
 	projectTargets,
 	areProjectsReady,
 	hasProjects,
@@ -148,6 +150,7 @@ export function PullRequestsContent({
 				project: pr.projectId,
 				repo: pullRequestRefFromUrl(pr.url)?.repoFullName,
 				projects: serializeProjectFilters(projectFilters),
+				orgs: orgFilter ?? undefined,
 				author: authorFilter ?? undefined,
 				reviewer: reviewerFilter ?? undefined,
 				review: reviewFilter ?? undefined,

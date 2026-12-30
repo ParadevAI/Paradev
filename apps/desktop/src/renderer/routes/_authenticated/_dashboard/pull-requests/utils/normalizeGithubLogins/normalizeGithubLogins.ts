@@ -1,3 +1,5 @@
+export const MAX_GITHUB_LOGINS = 20;
+
 const GITHUB_LOGIN_PATTERN =
 	/^(?!.*--)[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?(?:\[bot\])?$/i;
 
@@ -19,5 +21,5 @@ export function normalizeGithubLogins(value: unknown): string | null {
 		const key = login.toLowerCase();
 		if (!logins.has(key)) logins.set(key, login);
 	}
-	return [...logins.values()].slice(0, 20).join(",") || null;
+	return [...logins.values()].slice(0, MAX_GITHUB_LOGINS).join(",") || null;
 }
