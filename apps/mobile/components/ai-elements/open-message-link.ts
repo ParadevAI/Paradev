@@ -11,10 +11,16 @@ export async function openMessageLink(
 		workspace,
 		openLink,
 	}: {
-		workspace: Pick<MessageWorkspace, "hasFile" | "isFocused"> | null;
+		workspace: Pick<
+			MessageWorkspace,
+			"hostStatus" | "isFocused" | "locateFile"
+		> | null;
 		openLink: (url: string) => void;
 	},
 ): Promise<void> {
-	const target = await withWebAddress(url, workspace?.hasFile ?? null);
+	const target = await withWebAddress(
+		url,
+		workspace?.hostStatus === "ready" ? workspace.locateFile : null,
+	);
 	if (!workspace || workspace.isFocused()) openLink(target);
 }

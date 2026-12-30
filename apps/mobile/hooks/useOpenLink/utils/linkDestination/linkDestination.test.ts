@@ -37,9 +37,7 @@ test("a file opens in the viewer at its line, and needs a workspace", () => {
 	);
 });
 
-test("an app link without a screen opens its web page", () => {
-	expect(linkDestination("superset://automations/a-1", chat)).toEqual({
-		to: "browser",
-		url: "https://app.paradev.com/automations/a-1",
-	});
+test("an app link without a screen is not sent to its web page", () => {
+	const url = "superset://automations/a-1";
+	expect(linkDestination(url, chat)).toEqual({ to: "browser", url });
 });

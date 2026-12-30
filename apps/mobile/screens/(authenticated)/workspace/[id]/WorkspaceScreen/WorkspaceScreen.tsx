@@ -734,6 +734,8 @@ export function WorkspaceScreen() {
 		(terminalId: string) => {
 			adoptedTabRef.current = params.tab ?? null;
 			pickUnder(terminalId, params.tab ?? null);
+			// A link to the session just left has to change ?tab= to be followed again.
+			if (params.tab) setScreenParams({ tab: terminalId });
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
@@ -741,7 +743,7 @@ export function WorkspaceScreen() {
 				});
 			}
 		},
-		[params.tab, activeTerminalId, id, pickUnder],
+		[params.tab, activeTerminalId, id, pickUnder, setScreenParams],
 	);
 	useEffect(() => {
 		if (

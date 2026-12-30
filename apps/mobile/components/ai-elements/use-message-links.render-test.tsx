@@ -38,25 +38,27 @@ const WORKSPACE: MessageWorkspace = {
 	inSheet: false,
 	isFocused: () => true,
 	repo: { owner: "paradevai", name: "paradev" },
+	hostStatus: "ready",
 	loadImage: async () => "file:///cache/a.png",
-	hasFile: async () => false,
+	locateFile: async () => null,
 };
 
+let shown = WORKSPACE;
+function render(onLinkLongPress?: () => void) {
+	return renderHook(() => useMessageLinks({ onLinkLongPress }), {
+		wrapper: ({ children }: { children: ReactNode }) => (
+			<MessageWorkspaceProvider value={shown}>
+				{children}
+			</MessageWorkspaceProvider>
+		),
+	});
+}
 function links(
 	workspace: Partial<MessageWorkspace> = {},
 	onLinkLongPress?: () => void,
 ) {
-	const { result } = renderHook(
-		() => useMessageLinks({ markdown: "![a](a.png)", onLinkLongPress }),
-		{
-			wrapper: ({ children }: { children: ReactNode }) => (
-				<MessageWorkspaceProvider value={{ ...WORKSPACE, ...workspace }}>
-					{children}
-				</MessageWorkspaceProvider>
-			),
-		},
-	);
-	return result.current;
+	shown = { ...WORKSPACE, ...workspace };
+	return render(onLinkLongPress).result.current;
 }
 async function press(url: string, workspace?: Partial<MessageWorkspace>) {
 	const { props } = links(workspace);
@@ -133,6 +135,33 @@ test("an image that loads after the user left the chat is not shown", async () =
 	expect([presented, routes]).toEqual([[], []]);
 });
 
-test("images are asked for again when the host can answer", () => {
-	expect(links({ loadImage: null }).key).not.toBe(links().key);
+test("an image waits for the host, and shows its alt text when the host cannot be reached", async () => {
+	shown = { ...WORKSPACE, hostStatus: "pending" };
+	const { result, rerender } = render();
+	const { key } = result.current;
+	expect(result.current.props.resolveImageSource?.(image)).toEqual({ uri: "" });
+
+	shown = { ...WORKSPACE, hostStatus: "failed" };
+	rerender();
+	expect(result.current.key).toBe(key + 1);
+	expect(result.current.props.resolveImageSource?.(image)).toBeUndefined();
+
+	shown = WORKSPACE;
+	rerender();
+	expect(result.current.key).toBe(key + 2);
+	expect(await result.current.props.resolveImageSource?.(image)).toEqual({
+		uri: "file:///cache/a.png",
+	});
+});
+
+test("a loaded image stays when the host goes away and comes back", async () => {
+	shown = WORKSPACE;
+	const { result, rerender } = render();
+	const { key } = result.current;
+	await result.current.props.resolveImageSource?.(image);
+	for (const hostStatus of ["failed", "ready"] as const) {
+		shown = { ...WORKSPACE, hostStatus };
+		rerender();
+	}
+	expect(result.current.key).toBe(key);
 });

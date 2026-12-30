@@ -1,4 +1,5 @@
 import { presentImage } from "@superset/composer";
+import { useEffect, useRef, useState } from "react";
 import type { EnrichedMarkdownTextProps } from "react-native-enriched-markdown";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import { WORKSPACE_DEEP_LINK } from "@/lib/app-links";
@@ -21,23 +22,33 @@ const WORKSPACE_LINKS = { ...LINKS, inlineCode: INLINE_CODE_FILE_PATH };
 
 /** The link and image behaviour of a reply, the same for every platform's renderer. */
 export function useMessageLinks({
-	markdown,
 	onLinkLongPress,
 }: {
-	markdown: string;
 	onLinkLongPress?: () => void;
-}): { key: string; props: LinkProps } {
+}): { key: number; props: LinkProps } {
 	const workspace = useMessageWorkspace();
-	const loadImage = workspace?.loadImage ?? null;
+	const hostStatus = workspace?.hostStatus;
 	const openLink = useOpenLink({
 		workspaceId: workspace?.workspaceId,
 		repo: workspace?.repo ?? null,
 		inSheet: workspace?.inSheet,
 	});
 
+	// The renderer asks for each image once, and a new key makes it ask again.
+	// Only a reply with an image that did not load asks again when the host changes.
+	const [key, setKey] = useState(0);
+	const missedImage = useRef(false);
+	const askedOf = useRef(hostStatus);
+	useEffect(() => {
+		if (askedOf.current === hostStatus) return;
+		askedOf.current = hostStatus;
+		if (!missedImage.current) return;
+		missedImage.current = false;
+		setKey((value) => value + 1);
+	}, [hostStatus]);
+
 	return {
-		// The renderer asks for each image once, so a new key asks again when the host answers.
-		key: workspace && !loadImage && markdown.includes("![") ? "waiting" : "",
+		key,
 		props: {
 			linkRecognition: workspace ? WORKSPACE_LINKS : LINKS,
 			onLinkPress: ({ url }) =>
@@ -49,21 +60,26 @@ export function useMessageLinks({
 			onImagePress: ({ url }) => {
 				if (isRemoteUrl(url)) void presentImage(url);
 				else
-					loadImage?.(url).then(
+					workspace?.loadImage(url).then(
 						(uri) => {
-							if (workspace?.isFocused()) void presentImage(uri);
+							if (workspace.isFocused()) void presentImage(uri);
 						},
 						() => void openMessageLink(url, { workspace, openLink }),
 					);
 			},
 			resolveImageSource: ({ url }) => {
-				if (isRemoteUrl(url)) return undefined;
-				if (!loadImage) return { uri: "" };
-				// An empty uri waits for ever; the path as written fails and shows its alt text.
-				return loadImage(url).then(
-					(uri) => ({ uri }),
-					() => undefined,
-				);
+				if (isRemoteUrl(url) || !workspace) return undefined;
+				if (hostStatus === "ready")
+					return workspace.loadImage(url).then(
+						(uri) => ({ uri }),
+						() => {
+							missedImage.current = true;
+							return undefined;
+						},
+					);
+				missedImage.current = true;
+				// An empty uri is a placeholder; the path as written fails and shows its alt text.
+				return hostStatus === "pending" ? { uri: "" } : undefined;
 			},
 		},
 	};

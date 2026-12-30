@@ -2,17 +2,15 @@ import {
 	ACCEPTED_PROTOCOL_SCHEMES,
 	PROTOCOL_SCHEMES,
 } from "@superset/shared/constants";
-import { isOwnOriginTwin } from "@superset/shared/own-domains";
 import { pageSlugFromUrl } from "@/lib/page-links";
 import { workspaceIdFromUrl } from "@/lib/workspace-links";
 
 export type AppLink = {
-	/** The same place on the web, for a destination this app has no screen for. */
+	/** The same place on the web, to share. */
 	webUrl: string;
 } & (
 	| { kind: "page"; slug: string }
 	| { kind: "workspace"; workspaceId: string; sessionId?: string }
-	| { kind: "web" }
 );
 
 const SCHEMES = [...ACCEPTED_PROTOCOL_SCHEMES, PROTOCOL_SCHEMES.DEV].join("|");
@@ -25,30 +23,30 @@ export const WORKSPACE_DEEP_LINK = new RegExp(
 );
 
 function webUrlOf(url: string, webUrl: string): string | null {
+	const deepLink = url.match(DEEP_LINK);
+	if (!deepLink) return url;
+	const path = `/${deepLink[1]}`
+		.replace(/^\/(?:v2-)?workspaces?(?=\/)/, "/workspaces")
+		.replace(/^\/pages(?=\/)/, "/page");
 	try {
-		const web = new URL(webUrl).origin;
-		const deepLink = url.match(DEEP_LINK);
-		if (!deepLink)
-			return isOwnOriginTwin(new URL(url).origin, web) ? url : null;
-		const path = `/${deepLink[1]}`
-			.replace(/^\/(?:v2-)?workspaces?(?=\/)/, "/workspaces")
-			.replace(/^\/settings\/environments(?=\/)/, "/environments")
-			.replace(/^\/pages(?=\/)/, "/page");
-		const target = new URL(path, webUrl);
-		return target.origin === web ? target.toString() : null;
+		return new URL(path, webUrl).toString();
 	} catch {
 		return null;
 	}
 }
 
-/** Reads a link to this product, on the web or as a desktop deep link. Null for any other link. */
+/**
+ * Reads a link to a screen this app has, on the web or as a desktop deep link.
+ * Null for any other link: the web pages of tasks, automations and environments
+ * only open the desktop app, and on a phone their deep link comes back here.
+ */
 export function appLinkFromUrl(url: string, webUrl: string): AppLink | null {
 	const target = webUrlOf(url, webUrl);
 	if (target === null) return null;
 	const slug = pageSlugFromUrl(target, webUrl);
 	if (slug !== null) return { kind: "page", slug, webUrl: target };
 	const workspaceId = workspaceIdFromUrl(target, webUrl);
-	if (workspaceId === null) return { kind: "web", webUrl: target };
+	if (workspaceId === null) return null;
 	const sessionId = new URL(target).searchParams.get("sessionId");
 	return {
 		kind: "workspace",

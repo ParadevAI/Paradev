@@ -9,10 +9,8 @@ import {
 } from "@/components/ai-elements/message-workspace";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { workspaceImageSource } from "@/lib/file-links";
-import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
+import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { useWorkspaceHostUrl } from "../../hooks/useWorkspaceHostUrl";
 import { useWorkspaceRepo } from "../../hooks/useWorkspaceRepo";
 import { workspaceFileHost } from "../../utils/workspaceFileHost";
 import { imageUri } from "./utils/imageUri";
@@ -31,13 +29,18 @@ export function WorkspaceMessageProvider({
 }) {
 	const queryClient = useQueryClient();
 	const { isFocused } = useNavigation();
-	const { workspace, host } = useWorkspaceHost(workspaceId);
+	const { workspace } = useWorkspaceHost(workspaceId);
+	const { hostUrl, isResolving } = useWorkspaceHostUrl(workspaceId);
 	const { owner, repo: name } = useWorkspaceRepo(workspaceId);
 	const worktreePath = workspace?.worktreePath || null;
-	const hostUrl =
-		host?.isOnline && worktreePath
-			? hostServiceUrl(host.organizationId, host.machineId)
-			: null;
+	const hostStatus =
+		hostUrl !== null
+			? worktreePath !== null
+				? "ready"
+				: "pending"
+			: isResolving
+				? "pending"
+				: "failed";
 
 	const value = useMemo<MessageWorkspace>(
 		() => ({
@@ -45,35 +48,32 @@ export function WorkspaceMessageProvider({
 			inSheet,
 			isFocused,
 			repo: owner && name ? { owner, name } : null,
-			loadImage: hostUrl
-				? async (url) => {
-						const source = workspaceImageSource(url, worktreePath);
-						if (!source) throw new Error("Not an image in the workspace");
-						return queryClient.fetchQuery({
-							queryKey: ["message-image", hostUrl, workspaceId, source],
-							staleTime: IMAGE_FRESH_MS,
-							retry: false,
-							networkMode: "always",
-							queryFn: async () => {
-								const data = await getHostServiceClientByUrl(
-									hostUrl,
-								).filesystem.readChatImage.query({ workspaceId, source });
-								if (!data) throw new Error("The host has no such image");
-								return imageUri(
-									data,
-									getFileExtension(source.replace(/[?#].*$/, "")),
-								);
-							},
-						});
-					}
-				: null,
-			hasFile: hostUrl
-				? async (path) =>
-						(await locatePath(
-							path,
-							workspaceFileHost(hostUrl, workspaceId),
-						)) !== null
-				: null,
+			hostStatus,
+			loadImage: async (url) => {
+				const source = workspaceImageSource(url, worktreePath);
+				if (!hostUrl || !source)
+					throw new Error("Not an image that the host can read");
+				return queryClient.fetchQuery({
+					queryKey: ["message-image", hostUrl, workspaceId, source],
+					staleTime: IMAGE_FRESH_MS,
+					retry: false,
+					networkMode: "always",
+					queryFn: async () => {
+						const data = await getHostServiceClientByUrl(
+							hostUrl,
+						).filesystem.readChatImage.query({ workspaceId, source });
+						if (!data) throw new Error("The host has no such image");
+						return imageUri(
+							data,
+							getFileExtension(source.replace(/[?#].*$/, "")),
+						);
+					},
+				});
+			},
+			locateFile: async (path) =>
+				hostUrl
+					? locatePath(path, workspaceFileHost(hostUrl, workspaceId))
+					: null,
 		}),
 		[
 			queryClient,
@@ -82,6 +82,7 @@ export function WorkspaceMessageProvider({
 			isFocused,
 			owner,
 			name,
+			hostStatus,
 			hostUrl,
 			worktreePath,
 		],

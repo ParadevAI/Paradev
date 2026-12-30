@@ -1,4 +1,8 @@
-import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
+import {
+	CryptoDigestAlgorithm,
+	digestStringAsync,
+	randomUUID,
+} from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import type { ImageUri } from "./imageUri.types";
 
@@ -8,6 +12,10 @@ export const imageUri: ImageUri = async (base64, extension) => {
 	const directory = new Directory(Paths.cache, "message-images");
 	directory.create({ idempotent: true, intermediates: true });
 	const file = new File(directory, `${hash}.${extension}`);
-	if (!file.exists) file.write(base64, { encoding: "base64" });
+	if (!file.exists) {
+		const partial = new File(directory, `${randomUUID()}.part`);
+		await partial.write(base64, { encoding: "base64" });
+		await partial.move(file, { overwrite: true });
+	}
 	return file.uri;
 };

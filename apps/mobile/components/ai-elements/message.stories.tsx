@@ -83,8 +83,12 @@ const WORKSPACE: MessageWorkspace = {
 	inSheet: false,
 	isFocused: () => true,
 	repo: { owner: "paradevai", name: "paradev" },
+	hostStatus: "ready",
 	loadImage: async () => BANNER_IMAGE,
-	hasFile: async () => true,
+	locateFile: async (path) => ({
+		resolvedPath: `/workspace/${path}`,
+		isDirectory: false,
+	}),
 };
 
 const meta = {

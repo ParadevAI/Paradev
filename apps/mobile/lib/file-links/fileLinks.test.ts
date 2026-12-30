@@ -64,10 +64,8 @@ describe("INLINE_CODE_FILE_PATH", () => {
 });
 
 describe("withWebAddress", () => {
-	const onHost =
-		(...files: string[]) =>
-		async (path: string) =>
-			files.includes(path);
+	const onHost = (resolvedPath?: string) => async () =>
+		resolvedPath ? { resolvedPath, isDirectory: false } : null;
 
 	test.each([
 		["example.com/x", "https://example.com/x"],
@@ -80,20 +78,28 @@ describe("withWebAddress", () => {
 		expect(await withWebAddress(url, onHost())).toBe(opened);
 	});
 
-	test("a file of that name wins", async () => {
-		expect(await withWebAddress("main.cc", onHost("main.cc"))).toBe("main.cc");
+	test("a file of that whole name wins, not one that only shares its last part", async () => {
+		expect(await withWebAddress("main.cc", onHost("/repo/src/main.cc"))).toBe(
+			"main.cc",
+		);
+		expect(
+			await withWebAddress(
+				"example.com/index.html",
+				onHost("/repo/index.html"),
+			),
+		).toBe("https://example.com/index.html");
 	});
 
-	test("a host that cannot say leaves the web address", async () => {
+	test("a host that cannot say, or takes too long, leaves the web address", async () => {
 		const failing = async () => {
 			throw new Error("offline");
 		};
-		expect(await withWebAddress("example.com", failing)).toBe(
-			"https://example.com/",
-		);
-		expect(await withWebAddress("example.com", null)).toBe(
-			"https://example.com/",
-		);
+		const web = "https://example.com/";
+		expect(await withWebAddress("example.com", failing)).toBe(web);
+		expect(await withWebAddress("example.com", null)).toBe(web);
+		expect(
+			await withWebAddress("example.com", () => new Promise(() => {}), 1),
+		).toBe(web);
 	});
 });
 

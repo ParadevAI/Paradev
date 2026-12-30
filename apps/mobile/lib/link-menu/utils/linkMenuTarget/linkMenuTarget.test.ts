@@ -10,18 +10,19 @@ test("a link with a web address opens and shares that address", () => {
 	expect(linkMenuTarget("example.com/x", WEB).browserUrl).toBe(
 		"https://example.com/x",
 	);
-	expect(linkMenuTarget("superset://tasks/fix-login", WEB).browserUrl).toBe(
-		`${WEB}/tasks/fix-login`,
+	expect(linkMenuTarget("superset://workspace/ws-1", WEB).browserUrl).toBe(
+		`${WEB}/workspaces/ws-1`,
 	);
 });
 
-test("a file and a mail link have nothing to open in a browser", () => {
+test("a file, a mail link and a task link have nothing to open in a browser", () => {
 	expect(linkMenuTarget("src/app.ts:12", WEB)).toEqual({
 		browserUrl: null,
 		isFile: true,
 	});
-	expect(linkMenuTarget("mailto:a@example.com", WEB)).toEqual({
-		browserUrl: null,
-		isFile: false,
-	});
+	for (const url of ["mailto:a@example.com", "superset://tasks/fix-login"])
+		expect(linkMenuTarget(url, WEB)).toEqual({
+			browserUrl: null,
+			isFile: false,
+		});
 });

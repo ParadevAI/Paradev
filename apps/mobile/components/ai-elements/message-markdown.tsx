@@ -66,7 +66,7 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 	onLinkLongPress,
 }) => {
 	const closed = useClosedMarkdown(markdown, streaming);
-	const links = useMessageLinks({ markdown, onLinkLongPress });
+	const links = useMessageLinks({ onLinkLongPress });
 
 	return (
 		<PostHogMaskView>

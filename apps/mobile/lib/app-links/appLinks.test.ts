@@ -22,23 +22,19 @@ test("reads pages, workspaces and chats from web links and deep links", () => {
 	}
 });
 
-test("a destination without a screen keeps its web address", () => {
-	expect(appLinkFromUrl("paradev://tasks/fix-login", WEB)).toEqual({
-		kind: "web",
-		webUrl: `${WEB}/tasks/fix-login`,
-	});
-	expect(appLinkFromUrl("superset://settings/environments/e-1", WEB)).toEqual({
-		kind: "web",
-		webUrl: `${WEB}/environments/e-1`,
-	});
+test("a deep link cannot name another host", () => {
+	expect(appLinkFromUrl("superset:////evil.example/page/x", WEB)).toBeNull();
+	for (const path of ["\\evil.example/page/x", "\t/evil.example/page/x"])
+		expect(appLinkFromUrl(`superset://${path}`, WEB)).toBeNull();
 });
 
-test("a deep link cannot name another host", () => {
-	expect(appLinkFromUrl("superset:////evil.example/x", WEB)?.webUrl).toBe(
-		`${WEB}/evil.example/x`,
-	);
-	for (const path of ["\\evil.example/x", "\t/evil.example/x"])
-		expect(appLinkFromUrl(`superset://${path}`, WEB)).toBeNull();
+test("a destination without a screen is not an app link", () => {
+	for (const url of [
+		"superset://tasks/fix-login",
+		"paradev://automations/a-1",
+		`${WEB}/tasks/fix-login`,
+	])
+		expect(appLinkFromUrl(url, WEB)).toBeNull();
 });
 
 test("other links are not app links", () => {

@@ -7,7 +7,7 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdownStyle,
 	onLinkLongPress,
 }) => {
-	const links = useMessageLinks({ markdown, onLinkLongPress });
+	const links = useMessageLinks({ onLinkLongPress });
 	return (
 		<EnrichedMarkdownText
 			key={links.key}

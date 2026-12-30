@@ -1,6 +1,7 @@
 import { chatImagePath, chatWorkspacePath } from "@superset/chat/core";
 import { bareWebUrl } from "@superset/shared/bare-web-url";
 import {
+	type LocatedPath,
 	parseFileHref,
 	sandboxRelativePath,
 	workspaceMediaSource,
@@ -36,19 +37,37 @@ export function fileReferenceFromUrl(url: string): FileReference | null {
 	return file.row ? { path: file.path, line: file.row } : { path: file.path };
 }
 
+const HOST_ANSWER_MS = 3_000;
+
+function endsWithPath(resolvedPath: string, path: string): boolean {
+	return `/${resolvedPath.replace(/\\/g, "/")}`.endsWith(`/${path}`);
+}
+
 /**
  * `example.com/x` as a web address and any other link as written. A file of
- * that name wins, as on desktop; a host that cannot say leaves the address.
+ * that whole name wins, as on desktop; a host that fails or is slow leaves the
+ * address.
  */
 export async function withWebAddress(
 	url: string,
-	hasFile: ((path: string) => Promise<boolean>) | null,
+	locateFile: ((path: string) => Promise<LocatedPath | null>) | null,
+	hostAnswerMs = HOST_ANSWER_MS,
 ): Promise<string> {
 	const webUrl = bareWebUrl(url);
 	const file = webUrl && fileReferenceFromUrl(url);
 	if (!file) return webUrl ?? url;
-	const isFile = (await hasFile?.(file.path).catch(() => false)) ?? false;
-	return isFile ? url : webUrl;
+	if (!locateFile) return webUrl;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const located = await Promise.race([
+		locateFile(file.path).catch(() => null),
+		new Promise<null>((resolve) => {
+			timer = setTimeout(() => resolve(null), hostAnswerMs);
+		}),
+	]);
+	clearTimeout(timer);
+	return located && endsWithPath(located.resolvedPath, file.path)
+		? url
+		: webUrl;
 }
 
 /** Loads as written: the phone needs nothing from the workspace. */

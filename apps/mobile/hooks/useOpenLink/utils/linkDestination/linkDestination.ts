@@ -39,7 +39,6 @@ export function linkDestination(
 		const { workspaceId, sessionId } = app;
 		return { to: "workspace", workspaceId, sessionId };
 	}
-	if (app) return { to: "browser", url: app.webUrl };
 	if (!workspaceId) return { to: "browser", url };
 
 	const pullRequest = pullRequestFromUrl(url);

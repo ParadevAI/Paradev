@@ -1,14 +1,19 @@
 import { expect, test } from "bun:test";
+import type { MessageWorkspace } from "./message-workspace";
 import { openMessageLink } from "./open-message-link";
 
-function chat(hasFile: ((path: string) => Promise<boolean>) | null = null) {
+function chat(locateFile: MessageWorkspace["locateFile"] = async () => null) {
 	const screen = { focused: true };
 	const opened: string[] = [];
 	return {
 		screen,
 		opened,
 		deps: {
-			workspace: { hasFile, isFocused: () => screen.focused },
+			workspace: {
+				hostStatus: "ready" as const,
+				isFocused: () => screen.focused,
+				locateFile,
+			},
 			openLink: (url: string) => {
 				opened.push(url);
 				screen.focused = false;
@@ -27,7 +32,7 @@ test("two quick taps open a link once", async () => {
 });
 
 test("an answer that comes after the user left the chat opens nothing", async () => {
-	let answer = (_isFile: boolean) => {};
+	let answer = (_located: null) => {};
 	const { deps, opened, screen } = chat(
 		() =>
 			new Promise((resolve) => {
@@ -36,7 +41,7 @@ test("an answer that comes after the user left the chat opens nothing", async ()
 	);
 	const opening = openMessageLink("main.cc", deps);
 	screen.focused = false;
-	answer(true);
+	answer(null);
 	await opening;
 	expect(opened).toEqual([]);
 });
