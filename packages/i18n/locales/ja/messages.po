@@ -12679,9 +12679,6 @@ msgstr "エージェント設定を読み込む"
 msgid "Load diff"
 msgstr "差分を読み込む"
 
-msgid "Load earlier messages"
-msgstr "以前のメッセージを読み込む"
-
 msgid "Load more"
 msgstr "もっと見る"
 

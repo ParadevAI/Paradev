@@ -12679,9 +12679,6 @@ msgstr "ajan ayarlarını yükleme"
 msgid "Load diff"
 msgstr "Farkı yükle"
 
-msgid "Load earlier messages"
-msgstr "Daha eski mesajları yükle"
-
 msgid "Load more"
 msgstr "Daha fazla yükle"
 

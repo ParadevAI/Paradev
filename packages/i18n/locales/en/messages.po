@@ -12679,9 +12679,6 @@ msgstr "load agent settings"
 msgid "Load diff"
 msgstr "Load diff"
 
-msgid "Load earlier messages"
-msgstr "Load earlier messages"
-
 msgid "Load more"
 msgstr "Load more"
 

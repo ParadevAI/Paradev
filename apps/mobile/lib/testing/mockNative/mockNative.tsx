@@ -1,5 +1,5 @@
 import { mock } from "bun:test";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 
 interface NativeProps {
 	children?: ReactNode;
@@ -13,6 +13,59 @@ export const alerts: string[][] = [];
 const Box = ({ children }: NativeProps) => <div>{children}</div>;
 const Nothing = () => null;
 
+interface PluralProps {
+	value: number;
+	one: string;
+	other: string;
+}
+
+const Plural = ({ value, one, other }: PluralProps) =>
+	(value === 1 ? one : other).replace("#", String(value));
+
+interface CollapsibleProps extends NativeProps {
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+}
+
+const CollapsibleOpen = createContext({ open: false, toggle: () => {} });
+
+const collapsible = {
+	Root: ({ children, open = false, onOpenChange }: CollapsibleProps) => (
+		<CollapsibleOpen.Provider
+			value={{ open, toggle: () => onOpenChange?.(!open) }}
+		>
+			{children}
+		</CollapsibleOpen.Provider>
+	),
+	Trigger: ({ children, disabled }: NativeProps) => (
+		<button
+			type="button"
+			disabled={disabled}
+			onClick={useContext(CollapsibleOpen).toggle}
+		>
+			{children}
+		</button>
+	),
+	Content: ({ children }: NativeProps) =>
+		useContext(CollapsibleOpen).open ? <div>{children}</div> : null,
+};
+
+const animation = { duration: () => animation };
+
+const reanimated = {
+	default: { Text: Box, View: Box },
+	FadeIn: animation,
+	FadeOut: animation,
+	cancelAnimation: () => {},
+	useAnimatedStyle: () => ({}),
+	useDerivedValue: () => ({ value: 0 }),
+	useSharedValue: (value: unknown) => ({ value }),
+	withRepeat: (value: unknown) => value,
+	withTiming: (value: unknown) => value,
+};
+
+const SCREEN = { width: 402, height: 874 };
+
 const reactNative = {
 	ActivityIndicator: () => <div role="progressbar" />,
 	Alert: {
@@ -20,6 +73,7 @@ const reactNative = {
 			alerts.push(args.filter((arg) => typeof arg === "string")),
 	},
 	AppState: { addEventListener: () => ({ remove: () => {} }) },
+	Dimensions: { get: () => SCREEN },
 	Platform: {
 		OS: "ios",
 		select: (choices: Record<string, unknown>) =>
@@ -45,7 +99,7 @@ const reactNative = {
 	Text: ({ children }: NativeProps) => <span>{children}</span>,
 	TextInput: Nothing,
 	View: Box,
-	useWindowDimensions: () => ({ width: 402, height: 874 }),
+	useWindowDimensions: () => SCREEN,
 };
 
 const HeaderToolbar = Object.assign(() => null, {
@@ -63,11 +117,12 @@ export function mockNative(modules: Record<string, object> = {}): void {
 	const leaves: Record<string, object> = {
 		"react-native": reactNative,
 		"@lingui/react/macro": {
-			Plural: Nothing,
+			Plural,
 			Trans: ({ children }: NativeProps) => children,
 			useLingui: () => ({ t: text }),
 		},
 		"@/lib/navigation": { contentScrollsUnderHeader: true, HeaderToolbar },
+		"@rn-primitives/collapsible": collapsible,
 		"@rn-primitives/slot": { Slot: Box },
 		"expo-clipboard": { setStringAsync: async () => true },
 		"expo-haptics": { impactAsync: async () => {} },
@@ -88,6 +143,7 @@ export function mockNative(modules: Record<string, object> = {}): void {
 			useHeaderHeight: () => 0,
 		},
 		"expo-web-browser": { openBrowserAsync: async () => ({ type: "cancel" }) },
+		"react-native-reanimated": reanimated,
 		"react-native-svg": { default: Nothing },
 		uniwind: {
 			useUniwind: () => ({ theme: "dark" }),

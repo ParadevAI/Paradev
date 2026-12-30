@@ -12679,9 +12679,6 @@ msgstr "načíst nastavení agenta"
 msgid "Load diff"
 msgstr "Načíst diff"
 
-msgid "Load earlier messages"
-msgstr "Načíst starší zprávy"
-
 msgid "Load more"
 msgstr "Načíst další"
 

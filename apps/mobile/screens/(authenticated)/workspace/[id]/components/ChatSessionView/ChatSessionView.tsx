@@ -1,5 +1,5 @@
 import { plural } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import {
 	composerApprovals,
 	promptSteer,
@@ -33,7 +33,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { showActionSheet } from "@/lib/action-sheet";
@@ -56,6 +56,10 @@ import {
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
+import {
+	OLDER_PAGES_KEEP_POSITION,
+	useLoadOlderOnStart,
+} from "../../hooks/useLoadOlderOnStart";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
@@ -165,6 +169,10 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => () => client.close(), [client]);
 
 	const chat = useChatSession({ client, hostReady });
+	const olderPages = useLoadOlderOnStart({
+		hasOlder: chat.hasOlder,
+		onLoadOlder: chat.loadOlder,
+	});
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -617,20 +625,21 @@ export const ChatSessionView = forwardRef<
 									retrying={chat.history === "retrying"}
 									onRetry={chat.retryHistory}
 								/>
-							) : chat.hasOlder ? (
-								<Pressable
-									accessibilityRole="button"
-									className="bg-secondary mb-4 self-center rounded-full px-3.5 py-1.5 active:opacity-70"
-									onPress={() => void chat.loadOlder()}
-								>
-									<Text className="text-foreground text-xs font-medium">
-										<Trans>Load earlier messages</Trans>
-									</Text>
-								</Pressable>
+							) : olderPages.failed ? (
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
+									onRetry={olderPages.retry}
+								/>
+							) : olderPages.loading ? (
+								<ChatNotice retrying />
 							) : null
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
+						onStartReached={olderPages.onStartReached}
 						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
