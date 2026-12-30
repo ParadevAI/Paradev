@@ -64,18 +64,21 @@ export function SecuritySection() {
 	const { t } = useLingui();
 
 	return (
-		<section id="security" className="relative py-24 sm:py-32">
+		<section
+			id="security"
+			className="relative scroll-mt-16 border-y border-border bg-muted/50 py-14 text-foreground sm:py-20"
+		>
 			<div className="max-w-7xl mx-auto px-6 sm:px-8">
 				{/* Heading */}
 				<m.div
-					className="mb-16 flex items-start justify-between gap-8"
+					className="mb-12 flex items-start justify-between gap-8"
 					initial={{ opacity: 0, y: 20 }}
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true }}
 					transition={{ duration: 0.5 }}
 				>
 					<div className="space-y-4">
-						<h2 className="text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight leading-[1.1] text-foreground">
+						<h2 className="display-heading">
 							<Trans>
 								Open source.
 								<br />
@@ -101,7 +104,7 @@ export function SecuritySection() {
 						})}
 						className="hidden sm:block shrink-0 text-muted-foreground transition-colors hover:text-foreground"
 					>
-						<Soc2Badge size={128} />
+						<Soc2Badge size={112} />
 					</a>
 				</m.div>
 
@@ -122,7 +125,9 @@ export function SecuritySection() {
 							viewport={{ once: true }}
 							transition={{ duration: 0.5, delay: 0.1 * index }}
 						>
-							<div className="mb-6 [&_svg]:stroke-[1.5]">{feature.icon}</div>
+							<div className="mb-6 [&_svg]:stroke-[1.5] [&_svg]:text-brand">
+								{feature.icon}
+							</div>
 							<h3 className="text-base sm:text-lg font-medium text-foreground mb-2">
 								{t(feature.title)}
 							</h3>

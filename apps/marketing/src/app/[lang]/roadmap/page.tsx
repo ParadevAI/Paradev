@@ -55,7 +55,7 @@ export default async function RoadmapPage() {
 	const company = BRAND.NAME;
 
 	return (
-		<main className="relative min-h-screen">
+		<main className="paper relative min-h-screen">
 			{/* Vertical guide lines */}
 			<div
 				className="absolute inset-0 pointer-events-none"
@@ -75,7 +75,7 @@ export default async function RoadmapPage() {
 					<span className="text-sm font-mono text-muted-foreground uppercase tracking-wider">
 						<Trans>Roadmap</Trans>
 					</span>
-					<h1 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground mt-4">
+					<h1 className="display-heading mt-4">
 						<Trans>What We're Building</Trans>
 					</h1>
 					<p className="text-muted-foreground mt-3 max-w-lg">

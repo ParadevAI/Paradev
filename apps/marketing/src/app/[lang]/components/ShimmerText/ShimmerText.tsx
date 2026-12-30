@@ -10,13 +10,13 @@ interface ShimmerTextProps {
 // compositor and never repaints.
 export function ShimmerText({ children, className = "" }: ShimmerTextProps) {
 	return (
-		<span className={`relative text-neutral-100/40 ${className}`}>
+		<span className={`relative text-foreground/60 ${className}`}>
 			{children}
 			<span
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_50%,transparent)] motion-safe:animate-shimmer-window motion-reduce:hidden"
 			>
-				<span className="block truncate text-neutral-100/90 motion-safe:animate-shimmer-text">
+				<span className="block truncate text-foreground motion-safe:animate-shimmer-text">
 					{children}
 				</span>
 			</span>

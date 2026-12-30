@@ -252,3 +252,13 @@ export const TESTIMONIALS: Testimonial[] = [
 		url: "https://x.com/ivenvd/status/2011738469610242559",
 	},
 ];
+
+const FEATURED_IDS = [
+	["blader", "t_blom", "TimSuchanek"],
+	["gregpr07", "abhiaiyer", "ericclemmons"],
+	["juristr", "fcoury", "chrislaupama"],
+];
+
+export const FEATURED_TESTIMONIALS = FEATURED_IDS.map((ids) =>
+	TESTIMONIALS.filter((testimonial) => ids.includes(testimonial.id)),
+);

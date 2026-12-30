@@ -18,7 +18,7 @@ export function BlogCodeBlock({
 	showLineNumbers,
 }: BlogCodeBlockProps) {
 	return (
-		<div className="blog-code-block not-prose my-6">
+		<div className="dark blog-code-block not-prose my-6 text-foreground">
 			<CodeBlock
 				code={code}
 				language={language}

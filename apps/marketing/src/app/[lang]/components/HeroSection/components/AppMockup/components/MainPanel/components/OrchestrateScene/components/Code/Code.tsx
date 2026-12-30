@@ -6,8 +6,6 @@ interface CodeProps {
 
 export function Code({ children }: CodeProps) {
 	return (
-		<span className="font-mono text-[12px] text-neutral-100/70">
-			{children}
-		</span>
+		<span className="font-mono text-[12px] text-foreground/80">{children}</span>
 	);
 }

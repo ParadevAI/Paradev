@@ -1,0 +1,124 @@
+.control {
+	--diameter: 18px;
+	--fill: var(--slider-color, var(--brand));
+	--halo: 0px;
+	position: relative;
+	display: grid;
+	align-items: center;
+	min-width: 0;
+	height: 36px;
+}
+
+.track {
+	position: absolute;
+	inset-inline: calc(var(--diameter) / 2);
+	height: 5px;
+	border-radius: 1rem;
+	background: color-mix(in srgb, var(--foreground) 13%, transparent);
+	pointer-events: none;
+}
+
+.track::before,
+.track::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.track::before {
+	background-color: var(--fill);
+	transform-origin: left;
+	transform: scaleX(var(--progress));
+}
+
+.track::after {
+	background-image: radial-gradient(circle, var(--card) 1px, transparent 1.5px);
+	background-size: var(--tick-spacing, 0) 100%;
+	background-position: center;
+	opacity: 0.75;
+}
+
+.control input {
+	--thumb-shadow:
+		0 0 0 1px #18241938, 0 1px 2px #18241926, 0 2px 5px #18241916,
+		0 0 0 var(--halo) color-mix(in srgb, var(--fill) 12%, transparent);
+	appearance: none;
+	position: relative;
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
+	touch-action: pan-y;
+}
+
+.control input::-webkit-slider-thumb {
+	appearance: none;
+	width: var(--diameter);
+	height: var(--diameter);
+	border: 1px solid white;
+	border-radius: 50%;
+	background: linear-gradient(white, #fafaf8);
+	box-shadow: var(--thumb-shadow);
+	transition: box-shadow 150ms;
+	cursor: grab;
+}
+
+.control input::-moz-range-thumb {
+	box-sizing: border-box;
+	width: var(--diameter);
+	height: var(--diameter);
+	border: 1px solid white;
+	border-radius: 50%;
+	background: linear-gradient(white, #fafaf8);
+	box-shadow: var(--thumb-shadow);
+	transition: box-shadow 150ms;
+	cursor: grab;
+}
+
+.control input:focus-visible {
+	outline: none;
+	--thumb-shadow:
+		0 0 0 2px var(--fill),
+		0 0 0 5px color-mix(in srgb, var(--fill) 15%, transparent);
+}
+
+@media (hover: hover) {
+	.control input:hover {
+		--halo: 4px;
+	}
+}
+
+.control input:active {
+	--halo: 6px;
+	cursor: grabbing;
+}
+
+.control input:active::-webkit-slider-thumb {
+	cursor: grabbing;
+}
+
+.control input:active::-moz-range-thumb {
+	cursor: grabbing;
+}
+
+@media (pointer: coarse) {
+	.control {
+		--diameter: 22px;
+		height: 44px;
+	}
+}
+
+@media (forced-colors: active) {
+	.control input {
+		appearance: auto;
+	}
+	.control input:focus-visible {
+		outline: 2px solid Highlight;
+	}
+	.track {
+		display: none;
+	}
+}

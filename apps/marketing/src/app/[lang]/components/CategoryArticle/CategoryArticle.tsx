@@ -30,7 +30,7 @@ export function CategoryArticle({ page }: CategoryArticleProps) {
 	);
 
 	return (
-		<main>
+		<main className="paper">
 			<ArticleJsonLd
 				title={page.title}
 				description={page.description}

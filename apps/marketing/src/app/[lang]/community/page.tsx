@@ -102,7 +102,7 @@ export default async function CommunityPage() {
 	const stars = await getGitHubStars();
 
 	return (
-		<main className="bg-background pt-24 pb-16 min-h-screen">
+		<main className="paper bg-background pt-24 pb-16 min-h-screen">
 			<div className="max-w-4xl mx-auto px-4 sm:px-8">
 				{/* Hero */}
 				<header className="text-center mb-12 sm:mb-16">

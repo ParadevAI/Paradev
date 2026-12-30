@@ -24,11 +24,11 @@ import { MegaMenu } from "./components/MegaMenu";
 
 const triggerClass = cn(
 	navigationMenuTriggerStyle(),
-	"h-8 rounded-none bg-transparent px-4 text-[13px] tracking-[0.01em] font-normal text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground data-[state=open]:bg-transparent data-[state=open]:text-foreground",
+	"h-8 rounded-[9px] bg-transparent px-2.5 xl:px-3 text-sm tracking-[-0.015em] font-normal text-foreground transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground",
 );
 
 const MEGA_MENU_PANEL_CLASS =
-	"md:fixed md:top-[calc(4rem-0.25rem)] md:left-[max(1rem,calc(50%-32rem))] md:w-[min(64rem,calc(100vw-2rem))] md:max-h-[calc(100dvh-5rem)] md:overflow-y-auto";
+	"md:fixed md:rounded-2xl! md:shadow-[0_12px_40px_#20221f12,0_2px_6px_#20221f08]! md:top-[3.375rem]! md:left-[max(1rem,calc(50%-32rem))] md:w-[min(64rem,calc(100vw-2rem))] md:max-h-[calc(100dvh-5rem)] md:overflow-y-auto!";
 
 export function DesktopNav() {
 	// Radix's NavigationMenu is uncontrolled by default, so a hover-opened

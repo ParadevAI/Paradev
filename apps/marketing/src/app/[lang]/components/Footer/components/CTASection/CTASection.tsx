@@ -1,51 +1,55 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
+import Link from "next/link";
 import { useState } from "react";
-import { FaGithub } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../../../DownloadButton";
+import { LoopingArt } from "../../../LoopingArt";
 import { WaitlistModal } from "../../../WaitlistModal";
 
 export function CTASection() {
-	const { t } = useLingui();
+	const { i18n } = useLingui();
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
 
 	return (
 		<>
-			<section className="w-full py-14 [@media(max-height:800px)]:py-8">
-				<div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col items-center text-center">
-					<h2 className="text-3xl sm:text-5xl lg:text-7xl lg:[@media(max-height:800px)]:text-6xl font-light tracking-tight leading-[1.1] text-foreground mb-10 [@media(max-height:800px)]:mb-8">
-						<Trans comment="Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.">
-							Smash your backlog.
+			<section className="line-shell relative py-20 lg:flex lg:min-h-[max(52rem,57vw)] lg:items-center 2xl:min-h-[70rem]">
+				<div className="relative z-10">
+					<h2 className="line-heading">
+						<Trans>
+							Build
+							<br />
+							your own.
 						</Trans>
 					</h2>
-					<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+					<div className="mt-9 flex flex-wrap items-center gap-2.5">
 						<DownloadButton
 							source="footer"
 							onJoinWaitlist={() => setIsWaitlistOpen(true)}
 						/>
-						<button
-							type="button"
-							className="px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-normal bg-background border border-border text-foreground hover:bg-muted transition-colors flex items-center gap-2"
-							onClick={() => {
-								track("github_clicked", { source: "cta_section" });
-								window.open(
-									COMPANY.GITHUB_URL,
-									"_blank",
-									"noopener,noreferrer",
-								);
-							}}
-							aria-label={t({
-								message: "Star on GitHub",
-							})}
+						<Link
+							href={
+								i18n.locale === "en"
+									? "/enterprise"
+									: `/${i18n.locale}/enterprise`
+							}
+							className="site-button site-button-secondary"
+							onClick={() =>
+								track("contact_sales_clicked", { source: "footer" })
+							}
 						>
-							<Trans>Star on GitHub</Trans>
-							<FaGithub className="size-4" />
-						</button>
+							<Trans>Contact sales</Trans>
+						</Link>
 					</div>
 				</div>
+				<LoopingArt
+					name="night"
+					width={1460}
+					height={1362}
+					className="relative mt-12 w-full lg:absolute lg:top-24 lg:left-[41%] lg:mt-0 lg:w-[65%]"
+					controlClassName="right-4 bottom-4 border-white/40 bg-[#262626] text-white hover:bg-[#333]"
+				/>
 			</section>
 			<WaitlistModal
 				isOpen={isWaitlistOpen}

@@ -1,7 +1,6 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
 
 interface BillingToggleProps {
 	isYearly: boolean;
@@ -15,20 +14,13 @@ export function BillingToggle({
 	maxDiscount,
 }: BillingToggleProps) {
 	return (
-		<div className="inline-flex items-center gap-1 rounded-md border border-border bg-card p-1">
+		<div className="site-segments max-w-full">
 			<ToggleButton active={!isYearly} onClick={() => onChange(false)}>
 				<Trans>Monthly</Trans>
 			</ToggleButton>
 			<ToggleButton active={isYearly} onClick={() => onChange(true)}>
 				<Trans>Yearly</Trans>
-				<span
-					className={cn(
-						"ml-2 rounded-sm px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase",
-						isYearly
-							? "bg-background text-foreground"
-							: "bg-accent/40 text-muted-foreground",
-					)}
-				>
+				<span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-xs text-brand">
 					<Trans>Save up to {maxDiscount}</Trans>
 				</span>
 			</ToggleButton>
@@ -50,12 +42,7 @@ function ToggleButton({
 			type="button"
 			onClick={onClick}
 			aria-pressed={active}
-			className={cn(
-				"inline-flex items-center rounded-sm px-4 py-1.5 text-sm font-medium transition-colors",
-				active
-					? "bg-foreground text-background"
-					: "text-muted-foreground hover:text-foreground",
-			)}
+			className="site-segment max-sm:px-2"
 		>
 			{children}
 		</button>

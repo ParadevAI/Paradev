@@ -71,12 +71,12 @@ export function drawClouds(
 			let d = fbm(px + warp * 1.8, py + warp * 0.9);
 			const band =
 				0.75 * Math.exp(-(((ny - 0.08 - nx * 0.06) / 0.17) ** 2)) +
-				0.8 * Math.exp(-(((ny - 0.72 + (1 - nx) * 0.25) / 0.22) ** 2));
+				1.05 * Math.exp(-(((ny - 0.95 + (1 - nx) * 0.17) / 0.21) ** 2));
 			d = (d * (0.55 + 0.6 * band) - 0.53) * 3.2;
 			if (d <= 0) continue;
 			const level = Math.min(d, 0.82);
 			if (level * 64 <= (BAYER[j % 8]?.[i % 8] ?? 0)) continue;
-			ctx.fillStyle = `rgba(232,232,236,${0.14 + 0.38 * level})`;
+			ctx.fillStyle = `rgba(69,104,186,${0.1 + 0.3 * level})`;
 			ctx.fillRect(i * CELL, j * CELL, DOT, DOT);
 		}
 	}
@@ -85,10 +85,10 @@ export function drawClouds(
 		const twinkle = 0.45 + 0.55 * Math.sin(frame * 0.09 + star.phase) ** 2;
 		const x = Math.floor((star.x * width) / CELL) * CELL;
 		const y = Math.floor((star.y * height) / CELL) * CELL;
-		ctx.fillStyle = `rgba(255,255,255,${(star.sparkle ? 0.9 : 0.55) * twinkle})`;
+		ctx.fillStyle = `rgba(81,109,199,${(star.sparkle ? 0.9 : 0.55) * twinkle})`;
 		ctx.fillRect(x, y, DOT, DOT);
 		if (star.sparkle) {
-			ctx.fillStyle = `rgba(255,255,255,${0.45 * twinkle})`;
+			ctx.fillStyle = `rgba(81,109,199,${0.45 * twinkle})`;
 			ctx.fillRect(x - CELL, y, DOT, DOT);
 			ctx.fillRect(x + CELL, y, DOT, DOT);
 			ctx.fillRect(x, y - CELL, DOT, DOT);

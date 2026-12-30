@@ -16,9 +16,7 @@ export function StatTile({
 				<span className="text-[18px] font-medium tabular-nums tracking-tight text-foreground">
 					{value}
 				</span>
-				<span className="font-mono text-[10px] text-emerald-400/90">
-					{delta}
-				</span>
+				<span className="font-mono text-[10px] text-emerald-700">{delta}</span>
 			</div>
 		</div>
 	);

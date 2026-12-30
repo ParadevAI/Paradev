@@ -28,25 +28,22 @@ export function FAQSection({ items }: { items?: FAQSectionItem[] }) {
 		}));
 
 	return (
-		<section className="relative py-24 sm:py-32">
-			<div className="max-w-7xl mx-auto px-6 sm:px-8">
-				<div className="grid grid-cols-1 xl:grid-cols-[1fr_1.5fr] gap-12 xl:gap-20">
-					<div className="xl:sticky xl:top-24 xl:self-start">
-						<h2 className="text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-foreground leading-[1.1]">
-							<Trans>
-								Frequently
-								<br />
-								asked questions
-							</Trans>
+		<section className="relative bg-background py-20 lg:pt-32 lg:pb-28">
+			<div className="line-shell">
+				<div className="grid grid-cols-1 gap-8 lg:grid-cols-[calc(33.8%-1.5rem)_1fr] lg:gap-6">
+					<div className="lg:sticky lg:top-24 lg:self-start">
+						<h2 className="line-heading">
+							<Trans>Questions</Trans>
 						</h2>
 					</div>
 
 					<div>
-						<div className="w-full">
-							{entries.map((item) => (
+						<div className="w-full border-ink border-t">
+							{entries.map((item, index) => (
 								<FAQDisclosure
 									key={item.id}
 									name="home-faq"
+									defaultOpen={index === 0}
 									question={item.question}
 								>
 									<p>{item.answer}</p>

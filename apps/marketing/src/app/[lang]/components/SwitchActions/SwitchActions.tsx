@@ -21,23 +21,17 @@ export function SwitchActions({
 
 	return (
 		<>
-			<div className="mt-8 flex flex-wrap items-center gap-3">
+			<div className="mt-8 flex flex-wrap items-center gap-2">
 				<DownloadButton
 					source={source}
 					onJoinWaitlist={() => setIsWaitlistOpen(true)}
 				/>
 				{placement === "hero" ? (
-					<a
-						href="#migrate"
-						className="border border-border px-4 py-2 text-foreground text-sm transition-colors hover:bg-muted sm:px-6 sm:py-3 sm:text-base"
-					>
+					<a href="#migrate" className="site-button site-button-secondary">
 						<Trans>See migration steps</Trans>
 					</a>
 				) : (
-					<a
-						href={guideUrl}
-						className="border border-border px-4 py-2 text-foreground text-sm transition-colors hover:bg-muted sm:px-6 sm:py-3 sm:text-base"
-					>
+					<a href={guideUrl} className="site-button site-button-secondary">
 						<Trans>Read the migration guide</Trans>
 					</a>
 				)}

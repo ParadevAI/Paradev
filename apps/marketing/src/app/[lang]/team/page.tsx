@@ -70,7 +70,7 @@ export default async function TeamPage() {
 	const storyPhoto = about.photos.find((photo) => photo.story);
 
 	return (
-		<main className="relative min-h-screen bg-background">
+		<main className="paper relative min-h-screen bg-background">
 			<div className="max-w-5xl mx-auto px-6 pt-24 md:pt-32">
 				{/* Hero */}
 				<section className="mb-12 md:mb-16">

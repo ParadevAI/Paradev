@@ -1,7 +1,7 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+
 import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -52,7 +52,7 @@ export function CookieConsent() {
 					animate={{ y: 0, opacity: 1 }}
 					exit={{ y: 20, opacity: 0 }}
 					transition={{ type: "spring", damping: 25, stiffness: 300 }}
-					className="fixed inset-x-2 bottom-2 z-50 flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 shadow-lg sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-md"
+					className="fixed inset-x-2 bottom-2 z-50 flex flex-col items-center gap-3 rounded-2xl sm:flex-row sm:gap-4 border border-border bg-card px-4 py-3.5 shadow-[0_4px_24px_#1c211414] sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-lg"
 				>
 					<p className="min-w-0 flex-1 text-xs leading-snug text-muted-foreground">
 						<Trans>
@@ -66,17 +66,25 @@ export function CookieConsent() {
 							<Trans>Privacy policy</Trans>
 						</Link>
 					</p>
-					<div className="flex shrink-0 gap-2">
-						<Button variant="outline" size="sm" onClick={handleDecline}>
+					<div className="flex shrink-0 gap-2 max-sm:w-full max-sm:[&>button]:flex-1">
+						<button
+							type="button"
+							className="site-button site-button-secondary site-button-small"
+							onClick={handleDecline}
+						>
 							{region === "opt-in" ? (
 								<Trans>Decline</Trans>
 							) : (
 								<Trans>Opt-out</Trans>
 							)}
-						</Button>
-						<Button variant="outline" size="sm" onClick={handleAccept}>
+						</button>
+						<button
+							type="button"
+							className="site-button site-button-secondary site-button-small"
+							onClick={handleAccept}
+						>
 							<Trans>Accept</Trans>
-						</Button>
+						</button>
 					</div>
 				</m.div>
 			)}

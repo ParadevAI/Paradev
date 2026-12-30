@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@superset/ui/globals.css";
+@import "./play.css";
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 @source "./*/pages";
 
@@ -10,6 +11,16 @@
 
 @theme inline {
 	--color-brand: var(--brand);
+	--color-paper: #ffffff;
+	--color-ink: #141414;
+	--color-concrete: #e3e3e3;
+	--color-fog: #f1f1f1;
+	--color-ember: #ff7a1a;
+	--color-ember-ink: #c2410c;
+	--color-leaf: #19734a;
+	--color-pine: #016c4e;
+	--color-cobalt: #516dc7;
+	--color-sun: #ffcf10;
 	--color-brand-light: var(--brand-light);
 	--color-brand-dark: var(--brand-dark);
 }
@@ -20,9 +31,82 @@
 	--brand-dark: #9e400a;
 }
 
-/* The site is always dark; the shared muted grey reads too dim for body copy here */
 .dark {
 	--muted-foreground: oklch(0.8 0 0);
+}
+
+/* Next keeps previous routes mounted with display: none on the page or its wrapper. */
+.paper,
+body:has(main.paper:not([style*="display: none"], [style*="display: none"] *)) {
+	color-scheme: light;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	--background: var(--color-paper);
+	--foreground: var(--color-ink);
+	--card: #fff;
+	--card-foreground: var(--foreground);
+	--popover: var(--card);
+	--popover-foreground: var(--foreground);
+	--primary: var(--foreground);
+	--primary-foreground: var(--background);
+	--secondary: var(--color-fog);
+	--secondary-foreground: var(--foreground);
+	--muted: var(--secondary);
+	--muted-foreground: #5c5c5c;
+	--accent: var(--secondary);
+	--accent-foreground: var(--foreground);
+	--border: #d9d9d9;
+	--input: #b8b8b8;
+	--ring: var(--color-ember-ink);
+	--brand: var(--color-ember-ink);
+	--brand-light: var(--color-ember);
+	--brand-dark: #8f2f08;
+	--link: var(--color-ember-ink);
+	--link-hover: var(--brand-dark);
+	color: var(--foreground);
+}
+
+.night {
+	color-scheme: dark;
+	--background: #1a1a1a;
+	--foreground: #fff;
+	--card: #262626;
+	--muted: #262626;
+	--muted-foreground: #a8a8a8;
+	--border: #3d3d3d;
+	--ring: var(--color-ember);
+	--brand: var(--color-ember);
+	color: var(--foreground);
+}
+
+body:has(
+		main.concrete-top:not([style*="display: none"], [style*="display: none"] *)
+	)
+	header.paper {
+	--background: var(--color-concrete);
+}
+
+@utility line-shell {
+	width: min(100% - 2.5rem, max(70rem, 77.8vw));
+	max-width: 93.375rem;
+	margin-inline: auto;
+}
+
+@utility line-heading {
+	word-break: auto-phrase;
+	font-size: clamp(2.5rem, 4.45vw, 5.125rem);
+	font-weight: 500;
+	letter-spacing: -0.048em;
+	line-height: 1;
+	text-wrap: balance;
+}
+
+@utility display-heading {
+	font-size: clamp(2.125rem, 3.2vw, 2.875rem);
+	font-weight: 500;
+	letter-spacing: -0.045em;
+	line-height: 1.04;
+	text-wrap: balance;
 }
 
 @layer base {
@@ -32,9 +116,24 @@
 	}
 
 	::selection {
-		background-color: var(--brand);
-		color: #000;
+		background-color: #ffd9bc;
+		color: var(--color-ink);
 	}
+}
+
+.feature-pattern::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(currentColor 1px, transparent 1px) 0 0 / 6px 6px;
+	mask-image: linear-gradient(
+		145deg,
+		black,
+		transparent 38%,
+		transparent 66%,
+		black
+	);
+	opacity: 0.32;
 }
 
 .headline-marks {
@@ -90,18 +189,18 @@
 }
 /* Blog prose styles */
 .prose {
-	--tw-prose-body: rgb(255 255 255 / 0.7);
-	--tw-prose-headings: rgb(255 255 255);
-	--tw-prose-links: rgb(96 165 250);
-	--tw-prose-bold: rgb(255 255 255);
-	--tw-prose-counters: rgb(255 255 255 / 0.5);
-	--tw-prose-bullets: rgb(255 255 255 / 0.4);
-	--tw-prose-hr: rgb(255 255 255 / 0.1);
-	--tw-prose-quotes: rgb(255 255 255 / 0.6);
-	--tw-prose-quote-borders: rgb(255 255 255 / 0.2);
-	--tw-prose-code: rgb(255 255 255 / 0.9);
-	--tw-prose-pre-bg: rgb(255 255 255 / 0.03);
-	--tw-prose-pre-code: rgb(255 255 255 / 0.8);
+	--tw-prose-body: var(--muted-foreground);
+	--tw-prose-headings: var(--foreground);
+	--tw-prose-links: var(--link);
+	--tw-prose-bold: var(--foreground);
+	--tw-prose-counters: var(--muted-foreground);
+	--tw-prose-bullets: var(--muted-foreground);
+	--tw-prose-hr: var(--border);
+	--tw-prose-quotes: var(--muted-foreground);
+	--tw-prose-quote-borders: var(--border);
+	--tw-prose-code: var(--foreground);
+	--tw-prose-pre-bg: var(--muted);
+	--tw-prose-pre-code: var(--foreground);
 }
 
 .prose h1 {
@@ -156,21 +255,21 @@
 
 .prose a:not(.not-prose, .not-prose *) {
 	text-decoration: underline;
-	text-decoration-color: rgb(255 255 255 / 0.3);
+	text-decoration-color: var(--input);
 	text-underline-offset: 2px;
 	transition: text-decoration-color 0.15s;
 }
 
 .prose a:not(.not-prose, .not-prose *):hover {
-	text-decoration-color: rgb(255 255 255 / 0.6);
+	text-decoration-color: currentColor;
 }
 
 .prose code:not(pre code) {
-	background: rgb(255 255 255 / 0.05);
+	background: var(--muted);
 	padding: 0.2em 0.4em;
 	border-radius: 0.25rem;
 	font-size: 0.875em;
-	color: rgb(255 255 255 / 0.9);
+	color: var(--foreground);
 	font-family: var(--font-mono);
 }
 
@@ -180,12 +279,12 @@
 }
 
 .prose pre {
-	background: rgb(255 255 255 / 0.05);
-	border: 1px solid rgb(255 255 255 / 0.1);
+	background: var(--muted);
+	border: 1px solid var(--border);
 	border-radius: 0.5rem;
 	padding: 1rem;
 	overflow-x: auto;
-	color: rgb(255 255 255 / 0.85);
+	color: var(--foreground);
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
 	line-height: 1.7;
@@ -210,20 +309,20 @@
 }
 
 .prose thead {
-	border-bottom: 1px solid rgb(255 255 255 / 0.15);
+	border-bottom: 1px solid var(--border);
 }
 
 .prose th {
 	padding: 0.5rem 0.75rem;
 	text-align: left;
 	font-weight: 600;
-	color: rgb(255 255 255);
+	color: var(--foreground);
 }
 
 .prose td {
 	padding: 0.5rem 0.75rem;
-	color: rgb(255 255 255 / 0.7);
-	border-top: 1px solid rgb(255 255 255 / 0.08);
+	color: var(--muted-foreground);
+	border-top: 1px solid var(--border);
 }
 
 .prose tbody tr:first-child td {
@@ -232,7 +331,7 @@
 
 .prose blockquote {
 	font-style: normal;
-	border-left-color: rgb(255 255 255 / 0.2);
+	border-left-color: var(--border);
 }
 
 /*
