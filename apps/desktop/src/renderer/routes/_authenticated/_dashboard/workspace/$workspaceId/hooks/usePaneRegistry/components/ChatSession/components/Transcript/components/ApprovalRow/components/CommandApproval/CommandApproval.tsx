@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { commandPreview } from "@superset/chat/core";
+import {
+	commandPreview,
+	detailBesideCommand,
+	titleBesideCommand,
+} from "@superset/chat/core";
 import type { ApprovalRequest } from "@superset/chat/protocol";
 import { ChevronRight, SquareTerminal, TriangleAlert } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
@@ -25,17 +29,8 @@ export function CommandApproval({
 	const { t } = useLingui();
 	const [expanded, setExpanded] = useState(false);
 	const detailId = useId();
-	const description =
-		item.title.trim() !== command.trim() && item.title !== item.reason
-			? item.title
-			: undefined;
-	const detail = item.detail?.filter(
-		(entry) =>
-			entry.type !== "terminal" ||
-			entry.command !== command ||
-			entry.output ||
-			entry.exitCode != null,
-	);
+	const description = titleBesideCommand(item, command);
+	const detail = detailBesideCommand(item, command);
 	const { preview, deletion } = commandPreview(command, item.reason);
 	const canExpand = preview !== command || !!deletion;
 	const reason = deletion

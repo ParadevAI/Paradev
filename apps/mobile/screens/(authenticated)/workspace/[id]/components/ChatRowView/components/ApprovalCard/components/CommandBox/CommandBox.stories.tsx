@@ -4,6 +4,11 @@ import { CommandBox } from "./CommandBox";
 
 const DELETION = "rm -rf $dir/node_modules";
 
+const SETUP = Array.from(
+	{ length: 16 },
+	(_, index) => `bun run --cwd packages/service-${index + 1} build`,
+).join("\n");
+
 const meta = {
 	title: "workspace/CommandBox",
 	component: CommandBox,
@@ -27,10 +32,15 @@ export const Default: Story = {};
 /** Past the height limit the command scrolls. */
 export const Scrolls: Story = {
 	args: {
-		command: Array.from(
-			{ length: 16 },
-			(_, index) => `bun run --cwd packages/service-${index + 1} build`,
-		).join("\n"),
+		command: SETUP,
+	},
+};
+
+/** The box opens at the deletion. */
+export const DeletionBelowTheFold: Story = {
+	args: {
+		command: `${SETUP}\n${DELETION}\ngit status`,
+		deletion: { start: SETUP.length + 1, text: DELETION },
 	},
 };
 

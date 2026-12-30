@@ -2,15 +2,12 @@ import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
 	type ApprovalOption,
+	approvalCommand,
+	approvalDetail,
 	isUnrestrictedMode,
-	toolCallCommand,
+	shellCall,
 } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	Item,
-	ToolCall,
-} from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
@@ -73,17 +70,10 @@ export function ApprovalRow({
 	const pending = item.status === "pending";
 	const unrestricted = isUnrestrictedMode(useSessionMode());
 	const options = item.options ?? [];
-	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
-	const execute = tool?.toolKind === "execute";
-	const terminal = item.detail?.find((entry) => entry.type === "terminal");
-	const command = execute
-		? (toolCallCommand(tool) ??
-			(terminal?.command.trim() ? terminal.command : undefined))
-		: undefined;
+	const execute = shellCall(target) !== undefined;
+	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
-	const detail = item.detail?.length
-		? item.detail
-		: tool?.content.filter((entry) => entry.type === "diff");
+	const detail = approvalDetail(item, target);
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons

@@ -5,12 +5,14 @@ import { Check, Copy } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
 	Pressable,
-	ScrollView,
 	type ScrollViewInstance,
+	type TextLayoutEvent,
 	View,
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { ScrollBox } from "../ScrollBox";
+import { lineAt } from "./utils/lineAt";
 
 const COPIED_MS = 2_000;
 
@@ -31,17 +33,23 @@ export function CommandBox({
 		return () => clearTimeout(timer);
 	}, [copied]);
 
+	const revealDeletion = ({ nativeEvent }: TextLayoutEvent) => {
+		const line = deletion && lineAt(nativeEvent.lines, deletion.start);
+		if (line) scroller.current?.scrollTo({ y: line.y, animated: false });
+	};
+
 	return (
 		<View className="flex-row items-start rounded-lg bg-black/40">
-			<ScrollView
-				className="max-h-40 min-w-0 flex-1"
-				contentContainerClassName="py-2 pl-3"
-				nestedScrollEnabled
-				onContentSizeChange={() => scroller.current?.flashScrollIndicators()}
-				persistentScrollbar
+			<ScrollBox
+				className="min-w-0 flex-1"
+				contentClassName="py-2 pl-3"
 				ref={scroller}
 			>
-				<Text className="text-foreground font-mono text-xs" selectable>
+				<Text
+					className="text-foreground font-mono text-xs"
+					onTextLayout={deletion ? revealDeletion : undefined}
+					selectable
+				>
 					{deletion ? (
 						<>
 							{command.slice(0, deletion.start)}
@@ -54,7 +62,7 @@ export function CommandBox({
 						command
 					)}
 				</Text>
-			</ScrollView>
+			</ScrollBox>
 			<Pressable
 				accessibilityLabel={
 					copied ? t({ message: "Copied" }) : t({ message: "Copy command" })

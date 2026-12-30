@@ -1,1 +1,0 @@
-export { approvalCommand } from "./approvalCommand";

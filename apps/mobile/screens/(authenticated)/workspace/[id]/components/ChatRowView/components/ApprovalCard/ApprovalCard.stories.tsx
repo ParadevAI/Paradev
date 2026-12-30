@@ -17,6 +17,11 @@ const CLEAN_COMMAND = [
 	"git push --force-with-lease origin HEAD",
 ].join(" && ");
 
+const BUILD_SCRIPT = Array.from(
+	{ length: 16 },
+	(_, index) => `bun run --cwd packages/service-${index + 1} build`,
+).join("\n");
+
 const LINEAR_SIGN_IN =
 	"https://linear.app/oauth/authorize?client_id=paradev&scope=read,write&redirect_uri=https%3A%2F%2Fapp.paradev.com%2Fcallback";
 
@@ -221,6 +226,34 @@ export const Deletion: Story = {
 					deleted: true,
 				},
 			],
+		},
+	},
+};
+
+/** Some agents put the whole script in the title too; it scrolls in place. */
+export const ScriptInTitle: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: `Allow Bash: ${BUILD_SCRIPT}?`,
+			detail: undefined,
+		},
+		target: shellCall(BUILD_SCRIPT),
+	},
+};
+
+/** A reopened chat whose shell call has not loaded its command. */
+export const CommandNotLoaded: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: MIGRATE_COMMAND,
+			detail: undefined,
+		},
+		target: {
+			...shellCall(MIGRATE_COMMAND),
+			rawInput: undefined,
+			bodyOmitted: true,
 		},
 	},
 };

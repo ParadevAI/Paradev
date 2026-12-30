@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { type ApprovalOption, optionRole } from "@superset/chat/core";
+import { type ApprovalChoice, approvalChoices } from "@superset/chat/core";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -28,29 +28,10 @@ export function ApprovalActions({
 }) {
 	const { t } = useLingui();
 
-	const optionLabel = (option: ApprovalOption) => {
-		if (command && option.kind === "reject_once" && option.label === "No")
-			return t({ message: "Deny" });
-		if (command && option.kind === "allow_once" && option.label === "Yes")
-			return t({ message: "Run once" });
+	const optionLabel = ({ option, wording }: ApprovalChoice) => {
+		if (wording === "deny") return t({ message: "Deny" });
+		if (wording === "run_once") return t({ message: "Run once" });
 		return option.label;
-	};
-
-	const optionChoices = (options: readonly ApprovalOption[]): Choice[] => {
-		const roles = options.map((option) => ({
-			option,
-			role: optionRole(option),
-		}));
-		const primary = roles.find(({ role }) => role === "allow_once")?.option;
-		return [
-			...roles.filter(({ role }) => role === "reject"),
-			...roles.filter(({ role }) => role !== "reject"),
-		].map(({ option }) => ({
-			key: option.optionId,
-			label: optionLabel(option),
-			decision: { type: "option", optionId: option.optionId },
-			primary: option === primary,
-		}));
 	};
 
 	const choices: Choice[] = approval.link
@@ -69,7 +50,12 @@ export function ApprovalActions({
 				},
 			]
 		: approval.options?.length
-			? optionChoices(approval.options)
+			? approvalChoices(approval.options, { command }).map((choice) => ({
+					key: choice.option.optionId,
+					label: optionLabel(choice),
+					decision: { type: "option", optionId: choice.option.optionId },
+					primary: choice.primary,
+				}))
 			: [
 					{
 						key: "decline",

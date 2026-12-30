@@ -1,11 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { commandPreview, isUnrestrictedMode } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	Item,
-	ToolCall,
-} from "@superset/chat/protocol";
+import {
+	approvalCommand,
+	commandPreview,
+	detailBesideCommand,
+	isUnrestrictedMode,
+	shellCall,
+	titleBesideCommand,
+} from "@superset/chat/core";
+import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
 import { useItemBody } from "@superset/chat/react";
 import {
 	ExternalLink,
@@ -13,9 +15,10 @@ import {
 	SquareTerminal,
 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { isWebUrl, openUrl } from "@/lib/open-url";
 import { cn } from "@/lib/utils";
 import { ApprovalActions } from "./components/ApprovalActions";
 import { ApprovalOutcome } from "./components/ApprovalOutcome";
@@ -23,7 +26,8 @@ import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
 import { CommandBox } from "./components/CommandBox";
 import { QuestionForm } from "./components/QuestionForm";
-import { approvalCommand } from "./utils/approvalCommand";
+import { ScrollBox } from "./components/ScrollBox";
+import { useRespond } from "./hooks/useRespond";
 import { detailText } from "./utils/detailText";
 
 const DETAIL_CHARS = 600;
@@ -44,38 +48,32 @@ export function ApprovalCard({
 	modeId?: string | undefined;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
-	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
-	const pending = approval.status === "pending";
-	// A reopened chat holds the target without its input, so without its command.
-	useItemBody(pending && target ? target : approval);
+	const { respond, sending } = useRespond({
+		approval,
+		onRespond,
+		openLink: openUrl,
+	});
 
+	const pending = approval.status === "pending";
 	const link = approval.link?.url;
-	const execute =
-		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
-	const command =
-		link === undefined ? approvalCommand(approval, target) : undefined;
+	const shell = link === undefined ? shellCall(target) : undefined;
+	const command = approvalCommand(approval, shell);
+	// A reopened chat holds the call without its input, so without its command.
+	useItemBody(pending ? shell : undefined);
 
 	const detail = useMemo(() => {
 		// A link's detail repeats its address for clients that cannot show links.
 		if (!pending || approval.form || link !== undefined) return "";
-		const shown = approval.detail?.filter(
-			(entry) =>
-				entry.type !== "terminal" ||
-				entry.command !== command ||
-				entry.output ||
-				entry.exitCode != null,
+		return detailText(
+			command ? detailBesideCommand(approval, command) : approval.detail,
+			expanded ? undefined : DETAIL_CHARS + 1,
 		);
-		return detailText(shown, expanded ? undefined : DETAIL_CHARS + 1);
-	}, [pending, approval.form, approval.detail, link, command, expanded]);
+	}, [pending, approval, link, command, expanded]);
 
 	const icon =
-		link !== undefined
-			? ExternalLink
-			: execute
-				? SquareTerminal
-				: ShieldQuestion;
+		link !== undefined ? ExternalLink : shell ? SquareTerminal : ShieldQuestion;
 
 	if (!pending) {
 		const outcome = <ApprovalOutcome approval={approval} icon={icon} />;
@@ -104,23 +102,10 @@ export function ApprovalCard({
 	const deletion = command
 		? commandPreview(command, approval.reason).deletion
 		: undefined;
-	const showTitle =
-		!command ||
-		(approval.title.trim() !== command.trim() &&
-			approval.title !== approval.reason);
+	const title = command
+		? titleBesideCommand(approval, command)
+		: approval.title;
 	const long = detail.length > DETAIL_CHARS;
-	const respond = (decision: Decision) => {
-		if (!onRespond) return;
-		setSending(true);
-		const opened =
-			link && decision.type === "accept"
-				? Linking.openURL(link)
-				: Promise.resolve();
-		void opened
-			.then(() => onRespond(approval.id, decision))
-			.catch(() => {})
-			.finally(() => setSending(false));
-	};
 
 	return (
 		<View className="w-full gap-3 rounded-xl border border-white/10 bg-[#1C1C1C] p-3">
@@ -137,16 +122,18 @@ export function ApprovalCard({
 					)}
 				</Text>
 			</View>
-			{showTitle ? (
-				<Text
-					className={cn(
-						"text-muted-foreground text-[13px]",
-						execute && !command && "font-mono text-xs",
-					)}
-					selectable
-				>
-					{approval.title}
-				</Text>
+			{title ? (
+				<ScrollBox>
+					<Text
+						className={cn(
+							"text-muted-foreground text-[13px]",
+							shell && !command && "font-mono text-xs",
+						)}
+						selectable
+					>
+						{title}
+					</Text>
+				</ScrollBox>
 			) : null}
 			{command ? <CommandBox command={command} deletion={deletion} /> : null}
 			{link !== undefined ? (
@@ -187,8 +174,8 @@ export function ApprovalCard({
 				<ApprovalActions
 					approval={approval}
 					command={Boolean(command)}
-					linkOpenable={link !== undefined && /^https?:\/\//i.test(link)}
-					onDecide={respond}
+					linkOpenable={link !== undefined && isWebUrl(link)}
+					onDecide={(decision) => void respond(decision)}
 					sending={sending}
 				/>
 			) : null}
