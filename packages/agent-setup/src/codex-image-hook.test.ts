@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
+	CODEX_IMAGE_ENDPOINT_ENV,
 	CODEX_IMAGE_HOOK_PATH,
 	CODEX_IMAGE_HOOK_TERMINAL_HEADER,
 	getCodexImageHookArgs,
@@ -70,6 +71,12 @@ describe("codex image hook", () => {
 		});
 		rmSync(path.join(homeDir, "host"), { recursive: true });
 		expect(output).toBe('{"answer":"manifest"}');
+	});
+
+	it("finds the host-service in a chat that has no manifest", async () => {
+		const url = serve(() => Response.json({ answer: "chat" }));
+		const { output } = await runHook({ [CODEX_IMAGE_ENDPOINT_ENV]: url });
+		expect(output).toBe('{"answer":"chat"}');
 	});
 
 	it("prints nothing when the original image is to be used", async () => {

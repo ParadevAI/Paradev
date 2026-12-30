@@ -205,12 +205,6 @@ interface BuildV2TerminalEnvParams {
 	hostAgentHookUrl?: string;
 }
 
-function getHostAgentHookUrl(): string {
-	const port = process.env.HOST_SERVICE_PORT || process.env.PORT;
-	if (!port) return "";
-	return `http://127.0.0.1:${port}/trpc/notifications.hook`;
-}
-
 /**
  * The env for anything this host launches on the user's behalf, PTY or not.
  * Everything a caller cannot know better than the host — the shell snapshot,
@@ -224,6 +218,7 @@ export function buildHostLaunchEnv(params: {
 	rootPath: string;
 	terminalId?: string;
 	themeType?: "dark" | "light";
+	hostAgentHookUrl?: string;
 	createdByRemoteUser?: boolean;
 }): Record<string, string> {
 	const baseEnv = getTerminalBaseEnv();
@@ -240,7 +235,7 @@ export function buildHostLaunchEnv(params: {
 		rootPath: params.rootPath,
 		supersetEnv:
 			process.env.NODE_ENV === "development" ? "development" : "production",
-		hostAgentHookUrl: getHostAgentHookUrl(),
+		hostAgentHookUrl: params.hostAgentHookUrl,
 		createdByRemoteUser: params.createdByRemoteUser,
 	});
 }

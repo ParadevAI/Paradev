@@ -15,7 +15,7 @@ CURL_BIN=/usr/bin/curl
 [ -n "$CURL_BIN" ] || exit 0
 
 # The env URL can name a dead port after a host-service restart; the manifests are current.
-ENDPOINTS="${SUPERSET_HOST_AGENT_HOOK_URL%/trpc/notifications.hook}"
+ENDPOINTS="${{{ENDPOINT_ENV}}:-} ${SUPERSET_HOST_AGENT_HOOK_URL%/trpc/notifications.hook}"
 for MANIFEST_FILE in "${SUPERSET_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
   [ -f "$MANIFEST_FILE" ] || continue
   ENDPOINTS="$ENDPOINTS $(grep -oE '"endpoint"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST_FILE" | head -n 1 | grep -oE '"[^"]*"$' | tr -d '"')"

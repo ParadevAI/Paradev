@@ -214,6 +214,17 @@ export function parseThemeType(
 	return value === "dark" || value === "light" ? value : undefined;
 }
 
+/**
+ * Build the host-service tRPC URL for the v2 agent hook. The agent shell
+ * script POSTs to this; host-service fans out on the event bus so the
+ * renderer (web or electron) can play the finish sound.
+ */
+function getHostAgentHookUrl(): string {
+	const port = process.env.HOST_SERVICE_PORT || process.env.PORT;
+	if (!port) return "";
+	return `http://127.0.0.1:${port}/trpc/notifications.hook`;
+}
+
 type TerminalClientMessage =
 	| { type: "input"; data: string }
 	| { type: "colors"; colors: TerminalColors; resetOverrides?: boolean }
@@ -3344,6 +3355,7 @@ async function createTerminalSessionUnlocked({
 			workspaceId,
 			workspacePath: workspace.worktreePath,
 			rootPath,
+			hostAgentHookUrl: getHostAgentHookUrl(),
 			createdByRemoteUser,
 		}),
 		// Usage-tab default account: provider CLIs typed or preset-launched in
