@@ -27,6 +27,7 @@ interface DropUnreadableJwksInput {
 		NODE_ENV?: string;
 		NEON_BRANCH_ID?: string;
 		NEON_PROJECT_ID?: string;
+		SUPERSET_WORKSPACE_NAME?: string;
 	};
 	fetchNeonBranch: (branchId: string, projectId: string) => Promise<unknown>;
 	database: SigningKeyDatabase;
@@ -48,14 +49,24 @@ export async function dropUnreadableJwks({
 			"drop-unreadable-jwks is local-dev only; run with NODE_ENV=development",
 		);
 	}
-	if (!env.NEON_BRANCH_ID || !env.NEON_PROJECT_ID) {
-		throw new Error("NEON_BRANCH_ID and NEON_PROJECT_ID are required");
+	if (
+		!env.NEON_BRANCH_ID ||
+		!env.NEON_PROJECT_ID ||
+		!env.SUPERSET_WORKSPACE_NAME
+	) {
+		throw new Error(
+			"NEON_BRANCH_ID, NEON_PROJECT_ID and SUPERSET_WORKSPACE_NAME are required",
+		);
 	}
 
 	const branch = neonBranchSchema.parse(
 		await fetchNeonBranch(env.NEON_BRANCH_ID, env.NEON_PROJECT_ID),
 	);
-	assertWorkspaceBranch(await database.connectedBranchId(), branch);
+	assertWorkspaceBranch(
+		await database.connectedBranchId(),
+		branch,
+		env.SUPERSET_WORKSPACE_NAME,
+	);
 
 	const keys = await database.signingKeys();
 	const ids = await unreadableJwkIds(keys, secret);
@@ -66,10 +77,16 @@ export async function dropUnreadableJwks({
 function assertWorkspaceBranch(
 	connectedBranchId: string | null,
 	branch: NeonBranch,
+	workspaceName: string,
 ): void {
 	if (connectedBranchId !== branch.id) {
 		throw new Error(
 			`DATABASE_URL is on Neon branch ${connectedBranchId ?? "(none)"}, not on this workspace's ${branch.id}`,
+		);
+	}
+	if (branch.name !== workspaceName) {
+		throw new Error(
+			`Neon branch ${branch.id} is ${branch.name}, not this workspace's ${workspaceName}`,
 		);
 	}
 	if (branch.default || branch.protected || !branch.parent_id) {

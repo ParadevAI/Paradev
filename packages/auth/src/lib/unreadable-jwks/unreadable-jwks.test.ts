@@ -19,6 +19,7 @@ const workspaceEnv = {
 	NODE_ENV: "development",
 	NEON_BRANCH_ID: "br-workspace",
 	NEON_PROJECT_ID: "project",
+	SUPERSET_WORKSPACE_NAME: "workspace",
 };
 
 const workspaceBranch = {
@@ -87,6 +88,11 @@ describe("dropUnreadableJwks", () => {
 		["NODE_ENV is not set", { env: { NODE_ENV: undefined } }],
 		["NEON_BRANCH_ID is not set", { env: { NEON_BRANCH_ID: undefined } }],
 		["NEON_PROJECT_ID is not set", { env: { NEON_PROJECT_ID: undefined } }],
+		[
+			"SUPERSET_WORKSPACE_NAME is not set",
+			{ env: { SUPERSET_WORKSPACE_NAME: undefined } },
+		],
+		["the branch is another workspace's", { branch: { name: "other" } }],
 		[
 			"the database is on another branch",
 			{ connectedBranchId: "br-production" },
