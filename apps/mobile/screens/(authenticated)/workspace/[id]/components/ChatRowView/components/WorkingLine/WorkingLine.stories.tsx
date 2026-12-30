@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { STARTED_AT_MS } from "../../fixtures";
 import { WorkingLine } from "./WorkingLine";
 
 const working = {
-	startedAtMs: STARTED_AT_MS,
+	startedAtMs: Date.now() - 72_000,
 	phase: "working" as const,
 	live: true,
 	inputRequested: false,

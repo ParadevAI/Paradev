@@ -20,7 +20,7 @@ const THOUGHT = {
 };
 
 const WORKING = {
-	startedAtMs: STARTED_AT_MS,
+	startedAtMs: Date.now() - 72_000,
 	phase: "working" as const,
 	live: true,
 	inputRequested: false,
