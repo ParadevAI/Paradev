@@ -1,7 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import * as Haptics from "expo-haptics";
 import { Split } from "lucide-react-native";
-import { useCallback, useRef } from "react";
 import { Pressable, View } from "react-native";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { Icon } from "@/components/ui/icon";
@@ -9,10 +7,8 @@ import { useMessageMenu } from "../../hooks/useMessageMenu";
 import { copyMessage } from "../../utils/copyMessage";
 import { menuOnLongPress } from "../../utils/menuOnLongPress";
 import { CopyMessageButton } from "../CopyMessageButton";
+import { MessageHoldArea } from "../MessageHoldArea";
 import { AGENT_MARKDOWN_STYLE } from "./constants";
-
-// iOS reports a held link after about half a second and does not cancel this touch.
-const MENU_HOLD_MS = 700;
 
 export function AgentMessage({
 	text,
@@ -31,47 +27,26 @@ export function AgentMessage({
 		? [{ label: t({ message: "Branch from here" }), onPress: onBranch }]
 		: [];
 
-	const linkHeld = useRef(false);
-	const onLinkLongPress = useCallback(() => {
-		linkHeld.current = true;
-	}, []);
-
-	const response = (
-		<MessageResponse
-			markdownStyle={AGENT_MARKDOWN_STYLE}
-			onLinkLongPress={onLinkLongPress}
-			selectable={!menuOnLongPress}
-			streaming={streaming}
-		>
-			{text}
-		</MessageResponse>
-	);
+	const copy = text
+		? [
+				{
+					label: t({ message: "Copy message" }),
+					onPress: () => copyMessage(text),
+				},
+			]
+		: [];
 
 	return (
 		<View className="w-full gap-1">
-			{menuOnLongPress ? (
-				<Pressable
-					delayLongPress={MENU_HOLD_MS}
-					onPressIn={() => {
-						linkHeld.current = false;
-					}}
-					onLongPress={() => {
-						if (linkHeld.current) return;
-						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-						openMenu([
-							{
-								label: t({ message: "Copy message" }),
-								onPress: () => copyMessage(text),
-							},
-							...branch,
-						]);
-					}}
+			<MessageHoldArea actions={[...copy, ...branch]}>
+				<MessageResponse
+					markdownStyle={AGENT_MARKDOWN_STYLE}
+					selectable={!menuOnLongPress}
+					streaming={streaming}
 				>
-					{response}
-				</Pressable>
-			) : (
-				response
-			)}
+					{text}
+				</MessageResponse>
+			</MessageHoldArea>
 			{showActions || (!menuOnLongPress && !streaming) ? (
 				<View className="-ml-1.5 flex-row items-center">
 					<CopyMessageButton text={text} />

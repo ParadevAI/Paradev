@@ -1,0 +1,1 @@
+export { MessageHoldArea } from "./MessageHoldArea";

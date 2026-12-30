@@ -16,10 +16,10 @@ import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../../../SystemLine";
-import { useMessageMenu } from "../../hooks/useMessageMenu";
 import { copyMessage } from "../../utils/copyMessage";
 import { menuOnLongPress } from "../../utils/menuOnLongPress";
 import { CopyMessageButton } from "../CopyMessageButton";
+import { MessageHoldArea } from "../MessageHoldArea";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { AutomationName } from "./components/AutomationName";
@@ -54,7 +54,6 @@ export function UserMessageBubble({
 	pending,
 }: UserMessageBubbleProps) {
 	const { t } = useLingui();
-	const openMenu = useMessageMenu();
 	const failed = pending?.failed === true;
 	useFailureHaptic(failed);
 	const raw = userMessageText({ content });
@@ -93,18 +92,17 @@ export function UserMessageBubble({
 		? ""
 		: messageCopyText({ quotes, text, pastedTexts: pastes });
 	const holdable = menuOnLongPress && copyText.length > 0;
-	const openActions = () => {
-		void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-		openMenu([
-			{
-				label: t({ message: "Copy message" }),
-				onPress: () => copyMessage(copyText),
-			},
-			...(onEdit
-				? [{ label: t({ message: "Edit message" }), onPress: onEdit }]
-				: []),
-		]);
-	};
+	const actions = copyText
+		? [
+				{
+					label: t({ message: "Copy message" }),
+					onPress: () => copyMessage(copyText),
+				},
+				...(onEdit
+					? [{ label: t({ message: "Edit message" }), onPress: onEdit }]
+					: []),
+			]
+		: [];
 	return (
 		<View className="items-end gap-1">
 			{automation ? (
@@ -148,11 +146,9 @@ export function UserMessageBubble({
 					</Text>
 				</View>
 			))}
-			<Pressable
-				accessible={holdable && !wide}
+			<MessageHoldArea
+				actions={actions}
 				className="flex-row items-center justify-end gap-2"
-				delayLongPress={300}
-				onLongPress={holdable ? openActions : undefined}
 			>
 				{failed ? (
 					<Animated.View
@@ -214,7 +210,7 @@ export function UserMessageBubble({
 						</Text>
 					) : null}
 				</OutgoingBubble>
-			</Pressable>
+			</MessageHoldArea>
 			{!menuOnLongPress && copyText ? (
 				<View className="-mr-1.5 flex-row items-center">
 					<CopyMessageButton text={copyText} />

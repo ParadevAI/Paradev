@@ -22,10 +22,10 @@ export function EditMessageSheet() {
 	const autoFocus = useSheetAutoFocus(inputRef);
 	const [text, setText] = useState(edit?.text ?? "");
 	const [sending, setSending] = useState(false);
-	const canSend = text.trim().length > 0 && !sending;
+	const canSend = edit !== null && text.trim().length > 0 && !sending;
 
 	const send = async () => {
-		if (!edit || !canSend) return;
+		if (!canSend) return;
 		setSending(true);
 		const sent = await edit.send(text);
 		setSending(false);

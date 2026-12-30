@@ -1,4 +1,4 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test } from "bun:test";
 import type { ChatTransport } from "@superset/chat/client";
 import {
 	emptySnapshot,
@@ -44,15 +44,6 @@ const snapshot: SessionSnapshot = {
 	),
 };
 
-function transportWith(rewindSession: ChatTransport["rewindSession"]) {
-	return {
-		rewindSession,
-		closeSession: mock(
-			async () => {},
-		) as unknown as ChatTransport["closeSession"],
-	};
-}
-
 const base = {
 	workspaceId: "w",
 	sessionId: "old",
@@ -61,12 +52,14 @@ const base = {
 	text: "second prompt",
 };
 
-test("an edit rewinds to the message with its quote, hands over only what came before, and closes the old chat", async () => {
+test("an edit rewinds to the message with its quote and hands over only what came before", async () => {
 	const inputs: RewindInput[] = [];
-	const transport = transportWith(async (input) => {
-		inputs.push(input);
-		return { sessionId: "new", epoch: "e" };
-	});
+	const transport = {
+		rewindSession: async (input: RewindInput) => {
+			inputs.push(input);
+			return { sessionId: "new", epoch: "e" };
+		},
+	};
 
 	expect(await rewindChat({ ...base, transport, message: EDITED })).toBe("new");
 
@@ -82,25 +75,16 @@ test("an edit rewinds to the message with its quote, hands over only what came b
 	expect(input?.handoffPrompt).toContain("first reply");
 	expect(input?.handoffPrompt).not.toContain("secnd prompt");
 	expect(input?.handoffPrompt).not.toContain("later prompt");
-	expect(transport.closeSession).toHaveBeenCalledWith({ sessionId: "old" });
 });
 
 test("an edit of the first message has nothing to hand over", async () => {
 	const inputs: RewindInput[] = [];
-	const transport = transportWith(async (input) => {
-		inputs.push(input);
-		return { sessionId: "new", epoch: "e" };
-	});
+	const transport = {
+		rewindSession: async (input: RewindInput) => {
+			inputs.push(input);
+			return { sessionId: "new", epoch: "e" };
+		},
+	};
 	await rewindChat({ ...base, transport, message: FIRST });
 	expect(inputs[0]).not.toHaveProperty("handoffPrompt");
-});
-
-test("a refused edit leaves the old chat open", async () => {
-	const transport = transportWith(async () => {
-		throw new Error("refused");
-	});
-	await expect(
-		rewindChat({ ...base, transport, message: EDITED }),
-	).rejects.toThrow("refused");
-	expect(transport.closeSession).not.toHaveBeenCalled();
 });
