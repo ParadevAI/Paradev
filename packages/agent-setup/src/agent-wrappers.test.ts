@@ -116,6 +116,19 @@ const {
 	getManagedArtifactGuardHookCommand,
 	getManagedNotifyHookCommand,
 } = await import("./agent-wrappers-common");
+
+// mock.module leaks across test files in the same bun process — hold the real
+// module and restore it after this file. setupAgentCapabilities() starts skill
+// provisioning with Bun's cached os.homedir(), which would otherwise write to
+// the real home directory from these temp-HOME tests.
+const realManagedSkills = { ...(await import("./managed-skills")) };
+afterAll(() => {
+	mock.module("./managed-skills", () => realManagedSkills);
+});
+mock.module("./managed-skills", () => ({
+	...realManagedSkills,
+	createManagedSkills: async () => {},
+}));
 const { setupAgentCapabilities } = await import("./agent-setup");
 
 function requireContent(content: string | null): string {
