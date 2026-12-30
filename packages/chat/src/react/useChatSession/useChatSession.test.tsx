@@ -35,6 +35,7 @@ import { registerDom } from "../../testing/registerDom";
 import type { ChatSession, FrameScheduler } from "./useChatSession";
 import {
 	DEFAULT_DELTAS,
+	MAX_REPLAY_CHARS,
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
@@ -309,6 +310,59 @@ async function openedOnce(): Promise<Stack> {
 	view.unmount();
 	client.close();
 	return stack;
+}
+
+/** Runs waits in time order, so a test can say when a retry happens. */
+function createClock() {
+	let now = 0;
+	let waits: { at: number; run: () => void }[] = [];
+	return {
+		wait: (run: () => void, delayMs: number) => {
+			const entry = { at: now + delayMs, run };
+			waits.push(entry);
+			return () => {
+				waits = waits.filter((other) => other !== entry);
+			};
+		},
+		advanceTo: async (time: number) => {
+			for (;;) {
+				await act(async () => {});
+				const next = waits
+					.filter(({ at }) => at <= time)
+					.sort((a, b) => a.at - b.at)[0];
+				if (!next) break;
+				now = next.at;
+				waits = waits.filter((other) => other !== next);
+				await act(async () => next.run());
+			}
+			now = time;
+		},
+	};
+}
+
+function silent(transport: ChatTransport, procedures: readonly string[]) {
+	const requested: string[] = [];
+	return {
+		requested,
+		transport: new Proxy(transport, {
+			get: (target, prop, receiver) => {
+				if (!procedures.includes(String(prop)))
+					return Reflect.get(target, prop, receiver);
+				return () => {
+					requested.push(String(prop));
+					return new Promise(() => {});
+				};
+			},
+		}),
+	};
+}
+
+function appendText(stack: Stack, id: string, chars: number) {
+	return stack.runtime.journal.appendEnvelope(stack.sessionId, {
+		type: "item",
+		item: agentMessage(id, `${chars}`.padEnd(chars, ".")),
+		turnId: "t1",
+	});
 }
 
 function refusedSocket(): StreamSocket {
@@ -1329,6 +1383,96 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(session().connection).toBe("open"));
 		expect(session().status).toBe("ready");
 		expect(host.requested).toEqual([]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a first open on a host that never answers retries after ten seconds", async () => {
+		const stack = await startStack();
+		const host = silent(stack.transport, [
+			"getOutline",
+			"getSession",
+			"getItems",
+		]);
+		const clock = createClock();
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} wait={clock.wait} />);
+		const outlines = () =>
+			host.requested.filter((name) => name === "getOutline").length;
+
+		await clock.advanceTo(9_999);
+		expect(session().connection).toBe("connecting");
+		expect(outlines()).toBe(1);
+		await clock.advanceTo(10_000);
+		expect(session().connection).toBe("closed");
+		await clock.advanceTo(10_250);
+		expect(outlines()).toBe(2);
+		await clock.advanceTo(20_750);
+		expect(outlines()).toBe(3);
+		expect(host.requested).not.toContain("getItems");
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a host that answers but whose outline is too slow shows its newest page", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const host = silent(stack.transport, ["getOutline"]);
+		const clock = createClock();
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} wait={clock.wait} />);
+		await clock.advanceTo(10_000);
+		expect(session().status).toBe("ready");
+		expect(session().snapshot.items.size).toBe(2);
+		expect(host.requested).toEqual(["getOutline"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a replay within the size limit resumes, and what streams live after it does not count", async () => {
+		const stack = await openedOnce();
+		appendText(stack, "long", MAX_REPLAY_CHARS * 0.6);
+		const host = countingRequests(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("long")).toBe(true),
+		);
+		await Bun.sleep(5);
+		const live = appendText(stack, "live", MAX_REPLAY_CHARS * 2);
+		act(() => stack.runtime.subscriptions.publish(live));
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("live")).toBe(true),
+		);
+		expect(session().status).toBe("ready");
+		expect(host.requested).toEqual([]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a replay over the size limit is dropped for a full seed", async () => {
+		const stack = await openedOnce();
+		appendText(stack, "long", MAX_REPLAY_CHARS * 0.6);
+		appendText(stack, "long", MAX_REPLAY_CHARS * 0.7);
+		appendText(stack, "last", 10);
+		const host = countingRequests(stack.transport);
+		const scheduler = createManualSchedule();
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(
+			<Probe client={client} scheduler={scheduler.schedule} />,
+		);
+		await domWaitFor(() => expect(host.requested).toEqual(["getOutline"]));
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		const live = appendText(stack, "live", 10);
+		act(() => stack.runtime.subscriptions.publish(live));
+		act(() => scheduler.flush());
+		expect(session().status).toBe("ready");
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		expect(host.requested).toEqual(["getOutline"]);
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();
