@@ -10,6 +10,7 @@
  * --plan-cache cold  wait on Home until the API's 60 s cache of the plan ends;
  *                  warm (the default) reads the workspace list just before the press
  * --prime          open each chat once, not counted, before its runs
+ * --killed-on-screen  restart the app without sending it to the background first
  * --app-data cleared  wipe the app's saved data before each relaunch, as after an install
  * --faults <json>  what the stand-in holds or refuses, as in its DEFAULTS
  * --rig box        a real box instead of the stand-in: --row <y> is the row's
@@ -44,6 +45,7 @@ const { values: options } = parseArgs({
 		faults: { type: "string", default: "{}" },
 		"app-data": { type: "string", default: "kept" },
 		prime: { type: "boolean", default: false },
+		"killed-on-screen": { type: "boolean", default: false },
 		deadline: { type: "string", default: "30" },
 		rig: { type: "string", default: "stand-in" },
 		row: { type: "string" },
@@ -66,6 +68,8 @@ const BACK_AT = ["38", "84"];
 const PRESS_WAIT_MS = 2_000;
 /** Past the 2 s after which the app may save a chat to disk. */
 const AFTER_OPEN_MS = 2_500;
+/** An app that goes to the background saves its open chat; one killed on screen does not. */
+const BACKGROUND_MS = 1_000;
 const PLAN_CACHE_MS = 62_000;
 const PLAN_MEMORY_MS = 11_000;
 const PLAN_CHECK_MS = 1_000;
@@ -133,6 +137,10 @@ async function setBox(awake: boolean) {
 }
 
 async function relaunch() {
+	if (!options["killed-on-screen"]) {
+		device("home");
+		await sleep(BACKGROUND_MS);
+	}
 	if (options["app-data"] === "cleared")
 		device("settings", "clear-app-state", APP);
 	const offset = logSize();
