@@ -220,7 +220,13 @@ function WorkspacesPage() {
 				);
 	}, [all, statusFilters, isArchivedView]);
 
-	const shown = useWorkspaceResults(byStatus, isReady, isArchivedView);
+	const shown = useWorkspaceResults(
+		byStatus,
+		isReady,
+		isArchivedView,
+		statusFilters,
+		projectFilters,
+	);
 
 	const filterOptions = {
 		hostOptions,
@@ -256,6 +262,8 @@ function WorkspacesPage() {
 					<WorkspacesBoard
 						workspaces={shown.workspaces}
 						isReady={shown.isReady}
+						statusFilters={shown.statusFilters}
+						showProject={shown.projectFilters.length !== 1}
 					/>
 				) : (
 					<WorkspacesList

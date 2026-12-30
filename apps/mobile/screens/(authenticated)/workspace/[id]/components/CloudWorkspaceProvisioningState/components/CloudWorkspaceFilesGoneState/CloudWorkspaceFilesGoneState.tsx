@@ -53,8 +53,14 @@ export function CloudWorkspaceFilesGoneState({
 					This workspace's files could not be kept, so it can't start again.
 				</Trans>
 			</Text>
-			<Button disabled={create.isPending} onPress={startFresh}>
-				<Text>{t({ message: `Start a new workspace from ${branch}` })}</Text>
+			<Button
+				className="h-auto min-h-10 sm:h-auto"
+				disabled={create.isPending}
+				onPress={startFresh}
+			>
+				<Text className="shrink text-center">
+					{t({ message: `Start a new workspace from ${branch}` })}
+				</Text>
 			</Button>
 			<ArchiveWorkspaceButton workspaceId={cloud.id} />
 		</Frame>

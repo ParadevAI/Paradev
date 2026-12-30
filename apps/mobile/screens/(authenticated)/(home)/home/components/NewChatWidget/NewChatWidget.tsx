@@ -10,6 +10,7 @@ import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
+import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
@@ -246,7 +247,11 @@ export function NewChatWidget({
 		if (!awaitingTarget) void sendHeldMessage();
 	}, [awaitingTarget]);
 
-	const send = async (message: PromptInputMessage) => {
+	const send = async (held: PromptInputMessage) => {
+		const message = {
+			...held,
+			attachments: await waitForPrepared(HOME_DRAFT_KEY, held.attachments),
+		};
 		posthog.capture("chat_message_sent", {
 			has_attachments: message.attachments.length > 0,
 			attachment_count: message.attachments.length,
@@ -363,9 +368,11 @@ export function NewChatWidget({
 				name: item.name,
 				// Dropped the moment the id lands, so a settled tray draws no
 				// rings — only what is still in flight is marked.
-				progress: uploads[item.id]?.fileId
-					? undefined
-					: uploads[item.id]?.progress,
+				progress: item.preparing
+					? 0
+					: uploads[item.id]?.fileId
+						? undefined
+						: uploads[item.id]?.progress,
 				failed: uploads[item.id]?.error !== undefined,
 			}))}
 			headerChips={headerChips}

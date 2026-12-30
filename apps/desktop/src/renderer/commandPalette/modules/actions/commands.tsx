@@ -223,7 +223,9 @@ export const actionsProvider: CommandProvider = {
 				keywords: ["open", "multi"],
 				run: async () => {
 					try {
-						await electronTrpcClient.window.openNew.mutate();
+						await electronTrpcClient.window.openNew.mutate({
+							source: "command_palette",
+						});
 					} catch (error) {
 						const message = errorMessage(error);
 						toast.error(
