@@ -33,6 +33,7 @@ const PARENT_SCREENS = [
 	"pages/index",
 	"pages/[slug]/index",
 	"settings/index",
+	"settings/environments/index",
 ];
 
 const pageScreenOptions = {
@@ -234,6 +235,14 @@ export default function AuthenticatedLayout() {
 				<Stack.Screen
 					name="settings/hosts"
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
+				/>
+				<Stack.Screen
+					name="settings/environments/index"
+					options={settingsScreenOptions(t({ message: "Environments" }))}
+				/>
+				<Stack.Screen
+					name="settings/environments/new"
+					options={settingsScreenOptions(t({ message: "New environment" }))}
 				/>
 				<Stack.Screen
 					name={WORKSPACE_ROUTE_NAME}

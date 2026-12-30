@@ -5336,6 +5336,9 @@ msgstr "Хмарні середовища не входять у ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу підключіть їх; це потрібно зробити лише один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу встановіть GitHub App Paradev; це потрібно зробити лише один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
 
@@ -14271,9 +14274,6 @@ msgstr "Емодзі не знайдено"
 
 msgid "No environment variables yet"
 msgstr "Змінних середовища ще немає"
-
-msgid "No environments available"
-msgstr "Немає доступних середовищ"
 
 msgid "No environments found."
 msgstr "Середовищ не знайдено."

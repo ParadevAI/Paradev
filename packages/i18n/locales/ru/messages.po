@@ -5342,6 +5342,9 @@ msgstr "Облачные окружения не входят в ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала подключите их; это нужно сделать один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала установите GitHub App Paradev; это нужно сделать один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Облачные ГБ-часы на место в месяц"
 
@@ -14277,9 +14280,6 @@ msgstr "Эмодзи не найдены"
 
 msgid "No environment variables yet"
 msgstr "Переменных окружения пока нет"
-
-msgid "No environments available"
-msgstr "Нет доступных окружений"
 
 msgid "No environments found."
 msgstr "Окружения не найдены."

@@ -5342,6 +5342,9 @@ msgstr "Bulut ortamları planınıza dahil değil."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce bunları bağlayın; bunu yalnızca bir kez yaparsınız."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce Paradev GitHub App'i kurun; bunu yalnızca bir kez yaparsınız."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Koltuk başına aylık bulut GB-saat"
 
@@ -14277,9 +14280,6 @@ msgstr "Emoji bulunamadı"
 
 msgid "No environment variables yet"
 msgstr "Henüz ortam değişkeni yok"
-
-msgid "No environments available"
-msgstr "Kullanılabilir ortam yok"
 
 msgid "No environments found."
 msgstr "Ortam bulunamadı."

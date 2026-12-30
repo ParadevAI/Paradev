@@ -5342,6 +5342,9 @@ msgstr "您的方案不包含雲端環境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先連結這些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先安裝 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月雲端 GB 小時"
 
@@ -14277,9 +14280,6 @@ msgstr "未找到表情"
 
 msgid "No environment variables yet"
 msgstr "尚無環境變數"
-
-msgid "No environments available"
-msgstr "沒有可用的環境"
 
 msgid "No environments found."
 msgstr "找不到環境。"

@@ -1,0 +1,1 @@
+export { environmentSetupAgentPrompt } from "./environmentSetupPrompt";

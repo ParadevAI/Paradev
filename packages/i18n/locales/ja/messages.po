@@ -5342,6 +5342,9 @@ msgstr "クラウド環境はご利用のプランに含まれていません。
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まずこれらを接続してください。一度だけで済みます。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まず Paradev GitHub App をインストールしてください。一度だけで済みます。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "1席あたりの毎月のクラウド GB 時間"
 
@@ -14277,9 +14280,6 @@ msgstr "絵文字が見つかりません"
 
 msgid "No environment variables yet"
 msgstr "環境変数はまだありません"
-
-msgid "No environments available"
-msgstr "利用可能な環境はありません"
 
 msgid "No environments found."
 msgstr "環境が見つかりません。"

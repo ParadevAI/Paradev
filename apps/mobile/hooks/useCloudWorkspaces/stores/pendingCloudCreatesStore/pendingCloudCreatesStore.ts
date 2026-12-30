@@ -9,6 +9,8 @@ interface PendingCloudLaunch {
 }
 
 export interface CloudCreateRequest {
+	/** Omitted: the API names the workspace. */
+	name?: string;
 	branch: string | null;
 	environmentId: string | null;
 	agent: string | null;

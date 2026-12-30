@@ -1,0 +1,41 @@
+import { useLingui } from "@lingui/react/macro";
+import { env } from "@/lib/env";
+import {
+	DEFAULT_AGENT_ID,
+	useNewSessionPreferencesStore,
+} from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
+import { environmentSetupAgentPrompt } from "../../../../utils/environmentSetupPrompt";
+
+/** Opens a workspace on the new environment, in place of this screen, with an agent that sets it up. */
+export function useStartSetupAgent() {
+	const { t } = useLingui();
+	const createCloudWorkspace = useCreateCloudWorkspace();
+	const isCloudAgentEnabled = useIsCloudAgentEnabled();
+	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
+
+	return (environment: { id: string; name: string }) => {
+		const { name } = environment;
+		const url = new URL(
+			`/environments/${environment.id}`,
+			env.EXPO_PUBLIC_WEB_URL,
+		).toString();
+		return createCloudWorkspace.mutateAsync({
+			name: t({ message: `Set up ${environment.name}` }),
+			branch: null,
+			environmentId: environment.id,
+			agent: isCloudAgentEnabled(agentId) ? agentId : DEFAULT_AGENT_ID,
+			model: null,
+			effort: null,
+			message: { text: environmentSetupAgentPrompt(url), attachments: [] },
+			attachmentFileIds: [],
+			replace: true,
+			describeFailure: (reason) =>
+				t({
+					message: `Saved ${name}, but its setup workspace could not start: ${reason}`,
+				}),
+			source: "mobile_environment_setup",
+		});
+	};
+}

@@ -5342,6 +5342,9 @@ msgstr "Cloud-Umgebungen sind in Ihrem Tarif nicht enthalten."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloud-Umgebungen checken deine Repositories von GitHub aus. Verbinde zuerst diese beiden; das machst du nur einmal."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloud-Umgebungen checken deine Repositories von GitHub aus. Installiere zuerst die Paradev GitHub-App; das machst du nur einmal."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud-GB-Stunden pro Platz und Monat"
 
@@ -14277,9 +14280,6 @@ msgstr "Kein Emoji gefunden"
 
 msgid "No environment variables yet"
 msgstr "Noch keine Umgebungsvariablen"
-
-msgid "No environments available"
-msgstr "Keine Umgebungen verfügbar"
 
 msgid "No environments found."
 msgstr "Keine Umgebungen gefunden."

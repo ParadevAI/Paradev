@@ -5342,6 +5342,9 @@ msgstr "您的方案不包含云环境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "云环境从 GitHub 检出你的仓库。请先连接这些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "云环境从 GitHub 检出你的仓库。请先安装 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月云端 GB 小时"
 
@@ -14277,9 +14280,6 @@ msgstr "未找到表情"
 
 msgid "No environment variables yet"
 msgstr "还没有环境变量"
-
-msgid "No environments available"
-msgstr "没有可用的环境"
 
 msgid "No environments found."
 msgstr "未找到环境。"

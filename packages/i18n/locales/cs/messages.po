@@ -5342,6 +5342,9 @@ msgstr "Cloudová prostředí nejsou součástí vašeho tarifu."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloudová prostředí si stahují vaše repozitáře z GitHubu. Nejdřív je propojte; děláte to jen jednou."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloudová prostředí si stahují vaše repozitáře z GitHubu. Nejdřív nainstalujte Paradev GitHub App; děláte to jen jednou."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloudové GB-hodiny na místo měsíčně"
 
@@ -14277,9 +14280,6 @@ msgstr "Žádné emoji nenalezeno"
 
 msgid "No environment variables yet"
 msgstr "Zatím žádné proměnné prostředí"
-
-msgid "No environments available"
-msgstr "Žádná dostupná prostředí"
 
 msgid "No environments found."
 msgstr "Nenalezena žádná prostředí."

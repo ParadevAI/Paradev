@@ -5342,6 +5342,9 @@ msgstr "클라우드 환경은 현재 플랜에 포함되어 있지 않습니다
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 이것들을 연결하세요. 한 번만 하면 됩니다."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 Paradev GitHub App을 설치하세요. 한 번만 하면 됩니다."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "좌석당 매월 클라우드 GB 시간"
 
@@ -14277,9 +14280,6 @@ msgstr "이모지를 찾을 수 없음"
 
 msgid "No environment variables yet"
 msgstr "아직 환경 변수가 없습니다"
-
-msgid "No environments available"
-msgstr "사용 가능한 환경 없음"
 
 msgid "No environments found."
 msgstr "환경을 찾을 수 없습니다."

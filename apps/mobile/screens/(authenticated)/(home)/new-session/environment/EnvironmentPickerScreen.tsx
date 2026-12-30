@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Container } from "lucide-react-native";
+import { Container, Plus } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
@@ -42,9 +42,7 @@ export function EnvironmentPickerScreen() {
 			});
 			retry = () => void environmentsQuery.refetch();
 		} else if (!environmentsQuery.isPending) {
-			notice = t({
-				message: "No environments available",
-			});
+			notice = t({ message: "No environments yet." });
 		}
 	}
 
@@ -126,6 +124,27 @@ export function EnvironmentPickerScreen() {
 					) : null}
 					{other.map(renderRow)}
 				</>
+			) : null}
+			{environmentsQuery.data ? (
+				<Pressable
+					accessibilityRole="button"
+					onPress={() =>
+						router.replace({
+							pathname: "/(authenticated)/settings/environments/new",
+							params: { forNewSession: "1" },
+						})
+					}
+					className="flex-row items-center gap-2.5 py-2.5"
+					ph-label="new-session-new-environment"
+				>
+					<Plus size={18} color={theme.mutedForeground} />
+					<Text
+						className="flex-1 text-sm font-medium"
+						style={{ color: theme.foreground }}
+					>
+						<Trans>New environment</Trans>
+					</Text>
+				</Pressable>
 			) : null}
 		</ScrollView>
 	);
