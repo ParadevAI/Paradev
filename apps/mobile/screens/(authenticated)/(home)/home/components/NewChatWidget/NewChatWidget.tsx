@@ -35,6 +35,7 @@ import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/us
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
+import { useScreenShown } from "./hooks/useScreenShown";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
 import { sendReadiness } from "./utils/sendReadiness";
 
@@ -192,14 +193,16 @@ export function NewChatWidget({
 
 	// Only a request made after mount counts: the store keeps the last nonce,
 	// and a remount that read it as "positive" would focus without anyone
-	// asking.
+	// asking. A request made under another screen waits for this one to show:
+	// the native composer cannot take focus while the screen is off the stack.
 	const focusNonce = useComposerFocusStore((state) => state.focusNonce);
 	const seenFocusNonce = useRef(focusNonce);
+	const shown = useScreenShown();
 	useEffect(() => {
-		if (focusNonce === seenFocusNonce.current) return;
+		if (!shown || focusNonce === seenFocusNonce.current) return;
 		seenFocusNonce.current = focusNonce;
 		composerRef.current?.focus();
-	}, [focusNonce]);
+	}, [focusNonce, shown]);
 
 	// A send now begins with an await — the attachment uploads — so the
 	// mutation's own `isPending` no longer covers the whole of it. Without a

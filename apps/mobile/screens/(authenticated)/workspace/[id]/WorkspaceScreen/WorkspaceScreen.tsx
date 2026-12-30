@@ -187,6 +187,7 @@ import { CloudWorkspaceRefusedState } from "./components/CloudWorkspaceRefusedSt
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
+import { WorkspaceDrawerButton } from "./components/WorkspaceDrawerButton";
 import {
 	type WorkspaceHeaderActions,
 	WorkspaceHeaderToolbar,
@@ -273,8 +274,20 @@ export function WorkspaceScreen() {
 	const router = useRouter();
 	const navigation =
 		useNavigation<NativeStackNavigationProp<Record<string, WorkspaceParams>>>();
+	// A back-swipe unmounts this screen without clearing the pending entry, so
+	// the check needs its own liveness signal before it acts on the answer.
+	const screenLive = useRef(true);
+	useEffect(() => {
+		screenLive.current = true;
+		return () => {
+			screenLive.current = false;
+		};
+	}, []);
+	// The route can outlive this screen and show another workspace.
 	const setScreenParams = useCallback(
-		(next: { tab?: string; fresh?: string }) => navigation.setParams(next),
+		(next: { tab?: string; fresh?: string }) => {
+			if (screenLive.current) navigation.setParams(next);
+		},
 		[navigation],
 	);
 	const insets = useSafeAreaInsets();
@@ -529,15 +542,6 @@ export function WorkspaceScreen() {
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
-	// A back-swipe unmounts this screen without clearing the pending entry, so
-	// the check needs its own liveness signal before it acts on the answer.
-	const screenLive = useRef(true);
-	useEffect(() => {
-		screenLive.current = true;
-		return () => {
-			screenLive.current = false;
-		};
-	}, []);
 	const isCreating =
 		!!pendingCreate && !pendingCreate.failure && rows.length === 0;
 	const workspaceResolved = workspace !== null;
@@ -1754,6 +1758,7 @@ export function WorkspaceScreen() {
 						}),
 					}}
 				/>
+				<WorkspaceDrawerButton />
 				{createFailed && pendingCreate.failure ? (
 					<WorkspaceCreateFailedState
 						subtitle={subtitle}
@@ -1803,6 +1808,7 @@ export function WorkspaceScreen() {
 				}}
 			/>
 
+			<WorkspaceDrawerButton />
 			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
 			{workspace || cloud ? (
 				<WorkspaceHeaderToolbar

@@ -12,7 +12,14 @@ import {
 	sheetHeaderOptions,
 	sheetScreenOptions,
 	VisibleScreens,
+	WORKSPACE_ROUTE_NAME,
 } from "@/lib/navigation";
+import {
+	drawerRoutes,
+	NO_DRAWER_ROUTES,
+	WorkspaceDrawer,
+} from "@/screens/(authenticated)/components/WorkspaceDrawer";
+import { useWorkspaceDrawerEnabled } from "@/screens/(authenticated)/hooks/useWorkspaceDrawerEnabled";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
@@ -21,7 +28,7 @@ const HOME_SCREEN = "(home)/index";
 export const unstable_settings = { anchor: HOME_SCREEN };
 
 const PARENT_SCREENS = [
-	"workspace/[id]/index",
+	WORKSPACE_ROUTE_NAME,
 	"workspace/[id]/pull-request/[pullRequestId]/index",
 	"pages/index",
 	"pages/[slug]/index",
@@ -46,6 +53,7 @@ export default function AuthenticatedLayout() {
 	const { t } = useLingui();
 	const { data: session } = useSession();
 	const pathname = usePathname();
+	const drawerEnabled = useWorkspaceDrawerEnabled();
 
 	// Unpaid sessions may only see home (which renders the paywall) and
 	// settings — App Review requires sign-out, org switching, and account
@@ -80,7 +88,18 @@ export default function AuthenticatedLayout() {
 							navigation={navigation}
 							parents={PARENT_SCREENS}
 						>
-							{children}
+							<WorkspaceDrawer
+								{...(drawerEnabled
+									? drawerRoutes(
+											state.routes,
+											state.index,
+											(key) => descriptors[key]?.options.presentation,
+											WORKSPACE_ROUTE_NAME,
+										)
+									: NO_DRAWER_ROUTES)}
+							>
+								{children}
+							</WorkspaceDrawer>
 						</ParentScreens>
 					</VisibleScreens>
 				)}
@@ -217,7 +236,7 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
 				<Stack.Screen
-					name="workspace/[id]/index"
+					name={WORKSPACE_ROUTE_NAME}
 					options={{
 						headerShown: true,
 						headerBackButtonDisplayMode: "minimal",
