@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#项失败} other {#项失败}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#项失败} other {#项失败}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
@@ -19274,6 +19275,9 @@ msgstr "并行运行编码智能体"
 
 msgid "Running now"
 msgstr "正在运行"
+
+msgid "Running tasks"
+msgstr "正在运行的任务"
 
 msgid "Running…"
 msgstr "运行中…"

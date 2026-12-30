@@ -19,6 +19,12 @@ const THOUGHT = {
 	text: "The filter belongs in listWorkspaces, not in each caller.",
 };
 
+const WORKING = {
+	startedAtMs: STARTED_AT_MS,
+	phase: "working" as const,
+	inputRequested: false,
+};
+
 const meta = {
 	title: "workspace/ActivityRow",
 	component: ActivityRow,
@@ -52,13 +58,18 @@ export const Finished: Story = {};
 
 export const OneStep: Story = { args: { rows: [itemRow(READ_ROUTER)] } };
 
-/** A tool is still running, so the count becomes a shimmer. */
+/** A tool is still running, so the turn's clock replaces the count. */
 export const Live: Story = {
-	args: { rows: [itemRow(READ_ROUTER), itemRow(RUN_TESTS_RUNNING)] },
+	args: {
+		rows: [itemRow(READ_ROUTER), itemRow(RUN_TESTS_RUNNING)],
+		working: WORKING,
+	},
 };
 
 /** The agent is thinking and has used no tool, so no title follows. */
-export const LiveWithoutTool: Story = { args: { rows: [itemRow(THOUGHT)] } };
+export const LiveWithoutTool: Story = {
+	args: { rows: [itemRow(THOUGHT)], working: WORKING },
+};
 
 export const LongToolTitle: Story = {
 	args: {

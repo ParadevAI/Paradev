@@ -69,6 +69,7 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
+import { runningTasks } from "../../utils/runningTasks";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
@@ -76,8 +77,11 @@ import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
 import { DockRow } from "./components/DockRow";
+import { LiveChangesPill } from "./components/LiveChangesPill";
+import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useLiveChanges } from "./hooks/useLiveChanges";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -274,6 +278,14 @@ export const ChatSessionView = forwardRef<
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
+	const live = chat.status === "ready" && session?.status !== "dead";
+	const backgroundTasks = live ? session?.backgroundTasks : undefined;
+	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
+	const liveChanges = useLiveChanges({
+		workspaceId,
+		turnId: live ? turnId : null,
+		items: chat.snapshot.items,
+	});
 
 	const { items: pages, refetch: refetchPages } =
 		useWorkspacePagesQuery(workspaceId);
@@ -705,7 +717,11 @@ export const ChatSessionView = forwardRef<
 							}
 						/>
 					)}
-				{pullRequestChip || pageCount > 0 || queued.length > 0 ? (
+				{queued.length > 0 ||
+				tasks.length > 0 ||
+				liveChanges ||
+				pullRequestChip ||
+				pageCount > 0 ? (
 					<DockRow>
 						{queued.length > 0 ? (
 							<DockChip
@@ -721,6 +737,20 @@ export const ChatSessionView = forwardRef<
 										`/(authenticated)/workspace/${workspaceId}/queued?session=${sessionId}`,
 									)
 								}
+							/>
+						) : null}
+						{tasks.length > 0 ? (
+							<RunningTasksChip
+								sessionId={sessionId}
+								stopBackgroundTask={chat.stopBackgroundTask}
+								tasks={tasks}
+								workspaceId={workspaceId}
+							/>
+						) : null}
+						{liveChanges ? (
+							<LiveChangesPill
+								changes={liveChanges}
+								workspaceId={workspaceId}
 							/>
 						) : null}
 						{pullRequestChip && onOpenPullRequests ? (

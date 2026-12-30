@@ -5,7 +5,7 @@ import {
 	type StoredItem,
 	type TurnGroup,
 } from "@superset/chat/core";
-import type { Item, TurnError } from "@superset/chat/protocol";
+import type { Item, Turn, TurnError } from "@superset/chat/protocol";
 import {
 	chatRows,
 	groupActivity,
@@ -37,9 +37,9 @@ const outbox = (clientId: string): OutboxEntry => ({
 });
 
 describe("chatRows", () => {
-	test("only a blocking question replaces the working line", () => {
-		const rows = (...questions: boolean[]) =>
-			chatRows(
+	test("the working line says whether the turn works, waits on the user or on background work", () => {
+		const working = (questions: boolean[], awaitingBackground = false) => {
+			const row = chatRows(
 				[
 					{
 						turn: turn("t1", "running"),
@@ -59,10 +59,46 @@ describe("chatRows", () => {
 					},
 				],
 				[],
-			).map((row) => row.kind);
-		expect(rows(true)).toEqual(["item", "working"]);
-		expect(rows(false)).toEqual(["item"]);
-		expect(rows(false, true)).toEqual(["item", "item"]);
+				{ awaitingBackground },
+			).at(-1);
+			return row?.kind === "working" ? row.working : null;
+		};
+		const state = (phase: string, inputRequested = false) => ({
+			startedAtMs: 1,
+			phase,
+			inputRequested,
+		});
+		expect(working([])).toEqual(state("working"));
+		expect(working([true])).toEqual(state("working", true));
+		expect(working([false, true])).toEqual(state("input"));
+		expect(working([], true)).toEqual(state("background"));
+		expect(working([false], true)).toEqual(state("input"));
+	});
+
+	test("a finished turn ends with how long it took", () => {
+		const end = (over: Partial<Turn>) =>
+			chatRows(
+				[
+					{
+						turn: { ...turn("t1", "completed"), ...over },
+						turnId: "t1",
+						entries: [],
+					},
+				],
+				[],
+			);
+		expect(end({ completedAtMs: 8001 })).toEqual([
+			{ kind: "turn_end", key: "end:t1", durationMs: 8000, stopped: false },
+		]);
+		expect(end({ completedAtMs: 900 })).toEqual([]);
+		expect(end({})).toEqual([]);
+		expect(
+			end({
+				status: "failed",
+				completedAtMs: 8001,
+				error: { message: "Internal error" },
+			}).map((row) => row.kind),
+		).toEqual(["turn_end", "turn_status"]);
 	});
 
 	test("an echoed prompt replaces its outbox bubble under the same key", () => {
@@ -159,9 +195,14 @@ describe("chatRows", () => {
 	});
 
 	test("a stopped turn whose stop the agent recorded says so once", () => {
-		const groups: TurnGroup[] = [
+		const groups = (completedAtMs?: number): TurnGroup[] => [
 			{
-				turn: { id: "t1", status: "interrupted", startedAtMs: 1 },
+				turn: {
+					id: "t1",
+					status: "interrupted",
+					startedAtMs: 1,
+					completedAtMs,
+				},
 				turnId: "t1",
 				entries: [
 					{ kind: "item", item: user("u1", "client-1") },
@@ -180,9 +221,10 @@ describe("chatRows", () => {
 				],
 			},
 		];
-		expect(
-			chatRows(groups, []).filter((row) => row.kind === "turn_status"),
-		).toHaveLength(1);
+		const kinds = (completedAtMs?: number) =>
+			chatRows(groups(completedAtMs), []).map((row) => row.kind);
+		expect(kinds()).toEqual(["item", "turn_status"]);
+		expect(kinds(8001)).toEqual(["item", "turn_end"]);
 	});
 });
 
@@ -382,6 +424,28 @@ describe("groupActivity", () => {
 				message("m3"),
 			]),
 		).toEqual(["u1", "activity:r1", "m2", "activity:r3", "u2", "m3"]);
+	});
+
+	test("a live step takes the working line, and a waiting turn keeps its own", () => {
+		const live = {
+			kind: "item" as const,
+			key: "tool",
+			item: { id: "tool", kind: "tool_call", status: "running" },
+		};
+		const working = (phase: string) => ({
+			kind: "working" as const,
+			key: "working",
+			working: { startedAtMs: 1, phase, inputRequested: false },
+		});
+		expect(keys([live, working("working")])).toEqual(["activity:tool"]);
+		expect(keys([live, working("background")])).toEqual([
+			"activity:tool",
+			"working",
+		]);
+		expect(keys([reasoning("r1"), working("working")])).toEqual([
+			"activity:r1",
+			"working",
+		]);
 	});
 
 	test("messages with no steps between them stay on screen", () => {

@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# Datei geändert} other {# Dateien geändert}}"
@@ -19274,6 +19275,9 @@ msgstr "Coding-Agenten parallel ausführen"
 
 msgid "Running now"
 msgstr "Läuft jetzt"
+
+msgid "Running tasks"
+msgstr "Laufende Aufgaben"
 
 msgid "Running…"
 msgstr "Läuft…"

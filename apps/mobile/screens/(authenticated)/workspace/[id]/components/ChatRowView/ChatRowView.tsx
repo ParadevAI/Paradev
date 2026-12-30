@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -14,8 +14,7 @@ import {
 	ReasoningContent,
 	ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
-import { Shimmer } from "@/components/ai-elements/shimmer";
-import type { ChatRow } from "../../utils/chatRows";
+import type { ChatRow, WorkingState } from "../../utils/chatRows";
 import { SystemLine } from "../SystemLine";
 import { ActivityRow } from "./components/ActivityRow";
 import { AgentMessage } from "./components/AgentMessage";
@@ -23,7 +22,9 @@ import { ApprovalCard } from "./components/ApprovalCard";
 import { PlanCard } from "./components/PlanCard";
 import { ToolCallItem } from "./components/ToolCallItem";
 import { ToolRunItem } from "./components/ToolRunItem";
+import { TurnEndLine } from "./components/TurnEndLine";
 import { UserMessageBubble } from "./components/UserMessageBubble";
+import { WorkingLine } from "./components/WorkingLine";
 
 interface ChatRowViewProps {
 	/** Absent in read-only views, where question answers stay local. */
@@ -44,6 +45,14 @@ interface ChatRowViewProps {
 	onOpenActivity: (key: string) => void;
 }
 
+function sameWorking(a?: WorkingState, b?: WorkingState): boolean {
+	return (
+		a?.startedAtMs === b?.startedAtMs &&
+		a?.phase === b?.phase &&
+		a?.inputRequested === b?.inputRequested
+	);
+}
+
 function sameRow(a: ChatRow, b: ChatRow): boolean {
 	if (a.kind === "item" && b.kind === "item") return a.item === b.item;
 	if (a.kind === "outbox" && b.kind === "outbox") return a.entry === b.entry;
@@ -52,8 +61,13 @@ function sameRow(a: ChatRow, b: ChatRow): boolean {
 			a.items.length === b.items.length &&
 			a.items.every((item, index) => item === b.items[index])
 		);
+	if (a.kind === "working" && b.kind === "working")
+		return sameWorking(a.working, b.working);
+	if (a.kind === "turn_end" && b.kind === "turn_end")
+		return a.durationMs === b.durationMs && a.stopped === b.stopped;
 	if (a.kind === "activity" && b.kind === "activity")
 		return (
+			sameWorking(a.working, b.working) &&
 			a.rows.length === b.rows.length &&
 			a.rows.every((row, index) => {
 				const other = b.rows[index];
@@ -80,14 +94,12 @@ export const ChatRowView = memo(
 		onLongPressMessage,
 		onOpenActivity,
 	}: ChatRowViewProps) {
-		const { t } = useLingui();
-
 		switch (row.kind) {
 			case "working":
+				return <WorkingLine working={row.working} />;
+			case "turn_end":
 				return (
-					<Shimmer className="text-[17px]">
-						{t({ message: "Working…" })}
-					</Shimmer>
+					<TurnEndLine durationMs={row.durationMs} stopped={row.stopped} />
 				);
 			case "outbox":
 				return (
@@ -131,6 +143,7 @@ export const ChatRowView = memo(
 					<ActivityRow
 						onPress={() => onOpenActivity(row.key)}
 						rows={row.rows}
+						working={row.working}
 					/>
 				);
 			case "item":

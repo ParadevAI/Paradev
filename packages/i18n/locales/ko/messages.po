@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {파일 #개 변경됨} other {파일 #개 변경됨}}"
@@ -19274,6 +19275,9 @@ msgstr "코딩 에이전트 병렬 실행"
 
 msgid "Running now"
 msgstr "지금 실행 중"
+
+msgid "Running tasks"
+msgstr "실행 중인 작업"
 
 msgid "Running…"
 msgstr "실행 중…"

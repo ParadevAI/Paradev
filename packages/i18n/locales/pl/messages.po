@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# nieudany} few {# nieudane} many {# nieudanych} other 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# nieudana} few {# nieudane} many {# nieudanych} other {# nieudanego}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# zmieniony plik} few {# zmienione pliki} many {# zmienionych plików} other {# zmienionego pliku}}"
@@ -19274,6 +19275,9 @@ msgstr "Równoległe uruchamianie agentów kodujących"
 
 msgid "Running now"
 msgstr "Uruchamianie teraz"
+
+msgid "Running tasks"
+msgstr "Uruchomione zadania"
 
 msgid "Running…"
 msgstr "Trwa…"

@@ -44,9 +44,10 @@ export function useChatTranscript(
 	requestItemBodies: RequestItemBodies | null = null,
 ): ChatTranscript {
 	const groups = useTimeline(snapshot);
+	const awaitingBackground = snapshot.session?.awaitingBackground === true;
 	const rows = useMemo(
-		() => groupActivity(chatRows(groups, outbox)),
-		[groups, outbox],
+		() => groupActivity(chatRows(groups, outbox, { awaitingBackground })),
+		[groups, outbox, awaitingBackground],
 	);
 	const [textRowCache] = useState(() => new WeakMap<ChatRow, TextRow>());
 	const textRows = useMemo(
