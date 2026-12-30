@@ -1,7 +1,5 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
-import { useFeatureFlag } from "posthog-react-native";
 import { useSession } from "@/lib/auth/client";
 import { apiClient } from "@/lib/trpc/client";
 import { withPendingCloudMoves } from "../useCloudWorkspaceActions/pendingCloudMoves";
@@ -29,14 +27,15 @@ export function useArchivedCloudWorkspaces({
 } = {}): {
 	workspaces: CloudWorkspaceRow[];
 	isReady: boolean;
+	/** The list could not be read and nothing is saved. */
+	failed: boolean;
 } {
-	const enabledByFlag = Boolean(useFeatureFlag(FEATURE_FLAGS.CLOUD_WORKSPACES));
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 
 	const query = useQuery({
 		queryKey: getArchivedCloudWorkspacesQueryKey(organizationId),
-		enabled: enabled && enabledByFlag && organizationId !== null,
+		enabled: enabled && organizationId !== null,
 		networkMode: "always" as const,
 		retry: (count, error) =>
 			!(error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") &&
@@ -67,10 +66,7 @@ export function useArchivedCloudWorkspaces({
 	return {
 		workspaces: query.data ?? NO_ROWS,
 		isReady:
-			!enabled ||
-			!enabledByFlag ||
-			organizationId === null ||
-			query.isSuccess ||
-			query.isError,
+			!enabled || organizationId === null || query.isSuccess || query.isError,
+		failed: query.isLoadingError,
 	};
 }

@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeSessionPath } from "../../../terminal-agents/harness-sessions/claude";
+import { readMovedClaudeKeys } from "../../../trpc/router/usage/history/moved-claude-usage";
 import { claudeTeleportProvider } from "./claude";
 
 const SESSION = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -48,7 +49,12 @@ describe("claudeTeleportProvider", () => {
 		);
 		writeFileSync(
 			join(sourceDir, SESSION, "subagents", "agent-1.jsonl"),
-			JSON.stringify({ type: "assistant", cwd: laptop }),
+			JSON.stringify({
+				type: "assistant",
+				cwd: laptop,
+				requestId: "req-1",
+				message: { id: "msg-1" },
+			}),
 		);
 
 		const stageDir = join(root, "stage");
@@ -82,6 +88,11 @@ describe("claudeTeleportProvider", () => {
 			"utf8",
 		);
 		expect(JSON.parse(subagent).cwd).toBe(box);
+		expect([
+			...(await readMovedClaudeKeys(
+				join(boxEnv.CLAUDE_CONFIG_DIR, "projects"),
+			)),
+		]).toEqual(["msg-1|req-1"]);
 	});
 
 	test("collects nothing for a chat whose agent has not written its session", async () => {

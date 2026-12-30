@@ -67,10 +67,12 @@ export function DraftChat({
 					) : (
 						<div className="min-h-0 flex-1" />
 					))}
-				<EnvironmentSetupNotice
-					workspaceId={workspaceId}
-					onSetUp={(prompt) => composerRef.current?.insertPrompt(prompt)}
-				/>
+				{!transcript && prompts.length === 0 && (
+					<EnvironmentSetupNotice
+						workspaceId={workspaceId}
+						onSetUp={(prompt) => composerRef.current?.insertPrompt(prompt)}
+					/>
+				)}
 				<WorkDrawer
 					onExit={(exit) =>
 						composerRef.current?.returnFocus(exit === "history")

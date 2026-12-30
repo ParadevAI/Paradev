@@ -84,12 +84,13 @@ export function WorkspaceActionsSheet() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
 	const theme = useTheme();
-	const { workspace, host } = useWorkspaceHost(id ?? null);
+	const { workspace, host, cloud } = useWorkspaceHost(id ?? null);
 	const changeset = useWorkspaceChangeset(id ?? null);
 	const { projects } = useHostProjects(host);
 	const { renameWorkspace, shareWorkspace } = useWorkspaceHeaderActions(
 		workspace,
 		host,
+		cloud,
 	);
 	const pinned = usePinnedWorkspacesStore((state) =>
 		id ? id in state.pinnedAt : false,

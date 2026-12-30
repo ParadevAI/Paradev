@@ -160,3 +160,27 @@ export const EmptyState: Story = {
 		</View>
 	),
 };
+
+/** A thread shorter than the list stays at the top. */
+export const ShortThread: Story = {
+	render: () => (
+		<View className="h-[500px] w-full overflow-hidden rounded-lg border border-border">
+			<Conversation
+				contentContainerClassName="px-4 py-4"
+				data={SEED_MESSAGES.slice(0, 2)}
+				keyExtractor={(message) => message.id}
+				renderItem={({ item }) => (
+					<View className="pb-6">
+						<Message from={item.role}>
+							<MessageContent>
+								<Text>{item.text}</Text>
+							</MessageContent>
+						</Message>
+					</View>
+				)}
+			>
+				<ConversationScrollButton />
+			</Conversation>
+		</View>
+	),
+};

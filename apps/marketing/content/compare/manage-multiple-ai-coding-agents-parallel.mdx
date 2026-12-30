@@ -2,7 +2,7 @@
 title: "How to Run and Manage Multiple AI Coding Agents in Parallel"
 description: "How to run several coding agents at once: a worktree per task, one session per workspace, and a review queue, by hand or in Paradev."
 date: 2026-10-14
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "tutorial"
 competitors:
   - claude-code
@@ -64,7 +64,7 @@ With separate worktrees in place, start one agent per workspace. Scope each task
 
 **In Paradev:**
 
-- **Launch any agent per workspace.** Claude Code, Codex, Cursor's agent, Antigravity CLI, Copilot CLI, Amp, OpenCode, and more are built-in agents; any other CLI agent can be added as a custom command. Each runs on your own subscription or API key, and Paradev does not proxy model calls. Paradev starts the agent's real CLI in a real terminal, so its own commands still work, such as Claude Code's `/remote-control` and `/schedule` or Codex's `/review`.
+- **Launch any agent per workspace.** Claude Code, Codex, Cursor's agent, Antigravity CLI, Copilot CLI, Amp, OpenCode, and more are built-in agents; any other CLI agent can be added as a custom command. Each runs on your own subscription or API key, and your provider bills you directly. Paradev starts the agent's real CLI in a real terminal, so its own commands still work, such as Claude Code's `/remote-control` and `/schedule` or Codex's `/review`.
 - **Mix agents on one repository.** Give one task to Claude Code and another to Codex, or give the same task to both and keep the better result. See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
 - **Start work from outside the app.** The CLI creates a workspace and starts an agent with a prompt in one command (`paradev ws create --agent claude --prompt "..."`), and the MCP server lets other agents do the same. Scheduled [automations](https://docs.paradev.com/automations) run an agent on a host you choose.
 - **Run on more than one machine.** Remote Access adds a macOS or Linux machine as a host, so long-running agents keep working when your laptop sleeps. See [Where to Run Coding Agents](/compare/where-to-run-coding-agents).
@@ -89,7 +89,7 @@ The cost of parallel agents is attention: knowing which agent needs you, and pic
 Move the agents off your laptop when a task runs longer than you stay at your desk. An agent on your laptop pauses while the laptop sleeps. An agent on an always-on machine keeps working.
 
 - **Your own machine.** Turn on Remote Access on a Mac mini or Linux server to add it as a host, then pick it in the device picker when you create a workspace. Remote Access needs Pro. See [how to run coding agents on a remote machine](/compare/run-coding-agents-on-remote-machine).
-- **A cloud workspace.** Paradev runs the workspace in its own cloud sandbox, with your own agent sign-ins. It needs the Team or Ultra plan and GitHub connected. See [cloud workspaces that keep coding agents running](/compare/keep-coding-agents-running-in-cloud-workspaces).
+- **A cloud workspace.** Paradev runs the workspace in its own cloud sandbox, with your own agent sign-ins. It needs a paid plan and GitHub connected. See [cloud workspaces that keep coding agents running](/compare/keep-coding-agents-running-in-cloud-workspaces).
 
 ## How do I check on agents and reply from my phone?
 
@@ -97,7 +97,7 @@ Use the Paradev app for iPhone, iPad, or Android. It opens the same workspaces a
 
 ## How do I run agents on a schedule?
 
-Create an automation. It runs an agent session on a schedule, such as weekdays at 9:00 AM, or when an event arrives from GitHub, Slack, Linear, or Sentry. You pick the agent and the device: a host or a cloud workspace. Each run makes a workspace you or a teammate can open, review, and continue, and the Run History tab records every run. Automations need a Pro or Enterprise subscription; Team and Ultra include everything in Pro. A host target must be online when the run fires, and a Cloud target runs in a new cloud workspace or in an existing one you pick. See [scheduled coding agents](/compare/scheduled-coding-agents).
+Create an automation. It runs an agent session on a schedule, such as weekdays at 9:00 AM, or when an event arrives from GitHub, Slack, Linear, or Sentry. You pick the agent and the device: a host or a cloud workspace. Each run makes a workspace you or a teammate can open, review, and continue, and the Run History tab records every run. Automations need a paid plan; Team and Ultra include everything in Pro. A host target must be online when the run fires, and a Cloud target runs in a new cloud workspace or in an existing one you pick. See [scheduled coding agents](/compare/scheduled-coding-agents).
 
 ## A Workflow That Holds Up
 
@@ -145,7 +145,7 @@ Use a workspace that tracks agent status. Paradev's sidebar and Workspaces page 
 
 ### Can I keep my existing Claude Code and Codex subscriptions?
 
-Yes. Paradev starts each agent's own CLI with your own login or API key and does not proxy model calls. Agent usage is billed by its provider, not by Paradev.
+Yes. Paradev starts each agent's own CLI with your own login or API key. Agent usage is billed by its provider, not by Paradev.
 
 ### Is there a desktop app for running Claude Code and Codex side by side with a visual diff review?
 

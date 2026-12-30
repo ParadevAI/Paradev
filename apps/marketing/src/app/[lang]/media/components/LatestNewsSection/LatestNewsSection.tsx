@@ -3,8 +3,8 @@ import type { SupportedLocale } from "@superset/i18n";
 import { formatDate } from "@superset/i18n/format";
 import { BRAND } from "@superset/shared/brand";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { PressCoverage } from "@/app/[lang]/components/PressCoverage";
 import { SectionHeading } from "../SectionHeading";
 import { MOBILE_LAUNCH_DATE, RENAME_DATE, RENAME_POST_SLUG } from "./constants";
@@ -62,7 +62,7 @@ export function LatestNewsSection({ lang }: LatestNewsSectionProps) {
 			<ul className="divide-y divide-border">
 				{announcements.map((item) => (
 					<li key={item.id}>
-						<Link
+						<LocaleLink
 							href={item.href}
 							className="group flex items-baseline gap-6 py-4"
 						>
@@ -79,7 +79,7 @@ export function LatestNewsSection({ lang }: LatestNewsSectionProps) {
 								aria-hidden="true"
 								className="size-4 shrink-0 self-center text-muted-foreground transition-colors group-hover:text-foreground"
 							/>
-						</Link>
+						</LocaleLink>
 					</li>
 				))}
 			</ul>
@@ -89,12 +89,12 @@ export function LatestNewsSection({ lang }: LatestNewsSectionProps) {
 			</h3>
 			<PressCoverage lang={lang} variant="featured" />
 			<div className="border-border border-t pt-6">
-				<Link
+				<LocaleLink
 					href={`${localePrefix}/press`}
 					className="inline-block border border-border px-4 py-2 text-foreground text-sm transition-colors hover:border-foreground"
 				>
 					<Trans>View all</Trans>
-				</Link>
+				</LocaleLink>
 			</div>
 		</section>
 	);

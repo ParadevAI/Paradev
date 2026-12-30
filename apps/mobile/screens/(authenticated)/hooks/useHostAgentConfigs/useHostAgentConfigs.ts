@@ -1,11 +1,12 @@
 import { isAgentPresetEnabled } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
-import { useFeatureFlags } from "posthog-react-native";
+import { useActiveFeatureFlags } from "posthog-react-native";
 import { useCallback } from "react";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { agentConfigSummary } from "./utils/agentConfigSummary";
 
 export function getHostAgentConfigsQueryKey(machineId: string | null) {
-	return ["host-agent-configs", machineId] as const;
+	return ["host-agent-configs", "summary", machineId] as const;
 }
 
 /**
@@ -25,19 +26,15 @@ export function useHostAgentConfigs({
 	hostUrl: string | null;
 	enabled?: boolean;
 }) {
-	const featureFlags = useFeatureFlags();
+	const activeFeatureFlags = useActiveFeatureFlags();
 	const select = useCallback(
-		<T extends { presetId: string }>(configs: T[]) => {
-			const activeFeatureFlags = Object.entries(featureFlags ?? {})
-				.filter(([, value]) => Boolean(value))
-				.map(([flag]) => flag);
-			return configs.filter(
+		<T extends { presetId: string }>(configs: T[]) =>
+			configs.filter(
 				(config) =>
 					config.presetId !== "mastracode" &&
 					isAgentPresetEnabled(config.presetId, activeFeatureFlags),
-			);
-		},
-		[featureFlags],
+			),
+		[activeFeatureFlags],
 	);
 	return useQuery({
 		queryKey: getHostAgentConfigsQueryKey(machineId),
@@ -48,9 +45,11 @@ export function useHostAgentConfigs({
 		select,
 		queryFn: async () => {
 			if (!hostUrl) throw new Error("no host to list agents from");
-			return getHostServiceClientByUrl(
-				hostUrl,
-			).settings.agentConfigs.list.query();
+			const configs =
+				await getHostServiceClientByUrl(
+					hostUrl,
+				).settings.agentConfigs.list.query();
+			return configs.map(agentConfigSummary);
 		},
 	});
 }

@@ -1,5 +1,10 @@
+import { presetForAcpHarness } from "@superset/chat/core";
 import type { HarnessFactory, ResolveAttachment } from "@superset/chat-runtime";
 import { createAcpAdapter } from "@superset/chat-runtime";
+import {
+	DEFAULT_EFFORT_ID,
+	getAgentModelSupport,
+} from "@superset/shared/agent-models";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
@@ -16,6 +21,12 @@ export function acpHarnessFactory(
 ): HarnessFactory | null {
 	const entry = ACP_HARNESSES[harness];
 	if (!entry) return null;
+	const preset = presetForAcpHarness(harness);
+	// Discovery reads what the agent runs on its own, so it takes no default of ours.
+	const defaultModelId =
+		preset && !discovery
+			? getAgentModelSupport(preset)?.defaultModel
+			: undefined;
 
 	return (options) =>
 		createAcpAdapter({
@@ -25,10 +36,13 @@ export function acpHarnessFactory(
 			resolveAttachment,
 			storeImage: storeAgentImage,
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
+			...(defaultModelId ? { defaultModelId } : {}),
+			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
 			...(entry.failureReply ? { failureReply: entry.failureReply } : {}),
 			...(entry.replanFromModeId
 				? { replanFromModeId: entry.replanFromModeId }
 				: {}),
+			startModelMeta: entry.startModelMeta,
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
@@ -39,7 +53,15 @@ export function acpHarnessFactory(
 				const launch =
 					discovery?.launch ?? (await resolveAcpLaunch(db, options));
 				const env = launch.env;
-				if (!discovery)
+				if (!discovery) {
+					if (entry.binary === "claude" || entry.binary === "codex")
+						await agents?.launching(
+							options.sessionId,
+							entry.binary,
+							env,
+							launch.identity.command,
+							options.relaunchAccountKey,
+						);
 					void captureSessionAccount(
 						entry.binary,
 						(entry.binary === "codex"
@@ -55,6 +77,7 @@ export function acpHarnessFactory(
 							if (account) agents?.accountCaptured(options.sessionId, account);
 						})
 						.catch(() => undefined);
+				}
 				return launch;
 			},
 		});

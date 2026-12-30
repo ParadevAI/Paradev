@@ -8,6 +8,15 @@ import {
 import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 type EnvironmentRow = typeof environments.$inferSelect;
+
+/** The workflow run id prefix of the row that marks a never-built environment the converter moved to version 2; kept out of history. */
+export const IMAGE_VERSION_MARK = "convert-environment image-version";
+
+/** Every build row a person sees: all but the converter's image version markers. */
+export const shownInHistory = or(
+	isNull(environmentBuilds.workflowRunId),
+	sql`${environmentBuilds.workflowRunId} not like ${`${IMAGE_VERSION_MARK} %`}`,
+);
 type Transaction = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
 
 export interface CurrentGolden {
@@ -316,7 +325,7 @@ export async function restoreGolden(args: {
 	});
 }
 
-/** Finished builds, newest first. */
+/** Finished builds, newest first; the converter's markers are not builds. */
 export async function finishedBuilds(
 	environmentId: string,
 	limit: number,
@@ -328,6 +337,7 @@ export async function finishedBuilds(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				ne(environmentBuilds.status, "running"),
+				shownInHistory,
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt))

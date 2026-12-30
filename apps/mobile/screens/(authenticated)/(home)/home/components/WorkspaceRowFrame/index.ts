@@ -1,1 +1,1 @@
-export { WorkspaceRowFrame } from "./WorkspaceRowFrame";
+export { type RowPullRequest, WorkspaceRowFrame } from "./WorkspaceRowFrame";

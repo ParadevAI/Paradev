@@ -1,11 +1,14 @@
+/** A new chat the list has not shown. A list an asleep box fails while its wake runs is not stuck, unless the wake failed. */
 export function freshChatStuck({
 	listFailed,
 	unreachable,
-	timedOut,
+	waking,
+	wakeFailed,
 }: {
 	listFailed: boolean;
 	unreachable: boolean;
-	timedOut: boolean;
+	waking: boolean;
+	wakeFailed: boolean;
 }): boolean {
-	return listFailed || unreachable || timedOut;
+	return (listFailed && (!waking || wakeFailed)) || unreachable;
 }

@@ -13,6 +13,7 @@ import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	type GitTaskEnv,
 	gitDeleteBranchTask,
+	gitSaveUncommittedChangesTask,
 	gitWorktreeRemoveTask,
 	gitWorktreeStateTask,
 } from "../../../workers/tasks/git";
@@ -48,6 +49,7 @@ export const cleanupGitOps = {
 			worktreePath: string;
 			gitEnv: GitTaskEnv;
 			ignoreInitialCommit?: boolean;
+			failOnUnknownCommits?: boolean;
 		},
 		signal?: AbortSignal,
 	): Promise<{ hasChanges: boolean; hasUnpushedCommits: boolean }> {
@@ -57,16 +59,35 @@ export const cleanupGitOps = {
 		});
 	},
 
-	removeWorktree(input: {
-		repoPath: string;
+	saveUncommittedChanges(input: {
 		worktreePath: string;
 		gitEnv: GitTaskEnv;
-		force?: boolean;
-	}): Promise<{ stillRegistered: boolean; removeError?: string }> {
-		// Generous timeout: removal recursively deletes the worktree
-		// directory, which can take a while for large trees (node_modules
-		// etc.).
+		ref: string;
+		message: string;
+	}): Promise<{ commit: string } | null> {
+		return getHostWorkerPool().run(gitSaveUncommittedChangesTask, input, {
+			timeoutMs: 120_000,
+		});
+	},
+
+	removeWorktree(
+		input: {
+			repoPath: string;
+			worktreePath: string;
+			gitEnv: GitTaskEnv;
+			force?: boolean;
+			expectedBranch?: string;
+		},
+		refreshTimeoutWhile?: AbortSignal,
+	): Promise<{
+		stillRegistered: boolean;
+		removeError?: string;
+		branchHead?: string;
+	}> {
+		// Only a live cleanup turn can refresh the stall budget. Project purge
+		// has no queue deadline and keeps its fixed timeout.
 		return getHostWorkerPool().run(gitWorktreeRemoveTask, input, {
+			refreshTimeoutWhile,
 			timeoutMs: 120_000,
 		});
 	},
@@ -74,6 +95,7 @@ export const cleanupGitOps = {
 	deleteLocalBranch(input: {
 		repoPath: string;
 		branch: string;
+		expectedHead: string;
 		gitEnv: GitTaskEnv;
 	}): Promise<{ deleted: boolean }> {
 		return getHostWorkerPool().run(gitDeleteBranchTask, input);

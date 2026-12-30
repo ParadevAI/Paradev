@@ -49,6 +49,8 @@ function answeringLink(answers: StoryWorkspaceAnswers): TRPCLink<AppRouter> {
 
 const NO_HOST_WORKSPACES = {
 	workspaces: [],
+	archivedWorkspaces: [],
+	findWorkspace: () => undefined,
 	isReady: true,
 	hostsSettled: true,
 	cache: {},
@@ -124,6 +126,7 @@ export const STORY_HOST_FILES: StoryWorkspaceAnswers = {
 
 /** The real Transcript with the providers SessionView gives it. */
 export function TranscriptStage({
+	continueTask = fn(),
 	snapshot,
 	outbox = NO_OUTBOX,
 	hasOlder = false,
@@ -132,6 +135,7 @@ export function TranscriptStage({
 	answers = STORY_HOST_FILES,
 }: {
 	answers?: StoryWorkspaceAnswers;
+	continueTask?: () => void;
 	snapshot: SessionSnapshot;
 	outbox?: OutboxEntry[];
 	hasOlder?: boolean;
@@ -191,7 +195,7 @@ export function TranscriptStage({
 										<TurnFailureActionsProvider
 											value={{
 												blocked: false,
-												continueTask: fn(),
+												continueTask,
 												changeModel: fn(),
 												dismissed: new Set(),
 												setDismissed: fn(),

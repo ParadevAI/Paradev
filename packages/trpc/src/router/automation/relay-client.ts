@@ -25,6 +25,15 @@ export class RelayDispatchError extends Error {
 		super(message);
 		this.name = "RelayDispatchError";
 	}
+
+	// Relay can return a tRPC error before forwarding. Only the host adds the procedure path.
+	isFromHost(procedure: string): boolean {
+		try {
+			return JSON.parse(this.body)?.error?.json?.data?.path === procedure;
+		} catch {
+			return false;
+		}
+	}
 }
 
 /**

@@ -32,6 +32,7 @@ import {
 } from "@superset/shared/usercontent";
 import { type Connection, type ConnectionContext, Server } from "partyserver";
 import type { RealtimeEnv } from "./types";
+import { decodeClaimsHeader } from "./utils/claimsHeader";
 import {
 	broadcastPresence,
 	type PresenceReceiver,
@@ -213,7 +214,7 @@ export class PageHub extends Server<RealtimeEnv> {
 			guest?: boolean;
 		};
 		try {
-			claims = JSON.parse(raw);
+			claims = decodeClaimsHeader(raw) as typeof claims;
 		} catch {
 			connection.close(4401, "unauthorized");
 			return;

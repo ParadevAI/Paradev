@@ -41,7 +41,7 @@ function renderDrawer(props: Partial<DrawerProps> = {}) {
 const rowNames = (view: ReturnType<typeof render>) =>
 	view
 		.getAllByRole("option")
-		.map((row) => row.getAttribute("aria-label")?.split(", ")[0]);
+		.map((row) => row.querySelector("[data-prompt-text]")?.textContent);
 
 const stops = (view: ReturnType<typeof render>) => [
 	...view.container.querySelectorAll<HTMLElement>("[data-drawer-stop]"),
@@ -435,4 +435,25 @@ test("shift tab enters the drawer only when the queue is actionable", () => {
 	expect(document.activeElement).toBe(
 		live.view.getAllByRole("option").at(-1) as HTMLElement,
 	);
+});
+
+test("editing a queued automation keeps its trigger outside the editor", () => {
+	const prefix = [
+		"<automation_trigger_info>",
+		'{"automationId":"daily","triggerId":null,"triggerContext":{"schedule":{}}}',
+		"</automation_trigger_info>",
+		"<timestamp>Mon, 07 Dec 2026 12:00:00 GMT</timestamp>",
+		"",
+		"",
+	].join("\n");
+	const queue = queueOf([prompt("q1", `${prefix}Review`)]);
+	const { view } = renderDrawer({ queue });
+	fireEvent.keyDown(view.getByRole("option", { name: "Review" }), { key: "e" });
+	const editor = view.getByRole("textbox", { name: "Edit queued message" });
+	expect((editor as HTMLTextAreaElement).value).toBe("Review");
+	fireEvent.change(editor, { target: { value: "Review again" } });
+	fireEvent.keyDown(editor, { key: "Enter" });
+	expect(queue.update).toHaveBeenCalledWith("q1", [
+		{ type: "text", text: `${prefix}Review again` },
+	]);
 });

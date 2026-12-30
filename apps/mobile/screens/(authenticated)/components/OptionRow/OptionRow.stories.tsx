@@ -27,15 +27,3 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Selected: Story = { args: { isSelected: true } };
-
-/** The "Default" row names what the agent picks on its own. */
-export const WithDetail: Story = {
-	args: { label: "Default", detail: "Sonnet 4.5", isSelected: true },
-};
-
-export const LongDetail: Story = {
-	args: {
-		label: "Default",
-		detail: "Whatever the agent chooses for this host and project",
-	},
-};

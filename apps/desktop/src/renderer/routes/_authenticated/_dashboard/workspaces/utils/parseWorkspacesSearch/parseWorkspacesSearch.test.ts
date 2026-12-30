@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	BUILT_IN_VIEW_ALL,
+	BUILT_IN_VIEW_ARCHIVED,
 	BUILT_IN_VIEW_CLOUD,
 	EMPTY_VIEW_FILTERS,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
@@ -89,5 +90,44 @@ describe("hydrateFiltersFromSearch", () => {
 		const result = hydrateFiltersFromSearch({ projects: "p2" }, saved);
 		expect(result.activeViewId).toBeUndefined();
 		expect(result.projectFilters).toEqual(["p2"]);
+	});
+
+	test("the old Show archived switch ignores filters from the live list", () => {
+		const result = hydrateFiltersFromSearch(
+			{
+				archived: true,
+				projects: "p1",
+				where: "cloud",
+				creators: "lee",
+				status: "working",
+			},
+			saved,
+		);
+		expect(result).toEqual({
+			activeViewId: BUILT_IN_VIEW_ARCHIVED,
+			...EMPTY_VIEW_FILTERS,
+		});
+	});
+
+	test("Archived links restore shared filters and ignore live status", () => {
+		const result = hydrateFiltersFromSearch(
+			{
+				tab: "archived",
+				where: "cloud",
+				projects: "p1",
+				creators: "lee,avi",
+				status: "working",
+			},
+			saved,
+		);
+		expect(result.activeViewId).toBe(BUILT_IN_VIEW_ARCHIVED);
+		expect(result.whereFilter).toBe("cloud");
+		expect(result.projectFilters).toEqual(["p1"]);
+		expect(result.creatorFilters).toEqual(["lee", "avi"]);
+		expect(result.statusFilters).toEqual([]);
+	});
+
+	test("a status that only archived rows had is dropped", () => {
+		expect(parseStatusList("working,archived,deleted")).toEqual(["working"]);
 	});
 });

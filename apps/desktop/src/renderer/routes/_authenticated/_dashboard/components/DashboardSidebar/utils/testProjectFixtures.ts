@@ -29,7 +29,7 @@ export function makeWorkspace(
 		pendingTransaction: null,
 		isMine: null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 		...overrides,
 	};
 }
@@ -59,6 +59,7 @@ export function makeProject(
 		createdAt: new Date("2026-01-01"),
 		updatedAt: new Date("2026-01-01"),
 		isCollapsed: false,
+		groupId: null,
 		children: [],
 		...overrides,
 	};

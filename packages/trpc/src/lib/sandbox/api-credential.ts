@@ -9,11 +9,12 @@
  * client they signed into.
  */
 import { timingSafeEqual } from "node:crypto";
+import { acceptsUserToken } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, members } from "@superset/db/schema";
-import { sandboxApiCredential } from "@superset/shared/sandbox/gate";
+
 import { and, eq, isNull } from "drizzle-orm";
-import { env } from "../../env";
+import { sandboxCredentialHeader } from "./access";
 
 export interface SandboxCaller {
 	workspaceId: string;
@@ -90,6 +91,8 @@ export const SANDBOX_ALLOWED_PROCEDURES: ReadonlySet<string> = new Set([
 	"integration.linear.workspace",
 	"integration.syncAllowed",
 	"integration.triggerOptions",
+	"leaderboard.participating",
+	"leaderboard.publish",
 	"organization.getActive",
 	"organization.getByIdFromJwt",
 	"organization.members.list",
@@ -132,17 +135,18 @@ function equal(a: string, b: string): boolean {
  * before authentication use this to tell a box apart from anyone who can type
  * the header name.
  */
-export async function sandboxCredentialWorkspaceId(
-	header: string | null,
-): Promise<string | null> {
-	const [workspaceId, presented] = header?.split(".") ?? [];
-	if (!workspaceId || !presented) return null;
-	return equal(
-		presented,
-		await sandboxApiCredential(env.SANDBOX_GATE_SECRET, workspaceId),
-	)
-		? workspaceId
+async function verifyCredential(header: string | null) {
+	if (!header) return null;
+	const [workspaceId, , rawVersion] = header.split(".");
+	if (!workspaceId) return null;
+	const version = rawVersion === undefined ? undefined : Number(rawVersion);
+	if (version !== undefined && !Number.isSafeInteger(version)) return null;
+	return equal(header, await sandboxCredentialHeader(workspaceId, version))
+		? { workspaceId, version }
 		: null;
+}
+export async function sandboxCredentialWorkspaceId(header: string | null) {
+	return (await verifyCredential(header))?.workspaceId ?? null;
 }
 
 /**
@@ -153,15 +157,23 @@ export async function sandboxCredentialWorkspaceId(
 export async function resolveSandboxCaller(
 	header: string | null,
 ): Promise<SandboxCaller | null> {
-	const workspaceId = await sandboxCredentialWorkspaceId(header);
-	if (!workspaceId) return null;
+	const credential = await verifyCredential(header);
+	if (!credential) return null;
+	const { workspaceId, version } = credential;
 	const row = await db.query.cloudWorkspaces.findFirst({
 		where: and(
 			eq(cloudWorkspaces.id, workspaceId),
 			isNull(cloudWorkspaces.deletedAt),
 		),
 	});
-	if (!row?.createdByUserId) return null;
+	if (
+		!row?.createdByUserId ||
+		!(await acceptsUserToken({
+			sub: row.createdByUserId,
+			accessVersion: version,
+		}))
+	)
+		return null;
 	const membership = await db.query.members.findFirst({
 		where: and(
 			eq(members.userId, row.createdByUserId),

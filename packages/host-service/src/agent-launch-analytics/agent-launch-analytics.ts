@@ -56,6 +56,10 @@ export function parseLaunchSource(
 	return LAUNCH_SOURCES.find((source) => source === normalized);
 }
 
+export function currentLaunchSource(): LaunchSource | undefined {
+	return launchSourceStorage.getStore();
+}
+
 export function withLaunchSource<T>(
 	source: LaunchSource | undefined,
 	run: () => T,

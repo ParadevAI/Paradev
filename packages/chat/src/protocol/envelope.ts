@@ -78,6 +78,16 @@ export const usageLimitSchema = z.looseObject({
 });
 export type UsageLimit = z.infer<typeof usageLimitSchema>;
 
+export const goalActionSchema = z.enum(["pause", "resume", "clear"]);
+export type GoalAction = z.infer<typeof goalActionSchema>;
+
+export const sessionGoalSchema = z.looseObject({
+	objective: z.string().min(1),
+	status: z.enum(["active", "paused", "blocked", "limited", "complete"]),
+	actions: z.array(goalActionSchema),
+});
+export type SessionGoal = z.infer<typeof sessionGoalSchema>;
+
 export const sessionStateSchema = z.looseObject({
 	status: sessionStatusSchema,
 	harness: z.string().min(1),
@@ -101,8 +111,10 @@ export const sessionStateSchema = z.looseObject({
 	queuePausedByLimit: z.boolean().optional(),
 	/** The queue was waiting when Paradev closed, and stays paused until someone resumes it. */
 	queuePausedByShutdown: z.boolean().optional(),
+	queuePausedByRecovery: z.boolean().optional(),
 	backgroundTasks: z.array(backgroundTaskSchema).optional(),
 	awaitingBackground: z.boolean().optional(),
+	goal: sessionGoalSchema.optional().catch(undefined),
 });
 export type SessionState = z.infer<typeof sessionStateSchema>;
 
@@ -134,7 +146,7 @@ export const turnErrorSchema = z.looseObject({
 export type TurnError = z.infer<typeof turnErrorSchema>;
 
 const USAGE_LIMIT_MESSAGE =
-	/(?:usage|spend|spending|monthly|weekly|daily) limits? (?:reached|exceeded)|(?:reached|hit) your (?:[\w'-]+ ){0,4}(?:usage|spend|spending) limits?|hit your (?:usage )?limit|(?:quota|credits?) (?:exceeded|exhausted|depleted)|exceeded your current quota|insufficient[_ ](?:quota|credits)|credit balance is too low/i;
+	/(?:usage|spend|spending|monthly|weekly|daily) limits? (?:reached|exceeded)|(?:reached|hit) your (?:[\w'-]+ ){0,4}(?:usage|spend|spending) limits?|hit your (?:usage )?limit|(?:quota|credits?) (?:exceeded|exhausted|depleted)|exceeded your current quota|insufficient[_ ](?:quota|credits)|usage credits (?:are |is )?required|(?:have|has) used (?:your|its) (?:monthly (?:budget|limit)|\$\d)|is out of credits|credits? balance is too low|hit your spend cap|reached (?:its|the) spend limit|reached the usage limit your|(?:today's|daily|weekly|monthly) usage limit (?:for [\w ]+ )?is reached|exhausted your (?:daily|weekly|monthly) quota/i;
 
 /** Gemini words a per-minute 429 as "exceeded your current quota" and links its rate-limit docs. */
 const RATE_LIMIT_MESSAGE = /rate[-_ ]?limit/i;

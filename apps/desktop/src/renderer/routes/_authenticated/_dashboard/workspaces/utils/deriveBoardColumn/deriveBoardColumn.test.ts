@@ -4,7 +4,7 @@ import { deriveBoardColumn } from "./deriveBoardColumn";
 
 function make(overrides: {
 	archivedAt?: number | null;
-	archiveReason?: "merged" | "deleted" | null;
+	archiveReason?: "merged" | "deleted" | "user" | null;
 	agentStatus?: PaneStatus;
 	prState?: "open" | "draft" | "merged" | "closed" | "queued" | null;
 	type?: "local" | "worktree" | "session";
@@ -16,7 +16,9 @@ function make(overrides: {
 		agentStatus: overrides.agentStatus ?? ("idle" as const),
 		pr: overrides.prState ? { state: overrides.prState } : null,
 		type: overrides.type ?? ("worktree" as const),
-		sandboxStatus: overrides.sandboxStatus ?? null,
+		sandbox: overrides.sandboxStatus
+			? { status: overrides.sandboxStatus }
+			: null,
 	};
 }
 
@@ -28,6 +30,12 @@ describe("deriveBoardColumn", () => {
 		expect(
 			deriveBoardColumn(make({ archivedAt: 1, archiveReason: "merged" })),
 		).toBe("merged");
+	});
+
+	test("a workspace the user archived lands in Archived, not Deleted", () => {
+		expect(
+			deriveBoardColumn(make({ archivedAt: 1, archiveReason: "user" })),
+		).toBe("archived");
 	});
 
 	test("archived wins over live signals", () => {

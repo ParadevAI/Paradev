@@ -28,6 +28,8 @@ cd /
 stamp() { printf '%s %s\n' "$(date +%s%3N)" "$*" >> "$SUPERSET_BOOT_LOG"; }
 refuse() { stamp "boot.refused $*"; echo "superset-boot: $*" >&2; exit 1; }
 as_user() { runuser -u "$SUPERSET_USER" -- "$@"; }
+# A mount's options as phase segments, so they reach the boot row: rw,data=ordered is rw.data-ordered.
+mount_opts() { local o; o="$(findmnt -no OPTIONS "$1" 2> /dev/null | tr 'A-Z,=' 'a-z.-' | tr -cd 'a-z0-9.-')"; printf '%s' "${o:-unknown}"; }
 
 mkdir -p "$SUPERSET_LOG_DIR" "$SUPERSET_STATE_DIR"
 
@@ -76,6 +78,8 @@ for log in "$SUPERSET_BOOT_LOG" "${SUPERSET_LOG_DIR}/memguard.log" "${SUPERSET_L
 done
 check_workspace_drive
 stamp "boot.start pid=$$ bundle=$(cat "${SUPERSET_BUNDLE_ROOT}/current.bundle-hash" 2>/dev/null | cut -c1-12)"
+[ -n "${SUPERSET_WORKSPACE_DRIVE_DIR:-}" ] && mountpoint -q "$SUPERSET_WORKSPACE_DRIVE_DIR" &&
+	stamp "drive.mounted.$(mount_opts "$SUPERSET_WORKSPACE_DRIVE_DIR")"
 
 # --- per-boot state: a restored disk carries the previous session's pids
 # and ready flags, which describe processes that no longer exist.
@@ -284,7 +288,7 @@ host_env=(
 	"SUPERSET_RUN_DIR=${SUPERSET_RUN_DIR}" "SUPERSET_SANDBOX_BOOT_LOG=${SUPERSET_BOOT_LOG}"
 	"HOST_SERVICE_SECRET=${HOST_SERVICE_SECRET}"
 )
-for key in HOST_SERVICE_SENTRY_DSN HOST_SERVICE_SAZABI_OTLP_URL HOST_SERVICE_SENTRY_ENVIRONMENT SUPERSET_SANDBOX_BOX_LOGS SUPERSET_SANDBOX_BOOT_ID SUPERSET_SANDBOX_CREATOR_USER_ID \
+for key in HOST_SERVICE_SENTRY_DSN HOST_SERVICE_SENTRY_ENVIRONMENT SUPERSET_SANDBOX_BOOT_ID SUPERSET_SANDBOX_CREATOR_USER_ID \
 	SUPERSET_SANDBOX_PLUGINS \
 	SUPERSET_SANDBOX_AGENT SUPERSET_SANDBOX_AGENT_PROMPT SUPERSET_SANDBOX_AGENT_MODEL SUPERSET_SANDBOX_AGENT_EFFORT SUPERSET_SANDBOX_AGENT_MODE SUPERSET_SANDBOX_AGENT_ATTACHMENTS SUPERSET_SANDBOX_AGENT_SURFACE SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID SUPERSET_SANDBOX_AGENT_TERMINAL_ID SUPERSET_SANDBOX_AGENT_SESSION_ID \
 	NODE_EXTRA_CA_CERTS NODE_USE_SYSTEM_CA SSL_CERT_FILE CURL_CA_BUNDLE REQUESTS_CA_BUNDLE AWS_CA_BUNDLE GIT_SSL_CAINFO NPM_CONFIG_CAFILE PIP_CERT CARGO_HTTP_CAINFO; do
@@ -339,7 +343,7 @@ fi
 start_hook() {
 	local api="http://127.0.0.1:${SUPERSET_HOST_SERVICE_PORT}/trpc/sandbox"
 	local auth="Authorization: Bearer ${HOST_SERVICE_SECRET}"
-	local i out started reason pid
+	local i out started reason pid exit_code
 	for i in $(seq 1 1200); do
 		[ -f "${SUPERSET_RUN_DIR}/host-service.ready" ] &&
 			curl -fs -H "$auth" "${api}.status" 2>/dev/null | grep -q '"environmentPushed":true' && break
@@ -348,12 +352,12 @@ start_hook() {
 	if [ "$i" -ge 1200 ]; then stamp "hook.skipped no environment push within 120s"; return 0; fi
 	# host-service stamps how a setup exited; this stamps only whether it started.
 	out="$(curl -fs -X POST -H "$auth" -H 'Content-Type: application/json' -d '{}' "${api}.runStartHook" 2>/dev/null |
-		jq -r '.result.data.json | [(.started | tostring), (.reason // ""), (.pid // "" | tostring)] | join("|")' 2>/dev/null)"
-	IFS='|' read -r started reason pid <<< "$out"
+		jq -r '.result.data.json | [(.started | tostring), (.reason // ""), (.pid // "" | tostring), (.exitCode // "" | tostring)] | join("|")' 2>/dev/null)"
+	IFS='|' read -r started reason pid exit_code <<< "$out"
 	case "${started}:${reason}" in
 		true:*) stamp "hook.started pid=${pid}" ;;
 		false:no-hook) stamp "hook.none" ;;
-		false:failed) stamp "hook.start.failed" ;;
+		false:failed) [ -n "$exit_code" ] || stamp "hook.start.failed" ;;
 		false:*) stamp "hook.skipped ${reason//[^a-z-]/}" ;;
 		*) stamp "hook.start.failed no answer from host-service" ;;
 	esac
@@ -371,6 +375,33 @@ same_repository() {
 	a="${a%/}"; a="${a%.git}"; b="${b%/}"; b="${b%.git}"
 	[ -n "$a" ] && [ "$a" = "$b" ]
 }
+# A killed git leaves index.lock behind. A live git has its lock open and
+# removes it itself, so remove only a lock that no process has open.
+release_index_lock() {
+	local lock="$1/.git/index.lock" unheld=0 i
+	[ -e "$lock" ] || return 1
+	for i in $(seq 1 100); do
+		[ -e "$lock" ] || return 0
+		if [ -n "$(find -L /proc/[0-9]*/fd -maxdepth 1 -samefile "$lock" -print -quit 2>/dev/null)" ]; then
+			unheld=0
+		elif [ "$((unheld += 1))" -ge 2 ]; then
+			# Seen twice: git closes its lock a moment before it renames it.
+			rm -f "$lock"; stamp "checkout.lock.removed"; return 0
+		fi
+		sleep 0.1
+	done
+	return 1
+}
+# host-service cancels status reads during the checkout, and that kills a
+# git that holds the lock.
+checkout_fetched() {
+	local ws="$1" branch="$2" try
+	for try in 1 2 3; do
+		as_user git -C "$ws" checkout -q -B "$branch" FETCH_HEAD && return 0
+		release_index_lock "$ws" || return 1
+	done
+	return 1
+}
 checkout_one() {
 	local url="$1" branch="$2" path="$3" base="$4"
 	[ -n "$base" ] || base="$branch"
@@ -380,7 +411,7 @@ checkout_one() {
 	local baked
 	baked="$(as_user git -C "$ws" remote get-url origin 2>/dev/null || true)"
 	if same_repository "$baked" "$url" && [ -d "$ws/.git" ]; then
-		if as_user git -C "$ws" fetch -q --depth 1 origin "$base" && as_user git -C "$ws" checkout -q -B "$branch" FETCH_HEAD; then
+		if as_user git -C "$ws" fetch -q --depth 1 origin "$base" && checkout_fetched "$ws" "$branch"; then
 			touch "$marker"; stamp "checkout.fetched ${path} ${branch} from ${base}"; return 0
 		fi
 		# A clone a previous session interrupted leaves a repository that can

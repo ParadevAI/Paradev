@@ -1,4 +1,3 @@
-import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { organizations } from "@superset/db/schema/auth";
 import {
@@ -41,8 +40,8 @@ function logTopupFailure(
 	reason: string,
 	outcome: "emailed" | "already_emailed" | "not_emailed",
 ) {
-	Sentry.logger.info("billing.auto_topup_failed", {
-		"log.source": "billing",
+	console.info({
+		event: "billing.auto_topup_failed",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
 		reason,
 		outcome,

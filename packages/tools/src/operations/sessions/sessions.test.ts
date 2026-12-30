@@ -46,7 +46,11 @@ describe("sessions operations", () => {
 					sessionId: "chat-resumed",
 					label: "claude",
 				}),
-				"sessions.send": () => ({ itemId: "item-1", queued: false }),
+				"sessions.send": () => ({
+					itemId: "item-1",
+					queued: false,
+					steered: false,
+				}),
 			},
 			calls,
 		);
@@ -59,12 +63,37 @@ describe("sessions operations", () => {
 		expect(output).toEqual({
 			itemId: "item-1",
 			queued: false,
+			steered: false,
 			sessionId: "chat-resumed",
 		});
 		expect(calls.at(-1)?.[1]).toMatchObject({ sessionId: "chat-resumed" });
 		expect(sessionsSend.summary?.(output, input)).toContain(
 			"resumed chat-stopped as chat-resumed",
 		);
+	});
+
+	test("send passes the mode to the host and reports a steer", async () => {
+		const calls: Array<[string, unknown]> = [];
+		const ctx = contextWith(
+			{
+				"sessions.resume": () => ({ sessionId: "chat-1", label: "claude" }),
+				"sessions.send": () => ({
+					itemId: "item-1",
+					queued: false,
+					steered: true,
+				}),
+			},
+			calls,
+		);
+		const input = sessionsSend.input.parse({
+			workspaceId: WORKSPACE_ID,
+			sessionId: "chat-1",
+			prompt: "Change course",
+			mode: "steer",
+		});
+		const output = await sessionsSend.run(input, ctx);
+		expect(calls.at(-1)?.[1]).toMatchObject({ mode: "steer" });
+		expect(sessionsSend.summary?.(output, input)).toContain("Steered");
 	});
 
 	test("send rejects a whitespace-only prompt before calling the host", async () => {

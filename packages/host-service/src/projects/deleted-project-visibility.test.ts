@@ -94,6 +94,23 @@ async function setUp() {
 	};
 }
 
+it("matches incoming workspace moves against the origin used to fetch the branch", async () => {
+	const { ctx, repo, projectId } = await setUp();
+	await createUserSimpleGit(repo).addRemote(
+		"upstream",
+		"git@github.com:other/demo.git",
+	);
+	ctx.db
+		.update(projects)
+		.set({ remoteName: "upstream" })
+		.where(eq(projects.id, projectId))
+		.run();
+	expect((await resolveGithubRepo(ctx, projectId)).owner).toBe("other");
+	expect(
+		(await resolveGithubRepo(ctx, projectId, { originOnly: true })).owner,
+	).toBe("acme");
+});
+
 type Env = Awaited<ReturnType<typeof setUp>>;
 
 const NOT_SET_UP = /not set up|not found/i;

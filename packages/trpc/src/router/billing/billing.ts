@@ -187,6 +187,9 @@ export function toInvoiceRows(
 ) {
 	return invoices
 		.filter((invoice) => invoice.createdAt >= options.since.getTime())
+		.filter(
+			(invoice) => invoice.total !== 0 || (invoice.items ?? []).length > 0,
+		)
 		.sort((a, b) => b.createdAt - a.createdAt)
 		.map((invoice) => toInvoiceRow(invoice, plans, options.includeHostedUrl));
 }

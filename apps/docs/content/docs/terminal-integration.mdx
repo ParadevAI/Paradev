@@ -29,9 +29,13 @@ Double-click a pane title to rename it.
 
 Drag a tab onto another tab's split drop zone to merge the source tab's panes into that layout. The source tab closes after the merge.
 
+## Close and Undo
+
+Closing a terminal removes its tab at once. A **Terminal closed** toast with **Undo** shows for 10 seconds; Undo, or the undo shortcut, brings the tab back on the same session with its scrollback. When the toast expires or you dismiss it, Paradev ends the session. If that fails, the terminal comes back with an error toast.
+
 ## Close Warning
 
-Closing a terminal with a running process asks you to confirm. If you tick **Don't ask again**, turn the warning back on with **Warn before closing a running terminal** in **Settings → Terminal**.
+Closing a terminal with a running process asks you to confirm. Cancel brings the terminal back. If you tick **Don't ask again**, turn the warning back on with **Warn before closing a running terminal** in **Settings → Terminal**.
 
 ## Right-Click Menu
 

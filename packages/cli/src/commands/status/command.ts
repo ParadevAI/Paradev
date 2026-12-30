@@ -14,7 +14,10 @@ async function fetchHostName(
 	hostId: string,
 ): Promise<{ name: string | null; listed: boolean | null }> {
 	try {
-		const hosts = await api.host.list.query({ organizationId });
+		const hosts = await api.host.list.query({
+			organizationId,
+			presence: false,
+		});
 		const host = hosts.find((row) => row.id === hostId);
 		return { name: host?.name ?? null, listed: !!host };
 	} catch {

@@ -10,9 +10,12 @@ import {
 	accounts,
 	agentCredentials,
 	apikeys,
+	automations,
 	connections,
 	deviceCodes,
 	githubUserConnections,
+	handles,
+	leaderboardParticipants,
 	members,
 	oauthAccessTokens,
 	oauthConsents,
@@ -26,7 +29,8 @@ import {
 	v2Clients,
 	v2UsersHosts,
 } from "@superset/db/schema";
-import { and, count, eq, ne } from "drizzle-orm";
+import { automationActorId } from "@superset/db/utils";
+import { and, count, eq, isNotNull, ne } from "drizzle-orm";
 
 import {
 	deleteOrganizationCloud,
@@ -202,6 +206,21 @@ export async function purgeAccount(userId: string): Promise<void> {
 					eq(connections.connectedByUserId, userId),
 					eq(connections.ownerKind, "user"),
 				),
+			);
+
+		// Deleting the handle cascades to the public profile, its awards and the
+		// daily usage rows.
+		await tx.delete(handles).where(eq(handles.userId, userId));
+		await tx
+			.delete(leaderboardParticipants)
+			.where(eq(leaderboardParticipants.userId, userId));
+
+		// Nobody else can pause a person's own Dev.
+		await tx
+			.update(automations)
+			.set({ enabled: false })
+			.where(
+				and(isNotNull(automations.devAgentId), eq(automationActorId, userId)),
 			);
 
 		// The row survives so authorship still resolves, but carries nothing

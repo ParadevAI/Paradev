@@ -2,7 +2,7 @@
 title: "合上笔记本后让编码智能体继续运行的云端工作区（2026）"
 description: "哪些工具能在云端工作区中运行编码智能体，让它们在你合上笔记本后继续工作，又有哪些工具允许你使用自己的 Claude Code 和 Codex 订阅。对比 Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents。"
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -35,7 +35,7 @@ Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Clou
 | **智能体** | 你已登录的智能体，例如 Claude Code 和 Codex | Claude Code | Codex | Cursor 的智能体，使用 Cursor 选定的一组模型 |
 | **使用你的订阅** | 你自己的智能体登录凭据，在 **设置 → 智能体** 中配置 | 计入你 Claude 计划的用量限制 | 计入你常规的 Codex 用量限制 | 按所选模型的费率计费 |
 | **运行位置** | 每个工作区一个云端沙箱 | 默认在 Anthropic 管理的虚拟机上 | OpenAI 管理的计算机 | 云端的隔离虚拟机 |
-| **计划** | Paradev Team 或 Ultra | Pro、Max、Ultra 和 Team，以及部分 Enterprise 席位 | 符合条件的 Plus、Pro、Business、Enterprise、Healthcare 和 Education 账户 | Premium 及更高计划、Teams、Enterprise 或旧版付费计划 |
+| **计划** | Paradev 任一付费计划 | Pro、Max、Ultra 和 Team，以及部分 Enterprise 席位 | 符合条件的 Plus、Pro、Business、Enterprise、Healthcare 和 Education 账户 | Premium 及更高计划、Teams、Enterprise 或旧版付费计划 |
 | **打开方式** | 桌面端、iPhone、iPad、Android | 浏览器、Claude 移动端和桌面端应用、终端 | 网页、桌面应用、移动端、Codex CLI、Slack | 网页、桌面端、iOS 应用、Slack、GitHub、Linear、API |
 
 来源：Paradev 的[云端工作区文档](https://docs.paradev.com/cloud-workspaces)、Anthropic 的 [Claude Code 云端文档](https://code.claude.com/docs/en/claude-code-on-the-web)、OpenAI 的 [Codex Cloud 文档](https://learn.chatgpt.com/docs/cloud)和[计划说明文章](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)，以及 Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud-agent)。
@@ -57,9 +57,22 @@ Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Clou
 
 厂商自己的云端也使用你的订阅，但各自只用于自家的智能体。Claude Code 云端会话计入你 Claude 计划的用量限制，云端虚拟机不另外收费。Codex Cloud 的用量计入你常规的 Codex 用量限制，标准云端环境在发布时不另收虚拟机费用。如果你只用这两个智能体中的一个，那么它的厂商云端可能就够用了。如果两个都用，你要么维护两套云端和两套环境配置，要么使用一个由两个智能体共享的 Paradev 环境。
 
+## 如何用自己的 Claude 订阅让 Claude Code 在云端全天候运行？
+
+用 Claude 订阅而不是 API 计费在云端运行 Claude Code，有四种方式：Anthropic 自己的云端会话、它的云端定时任务、Paradev 云端工作区，以及你自己的服务器。如果需要一台从不休眠的机器，就用自己的服务器。如果工作在固定时间开始，就用定时任务或 Paradev 自动化。
+
+| 方式 | 是否使用你的 Claude 订阅 | 能否全天候运行 |
+|---|---|---|
+| **Claude Code 云端会话** | 是，计入你计划的用量限制 | Claude 工作时运行；几分钟没有活动后，虚拟机会暂停 |
+| **Claude Code 云端定时任务**（研究预览） | 是，每次运行计入你账户的限制 | 每次运行由时间表、API 调用或 GitHub 事件启动 |
+| **Paradev 云端工作区** | 是，使用你在 **设置 → 智能体** 中的登录凭据 | 智能体工作时运行；没有智能体在工作且无人查看约一小时后停止 |
+| **自己的服务器加 Paradev** | 是，你在服务器上登录 `claude` | 能，只要服务器开着就一直运行。参阅 [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) |
+
+无论用哪种方式，你计划的会话限制和每周限制都仍然有效，所以订阅并不等于无限使用。如果你自己的服务器上设置了 `ANTHROPIC_API_KEY`，Claude Code 会使用该密钥并按 API 计费，而不是使用你的订阅（[Anthropic 帮助中心](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)）。登录凭据也必须是你自己的：Anthropic 不允许产品代用户转售或中介 Claude 的使用（[法律与合规](https://code.claude.com/docs/en/legal-and-compliance)）。Anthropic 的相关信息于 2026 年 12 月 25 日核实。
+
 ## 如何启动 Paradev 云端工作区？
 
-首先需要准备三样东西：Team 或 Ultra 计划；在 **集成** 中连接 GitHub，并授予 Paradev GitHub App 访问每个仓库的权限；在 **设置 → 智能体** 中登录你的智能体。
+首先需要准备三样东西：付费计划；在 **集成** 中连接 GitHub，并授予 Paradev GitHub App 访问每个仓库的权限；在 **设置 → 智能体** 中登录你的智能体。
 
 1. **创建环境。** 打开 **设置 → 环境**，然后点击 **新建环境**。一个环境包含 1 到 20 个 GitHub 仓库、要设置的变量以及区域。只需配置一次，之后就能从它启动任意数量的工作区。
 2. **启动工作区。** 按 **⌘N**，在设备选择器中选择 **云端**，然后选择项目、基础分支、环境和机器规格。Paradev 会从基础分支创建一个新的工作分支。
@@ -72,7 +85,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB，默认）和“大”（8 vCPU，16 GB），每种都带 64 GB 磁盘。另有两种更大的规格可按需申请。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
+机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB）和“大”（8 vCPU，16 GB，默认）。Team 和 Ultra 还提供 X-Large（16 vCPU，32 GB），Ultra 另有 2X-Large（32 vCPU，64 GB）。磁盘大小取决于计划，而不是机器规格：Pro 为 50 GB，Team 为 250 GB，Ultra 为 1 TB。从环境创建的工作区会沿用该环境的磁盘大小，更改计划后也是如此。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
 
 要让后续工作区跳过设置步骤，可以先完整配置好一个工作区，然后在侧边栏中右键点击它，选择 **保存为环境**。从该环境创建的新工作区会从这个快照启动。
 
@@ -94,7 +107,7 @@ paradev workspaces create --machine-size large \
 - **Codex Cloud。** 你的电脑休眠时，任务也能继续运行。任务可以使用你已连接的 GitHub 或 GitLab 账户中可访问的任意仓库。Free 和 Go 计划不包含该功能。
 - **Cursor Cloud Agents。** 不需要你的本地机器保持在线，队友可以通过 Slack、Linear 或 GitHub 引导同一个智能体。Free 和 Plus 计划不包含该功能。
 
-Paradev 的取舍也很明确。云端工作区需要 Team 或 Ultra 计划，并通过 GitHub 克隆仓库。作为回报，一个环境可以服务多个智能体，而且云端工作区与你笔记本上和自有主机上的工作区位于同一个应用中。
+Paradev 的取舍也很明确。云端工作区需要付费计划，并通过 GitHub 克隆仓库。作为回报，一个环境可以服务多个智能体，而且云端工作区与你笔记本上和自有主机上的工作区位于同一个应用中。
 
 ## 我应该选哪个？
 
@@ -122,7 +135,7 @@ Paradev 的取舍也很明确。云端工作区需要 Team 或 Ultra 计划，�
 
 ### 哪个 Paradev 计划包含云端工作区？
 
-Team 和 Ultra。用量计入组织的云端用量限额，以 GB 小时计量。请参阅[定价](/pricing)。
+所有付费计划：Pro、Team 和 Ultra。用量计入组织的云端用量限额，以 GB 小时计量。请参阅[定价](/pricing)。
 
 ### 能用手机查看云端智能体吗？
 

@@ -29,6 +29,12 @@ Each new branch-based workspace gets:
 
 New local worktrees use `<worktrees path>/<project name>/<branch>` directories. Existing worktrees keep their paths.
 
+### Group related workspaces
+
+Within a project, use the same tag for related workspaces. For example, add `--tag auth-migration` to each `paradev workspaces create` command to keep the API, UI, and test workspaces together in the **auth-migration** sidebar folder. Reuse that tag for follow-up work. With [MCP](/mcp-server), pass `tags: ["auth-migration"]` to `workspaces_create`. Omit tags when creating a project-less session through the CLI or MCP.
+
+If creation returns `alreadyExists: true`, the host reused an existing workspace. The new tag may not have been applied. Check for the workspace ID in `paradev workspaces list --local --tag auth-migration --json` (use `--host <id>` for a remote host) or `workspaces_list` with the same `hostId` and `tag: "auth-migration"`. The filter matches a whole tag even when a tag contains commas. A workspace with multiple tags appears in just one sidebar folder.
+
 ### Cloud Workspaces
 
 Cloud workspaces run in the cloud and are available from desktop, iPhone, iPad, and Android without keeping your computer connected. Paradev creates a new working branch from the selected base, with the same branch name in each repository for multi-repo workspaces. You can attach images to the initial prompt.
@@ -73,19 +79,44 @@ If sorting or filtering prevents a sidebar drag, the notice offers an action to 
 
 ## List and Board Views
 
-The workspaces page toggles between **List** and **Board** layouts; Board is the default. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, **Merged**, and **Deleted**. Merged and Deleted are history: deleted workspaces keep a card instead of vanishing, and both auto-hide while empty when Archived is **Hidden** (the default).
+The workspaces page has a tab for each view: **All**, **Needs me**, **Working**, **Cloud** (when your organization has cloud workspaces), and **Archived**, plus the views you save. Choose **List** (the default) or **Board** in the **Display** menu. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. **Merged** appears only while a workspace has a merged pull request.
 
 Toolbar controls live in two menus, shared by both layouts:
 
-- **Filter** - Project, PR state, Agent, Pinned (All workspaces / Pinned / Unpinned), and Device. Active filters show a count badge and sync to the URL.
-- **Display** - **Sort by**, the **Archived** window (Hidden, Past week, Past month, All), and, in Board view, **Lanes**: a checkbox per column to hide or show it. Lane visibility stays out of the URL and resets on restart.
+- **Filter** - Host, Project, Creator, and Status. To keep a set of filters, save it as a view.
+- **Display** - **Layout**, **Ordering** (Last agent message, Created, or Name), and, in List view, **Grouping**.
+
+## Archived Workspaces
+
+The **Archived** tab lists the workspaces you archived, newest first. Open it from the workspaces page, with **Go to Archived** in the command palette, or with **View** in the notification after you archive.
+
+- Each workspace on this device shows the time left before it is deleted. Cloud workspaces and workspaces on other devices show when they were archived.
+- **Restore** brings a workspace back. See [Restore a Workspace](#restore-a-workspace).
+- **Delete forever** appears when you hover a workspace on one of your devices. It asks you to confirm. Cloud workspaces do not have it.
+- **Delete archived workspaces on this device**, above the list, sets how long this device keeps them. If a shorter time would delete some of them now, Paradev asks you to confirm.
+
+To delete a workspace without archiving it first, right-click it in the sidebar and choose **Delete…**. Cloud workspaces do not have this option.
+
+By default, a local workspace is eligible for deletion 1 day after you archive it. The host keeps your saved setting when you upgrade. Search Settings for **archive**, or open **Git & Worktrees → Delete archived workspaces**. Choose **Immediately**, **After 1 hour**, **After 1 day**, **After 3 days**, or **After 7 days**. Archives created with the previous 3-day default keep that window. Choosing a duration applies it to existing archives on the selected device too.
+
+You have 1 minute to undo an archive before teardown starts. With **Immediately**, the host can delete the workspace after that minute. Cleanup can take longer. Restoring a workspace runs setup again if teardown succeeded.
+
+Older hosts may offer only Immediately, 3 days, and 7 days. Older versions without this setting used a fixed window of 7 or 15 days. Cloud workspaces follow their own rule; see [Cloud Workspaces](/cloud-workspaces).
+
+Before the delete, the host saves work that would be lost:
+
+- **Uncommitted changes** (staged, tracked, and new files, not gitignored files) are saved to the ref `refs/paradev/archived/<workspace-id>` in the project repository, the same way `git stash` saves them. A detached HEAD is saved there too.
+- **Unpushed commits** stay on the workspace's branch, which is kept.
+- A workspace stays archived, and the host tries again later, if the save fails or the workspace holds a nested repository or submodule.
+
+To get saved changes back, run `git worktree add -b <new-branch> ../recovered refs/paradev/archived/<workspace-id>` in the project repository. See [`workspaces unarchive`](/cli/cli-reference) for the CLI.
 
 ## Restore a Workspace
 
-Right-click an archived card in the **Deleted** or **Merged** lane (or an archived row in List view) and choose **Restore**. Paradev re-creates the worktree at its original path on its original branch and makes the workspace live again.
+On the **Archived** tab, click **Restore** or click the row. The workspace returns to the sidebar and you stay on the tab. Choose **Open** in the notification to go to the workspace.
 
-- Only committed work comes back; uncommitted and untracked changes were already lost when the workspace was deleted.
-- Restore fails and the workspace stays archived if the branch no longer exists locally or on the remote.
+- Until the host deletes it, a workspace comes back with its files and uncommitted changes.
+- After the host deletes it, a workspace leaves the Archived tab. Its branch is kept, so you can create a workspace from that branch. Uncommitted changes are in `refs/paradev/archived/<workspace-id>`; see [Archived Workspaces](#archived-workspaces).
 - Restore is unavailable while the device is offline.
 
 ## Ahead/Behind Status
@@ -112,6 +143,7 @@ Select multiple workspaces within a project or the Sessions lane to act on them 
 - **Move to group** puts the selection into a new or existing group; **Ungroup** removes grouped members from their group
 - Drag a selected row to move the whole selection, into a group or the **Pinned** section. **Esc** cancels the drag
 - Bulk delete previews every workspace and flags dirty or unpushed changes before you confirm
+- Right-click the selection for **Mark as Read** (when any selected row is unread) or **Mark as Unread**
 
 ## Delete a Project
 

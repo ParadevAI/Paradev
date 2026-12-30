@@ -40,6 +40,11 @@ import {
 	resolveDayRange,
 } from "./periods";
 import {
+	enforceHostBudget,
+	limitPublish,
+	resolvePublishHostId,
+} from "./publish-host";
+import {
 	getModelTrends,
 	getParticipant,
 	getStandingFor,
@@ -51,7 +56,6 @@ import {
 } from "./queries";
 import {
 	joinSchema,
-	MAX_HOSTS_PER_USER,
 	meSchema,
 	participantSchema,
 	previewRankSchema,
@@ -72,10 +76,20 @@ const redis =
 const publishRateLimit = redis
 	? new Ratelimit({
 			redis,
-			limiter: Ratelimit.slidingWindow(30, "1 h"),
+			limiter: Ratelimit.slidingWindow(60, "1 h"),
 			prefix: "ratelimit:leaderboard:publish",
 		})
 	: null;
+
+const publishHostRateLimit = redis
+	? new Ratelimit({
+			redis,
+			limiter: Ratelimit.slidingWindow(12, "1 h"),
+			prefix: "ratelimit:leaderboard:publish-host",
+		})
+	: null;
+
+const PUBLISH_LIMIT_MESSAGE = "Too many publishes. Try again later.";
 
 const publicReadRateLimit = redis
 	? new Ratelimit({
@@ -120,41 +134,6 @@ async function enforce(
 	}
 	if (!success) {
 		throw new TRPCError({ code: "TOO_MANY_REQUESTS", message });
-	}
-}
-
-type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
-
-/**
- * Both daily tables carry hostId, so counting one lets a factory-only payload
- * mint hosts freely. The participant row is locked first so concurrent
- * publishes cannot each observe a count below the cap and all write.
- */
-async function enforceHostBudget(
-	tx: Tx,
-	userId: string,
-	hostId: string,
-): Promise<void> {
-	await tx.execute(
-		sql`select 1 from public_profiles where user_id = ${userId} for update`,
-	);
-
-	const seen = await tx.execute<{ hosts: number }>(sql`
-		select count(*)::int as hosts from (
-			select host_id from leaderboard_daily
-			where user_id = ${userId} and host_id <> ${hostId}
-			union
-			select host_id from leaderboard_daily_factory
-			where user_id = ${userId} and host_id <> ${hostId}
-		) hosts
-	`);
-
-	if (Number(seen.rows[0]?.hosts ?? 0) >= MAX_HOSTS_PER_USER) {
-		throw userError({
-			code: "BAD_REQUEST",
-			message: "Too many machines publishing for this account.",
-			i18nKey: "serverError.leaderboard.tooManyMachinesPublishing",
-		});
 	}
 }
 
@@ -732,17 +711,6 @@ export const leaderboardRouter = createTRPCRouter({
 			return row ?? null;
 		}),
 
-	setVisibility: personProcedure
-		.input(joinSchema.pick({ visibility: true }))
-		.mutation(async ({ ctx, input }) => {
-			await requireParticipant(ctx.session.user.id);
-			await db
-				.update(publicProfiles)
-				.set({ visibility: input.visibility })
-				.where(eq(publicProfiles.userId, ctx.session.user.id));
-			return { success: true };
-		}),
-
 	leave: personProcedure.mutation(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 		await dbWs.transaction(async (tx) => {
@@ -761,10 +729,16 @@ export const leaderboardRouter = createTRPCRouter({
 		.input(publishSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
-			await enforce(
-				publishRateLimit,
+			const hostId = resolvePublishHostId(ctx.sandboxCaller, input.hostId);
+			await limitPublish(
+				{
+					perHost: (key) =>
+						enforce(publishHostRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+					perUser: (key) =>
+						enforce(publishRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+				},
 				userId,
-				"Too many publishes. Try again later.",
+				hostId,
 			);
 			await requireParticipant(userId);
 
@@ -779,7 +753,7 @@ export const leaderboardRouter = createTRPCRouter({
 				day: day.day,
 				provider: day.provider,
 				model: day.model,
-				hostId: input.hostId,
+				hostId,
 				uncachedInput: day.uncachedInput,
 				cachedInput: day.cachedInput,
 				cacheWrite5m: day.cacheWrite5m,
@@ -799,7 +773,9 @@ export const leaderboardRouter = createTRPCRouter({
 			}));
 
 			await dbWs.transaction(async (tx) => {
-				await enforceHostBudget(tx, userId, input.hostId);
+				if (!ctx.sandboxCaller) {
+					await enforceHostBudget(tx, userId, hostId);
+				}
 
 				if (rows.length > 0) {
 					await tx
@@ -836,7 +812,7 @@ export const leaderboardRouter = createTRPCRouter({
 							input.factoryDays.map((day) => ({
 								userId,
 								day: day.day,
-								hostId: input.hostId,
+								hostId,
 								sessions: day.sessions,
 								parallelSessions: day.parallelSessions.toFixed(2),
 								agentPrsMerged: day.agentPrsMerged,
@@ -870,10 +846,6 @@ export const leaderboardRouter = createTRPCRouter({
 			]).size;
 			return { written: rows.length, days: distinctDays, awarded };
 		}),
-
-	standings: personProcedure
-		.input(standingsSchema)
-		.query(async ({ input }) => await getStandings(input)),
 
 	public: createTRPCRouter({
 		standings: publicProcedure
@@ -954,6 +926,20 @@ export const leaderboardRouter = createTRPCRouter({
 					total > 0 ? Math.round((1 - (rank - 1) / total) * 100) : null,
 			};
 		}),
+
+	participating: personProcedure.query(async ({ ctx }) => {
+		const [row] = await db
+			.select({
+				revokedAt: publicProfiles.revokedAt,
+				optedInAt: publicProfiles.optedInAt,
+			})
+			.from(publicProfiles)
+			.where(eq(publicProfiles.userId, ctx.session.user.id))
+			.limit(1);
+		return row && !row.revokedAt
+			? { participating: true, optedInAt: row.optedInAt }
+			: { participating: false, optedInAt: null };
+	}),
 
 	viewer: personProcedure.query(({ ctx }) =>
 		getViewerProfile(ctx.session.user.id),

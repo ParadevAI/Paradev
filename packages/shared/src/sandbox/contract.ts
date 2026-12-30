@@ -96,6 +96,14 @@ export function sandboxTemplateDrive(
 export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
 	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
 
+/** A box with its own drive, or on a template-drive environment, runs the newest bundle, not the environment's. */
+export function runsNewestBundle(
+	workspaceDrive: string | null,
+	sourceRef: string,
+): boolean {
+	return !!workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef);
+}
+
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
 	hostService: 4879,
@@ -145,8 +153,6 @@ export const SANDBOX_TAG_KEYS = {
 	environmentId: "environment",
 	buildId: "build",
 	userId: "user",
-	/** On a saved box whose workspace moved to a drive: when, in ms since the epoch. */
-	movedAt: "moved",
 } as const;
 
 /** The values of the `kind` tag. */
@@ -179,13 +185,6 @@ export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
 
 /**
- * Bundles released before Sazabi moved to OTLP exit at boot without this key
- * when they have a Sentry DSN. The host is `.invalid`, so they send nothing.
- */
-export const LEGACY_SAZABI_SENTRY_DSN =
-	"https://sazabi@intake.sazabi.invalid/0";
-
-/**
  * What the control plane writes into `sandbox.conf` when a workspace claims
  * a box, and rewrites on every wake. Identity and non-secret configuration
  * only; readable by everyone on the box. The host secret never lands here:
@@ -212,11 +211,7 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
-	HOST_SERVICE_SAZABI_SENTRY_DSN: z.literal(LEGACY_SAZABI_SENTRY_DSN),
-	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
-	/** host-service sends the box logs to Sentry Logs. Absent is off. */
-	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
 	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
 	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */

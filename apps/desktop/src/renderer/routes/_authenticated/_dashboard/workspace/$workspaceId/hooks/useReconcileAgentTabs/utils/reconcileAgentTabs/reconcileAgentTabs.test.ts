@@ -125,6 +125,100 @@ describe("reconcileAgentTabs", () => {
 		]);
 	});
 
+	it("follows a phone retry in the same tab when the chat has no terminal", () => {
+		const main = layout([chatPane("failed", "failed")]);
+		const chats = [
+			chat("failed", { terminalId: null, live: false, closedAt: 210 }),
+			chat("retry", {
+				terminalId: "failed",
+				harnessSessionId: "native-failed",
+				updatedAt: 200,
+			}),
+		];
+		const result = reconcile({
+			main,
+			chats,
+			hiding: { ...noHiding, isChatReopenedHere: (id) => id === "failed" },
+		});
+		expect(shown(result.main)).toEqual(["chat:retry@failed"]);
+		expect(result.main.activeTabId).toBe(main.activeTabId);
+		expect(reconcile({ main: result.main, chats }).changed).toBe(false);
+	});
+
+	it("updates a linked pane on the same launch without taking focus or losing a draft", () => {
+		const main = layout([filePane]);
+		const linked = layout(
+			[
+				{
+					kind: "chat-v3",
+					data: {
+						terminalId: "launch",
+						sessionId: "failed",
+						draftId: "writing",
+						agent: { id: "claude" },
+					},
+				},
+			],
+			[filePane],
+		);
+		const result = reconcile({
+			main,
+			linked: [linked],
+			chats: [
+				chat("failed", {
+					terminalId: null,
+					launchTerminalId: "launch",
+					live: false,
+					closedAt: 300,
+					harnessSessionId: null,
+				}),
+				chat("retry", { terminalId: "launch" }),
+			],
+		});
+		expect(result.main).toBe(main);
+		expect(result.linked[0]?.activeTabId).toBe(linked.activeTabId);
+		expect(shown(result.linked[0] as Layout)).toEqual([
+			"chat:retry@launch",
+			"file:",
+		]);
+		expect(
+			Object.values(result.linked[0]?.tabs[0]?.panes ?? {})[0]?.data,
+		).toMatchObject({
+			draftId: "writing",
+			agent: { id: "claude", sessionId: "native-retry" },
+		});
+	});
+
+	it("does not follow a staged retry until the host retires the original chat", () => {
+		const main = layout([chatPane("launch", "original")]);
+		const result = reconcile({
+			main,
+			chats: [
+				chat("original", { terminalId: "launch" }),
+				chat("starting", { terminalId: "launch", updatedAt: 200 }),
+			],
+		});
+		expect(result.changed).toBe(false);
+	});
+
+	it("does not guess between multiple open chats with the same native id", () => {
+		const main = layout([chatPane("old", "old")]);
+		const native = { terminalId: null, harnessSessionId: "shared" };
+		const result = reconcile({
+			main,
+			chats: [
+				chat("old", { ...native, live: false, closedAt: 100 }),
+				chat("one", native),
+				chat("two", native),
+			],
+		});
+		expect(shown(result.main)).toEqual([
+			"chat:old@old",
+			"chat:one@one",
+			"chat:two@two",
+		]);
+	});
+
 	it("gives a conversation one tab however many sessions its terminal ran", () => {
 		const result = reconcile({
 			chats: [

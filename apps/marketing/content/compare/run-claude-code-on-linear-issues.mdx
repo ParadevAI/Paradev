@@ -1,8 +1,8 @@
 ---
 title: "How to Run Claude Code in Parallel on Linear Issues for a Small Team (2026)"
-description: "Run Claude Code on many Linear issues in parallel, one branch per issue, with clear review owners. Paradev, Linear, and Cyrus compared."
+description: "Start Claude Code or Codex from one or more Linear issues in Paradev. Review each change on its own branch and link the pull request to the issue."
 date: 2026-10-30
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-17
 type: "tutorial"
 competitors:
   - linear
@@ -21,7 +21,7 @@ keywords:
   - track coding agent work in linear
 ---
 
-To run Claude Code in parallel on Linear issues, give each issue its own Git branch and its own agent session, start them together, and let the issue keep the status and the owner. In [Paradev](https://paradev.com), open **Tasks**, switch the source to **Linear**, and click **Add to workspace** on an issue. Paradev opens a new workspace on Linear's branch name with the issue linked to the prompt, starts Claude Code (or Codex, or another CLI agent) on it, and moves the issue to In Progress. To start a whole batch at once, loop over the issues with the `paradev` CLI. Each teammate runs this on their own machine, a shared host, or a Linux server in your own cloud account ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), with their own Claude or OpenAI subscription.
+In [Paradev](https://paradev.com), open **Tasks → Linear**, select one or more issues, and click **Run in Workspace**. Pick Claude Code, Codex, or another agent. Paradev starts a separate workspace for each issue. Review the changes in each workspace and put the Linear issue ID in the pull request title so Linear can link it back to the issue.
 
 The main alternatives are Linear's own agent integrations (assign an issue to Codex or Cursor, which run in the vendor's cloud) and open-source bridges such as Cyrus, which runs Claude Code or another agent on issues assigned to it. The choice comes down to where the agent should run and who reviews the result.
 
@@ -33,7 +33,7 @@ This guide is written for a team of two to ten engineers who already track work 
 
 Four things, whatever tool you pick:
 
-1. **One branch per issue.** Linear's branch name (for example `eng-142-fix-export-timeout`) links the branch and the pull request back to the issue automatically.
+1. **One branch per issue.** With [GitHub connected to Linear](https://linear.app/docs/github), an issue ID such as `ENG-142` in the branch name or PR title links the pull request to that issue.
 2. **One agent session per issue**, so a conversation about issue 142 does not leak into issue 143.
 3. **Status that moves without someone dragging cards.** At minimum, In Progress when an agent starts and In Review when a pull request opens.
 4. **A named human reviewer.** An agent can write the change. A person on the team still owns the merge.
@@ -42,24 +42,24 @@ Git worktrees cover the first two on one machine: each issue gets its own direct
 
 ## How do I start Claude Code on a Linear issue in Paradev?
 
-Connect Linear once under **Integrations** (Pro plan). Then, from the desktop app:
+Connect Linear under **Integrations** in Paradev. To link pull requests, connect GitHub in Linear as well.
 
-1. Open **Tasks** in the sidebar and set the source toggle to **Linear**. Filter by team or assignee, for example your cycle's issues assigned to you. Keep to issues that are small and clearly described.
-2. On an issue's row, or on the issue's page, click **Add to workspace**.
-3. The new workspace screen opens with the issue linked in the prompt and Linear's branch name filled in. Pick the project (the repository) and the agent, such as Claude Code, add any instructions, and create the workspace.
+1. Open [Tasks](https://docs.paradev.com/tasks) in the desktop sidebar and choose **Linear**. Filter by team, status, or assignee.
+2. Select the issues and click **Run in Workspace**. Choose a project on your host or an environment for a [cloud workspace](https://docs.paradev.com/cloud-workspaces).
+3. Pick Claude Code and start the run. Each agent gets the ID, title, and description of its own issue. Put key instructions near the top of long issues. Cloud runs use the first 20,000 characters of the prompt.
 
-Do this for each issue you want to hand off. Each issue gets its own workspace: a Git worktree on Linear's branch name, with its own agent session. With the integration connected, linking the issue this way moves it to In Progress.
+## How do I link the pull request back to the Linear issue?
 
-The sidebar then shows one row per issue with the agent's state: working, waiting for input, or ready for review. Open a row to read the terminal, answer the agent, or review the diff in the **Changes** pane. When you are satisfied, commit, push, and open the pull request from the same pane.
+Open the workspace and review the diff in **Changes**. Commit, push, and open a pull request. For issue `ENG-142`, a title like `ENG-142 Fix export timeout` links the PR even if you changed the branch name. Open the issue in Linear to check the link. Your team's GitHub settings in Linear control when the issue moves to **In Review** or **Done**.
 
 ## How do I start a batch of Linear issues at once?
 
-The Linear list in the desktop app works one issue at a time, so use the CLI for a batch. `paradev tasks get` returns an issue's title, URL, branch name, and description; pass them to `paradev workspaces create`, once per issue:
+Select the issues together in **Tasks → Linear** and click **Run in Workspace**. For a scripted batch, use `paradev tasks get` to read each issue and `paradev workspaces create` to start a workspace for it. Set `PROJECT_ID` to the ID from `paradev projects list` before you run this example.
 
 ```bash
 for issue in ENG-142 ENG-143 ENG-150; do
   json=$(paradev tasks get "$issue" --tracker linear --json)
-  paradev workspaces create --local --project <project-id> \
+  paradev workspaces create --local --project "$PROJECT_ID" \
     --name "$issue" \
     --branch "$(jq -r .branch <<<"$json")" --skip-branch-prefix \
     --agent claude \
@@ -84,7 +84,7 @@ Otherwise make the change, add or update tests, run the test suite, and
 open a draft pull request with `gh pr create --draft` that links the issue.
 ```
 
-Two limits to plan for: the target device has to be online when the event arrives, or the run is recorded as missed and is not retried. Delivery is at least once, so keep the prompt safe to run twice.
+If you choose your own host, keep it online when the event arrives. Otherwise, Paradev marks the run as missed. Choose **Cloud** to run while your machine is off. Keep the prompt safe to run twice because an event can arrive more than once.
 
 ## How does the team keep track of who reviews what?
 
@@ -100,7 +100,7 @@ To give the agent itself tools to read and update Linear, such as posting a summ
 
 | Option | Where the agent runs | Agents | Good fit |
 | --- | --- | --- | --- |
-| Paradev Tasks and automations | Your machines, a shared host, or your own cloud server | Claude Code, Codex, and other CLI agents | Teams that want agents on their own machines and subscriptions, with diffs reviewed before the PR |
+| Paradev Tasks and automations | Your machine, a shared host, or Paradev Cloud | Claude Code, Codex, and other CLI agents | Teams that want agents on their own machines and subscriptions, with diffs reviewed before the PR |
 | [Codex in Linear](https://learn.chatgpt.com/docs/third-party/linear) | Codex cloud | Codex | Assign or mention @Codex on an issue, and it posts progress back |
 | [Cursor in Linear](https://cursor.com/docs/integrations/linear) | Cursor Cloud Agents | Cursor's agent | Teams already on Cursor; assign an issue to Cursor or mention @Cursor |
 | [Linear coding sessions](https://linear.app/docs/coding-sessions) | A secure cloud environment, per Linear's docs | Linear Agent, writing code with Claude Code or Codex | Teams that want everything to stay inside Linear; needs AI credits and a workspace admin to turn it on |
@@ -116,11 +116,11 @@ Not on its own. Claude Code reads Linear through an MCP server or a plugin. To s
 
 ### Can several Claude Code agents work on different Linear issues at the same time?
 
-Yes. Give each issue its own worktree and branch so the agents do not edit each other's files. In Paradev, click **Add to workspace** on each issue, or run the CLI loop above for a batch. Issues that touch the same code can still conflict at merge time.
+Yes. Select multiple issues in **Tasks → Linear** and click **Run in Workspace**. Each agent works on its own branch. Issues that touch the same code can still conflict at merge time.
 
 ### Do I need a Paradev seat for each teammate?
 
-Each person who uses Paradev needs their own account. The Linear integration, automations, and remote hosts are on the Pro plan. See [pricing](/pricing).
+Each person who uses Paradev needs their own account. The Linear integration, automations, and remote hosts come with Pro and higher plans. See [pricing](/pricing).
 
 ### Does Paradev move Linear issues to In Progress?
 
@@ -128,4 +128,4 @@ Yes, when the Linear integration is connected and you start a workspace from an 
 
 ### Can I use Codex instead of Claude Code?
 
-Yes. Pick Codex on the new workspace screen, or pass `--agent codex` to the CLI or the automation. Different issues can use different agents.
+Yes. Choose Codex in **Run in Workspace** or pass `--agent codex` to the CLI. To use different agents, start a separate batch for each agent.

@@ -1,18 +1,14 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import type { RouterOutputs } from "@superset/trpc";
 import { useMutationState, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey } from "@trpc/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect, useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import type { CloudWorkspaceRow } from "./types";
 import {
 	type CreatingCloudWorkspace,
 	withCreatingCloudWorkspaces,
 } from "./utils/withCreatingCloudWorkspaces";
-
-export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
 const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
 
@@ -23,8 +19,10 @@ const CREATE_KEY = getMutationKey(cloudTrpc.cloudWorkspace.create);
  */
 const PROVISIONING_POLL_MS = 1_000;
 
+const NO_CLOUD_WORKSPACES: CloudWorkspaceRow[] = [];
+
 interface CloudWorkspacesValue {
-	/** Undefined until the list has been fetched; empty when it never will be. */
+	/** Undefined until the list has been fetched; empty when it never will be, or when the fetch failed with nothing to show. */
 	workspaces: CloudWorkspaceRow[] | undefined;
 	organizationId: string | null;
 	/** False until the server has answered; a copy restored from disk is stale. */
@@ -45,9 +43,8 @@ interface CloudWorkspacesValue {
  * change arrives as a realtime nudge.
  */
 export function useCloudWorkspaces(): CloudWorkspacesValue {
-	const flagEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const organizationId = useActiveOrganizationId();
-	const enabled = Boolean(flagEnabled && organizationId);
+	const enabled = Boolean(organizationId);
 
 	const query = cloudTrpc.cloudWorkspace.list.useQuery(
 		{ organizationId: organizationId ?? "" },
@@ -94,16 +91,20 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		pruneListed();
 		return mutations.subscribe(pruneListed);
 	}, [queryClient, query.data]);
+	const listed =
+		query.isError && query.data === undefined
+			? NO_CLOUD_WORKSPACES
+			: query.data;
 	const workspaces = useMemo(
 		() =>
 			withCreatingCloudWorkspaces(
 				archiving.length === 0
-					? query.data
-					: query.data?.filter((row) => !archiving.includes(row.id)),
+					? listed
+					: listed?.filter((row) => !archiving.includes(row.id)),
 				creating,
 				organizationId,
 			),
-		[query.data, archiving, creating, organizationId],
+		[listed, archiving, creating, organizationId],
 	);
 
 	return {

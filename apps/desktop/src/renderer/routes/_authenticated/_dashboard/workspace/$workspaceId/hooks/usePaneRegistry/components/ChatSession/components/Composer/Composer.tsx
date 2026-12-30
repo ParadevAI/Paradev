@@ -3,6 +3,7 @@ import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
+	SessionGoal,
 	SessionUsage,
 	UserContent,
 } from "@superset/chat/protocol";
@@ -67,8 +68,8 @@ import {
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
-import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ContextWindowRing } from "./components/ContextWindowRing";
+import { GoalPill } from "./components/GoalPill";
 import { PdevUsage } from "./components/PdevUsage";
 import { FILE_SEARCH_LIMIT } from "./constants";
 import { useAppCommands } from "./hooks/useAppCommands";
@@ -82,6 +83,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
+import type { GoalControl } from "./utils/appCommands";
 import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
@@ -108,6 +110,7 @@ export type ComposerProps = {
 	sessionId?: string;
 	presetId?: string;
 	draftKey: string;
+	dictationSendTarget?: string;
 	draftPersisted?: boolean;
 	inputRef?: Ref<ComposerHandle>;
 	availableCommands: AvailableCommand[];
@@ -118,6 +121,9 @@ export type ComposerProps = {
 	modes?: SessionMode[];
 	currentModeId?: string;
 	onSetMode?: (modeId: string) => void;
+	goal?: SessionGoal;
+	onControlGoal?: (control: GoalControl) => void;
+	onResumeGoal?: () => void;
 	onSend: (
 		content: UserContent[],
 		options: { steer: boolean; draft: ComposerDraft },
@@ -147,8 +153,6 @@ export type ComposerProps = {
 	awaitingBackground?: boolean;
 	terminalId?: string;
 	agentLabel?: string;
-	/** A usage limit holds the chat; its notice sits above the composer. */
-	usageLimited?: boolean;
 };
 
 const HIDDEN_AGENT_COMMANDS = new Set(["rewind"]);
@@ -201,8 +205,12 @@ export const Composer = memo(function Composer({
 	onSetConfigOption,
 	onModelPickerOpenChange,
 	onSetMode,
+	goal,
+	onControlGoal,
+	onResumeGoal,
 	disabled,
 	draftKey,
+	dictationSendTarget = draftKey,
 	draftPersisted = true,
 	inputRef,
 	history,
@@ -223,7 +231,6 @@ export const Composer = memo(function Composer({
 	promptPending = false,
 	awaitingBackground = false,
 	terminalId,
-	usageLimited = false,
 	workspaceId,
 	sessionId,
 }: ComposerProps) {
@@ -331,7 +338,7 @@ export const Composer = memo(function Composer({
 		[focusInput, returnFocus, changeModelPickerOpen],
 	);
 	const rootRef = useRef<HTMLDivElement>(null);
-	const footerTier = useFooterTier(rootRef);
+	const footerTier = useFooterTier(rootRef, goal?.status);
 	const composerId = useId();
 	useEffect(() => {
 		const { register, unregister } = useChatComposerStore.getState();
@@ -575,6 +582,8 @@ export const Composer = memo(function Composer({
 		...(onOpenFind ? { onOpenFind } : {}),
 		...(status.available ? { openStatus: status.open } : {}),
 		...(mcpPicker.available ? { openMcp } : {}),
+		...(goal ? { goal } : {}),
+		...(onControlGoal ? { onControlGoal } : {}),
 		toSubagent: target !== undefined,
 	});
 	const { hiddenAgentNames, runTyped } = appCommands;
@@ -720,18 +729,12 @@ export const Composer = memo(function Composer({
 				useChatComposerStore.getState().markActive(composerId)
 			}
 		>
-			{!usageLimited && terminalId && (
-				<AccountLimitNotice
-					className={CHAT_COLUMN_CLASSNAME}
-					terminalId={terminalId}
-					workspaceId={workspaceId}
-				/>
-			)}
 			<div className={cn(readOnly && "opacity-50")} inert={readOnly}>
 				<AgentComposer
 					className={cn(CHAT_COLUMN_CLASSNAME, "relative z-20")}
 					commands={commands}
 					draft={storedDraft}
+					dictationSendTarget={dictationSendTarget}
 					chipForPaste={linkChips.chipForPaste}
 					renderChip={linkChips.renderChip}
 					history={history}
@@ -771,14 +774,27 @@ export const Composer = memo(function Composer({
 									<Trans>to {name}</Trans>
 								</span>
 							</span>
-						) : modes && onSetMode ? (
-							<ModePicker
-								currentModeId={currentModeId}
-								iconOnly={footerTier >= 2}
-								modes={modes}
-								onSelect={onSetMode}
-							/>
-						) : undefined
+						) : (
+							<>
+								{modes && onSetMode && (
+									<ModePicker
+										currentModeId={currentModeId}
+										iconOnly={footerTier >= 2}
+										modes={modes}
+										onSelect={onSetMode}
+									/>
+								)}
+								{goal && onControlGoal && onResumeGoal && (
+									<GoalPill
+										goal={goal}
+										iconOnly={footerTier >= 3}
+										onClear={() => onControlGoal("clear")}
+										onPause={() => onControlGoal("pause")}
+										onResume={onResumeGoal}
+									/>
+								)}
+							</>
+						)
 					}
 					toolbarEnd={
 						target ? undefined : (

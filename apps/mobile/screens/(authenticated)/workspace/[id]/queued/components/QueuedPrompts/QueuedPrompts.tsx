@@ -1,21 +1,17 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import {
-	countLines,
-	firstLine,
-	parsePastedText,
-	splitQuotedReplies,
-	userMessageText,
-} from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
 import { Trash2 } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { describePrompt } from "./utils/describePrompt";
 
 interface QueuedPromptsProps {
 	prompts: UserMessage[];
 	paused: boolean;
 	pausedByShutdown?: boolean;
+	pausedByRecovery?: boolean;
+	pausedByLimit?: boolean;
 	actionable: boolean;
 	onSteer: (itemId: string) => void;
 	onRemove: (itemId: string) => void;
@@ -26,6 +22,8 @@ export function QueuedPrompts({
 	prompts,
 	paused,
 	pausedByShutdown = false,
+	pausedByRecovery = false,
+	pausedByLimit = false,
 	actionable,
 	onSteer,
 	onRemove,
@@ -37,7 +35,11 @@ export function QueuedPrompts({
 			{paused ? (
 				<View className="mb-2 flex-row items-center gap-3 rounded-2xl bg-white/5 px-3.5 py-3">
 					<Text className="text-muted-foreground min-w-0 flex-1 text-[13px]">
-						{pausedByShutdown ? (
+						{pausedByLimit ? (
+							<Trans>Queue paused by the usage limit</Trans>
+						) : pausedByRecovery ? (
+							<Trans>Queue paused</Trans>
+						) : pausedByShutdown ? (
 							<Trans>Queue paused when Paradev closed</Trans>
 						) : (
 							<Trans>Queue paused because you interrupted</Trans>
@@ -57,12 +59,7 @@ export function QueuedPrompts({
 				</View>
 			) : null}
 			{prompts.map((prompt) => {
-				const quoted = splitQuotedReplies(userMessageText(prompt));
-				const { text, pastes } = parsePastedText(quoted.text);
-				const label = (
-					text || firstLine(pastes[0] ?? quoted.quotes[0] ?? "")
-				).replace(/\n/g, " ");
-				const lines = pastes.reduce((sum, paste) => sum + countLines(paste), 0);
+				const { label, lines } = describePrompt(prompt);
 				return (
 					<View className="flex-row items-center gap-3 py-2.5" key={prompt.id}>
 						<Text

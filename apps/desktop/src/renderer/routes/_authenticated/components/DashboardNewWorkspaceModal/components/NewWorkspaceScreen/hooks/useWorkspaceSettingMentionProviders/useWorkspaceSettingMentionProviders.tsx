@@ -3,9 +3,7 @@ import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
 } from "@superset/chat-ui/PromptInput";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { HiOutlineComputerDesktop, HiOutlineServer } from "react-icons/hi2";
 import { LuBox, LuContainer } from "react-icons/lu";
@@ -36,7 +34,6 @@ export function useWorkspaceSettingMentionProviders({
 }: UseWorkspaceSettingMentionProvidersOptions): ComposerMentionProvider[] {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const { currentDeviceName, otherHosts } = useWorkspaceHostOptions();
 
 	return useMemo(() => {
@@ -91,17 +88,13 @@ export function useWorkspaceSettingMentionProviders({
 						icon: <HiOutlineComputerDesktop className="size-4" />,
 						select: () => onSelectHostId(machineId),
 					},
-					...(cloudEnabled
-						? [
-								{
-									id: "host:cloud",
-									label: t({ message: "Cloud" }),
-									keywords: hostKeywords,
-									icon: <CloudGlyph className="size-4" />,
-									select: () => onSelectHostId(CLOUD_HOST_ID),
-								},
-							]
-						: []),
+					{
+						id: "host:cloud",
+						label: t({ message: "Cloud" }),
+						keywords: hostKeywords,
+						icon: <CloudGlyph className="size-4" />,
+						select: () => onSelectHostId(CLOUD_HOST_ID),
+					},
 					...otherHosts.map((host) => ({
 						id: `host:${host.id}`,
 						label: host.name,
@@ -140,7 +133,6 @@ export function useWorkspaceSettingMentionProviders({
 		onSelectHostId,
 		cloud,
 		machineId,
-		cloudEnabled,
 		currentDeviceName,
 		otherHosts,
 	]);

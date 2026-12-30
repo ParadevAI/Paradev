@@ -16,7 +16,9 @@ import {
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
-export const unstable_settings = { anchor: "(home)" };
+const HOME_SCREEN = "(home)/index";
+
+export const unstable_settings = { anchor: HOME_SCREEN };
 
 const PARENT_SCREENS = [
 	"workspace/[id]/index",
@@ -58,7 +60,18 @@ export default function AuthenticatedLayout() {
 	return (
 		<View className="flex-1">
 			<Stack
-				screenOptions={{ headerShown: false }}
+				screenOptions={({ navigation, route }) => {
+					const routes: { key: string; name: string }[] =
+						navigation.getState().routes;
+					const below =
+						routes[routes.findIndex(({ key }) => key === route.key) - 1];
+					return {
+						headerShown: false,
+						// Home shows no title, so a back button above it has no name to take.
+						headerBackTitle:
+							below?.name === HOME_SCREEN ? t({ message: "Home" }) : undefined,
+					};
+				}}
 				screenLayout={screenLayout}
 				layout={({ state, descriptors, navigation, children }) => (
 					<VisibleScreens state={state} descriptors={descriptors}>
@@ -72,12 +85,34 @@ export default function AuthenticatedLayout() {
 					</VisibleScreens>
 				)}
 			>
-				{/* Root headers are hidden — `title` here only names routes in
-			    back-button long-press menus (otherwise raw route names leak,
-			    e.g. "(home)"). */}
 				<Stack.Screen
-					name="(home)"
-					options={{ title: t({ message: "Home" }) }}
+					name={HOME_SCREEN}
+					options={{ ...pageScreenOptions, title: "" }}
+				/>
+				<Stack.Screen
+					name="(home)/search"
+					options={sheetScreenOptions({
+						...pageScreenOptions,
+						title: t({ message: "Search" }),
+						sheetAllowedDetents: [1.0],
+						sheetGrabberVisible: true,
+					})}
+				/>
+				<Stack.Screen
+					name="(home)/filter"
+					options={sheetScreenOptions({
+						headerShown: false,
+						sheetAllowedDetents: [1.0],
+						sheetGrabberVisible: true,
+					})}
+				/>
+				<Stack.Screen
+					name="(home)/new-session"
+					options={sheetScreenOptions({
+						headerShown: false,
+						sheetAllowedDetents: [1.0],
+						sheetGrabberVisible: true,
+					})}
 				/>
 				<Stack.Screen
 					name="voice/index"
@@ -169,6 +204,15 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Organization" }))}
 				/>
 				<Stack.Screen
+					name="settings/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.6, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="settings/hosts"
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
@@ -246,18 +290,9 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
-					name="workspace/[id]/sessions"
-					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
-						sheetGrabberVisible: true,
-						...sheetHeaderOptions,
-						title: t({ message: "Sessions" }),
-					})}
-				/>
-				<Stack.Screen
 					name="workspace/[id]/new-session"
 					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
+						sheetAllowedDetents: sheetDetents([0.75]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 						title: t({
@@ -266,9 +301,34 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/switch-account"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Switch account" }),
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/queued"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-settings"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/chat-permissions"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.4]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 					})}
@@ -285,6 +345,14 @@ export default function AuthenticatedLayout() {
 					name="workspace/[id]/pull-requests"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/pages"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 					})}

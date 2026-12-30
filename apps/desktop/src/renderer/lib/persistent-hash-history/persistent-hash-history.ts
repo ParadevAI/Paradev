@@ -192,7 +192,36 @@ export function createPersistentHashHistory(): PersistentHashHistory {
 		},
 	});
 
+	// TanStack checks push and replace. Browser history checks the other
+	// directions on popstate, which this in-memory stack never receives.
+	const { back, forward, go } = history;
+	const move = async (
+		offset: number,
+		action: "BACK" | "FORWARD" | "GO",
+		ignoreBlocker: boolean | undefined,
+		commit: () => void,
+	) => {
+		const target = Math.min(Math.max(index + offset, 0), entries.length - 1);
+		if (target !== index && !ignoreBlocker && blockers.length) {
+			const currentLocation = history.location;
+			const nextLocation = parseHref(entries[target], states[target]);
+			for (const { blockerFn } of blockers) {
+				if (await blockerFn({ currentLocation, nextLocation, action })) return;
+			}
+			if (history.location !== currentLocation) return;
+		}
+		commit();
+	};
+
 	return Object.assign(history, {
+		back: (options?: Parameters<typeof back>[0]) =>
+			void move(-1, "BACK", options?.ignoreBlocker, () => back(options)),
+		forward: (options?: Parameters<typeof forward>[0]) =>
+			void move(1, "FORWARD", options?.ignoreBlocker, () => forward(options)),
+		go: (offset: number, options?: Parameters<typeof go>[1]) =>
+			void move(offset, "GO", options?.ignoreBlocker, () =>
+				go(offset, options),
+			),
 		getEntries: (): HistoryEntry[] =>
 			entries.map((path, i) => ({
 				path,

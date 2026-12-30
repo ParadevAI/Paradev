@@ -7,15 +7,20 @@ import {
 	readdirSync,
 	readFileSync,
 	readlinkSync,
+	rmSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
-import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import {
+	BOOT_PHASE_FAMILIES,
+	parseBootStamps,
+} from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
+import { AGENT_TOOLS } from "./agent-tools";
 
 const boot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-boot"),
@@ -283,6 +288,119 @@ mv() { return 1; }`),
 		);
 	});
 
+	test("a wake drops the upper's copy of the trust store, so the firewall's new CA comes from the lower", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const end = overlayRoot.indexOf("\n# A large /tmp", start);
+		const prepareUpper = overlayRoot
+			.slice(start, end)
+			.replace("os.setxattr(", "(lambda *_: None)(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-trust-store-"));
+		const upper = join(fs, "upper");
+		for (const file of [
+			"etc/ssl/certs/ca-certificates.crt",
+			"etc/ssl/certs/java/cacerts",
+			"etc/pki/ca-trust/source/blocklist/vercel-untrusted-roots.pem",
+			"etc/ssl/certs/my-company-ca.pem",
+		]) {
+			mkdirSync(join(upper, file, ".."), { recursive: true });
+			writeFileSync(join(upper, file), "x");
+		}
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					UPPER: upper,
+					SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+					SUPERSET_USER_HOME: "/home/ubuntu",
+					SUPERSET_WORKSPACE_DIR: "/workspace",
+					SUPERSET_OVERLAY_SHARED_DIRS: "/etc/superset /etc/codex",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(result.status).toBe(0);
+		expect(readdirSync(join(upper, "etc/ssl/certs")).sort()).toEqual([
+			"java",
+			"my-company-ca.pem",
+		]);
+		expect(readdirSync(join(upper, "etc/ssl/certs/java"))).toEqual([]);
+		expect(existsSync(join(upper, "etc/pki/ca-trust"))).toBe(false);
+	});
+
+	test("prepare_upper removes stale agent links and clears their opaque parents, leaving the lower links intact", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const prepareUpper = overlayRoot
+			.slice(start, overlayRoot.indexOf("\n# A large /tmp", start))
+			.replace("os.setxattr(", "(lambda *_: None)(")
+			.replace("os.removexattr(", "(lambda path, _: print(path))(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-agents-"));
+		const upper = join(fs, "upper");
+		const lower = join(fs, "lower");
+		const agents = join(fs, "agents");
+		for (const dir of [upper, lower]) {
+			mkdirSync(join(dir, "usr/local/bin"), { recursive: true });
+		}
+		mkdirSync(agents);
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const target = `${agents}/agy/${"a".repeat(64)}/antigravity`;
+		symlinkSync(target, join(lower, "usr/local/bin/agy"));
+		symlinkSync("/missing/old-agent", join(upper, "usr/local/bin/agy"));
+		writeFileSync(join(upper, "usr/local/keep"), "keep");
+		const run = () =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						UPPER: upper,
+						SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+						SUPERSET_AGENTS_DIR: agents,
+						SUPERSET_USER_HOME: "/home/ubuntu",
+						SUPERSET_WORKSPACE_DIR: "/workspace",
+						SUPERSET_OVERLAY_SHARED_DIRS: "",
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run().status).toBe(0);
+		for (const invalid of ["{", "null", "{}"]) {
+			writeFileSync(join(agents, "manifest.json"), invalid);
+			expect(run().status).toBe(0);
+		}
+		expect(readlinkSync(join(upper, "usr/local/bin/agy"))).toBe(
+			"/missing/old-agent",
+		);
+		writeFileSync(
+			join(agents, "manifest.json"),
+			JSON.stringify([
+				{ name: "agy", sha: "a".repeat(64), bin: "antigravity" },
+				{ name: "../keep" },
+				{ name: "" },
+				null,
+			]),
+		);
+		const result = run();
+		expect(result).toMatchObject({ status: 0, stderr: "" });
+		for (const parent of ["usr/local/bin", "usr/local", "usr"]) {
+			expect(result.stdout.split("\n")).toContain(join(upper, parent));
+		}
+		expect(readdirSync(join(upper, "usr/local/bin"))).toEqual([]);
+		expect(readlinkSync(join(lower, "usr/local/bin/agy"))).toBe(target);
+		expect(readFileSync(join(upper, "usr/local/keep"), "utf8")).toBe("keep");
+	});
+
 	const rootfsPass = () => {
 		const start = boot.indexOf("installed=");
 		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
@@ -384,7 +502,15 @@ link_agents`,
 
 	test("memguard ranks the box above sessions above everything else, and never pid 1", () => {
 		expect(memguard).toMatch(/host_pid.*\n\s*want=-900/);
-		expect(memguard).toMatch(/claude.*codex.*\n\s*want=-300/);
+		const sessionBranch = /elif \[\[(.*?)\]\]; then\n\s*want=-300/.exec(
+			memguard,
+		)?.[1];
+		expect(sessionBranch).toBeDefined();
+		for (const tool of AGENT_TOOLS) {
+			for (const comm of new Set([tool.name, basename(tool.bin)])) {
+				expect(sessionBranch).toContain(`"$comm" == ${comm}`);
+			}
+		}
 		expect(memguard).toMatch(
 			/Xvnc.*xfce4-session.*xfwm4.*websockify.*\n\s*want=-300/,
 		);
@@ -447,6 +573,49 @@ link_agents`,
 		const ready = boot.indexOf('/checkout.ready" && start_hook');
 		expect(ready).toBeGreaterThan(rest);
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
+	});
+
+	test("the start hook stamps a failed start only when host-service has not stamped the exit", () => {
+		const start = boot.indexOf("start_hook() {");
+		const block = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const runDir = mkdtempSync(join(tmpdir(), "start-hook-stamp-"));
+		writeFileSync(join(runDir, "host-service.ready"), "");
+		const stamps = (outcome: object | null) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "$*"; }
+curl() {
+	case "$*" in
+		*sandbox.status*) echo '"environmentPushed":true' ;;
+		*) [ -n "$ANSWER" ] && echo "$ANSWER" ;;
+	esac
+}
+${block}start_hook`,
+				],
+				{
+					encoding: "utf8",
+					env: {
+						PATH: process.env.PATH,
+						SUPERSET_RUN_DIR: runDir,
+						SUPERSET_HOST_SERVICE_PORT: "1",
+						HOST_SERVICE_SECRET: "secret",
+						ANSWER: outcome
+							? JSON.stringify({ result: { data: { json: outcome } } })
+							: "",
+					},
+				},
+			).stdout.trim();
+		expect(stamps({ started: true, pid: 42 })).toBe("hook.started pid=42");
+		expect(
+			stamps({ started: false, reason: "failed", exitCode: 127, log: "a|b" }),
+		).toBe("");
+		expect(stamps({ started: false, reason: "failed", log: "no pty" })).toBe(
+			"hook.start.failed",
+		);
+		expect(stamps(null)).toBe("hook.start.failed no answer from host-service");
 	});
 
 	describe("on an overlay root", () => {
@@ -572,6 +741,60 @@ after_host_passes`,
 		expect(verdict("")).toBe(false);
 	});
 
+	describe("a checkout that finds index.lock", () => {
+		const helpers = ["release_index_lock", "checkout_fetched"].map(
+			(name) =>
+				new RegExp(`^${name}\\(\\) \\{[\\s\\S]*?^\\}$`, "m").exec(boot)?.[0],
+		);
+		const checkout = (before: string) => {
+			const repo = mkdtempSync(join(tmpdir(), "index-lock-"));
+			try {
+				const run = Bun.spawnSync([
+					"bash",
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp $*"; }
+as_user() { "$@"; }
+${helpers.join("\n")}
+git -C "$1" init -q -b main
+git -C "$1" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m first
+git -C "$1" rev-parse HEAD > "$1/.git/FETCH_HEAD"
+lock="$1/.git/index.lock"
+${before}
+checkout_fetched "$1" probe 2>/dev/null
+echo "exit $? on $(git -C "$1" branch --show-current)"
+wait
+[ -e "$lock" ] && echo "lock left"`,
+					"-",
+					repo,
+				]);
+				return run.stdout.toString().trim().split("\n");
+			} finally {
+				rmSync(repo, { recursive: true, force: true });
+			}
+		};
+
+		test("removes a lock that no process holds, and reclones for any other failure", () => {
+			expect(helpers).not.toContain(undefined);
+			expect(checkout('touch "$lock"')).toEqual([
+				"stamp checkout.lock.removed",
+				"exit 0 on probe",
+			]);
+			expect(checkout('rm "$1/.git/FETCH_HEAD"')).toEqual(["exit 1 on main"]);
+		});
+
+		test.skipIf(process.platform !== "linux")(
+			"waits for a live git to release its lock",
+			() => {
+				expect(
+					checkout(
+						'( exec 3>> "$lock"; sleep 0.4; [ -e "$lock" ] && echo "still locked"; rm "$lock" ) &\nsleep 0.1',
+					),
+				).toEqual(["still locked", "exit 0 on probe"]);
+			},
+		);
+	});
+
 	test("contract.sh sets every SUPERSET_ variable the overlay script reads under set -u", () => {
 		const contract = renderContractShell();
 		const text = readFileSync(
@@ -636,4 +859,29 @@ describe("the log lines host-service reads", () => {
 			},
 		]);
 	});
+});
+
+test("the drive's and the upper's mount options reach the boot row as phases", () => {
+	for (const script of [boot, overlayRoot]) {
+		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
+		const opts = (findmnt: string) =>
+			spawnSync(
+				"bash",
+				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
+				{ encoding: "utf8" },
+			).stdout;
+		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
+			"rw.relatime.data-ordered.errors-remount-ro",
+		);
+		expect(opts("return 1")).toBe("unknown");
+		expect(
+			parseBootStamps(
+				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
+			).map((stamp) => stamp.phase),
+		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
+	}
+	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
+		boot.indexOf('stamp "boot.start'),
+	);
+	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
 });

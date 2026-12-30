@@ -16,5 +16,6 @@ export {
 	recordReplacedGolden,
 	recordTemplateSave,
 	restoreGolden,
+	shownInHistory,
 	undeletedGoldens,
 } from "./store";

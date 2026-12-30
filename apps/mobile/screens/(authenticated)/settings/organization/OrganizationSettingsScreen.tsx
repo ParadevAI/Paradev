@@ -1,34 +1,40 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
-import { useSession } from "@/lib/auth/client";
+import { queryAnswer } from "@/lib/query";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { OrganizationAvatar } from "@/screens/(authenticated)/components/OrganizationAvatar";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
-import { useOrgMembers } from "@/screens/(authenticated)/hooks/useOrgMembers";
+import { useOrgMembersQuery } from "@/screens/(authenticated)/hooks/useOrgMembers";
 import { UserAvatar } from "../components/UserAvatar";
 
 export function OrganizationSettingsScreen() {
+	const { t } = useLingui();
 	const theme = useTheme();
 	const router = useRouter();
-	const { refetch } = useSession();
 	const {
 		organizations,
 		activeOrganization,
 		activeOrganizationId,
 		switchOrganization,
 	} = useOrganizations();
-	const members = useOrgMembers();
+	const membersQuery = useOrgMembersQuery();
+	const membersAnswer = queryAnswer([membersQuery]);
 
 	const memberRows = useMemo(
-		() => [...members].sort((a, b) => a.user.name.localeCompare(b.user.name)),
-		[members],
+		() =>
+			[...(membersQuery.data ?? [])].sort((a, b) =>
+				a.user.name.localeCompare(b.user.name),
+			),
+		[membersQuery.data],
 	);
 
 	// 24pt (px-6) on a phone; a centered column on iPad.
@@ -87,7 +93,7 @@ export function OrganizationSettingsScreen() {
 						}
 						onPress={() => {
 							router.dismissAll();
-							void switchOrganization(organization.id).then(() => refetch());
+							void switchOrganization(organization.id);
 						}}
 						isLast={index === organizations.length - 1}
 					/>
@@ -98,6 +104,17 @@ export function OrganizationSettingsScreen() {
 				>
 					<Trans>Members</Trans>
 				</Text>
+				{membersAnswer === "loading" ? (
+					<View className="items-center py-6">
+						<Spinner />
+					</View>
+				) : null}
+				{membersAnswer === "failed" ? (
+					<LoadFailedNotice
+						message={t({ message: "Could not load members." })}
+						onRetry={() => void membersQuery.refetch()}
+					/>
+				) : null}
 				{memberRows.map((row, index) => (
 					<ListRow
 						key={row.id}

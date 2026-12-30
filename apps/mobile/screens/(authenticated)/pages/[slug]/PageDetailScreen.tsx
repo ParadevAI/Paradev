@@ -350,17 +350,23 @@ export function PageDetailScreen({
 							: errorCopy(pageError)}
 					</Text>
 					{pageError && !offline ? (
-						<Button
-							className="mt-6"
-							variant="secondary"
-							onPress={() => {
-								void WebBrowser.openBrowserAsync(pageUrlForSlug(slug));
-							}}
-						>
-							<Text>
-								<Trans>Open in browser</Trans>
-							</Text>
-						</Button>
+						<View className="mt-6 flex-row gap-3">
+							<Button onPress={() => void page.refetch()}>
+								<Text>
+									<Trans>Try again</Trans>
+								</Text>
+							</Button>
+							<Button
+								variant="secondary"
+								onPress={() => {
+									void WebBrowser.openBrowserAsync(pageUrlForSlug(slug));
+								}}
+							>
+								<Text>
+									<Trans>Open in browser</Trans>
+								</Text>
+							</Button>
+						</View>
 					) : null}
 				</View>
 			) : null}

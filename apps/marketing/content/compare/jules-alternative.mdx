@@ -2,7 +2,7 @@
 title: "Best Jules Alternatives in 2026"
 description: "Google Jules winds down on December 31, 2026. Jules alternatives such as Paradev, Antigravity, and Codex cloud, by where agents run."
 date: 2026-11-05
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-29
 type: "roundup"
 competitors:
   - jules
@@ -42,7 +42,7 @@ Jules took a GitHub repository, cloned it into a cloud VM, planned the work with
 |---|---|---|---|---|
 | **Jules** | Existing users only; read-only after November 11, 2026 | Google cloud VM | Jules (Gemini) | Proprietary |
 | **Paradev** | Any CLI agent in parallel, locally or in the cloud, with review and automations | Your machine, your hosts, your own Linux server (BYOC), or cloud workspaces | Claude Code, Codex, Gemini CLI, Cursor Agent, Copilot CLI, OpenCode, Amp, custom commands | Open source (MIT) |
-| **Google Antigravity** | Google's agent-first desktop app | Your machine | Antigravity's agent | Proprietary |
+| **Google Antigravity** | Google's agent-first desktop app | Your machine, or Google's cloud with Remote Agents | Antigravity's agent | Proprietary |
 | **Codex cloud** | OpenAI's cloud tasks on a ChatGPT plan | OpenAI cloud, or your machine | Codex | Proprietary app; open-source CLI |
 | **GitHub Copilot** | Cloud sessions inside GitHub | GitHub Actions | Copilot | Proprietary |
 | **Cursor Cloud Agents** | Cloud agents tied to an editor | Cursor cloud VMs | Cursor's agent | Proprietary |
@@ -76,11 +76,11 @@ Most of a Jules setup moves to a new tool by hand:
 
 ### Paradev
 
-Paradev runs any CLI agent, such as Claude Code, Codex, Gemini CLI, Cursor Agent, GitHub Copilot CLI, OpenCode, and Amp, each in its own Git worktree with a persistent terminal session. It uses your own subscriptions and keys, and never proxies model calls. A Changes pane commits, pushes, and opens PRs, and a Pull Requests view shows CI checks and sends line comments back to the agent.
+Paradev runs any CLI agent, such as Claude Code, Codex, Gemini CLI, Cursor Agent, GitHub Copilot CLI, OpenCode, and Amp, each in its own Git worktree with a persistent terminal session. It uses your own subscriptions and keys, and your provider bills you directly. A Changes pane commits, pushes, and opens PRs, and a Pull Requests view shows CI checks and sends line comments back to the agent.
 
 For Jules-style work that continues without you, Paradev has three options:
 
-- **[Cloud workspaces](/cloud).** Paradev runs a cloud sandbox for you, and agents keep working when your laptop is closed. Start from an environment with up to 20 GitHub repositories, variables, secrets, and a region, then pick a machine size. Cloud workspaces are included with Team and Ultra.
+- **[Cloud workspaces](/cloud).** Paradev runs a cloud sandbox for you, and agents keep working when your laptop is closed. Start from an environment with up to 20 GitHub repositories, variables, secrets, and a region, then pick a machine size. Cloud workspaces are included with every paid plan.
 - **[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud).** Run the Paradev host on an x64 or arm64 Linux server in your own cloud account. Your repositories and agent sign-ins stay on that server, and it needs no inbound ports.
 - **Remote Access.** Add any macOS or Linux machine you own as a host.
 
@@ -90,7 +90,7 @@ Automations start work on a schedule or from GitHub, Slack, and Linear events, a
 
 ### Google Antigravity
 
-Antigravity is Google's agent-first desktop app, with a CLI (`agy`) and an SDK. It runs Antigravity's own agent on Gemini and other models, gives each agent a Git worktree, and has background tasks and scheduled Automations. Remote Control lets you drive sessions on your own machines from a web browser. It is free to start, and Google AI Pro and Ultra raise the limits. Google's Jules notice names Antigravity as one of the products that Jules' learnings now shape. Choose it if you want to stay with Google and Gemini.
+Antigravity is Google's agent-first desktop app, with a CLI (`agy`) and an SDK. It runs Antigravity's own agent on Gemini and other models, gives each agent a Git worktree, and has background tasks and scheduled Automations. Remote Control lets you drive sessions on your own machines from a web browser or phone, and [Remote Agents](/compare/run-antigravity-remote-agents-in-parallel) run in Google's cloud on every personal plan. It is free to start, and Google AI Pro and Ultra raise the limits. Google's Jules notice names Antigravity as one of the products that Jules' learnings now shape. Choose it if you want to stay with Google and Gemini.
 
 See [Paradev vs Google Antigravity](/compare/superset-vs-antigravity) or [Best Google Antigravity Alternatives](/compare/antigravity-alternative).
 
@@ -158,7 +158,7 @@ Google's notice describes an export through Jules Tools, the Jules CLI. It saves
 
 ### Is Antigravity the replacement for Jules?
 
-Google says Jules' learnings shape its other products, including Antigravity. The notice does not call Antigravity a replacement or give a migration path. Antigravity is a desktop app that runs agents on your machine.
+Google says Jules' learnings shape its other products, including Antigravity. The notice does not call Antigravity a replacement or give a migration path. Antigravity runs agents on your machine, or in Google's cloud with [Remote Agents](/compare/run-antigravity-remote-agents-in-parallel).
 
 ### What is the best Jules alternative?
 
@@ -170,4 +170,4 @@ Paradev is open source under the MIT License. The Codex CLI is also open source.
 
 ### How much does Paradev cost?
 
-Paradev has a free tier. Pro is {{price:pro}} per user/month, Team is {{price:team}}, and Ultra is {{price:ultra}}. Cloud workspaces are included with Team and Ultra. You pay your agent providers for model usage.
+Paradev has a free tier. Pro is {{price:pro}} per user/month, Team is {{price:team}}, and Ultra is {{price:ultra}}. Cloud workspaces are included with every paid plan. You pay your agent providers for model usage.

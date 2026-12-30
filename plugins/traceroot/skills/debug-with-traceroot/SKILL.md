@@ -1,7 +1,7 @@
 ---
 name: debug-with-traceroot
-description: Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session.
-argument-hint: a trace id or TraceRoot link, a session id, or a description of the bad run
+description: Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its traceroot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session.
+argument-hint: a trace id or traceroot link, a session id, or a description of the bad run
 allowed-tools: mcp__traceroot__list_traces, mcp__traceroot__get_trace, mcp__traceroot__list_sessions, mcp__traceroot__get_session, mcp__traceroot__get_finding_by_trace, mcp__traceroot__get_finding, Bash(git show:*), Bash(git log:*), Bash(git symbolic-ref:*), Bash(git rev-parse:*)
 ---
 

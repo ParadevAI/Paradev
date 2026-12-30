@@ -1,23 +1,17 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLingui } from "@lingui/react/macro";
-import { splitModelCatalog } from "@superset/shared/agent-models";
 import { type Href, Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Pressable, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "@/components/ui/text";
-import { useTheme } from "@/hooks/useTheme";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
-import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
-import { SectionLabel } from "./components/SectionLabel";
+import { AgentOptionsList } from "./components/AgentOptionsList";
 
 /**
  * An agent's launch settings on one screen: the model, with the older pinned
  * releases a level down, and the reasoning effort under it. A pick sticks
- * immediately as the agent's remembered default; "Default" sends nothing and
- * the agent decides.
+ * immediately as the agent's remembered pick.
  */
 export function AgentOptionsScreen({
 	groupHref,
@@ -33,7 +27,6 @@ export function AgentOptionsScreen({
 }) {
 	const { t } = useLingui();
 	const router = useRouter();
-	const theme = useTheme();
 	const insets = useSafeAreaInsets();
 	const { presetId, agentLabel, hostUrl, agent, projectId } =
 		useLocalSearchParams<{
@@ -44,19 +37,14 @@ export function AgentOptionsScreen({
 			agentLabel?: string;
 		}>();
 	const launchPresetId = presetId || null;
-	const {
-		models,
-		model,
-		efforts,
-		effort,
-		defaultModelLabel,
-		defaultEffortLabel,
-	} = useAgentLaunchPreferences(launchPresetId, { hostUrl, agent, projectId });
+	const { models, model, efforts, effort } = useAgentLaunchPreferences(
+		launchPresetId,
+		{ hostUrl, agent, projectId },
+	);
 	const setModel = useNewSessionPreferencesStore((state) => state.setModel);
 	const setEffort = useNewSessionPreferencesStore((state) => state.setEffort);
-	const { inline, groups } = splitModelCatalog(models ?? []);
 
-	const pickModel = (id: string | null) => {
+	const pickModel = (id: string) => {
 		if (!launchPresetId) return;
 		setModel(launchPresetId, id);
 		posthog.capture("new_session_model_selected", {
@@ -64,7 +52,7 @@ export function AgentOptionsScreen({
 			model: id,
 		});
 	};
-	const pickEffort = (id: string | null) => {
+	const pickEffort = (id: string) => {
 		if (!launchPresetId) return;
 		setEffort(launchPresetId, id);
 		posthog.capture("new_session_effort_selected", {
@@ -91,93 +79,25 @@ export function AgentOptionsScreen({
 					onPress={() => router.back()}
 				/>
 			</HeaderToolbar>
-			{models !== undefined ? (
-				<>
-					<SectionLabel label={t({ message: "Model" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						detail={defaultModelLabel}
-						isSelected={model === null}
-						onPress={() => pickModel(null)}
-						phLabel="new-session-model-row"
-					/>
-					{inline.map((option) => (
-						<OptionRow
-							key={option.id}
-							label={option.label}
-							isSelected={option.id === model?.id}
-							onPress={() => pickModel(option.id)}
-							phLabel="new-session-model-row"
-						/>
-					))}
-					{groups.map((group) => (
-						<Pressable
-							key={group}
-							onPress={() =>
-								router.push(
-									groupHref({
-										presetId: launchPresetId ?? "",
-										group,
-										hostUrl,
-										projectId,
-										agent,
-									}),
-								)
-							}
-							className="flex-row items-center gap-2.5 py-2.5"
-							ph-label="new-session-model-group-row"
-						>
-							<Text
-								className="flex-1 text-sm font-medium"
-								style={{ color: theme.foreground }}
-							>
-								{group}
-							</Text>
-							{model?.group === group ? (
-								<>
-									<Text
-										className="text-sm"
-										style={{ color: theme.mutedForeground }}
-									>
-										{model.label}
-									</Text>
-									<Ionicons
-										name="checkmark-circle"
-										size={18}
-										color={theme.primary}
-									/>
-								</>
-							) : null}
-							<Ionicons
-								name="chevron-forward"
-								size={16}
-								color={theme.mutedForeground}
-							/>
-						</Pressable>
-					))}
-				</>
-			) : null}
-			{efforts.length > 0 ? (
-				<>
-					<SectionLabel label={t({ message: "Effort" })} />
-					<OptionRow
-						label={t({ message: "Default" })}
-						detail={model === null ? defaultEffortLabel : undefined}
-						isSelected={effort === null}
-						onPress={() => pickEffort(null)}
-						phLabel="new-session-effort-row"
-					/>
-					{efforts.map((option) => (
-						<OptionRow
-							key={option.id}
-							label={option.label}
-							isSelected={option.id === effort?.id}
-							onPress={() => pickEffort(option.id)}
-							phLabel="new-session-effort-row"
-						/>
-					))}
-				</>
-			) : null}
+			<AgentOptionsList
+				models={models}
+				model={model}
+				efforts={efforts}
+				effort={effort}
+				onPickModel={pickModel}
+				onPickEffort={pickEffort}
+				onOpenGroup={(group) =>
+					router.push(
+						groupHref({
+							presetId: launchPresetId ?? "",
+							group,
+							hostUrl,
+							projectId,
+							agent,
+						}),
+					)
+				}
+			/>
 		</ScrollView>
 	);
 }

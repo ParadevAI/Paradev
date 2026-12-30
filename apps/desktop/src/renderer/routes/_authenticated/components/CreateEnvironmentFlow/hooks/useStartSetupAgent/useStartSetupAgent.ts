@@ -16,11 +16,13 @@ export function useStartSetupAgent() {
 			environment,
 			prompt,
 			agent = defaultAgent,
+			fromOnboarding = false,
 		}: {
 			organizationId: string;
 			environment: { id: string; name: string };
 			prompt: string;
 			agent?: string | null;
+			fromOnboarding?: boolean;
 		}) => {
 			if (!agent) {
 				throw new Error(
@@ -34,6 +36,7 @@ export function useStartSetupAgent() {
 					name: t({ message: `Set up ${environment.name}` }),
 					prompt,
 					agent,
+					...(fromOnboarding ? { fromOnboarding: true } : {}),
 				},
 				{ prompt },
 			);

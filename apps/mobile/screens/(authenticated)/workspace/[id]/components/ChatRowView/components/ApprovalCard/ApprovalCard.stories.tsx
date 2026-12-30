@@ -100,3 +100,50 @@ export const Answered: Story = {
 		},
 	},
 };
+
+export const Deletion: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: "Delete legacy.ts",
+			detail: [
+				{
+					type: "diff",
+					path: "legacy.ts",
+					oldText: "export const legacy = true;\n",
+					newText: "",
+					deleted: true,
+				},
+			],
+		},
+	},
+};
+
+/** The title and the choices wrap onto more lines. */
+export const LongTitleAndOptions: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title:
+				"Run bun run --cwd packages/db db:migrate against the preview branch and restart the API",
+			options: [
+				{ optionId: "allow", label: "Allow once", kind: "allow_once" },
+				{
+					optionId: "session",
+					label: "Allow for this session",
+					kind: "allow_always",
+				},
+				{
+					optionId: "always",
+					label: "Always allow bun run --cwd packages/db in this project",
+					kind: "allow_always",
+				},
+				{
+					optionId: "reject",
+					label: "Reject and tell the agent what to do",
+					kind: "reject_once",
+				},
+			],
+		},
+	},
+};

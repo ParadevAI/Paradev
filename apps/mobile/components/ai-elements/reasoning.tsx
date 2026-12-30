@@ -160,19 +160,20 @@ export type ReasoningTriggerProps = React.ComponentProps<
 	getThinkingMessage?: (isStreaming: boolean, duration?: number) => ReactNode;
 };
 
-const defaultGetThinkingMessage = (isStreaming: boolean, duration?: number) => {
-	if (isStreaming || duration === 0) {
+const defaultGetThinkingMessage = (isStreaming: boolean, seconds?: number) => {
+	if (isStreaming) {
 		return (
 			<Shimmer duration={1}>{i18n._(msg({ message: "Thinking..." }))}</Shimmer>
 		);
 	}
-	if (duration === undefined) {
+	if (seconds === undefined) {
 		return (
 			<Text>
 				<Trans>Thought for a few seconds</Trans>
 			</Text>
 		);
 	}
+	const duration = Math.max(1, seconds);
 	return (
 		<Text>
 			<Plural
@@ -239,16 +240,19 @@ export type ReasoningContentProps = Omit<
 };
 
 export const ReasoningContent = memo(
-	({ className, children, ...props }: ReasoningContentProps) => (
-		<CollapsibleContent className={cn("mt-4", className)} {...props}>
-			<Animated.View
-				entering={FadeIn.duration(200)}
-				exiting={FadeOut.duration(150)}
-			>
-				<MessageResponse>{children}</MessageResponse>
-			</Animated.View>
-		</CollapsibleContent>
-	),
+	({ className, children, ...props }: ReasoningContentProps) => {
+		const { isStreaming } = useReasoning();
+		return (
+			<CollapsibleContent className={cn("mt-4", className)} {...props}>
+				<Animated.View
+					entering={FadeIn.duration(200)}
+					exiting={FadeOut.duration(150)}
+				>
+					<MessageResponse streaming={isStreaming}>{children}</MessageResponse>
+				</Animated.View>
+			</CollapsibleContent>
+		);
+	},
 );
 
 Reasoning.displayName = "Reasoning";

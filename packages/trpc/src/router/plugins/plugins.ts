@@ -13,7 +13,7 @@ import {
 	organizationPluginAccess,
 } from "@superset/shared/plugins";
 import type { TRPCError, TRPCRouterRecord } from "@trpc/server";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { userError } from "../../i18n-error";
 import { AmbiguousConnectionError } from "../../lib/connectors/lookup";
@@ -26,6 +26,7 @@ import {
 } from "../../lib/organization-plugins";
 import { pluginActivationTracking } from "../../lib/plugin-activation";
 import { createTRPCRouter, personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import {
 	requireActiveOrgId,
 	requireActiveOrgMembership,
@@ -519,7 +520,11 @@ const connectionsRouter = {
 						isNull(connections.disconnectedAt),
 					),
 				)
-				.returning({ id: connections.id });
+				.returning({
+					id: connections.id,
+					organizationId: connections.organizationId,
+					connector: connections.connector,
+				});
 
 			if (!row) {
 				throw userError({
@@ -529,6 +534,12 @@ const connectionsRouter = {
 				});
 			}
 			forgetUpstreamTools(row.id);
+			await takeBackLostPlugins({
+				organizationId: row.organizationId,
+				userId: ctx.session.user.id,
+				connector: row.connector,
+				connectionId: row.id,
+			});
 			return { disconnected: input.connectionId };
 		}),
 } satisfies TRPCRouterRecord;
@@ -790,17 +801,41 @@ export const pluginsRouter = createTRPCRouter({
 			).catch(ambiguous);
 			if (!install) throw notInstalled(input.name);
 
-			const [row] = await db
+			const [changed] = await db
 				.update(pluginInstalls)
 				.set({ enabled: input.enabled })
-				.where(eq(pluginInstalls.id, install.id))
-				.returning();
-			if (!row) throw notInstalled(input.name);
+				.where(
+					and(
+						eq(pluginInstalls.id, install.id),
+						ne(pluginInstalls.enabled, input.enabled),
+					),
+				)
+				.returning({ id: pluginInstalls.id });
+
+			if (changed) {
+				pluginActivationTracking(ctx, {
+					userId: ctx.session.user.id,
+					organizationId: ctx.activeOrganizationId,
+				}).enabledSet({
+					plugin: input.name,
+					marketplace: install.marketplace,
+					enabled: input.enabled,
+				});
+			} else {
+				const [unchanged] = await db
+					.select({ id: pluginInstalls.id })
+					.from(pluginInstalls)
+					.where(eq(pluginInstalls.id, install.id))
+					.limit(1);
+				if (!unchanged) throw notInstalled(input.name);
+			}
+			if (!input.enabled)
+				await takeBackLostPlugins({ userId: ctx.session.user.id });
 
 			return {
 				plugin: input.name,
-				marketplace: row.marketplace,
-				enabled: row.enabled,
+				marketplace: install.marketplace,
+				enabled: input.enabled,
 			};
 		}),
 
@@ -827,6 +862,7 @@ export const pluginsRouter = createTRPCRouter({
 				marketplace: result.marketplace,
 				disconnected: result.disconnected,
 			});
+			await takeBackLostPlugins({ userId: ctx.session.user.id });
 			return result;
 		}),
 

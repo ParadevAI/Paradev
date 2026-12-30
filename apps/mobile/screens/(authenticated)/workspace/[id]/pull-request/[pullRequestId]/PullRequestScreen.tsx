@@ -17,10 +17,7 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useReadableInset } from "@/hooks/useReadableInset";
-import {
-	githubAccessFailure,
-	useGithubConnection,
-} from "@/lib/github-connection";
+import { useGithubConnection } from "@/lib/github-connection";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
@@ -31,9 +28,11 @@ import {
 import { PullRequestCard } from "./components/PullRequestCard";
 import { PullRequestDescription } from "./components/PullRequestDescription";
 import { PullRequestHeader } from "./components/PullRequestHeader";
+import { RefreshFailedNotice } from "./components/RefreshFailedNotice";
 import { useAskAgent } from "./hooks/useAskAgent";
 import { useMergePullRequest } from "./hooks/useMergePullRequest";
 import { usePullRequestActions } from "./hooks/usePullRequestActions";
+import { usePullRequestViewMessage } from "./hooks/usePullRequestViewMessage";
 import { usePullRequestRoute } from "./usePullRequestRoute";
 import { type ActionId, isAgentAction } from "./utils/pullRequestState";
 
@@ -44,8 +43,9 @@ export function PullRequestScreen() {
 	const { t } = useLingui();
 	const {
 		detail,
-		isLoading,
+		view,
 		error,
+		isRefetching,
 		refetch,
 		workspaceId,
 		pullNumber,
@@ -87,6 +87,7 @@ export function PullRequestScreen() {
 	});
 	const askAgent = useAskAgent({ workspaceId });
 	const github = useGithubConnection();
+	const message = usePullRequestViewMessage(view);
 
 	const [notice, setNotice] = useState<string | null>(null);
 	const hideNotice = useCallback(() => setNotice(null), []);
@@ -107,7 +108,7 @@ export function PullRequestScreen() {
 		}
 	};
 
-	if (isLoading) {
+	if (view === "loading") {
 		return (
 			<View className="bg-background flex-1 items-center justify-center">
 				<ActivityIndicator />
@@ -115,28 +116,13 @@ export function PullRequestScreen() {
 		);
 	}
 
-	if (error || !detail) {
-		const failure = githubAccessFailure(error);
+	if (view !== "content" || !detail) {
 		return (
 			<View className="bg-background flex-1 items-center justify-center gap-5 px-10">
 				<Text className="text-muted-foreground text-center text-[15px] leading-[21px]">
-					{failure === "not-connected"
-						? t({
-								message:
-									"Connect your GitHub account to load this pull request as you.",
-							})
-						: failure === "no-access"
-							? t({
-									message:
-										"You don't have access to this pull request on GitHub, or it no longer exists.",
-								})
-							: error
-								? t({ message: "Could not load this pull request." })
-								: t({
-										message: "This pull request is no longer available.",
-									})}
+					{message}
 				</Text>
-				{failure === "not-connected" ? (
+				{view === "not-connected" ? (
 					<Pressable
 						accessibilityRole="button"
 						className="bg-primary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
@@ -149,6 +135,17 @@ export function PullRequestScreen() {
 					>
 						<Text className="text-primary-foreground font-medium text-[15px]">
 							{t({ message: "Connect GitHub" })}
+						</Text>
+					</Pressable>
+				) : null}
+				{view === "failed" ? (
+					<Pressable
+						accessibilityRole="button"
+						className="bg-primary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
+						onPress={() => void refetch()}
+					>
+						<Text className="text-primary-foreground font-medium text-[15px]">
+							{t({ message: "Try again" })}
 						</Text>
 					</Pressable>
 				) : null}
@@ -250,6 +247,12 @@ export function PullRequestScreen() {
 					<RefreshControl onRefresh={onPullToRefresh} refreshing={pulling} />
 				}
 			>
+				{error ? (
+					<RefreshFailedNotice
+						onRetry={() => void refetch()}
+						retrying={isRefetching}
+					/>
+				) : null}
 				<PullRequestHeader
 					onOpenFiles={() =>
 						router.push({

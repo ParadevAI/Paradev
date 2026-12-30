@@ -1,6 +1,6 @@
 ---
 name: contribute
-description: Set up a Paradev (formerly Superset) open-source contribution, from forking and cloning paradevai/paradev through local dev setup and the repo's rules to a merge-ready PR. Use when the user wants to contribute to Paradev, fix a Paradev bug themselves, add a feature to Paradev, or prepare a PR against paradevai/paradev.
+description: Guide open-source contributions to Paradev (formerly Superset). Use when setting up a fork, fixing a bug, adding a feature, or preparing a PR for paradevai/paradev.
 argument-hint: what they want to contribute
 allowed-tools: Bash(gh:*) Bash(bun:*) Bash(git:*)
 ---
@@ -34,4 +34,7 @@ This skill is local-only: it needs `git`, `gh` and `bun` on this machine, and th
 
 ## 4. Open it
 
-`gh pr create` against `paradevai/paradev` `main`, fill in the PR template honestly (what you ran, what you clicked, what's covered by tests), and report the PR URL back to the user.
+`gh pr create` against `paradevai/paradev` `main` and fill in the PR template honestly (what you ran, what you clicked, what's covered by tests).
+
+Follow the [CLA check](https://github.com/paradevai/paradev/blob/main/AGENTS.md#cla-check) and always share the PR URL.
+Only post a signature with the contributor's explicit approval.

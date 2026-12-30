@@ -1,0 +1,22 @@
+---
+title: Better Stack
+seoTitle: Better Stack Plugin
+description: "Investigate incidents, logs, metrics, traces and errors in Better Stack from your coding agent, and manage uptime monitors, on-call schedules and status pages."
+---
+
+Investigate incidents, logs, metrics, traces and errors in Better Stack, and manage uptime monitors, on-call schedules and status pages.
+
+## MCP Server
+
+Tools come from Better Stack's own MCP server at `https://mcp.betterstack.com`. Paradev proxies each call and adds your credentials. Better Stack decides which tools the server offers. See [Better Stack's MCP docs](https://betterstack.com/docs/getting-started/integrations/mcp/) and the [tool list](https://betterstack.com/docs/mcp/tools/) for the current set.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Better Stack in your browser. Paradev registers itself with Better Stack when you connect, so there is no app to set up first. |
+| API token | Paste a Global API token from Better Stack's **API tokens** page. A read-only token gives the agent the read-only tools only. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+When you connect, Paradev reads your teams from Better Stack's teams API. It stores the organization ID of your first team as the account ID, and shows the name of that team as the connection label. Your role must let you see teams (Member or higher).

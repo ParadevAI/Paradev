@@ -94,7 +94,7 @@ function workspace(
 		pendingTransaction: null,
 		isMine: null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 	};
 }
 const pinnedWorkspaces = [
@@ -113,6 +113,7 @@ const groups: DashboardSidebarProject[] = [
 		createdAt: new Date(0),
 		updatedAt: new Date(0),
 		isCollapsed: true,
+		groupId: null,
 		children: [
 			{
 				type: "workspace",

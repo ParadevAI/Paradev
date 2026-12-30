@@ -1,14 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { transitionCloudWorkspace } from "./transition";
 
 const written: Record<string, unknown>[] = [];
+const wheres: SQL[] = [];
 stub(db, {
 	update: () => ({
 		set: (values: Record<string, unknown>) => {
 			written.push(values);
-			return { where: () => ({ returning: async () => [{ id: "ws_1" }] }) };
+			return {
+				where: (where: SQL) => {
+					wheres.push(where);
+					return { returning: async () => [{ id: "ws_1" }] };
+				},
+			};
 		},
 	}),
 });
@@ -35,6 +43,19 @@ describe("transitionCloudWorkspace", () => {
 				deletedAt: null,
 				status: "asleep",
 			},
+		]);
+	});
+
+	test("an archive with no `from` leaves every status but archived", async () => {
+		wheres.length = 0;
+		await transitionCloudWorkspace({ id: "ws_1", to: "archived" });
+		const { params } = new PgDialect().sqlToQuery(wheres[0] as SQL);
+		expect(params).toEqual([
+			"ws_1",
+			"provisioning",
+			"awake",
+			"asleep",
+			"failed",
 		]);
 	});
 });

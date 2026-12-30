@@ -11,7 +11,6 @@ import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
 import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDot";
 import { Chip } from "./components/Chip";
 import { CloudFilterChips } from "./components/CloudFilterChips";
-import { NeedsMeChip } from "./components/NeedsMeChip";
 
 interface ScopeBarProps {
 	scope: WorkspaceScope;
@@ -20,7 +19,6 @@ interface ScopeBarProps {
 	sortLabel: string | null;
 	onPressScope: () => void;
 	onPressSort: () => void;
-	needsMe: { count: number; active: boolean; onPress: () => void } | null;
 }
 
 /**
@@ -41,7 +39,6 @@ export function ScopeBar({
 	sortLabel,
 	onPressScope,
 	onPressSort,
-	needsMe,
 }: ScopeBarProps) {
 	const cloud = scope === "cloud";
 	return (
@@ -69,16 +66,7 @@ export function ScopeBar({
 						onPress={onPressScope}
 					/>
 				) : null}
-				{needsMe ? (
-					<Animated.View layout={CHIP_LAYOUT}>
-						<NeedsMeChip
-							count={needsMe.count}
-							active={needsMe.active}
-							onPress={needsMe.onPress}
-						/>
-					</Animated.View>
-				) : null}
-				{cloud && !needsMe?.active ? (
+				{cloud ? (
 					<Animated.View
 						className="flex-row items-center gap-2"
 						entering={CHIP_IN}
@@ -88,7 +76,7 @@ export function ScopeBar({
 						<CloudFilterChips />
 					</Animated.View>
 				) : null}
-				{sortLabel && !needsMe?.active ? (
+				{sortLabel ? (
 					<Animated.View
 						entering={CHIP_IN}
 						exiting={CHIP_OUT}

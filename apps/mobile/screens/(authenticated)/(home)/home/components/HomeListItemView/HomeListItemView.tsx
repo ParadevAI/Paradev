@@ -8,7 +8,6 @@ import { CloudWorkspaceRow } from "../CloudWorkspaceRow";
 import { FolderSectionHeader } from "../FolderSectionHeader";
 import { HostLabel } from "../HostLabel";
 import { HostOfflineView } from "../HostOfflineView";
-import { PlaceEmptyNote } from "../PlaceEmptyNote";
 import { ProjectSectionHeader } from "../ProjectSectionHeader";
 import { SectionLabel } from "../SectionLabel";
 import { HostListRow } from "./components/HostListRow";
@@ -28,8 +27,6 @@ export function HomeListItemView({
 	switch (item.kind) {
 		case "sectionLabel":
 			return <SectionLabel label={item.label} first={item.first} />;
-		case "placeEmpty":
-			return <PlaceEmptyNote label={item.label} />;
 		case "placeLabel":
 			return (
 				<HostLabel
@@ -55,15 +52,14 @@ export function HomeListItemView({
 			return (
 				<CloudWorkspaceRow
 					row={item.row}
+					repoFullName={context.cloudRepoFullName(item.row.id)}
+					showRepo={item.outsideProject}
 					pullRequest={context.cloudPullRequest(item.row.id)}
 					viewerId={context.viewerId}
 					cache={context.cloudCache}
 					onCopied={context.onCopied}
 					card={card}
-					detail={item.detail}
 					grouped={item.grouped}
-					separator={item.separator}
-					stateInLabel={item.stateInLabel}
 				/>
 			);
 		case "hostOffline":
@@ -147,10 +143,11 @@ export function HomeListItemView({
 								? undefined
 								: () => {
 										tap();
-										context.onNewWorkspace(
-											isNoProject ? null : item.projectId,
-											item.machineId,
-										);
+										const target = item.target ?? {
+											machineId: item.machineId,
+											projectId: isNoProject ? null : item.projectId,
+										};
+										context.onNewWorkspace(target.projectId, target.machineId);
 									}
 						}
 					/>

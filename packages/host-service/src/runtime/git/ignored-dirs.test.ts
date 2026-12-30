@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { simpleGit } from "simple-git";
-import { listGitIgnoredDirs } from "./ignored-dirs";
+import { failureReason, listGitIgnoredDirs } from "./ignored-dirs";
 
 const tempRoots: string[] = [];
 
@@ -46,7 +46,9 @@ describe("listGitIgnoredDirs", () => {
 	test("rejects for a non-git directory, so the watcher keeps its prune", async () => {
 		const dir = await mkdtemp(path.join(tmpdir(), "ignored-dirs-plain-"));
 		tempRoots.push(dir);
-		await expect(listGitIgnoredDirs(dir)).rejects.toThrow();
+		await expect(listGitIgnoredDirs(dir)).rejects.toThrow(
+			/^git ls-files failed: exit 128: fatal: not a git repository/,
+		);
 	});
 
 	test("reports the on-disk casing when the .gitignore rule differs in case", async () => {
@@ -95,5 +97,21 @@ describe("listGitIgnoredDirs", () => {
 
 		expect(ignored.some((entry) => entry.startsWith("dist"))).toBe(false);
 		expect(ignored).toContain("fully");
+	});
+});
+
+describe("failureReason", () => {
+	test("names the timeout, the signal or the exit, never the command line", () => {
+		const cmd = "git ls-files -- private/dir";
+		expect(failureReason({ cmd, killed: true, signal: "SIGTERM" }, 3_000)).toBe(
+			"timed out after 3000ms",
+		);
+		expect(
+			failureReason({ cmd, killed: false, signal: "SIGKILL" }, 3_000),
+		).toBe("killed by SIGKILL");
+		expect(
+			failureReason({ cmd, code: 128, stderr: "fatal: bad\nmore" }, 3_000),
+		).toBe("exit 128: fatal: bad");
+		expect(failureReason({ cmd, code: "ENOBUFS" }, 3_000)).toBe("ENOBUFS");
 	});
 });

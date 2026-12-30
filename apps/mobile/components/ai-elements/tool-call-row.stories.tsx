@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { Image } from "expo-image";
 import { SearchIcon, TerminalIcon, WrenchIcon } from "lucide-react-native";
 import { Pressable, View } from "react-native";
+import { LOGO_IMAGE } from "@/.rnstorybook/fixtures/images";
 import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { Text } from "@/components/ui/text";
 
@@ -27,6 +29,17 @@ export const Default: Story = {
 			/>
 		</View>
 	),
+};
+
+export const LargeTitle: Story = {
+	args: {
+		title: (
+			<Text className="shrink text-4xl" numberOfLines={1}>
+				Morning brief
+			</Text>
+		),
+		children: <Text>Scheduled run</Text>,
+	},
 };
 
 export const Expandable: Story = {
@@ -105,6 +118,57 @@ export const WithStatusAndHeaderExtra: Story = {
 					</Text>
 				</View>
 			</ToolCallRow>
+		</View>
+	),
+};
+
+export const FailedWithDetails: Story = {
+	render: () => (
+		<View className="w-full">
+			<ToolCallRow
+				description="bun run typecheck"
+				icon={TerminalIcon}
+				isError
+				title="Bash"
+			>
+				<Text className="py-1.5 pl-2 font-mono text-muted-foreground text-xs">
+					src/router/workspace.ts(42,18): error TS2345
+				</Text>
+			</ToolCallRow>
+		</View>
+	),
+};
+
+export const LongDescription: Story = {
+	render: () => (
+		<View className="w-full">
+			<ToolCallRow
+				description="rg --files-with-matches useLiveQuery apps/desktop/src/renderer packages/ui/src packages/panes/src"
+				icon={SearchIcon}
+				title="Grep"
+			>
+				<Text className="py-1.5 pl-2 font-mono text-muted-foreground text-xs">
+					12 files
+				</Text>
+			</ToolCallRow>
+		</View>
+	),
+};
+
+/** A tool of a known service leads with its brand mark. */
+export const BrandMark: Story = {
+	render: () => (
+		<View className="w-full">
+			<ToolCallRow
+				icon={WrenchIcon}
+				leading={
+					<Image
+						source={{ uri: LOGO_IMAGE }}
+						style={{ borderRadius: 2, height: 12, width: 12 }}
+					/>
+				}
+				title="list_issues"
+			/>
 		</View>
 	),
 };

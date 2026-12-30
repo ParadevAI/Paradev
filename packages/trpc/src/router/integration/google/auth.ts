@@ -237,10 +237,7 @@ export async function googleAuthFor(
 		!row.tokenExpiresAt ||
 		row.tokenExpiresAt.getTime() - Date.now() < REFRESH_BUFFER_MS;
 	if (!row.refreshToken && expiresSoon) {
-		await db
-			.update(connections)
-			.set({ disconnectedAt: new Date(), disconnectReason: "no_refresh_token" })
-			.where(eq(connections.id, connectionId));
+		await markDisconnected(connectionId, "no_refresh_token");
 		throw new Error(`Google connection ${connectionId} disconnected`);
 	}
 

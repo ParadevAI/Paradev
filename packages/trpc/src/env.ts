@@ -46,6 +46,10 @@ export const env = createEnv({
 		POSTHOG_API_KEY: z.string(),
 		POSTHOG_API_HOST: z.string().url().default("https://us.posthog.com"),
 		POSTHOG_PROJECT_ID: z.string(),
+		// Development only: comma-separated PostHog flags read as on, `flag@<distinctId>` for one id.
+		DEV_FEATURE_FLAGS: z.string().optional(),
+		// Development, local Docker runtime only: the context size in tokens at which a function turn's session rolls over.
+		DEV_ROLLOVER_TOKENS: z.coerce.number().int().positive().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
 		NEXT_PUBLIC_POSTHOG_HOST: z
 			.string()
@@ -74,6 +78,8 @@ export const env = createEnv({
 		// Shared with the gate Worker: signs the tickets clients present
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),
+		// Optional: only production sends cloud control lines to Axiom.
+		AXIOM_INGEST_TOKEN: z.string().min(1).optional(),
 		// The gate with `*` where a workspace's `<id>-<port>` label goes, e.g.
 		// https://*.sandbox.supersetusercontent.com; a local wrangler dev has no `*`.
 		SANDBOX_GATE_ORIGIN: z
@@ -89,7 +95,6 @@ export const env = createEnv({
 		// local API sets a public tunnel here, since a box cannot reach localhost.
 		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
-		SAZABI_OTLP_URL_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
 			.optional(),
@@ -108,7 +113,7 @@ export const env = createEnv({
 		// Anthropic key: a plain OPENAI_API_KEY never reaches a cloud box.
 		SERVER_OPENAI_API_KEY: z.string().min(1).optional(),
 		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		REALTIME_URL: z.string().url(),
 		REALTIME_NUDGE_SECRET: z.string().min(1),
 		LINEAR_CLIENT_ID: z.string().min(1),
 		LINEAR_CLIENT_SECRET: z.string().min(1),

@@ -1,6 +1,7 @@
 import type {
 	BackgroundTask,
 	Envelope,
+	SessionGoal,
 	SessionStatus,
 } from "@superset/chat/protocol";
 import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
@@ -17,8 +18,10 @@ import type { AgentLifecycleEventType } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
 import type { SessionAccount } from "../trpc/router/usage/session-account/session-account";
+import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
 import { harnessBinary } from "./acpCatalogue";
+import { recordChatLaunch } from "./chatLaunchTarget";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<
@@ -41,14 +44,21 @@ type BoundChat = {
 	agentSessionId?: string;
 	lastEventType?: AgentLifecycleEventType;
 	lastReply?: string;
+	title?: string;
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts: number;
 	pid?: number;
 	established?: true;
+	recoveryCommandId?: string;
 	account?: SessionAccount;
 	/** How the last turn ended when it did not complete. */
 	endedTurn?: "stopped" | "failed";
 };
+
+/** An agent that can pause its goal starts each further turn for it; Claude waits for a prompt. */
+function startsNextTurnItself(goal: SessionGoal | undefined): boolean {
+	return goal?.status === "active" && goal.actions.includes("pause");
+}
 
 function sameTasks(
 	next: BackgroundTask[],
@@ -71,6 +81,13 @@ function sameTasks(
 }
 
 export type ChatAgentBridge = LiveSessionObserver & {
+	launching(
+		sessionId: string,
+		agent: "codex" | "claude",
+		env: NodeJS.ProcessEnv,
+		command: string,
+		accountKey?: string,
+	): Promise<void>;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
@@ -143,6 +160,17 @@ export function createChatAgentBridge(
 		bindingsChanged(chat.workspaceId);
 	};
 
+	const bind = (chat: BoundChat) => {
+		sessionByTerminal.set(chat.terminalId, chat.sessionId);
+		chatPortTerminalIds.add(chat.terminalId);
+		portManager.upsertSession(
+			chat.terminalId,
+			chat.workspaceId,
+			chat.pid ?? null,
+		);
+		attach(chat);
+	};
+
 	const record = (chat: BoundChat, eventType: AgentLifecycleEventType) => {
 		const occurredAt = Date.now();
 		store(chat, eventType, occurredAt);
@@ -170,7 +198,11 @@ export function createChatAgentBridge(
 		bindingsChanged(chat.workspaceId);
 	};
 
-	const onStatus = (chat: BoundChat, status: SessionStatus) => {
+	const onStatus = (
+		chat: BoundChat,
+		status: SessionStatus,
+		goal: SessionGoal | undefined,
+	) => {
 		if (status !== "starting" && status !== "dead") chat.established = true;
 		const settled = LIFECYCLE_BY_STATUS[status];
 		const eventType =
@@ -186,6 +218,7 @@ export function createChatAgentBridge(
 			recordQuietStop(chat);
 			return;
 		}
+		if (eventType === "Stop" && startsNextTurnItself(goal)) return;
 		record(chat, eventType);
 	};
 
@@ -199,17 +232,27 @@ export function createChatAgentBridge(
 				workspaceId: options.scopeId,
 				agentId,
 				queuedPrompts: 0,
+				recoveryCommandId: options.recoveryCommandId,
 				...(options.resume
 					? { agentSessionId: options.resume.harnessSessionId }
 					: {}),
 			};
 			chats.set(options.sessionId, chat);
-			sessionByTerminal.set(chat.terminalId, options.sessionId);
-			chatPortTerminalIds.add(chat.terminalId);
-			portManager.upsertSession(chat.terminalId, chat.workspaceId, null);
-			attach(chat);
+			if (!chat.recoveryCommandId) bind(chat);
 		},
 
+		async launching(sessionId, agent, env, command, accountKey) {
+			const session = ctx.runtime.chat?.().live.get(sessionId);
+			if (session)
+				await recordChatLaunch(
+					session,
+					agent,
+					env,
+					command,
+					ctx.organizationId,
+					accountKey,
+				);
+		},
 		spawned(sessionId, pid) {
 			const spawnedChat = chats.get(sessionId);
 			if (spawnedChat) spawnedChat.pid = pid;
@@ -226,8 +269,23 @@ export function createChatAgentBridge(
 		},
 
 		published(envelope: Envelope, session: LiveSession) {
-			const chat = current(envelope.sessionId);
+			const chat = chats.get(envelope.sessionId);
 			if (!chat) return;
+			if (chat.recoveryCommandId) {
+				if (
+					!isDurableEnvelope(envelope) ||
+					envelope.event.type !== "item" ||
+					envelope.event.item.kind !== "user_message" ||
+					envelope.event.item.clientId !== chat.recoveryCommandId
+				)
+					return;
+				chat.recoveryCommandId = undefined;
+				chat.established = true;
+				chat.agentSessionId =
+					session.state.harnessSessionId ?? chat.agentSessionId;
+				bind(chat);
+			}
+			if (sessionByTerminal.get(chat.terminalId) !== chat.sessionId) return;
 			if (session.queuedCount !== chat.queuedPrompts) {
 				chat.queuedPrompts = session.queuedCount;
 				ctx.terminalAgentStore.updateChat(chat.terminalId, {
@@ -262,7 +320,7 @@ export function createChatAgentBridge(
 			if (event.type === "turn") {
 				const { status, error } = event.turn;
 				chat.endedTurn =
-					status === "failed" && error?.kind !== "usage_limit"
+					status === "failed"
 						? "failed"
 						: status === "interrupted" && error?.kind !== "host_stopped"
 							? "stopped"
@@ -296,12 +354,24 @@ export function createChatAgentBridge(
 				if (listChanged) bindingsChanged(chat.workspaceId);
 				else bindingsChangedSoon(chat.workspaceId);
 			}
+			const title = event.session.title;
+			if (title && title !== chat.title) {
+				chat.title = title;
+				nameWorkspaceFromChatTitle(
+					ctx,
+					chat.workspaceId,
+					envelope.sessionId,
+					title,
+				).catch((error) => {
+					console.warn("[workspace-title] chat title naming failed", error);
+				});
+			}
 			const harnessSessionId = event.session.harnessSessionId;
 			if (harnessSessionId && harnessSessionId !== chat.agentSessionId) {
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
-			onStatus(chat, event.session.status);
+			onStatus(chat, event.session.status, event.session.goal);
 		},
 
 		closedMidTurn(closed) {

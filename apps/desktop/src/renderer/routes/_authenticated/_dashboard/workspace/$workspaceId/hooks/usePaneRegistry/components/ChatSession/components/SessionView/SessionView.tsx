@@ -3,6 +3,7 @@ import type { SessionClient } from "@superset/chat/client";
 import {
 	deriveQueuedPrompts,
 	runningTurnId as findRunningTurnId,
+	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
@@ -37,10 +38,12 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
+import { authClient } from "renderer/lib/auth-client";
+import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -58,6 +61,7 @@ import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
+import { setupNotice } from "../../utils/setupNotice";
 import { splitOutbox } from "../../utils/splitOutbox";
 import { type StartFailure, startFailure } from "../../utils/startFailure";
 import { unrunPrompt } from "../../utils/unrunPrompt";
@@ -70,27 +74,28 @@ import {
 } from "../Composer";
 import { EnvironmentSetupNotice } from "../EnvironmentSetupNotice";
 import { SessionHeader } from "../SessionHeader";
-import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
-import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
+import {
+	TranscriptPluginsProvider,
+	workspacePluginAccess,
+} from "../Transcript/providers/TranscriptPluginsProvider";
+import type { AccountSwitch, SwitchAccount } from "../UsageAccountMenu";
 import {
 	type DrawerExit,
 	WorkDrawer,
 	type WorkDrawerHandle,
 } from "../WorkDrawer";
+import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
+import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
-import {
-	type SwitchAccount,
-	type SwitchableAgent,
-	UsageLimitNotice,
-} from "./components/UsageLimitNotice";
+import { UsageLimitNotice } from "./components/UsageLimitNotice";
 import { useAgentSignIn } from "./hooks/useAgentSignIn";
 import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
@@ -100,6 +105,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
+import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -182,7 +188,7 @@ export function SessionView({
 	canForkToWorktree?: boolean;
 	onEditMessage?: (request: ChatEditRequest) => void;
 	/** Restarts the agent and sends `prompt` once it is back. */
-	onRestartAndContinue?: (prompt: string) => Promise<boolean>;
+	onRestartAndContinue?: (prompt: UserContent[]) => Promise<boolean>;
 	/** Takes prompts the host refused because the chat's agent is gone; false leaves them to the composer. */
 	onSessionGone?: (prompts: UserContent[][]) => boolean;
 	/** Resolves false when the new chat could not be started. */
@@ -306,7 +312,7 @@ export function SessionView({
 
 	const configOptions = session.snapshot.session?.configOptions;
 
-	usePendingPrompts({
+	const { clientIds: pendingIds } = usePendingPrompts({
 		held: held !== undefined,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
@@ -383,6 +389,13 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
+	const {
+		environment: workspaceEnvironment,
+		workspace,
+		config: environmentConfig,
+		policyAvailable,
+	} = useWorkspaceEnvironmentDetails(workspaceId);
+	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
@@ -458,6 +471,7 @@ export function SessionView({
 	);
 	const {
 		cancelTurn,
+		controlGoal,
 		loadOlder,
 		respondToApproval,
 		sendPrompt,
@@ -536,8 +550,9 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const softSteer = useChatSendMode() === "steer";
+	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
 	const onSend = useMainSend({
-		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
+		approvals: sendApprovals,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -572,6 +587,16 @@ export function SessionView({
 					toast.error(t({ message: "Couldn't stop the background task" }));
 				}),
 		[stopBackgroundTask, t],
+	);
+	const onControlGoal = useCallback(
+		(control: "pause" | "clear") => {
+			void controlGoal(control)
+				.catch(() => false)
+				.then((done) => {
+					if (!done) toast.error(t({ message: "Couldn't update the goal" }));
+				});
+		},
+		[controlGoal, t],
 	);
 	const subagent = useSubagentTarget({
 		client,
@@ -618,7 +643,7 @@ export function SessionView({
 	);
 
 	const onBackgroundSubagent = useMoveToBackground(client);
-	const plugins = usePluginMentionOptions();
+	const plugins = usePluginMentionOptions({ allMarketplaces: true });
 	const childrenByParent = useChildrenByParent(shownSnapshot);
 	const nestedItems = useMemo(
 		() => ({
@@ -667,6 +692,7 @@ export function SessionView({
 				sessionState?.usageLimit !== undefined ||
 				sessionState?.queuePausedByLimit === true,
 			pausedByShutdown: sessionState?.queuePausedByShutdown === true,
+			pausedByRecovery: sessionState?.queuePausedByRecovery === true,
 			actionable: sessionState?.queueControls === true,
 			remove: session.removeQueuedPrompt,
 			resume: session.resumeQueue,
@@ -680,6 +706,7 @@ export function SessionView({
 			sessionState?.usageLimit,
 			sessionState?.queuePausedByLimit,
 			sessionState?.queuePausedByShutdown,
+			sessionState?.queuePausedByRecovery,
 			sessionState?.queueControls,
 			session.removeQueuedPrompt,
 			session.resumeQueue,
@@ -690,42 +717,57 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
-	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const limited = limit !== undefined;
+	const onResumeGoal = useCallback(async () => {
+		try {
+			// A prompt sent while the limit stands waits in the paused queue.
+			if (limited) await respondToUsageLimit("dismiss");
+			sendPrompt([{ type: "text", text: "/goal resume" }]);
+		} catch {
+			toast.error(t({ message: "Couldn't update the goal" }));
+		}
+	}, [limited, respondToUsageLimit, sendPrompt, t]);
+	const target = useWorkspaceHostTarget(workspaceId);
+	const hostUrl = target.status === "ready" ? target.url : null;
+	const pluginAccess = workspacePluginAccess(
+		target,
+		workspace?.createdByUserId,
+		authSession?.user.id,
+		policyAvailable,
+	);
+	const sending = outbox.some((entry) => entry.state === "inflight");
+	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
+		const preset = harness ? presetForAnyHarness(harness) : undefined;
+		if (preset !== "claude" && preset !== "codex") return undefined;
+		return {
+			agent: preset,
+			hostUrl,
+			workspaceId,
+			sessionAccount,
+			onSwitch: sending ? undefined : onSwitchAccount,
+		};
+	}, [harness, hostUrl, workspaceId, sessionAccount, onSwitchAccount, sending]);
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
-		const preset = harness ? presetForAnyHarness(harness) : undefined;
-		const agent: SwitchableAgent | undefined =
-			preset === "claude" ? "claude" : preset === "codex" ? "codex" : undefined;
 		return {
 			limit,
 			respond: respondToUsageLimit,
 			modelLabel: limit.model
 				? modelDisplayName(limit.model, configOptions ?? [])
 				: undefined,
-			agent,
-			hostUrl,
-			sessionAccount,
-			onSwitchAccount,
 		};
-	}, [
-		limit,
-		respondToUsageLimit,
-		harness,
-		configOptions,
-		hostUrl,
-		onSwitchAccount,
-		sessionAccount,
-	]);
+	}, [limit, respondToUsageLimit, configOptions]);
 
 	const heldQueued = held?.queued;
 	const heldLaunched = held?.launched;
 	const heldOutbox = useMemo(
 		() =>
-			heldOutboxEntries(heldQueued ?? [], {
-				launched: heldLaunched,
-				items: snapshotItems,
-			}),
-		[heldLaunched, heldQueued, snapshotItems],
+			heldOutboxEntries(
+				heldQueued ?? [],
+				{ launched: heldLaunched, items: snapshotItems },
+				heldQueued === pendingPrompts ? pendingIds : [],
+			),
+		[heldLaunched, heldQueued, snapshotItems, pendingPrompts, pendingIds],
 	);
 	const transcriptOutbox = useMemo(
 		() =>
@@ -743,6 +785,8 @@ export function SessionView({
 		useAgentSignIn(presetId);
 	const { failureActions, onSetConfigOption, onModelPickerOpenChange } =
 		useFailureRecovery({
+			client,
+			accountSwitch,
 			blocked:
 				!loaded ||
 				booting ||
@@ -765,6 +809,17 @@ export function SessionView({
 	const composerQueue = held ? undefined : promptQueue;
 	const drawerQueue = subagent.target === undefined ? composerQueue : undefined;
 
+	const shownSetupNotice =
+		subagent.target === undefined
+			? setupNotice(workspaceEnvironment, authSession?.user?.id, {
+					targetEnvironmentId: setupEnvironment,
+					turnRunning: runningTurnId !== null,
+					waitsForUser: approvals.some(isBlockingApproval),
+					hasMessages:
+						!loaded || timeline.length > 0 || transcriptOutbox.length > 0,
+				})
+			: null;
+
 	const subagentNotice = subagent.target && (
 		<SubagentNotice
 			agentLabel={agentLabel}
@@ -776,14 +831,18 @@ export function SessionView({
 	);
 	const usageLimitNotice = usageLimit && !held && (
 		<UsageLimitNotice
-			agent={usageLimit.agent}
-			hostUrl={usageLimit.hostUrl}
+			accountSwitch={accountSwitch}
 			limit={usageLimit.limit}
 			modelLabel={usageLimit.modelLabel}
 			onRespond={usageLimit.respond}
-			onSwitchAccount={usageLimit.onSwitchAccount}
-			sessionAccount={usageLimit.sessionAccount}
 		/>
+	);
+	const goal =
+		focusedSubagentId || sessionState?.status === "dead"
+			? undefined
+			: sessionState?.goal;
+	const setupRunningNotice = shownSetupNotice === "running" && (
+		<SetupRunningNotice />
 	);
 
 	// w-full because the pane lays its children out in a row: without it this
@@ -817,9 +876,6 @@ export function SessionView({
 						session={session.snapshot.session}
 					/>
 				)}
-				{setupEnvironment && (
-					<SetupSessionHeader environmentId={setupEnvironment} />
-				)}
 				{session.history !== "loaded" && (
 					<HistoryNotice
 						failed={session.history === "failed"}
@@ -834,7 +890,17 @@ export function SessionView({
 				>
 					<div className="@container relative flex min-h-0 flex-1">
 						<SessionModeProvider value={sessionState?.modeId}>
-							<TranscriptPluginsProvider value={plugins}>
+							<TranscriptPluginsProvider
+								value={plugins}
+								items={shownSnapshot.items}
+								codexEmail={
+									sessionAccount?.agent === "codex"
+										? sessionAccount.email
+										: undefined
+								}
+								access={pluginAccess}
+								environmentConfig={environmentConfig}
+							>
 								<NestedItemsProvider value={nestedItems}>
 									{focusedSubagentId ? (
 										<SubagentView
@@ -897,10 +963,16 @@ export function SessionView({
 						terminalId={terminalId}
 					/>
 				)}
-				{subagent.target === undefined && (
+				{shownSetupNotice === "offer" && (
 					<EnvironmentSetupNotice
 						workspaceId={workspaceId}
 						onSetUp={insertSetupPrompt}
+					/>
+				)}
+				{!usageLimitNotice && terminalId && (
+					<AccountLimitNotice
+						terminalId={terminalId}
+						workspaceId={workspaceId}
 					/>
 				)}
 				<WorkDrawer
@@ -920,6 +992,7 @@ export function SessionView({
 							</>
 						) : undefined
 					}
+					status={setupRunningNotice || undefined}
 					onExit={returnToComposer}
 					paneRef={paneRef}
 					queue={drawerQueue}
@@ -936,7 +1009,19 @@ export function SessionView({
 					modes={sessionState?.availableModes}
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
+					goal={goal}
+					onControlGoal={onControlGoal}
+					onResumeGoal={onResumeGoal}
 					draftKey={subagent.draftKey}
+					dictationSendTarget={dictationSendTarget({
+						draftKey: subagent.draftKey,
+						session: sessionState,
+						loaded,
+						held: !!holdPrompt,
+						steer: softSteer,
+						runningTurnId: subagent.target ? null : runningTurnId,
+						approvals: subagent.target ? NO_APPROVALS : sendApprovals,
+					})}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}
@@ -959,7 +1044,6 @@ export function SessionView({
 					onFork={onFork ? forkWithTranscript : undefined}
 					canForkToWorktree={canForkToWorktree}
 					onOpenFind={focusedSubagentId ? undefined : openFind}
-					usageLimited={!held && usageLimit !== undefined}
 					workspaceId={workspaceId}
 				/>
 			</ComposerDropZone>

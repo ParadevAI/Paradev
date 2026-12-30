@@ -19,7 +19,7 @@ const workspace = (
 	}) as unknown as HostWorkspaceItem;
 
 const options = {
-	sort: "manual" as const,
+	sort: "created" as const,
 	lifted: new Set<string>(),
 	activityTs: () => 0,
 	rowAttention: () => null,
@@ -46,8 +46,6 @@ const describeItem = (item: HomeListItem) => {
 			return `ws:${item.workspace.id}${item.offline ? ":offline" : ""}`;
 		case "cloudRow":
 			return `cloud:${item.row.id}`;
-		case "placeEmpty":
-			return `empty:${item.label ?? "loading"}`;
 		default:
 			return item.kind;
 	}
@@ -86,6 +84,9 @@ describe("buildHostSection", () => {
 		);
 		expect(items.map(describeItem)).toEqual(["project:demo", "ws:b"]);
 		expect(items[0]).toMatchObject({ count: 1 });
+		expect(items[1]).toMatchObject({
+			groups: { workspaces: [{ id: "a" }, { id: "b" }] },
+		});
 	});
 
 	test("joins the bars of adjacent coloured groups and frees the ends next to anything else", () => {
@@ -145,11 +146,11 @@ describe("buildHostSection", () => {
 		expect(bars).toEqual([
 			["project:one", "none"],
 			["loose", "none"],
-			["group:fix", "free-joined"],
+			["group:docs", "free-joined"],
+			["docs-1", "joined-joined"],
+			["group:fix", "joined-joined"],
 			["fix-1", "joined-joined"],
-			["fix-2", "joined-joined"],
-			["group:docs", "joined-joined"],
-			["docs-1", "joined-free"],
+			["fix-2", "joined-free"],
 			["group:plain", "none"],
 			["plain-1", "none"],
 			["project:two", "none"],

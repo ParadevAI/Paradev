@@ -5,7 +5,7 @@ import { stub } from "../../../test/stub";
 import { env } from "../../env";
 import * as guards from "../../lib/cloud-guards";
 import * as access from "./access";
-import { gateAddress } from "./gate-address";
+import { activeGateTicket, gateAddress } from "./gate-address";
 
 const WORKSPACE_ID = "3f1c2a90-2b1e-4c2e-9a1e-0c7e3f9d1a11";
 let clock = 0;
@@ -19,6 +19,8 @@ const NO_WAIT = {
 
 let rows: ({ status: string; sandboxUrl: string | null } | undefined)[] = [];
 let member = true;
+let event: { banned: boolean; createdAt: Date } | undefined;
+stub(db.query.accountBanEvents, { findFirst: async () => event });
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => {
 		const row = rows.length > 1 ? rows.shift() : rows[0];
@@ -39,7 +41,24 @@ const ticket = (port = 4879) =>
 describe("gateAddress", () => {
 	beforeEach(() => {
 		member = true;
+		event = undefined;
 		clock = 0;
+	});
+
+	test("a ticket cannot survive a ban and lift", async () => {
+		const old = await ticket();
+		event = { banned: true, createdAt: new Date(1) };
+		expect(await activeGateTicket(old)).toBeNull();
+		event = { banned: false, createdAt: new Date(2) };
+		expect(await activeGateTicket(old)).toBeNull();
+		const fresh = await signSandboxGateTicket(env.SANDBOX_GATE_SECRET, {
+			workspaceId: WORKSPACE_ID,
+			userId: "user-1",
+			port: 4879,
+			issuedAtMs: 3,
+			exp: Math.floor(Date.now() / 1000) + 60,
+		});
+		expect(await activeGateTicket(fresh)).not.toBeNull();
 	});
 
 	test("holds a box being made until it is awake, and past the bound says it is still being made", async () => {

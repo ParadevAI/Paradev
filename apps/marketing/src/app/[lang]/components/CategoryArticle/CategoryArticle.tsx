@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { mdxComponents } from "@/app/[lang]/blog/components/mdx-components";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	ArticleJsonLd,
 	BreadcrumbJsonLd,
@@ -104,12 +104,12 @@ export function CategoryArticle({ page }: CategoryArticleProps) {
 						<p className="text-muted-foreground mb-4">
 							<Trans>Ready to try Paradev?</Trans>
 						</p>
-						<Link
+						<LocaleLink
 							href="/"
 							className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-foreground/80 transition-colors border border-border rounded-md px-4 py-2"
 						>
 							<Trans>Get started</Trans>
-						</Link>
+						</LocaleLink>
 					</div>
 				</aside>
 			</article>

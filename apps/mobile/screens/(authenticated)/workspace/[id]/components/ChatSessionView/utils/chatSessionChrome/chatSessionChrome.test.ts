@@ -7,6 +7,7 @@ const attaching = {
 	sessionStatus: undefined,
 	settled: false,
 	connection: "connecting" as const,
+	sandbox: false,
 };
 
 test.each([
@@ -29,6 +30,12 @@ test.each([
 	["dead while empty", { sessionStatus: "dead" as const }, "lost", "ended"],
 	["history arrived", { historyShown: true }, "done", null],
 	["no launch", { hasPlaceholder: false }, null, null],
+	[
+		"cloud box not reached yet",
+		{ settled: true, connection: "closed" as const, sandbox: true },
+		"waiting",
+		null,
+	],
 ])("%s", (_, change, launch, banner) => {
 	expect(chatSessionChrome({ ...attaching, ...change })).toEqual({
 		launch,

@@ -32,7 +32,7 @@ Facts were checked against OpenAI's and OpenCode's own docs on October 13, 2026.
 | **Surfaces** | Terminal, IDE extension, SDK | Terminal UI, desktop app, IDE extension |
 | **Parallel work** | Subagents, `/agents` view | Built-in subagents (General, Explore, Scout) |
 | **Worktrees** | On by default | Not documented |
-| **Cloud** | `codex cloud` tasks, from ChatGPT Plus up | Not documented |
+| **Cloud** | `codex --cloud` tasks, from ChatGPT Plus up | Not documented |
 | **Automation** | `codex exec`, Codex SDK, GitHub Action | Server with `@opencode-ai/sdk` |
 | **Extensions** | MCP, hooks, plugins, skills | MCP |
 | **Platforms** | macOS, Linux, Windows | macOS, Linux, Windows (WSL recommended) |
@@ -59,7 +59,7 @@ Both tools are free to install. Codex comes with any ChatGPT plan, including Fre
 
 ### Cloud and Parallel Work
 
-Codex is stronger here. It has `codex cloud` tasks on ChatGPT Plus and above, worktrees on by default, and an `/agents` view. OpenCode has built-in subagents, but it does not document worktree support or a cloud mode; to isolate separate tasks, you set up worktrees yourself or use a workspace.
+Codex is stronger here. It has `codex --cloud` tasks on ChatGPT Plus and above, worktrees on by default, and an `/agents` view. OpenCode has built-in subagents, but it does not document worktree support or a cloud mode; to isolate separate tasks, you set up worktrees yourself or use a workspace.
 
 ### Surfaces and Extensions
 
@@ -69,7 +69,7 @@ OpenCode ships its own desktop app next to the terminal UI and IDE extension. Co
 
 ## Run Both Side by Side in Paradev
 
-[Paradev](/) runs Codex and OpenCode as built-in agents, each in its own Git worktree and terminal, on your own subscriptions and keys. Create two workspaces from the same branch, start each agent with the same prompt, compare the diffs in the Changes pane, and open a pull request from the better one. You can point OpenCode at an OpenAI model to compare the two harnesses on the same model family. Paradev never proxies model calls. Both agents also work in its [chat interface](https://docs.paradev.com/chat), and Paradev itself is open source under the MIT License, like OpenCode. Worktrees keep working files apart, but they do not sandbox processes or prevent merge conflicts ([docs](https://docs.paradev.com/workspaces)). See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side), [Claude Code vs OpenCode](/compare/claude-code-vs-opencode), and [Multiple OpenCode Agents in Parallel](/compare/multiple-opencode-agents-parallel).
+[Paradev](/) runs Codex and OpenCode as built-in agents, each in its own Git worktree and terminal, on your own subscriptions and keys. Create two workspaces from the same branch, start each agent with the same prompt, compare the diffs in the Changes pane, and open a pull request from the better one. You can point OpenCode at an OpenAI model to compare the two harnesses on the same model family. Your provider bills you directly for model use. Both agents also work in its [chat interface](https://docs.paradev.com/chat), and Paradev itself is open source under the MIT License, like OpenCode. Worktrees keep working files apart, but they do not sandbox processes or prevent merge conflicts ([docs](https://docs.paradev.com/workspaces)). See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side), [Claude Code vs OpenCode](/compare/claude-code-vs-opencode), and [Multiple OpenCode Agents in Parallel](/compare/multiple-opencode-agents-parallel).
 
 ## Which Should You Choose?
 

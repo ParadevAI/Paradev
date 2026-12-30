@@ -25,6 +25,14 @@ function statusOf(error: unknown): number | null {
 		: null;
 }
 
+export function isGithubHttpError(error: unknown): boolean {
+	const status = statusOf(error);
+	return (
+		(status !== null && status >= 400 && status < 600) ||
+		/\bHTTP [45]\d{2}\b/i.test(githubErrorText(error))
+	);
+}
+
 /**
  * REST rate-limit failures are 403/429 responses whose message mentions
  * "rate limit"; gh CLI failures surface the same text without a status.
@@ -95,4 +103,22 @@ export function isGithubNotFoundError(error: unknown): boolean {
 	return /could not resolve to|\bnot found\b|HTTP 404/i.test(
 		githubErrorText(error),
 	);
+}
+
+const REASON_CHARS = 200;
+
+/**
+ * One line that says why a GitHub call failed: the first line of gh's stderr,
+ * or of the message, and the HTTP status. Never the stack or gh's command line.
+ */
+export function githubFailureReason(error: unknown): string {
+	const stderr =
+		isRecord(error) && typeof error.stderr === "string" ? error.stderr : "";
+	const message =
+		isRecord(error) && typeof error.message === "string"
+			? error.message
+			: String(error);
+	const line = (stderr.trim() || message).trim().split("\n")[0] ?? "";
+	const status = statusOf(error);
+	return `${line.slice(0, REASON_CHARS)}${status === null ? "" : ` (status ${status})`}`;
 }

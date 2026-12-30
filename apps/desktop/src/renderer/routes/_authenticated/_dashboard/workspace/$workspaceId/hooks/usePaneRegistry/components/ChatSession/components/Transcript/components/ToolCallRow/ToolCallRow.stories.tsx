@@ -1,7 +1,15 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { TranscriptHarnessProvider } from "../../providers/TranscriptHarnessProvider";
 import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
-import { freezeNow, TOOLS } from "./fixtures";
+import {
+	adminDisabled,
+	freezeNow,
+	reconnectApp,
+	TOOLS,
+	unlinkedAccount,
+} from "./fixtures";
 import {
 	expectEllipsisWhereCut,
 	expectLaidOut,
@@ -93,15 +101,245 @@ export const NoBody: Story = {
 	},
 };
 
+const withLinear: Decorator = (Story) => (
+	<TranscriptPluginsProvider
+		value={[{ name: "linear", displayName: "Linear", description: "" }]}
+	>
+		<Story />
+	</TranscriptPluginsProvider>
+);
+
 export const PluginTool: Story = {
 	args: { item: TOOLS.plugin },
+	decorators: [withLinear],
+};
+
+export const CodexAppFailed: Story = {
+	args: { item: TOOLS.codexAppFailed },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText("list_available_accounts_or_orgs"),
+		).toBeVisible();
+		await openRow(canvasElement, TOOLS.codexAppFailed.title);
+		await expect(
+			await canvas.findByText("Could not load Stripe accounts."),
+		).toBeVisible();
+	},
+};
+
+export const ReconnectApp: Story = {
+	parameters: { paneWidth: NARROW_PANE },
+	args: { item: reconnectApp },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const link = canvas.getByRole("link", { name: "Reconnect in ChatGPT" });
+		await expect(link).toHaveAttribute(
+			"href",
+			"https://chatgpt.com/plugins/plugin_asdk_app_00000000000000000000000000000000",
+		);
+		await openRow(canvasElement, TOOLS.codexAppFailed.title);
+		await expect(link).toBeVisible();
+		await expectLaidOut(canvasElement);
+	},
+};
+
+export const AdminDisabled: Story = {
+	parameters: { paneWidth: NARROW_PANE },
+	args: { item: adminDisabled },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/Your admin disabled this app/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await openRow(canvasElement, adminDisabled.title);
+		await expect(
+			canvas.getByText("Could not load Stripe accounts."),
+		).toBeVisible();
+		await expectLaidOut(canvasElement);
+	},
+};
+
+export const EnvironmentBlocked: Story = {
 	decorators: [
 		(Story) => (
 			<TranscriptPluginsProvider
+				environmentConfig={"[mcp]\nenabled = false"}
 				value={[{ name: "linear", displayName: "Linear", description: "" }]}
 			>
 				<Story />
 			</TranscriptPluginsProvider>
+		),
+	],
+	args: {
+		item: {
+			...TOOLS.plugin,
+			status: "failed",
+			content: [
+				{
+					type: "text",
+					text: JSON.stringify({ error: { code: "PLUGIN_NOT_ALLOWED" } }),
+				},
+			],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByText(/This environment blocks this plugin/),
+		).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+	},
+};
+
+export const DifferentMarketplace: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				environmentConfig={'[mcp]\nallow = ["linear@superset"]'}
+				value={[
+					{
+						name: "linear",
+						marketplace: "organization-demo",
+						displayName: "Linear",
+						description: "",
+					},
+				]}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: {
+		item: {
+			...TOOLS.plugin,
+			status: "failed",
+			rawOutput: {
+				_meta: { "sh.superset/error": { source: "auth", code: "needs_auth" } },
+			},
+		},
+	},
+	play: EnvironmentBlocked.play,
+};
+
+export const UnavailablePolicy: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider value={[]} access="pending">
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: { item: reconnectApp },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.queryByRole("region")).toBeNull();
+		await expect(canvas.getByRole("button")).toBeEnabled();
+	},
+};
+
+export const SharedWorkspaceReconnect: Story = {
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider value={[]} access="owner">
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+	args: { item: reconnectApp },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText(/Ask the workspace owner/)).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+	},
+};
+
+export const MissingAccount: Story = {
+	args: { item: unlinkedAccount },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("The tool reported an unlinked account."),
+		).toBeVisible();
+	},
+};
+
+export const UnverifiedReconnect: Story = {
+	args: {
+		item: {
+			...TOOLS.codexAppFailed,
+			rawOutput: {
+				_meta: {
+					_codex_apps: {
+						connector_auth_failure: {
+							is_auth_failure: true,
+							auth_reason: "reauthentication_required",
+							connector_id: "asdk_app_00000000000000000000000000000000",
+							install_url: "https://example.invalid/redirect",
+						},
+					},
+				},
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await openRow(canvasElement, TOOLS.codexAppFailed.title);
+		await expect(
+			canvas.getByText("Could not load Stripe accounts."),
+		).toBeVisible();
+		await expect(canvas.queryByRole("link")).toBeNull();
+		await expect(canvas.queryByRole("region")).toBeNull();
+	},
+};
+
+export const RejectedCredential: Story = {
+	decorators: [
+		withLinear,
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+	],
+	args: {
+		item: {
+			...TOOLS.plugin,
+			status: "failed",
+			content: [],
+			rawOutput: {
+				_meta: {
+					"sh.superset/error": { source: "auth", code: "credential_rejected" },
+				},
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const link = await within(canvasElement).findByRole("link", {
+			name: "Plugin settings",
+		});
+		await expect(link).toHaveAttribute("href", "/plugins/linear");
+	},
+};
+
+export const PluginToolHyphenated: Story = {
+	args: { item: TOOLS.pluginPdevHyphenated },
+	decorators: [
+		(Story) => (
+			<TranscriptHarnessProvider value="pdev-acp">
+				<TranscriptPluginsProvider
+					value={[
+						{
+							name: "google-calendar",
+							displayName: "Google Calendar",
+							description: "",
+						},
+					]}
+				>
+					<Story />
+				</TranscriptPluginsProvider>
+			</TranscriptHarnessProvider>
 		),
 	],
 };

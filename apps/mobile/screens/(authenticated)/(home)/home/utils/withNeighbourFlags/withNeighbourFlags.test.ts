@@ -23,21 +23,6 @@ const project = (projectId: string): HomeListItem => ({
 });
 
 describe("withNeighbourFlags", () => {
-	test("draws under rows, not under headers or the last row before a label", () => {
-		const items = withNeighbourFlags([
-			label("a"),
-			cloud("1"),
-			cloud("2"),
-			label("b"),
-			cloud("3"),
-		]);
-		expect(
-			items.map((item) =>
-				item.kind === "cloudRow" ? `${item.row.id}:${item.separator}` : "label",
-			),
-		).toEqual(["label", "1:true", "2:false", "label", "3:false"]);
-	});
-
 	test("tightens a project header only right under a section label", () => {
 		const items = withNeighbourFlags([
 			label("host"),

@@ -217,7 +217,6 @@ Paradev는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 �
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | 완전 지원 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | 완전 지원 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | 완전 지원 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 완전 지원 |
 | 그 밖의 모든 CLI 에이전트 | 별도 설정 없이 작동 |
 
 터미널에서 돌아간다면, Paradev에서도 돌아갑니다
@@ -270,7 +269,7 @@ Paradev의 이전 이름은 Superset이었고, 그래서 CLI 명령어가 여전
 <summary>Paradev는 어떤 코딩 에이전트를 지원하나요? 제 구독을 그대로 쓸 수 있나요?</summary>
 <br />
 
-Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, Paradev는 모델 호출을 프록시하지 않습니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
+Paradev는 Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp 등을 기본 지원하며, 다른 CLI 에이전트도 얼마든지 추가할 수 있습니다. Claude Code, Codex, OpenCode, Pi는 채팅으로도 실행할 수 있습니다. 에이전트는 여러분의 구독과 API 키를 사용하며, 요금은 제공자가 직접 청구합니다. [지원 에이전트 문서](https://docs.paradev.com/supported-agents)
 
 </details>
 
@@ -374,7 +373,7 @@ Paradev는 각 브랜치를 자체 worktree에 두고, 각 워크스페이스의
 <summary>원격 머신이나 클라우드에서 코딩 에이전트를 실행하고, 노트북에서 변경 사항을 리뷰할 수 있나요?</summary>
 <br />
 
-네, Paradev 원격 접속(Pro 요금제)을 사용하면 Mac mini나 서버 같은 다른 머신에서 호스팅되는 워크스페이스를 노트북에서 열 수 있습니다. 클라우드 워크스페이스(Team 및 Ultra 요금제)는 각 워크스페이스를 전용 클라우드 머신에서 실행하므로, 노트북을 닫아도 에이전트가 계속 작업합니다. [원격 접속 문서](https://docs.paradev.com/remote-access)
+네, Paradev 원격 접속(Pro 요금제)을 사용하면 Mac mini나 서버 같은 다른 머신에서 호스팅되는 워크스페이스를 노트북에서 열 수 있습니다. 클라우드 워크스페이스(유료 요금제)는 각 워크스페이스를 전용 클라우드 머신에서 실행하므로, 노트북을 닫아도 에이전트가 계속 작업합니다. [원격 접속 문서](https://docs.paradev.com/remote-access)
 
 </details>
 

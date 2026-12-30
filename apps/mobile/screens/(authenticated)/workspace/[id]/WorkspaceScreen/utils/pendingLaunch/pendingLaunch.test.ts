@@ -1,7 +1,18 @@
-import { expect, test } from "bun:test";
+import { beforeEach, expect, test } from "bun:test";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces/stores/pendingCloudCreatesStore";
 import { usePendingPromptsStore } from "../../../stores/pendingPromptsStore";
 import { dropLaunch, launchStage } from "./pendingLaunch";
+
+beforeEach(() => {
+	usePendingCloudCreatesStore.setState(
+		usePendingCloudCreatesStore.getInitialState(),
+		true,
+	);
+	usePendingPromptsStore.setState(
+		usePendingPromptsStore.getInitialState(),
+		true,
+	);
+});
 
 const launch = {
 	sessionId: "chat",

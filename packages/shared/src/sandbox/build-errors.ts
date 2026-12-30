@@ -11,4 +11,8 @@ export const BUILD_ERRORS = {
 	environmentChanged:
 		"The environment changed during the build; its current snapshot was kept",
 	notRunning: "The build is no longer running",
+	templateFailed:
+		"The template for new workspaces could not be made; the current build was kept",
+	noTemplateToBuildOn:
+		"The current build has no template to build on; restore an earlier build, then build again",
 } as const;

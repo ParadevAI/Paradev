@@ -7,6 +7,7 @@ import {
 	channelThreadFollows,
 } from "../schema/channels";
 import { automations, v2Hosts, v2UsersHosts } from "../schema/schema";
+import { automationActorId } from "./automation-actor";
 import { orphanedHostIds } from "./member-removal-orphans";
 
 export type MemberRemovalEffects = {
@@ -19,8 +20,8 @@ type MemberRef = { userId: string; organizationId: string };
 type Reader = Pick<typeof db, "select">;
 
 /**
- * What this member's departure touches: the automations they own (runs
- * dispatch as the owner, so they are paused until an org owner deletes them)
+ * What this member's departure touches: the automations that run as them (paused
+ * until an org owner deletes them)
  * and the hosts they can reach that would have no owner left. Membership on
  * hosts that keep an owner is dropped silently since it is only an access row.
  */
@@ -34,7 +35,7 @@ async function loadEffects(
 		.where(
 			and(
 				eq(automations.organizationId, organizationId),
-				eq(automations.ownerUserId, userId),
+				eq(automationActorId, userId),
 				isNull(automations.archivedAt),
 			),
 		);

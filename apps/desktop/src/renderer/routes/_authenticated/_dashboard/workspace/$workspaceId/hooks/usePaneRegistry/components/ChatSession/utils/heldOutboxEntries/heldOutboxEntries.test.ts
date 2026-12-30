@@ -34,3 +34,12 @@ test("held prompts render as queued outbox rows, the launch prompt first until t
 	).toEqual([typed[0]]);
 	expect(heldOutboxEntries([], { launched, items: delivered })).toEqual([]);
 });
+
+test("a held prompt's row is keyed by the client id it is sent with", () => {
+	const held = heldOutboxEntries(
+		[typed],
+		{ launched, items: new Map<string, StoredItem>() },
+		["c1"],
+	);
+	expect(held.map((entry) => entry.clientId)).toEqual(["held-0", "c1"]);
+});

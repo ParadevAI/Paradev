@@ -80,3 +80,24 @@ test("a prompt steers softly by default, hard on a pending approval, and not at 
 		}),
 	).toBe(undefined);
 });
+
+test("a prompt keeps the client id it was given", () => {
+	const outbox = new Outbox({ send: async () => {} });
+	const entry = outbox.enqueue(
+		[{ type: "text", text: "held" }],
+		undefined,
+		"c1",
+	);
+	expect(entry.clientId).toBe("c1");
+});
+
+test("a client id already in the outbox is not reused", () => {
+	const outbox = new Outbox({ send: async () => {} });
+	outbox.enqueue([{ type: "text", text: "first" }], undefined, "c1");
+	const second = outbox.enqueue(
+		[{ type: "text", text: "second" }],
+		undefined,
+		"c1",
+	);
+	expect(second.clientId).not.toBe("c1");
+});

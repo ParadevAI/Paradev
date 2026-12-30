@@ -217,7 +217,6 @@ Paradev работает с любым CLI-агентом для кодинга,
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Полная поддержка |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Полная поддержка |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Полная поддержка |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Полная поддержка |
 | Любой другой CLI-агент | Работает без настройки |
 
 Если он запускается в терминале, он работает в Paradev
@@ -270,7 +269,7 @@ Paradev — open source под лицензией MIT. План Free включ�
 <summary>Каких агентов для кодинга поддерживает Paradev и остаются ли мои подписки?</summary>
 <br />
 
-В Paradev есть встроенная поддержка Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp и других, а также можно добавить любой другой CLI-агент. Claude Code, Codex, OpenCode и Pi могут работать и в виде чата. Агенты используют ваши собственные подписки и API-ключи, а Paradev не проксирует запросы к моделям. [Документация по поддерживаемым агентам](https://docs.paradev.com/supported-agents)
+В Paradev есть встроенная поддержка Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp и других, а также можно добавить любой другой CLI-агент. Claude Code, Codex, OpenCode и Pi могут работать и в виде чата. Агенты используют ваши собственные подписки и API-ключи, а провайдер выставляет счёт напрямую вам. [Документация по поддерживаемым агентам](https://docs.paradev.com/supported-agents)
 
 </details>
 
@@ -374,7 +373,7 @@ Paradev держит каждую ветку в отдельном worktree и �
 <summary>Можно ли запускать агентов на удалённой машине или в облаке и проверять изменения с ноутбука?</summary>
 <br />
 
-Да, с удалённым доступом Paradev (план Pro) вы открываете с ноутбука рабочие области, размещённые на другой машине, например на Mac mini или сервере. Облачные рабочие области (планы Team и Ultra) запускают каждую рабочую область на отдельной облачной машине, поэтому агенты продолжают работать, когда ноутбук закрыт. [Документация по удалённому доступу](https://docs.paradev.com/remote-access)
+Да, с удалённым доступом Paradev (план Pro) вы открываете с ноутбука рабочие области, размещённые на другой машине, например на Mac mini или сервере. Облачные рабочие области (платные планы) запускают каждую рабочую область на отдельной облачной машине, поэтому агенты продолжают работать, когда ноутбук закрыт. [Документация по удалённому доступу](https://docs.paradev.com/remote-access)
 
 </details>
 

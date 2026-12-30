@@ -1,3 +1,4 @@
+import { acceptsUserToken } from "@superset/auth/account-access";
 import { auth, mintUserJwt } from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import { members, users } from "@superset/db/schema";
@@ -149,7 +150,8 @@ async function resolveOAuth(
 		apiUrl,
 		acceptedAudiences(apiUrl),
 	);
-	if (!payload) throw new McpUnauthorizedError("Invalid OAuth token");
+	if (!payload || !(await acceptsUserToken(payload)))
+		throw new McpUnauthorizedError("Invalid OAuth token");
 	let organizationId: string;
 	try {
 		organizationId = tokenOrganizationId(payload, requestedOrganizationId);

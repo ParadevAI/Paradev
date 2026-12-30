@@ -5,7 +5,7 @@ import {
 } from "./environmentSetupPrompt";
 
 const URL = "https://app.superset.sh/environments/e1";
-const SET_UP = `Use the paradev:environment skill to set up the cloud environment ${URL}. You are already in a box on that environment, so set it up here instead of starting another box.`;
+const SET_UP = `Use the paradev:environment skill to set up the cloud environment ${URL}. You are already in a box on that environment, so set it up here instead of starting another box. Before you load the skill, tell me in two or three sentences that you do this in the background so that new cloud workspaces start with the dependencies installed and the dev server running, that it can take half an hour or more, and that I can work in another workspace until Paradev notifies me that you have a question or that you have finished.`;
 
 describe("withEnvironmentSetupSkill", () => {
 	it("sends the user's message, then the setup request", () => {

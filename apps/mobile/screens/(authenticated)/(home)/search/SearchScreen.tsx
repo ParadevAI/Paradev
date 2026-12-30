@@ -1,4 +1,5 @@
 import { Plural, useLingui } from "@lingui/react/macro";
+import { useQueryClient } from "@tanstack/react-query";
 import {
 	type NativeStackNavigationProp,
 	useNavigation,
@@ -6,13 +7,13 @@ import {
 } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import {
 	itemFromCloudRow,
 	useCloudWorkspaceItems,
 } from "@/hooks/useCloudWorkspaceItems";
-import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
 import { useHostsProjects } from "@/hooks/useHostProjects";
 import {
 	type HostWorkspaceItem,
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { SECTION_LABEL } from "@/screens/(authenticated)/(home)/home/components/SectionLabel";
 import { useCloudRepos } from "@/screens/(authenticated)/(home)/home/hooks/useCloudRepos";
 import { useHostsTerminals } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/hooks/useRefreshHostsPresence";
 import { useWorkspacesFilterStore } from "@/screens/(authenticated)/(home)/home/stores/workspacesFilterStore";
 import { cloudRepoName } from "@/screens/(authenticated)/(home)/home/utils/buildCloudSection";
 import { useCloudFilters } from "@/screens/(authenticated)/(home)/hooks/useCloudFilters";
@@ -33,10 +35,13 @@ import {
 	isPlaceUnreachable,
 	placeStatus,
 } from "@/screens/(authenticated)/(home)/utils/placeStatus";
+import { workspacePoolAnswer } from "@/screens/(authenticated)/(home)/utils/workspacePoolAnswer";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { SearchBar, type SearchBarHandle } from "./components/SearchBar";
 import { SearchResultRow } from "./components/SearchResultRow";
+import { filterWorkspaces, orderWorkspaces } from "./utils/workspaceSearch";
 
 /**
  * The native search bar lives in this sheet, not on the home screen: on a
@@ -69,16 +74,41 @@ export function SearchScreen() {
 	const cloudScope = scope === "cloud";
 	const multiScope = scope === "multi";
 	const cloudInMulti = multiScope && cloudSelected;
-	const { workspaces } = useHostsWorkspaces(scopeHosts);
-	const { items: cloudItems } = useCloudWorkspaceItems();
+	const { workspaces, byHost: workspacesByHost } =
+		useHostsWorkspaces(scopeHosts);
+	const activeCloudList = useCloudWorkspaceItems();
+	const { rows: activeCloud, items: cloudItems } = activeCloudList;
 	const cloudFilters = useCloudFilters();
 	const searchArchived = cloudScope && cloudFilters.status === "archived";
-	const { workspaces: archivedCloud } = useArchivedCloudWorkspaces({
+	const archivedCloudList = useArchivedCloudWorkspaces({
 		enabled: searchArchived,
 	});
+	const { workspaces: archivedCloud } = archivedCloudList;
 	const { byHost: projectsByHost } = useHostsProjects(scopeHosts);
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
-	const { presenceStatus } = useOrgHosts();
+	const { query: hostsQuery, presenceStatus } = useOrgHosts();
+	const poolAnswer = workspacePoolAnswer({
+		roster: cloudScope ? null : hostsQuery,
+		cloud: searchArchived
+			? archivedCloudList
+			: cloudScope || cloudInMulti
+				? activeCloudList
+				: null,
+		hosts: scopeHosts.map((host) => ({
+			isOnline: host.isOnline,
+			state: workspacesByHost.get(host.machineId),
+		})),
+		presenceStatus,
+	});
+	const queryClient = useQueryClient();
+	const refreshPresence = useRefreshHostsPresence();
+	const retry = useCallback(() => {
+		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
+		void queryClient.invalidateQueries({
+			queryKey: ["host-service", "workspaces", "list"],
+		});
+		void refreshPresence();
+	}, [queryClient, refreshPresence]);
 	const cloudRepos = useCloudRepos();
 	const hostsById = useMemo(
 		() => new Map(scopeHosts.map((host) => [host.machineId, host])),
@@ -105,7 +135,6 @@ export function SearchScreen() {
 		useHostsTerminals(terminalHosts);
 	const noProjectName = t({ message: "No project" });
 	const rowAttention = useRowAttention(attentionByWorkspace);
-	const { workspaces: activeCloud } = useCloudWorkspaces();
 	const cloudRowsById = useMemo(
 		() =>
 			new Map([...activeCloud, ...archivedCloud].map((row) => [row.id, row])),
@@ -122,52 +151,7 @@ export function SearchScreen() {
 		[projectsByHost],
 	);
 
-	const matchesQuery = useCallback(
-		(workspace: HostWorkspaceItem) => {
-			const needle = query.trim().toLowerCase();
-			if (!needle) return true;
-			const sessions = terminalsByWorkspace.get(workspace.id) ?? [];
-			return (
-				workspace.name.toLowerCase().includes(needle) ||
-				workspace.branch.toLowerCase().includes(needle) ||
-				(
-					(workspace.projectId
-						? projectNamesById.get(workspace.projectId)
-						: undefined) ?? ""
-				)
-					.toLowerCase()
-					.includes(needle) ||
-				sessions.some((row) => row.title.toLowerCase().includes(needle))
-			);
-		},
-		[query, projectNamesById, terminalsByWorkspace],
-	);
-
-	const activityTs = useCallback(
-		(workspace: HostWorkspaceItem) =>
-			workspaceSortTime(
-				workspace,
-				sort,
-				(terminalsByWorkspace.get(workspace.id) ?? []).map((row) => row.ts),
-			),
-		[sort, terminalsByWorkspace],
-	);
-
-	const byPinThenActivity = useCallback(
-		(a: HostWorkspaceItem, b: HostWorkspaceItem) => {
-			const aPin = pinnedAt[a.id];
-			const bPin = pinnedAt[b.id];
-			if (aPin !== undefined || bPin !== undefined) {
-				if (aPin === undefined) return 1;
-				if (bPin === undefined) return -1;
-				return aPin - bPin;
-			}
-			return activityTs(b) - activityTs(a);
-		},
-		[pinnedAt, activityTs],
-	);
-
-	const results = useMemo(() => {
+	const sorted = useMemo(() => {
 		const pool = cloudScope
 			? (searchArchived
 					? archivedCloud.map(itemFromCloudRow)
@@ -185,7 +169,13 @@ export function SearchScreen() {
 							)
 						: []),
 				];
-		return pool.filter(matchesQuery).sort(byPinThenActivity);
+		return orderWorkspaces(pool, pinnedAt, (workspace) =>
+			workspaceSortTime(
+				workspace,
+				sort,
+				terminalsByWorkspace.get(workspace.id)?.map((row) => row.ts),
+			),
+		);
 	}, [
 		cloudScope,
 		cloudItems,
@@ -194,11 +184,20 @@ export function SearchScreen() {
 		cloudFilters.matchesCreator,
 		workspaces,
 		cloudInMulti,
-		matchesQuery,
-		byPinThenActivity,
+		pinnedAt,
+		sort,
+		terminalsByWorkspace,
 	]);
 
+	const results = useMemo(
+		() =>
+			filterWorkspaces(sorted, query, projectNamesById, terminalsByWorkspace),
+		[sorted, query, projectNamesById, terminalsByWorkspace],
+	);
+
 	const searching = query.trim().length > 0;
+	const showCount =
+		searching && (results.length > 0 || poolAnswer === "answered");
 
 	// `autoFocus` is Android-only in react-native-screens. Focusing at mount
 	// lands on a bar the sheet has not installed in its header yet, so wait
@@ -256,7 +255,7 @@ export function SearchScreen() {
 				keyboardDismissMode="on-drag"
 				keyboardShouldPersistTaps="handled"
 				ListHeaderComponent={
-					searching ? (
+					showCount ? (
 						<Text className={cn(SECTION_LABEL.label, "px-4 pb-1 pt-2")}>
 							{cloudScope ? (
 								<Plural
@@ -286,7 +285,7 @@ export function SearchScreen() {
 						</Text>
 					) : undefined
 				}
-				renderItem={({ item: workspace, index }) => {
+				renderItem={({ item: workspace }) => {
 					const host = hostsById.get(workspace.hostId);
 					const cloudRow = cloudRowsById.get(workspace.id);
 					return (
@@ -306,30 +305,42 @@ export function SearchScreen() {
 									: rowAttention.host(workspace)
 							}
 							creating={cloudRow?.status === "provisioning"}
-							separator={index < results.length - 1}
 							unreachable={isUnreachable(workspace)}
 							onOpen={() => open(workspace)}
 						/>
 					);
 				}}
 				ListEmptyComponent={
-					<View className="items-center py-16">
-						<Text className="text-muted-foreground text-[14px]">
-							{searching
-								? t({
-										message: "No workspaces match your search",
-									})
-								: cloudScope
+					poolAnswer === "loading" ? (
+						<View className="items-center py-16">
+							<Spinner />
+						</View>
+					) : poolAnswer === "failed" ? (
+						<View className="py-10">
+							<LoadFailedNotice
+								message={t({ message: "Could not load workspaces" })}
+								onRetry={retry}
+							/>
+						</View>
+					) : (
+						<View className="items-center py-16">
+							<Text className="text-muted-foreground text-[14px]">
+								{searching
 									? t({
-											message: "No cloud workspaces yet",
+											message: "No workspaces match your search",
 										})
-									: multiScope
-										? t({ message: "No workspaces yet" })
-										: t({
-												message: "No workspaces on this host yet",
-											})}
-						</Text>
-					</View>
+									: cloudScope
+										? t({
+												message: "No cloud workspaces yet",
+											})
+										: multiScope
+											? t({ message: "No workspaces yet" })
+											: t({
+													message: "No workspaces on this host yet",
+												})}
+							</Text>
+						</View>
+					)
 				}
 			/>
 		</>

@@ -20,7 +20,6 @@ import {
 	boxVcpus,
 	environmentRepositoryRows,
 	primaryRepository,
-	SandboxUnavailableError,
 	sandboxHostSecretFor,
 } from "../../lib/sandbox";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -29,13 +28,11 @@ import {
 	sendCloudWorkspaceCreated,
 	sendCloudWorkspaceCreateFailed,
 } from "../cloud-workspace/activation";
+import { isBurstRefusal } from "../cloud-workspace/burst-limit";
 import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
-import {
-	markSandboxUnavailable,
-	wakeCloudWorkspace,
-} from "../cloud-workspace/wake";
+import { wakeCloudWorkspace } from "../cloud-workspace/wake";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
 import {
@@ -110,6 +107,7 @@ export async function runInCloud(
 			{
 				workspaceId: launch.row.id,
 				agent: automation.agent,
+				model: automation.model,
 				prompt,
 				chat: chat && supportsCloudAgentChat(automation.agent),
 				previous: launch.previous,
@@ -123,7 +121,12 @@ export async function runInCloud(
 		environmentId: launch.environmentId,
 		name: automation.name.slice(0, 200),
 		branch: launch.branch,
-		launch: { agent: automation.agent, prompt, automationRunId: runId },
+		launch: {
+			agent: automation.agent,
+			model: automation.model ?? undefined,
+			prompt,
+			automationRunId: runId,
+		},
 		chat,
 		tags: automation.tags,
 		machineSize: automation.machineSize
@@ -187,18 +190,22 @@ export function sandboxAnswer<T>(call: Promise<T>): Promise<T> {
 	});
 }
 
-function withDeadline<T>(work: Promise<T>): Promise<T> {
+export function withDeadline<T>(
+	work: Promise<T>,
+	deadlineMs = CLOUD_DISPATCH_DEADLINE_MS,
+): Promise<T> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const deadline = new Promise<never>((_, reject) => {
 		timer = setTimeout(
 			() =>
 				reject(
 					new RunFailure(
-						`the cloud workspace should have started but did not answer within ${CLOUD_DISPATCH_DEADLINE_MS / 1000} seconds`,
+						`the cloud workspace should have started but did not answer within ${deadlineMs / 1000} seconds`,
 						"cloud_not_ready",
+						true,
 					),
 				),
-			CLOUD_DISPATCH_DEADLINE_MS,
+			deadlineMs,
 		);
 	});
 	return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
@@ -283,9 +290,6 @@ async function assertOwnerMayUseCloud(
 		{ principal: { userId: automation.ownerUserId }, session: null },
 		automation.organizationId,
 	);
-	if (enabled === undefined) {
-		throw new RunFailure("could not check the owner's cloud access", null);
-	}
 	if (!enabled) {
 		throw new RunFailure(
 			"the automation's owner can no longer use cloud workspaces",
@@ -305,31 +309,36 @@ export async function reachablePin(
 		return null;
 	}
 	if (row.status === "provisioning") {
-		if (Date.now() - row.createdAt.getTime() > STRANDED_PROVISIONING_MS) {
-			await failCloudWorkspace({
+		if (Date.now() - row.updatedAt.getTime() > STRANDED_PROVISIONING_MS) {
+			const failed = await failCloudWorkspace({
+				box: row.providerSandboxId,
 				scope: { cloudWorkspaceId: row.id, organizationId: row.organizationId },
 				from: ["provisioning"],
 				reason: "create_failed",
 				error: new Error("A pinned workspace stayed in provisioning"),
 			});
-			return null;
+			return failed ? null : reachablePin(cloudWorkspaceId);
 		}
 		throw new RunFailure(
 			"the pinned cloud workspace is still provisioning",
 			"cloud_not_ready",
+			true,
 		);
 	}
 	if (row.status === "asleep") {
 		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
-	try {
-		const { hostTarget } = await wakeCloudWorkspace(row);
-		return { row, hostTarget };
-	} catch (error) {
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		return null;
-	}
+	const { hostTarget } = await wakeCloudWorkspace(row, {
+		caller: "automation.dispatch",
+	}).catch((error) => {
+		if (!isBurstRefusal(error)) throw error;
+		throw new RunFailure(
+			"too many cloud workspaces are starting at once",
+			"cloud_not_ready",
+			true,
+		);
+	});
+	return { row, hostTarget };
 }
 
 /** The event's pull request branch, only when the event is about the environment's primary repository. */

@@ -1,5 +1,5 @@
 import { expect, mock, test } from "bun:test";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
+import { continuePrompt } from "@superset/chat/core";
 import type { SessionConfigOption, UserContent } from "@superset/chat/protocol";
 import { act, renderHook } from "@testing-library/react";
 import { useFailureRecovery } from "./useFailureRecovery";
@@ -14,7 +14,6 @@ const MODEL: SessionConfigOption = {
 		{ id: "opus", label: "Opus" },
 	],
 };
-const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
 function setup() {
 	const sendPrompt = mock((_content: UserContent[]) => {});
@@ -50,7 +49,7 @@ function setup() {
 test("Continue sends the continue prompt", () => {
 	const { hook, sendPrompt } = setup();
 	hook.result.current.failureActions.continueTask();
-	expect(sendPrompt.mock.calls).toEqual([[CONTINUE]]);
+	expect(sendPrompt.mock.calls).toEqual([[continuePrompt()]]);
 });
 
 test("a model picked after Change model continues once the agent has it", async () => {
@@ -67,7 +66,7 @@ test("a model picked after Change model continues once the agent has it", async 
 	expect(sendPrompt).not.toHaveBeenCalled();
 	await act(async () => finish());
 	expect(openModelPicker).toHaveBeenCalledTimes(2);
-	expect(sendPrompt.mock.calls).toEqual([[CONTINUE]]);
+	expect(sendPrompt.mock.calls).toEqual([[continuePrompt()]]);
 });
 
 test("a model the agent refuses does not continue the task", async () => {
@@ -84,12 +83,15 @@ test("a model the agent refuses does not continue the task", async () => {
 });
 
 test("a restart after a sign-in resends the prompt the agent never ran", async () => {
-	const onRestartAndContinue = mock(async (_prompt: string) => true);
+	const prompt: UserContent[] = [
+		{ type: "text", text: "Say hello in one word." },
+	];
+	const onRestartAndContinue = mock(async (_prompt: UserContent[]) => true);
 	const hook = renderHook(() =>
 		useFailureRecovery({
 			blocked: false,
 			configOptions: undefined,
-			lastPrompt: "Say hello in one word.",
+			lastPrompt: prompt,
 			onRestartAndContinue,
 			openModelPicker: () => {},
 			sendPrompt: () => {},
@@ -97,7 +99,7 @@ test("a restart after a sign-in resends the prompt the agent never ran", async (
 		}),
 	);
 	await hook.result.current.failureActions.restartAndContinue?.();
-	expect(onRestartAndContinue.mock.calls).toEqual([["Say hello in one word."]]);
+	expect(onRestartAndContinue.mock.calls).toEqual([[prompt]]);
 });
 
 test("Change model is offered for a one-model agent when another agent can take over", () => {

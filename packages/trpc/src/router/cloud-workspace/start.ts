@@ -3,6 +3,7 @@ import { db } from "@superset/db/client";
 import {
 	cloudWorkspaces,
 	cloudWorkspaceTags,
+	DRIVE_VERSION,
 	environments,
 	tasks,
 } from "@superset/db/schema";
@@ -16,7 +17,6 @@ import { waitUntil } from "@vercel/functions";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { anchorAttachments } from "../../lib/attachments";
 import { resolveMachineSize } from "../../lib/billing/plan";
-import { logControl } from "../../lib/control-log";
 import {
 	githubRepositoriesOutOfReach,
 	githubUserTokenFor,
@@ -31,6 +31,7 @@ import {
 import { pushWorkspaceAccess } from "../../lib/workspace-access";
 import { userError } from "../../trpc";
 import { recordCloudWorkspaceActivity } from "./activity";
+import { archiveCloudWorkspace } from "./archive";
 import { publishCloudWorkspaceJob } from "./jobs";
 import { assertMayBoot } from "./meter";
 import {
@@ -38,10 +39,10 @@ import {
 	type ProvisionCloudWorkspaceInput,
 	provisionCloudWorkspace,
 	sandboxNameFor,
+	workspaceTemplateMissing,
 } from "./provision";
 import { queuedLaunch } from "./queued-launch";
 import { linkTask } from "./record";
-import { transitionCloudWorkspace } from "./transition";
 
 /** An environment this user may start a workspace from, or a user-facing NOT_FOUND. */
 export async function loadUsableEnvironment(args: {
@@ -68,6 +69,19 @@ export async function loadUsableEnvironment(args: {
 		});
 	}
 	return environment;
+}
+
+/** A workspace provisioned on an environment from before drives would have none, and could never wake. */
+export function assertEnvironmentHasDrives(environment: {
+	version: number;
+}): void {
+	if (environment.version >= DRIVE_VERSION) return;
+	throw userError({
+		code: "PRECONDITION_FAILED",
+		message:
+			"This environment uses the old storage layout, so it can no longer start workspaces. Create a new environment, then start the workspace from it",
+		i18nKey: "serverError.cloudWorkspace.environmentPredatesDrives",
+	});
 }
 
 export function machineSizeNotAvailable(name: string | undefined) {
@@ -195,10 +209,20 @@ async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
 	const environment = await loadUsableEnvironment(args);
-	const [machineSize, repositories] = await Promise.all([
+	assertEnvironmentHasDrives(environment);
+	const [machineSize, repositories, templateMissing] = await Promise.all([
 		bootableMachineSize(args, environment.machineSize),
 		reachableRepositories(args),
+		workspaceTemplateMissing(environment),
 	]);
+	if (templateMissing) {
+		throw userError({
+			code: "PRECONDITION_FAILED",
+			message:
+				"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
+		});
+	}
 	const primary = primaryRepository(
 		repositories,
 		environment.primaryRepositoryId,
@@ -281,6 +305,7 @@ async function start(args: StartCloudWorkspaceInput) {
 
 	// Naming reads the prompt, and only when nobody typed a name.
 	const job = {
+		providerSandboxId,
 		cloudWorkspaceId: row.id,
 		...(args.name ? {} : { namingPrompt: args.prompt ?? "" }),
 		...(args.launch ? { launch: queuedLaunch(args.launch, openAsChat) } : {}),
@@ -290,18 +315,12 @@ async function start(args: StartCloudWorkspaceInput) {
 	try {
 		await args.beforeProvision?.(row.id);
 	} catch (error) {
-		const archived = await transitionCloudWorkspace({
-			id: row.id,
-			from: ["provisioning"],
-			to: "archived",
-		});
-		if (archived) {
-			logControl(
-				"workspace.archived",
-				{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
-				{ trigger: "move_failed" },
-			);
-		}
+		await archiveCloudWorkspace(
+			row,
+			{ kind: "system" },
+			"move_failed",
+			providerSandboxId,
+		);
 		throw error;
 	}
 	nudge(row.organizationId, "cloud_workspaces");

@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { armMissedChatTasks } from "@superset/trpc/chats-box";
+import { checkDrivesExist } from "@superset/trpc/cloud-workspace-drive-check";
 import { reconcileCloudWorkspaces } from "@superset/trpc/cloud-workspace-sandbox-expiry";
 import {
 	isProductionDeployment,
@@ -43,6 +44,12 @@ const scheduledJobs: Record<
 	"environment-daily-builds": {
 		cron: "0 9 * * *",
 		run: () => queueDailyBuilds(),
+		productionOnly: true,
+	},
+	// Previews use production's Vercel project and a copy of its rows: one alert is enough.
+	"cloud-drive-check": {
+		cron: "15 7 * * *",
+		run: () => checkDrivesExist(),
 		productionOnly: true,
 	},
 	"purge-expired-deletions": {

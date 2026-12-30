@@ -112,7 +112,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		: offer
 			? { kind: "upgrade", planName: offer.family.name }
 			: null;
-	const showUpgradeCard = isOwner && !!offer;
+	const showUpgradeCard = isOwner && !!offer && !isPaymentFailing;
 	const canSeeInvoices =
 		currentMember?.role === "owner" || currentMember?.role === "admin";
 
@@ -160,11 +160,13 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					</button>
 				}
 				plansLink={
-					<PageLink>
-						<Link to="/settings/billing/plans">
-							<Trans>All plans</Trans>
-						</Link>
-					</PageLink>
+					plan === "enterprise" ? null : (
+						<PageLink>
+							<Link to="/settings/billing/plans">
+								<Trans>All plans</Trans>
+							</Link>
+						</PageLink>
+					)
 				}
 			/>
 			{isPaymentFailing && (

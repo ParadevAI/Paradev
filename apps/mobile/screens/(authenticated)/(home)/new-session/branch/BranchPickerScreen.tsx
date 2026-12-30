@@ -10,17 +10,15 @@ import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useTheme } from "@/hooks/useTheme";
-import { useSession } from "@/lib/auth/client";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
-import { apiClient } from "@/lib/trpc/client";
-import { CLOUD_TARGET_ID } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
+import { queryAnswer } from "@/lib/query";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
-import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 function BranchRow({
 	name,
@@ -67,53 +65,27 @@ export function BranchPickerScreen() {
 		(state) => state.setBaseBranch,
 	);
 
-	const isCloud = params.machineId === CLOUD_TARGET_ID;
 	const { query: hostsQuery } = useOrgHosts();
-	const host =
-		!isCloud && params.machineId
-			? (hostsQuery.data?.find(
-					(entry) => entry.machineId === params.machineId,
-				) ?? null)
-			: null;
+	const host = params.machineId
+		? (hostsQuery.data?.find((entry) => entry.machineId === params.machineId) ??
+			null)
+		: null;
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
 	const projectId = params.projectId || null;
-	const { data: session } = useSession();
-	const organizationId = session?.session?.activeOrganizationId ?? null;
-	const cloudRepositoryId = useCloudCreateSelection().repository?.id ?? null;
 
 	const trimmedQuery = query.trim();
-	const { data, isLoading } = useQuery({
-		queryKey: [
-			isCloud ? "cloud-branches" : "host-service",
-			"branches",
-			hostUrl,
-			projectId,
-			cloudRepositoryId,
-			trimmedQuery,
-		],
-		enabled:
-			projectId !== null &&
-			(isCloud ? !!organizationId && !!cloudRepositoryId : !!hostUrl),
+	const branchesQuery = useQuery({
+		queryKey: ["host-service", "branches", hostUrl, projectId, trimmedQuery],
+		enabled: projectId !== null && !!hostUrl,
 		placeholderData: (previous) => previous,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<{
 			defaultBranch: string | null;
 			items: Array<{ name: string }>;
 		} | null> => {
-			if (!projectId) return null;
-			// A cloud target has no host holding a checkout; branches come from
-			// the GitHub remote through the API's App installation instead.
-			if (isCloud) {
-				if (!organizationId || !cloudRepositoryId) return null;
-				return apiClient.cloudWorkspace.listBranches.query({
-					organizationId,
-					repositoryId: cloudRepositoryId,
-					query: trimmedQuery || undefined,
-				});
-			}
-			if (!hostUrl) return null;
+			if (!projectId || !hostUrl) return null;
 			return getHostServiceClientByUrl(
 				hostUrl,
 			).workspaceCreation.searchBranches.query({
@@ -125,7 +97,8 @@ export function BranchPickerScreen() {
 		},
 	});
 
-	const resolvingHost = !isCloud && !host && hostsQuery.isPending;
+	const { data } = branchesQuery;
+	const answer = queryAnswer([hostsQuery, branchesQuery]);
 	const defaultBranch = data?.defaultBranch ?? null;
 	const branches = useMemo(
 		() => (data?.items ?? []).filter((branch) => branch.name !== defaultBranch),
@@ -213,15 +186,22 @@ export function BranchPickerScreen() {
 						onPress={() => selectAndClose(branch.name)}
 					/>
 				))}
-				{(isLoading || resolvingHost) && !data ? (
+				{answer === "loading" ? (
 					<View className="items-center py-6">
 						<Spinner size="small" />
 					</View>
 				) : null}
-				{!isLoading &&
-				!resolvingHost &&
-				!defaultBranch &&
-				branches.length === 0 ? (
+				{answer === "failed" ? (
+					<LoadFailedNotice
+						message={t({ message: "Could not load branches" })}
+						onRetry={() =>
+							void (
+								hostsQuery.isLoadingError ? hostsQuery : branchesQuery
+							).refetch()
+						}
+					/>
+				) : null}
+				{answer === "answered" && !defaultBranch && branches.length === 0 ? (
 					<Text
 						className="py-6 text-center text-sm"
 						style={{ color: theme.mutedForeground }}

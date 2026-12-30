@@ -1,3 +1,7 @@
+import {
+	normalizeMcpCall,
+	withoutTaskNotifications,
+} from "@superset/chat/core";
 import type {
 	Item,
 	ItemAttachment,
@@ -6,11 +10,12 @@ import type {
 	ToolContent,
 } from "@superset/chat/protocol";
 import {
+	type AcpToolState,
 	compactionText,
 	mapToolBody,
-	mcpServerOf,
 	messageText,
 	planEntryItems,
+	resolveAcpTool,
 	toolCallSettled,
 	toolKind,
 	toolStatus,
@@ -30,7 +35,6 @@ import {
 	acpToolCallUpdateSchema,
 } from "./wire";
 import { withoutImageData } from "./withoutImageData";
-import { withoutTaskNotifications } from "./withoutTaskNotifications";
 
 export function messageIdOf(raw: unknown): string | null {
 	const messageId = (raw as { messageId?: unknown }).messageId;
@@ -38,6 +42,10 @@ export function messageIdOf(raw: unknown): string | null {
 }
 
 export type TextKind = "agent_message" | "reasoning" | "user_message";
+
+function resumeKey(kind: TextKind, messageId: string): string {
+	return `${kind}:${messageId}`;
+}
 
 type OpenText = {
 	itemId: string;
@@ -84,7 +92,10 @@ export class SessionStream {
 			from?: "parent";
 		}
 	>();
-	private readonly toolCalls = new Map<string, ToolCall>();
+	private readonly toolCalls = new Map<
+		string,
+		AcpToolState & { agentContent: ToolContent[] }
+	>();
 	private readonly planItems = new Map<string, number>();
 	private readonly compactions = new Map<
 		string,
@@ -98,11 +109,11 @@ export class SessionStream {
 	}
 
 	toolCall(toolCallId: string): ToolCall | undefined {
-		return this.toolCalls.get(this.toolItemId(toolCallId));
+		return this.toolCalls.get(this.toolItemId(toolCallId))?.call;
 	}
 
-	allToolCalls(): IterableIterator<ToolCall> {
-		return this.toolCalls.values();
+	*allToolCalls(): IterableIterator<ToolCall> {
+		for (const state of this.toolCalls.values()) yield state.call;
 	}
 
 	openKind(): TextKind | null {
@@ -241,7 +252,7 @@ export class SessionStream {
 		this.open = null;
 		this.emitText(open, "flushed");
 		if (open.messageId)
-			this.messages.set(open.messageId, {
+			this.messages.set(resumeKey(open.kind, open.messageId), {
 				text: open.text,
 				shown: open.shown,
 				attachments: open.attachments,
@@ -311,7 +322,9 @@ export class SessionStream {
 		)
 			return open;
 		this.flush();
-		const flushed = messageId ? this.messages.get(messageId) : undefined;
+		const flushed = messageId
+			? this.messages.get(resumeKey(kind, messageId))
+			: undefined;
 		const next: OpenText = {
 			itemId: `${this.options.idPrefix}${kind}${this.turnScope(turnId)}:${messageId ?? this.options.mintId()}`,
 			kind,
@@ -429,12 +442,13 @@ export class SessionStream {
 		this.flush();
 		const update = parsed.data;
 		const id = this.toolItemId(update.toolCallId);
-		const prior = this.toolCalls.get(id);
+		const previous = this.toolCalls.get(id);
+		const prior = previous?.call;
 		const body =
 			update.content === undefined
 				? null
 				: this.toolBody(update.content ?? [], update.toolCallId);
-		const content = body ? body.content : (prior?.content ?? []);
+		const content = body ? body.content : (previous?.agentContent ?? []);
 		const attachments = body ? body.attachments : (prior?.attachments ?? []);
 		const locations =
 			update.locations === undefined
@@ -446,10 +460,9 @@ export class SessionStream {
 				: withoutImageData(update.rawInput);
 		const rawOutput =
 			update.rawOutput === undefined
-				? prior?.rawOutput
+				? (previous?.codexMcp?.output ?? prior?.rawOutput)
 				: withoutImageData(update.rawOutput);
 		const claudeCode = update._meta?.claudeCode;
-		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer);
 		const item: ToolCall = {
 			id,
 			kind: "tool_call",
@@ -480,11 +493,11 @@ export class SessionStream {
 					: {}),
 			...(rawInput !== undefined ? { rawInput } : {}),
 			...(rawOutput !== undefined ? { rawOutput } : {}),
-			...(mcpServer ? { mcpServer } : {}),
 		};
-		this.toolCalls.set(id, item);
-		this.emit(item, turnId);
-		return item;
+		const state = resolveAcpTool(update, item, previous);
+		this.toolCalls.set(id, { ...state, agentContent: content });
+		this.emit(state.call, turnId);
+		return state.call;
 	}
 
 	private handleToolCallContentChunk(raw: unknown, turnId: string): void {
@@ -493,7 +506,8 @@ export class SessionStream {
 		this.flush();
 		const { toolCallId, content } = parsed.data;
 		const id = this.toolItemId(toolCallId);
-		const prior = this.toolCalls.get(id);
+		const previous = this.toolCalls.get(id);
+		const prior = previous?.call;
 		const body = this.toolBody([content], toolCallId);
 		const attachments = [...(prior?.attachments ?? []), ...body.attachments];
 		const item: ToolCall = {
@@ -506,7 +520,7 @@ export class SessionStream {
 			toolKind: prior?.toolKind ?? "other",
 			toolName: prior?.toolName ?? "tool",
 			status: prior?.status ?? "running",
-			content: [...(prior?.content ?? []), ...body.content],
+			content: [...(previous?.agentContent ?? []), ...body.content],
 			...(attachments.length > 0 ? { attachments } : {}),
 			...(prior?.locations?.length ? { locations: prior.locations } : {}),
 			startedAtMs: prior?.startedAtMs ?? this.options.nextStartMs(),
@@ -517,8 +531,13 @@ export class SessionStream {
 			...(prior?.rawOutput !== undefined ? { rawOutput: prior.rawOutput } : {}),
 			...(prior?.mcpServer ? { mcpServer: prior.mcpServer } : {}),
 		};
-		this.toolCalls.set(id, item);
-		this.emit(item, turnId);
+		const call = normalizeMcpCall(item);
+		this.toolCalls.set(id, {
+			...previous,
+			call,
+			agentContent: item.content,
+		});
+		this.emit(call, turnId);
 	}
 
 	private toolBody(

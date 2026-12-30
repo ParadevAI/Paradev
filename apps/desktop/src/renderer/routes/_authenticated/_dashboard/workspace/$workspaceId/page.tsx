@@ -23,6 +23,13 @@ import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/comp
 import { WindowChrome } from "renderer/routes/_authenticated/_dashboard/components/WindowChrome";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import {
+	type PaneArea,
+	WorkspaceSplitLayout,
+} from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSplitLayout";
+import { useCloseRightPaneAreaWhenEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useCloseRightPaneAreaWhenEmpty";
+import { useOpenNewTabWhenRightPaneOpensEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewTabWhenRightPaneOpensEmpty";
+import { useRightSidebarHotkeys } from "renderer/routes/_authenticated/_dashboard/hooks/useRightSidebarHotkeys";
+import {
 	titleBarTabBarProps,
 	useTitleBarMainSlot,
 } from "renderer/routes/_authenticated/_dashboard/providers/TitleBarSlotsProvider";
@@ -31,7 +38,6 @@ import {
 	readSubagentSearch,
 } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
-import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import { useRightPaneAreaEnabled } from "renderer/stores/right-pane-area";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useStore } from "zustand";
@@ -40,13 +46,14 @@ import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
 import { CloudWorkspaceTabBarControls } from "./components/CloudWorkspaceTabBarControls";
 import { HostConnectionPill } from "./components/HostConnectionPill";
-import { NotificationStatusIndicator } from "./components/NotificationStatusIndicator";
+import { renderTabStatus } from "./components/NotificationStatusIndicator";
 import { PresetsBar } from "./components/PresetsBar";
 import { RightPaneArea } from "./components/RightPaneArea";
 import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants";
 import {
 	createRightPane,
 	getRightPaneOptions,
+	NEW_TAB_PANE,
 	type RightPaneKind,
 } from "./components/RightPaneNewTab";
 import {
@@ -60,13 +67,8 @@ import { WorkspaceMoveBanner } from "./components/WorkspaceMoveBanner";
 import { WorkspaceOpenInButton } from "./components/WorkspaceOpenInButton";
 import { WorkspaceRunButton } from "./components/WorkspaceRunButton";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar";
-import {
-	type PaneArea,
-	WorkspaceSplitLayout,
-} from "./components/WorkspaceSplitLayout";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
-import { useCloseRightPaneAreaWhenEmpty } from "./hooks/useCloseRightPaneAreaWhenEmpty";
 import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink";
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
 import { useConsumeSubagentLink } from "./hooks/useConsumeSubagentLink";
@@ -75,8 +77,8 @@ import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
+import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
-import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
 import { usePaneRegistry } from "./hooks/usePaneRegistry";
 import { renderBrowserTabIcon } from "./hooks/usePaneRegistry/components/BrowserPane";
@@ -85,12 +87,11 @@ import { usePresetExecution } from "./hooks/usePresetExecution";
 import { usePullRequestPaneIntentOpener } from "./hooks/usePullRequestPaneIntentOpener";
 import { useReconcileAgentTabs } from "./hooks/useReconcileAgentTabs";
 import { useRestoreExpandedPaneArea } from "./hooks/useRestoreExpandedPaneArea";
-import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
-import { useTabCloseGuard } from "./hooks/useTabCloseGuard";
 import { useTabSessionNames } from "./hooks/useTabSessionNames";
+import { useTabShortcut } from "./hooks/useTabShortcut";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
@@ -101,6 +102,7 @@ import { useWorkspaceRightPane } from "./hooks/useWorkspaceRightPane";
 import { useWorkspaceRun } from "./hooks/useWorkspaceRun";
 import { RightPaneLinkTargetProvider } from "./providers/RightPaneLinkTargetProvider";
 import { WorkspaceGitStatusProvider } from "./providers/WorkspaceGitStatusProvider";
+import { WorkspaceTabStatusProvider } from "./providers/WorkspaceTabStatusProvider";
 import { FileDocumentStoreProvider } from "./state/fileDocumentStore";
 import type {
 	ConsumeSearch,
@@ -198,7 +200,11 @@ function WorkspacePage() {
 		);
 	}
 
-	return <WorkspaceContent />;
+	return (
+		<WorkspaceTabStatusProvider workspaceId={workspace.id}>
+			<WorkspaceContent />
+		</WorkspaceTabStatusProvider>
+	);
 }
 
 function WorkspaceContent() {
@@ -299,6 +305,7 @@ function WorkspaceContent() {
 	});
 	useOpenNewTabWhenRightPaneOpensEmpty({
 		store: rightStore,
+		newTab: NEW_TAB_PANE,
 		isOpen: sidebarOpen,
 		enabled: isRightPaneAreaEnabled && isRightLayoutReady,
 	});
@@ -479,6 +486,7 @@ function WorkspaceContent() {
 		launcher,
 		store,
 		linkedStores: linkedPaneStores,
+		revealLinkedStores: openRightSidebar,
 		onOpenSubagent: openSubagentPane,
 		onSearch: handleQuickOpen,
 		rightStore: isRightPaneAreaEnabled ? rightStore : undefined,
@@ -566,8 +574,8 @@ function WorkspaceContent() {
 	});
 
 	const defaultPaneActions = useDefaultPaneActions({ launcher });
-	const onBeforeCloseTab = useTabCloseGuard(store);
-	const onBeforeCloseRightTab = useTabCloseGuard(rightStore);
+	const onBeforeCloseTab = useDirtyTabCloseGuard(store);
+	const onBeforeCloseRightTab = useDirtyTabCloseGuard(rightStore);
 	const activeAreaRef = useRef<PaneArea>("center");
 	const [focusedArea, setFocusedArea] = useState<PaneArea>("center");
 	const isRightAreaFocused =
@@ -611,8 +619,13 @@ function WorkspaceContent() {
 		isMobilePaneEnabled,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
+	const focusCenterPane = useCallback(() => {
+		const state = store.getState();
+		const paneId = state.getActiveTab()?.activePaneId;
+		if (paneId) state.focusPane(paneId);
+	}, [store]);
 	useRightSidebarHotkeys({
-		centerStore: store,
+		focusCenter: focusCenterPane,
 		rightStore,
 		enabled: isRightPaneAreaEnabled,
 		isOpen: sidebarOpen,
@@ -621,7 +634,7 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
-	useHotkey("NEW_CHAT", addChatTab);
+	useTabShortcut("NEW_CHAT", addChatTab);
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});
@@ -773,11 +786,7 @@ function WorkspaceContent() {
 										onPaneError={reportRendererError}
 										renderTabIcon={renderBrowserTabIcon}
 										onTabRenamed={onTabRenamed}
-										renderTabAccessory={(tab) => (
-											<NotificationStatusIndicator
-												sources={getNotificationSourcesForTab(tab)}
-											/>
-										)}
+										renderTabAccessory={renderTabStatus}
 										renderBelowTabBar={() =>
 											showPresetsBar ? (
 												<PresetsBar

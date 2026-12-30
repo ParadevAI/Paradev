@@ -31,7 +31,7 @@ import { rowMessageId, type TranscriptRow } from "../../utils/transcriptRows";
 import { useThrottledValue } from "./hooks/useThrottledValue";
 
 const DEBOUNCE_MS = 150;
-const NO_PLUGINS: ReadonlySet<string> = new Set();
+const NO_PLUGINS: readonly { name: string }[] = [];
 /** Rows near the viewport finish laying out over a frame or two after a jump. */
 const REVEAL_FRAMES = 3;
 /** Keeps a revealed hit clear of the find bar and the pane edges. */
@@ -48,7 +48,7 @@ export type UseTranscriptFindOptions = {
 	rows: readonly TranscriptRow[];
 	snapshot: SessionSnapshot;
 	onRequestItemBodies: (itemIds: readonly string[]) => void;
-	installedPluginNames?: ReadonlySet<string>;
+	installedPlugins?: readonly { name: string }[];
 	viewport: HTMLElement | null;
 	isActive: boolean;
 	isEntryCollapsed: (entryKey: string, defaultCollapsed: boolean) => boolean;
@@ -100,7 +100,7 @@ export function useTranscriptFind({
 	rows,
 	snapshot,
 	onRequestItemBodies,
-	installedPluginNames = NO_PLUGINS,
+	installedPlugins = NO_PLUGINS,
 	viewport,
 	isActive,
 	isEntryCollapsed,
@@ -131,15 +131,10 @@ export function useTranscriptFind({
 
 	const source = useMemo(() => ({ rows, snapshot }), [rows, snapshot]);
 	const indexed = useThrottledValue(source, debounceMs);
+	const harness = snapshot.session?.harness;
 	const formatToolTitle = useCallback(
-		(item: ToolCall) =>
-			toolTitleText(
-				item,
-				t,
-				item.mcpServer !== undefined &&
-					installedPluginNames.has(item.mcpServer.name),
-			),
-		[t, installedPluginNames],
+		(item: ToolCall) => toolTitleText(item, t, installedPlugins, harness),
+		[t, installedPlugins, harness],
 	);
 	const segments = useMemo(
 		() =>

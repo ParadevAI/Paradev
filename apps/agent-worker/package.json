@@ -31,8 +31,8 @@
 		"@temporalio/testing": "1.24.0",
 		"@types/node": "24.12.0",
 		"bun-types": "1.4.3",
-		"tsx": "4.21.0",
+		"tsx": "4.23.15",
 		"typescript": "7.0.2",
-		"wrangler": "4.129.1"
+		"wrangler": "4.172.1"
 	}
 }

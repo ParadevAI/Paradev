@@ -14,10 +14,11 @@ import { disposeSessionsByWorkspaceId } from "../terminal/terminal";
 import { cleanupGitOps } from "../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../types";
+import { LIVE_ARCHIVE_STATE, notTombstoned } from "../workspaces/archive-state";
 import {
-	archiveLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
 	trackWorkspaceDeleted,
-	unarchiveLocalWorkspace,
 } from "../workspaces/local-workspace-store";
 import {
 	emitProjectChanged,
@@ -61,9 +62,7 @@ export async function softDeleteProject(
 	const live = ctx.db
 		.select({ id: workspaces.id })
 		.from(workspaces)
-		.where(
-			and(eq(workspaces.projectId, projectId), isNull(workspaces.archivedAt)),
-		)
+		.where(and(eq(workspaces.projectId, projectId), notTombstoned))
 		.all();
 	ctx.db.transaction((tx) => {
 		tx.update(projects)
@@ -89,7 +88,10 @@ export async function softDeleteProject(
 				)
 				.run();
 	});
-	for (const row of live) archiveLocalWorkspace(ctx, row.id, "deleted");
+	for (const row of live) {
+		tombstoneLocalWorkspace(ctx, row.id, "deleted");
+		ctx.eventBus.broadcastWorkspaceDeletionCommitted(row.id);
+	}
 	emitProjectChanged(ctx.eventBus, "deleted", projectId);
 	await Promise.all(live.map((row) => stopWorkspace(ctx, row.id)));
 	return { repoPath: project.repoPath, deletedAt };
@@ -176,7 +178,8 @@ export function restoreProject(
 		.run();
 	const restored = getProjectIncludingDeleted(ctx.db, projectId);
 	if (restored) emitProjectChanged(ctx.eventBus, "created", restored);
-	for (const row of restorable) unarchiveLocalWorkspace(ctx, row.id);
+	for (const row of restorable)
+		restoreLocalWorkspaceTombstone(ctx, row.id, LIVE_ARCHIVE_STATE);
 	return { restoredWorkspaceCount: restorable.length };
 }
 
@@ -252,20 +255,24 @@ async function purgeProject(
 		try {
 			const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, project.repoPath);
 			for (const row of worktrees) {
-				const { stillRegistered, removeError } =
-					await cleanupGitOps.removeWorktree({
+				let removeError: unknown;
+				try {
+					const result = await cleanupGitOps.removeWorktree({
 						repoPath: project.repoPath,
 						worktreePath: row.worktreePath,
 						gitEnv,
 						force: false,
 					});
-				if (stillRegistered) {
-					console.warn("[project-deletion] left worktree on disk", {
-						projectId: project.id,
-						worktreePath: row.worktreePath,
-						removeError,
-					});
+					if (!result.stillRegistered) continue;
+					removeError = result.removeError;
+				} catch (err) {
+					removeError = err;
 				}
+				console.warn("[project-deletion] left worktree on disk", {
+					projectId: project.id,
+					worktreePath: row.worktreePath,
+					removeError,
+				});
 			}
 		} catch (err) {
 			console.warn("[project-deletion] left worktrees on disk", {
@@ -287,6 +294,7 @@ async function purgeProject(
 		occurredAt: Date.now(),
 	});
 	for (const row of rows) {
+		ctx.eventBus.rememberHardDeletion(row.id);
 		if (row.archivedAt === project.deletedAt) trackWorkspaceDeleted(ctx, row);
 	}
 }
@@ -307,9 +315,7 @@ export function readDeletionImpact(
 			lastActivityAt: workspaces.lastActivityAt,
 		})
 		.from(workspaces)
-		.where(
-			and(eq(workspaces.projectId, projectId), isNull(workspaces.archivedAt)),
-		)
+		.where(and(eq(workspaces.projectId, projectId), notTombstoned))
 		.all();
 	const ids = rows.map((row) => row.id);
 	const terminals = ids.length

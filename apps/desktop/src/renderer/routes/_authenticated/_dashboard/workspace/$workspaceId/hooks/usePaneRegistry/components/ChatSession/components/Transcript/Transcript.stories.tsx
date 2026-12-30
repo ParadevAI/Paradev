@@ -1,23 +1,45 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { CONTINUE_PROMPT, continuePrompt } from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
+import { useState } from "react";
 import {
 	expectInsideBox,
 	expectNoPageScroll,
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { useFailureRecovery } from "../SessionView/hooks/useFailureRecovery";
+import { freezeNow } from "./components/ToolCallRow/fixtures";
 import { TranscriptStage } from "./fixtureProviders";
 import {
+	AFTER,
+	automationChat,
+	automationListChat,
+	BEFORE,
 	emptyChat,
 	everyKindChat,
+	interruptedChat,
 	longChat,
+	multipartChat,
 	outboxEntry,
+	previousRepliesChat,
+	resumedAutomationChat,
 	shortChat,
 	streamingChat,
 	stressChat,
+	thinkingChat,
 } from "./fixtures";
 
 const meta = {
 	component: TranscriptStage,
+	decorators: [
+		(Story) => (
+			<StoryRouter>
+				<Story />
+			</StoryRouter>
+		),
+	],
 	args: { snapshot: shortChat().snapshot() },
 } satisfies Meta<typeof TranscriptStage>;
 
@@ -53,6 +75,91 @@ async function expectCleanLayout(canvasElement: HTMLElement, lastText: RegExp) {
 
 export const Empty: Story = {
 	args: { snapshot: emptyChat().snapshot() },
+};
+
+const UPDATED_CHAT = interruptedChat(continuePrompt("after_update"));
+
+export const ResumedAfterUpdate: Story = {
+	args: { snapshot: UPDATED_CHAT.snapshot(), width: 480, height: 360 },
+	beforeEach: () => freezeNow(UPDATED_CHAT.later(5)),
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const chat = within(viewport);
+		await expect(await chat.findByText("Resumed after update")).toBeVisible();
+		await expect(chat.queryByRole("button", { name: "Resume" })).toBeNull();
+		await expect(viewport).not.toHaveTextContent(CONTINUE_PROMPT);
+		await expectCleanLayout(canvasElement, /All 12 settings tests passed/);
+	},
+};
+
+export const ResumeAfterClose: Story = {
+	args: { snapshot: interruptedChat().snapshot(), width: 480, height: 360 },
+	beforeEach: () => freezeNow(UPDATED_CHAT.later(5)),
+	render: function ResumeAfterClose(args) {
+		const [content, setContent] = useState<UserContent[]>();
+		const { failureActions } = useFailureRecovery({
+			blocked: false,
+			configOptions: undefined,
+			openModelPicker: fn(),
+			setConfigOption: fn(async () => {}),
+			sendPrompt: setContent,
+		});
+		return (
+			<TranscriptStage
+				{...args}
+				continueTask={failureActions.continueTask}
+				snapshot={content ? interruptedChat(content).snapshot() : args.snapshot}
+			/>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const chat = within(viewport);
+		await userEvent.click(await chat.findByRole("button", { name: "Resume" }));
+		const resumed = await chat.findByText("Resumed");
+		await expect(resumed).toBeVisible();
+		const paused = chat.getByText("Paused when Paradev closed");
+		expect(resumed.getBoundingClientRect().left).toBe(
+			paused.getBoundingClientRect().left,
+		);
+		await expect(chat.queryByRole("button", { name: "Resume" })).toBeNull();
+		await expect(viewport).not.toHaveTextContent(CONTINUE_PROMPT);
+		await expectCleanLayout(canvasElement, /All 12 settings tests passed/);
+	},
+};
+
+export const ScheduledReview: Story = {
+	args: { snapshot: automationChat().snapshot(), width: 480 },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		await within(viewport).findByText("Monday at 9 AM");
+		expect(viewport).toHaveTextContent("incident-report.html");
+		expect(viewport).not.toHaveTextContent(/genui|automation_id|\uE200/);
+	},
+};
+
+const RESUMED_CHAT = resumedAutomationChat();
+
+export const ResumedAutomation: Story = {
+	args: { snapshot: RESUMED_CHAT.snapshot() },
+	beforeEach: () => freezeNow(RESUMED_CHAT.later(5)),
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		await within(viewport).findByText(/weekly summary/);
+		expect(viewport).not.toHaveTextContent(/genui|display_automation/);
+	},
+};
+
+export const ScheduledTasks: Story = {
+	args: { snapshot: automationListChat().snapshot() },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const link = await within(viewport).findByRole("link", {
+			name: /chatgpt\.com\/tasks/,
+		});
+		expect(link).toHaveAttribute("href", "https://chatgpt.com/tasks");
+		expect(viewport).not.toHaveTextContent(/genui|list_automations/);
+	},
 };
 
 export const Short: Story = {
@@ -98,7 +205,7 @@ export const PendingApprovalByKeyboard: Story = {
 	args: EVERY_KIND_ARGS,
 	play: async ({ canvasElement }) => {
 		const allow = await within(canvasElement).findByRole("button", {
-			name: "Allow",
+			name: "Run once",
 		});
 		allow.focus();
 		await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
@@ -121,6 +228,14 @@ export const ImageGallery: Story = {
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(within(dialog).getByText("1 of 2")).toBeVisible();
 		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowRight}");
+		await waitFor(() =>
+			expect(within(dialog).getByText("1 of 2")).toBeVisible(),
+		);
+		await userEvent.keyboard("{ArrowLeft}");
 		await waitFor(() =>
 			expect(within(dialog).getByText("2 of 2")).toBeVisible(),
 		);
@@ -154,6 +269,19 @@ export const Streaming: Story = {
 	},
 };
 
+const THINKING_CHAT = thinkingChat();
+
+/** The agent sends nothing while it thinks, so the working line says it. */
+export const Thinking: Story = {
+	args: { snapshot: THINKING_CHAT.snapshot() },
+	beforeEach: () => freezeNow(THINKING_CHAT.later(117)),
+	play: async ({ canvasElement }) => {
+		await within(canvasElement).findByText(
+			"Working for 3m 57s · Thinking for 1m 56s",
+		);
+	},
+};
+
 /** 520 items: only the newest rows mount, the older ones wait behind a spacer. */
 export const LongChat: Story = {
 	args: { snapshot: longChat().snapshot(), hasOlder: true },
@@ -177,4 +305,81 @@ export const StressText: Story = {
 
 export const StressTextNarrow: Story = {
 	args: { ...StressText.args, width: 320 },
+};
+
+export const CopyMultipartResponse: Story = {
+	args: { snapshot: multipartChat().snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		const canvas = within(canvasElement);
+		const copy = await canvas.findByRole("button", { name: "Copy response" });
+		await userEvent.click(copy);
+		await waitFor(() =>
+			expect(write).toHaveBeenCalledWith([BEFORE, AFTER, "Done."].join("\n\n")),
+		);
+		await expect(write).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const StreamingMultipartResponse: Story = {
+	args: { snapshot: multipartChat("running").snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(/Checking the runner/);
+		await expect(
+			canvas.queryByRole("button", { name: /Copy (partial )?response/ }),
+		).toBeNull();
+		const code = canvas.getByRole("button", { name: "Copy code" });
+		code.focus();
+		await expect(code).toBeVisible();
+	},
+};
+
+export const InterruptedMultipartResponse: Story = {
+	args: { snapshot: multipartChat("interrupted").snapshot(), height: 680 },
+	play: async ({ canvasElement }) => {
+		const write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+			undefined,
+		);
+		const canvas = within(canvasElement);
+		const copy = await canvas.findByRole("button", {
+			name: "Copy partial response",
+		});
+		await expect(
+			canvas.queryByRole("button", { name: "Copy response" }),
+		).toBeNull();
+		await userEvent.click(copy);
+		await waitFor(() =>
+			expect(write).toHaveBeenCalledWith([BEFORE, AFTER].join("\n\n")),
+		);
+	},
+};
+
+export const PreviousResponses: Story = {
+	args: { snapshot: previousRepliesChat().snapshot(), height: 600 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const replies = await canvas.findAllByRole("button", {
+			name: "Copy response",
+		});
+		await expect(replies).toHaveLength(3);
+		const [first, second, latest] = replies;
+		await expect(latest).toBeVisible();
+		const desktop = matchMedia(
+			"(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))",
+		).matches;
+		if (desktop) {
+			await expect(first).not.toBeVisible();
+			await expect(second).not.toBeVisible();
+		} else {
+			await expect(first).toBeVisible();
+			await expect(second).toBeVisible();
+		}
+		first.focus();
+		await expect(first).toBeVisible();
+		await expect(latest).toBeVisible();
+		if (desktop) await expect(second).not.toBeVisible();
+	},
 };

@@ -1151,8 +1151,8 @@ export const FIRST_PARTY_MANIFESTS = {
 	"traceroot": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "traceroot",
-		"version": "1.0.0",
-		"description": "Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.",
+		"version": "1.0.1",
+		"description": "The open-source platform that continuously improves your AI agents. Find the patterns in your agent's production issues. Ship verified fixes with your coding agent.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
@@ -1165,13 +1165,12 @@ export const FIRST_PARTY_MANIFESTS = {
 			"tracing",
 			"observability",
 			"llm",
-			"agents",
-			"debugging"
+			"agents"
 		],
 		"extensions": {
 			"superset": {
 				"interface": {
-					"displayName": "TraceRoot",
+					"displayName": "traceroot",
 					"category": "Developer tools",
 					"icon": "traceroot"
 				},
@@ -1187,7 +1186,7 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": [
 			{
 				"name": "debug-with-traceroot",
-				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
+				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its traceroot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
 			},
 			{
 				"name": "query-traceroot-metrics",
@@ -1195,7 +1194,7 @@ export const FIRST_PARTY_MANIFESTS = {
 			},
 			{
 				"name": "triage-traceroot-findings",
-				"description": "Work through what TraceRoot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
+				"description": "Work through what traceroot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
 			}
 		]
 	} as const,
@@ -1232,6 +1231,1010 @@ export const FIRST_PARTY_MANIFESTS = {
 				"mcp": {
 					"type": "streamable-http",
 					"url": "https://mcp.axiom.co/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"grafana": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "grafana",
+		"version": "1.0.1",
+		"description": "Query metrics, logs, traces and profiles in Grafana Cloud: search dashboards, run PromQL, LogQL and TraceQL, and review alerts, incidents and on-call.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"grafana",
+			"dashboards",
+			"metrics",
+			"logs",
+			"traces",
+			"observability",
+			"alerting"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Grafana",
+					"category": "Developer tools",
+					"icon": "grafana"
+				},
+				"connector": {
+					"slug": "grafana_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.grafana.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"gitlab": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "gitlab",
+		"version": "1.0.0",
+		"description": "Work with GitLab.com projects: read and review merge requests, manage work items, browse repositories, and run CI/CD pipelines.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"gitlab",
+			"merge-requests",
+			"issues",
+			"ci",
+			"pipelines",
+			"code-review"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "GitLab",
+					"category": "Developer tools",
+					"icon": "gitlab"
+				},
+				"connector": {
+					"slug": "gitlab_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://gitlab.com/api/v4/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"apify": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "apify",
+		"version": "1.0.1",
+		"description": "Scrape and extract web data with Apify: find and run Actors, read their datasets and runs, and search the Apify docs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"apify",
+			"scraping",
+			"crawling",
+			"actors",
+			"web-data"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Apify",
+					"category": "Data & APIs",
+					"icon": "apify"
+				},
+				"connector": {
+					"slug": "apify_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.apify.com"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"cloudflare": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "cloudflare",
+		"version": "1.0.1",
+		"description": "Read your Cloudflare Workers, KV, R2, D1, DNS and zones through Cloudflare's API, and search the Cloudflare developer docs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"cloudflare",
+			"workers",
+			"dns",
+			"r2",
+			"d1",
+			"infrastructure"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Cloudflare",
+					"category": "Developer tools",
+					"icon": "cloudflare"
+				},
+				"connector": {
+					"slug": "cloudflare_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.cloudflare.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"context7": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "context7",
+		"version": "1.0.0",
+		"description": "Get current documentation and code examples for libraries, frameworks, SDKs and APIs from Context7.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"context7",
+			"documentation",
+			"libraries",
+			"frameworks",
+			"sdk"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Context7",
+					"category": "Developer tools",
+					"icon": "context7"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.context7.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"prisma": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "prisma",
+		"version": "1.0.0",
+		"description": "Manage Prisma Postgres databases, run SQL, restore backups, and work with Prisma Compute deployments and Object Storage in a Prisma workspace.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"prisma",
+			"postgres",
+			"database",
+			"sql",
+			"orm",
+			"compute"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Prisma",
+					"category": "Data & APIs",
+					"icon": "prisma"
+				},
+				"connector": {
+					"slug": "prisma_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.prisma.io/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"airtable": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "airtable",
+		"version": "1.0.1",
+		"description": "Read and update Airtable bases: find workspaces and bases, read schemas, list and edit records, and work with interface pages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"airtable",
+			"database",
+			"spreadsheet",
+			"records",
+			"bases",
+			"no-code"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Airtable",
+					"category": "Productivity",
+					"icon": "airtable"
+				},
+				"connector": {
+					"slug": "airtable_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.airtable.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"betterstack": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "betterstack",
+		"version": "1.0.0",
+		"description": "Investigate incidents, logs, metrics, traces and errors in Better Stack, and manage uptime monitors, on-call schedules and status pages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"betterstack",
+			"uptime",
+			"incidents",
+			"logs",
+			"observability",
+			"on-call"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Better Stack",
+					"category": "Developer tools",
+					"icon": "betterstack"
+				},
+				"connector": {
+					"slug": "betterstack_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.betterstack.com"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"zapier": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "zapier",
+		"version": "1.0.4",
+		"description": "Run actions in thousands of apps through Zapier: find and enable actions, and read and write app data.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"zapier",
+			"automation",
+			"workflows",
+			"zaps",
+			"integrations"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Zapier",
+					"category": "Productivity",
+					"icon": "zapier"
+				},
+				"connector": {
+					"slug": "zapier_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.zapier.com/api/v1/connect"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "run-zapier-actions",
+				"description": "Do work in other apps through Zapier — find the right action, check which app connection it uses, read before you write, and get approval before anything that sends, creates, or changes data. Use when the user asks to send a message, create a record, look something up, or automate a step in an app that Paradev has no plugin for, or mentions Zapier or a Zap."
+			}
+		]
+	} as const,
+	"clickup": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clickup",
+		"version": "1.0.0",
+		"description": "Plan and track work in ClickUp: find, create and update tasks, log time, write docs and comments, and send chat messages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clickup",
+			"tasks",
+			"project-management",
+			"docs",
+			"time-tracking",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "ClickUp",
+					"category": "Productivity",
+					"icon": "clickup"
+				},
+				"connector": {
+					"slug": "clickup_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clickup.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"clickhouse": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clickhouse",
+		"version": "1.0.0",
+		"description": "Explore ClickHouse Cloud: run read-only SQL queries, inspect databases and tables, and review services, backups, ClickPipes and costs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clickhouse",
+			"sql",
+			"analytics",
+			"database",
+			"olap"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "ClickHouse",
+					"category": "Data & APIs",
+					"icon": "clickhouse"
+				},
+				"connector": {
+					"slug": "clickhouse_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clickhouse.cloud/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"tavily": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "tavily",
+		"version": "1.0.0",
+		"description": "Search the web with Tavily: get current search results, extract page content, crawl and map sites, and run deep research.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"tavily",
+			"search",
+			"web",
+			"crawl",
+			"extract",
+			"research"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Tavily",
+					"category": "Data & APIs",
+					"icon": "tavily"
+				},
+				"connector": {
+					"slug": "tavily_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.tavily.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"launchdarkly": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "launchdarkly",
+		"version": "1.0.0",
+		"description": "Manage LaunchDarkly feature flags, targeting, segments, experiments and AgentControl configs, and search observability logs, traces and errors.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"launchdarkly",
+			"feature-flags",
+			"experimentation",
+			"observability",
+			"releases"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "LaunchDarkly",
+					"category": "Developer tools",
+					"icon": "launchdarkly"
+				},
+				"connector": {
+					"slug": "launchdarkly_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.launchdarkly.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"beeper": {
+		"$schema": "https://paradev.com/schemas/plugin/1.0.0.json",
+		"name": "beeper",
+		"version": "1.0.1",
+		"description": "Local only. Beeper Desktop must be running on the same machine as your agent. Search chats, catch up on unread messages and draft replies.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"license": "MIT",
+		"homepage": "https://docs.paradev.com/plugins/available/beeper",
+		"repository": "https://github.com/paradevai/paradev",
+		"keywords": [
+			"beeper",
+			"chat",
+			"messages",
+			"inbox"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Beeper",
+					"category": "Communication",
+					"icon": "beeper"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "http://localhost:23373/v0/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "triage",
+				"description": "Search Beeper chats, catch up on unread messages across networks, find a conversation, or draft and send a reply in Beeper Desktop."
+			}
+		]
+	} as const,
+	"huggingface": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "huggingface",
+		"version": "1.0.0",
+		"description": "Work with the Hugging Face Hub: search and read models, datasets, Spaces, papers and docs, create repos and write files, and run Jobs and sandboxes.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"huggingface",
+			"models",
+			"datasets",
+			"spaces",
+			"papers",
+			"machine-learning",
+			"jobs"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Hugging Face",
+					"category": "Developer tools",
+					"icon": "huggingface"
+				},
+				"connector": {
+					"slug": "huggingface_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://huggingface.co/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"serpapi": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "serpapi",
+		"version": "1.0.0",
+		"description": "Get live search results from Google, Bing, YouTube, Amazon, Google Maps, News, Flights and more through SerpApi, and extract, map or crawl public web pages.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"serpapi",
+			"search",
+			"serp",
+			"google",
+			"web",
+			"extract"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "SerpApi",
+					"category": "Data & APIs",
+					"icon": "serpapi"
+				},
+				"connector": {
+					"slug": "serpapi_mcp"
+				},
+				"bind": {
+					"headers": {
+						"Authorization": "Bearer ${config.access_token}"
+					}
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.serpapi.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"monday": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "monday",
+		"version": "1.0.0",
+		"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"monday",
+			"monday.com",
+			"boards",
+			"items",
+			"project-management",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "monday.com",
+					"category": "Productivity",
+					"icon": "monday"
+				},
+				"connector": {
+					"slug": "monday_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.monday.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"miro": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "miro",
+		"version": "1.0.0",
+		"description": "Read and build Miro boards: search boards and spaces, read a board as SVG, draw on it, reply to comments, and share boards and spaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"miro",
+			"whiteboard",
+			"boards",
+			"diagrams",
+			"collaboration",
+			"productivity"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Miro",
+					"category": "Productivity",
+					"icon": "miro"
+				},
+				"connector": {
+					"slug": "miro_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.miro.com/"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"netlify": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "netlify",
+		"version": "1.0.0",
+		"description": "Manage Netlify projects, deploys, environment variables, forms, extensions and Agent Runners, and read project traffic and request logs.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"netlify",
+			"deploys",
+			"hosting",
+			"environment-variables",
+			"agent-runners",
+			"observability"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Netlify",
+					"category": "Developer tools",
+					"icon": "netlify"
+				},
+				"connector": {
+					"slug": "netlify_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.netlify.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"webflow": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "webflow",
+		"version": "1.0.0",
+		"description": "Build and manage Webflow sites: pages, elements, styles, components, CMS collections and items, assets, and publishing.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"webflow",
+			"website",
+			"cms",
+			"design",
+			"no-code",
+			"publishing"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Webflow",
+					"category": "Design",
+					"icon": "webflow"
+				},
+				"connector": {
+					"slug": "webflow_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.webflow.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"attio": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "attio",
+		"version": "1.0.0",
+		"description": "Work with your Attio CRM: search, read, create and update records, lists, notes, tasks and views, and search meetings, calls and emails.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"attio",
+			"crm",
+			"sales",
+			"records",
+			"notes",
+			"tasks"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Attio",
+					"category": "Productivity",
+					"icon": "attio"
+				},
+				"connector": {
+					"slug": "attio_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.attio.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"apollo": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "apollo",
+		"version": "1.0.0",
+		"description": "Do everyday sales work in Apollo: find and enrich leads, manage contacts, accounts, lists and tasks, create deals, log calls, enroll contacts in sequences, and read analytics.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"apollo",
+			"sales",
+			"crm",
+			"prospecting",
+			"enrichment",
+			"sequences",
+			"deals",
+			"tasks"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Apollo",
+					"category": "Data & APIs",
+					"icon": "apollo"
+				},
+				"connector": {
+					"slug": "apollo_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.apollo.io/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"postman": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "postman",
+		"version": "1.0.0",
+		"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"postman",
+			"api",
+			"collections",
+			"openapi",
+			"api-testing",
+			"mock-servers"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Postman",
+					"category": "Developer tools",
+					"icon": "postman"
+				},
+				"connector": {
+					"slug": "postman_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.postman.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"railway": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "railway",
+		"version": "1.0.0",
+		"description": "Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"railway",
+			"deployments",
+			"hosting",
+			"databases",
+			"logs",
+			"infrastructure"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Railway",
+					"category": "Developer tools",
+					"icon": "railway"
+				},
+				"connector": {
+					"slug": "railway_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.railway.com"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"clerk": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clerk",
+		"version": "1.0.0",
+		"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clerk",
+			"authentication",
+			"users",
+			"organizations",
+			"sign-in",
+			"oauth"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Clerk",
+					"category": "Developer tools",
+					"icon": "clerk"
+				},
+				"connector": {
+					"slug": "clerk_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clerk.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"amplitude": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "amplitude",
+		"version": "1.0.0",
+		"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"amplitude",
+			"analytics",
+			"events",
+			"experiments",
+			"feature-flags",
+			"product"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Amplitude",
+					"category": "Data & APIs",
+					"icon": "amplitude"
+				},
+				"connector": {
+					"slug": "amplitude_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.amplitude.com/mcp"
 				}
 			}
 		},

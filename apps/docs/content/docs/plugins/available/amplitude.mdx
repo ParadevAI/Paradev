@@ -1,0 +1,67 @@
+---
+title: Amplitude
+seoTitle: Amplitude Plugin
+description: "Work with Amplitude product analytics from your coding agent: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan."
+---
+
+Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.
+
+## MCP Server
+
+Tools come from Amplitude's own MCP server at `https://mcp.amplitude.com/mcp`. Paradev proxies each call and adds your credentials. Amplitude decides which tools the server offers. See [Amplitude's MCP tools reference](https://amplitude.com/docs/amplitude-ai/amplitude-mcp/tools) for more. These are the main tools:
+
+| Area | Read tools | Tools that can change or send data |
+|:-----|:-----------|:-----------------------------------|
+| Context and search | `get_amplitude_context`, `search_amp_entities`, `get_from_url` | `manage_amp_context` |
+| Charts | `query_amplitude_data`, `get_amplitude_charts`, `render_amplitude_chart` | `save_chart_edits`, `rename_chart`, `use_amplitude_chart_monitors` |
+| Dashboards and notebooks | | `use_amp_dashboards`, `use_amp_notebooks`, `share_amp_entities`, `manage_amp_entities` |
+| Users, cohorts and metrics | `get_amp_user_data` | `use_amplitude_cohorts`, `use_amplitude_metrics` |
+| Experiments and flags | | `use_amp_experiments`, `use_amp_flags` |
+| Tracking plan | `search_amp_data_taxonomy`, `get_amp_taxonomy`, `get_transformations`, `get_group_types` | `manage_amp_events`, `manage_amp_properties`, `manage_amp_branches`, `create_group_types` |
+| Session Replay and feedback | `get_amp_session_replay_info`, `use_amplitude_ai_feedback` | |
+| Data connections | `use_amplitude_data_connections`, `get_data_warehouse_destinations` | |
+| AI agents and AI Visibility | `get_agent_analytics_info`, `get_agent_results` | `use_amp_ai_visibility` |
+| Other | | `run_amp`, `check_feedback_requests` |
+
+Many tools in the last column can also read. Know these effects before you let the agent use them:
+
+- `save_chart_edits` can overwrite a saved chart, and `rename_chart` renames it. Other people who use the chart see the change.
+- `use_amp_flags` and `use_amp_experiments` change flags and experiments. If your app uses the flag, the change can alter what your users see.
+- `use_amplitude_cohorts` can export a cohort as CSV, and can send its members to a destination that is set up in Amplitude, such as Iterable.
+- `use_amplitude_chart_monitors` and `use_amplitude_metrics` manage alerts. Amplitude alerts can send email and Slack messages.
+- `share_amp_entities` changes who can open your content.
+- `manage_amp_events` and `manage_amp_properties` can merge events and properties, and rename or hide property values. These changes apply at once to the whole project, including past data. These tools can also delete definitions, `manage_amp_branches` can delete and merge branches, and `use_amplitude_metrics` can delete metrics.
+- `manage_amp_context` replaces the AI Context text of an organization or project.
+- `use_amp_ai_visibility` can change which page-view event and properties AI Visibility uses for a project.
+- `use_amplitude_data_connections` lists the Snowflake credentials set up in a project. It can also read the databases, tables and rows in the connected Snowflake warehouse, which can include data that is not in Amplitude.
+- `check_feedback_requests` can send the agent's answers about the tools to Amplitude. The agent can do this without asking you.
+- `run_amp` runs Amplitude CLI commands. It can create and edit drafts of guides and surveys, start Agent Analytics evaluation runs, and delete or archive some objects. The Amplitude CLI can also read a project's API key, and Amplitude does not say if `run_amp` allows that.
+
+For cohort syncs, merges and value mappings, Amplitude returns a preview first and needs a confirmation before it applies the change. The agent can send that confirmation, so check the preview before you let the agent continue.
+
+The plugin does not send event data to Amplitude. Use an Amplitude SDK for that.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Amplitude in your browser. Amplitude reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.
+
+Paradev asks for these scopes: `all:read` for the tools that read, `all:write` for the tools that change data, and `offline_access` so that Paradev can renew the sign-in. An access token lasts 24 hours, and Paradev renews it for you. If Amplitude ends the sign-in, connect Amplitude again from the plugin's page.
+
+### Accounts
+
+Each Amplitude organization is its own connection. Paradev shows the connection by your Amplitude login and the organization name. Before you connect, sign in to only one organization in your browser. Amplitude says that the sign-in can fail when you are signed in to more than one.
+
+To use a second organization, connect again and sign in to that organization. This adds a connection and does not replace the first one. If you connect an organization again, Paradev updates its connection.
+
+## Limits
+
+- **US data region only.** Organizations with data in the EU region use a different MCP server, `https://mcp.eu.amplitude.com/mcp`, and this plugin does not connect to it.
+- **Your role sets what the agent can do.** The agent can use only the projects that you can open, with your role in each project. Changes need the **Use MCP (write)** permission, and some tools need more, such as **Update Tracking Plan**. Amplitude refuses a call that your role does not allow.
+- **An admin can turn MCP off.** Amplitude turns on MCP access by default. An organization admin can block it in **Settings > Content Access > Model Context Protocol (MCP)**.
+- **Some tools need a plan or product.** Merges and value mappings need a plan with transformations. The Wave tools need Amplitude's paid Wave product, which is for Growth and Enterprise organizations.
+- **Guides and surveys stay drafts.** Publish and schedule them in Amplitude.
+- **Data leaves Amplitude.** Tool results go to the model that your agent uses. Results can include user profiles, properties and activity, and rows from a connected Snowflake warehouse.

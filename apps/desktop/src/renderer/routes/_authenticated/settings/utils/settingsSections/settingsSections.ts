@@ -123,7 +123,7 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Agents",
 				}),
 				icon: HiOutlineCpuChip,
-				keywords: ["accounts", "sign in", "subscription", "api key"],
+				keywords: ["accounts", "sign in", "subscription", "api key", "quota"],
 				fullWidth: true,
 			},
 			{
@@ -133,7 +133,7 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Usage",
 				}),
 				icon: HiOutlineChartBar,
-				keywords: ["tokens", "cost", "quota", "cpu", "memory", "resources"],
+				keywords: ["tokens", "cost", "cpu", "memory", "resources"],
 				fullWidth: true,
 			},
 			{

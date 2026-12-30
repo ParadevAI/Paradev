@@ -1,4 +1,5 @@
 import { supportsCloudAgentChat } from "@superset/shared/cloud-agent-launch";
+import { sandboxHostUrl } from "@superset/shared/sandbox/open";
 import type { RouterInputs } from "@superset/trpc";
 import { reconnectEventBusIfDown } from "@superset/workspace-client";
 import { useCallback } from "react";
@@ -10,7 +11,6 @@ import {
 	setHostServiceSecret,
 } from "renderer/lib/host-service-auth";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
-import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import {
 	type PendingCloudLaunchContext,
 	seedPendingCloudLaunch,
@@ -75,7 +75,7 @@ export function useCreateCloudWorkspace() {
 				agentSessionId,
 			});
 			if (gate)
-				holdForHostServiceSecret(cloudHostUrl(gate.origin, id), created);
+				holdForHostServiceSecret(sandboxHostUrl(gate.origin, id), created);
 			onStarted?.(id);
 			try {
 				return await created;

@@ -26,11 +26,13 @@ import {
 	useAgentLaunchPreferences,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { useWorkspaceHostUrl } from "../hooks/useWorkspaceHostUrl";
 import {
 	type DraftComment,
 	NO_COMMENTS,
 	useDraftCommentsStore,
 } from "../stores/draftCommentsStore";
+import { reviewSendState } from "./utils/reviewSendState";
 
 function composeReviewPrompt(
 	message: string,
@@ -59,6 +61,7 @@ export function FinishReviewSheet() {
 	const workspaceId = id ?? "";
 
 	const { workspace, host } = useWorkspaceHost(workspaceId || null);
+	const { isResolving } = useWorkspaceHostUrl(workspaceId || null);
 	const { terminalsByWorkspace } = useHostTerminals(host, workspaceId);
 	const comments = useDraftCommentsStore(
 		(state) => state.commentsByWorkspace[workspaceId] ?? NO_COMMENTS,
@@ -71,9 +74,12 @@ export function FinishReviewSheet() {
 	);
 	const startWorkspaceTerminal = useStartWorkspaceTerminal(widgetWorkspaces);
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
+	const hostUrl = host
+		? hostServiceUrl(host.organizationId, host.machineId)
+		: null;
 	const agentConfigs = useHostAgentConfigs({
 		machineId: host?.machineId ?? null,
-		hostUrl: host ? hostServiceUrl(host.organizationId, host.machineId) : null,
+		hostUrl,
 	});
 	const agentConfig = agentConfigs.data?.find(
 		(config) => config.presetId === agentId,
@@ -81,6 +87,7 @@ export function FinishReviewSheet() {
 	// The preset id stands in until the configs answer (see NewChatWidget).
 	const launch = useAgentLaunchPreferences(
 		agentConfig ? agentLaunchPresetId(agentConfig) : agentId,
+		{ hostUrl, onlyForPick: true, agent: agentConfig?.id, surface: "terminal" },
 	);
 
 	const terminalRows = useMemo(
@@ -93,8 +100,22 @@ export function FinishReviewSheet() {
 	const [target, setTarget] = useState<"new" | string>("new");
 	const [sending, setSending] = useState(false);
 
+	const sendState = reviewSendState({
+		commentCount: comments.length,
+		sending,
+		hostKnown: workspace !== null && host !== null,
+		isResolving,
+	});
+
 	const submit = async () => {
-		if (!workspace || !host || comments.length === 0 || sending) return;
+		if (sendState === "disabled") return;
+		if (!workspace || !host) {
+			Alert.alert(
+				t({ message: "Could not send review" }),
+				t({ message: "Could not reach the workspace host" }),
+			);
+			return;
+		}
 		const prompt = composeReviewPrompt(message, comments);
 		const submitted = {
 			workspace_id: workspaceId,
@@ -112,8 +133,8 @@ export function FinishReviewSheet() {
 						},
 						message: { text: prompt, attachments: [] },
 						agentId,
-						model: launch.model?.id ?? null,
-						effort: launch.effort?.id ?? null,
+						model: launch.launchModel,
+						effort: launch.launchEffort,
 					},
 					{
 						onSuccess: () => {
@@ -222,11 +243,11 @@ export function FinishReviewSheet() {
 				))}
 				<PressableScale
 					className={
-						comments.length > 0 && !sending
+						sendState !== "disabled"
 							? "bg-primary mx-3 mt-4 items-center rounded-xl py-3"
 							: "bg-primary/40 mx-3 mt-4 items-center rounded-xl py-3"
 					}
-					disabled={comments.length === 0 || sending}
+					disabled={sendState === "disabled"}
 					onPress={() => void submit()}
 				>
 					<Text className="text-primary-foreground font-semibold text-[15px]">

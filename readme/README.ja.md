@@ -217,7 +217,6 @@ Paradevは、次のものを含むあらゆるCLIベースのコーディング�
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | 完全対応 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | 完全対応 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | 完全対応 |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 完全対応 |
 | その他のCLIエージェント | 設定不要で動作 |
 
 ターミナルで動くものなら、Paradevでも動きます
@@ -270,7 +269,7 @@ Paradevの旧名はSupersetです。そのため、CLIコマンドは今も`supe
 <summary>Paradevはどのコーディングエージェントに対応していますか？自分のサブスクリプションはそのまま使えますか？</summary>
 <br />
 
-ParadevはClaude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Ampなどを標準でサポートしており、その他のCLIエージェントも追加できます。Claude Code、Codex、OpenCode、Piはチャットとしても実行できます。エージェントはあなた自身のサブスクリプションとAPIキーを使い、Paradevがモデル呼び出しをプロキシすることはありません。[対応エージェントのドキュメント](https://docs.paradev.com/supported-agents)
+ParadevはClaude Code、Codex、OpenCode、Cursor Agent、Gemini CLI、Ampなどを標準でサポートしており、その他のCLIエージェントも追加できます。Claude Code、Codex、OpenCode、Piはチャットとしても実行できます。エージェントはあなた自身のサブスクリプションとAPIキーを使い、料金はプロバイダーから直接請求されます。[対応エージェントのドキュメント](https://docs.paradev.com/supported-agents)
 
 </details>
 
@@ -374,7 +373,7 @@ Paradevは各ブランチを専用のworktreeに置き、各ワークスペー�
 <summary>リモートマシンやクラウドでコーディングエージェントを実行し、ノートPCから変更をレビューできますか？</summary>
 <br />
 
-はい。Paradevのリモートアクセス（Proプラン）を使えば、Mac miniやサーバーなど別のマシンでホストされているワークスペースをノートPCから開けます。クラウドワークスペース（TeamプランとUltraプラン）では各ワークスペースが専用のクラウドマシンで動作するため、ノートPCを閉じてもエージェントは作業を続けます。[リモートアクセスのドキュメント](https://docs.paradev.com/remote-access)
+はい。Paradevのリモートアクセス（Proプラン）を使えば、Mac miniやサーバーなど別のマシンでホストされているワークスペースをノートPCから開けます。クラウドワークスペース（有料プラン）では各ワークスペースが専用のクラウドマシンで動作するため、ノートPCを閉じてもエージェントは作業を続けます。[リモートアクセスのドキュメント](https://docs.paradev.com/remote-access)
 
 </details>
 

@@ -59,10 +59,16 @@ export class Outbox {
 		this.maxAttempts = options.maxAttempts ?? 5;
 	}
 
-	enqueue(content: UserContent[], steer?: PromptSteer): OutboxEntry {
+	/** `clientId` keeps a prompt's row key from before it was sent, so its bubble stays in place. */
+	enqueue(
+		content: UserContent[],
+		steer?: PromptSteer,
+		clientId?: string,
+	): OutboxEntry {
 		const entry: OutboxEntry = {
 			commandId: this.mintId(),
-			clientId: this.mintId(),
+			clientId:
+				clientId && !this.entries.has(clientId) ? clientId : this.mintId(),
 			content,
 			...(steer ? { steer } : {}),
 			state: "queued",

@@ -58,6 +58,14 @@ export const acpListSessionsResponseSchema = z.looseObject({
 
 export const acpNewSessionResponseSchema = z.looseObject({
 	sessionId: z.string().min(1),
+	models: z
+		.object({
+			availableModels: z.array(
+				z.object({ modelId: z.string(), name: z.string() }),
+			),
+		})
+		.optional()
+		.catch(undefined),
 	modes: z
 		.looseObject({
 			currentModeId: z.string().optional(),
@@ -160,12 +168,26 @@ export const acpToolCallUpdateSchema = z.looseObject({
 	rawOutput: z.unknown().optional(),
 	_meta: z
 		.looseObject({
+			jetbrains: z
+				.object({
+					air: z
+						.object({
+							mcp: z
+								.object({ server: z.string().min(1), tool: z.string().min(1) })
+								.optional(),
+						})
+						.optional(),
+				})
+				.optional()
+				.catch(undefined),
+			is_mcp_tool_call: z.boolean().optional().catch(undefined),
 			claudeCode: z
 				.looseObject({
 					toolName: z.string().optional(),
 					mcpServer: z
 						.looseObject({ name: z.string(), source: z.string().optional() })
-						.optional(),
+						.optional()
+						.catch(undefined),
 				})
 				.optional(),
 		})
@@ -260,7 +282,11 @@ export const acpStateUpdateSchema = z.looseObject({
 	state: z.string(),
 	stopReason: z.string().nullable().optional(),
 	error: z
-		.looseObject({ message: z.string().optional() })
+		.looseObject({
+			code: z.number().optional(),
+			message: z.string().optional(),
+			data: z.unknown().optional(),
+		})
 		.nullable()
 		.optional(),
 });
@@ -438,6 +464,15 @@ const acpEnumOptionSchema = z.looseObject({
 });
 
 export const acpElicitationPropertySchema = z.looseObject({
+	_meta: z
+		.object({
+			codex: z.object({
+				role: z.literal("user_note"),
+				questionId: z.string().min(1),
+			}),
+		})
+		.optional()
+		.catch(undefined),
 	type: z.string().optional(),
 	title: z.string().optional(),
 	description: z.string().optional(),
@@ -456,6 +491,10 @@ export type AcpElicitationProperty = z.infer<
 >;
 
 export const acpCreateElicitationParamsSchema = z.looseObject({
+	_meta: z
+		.object({ codex: z.object({ delivery: z.literal("async") }) })
+		.optional()
+		.catch(undefined),
 	sessionId: z.string().min(1).optional(),
 	mode: z.string().optional(),
 	message: z.string(),

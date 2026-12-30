@@ -747,6 +747,48 @@ describe("agent-wrappers copilot", () => {
 		expect(updated).not.toContain("/tmp/old-hook.sh");
 	});
 
+	it("lets Omarchy select the account without resolving back to Paradev", () => {
+		createCodexWrapper();
+		const dispatcher = path.join(
+			TEST_HOME_DIR,
+			".local/state/omarchy/agent-accounts/bin",
+		);
+		const real = path.join(TEST_ROOT, "omarchy real");
+		mkdirSync(dispatcher, { recursive: true });
+		mkdirSync(real, { recursive: true });
+		writeFileSync(
+			path.join(dispatcher, "codex"),
+			`#!/bin/bash
+export CODEX_HOME="$HOME/selected"
+target=$(type -aP codex | grep -vF /omarchy/agent-accounts/bin/ | head -1)
+[ "$target" = "${real}/codex" ] || exit 42
+[ "\${PATH%:}" != "$PATH" ] || exit 43
+exec "$target" "$@"
+`,
+			{ mode: 0o755 },
+		);
+		writeFileSync(
+			path.join(real, "codex"),
+			`#!/bin/bash
+echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
+`,
+			{ mode: 0o755 },
+		);
+
+		const output = execFileSync(
+			path.join(TEST_BIN_DIR, "codex"),
+			["--version"],
+			{
+				env: {
+					HOME: TEST_HOME_DIR,
+					PATH: `${TEST_BIN_DIR}:${dispatcher}:${TEST_BIN_DIR}:/unused\nentry:${real}:/usr/bin:/bin:`,
+				},
+				encoding: "utf-8",
+			},
+		);
+		expect(output.trim()).toBe(`${TEST_HOME_DIR}/selected codex 1`);
+	});
+
 	it("tails codex's process-scoped TUI session log to drive Start events", () => {
 		createCodexWrapper();
 
@@ -960,6 +1002,55 @@ exit 0
 				"explain what --dangerously-bypass-hook-trust does",
 			].join("\n")}\n`,
 		);
+	});
+
+	function runCodexWrapperFor(variable: string, args: string[]): string {
+		const realBinDir = path.join(TEST_ROOT, "real-bin");
+		const realCodex = path.join(realBinDir, "codex");
+		const outFile = path.join(TEST_ROOT, "codex-wrapper-env.txt");
+		mkdirSync(realBinDir, { recursive: true });
+		writeFileSync(
+			realCodex,
+			`#!/bin/bash
+printf '%s' "\${${variable}:-unset}" > "${outFile}"
+`,
+			{ mode: 0o755 },
+		);
+		chmodSync(realCodex, 0o755);
+		createCodexWrapper();
+		execFileSync(path.join(TEST_BIN_DIR, "codex"), args, {
+			env: {
+				...process.env,
+				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
+				SUPERSET_WORKSPACE_PATH: "",
+				[variable]: "inherited",
+			},
+		});
+		return readFileSync(outFile, "utf-8");
+	}
+
+	it("tells the notify hook the last Default-mode questions option before --", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS", args);
+		const setting = "features.default_mode_request_user_input";
+
+		expect(seen([])).toBe("unset");
+		expect(seen(["--enable", "default_mode_request_user_input"])).toBe("1");
+		expect(seen(["-c", `${setting} = true`])).toBe("1");
+		expect(seen(["--disable=default_mode_request_user_input"])).toBe("0");
+		expect(seen(["-c", `${setting}=true`, "-c", `${setting}=false`])).toBe("0");
+		expect(seen(["--", "--enable", "default_mode_request_user_input"])).toBe(
+			"unset",
+		);
+	});
+
+	it("tells the notify hook the selected Codex profile", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_PROFILE", args);
+
+		expect(seen([])).toBe("unset");
+		expect(seen(["-p", "work"])).toBe("work");
+		expect(seen(["--profile=work"])).toBe("work");
 	});
 
 	it("emits codex Start from the wrapper-owned TUI session log", () => {

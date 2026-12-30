@@ -6,6 +6,8 @@ import { View } from "react-native";
 import { useUniwind } from "uniwind";
 import { Icon } from "@/components/ui/icon";
 import { MENU_ICON } from "@/lib/menu-icons";
+import { cn } from "@/lib/utils";
+import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { GROUP_COLORS } from "./constants";
 import type { FolderHeaderMenuComponent } from "./FolderHeaderMenu.types";
 
@@ -27,6 +29,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 	return (
 		<MenuView
 			colorScheme={theme}
+			style={{ marginRight: -6 }}
 			actions={[
 				{
 					id: "rename",
@@ -62,7 +65,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 				accessible
 				accessibilityRole="button"
 				accessibilityLabel={t({ message: "Group actions" })}
-				className="size-6 items-center justify-center"
+				className={cn(LIST_GRID.markButton, "items-center justify-center")}
 			>
 				<Icon as={Ellipsis} className="text-muted-foreground size-4" />
 			</View>

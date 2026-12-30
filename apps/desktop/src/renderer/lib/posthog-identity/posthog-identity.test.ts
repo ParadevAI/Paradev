@@ -76,7 +76,7 @@ function setup(
 		fetchFlags: async (request) => {
 			requests.push(request);
 			if (options.fetchFlags) return options.fetchFlags();
-			return { flags: { "cloud-workspaces": { enabled: true } } };
+			return { flags: { "workspace-moves": { enabled: true } } };
 		},
 	});
 	return { ...fake, identity, requests };
@@ -165,7 +165,7 @@ describe("PostHog consent follows the setting", () => {
 });
 
 describe("flags after the setting is turned on", () => {
-	test("a launch with it off keeps flags fresh after it is turned on and the plan changes", async () => {
+	test("a launch with it off sends the user's properties and plan after it is turned on", async () => {
 		const { identity, requests } = setup({ flagsDisabledAtInit: true });
 		identity.start(false);
 		identity.identifyUser("user-1", { email: "someone@example.com" });
@@ -177,9 +177,9 @@ describe("flags after the setting is turned on", () => {
 		await flush();
 
 		expect(requests.length).toBe(before + 1);
-		expect(requests.at(-1)).toMatchObject({
+		expect(requests.at(-1)).toEqual({
 			distinct_id: "user-1",
-			person_properties: { plan_tier: "team" },
+			person_properties: { email: "someone@example.com", plan_tier: "team" },
 		});
 	});
 

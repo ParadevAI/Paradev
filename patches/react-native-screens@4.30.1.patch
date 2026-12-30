@@ -183,3 +183,43 @@ index 90792c3..26e0117 100644
    } else if (_operation == UINavigationControllerOperationPop) {
      toViewController.view.transform = leftTransform;
      [[transitionContext containerView] insertSubview:toViewController.view belowSubview:fromViewController.view];
+diff --git a/ios/helpers/image/RNSImageLoadingHelper.mm b/ios/helpers/image/RNSImageLoadingHelper.mm
+--- a/ios/helpers/image/RNSImageLoadingHelper.mm
++++ b/ios/helpers/image/RNSImageLoadingHelper.mm
+@@ -13,16 +13,28 @@
+   RCTImageSource *imageSource = [RCTConvert RCTImageSource:jsonImageSource];
+   RCTAssert(imageSource != nil, @"[RNScreens] Expected nonnil image source");
+ 
++  // A UIMenu copies its actions, so an image that arrives after the menu is built never shows.
++  BOOL loadsSynchronously = imageSource.request.URL.isFileURL;
+ #if !defined(NDEBUG) // We're in debug mode here
+-  if (imageSource.packagerAsset) {
+-    // We use `+ [RCTConvert UIImage:]` only in debug mode, because it is deprecated, however
+-    // we haven't found different way to load image synchronously in debug other than
+-    // writing the code manually.
+-    UIImage *image = [RCTConvert UIImage:jsonImageSource];
+-    imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
+-  } else
++  loadsSynchronously = loadsSynchronously || imageSource.packagerAsset;
+ #endif // !defined(NDEBUG)
+-  {
++  if (loadsSynchronously) {
++    // Every header update rebuilds every menu, so read each image once.
++    static NSCache<NSString *, UIImage *> *images;
++    static dispatch_once_t once;
++    dispatch_once(&once, ^{
++      images = [NSCache new];
++    });
++    NSString *key = [NSString stringWithFormat:@"%d %g %@", isTemplate, imageSource.scale, imageSource.request.URL.absoluteString];
++    UIImage *image = [images objectForKey:key];
++    if (image == nil) {
++      image = [RNSImageLoadingHelper handleRenderingModeForImage:[RCTConvert UIImage:jsonImageSource] isTemplate:isTemplate];
++      if (image != nil) {
++        [images setObject:image forKey:key];
++      }
++    }
++    imageLoadingCompletionBlock(image);
++  } else {
+     [self loadImageFromSource:imageSource
+               withImageLoader:imageLoader
+                    asTemplate:isTemplate

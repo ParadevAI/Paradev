@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	Composer,
 	type ComposerHandle,
+	type ComposerMenuOption,
 	type ComposerModeOption,
 	type ComposerQuickKey,
 	type ComposerQuickKeysAction,
@@ -14,6 +15,7 @@ import type {
 	PromptInputAttachmentItem,
 	PromptInputMessage,
 } from "@/components/ai-elements/prompt-input";
+import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { errorCopy } from "@/lib/errors";
 import { posthog } from "@/lib/posthog";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
@@ -82,6 +84,11 @@ interface TerminalComposerProps {
 	modeOptions?: ComposerModeOption[];
 	selectedModeId?: string;
 	onModeSelect?: (modeId: string) => void;
+	/** The open chat's model with its agent's logo, then its permission mode. Each opens a sheet. */
+	selectedModel?: ComposerMenuOption;
+	onModelPress?: () => void;
+	launchOptions?: ComposerMenuOption[];
+	onLaunchOptionPress?: () => void;
 	canStop?: boolean;
 	onStop?: () => void;
 	/** Hand attachments over as they are, not as worktree paths. */
@@ -120,6 +127,10 @@ export const TerminalComposer = forwardRef<
 		modeOptions,
 		selectedModeId,
 		onModeSelect,
+		selectedModel,
+		onModelPress,
+		launchOptions,
+		onLaunchOptionPress,
 		canStop,
 		onStop,
 		sendsAttachments = false,
@@ -171,7 +182,8 @@ export const TerminalComposer = forwardRef<
 					divider: key.divider,
 				}));
 
-	const submit = async ({ text, attachments: files }: PromptInputMessage) => {
+	const submit = async ({ text, attachments: held }: PromptInputMessage) => {
+		const files = allowAttachments ? await waitForPrepared(draftKey, held) : [];
 		let body = text;
 		let sent: PromptInputAttachmentItem[] | undefined;
 		// The tray is shared across tabs, so files attached in an agent session
@@ -249,6 +261,10 @@ export const TerminalComposer = forwardRef<
 				modeOptions={modeOptions}
 				selectedModeId={selectedModeId}
 				onModeSelect={onModeSelect}
+				selectedModel={selectedModel}
+				onModelPress={onModelPress}
+				launchOptions={launchOptions}
+				onLaunchOptionPress={onLaunchOptionPress}
 				canStop={canStop}
 				onStop={onStop}
 				showAttachments={allowAttachments}
@@ -280,9 +296,11 @@ export const TerminalComposer = forwardRef<
 										? ("image" as const)
 										: ("file" as const),
 								name: item.name,
-								progress: uploads[item.id]?.fileId
-									? undefined
-									: uploads[item.id]?.progress,
+								progress: item.preparing
+									? 0
+									: uploads[item.id]?.fileId
+										? undefined
+										: uploads[item.id]?.progress,
 								failed: uploads[item.id]?.error !== undefined,
 							}))
 						: []

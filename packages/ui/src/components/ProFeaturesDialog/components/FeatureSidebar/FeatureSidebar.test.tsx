@@ -22,9 +22,9 @@ function render(highlightedFeatureId: string) {
 }
 
 describe("FeatureSidebar", () => {
-	it("opened for cloud workspaces, it is the Team list with cloud first", () => {
+	it("opened for cloud workspaces, it is the Pro list with cloud first", () => {
 		const html = render("cloud-workspaces");
-		expect(html).toContain("Team Features");
+		expect(html).toContain("Pro Features");
 		expect(html.indexOf("Cloud Workspaces")).toBeLessThan(
 			html.indexOf("Remote Access"),
 		);

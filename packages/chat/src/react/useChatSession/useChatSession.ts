@@ -25,7 +25,10 @@ import {
 	snapshotFromOutline,
 	withItemBodies,
 } from "../../core";
-import type { UsageLimitAction } from "../../protocol/commands";
+import type {
+	ControlGoalInput,
+	UsageLimitAction,
+} from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
@@ -223,7 +226,11 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
+	sendPrompt(
+		content: UserContent[],
+		steer?: PromptSteer,
+		clientId?: string,
+	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -234,6 +241,7 @@ export type ChatSession = {
 	respondToUsageLimit(action: UsageLimitAction): Promise<void>;
 	cancelTurn(turnId: string, options?: { pauseQueue?: boolean }): Promise<void>;
 	stopBackgroundTask(taskId: string): Promise<boolean>;
+	controlGoal(action: ControlGoalInput["action"]): Promise<boolean>;
 	respondToApproval(approvalId: string, decision: Decision): Promise<void>;
 	setMode(modeId: string): Promise<void>;
 	setConfigOption(
@@ -521,12 +529,22 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_MAX_MS,
 			);
 		let retryAttempt: number | null = null;
+		let readyWhileLoading = false;
 		const retry = (attempt: number) => {
+			if (readyWhileLoading) {
+				readyWhileLoading = false;
+				void seed(attempt + 1);
+				return;
+			}
 			retryAttempt = attempt;
 			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
 		const retryNow = () => {
-			if (cancelled || retryAttempt === null) return;
+			if (cancelled) return;
+			if (retryAttempt === null) {
+				readyWhileLoading = true;
+				return;
+			}
 			const attempt = retryAttempt;
 			retryAttempt = null;
 			cancelRetry?.();
@@ -656,8 +674,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer) => {
-			const entry = outbox.enqueue(content, steer);
+		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
+			const entry = outbox.enqueue(content, steer, clientId);
 			void outbox.flush();
 			return entry;
 		},
@@ -683,9 +701,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const before = nextBeforeRef.current;
 		if (!before) return true;
 		nextBeforeRef.current = null;
-		const page = await client.getItems({ before, limit: pageSize });
+		const page = await client
+			.getItems({ before, limit: pageSize })
+			.catch(() => null);
 		if (clientRef.current !== client) return true;
-		if (!page.ok) {
+		if (!page?.ok) {
 			nextBeforeRef.current = before;
 			return false;
 		}
@@ -731,6 +751,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		(taskId: string) => client.stopBackgroundTask(taskId),
 		[client],
 	);
+	const controlGoal = useCallback(
+		(action: ControlGoalInput["action"]) => client.controlGoal(action),
+		[client],
+	);
 	const respondToApproval = useCallback(
 		(approvalId: string, decision: Decision) =>
 			client.respondToApproval(approvalId, decision),
@@ -771,6 +795,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		respondToUsageLimit,
 		cancelTurn,
 		stopBackgroundTask,
+		controlGoal,
 		respondToApproval,
 		setMode,
 		setConfigOption,

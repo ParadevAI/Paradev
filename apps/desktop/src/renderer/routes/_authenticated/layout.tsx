@@ -28,6 +28,7 @@ import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/co
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
 import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
+import { Onboarding } from "renderer/routes/_authenticated/components/Onboarding";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
 import { ParadevShellSync } from "renderer/routes/_authenticated/components/ParadevShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
@@ -51,6 +52,7 @@ import { useSettingsStore } from "renderer/stores/settings-state";
 import { MOCK_ORG_ID, NOTIFICATION_EVENTS } from "shared/constants";
 import { ChatsStoreBridge } from "./_dashboard/chats/components/ChatsStoreBridge";
 import { AgentHooks } from "./components/AgentHooks";
+import { BrowserWorkspaceCleanup } from "./components/BrowserWorkspaceCleanup";
 import { DockBadgeController } from "./components/DockBadgeController";
 import { FileAutoSave } from "./components/FileAutoSave";
 import { FileMenuListener } from "./components/FileMenuListener";
@@ -279,6 +281,7 @@ function AuthenticatedLayout() {
 					    include them as hosts. */}
 					<SandboxAccessProvider>
 						<HostWorkspacesProvider>
+							<BrowserWorkspaceCleanup />
 							<TagFolderWorkspacesProvider>
 								<WorkerPoolContextProvider
 									poolOptions={PIERRE_POOL_OPTIONS}
@@ -296,6 +299,7 @@ function AuthenticatedLayout() {
 										<>
 											<PostOnboardingSetup />
 											<OrganizationPluginSync />
+											<Onboarding />
 										</>
 									)}
 									<RealtimeNudges />

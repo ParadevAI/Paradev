@@ -1,8 +1,10 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	organizationBilling,
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
 	organizationPlanFromAutumn,
+	organizationWorkspaceDriveGbFromAutumn,
 } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { subscriptions } from "@superset/db/schema";
@@ -10,6 +12,7 @@ import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	DEFAULT_ENVIRONMENT_LIMIT,
 	defaultMachineSize,
+	GIB,
 	isMachineSize,
 	MACHINE_SIZE_VCPUS,
 	type MachineSize,
@@ -40,6 +43,13 @@ export async function organizationPlan(
 		.orderBy(desc(subscriptions.createdAt))
 		.limit(1);
 	return planTierFromSubscription(subscription);
+}
+
+export async function organizationPlanName(organizationId: string) {
+	const tier = billingUsesAutumn
+		? (await organizationBilling(organizationId)).planTier
+		: await organizationPlan(organizationId);
+	return tier.charAt(0).toUpperCase() + tier.slice(1);
 }
 
 export interface OrganizationMachineSizes {
@@ -81,4 +91,14 @@ export async function organizationEnvironmentLimit(
 		: null;
 	if (limit === "unlimited") return Number.POSITIVE_INFINITY;
 	return limit ?? DEFAULT_ENVIRONMENT_LIMIT;
+}
+
+/** Undefined while the plan grants no drive size: the drive then gets Vercel's default, as before the cap. */
+export async function organizationWorkspaceDriveBytes(
+	organizationId: string,
+): Promise<number | undefined> {
+	const gb = billingUsesAutumn
+		? await organizationWorkspaceDriveGbFromAutumn(organizationId)
+		: null;
+	return gb === null ? undefined : gb * GIB;
 }

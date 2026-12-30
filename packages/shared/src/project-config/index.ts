@@ -6,6 +6,7 @@ export {
 	WORKSPACE_SETUP_TERMINAL_TITLE,
 } from "./constants";
 export {
+	environmentMcpAllowlist,
 	type McpPlugin,
 	mcpAllowlist,
 	mcpAllows,

@@ -28,7 +28,12 @@ const sessionPushedSettings = new Set<string>();
  */
 export function useMigrateLegacySidebarFolders(): void {
 	const collections = useCollections();
-	const { workspaces: hostWorkspaces, cache, isReady } = useHostWorkspaces();
+	const {
+		workspaces: hostWorkspaces,
+		archivedWorkspaces,
+		cache,
+		isReady,
+	} = useHostWorkspaces();
 	const { projects: hostProjects } = useHostProjects();
 	const { hostResults: tagFolderHostResults } = useHostTagFolders();
 	const runningRef = useRef(false);
@@ -82,8 +87,11 @@ export function useMigrateLegacySidebarFolders(): void {
 		const sections = Array.from(collections.sidebarSections.state.values());
 		if (!sections.some((section) => section.tag == null)) return;
 
+		// Archived rows included: the migration reads "no host row" as "deleted
+		// workspace" and drops the member, which an archived one is not.
+		const allHostWorkspaces = [...hostWorkspaces, ...archivedWorkspaces];
 		const hostRowsById = new Map<string, MigrationHostRow>(
-			hostWorkspaces.map((workspace) => [
+			allHostWorkspaces.map((workspace) => [
 				workspace.id,
 				{
 					id: workspace.id,
@@ -109,7 +117,7 @@ export function useMigrateLegacySidebarFolders(): void {
 				})),
 				hostRowsById,
 				writeTags: async (workspaceId, tags) => {
-					const workspace = hostWorkspaces.find(
+					const workspace = allHostWorkspaces.find(
 						(item) => item.id === workspaceId,
 					);
 					if (!workspace) throw new Error("Workspace not found");
@@ -119,13 +127,9 @@ export function useMigrateLegacySidebarFolders(): void {
 						id: workspaceId,
 						tags,
 					});
-					cache.upsertWorkspace({
-						...workspace,
-						tags,
-						worktreePath: workspace.worktreePath ?? "",
-						worktreeExists: workspace.worktreeExists ?? true,
-						updatedAt: new Date(),
-					});
+					// Refetch, not upsert: the captured row can be stale by now (an
+					// archive or restore during the write), and replaying it reverts that.
+					cache.invalidateHost(workspace.hostId);
 				},
 				insertSection: (row) => {
 					if (collections.sidebarSections.get(row.sectionId)) return;
@@ -151,5 +155,5 @@ export function useMigrateLegacySidebarFolders(): void {
 			.finally(() => {
 				runningRef.current = false;
 			});
-	}, [collections, hostWorkspaces, cache, isReady]);
+	}, [collections, hostWorkspaces, archivedWorkspaces, cache, isReady]);
 }

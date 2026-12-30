@@ -37,4 +37,14 @@ describe("SANDBOX_ALLOWED_PROCEDURES", () => {
 			expect(SANDBOX_ALLOWED_PROCEDURES.has(path)).toBe(true);
 		}
 	});
+
+	test("lets a box publish usage and nothing else on the leaderboard", () => {
+		const leaderboard = [...SANDBOX_ALLOWED_PROCEDURES].filter((path) =>
+			path.startsWith("leaderboard."),
+		);
+		expect(leaderboard.sort()).toEqual([
+			"leaderboard.participating",
+			"leaderboard.publish",
+		]);
+	});
 });

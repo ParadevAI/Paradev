@@ -52,6 +52,7 @@ export function useDashboardSidebarWorkspaceItemActions({
 		handleRemoveFromSidebar,
 		handleRemovePullRequest,
 		handleToggleUnread,
+		requestArchive,
 		requestDelete,
 	} = useWorkspaceMenuActions({
 		workspaceId,
@@ -174,6 +175,7 @@ export function useDashboardSidebarWorkspaceItemActions({
 		isUnread,
 		pendingName,
 		renameValue,
+		requestArchive,
 		requestDelete,
 		setRenameValue,
 		startRename,

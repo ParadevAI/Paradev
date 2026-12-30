@@ -5,17 +5,15 @@ import {
 	useMermaidDiagram,
 } from "@superset/chat-ui/MermaidDiagram";
 import { ViewToggle } from "@superset/chat-ui/ViewToggle";
-import { cn } from "@superset/ui/utils";
+
 import { CodeXml, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { useIsCodeFenceIncomplete } from "streamdown";
 import { CopyButton } from "../../../CopyButton";
-import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
+import { FENCE_BUTTON_CLASSNAME } from "../../constants";
 import type { Fence } from "../../utils/fencedCode";
 import { FenceButton } from "../FenceButton";
-import { FenceCode } from "../FenceCode";
-import { FenceHeader } from "../FenceHeader";
-import { WrapLinesButton } from "../WrapLinesButton";
+import { PlainCodeBlock } from "../PlainCodeBlock";
 
 type View = "diagram" | "code";
 
@@ -28,7 +26,8 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 	const { t } = useLingui();
 	const incomplete = useIsCodeFenceIncomplete();
 	const [view, setView] = useState<View>("diagram");
-	const [wrap, setWrap] = useState(false);
+
+	const wrapState = useState(false);
 	const [expanded, setExpanded] = useState(false);
 	const diagram = useMermaidDiagram(incomplete ? null : text);
 	const drawn = diagram.status === "ready" ? diagram.svg : null;
@@ -78,7 +77,7 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 	}
 
 	return (
-		<div className="mb-2" data-chat-code-block="mermaid">
+		<>
 			{reason !== null && (
 				<pre className="mb-2 whitespace-pre-wrap font-mono text-destructive text-xs">
 					{reason
@@ -86,30 +85,25 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 						: t({ message: "Diagram could not be drawn" })}
 				</pre>
 			)}
-			<div className={cn("overflow-hidden", CODE_CARD_CLASSNAME)}>
-				<FenceHeader
-					actions={
-						<>
-							{drawn !== null && (
-								<ViewToggle
-									label={t({ message: "View" })}
-									onChange={setView}
-									options={[
-										{ value: "code", label: t({ message: "Code" }) },
-										{ value: "diagram", label: t({ message: "Diagram" }) },
-									]}
-									value={view}
-								/>
-							)}
-							<WrapLinesButton onChange={setWrap} wrap={wrap} />
-							{copyButton}
-						</>
-					}
-					fence={fence}
-				/>
-				<FenceCode fence={fence} text={text} wrap={wrap} />
-			</div>
+			<PlainCodeBlock
+				wrapState={wrapState}
+				fence={fence}
+				text={text}
+				actions={
+					drawn !== null && (
+						<ViewToggle
+							label={t({ message: "View" })}
+							onChange={setView}
+							options={[
+								{ value: "code", label: t({ message: "Code" }) },
+								{ value: "diagram", label: t({ message: "Diagram" }) },
+							]}
+							value={view}
+						/>
+					)
+				}
+			/>
 			{lightbox}
-		</div>
+		</>
 	);
 }

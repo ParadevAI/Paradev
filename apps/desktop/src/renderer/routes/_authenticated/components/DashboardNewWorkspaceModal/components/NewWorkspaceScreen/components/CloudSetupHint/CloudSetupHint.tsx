@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { LuInfo } from "react-icons/lu";
-import type { CloudOnboardingStep } from "../CloudOnboardingModal";
+import type { CloudOnboardingStep } from "renderer/routes/_authenticated/components/CloudOnboardingModal";
 
 interface CloudSetupHintProps {
 	steps: readonly CloudOnboardingStep[];

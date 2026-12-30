@@ -70,3 +70,37 @@ describe("terminal env in a sandbox", () => {
 		expect(env.SSH_CONNECTION).toBeUndefined();
 	});
 });
+
+describe("terminal env for a client on the relay", () => {
+	let runMode: string | undefined;
+	beforeEach(() => {
+		runMode = process.env.SUPERSET_HOST_RUN_MODE;
+		process.env.SUPERSET_HOST_RUN_MODE = "local";
+	});
+	afterEach(() => {
+		if (runMode === undefined) delete process.env.SUPERSET_HOST_RUN_MODE;
+		else process.env.SUPERSET_HOST_RUN_MODE = runMode;
+	});
+
+	test("a terminal opened from another machine reads as remote, so TUIs copy over OSC 52", () => {
+		const env = buildV2TerminalEnv({ ...params, createdByRemoteUser: true });
+		expect(env.SSH_CONNECTION).toBe("127.0.0.1 0 127.0.0.1 0");
+	});
+
+	test("a real SSH_CONNECTION from the host's shell wins", () => {
+		const env = buildV2TerminalEnv({
+			...params,
+			baseEnv: {
+				...params.baseEnv,
+				SSH_CONNECTION: "10.0.0.1 5000 10.0.0.2 22",
+			},
+			createdByRemoteUser: true,
+		});
+		expect(env.SSH_CONNECTION).toBe("10.0.0.1 5000 10.0.0.2 22");
+	});
+
+	test("a terminal opened on the host itself keeps the native clipboard", () => {
+		const env = buildV2TerminalEnv(params);
+		expect(env.SSH_CONNECTION).toBeUndefined();
+	});
+});

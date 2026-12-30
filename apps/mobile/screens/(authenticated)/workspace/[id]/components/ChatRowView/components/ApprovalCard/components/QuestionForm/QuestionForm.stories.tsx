@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import type { ApprovalRequest, FormField } from "@superset/chat/protocol";
+import { useQuestionDraft } from "@superset/chat/react";
+import { type ComponentProps, useEffect } from "react";
 import { View } from "react-native";
 import { action } from "storybook/actions";
 import { QuestionForm } from "./QuestionForm";
@@ -61,6 +63,37 @@ function questionApproval(
 
 const SINGLE = questionApproval([DATABASE_FIELD]);
 const SEVERAL = questionApproval([DATABASE_FIELD, CHECKS_FIELD, TITLE_FIELD]);
+
+const SEVERAL_LAST_REQUIRED = questionApproval([
+	DATABASE_FIELD,
+	CHECKS_FIELD,
+	{ ...TITLE_FIELD, required: true },
+]);
+
+function AnsweredForm({
+	values,
+	...props
+}: ComponentProps<typeof QuestionForm> & {
+	sessionId: string;
+	values: Record<string, string | string[]>;
+}) {
+	const { setValues, setPageIndex } = useQuestionDraft(
+		props.sessionId,
+		props.approval.id,
+	);
+	useEffect(() => {
+		setValues(() => values);
+		setPageIndex(2);
+	}, [setValues, setPageIndex, values]);
+	return <QuestionForm {...props} />;
+}
+
+const FIRST_TWO_ANSWERS = { database: "local", checks: ["typecheck", "test"] };
+
+const ALL_ANSWERS = {
+	...FIRST_TWO_ANSWERS,
+	title: "fix(api): hide archived workspaces",
+};
 
 const meta = {
 	title: "workspace/QuestionForm",
@@ -130,4 +163,31 @@ export const MessageOnly: Story = {
 			form: approval.form as NonNullable<ApprovalRequest["form"]>,
 		};
 	})(),
+};
+
+/** The last page of three, answered: Back, and Submit is on. */
+export const LastQuestionAnswered: Story = {
+	args: {
+		approval: SEVERAL_LAST_REQUIRED,
+		form: SEVERAL_LAST_REQUIRED.form as NonNullable<ApprovalRequest["form"]>,
+	},
+	render: (args) => (
+		<AnsweredForm
+			{...args}
+			sessionId="story-last-question-answered"
+			values={ALL_ANSWERS}
+		/>
+	),
+};
+
+/** The last page is required and empty: Submit is off. */
+export const LastQuestionRequired: Story = {
+	args: LastQuestionAnswered.args,
+	render: (args) => (
+		<AnsweredForm
+			{...args}
+			sessionId="story-last-question-required"
+			values={FIRST_TWO_ANSWERS}
+		/>
+	),
 };

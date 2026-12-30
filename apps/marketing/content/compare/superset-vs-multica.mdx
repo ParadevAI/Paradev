@@ -24,7 +24,7 @@ This comparison is published by Paradev. Multica details were checked against [m
 
 | Requirement | Paradev | Multica |
 |---|---|---|
-| Interface | Desktop app, CLI, iPhone and iPad app | Web app, desktop app (a wrapper for the web app), CLI and API; iOS app that you build from source |
+| Interface | Desktop app, CLI, iPhone, iPad, and Android app | Web app, desktop app (a wrapper for the web app), CLI and API; iOS app that you build from source |
 | Main view | Workspaces, each with a terminal, Changes pane, and browser | Issue board, with agents as assignees |
 | Where agents run | Your machine, remote hosts you add, your own Linux server (Bring Your Own Cloud), or cloud workspaces | A daemon on a machine you connect (laptop or cloud server); Qoder Cloud Agents as a hosted option |
 | Isolation | Git worktree and branch per local workspace; a separate clone per cloud workspace | A directory per run, with a Git worktree from a shared repository cache |
@@ -62,11 +62,11 @@ Paradev runs agents on your machine by default. To keep them working away from y
 
 - Add a macOS or Linux machine as a host through the Paradev relay (Remote Access, paid plan).
 - Run the Paradev host on an x64 or arm64 Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud). Repos and agent sign-ins stay on that server, and it needs no inbound ports.
-- Use [cloud workspaces](/cloud), included with Team and Ultra. Paradev runs the sandbox, and agents keep working when your laptop is closed.
+- Use [cloud workspaces](/cloud), included with every paid plan. Paradev runs the sandbox, and agents keep working when your laptop is closed.
 
 ### Which agents can you use?
 
-Both are agent-agnostic and use your own subscriptions. Multica supports 26 agent CLIs, with many from China-based vendors, such as Qwen Code, Kimi, Trae CLI, and DeepSeek Harness. Paradev runs any CLI agent in a terminal, including custom commands, and never proxies model calls.
+Both are agent-agnostic and use your own subscriptions. Multica supports 26 agent CLIs, with many from China-based vendors, such as Qwen Code, Kimi, Trae CLI, and DeepSeek Harness. Paradev runs any CLI agent in a terminal, including custom commands, and your provider bills you directly.
 
 ### How do tasks start?
 
@@ -106,7 +106,7 @@ Paradev is open source under the MIT License. You can use, change, fork, self-ho
 | Paid | Pro: {{price:pro}}/user/month, or {{price:pro:yearly}} billed yearly. Team: {{price:team}}. Ultra: {{price:ultra}} | Multica Cloud sign-up starts as a free trial; no public price list was found |
 | Large teams | Enterprise: custom, with SAML SSO, SCIM, and audit logs | Commercial license through sales |
 
-Both use your own agent subscriptions and keys. Paradev Team and Ultra add cloud workspaces. Check [Paradev pricing](/pricing) and [multica.ai](https://multica.ai) for current terms.
+Both use your own agent subscriptions and keys. Paradev paid plans add cloud workspaces. Check [Paradev pricing](/pricing) and [multica.ai](https://multica.ai) for current terms.
 
 ## Which Should You Choose?
 
@@ -122,7 +122,7 @@ Both use your own agent subscriptions and keys. Paradev Team and Ultra add cloud
 - Want to watch and steer each agent in a real terminal or the chat interface.
 - Want diffs, commits, pull requests, and a browser with Design Mode next to the agent.
 - Want to choose where agents run: your laptop, a host you add, your own Linux server, or cloud workspaces.
-- Want a native iPhone and iPad app from the App Store, or code under the MIT License.
+- Want a native iPhone, iPad, and Android app from the App Store and Google Play, or code under the MIT License.
 
 **Verdict:** Multica is a project board where agents are teammates. You give them issues and review the results on the issue and on your Git host. Paradev is a workspace for the agents you run. It keeps each agent in its own worktree and terminal, with review in the same app. Teams that plan in issues and want agents to take tickets should try Multica. Developers who want hands-on control of each agent session should try Paradev.
 

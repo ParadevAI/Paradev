@@ -1,6 +1,5 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -44,7 +43,6 @@ export function FolderSectionHeader({
 	const attentionLabel = useAttentionLabel();
 	const { t } = useLingui();
 	const theme = useTheme();
-	const { formatNumber } = useFormat();
 	const enlargedText = useEnlargedText();
 	const Caret = collapsed ? ChevronRight : ChevronDown;
 	return (
@@ -68,9 +66,7 @@ export function FolderSectionHeader({
 				accessibilityState={{ expanded: !collapsed }}
 				className="web:hover:opacity-80 min-h-11 flex-1 flex-row items-center gap-3 active:opacity-60"
 			>
-				<View className="size-6 items-center justify-center">
-					<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
-				</View>
+				<View className="w-6" />
 				<View className="shrink flex-row items-center gap-2">
 					<Text
 						className="text-muted-foreground shrink text-[16px]"
@@ -78,9 +74,7 @@ export function FolderSectionHeader({
 					>
 						{name}
 					</Text>
-					<Text className="text-muted-foreground text-[14px] tabular-nums">
-						{formatNumber(count)}
-					</Text>
+					<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
 					{attention ? <AttentionMark attention={attention} /> : null}
 				</View>
 			</Pressable>

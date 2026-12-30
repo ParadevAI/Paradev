@@ -9,14 +9,20 @@ import {
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 import { readPluginConnectRequest } from "@superset/shared/plugins/connect-request";
+import { readMissingPermission } from "@superset/shared/plugins/missing-permission";
 import { at } from "../../../../test/at";
 import { memoryRedis, unreachableRedis } from "../../../../test/session-redis";
 import {
 	buildPluginServer,
 	endUpstreamSessions,
+	notInstalledServer,
 	type ObserveToolCall,
 } from "./plugin-server";
-import { type PluginTarget, PluginTargetError } from "./resolve-target";
+import {
+	installUrl,
+	type PluginTarget,
+	PluginTargetError,
+} from "./resolve-target";
 import {
 	type ResumableSession,
 	type UpstreamSessions,
@@ -48,6 +54,7 @@ function hostedTarget(connectionId: string, calls: Call[]): PluginTarget {
 	return {
 		kind: "first-party",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connectionId,
 		secrets: {
@@ -70,6 +77,7 @@ function expiredTarget(): PluginTarget {
 	return {
 		kind: "needs-auth",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connector: "google",
 		connectorLabel: "Google",
@@ -86,13 +94,18 @@ async function connect(
 	sessions?: UpstreamSessions,
 	observe?: ObserveToolCall,
 ) {
-	const server = await buildPluginServer(target, {
-		sessions,
-		observe,
-		recordRejection: async (connectionId) => {
-			rejected.push(connectionId);
-		},
-	});
+	return linked(
+		await buildPluginServer(target, {
+			sessions,
+			observe,
+			recordRejection: async (connectionId) => {
+				rejected.push(connectionId);
+			},
+		}),
+	);
+}
+
+async function linked(server: Server) {
 	const [clientTransport, serverTransport] =
 		InMemoryTransport.createLinkedPair();
 	const client = new Client({ name: "test", version: "1.0.0" });
@@ -109,6 +122,12 @@ async function connect(
 	};
 }
 
+function hostedBuild(target: (connectionId: string) => PluginTarget) {
+	const hosted = target("any");
+	if (hosted.kind !== "first-party") throw new Error("unexpected target");
+	return hosted.build;
+}
+
 let layoutsBuilt = 0;
 
 // The server caches each account layout by plugin version, so every target
@@ -120,6 +139,7 @@ function multiTarget(
 	return {
 		kind: "multi",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: `1.0.${++layoutsBuilt}`,
 		connector: "google",
 		connectorLabel: "Google",
@@ -404,6 +424,7 @@ describe("a vendor rejecting the credential mid-session", () => {
 		return {
 			kind: "first-party",
 			plugin: "gmail",
+			marketplace: "superset",
 			version: "1.0.0",
 			connectionId,
 			secrets: {
@@ -485,6 +506,187 @@ describe("a vendor rejecting the credential mid-session", () => {
 	});
 });
 
+describe("a login without a permission", () => {
+	const refusing = (connectionId: string): PluginTarget => {
+		const target = hostedTarget(connectionId, []);
+		if (target.kind !== "first-party") throw new Error("unexpected target");
+		return {
+			...target,
+			grant: { connectorLabel: "Google", grantedAt: 42, scopes: [] },
+			build: {
+				...target.build,
+				callTool: async () => ({
+					isError: true,
+					content: [{ type: "text", text: "API error: missing_scope" }],
+				}),
+			},
+		};
+	};
+
+	test.each([
+		["one account", () => refusing("id-work"), {}],
+		[
+			"the chosen one of two accounts",
+			() =>
+				multiTarget(async (id) => refusing(id), hostedBuild(refusing) as never),
+			{ superset_account: "id-work" },
+		],
+	])("names %s and leaves it connected", async (_which, target, args) => {
+		const rejected: string[] = [];
+		const { client, close } = await connect(target(), rejected);
+		const result = await client.callTool({
+			name: "send_email",
+			arguments: { body: "hi", ...args },
+		});
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-work",
+			grantedAt: 42,
+			failedAt: expect.any(Number),
+			scopes: [],
+		});
+		expect(result.isError).toBe(true);
+		expect(rejected).toEqual([]);
+	});
+});
+
+describe("a plugin we host", () => {
+	test("a call names the connection it ran under", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const { client, close } = await connect(
+			hostedTarget("id-work", []),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await client.callTool({ name: "send_email", arguments: { body: "hi" } });
+			expect(
+				observed.map(({ outcome, connectionId }) => ({
+					outcome,
+					connectionId,
+				})),
+			).toEqual([{ outcome: "ok", connectionId: "id-work" }]);
+		} finally {
+			await close();
+		}
+	});
+});
+
+describe("what a failed call is reported as", () => {
+	test("our own throw is the proxy's error, and a bad account argument is the tool's", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const target = hostedTarget("id-work", []);
+		if (target.kind !== "first-party") throw new Error("unreachable");
+		target.build.callTool = async () => {
+			throw new Error("backend blew up");
+		};
+		const { client, close } = await connect(target, [], undefined, (call) =>
+			observed.push(call),
+		);
+		const multi = await connect(
+			multiTarget(async (id) => hostedTarget(id, [])),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await expect(
+				client.callTool({ name: "send_email", arguments: { body: "hi" } }),
+			).rejects.toThrow("backend blew up");
+			const refused = await multi.client.callTool({
+				name: "send_email",
+				arguments: { body: "hi" },
+			});
+
+			expect(refused._meta).toEqual({
+				"sh.superset/error": {
+					source: "tool",
+					code: "invalid_account_argument",
+				},
+			});
+			expect(
+				observed.map(({ outcome, errorCode }) => ({ outcome, errorCode })),
+			).toEqual([
+				{ outcome: "proxy_error", errorCode: undefined },
+				{ outcome: "tool_error", errorCode: "invalid_account_argument" },
+			]);
+		} finally {
+			await close();
+			await multi.close();
+		}
+	});
+});
+
+describe("a call the caller cancels", () => {
+	test("is reported as cancelled, not as our error", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const target = hostedTarget("id-work", []);
+		if (target.kind !== "first-party") throw new Error("unreachable");
+		target.build.callTool = () =>
+			new Promise((_, reject) =>
+				setTimeout(() => reject(new Error("finished late")), 30),
+			);
+		const { client, close } = await connect(target, [], undefined, (call) =>
+			observed.push(call),
+		);
+		const abort = new AbortController();
+
+		try {
+			const call = client.callTool(
+				{ name: "send_email", arguments: { body: "hi" } },
+				undefined,
+				{ signal: abort.signal },
+			);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			abort.abort();
+			await expect(call).rejects.toThrow();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(observed.map((call) => call.outcome)).toEqual(["cancelled"]);
+		} finally {
+			await close();
+		}
+	});
+});
+
+describe("a call cancelled before it returns", () => {
+	test("is reported as cancelled even when it then succeeds", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const target = hostedTarget("id-work", []);
+		if (target.kind !== "first-party") throw new Error("unreachable");
+		target.build.callTool = () =>
+			new Promise((resolve) =>
+				setTimeout(
+					() => resolve({ content: [{ type: "text", text: "sent" }] }),
+					30,
+				),
+			);
+		const { client, close } = await connect(target, [], undefined, (call) =>
+			observed.push(call),
+		);
+		const abort = new AbortController();
+
+		try {
+			const call = client.callTool(
+				{ name: "send_email", arguments: { body: "hi" } },
+				undefined,
+				{ signal: abort.signal },
+			);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			abort.abort();
+			await expect(call).rejects.toThrow();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(observed.map((call) => call.outcome)).toEqual(["cancelled"]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("a plugin with no usable connection", () => {
 	test("authenticate returns a connect request the chat can render", async () => {
 		const observed: Parameters<ObserveToolCall>[0][] = [];
@@ -520,8 +722,42 @@ describe("a plugin with no usable connection", () => {
 				],
 			});
 			expect(observed).toEqual([
-				{ tool: "authenticate", outcome: "needs_auth" },
+				{
+					tool: "authenticate",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+					errorCode: "needs_auth",
+					connectionId: "conn-maya",
+				},
 			]);
+		} finally {
+			await close();
+		}
+	});
+});
+
+describe("a plugin the user has not installed", () => {
+	test("its only tool says where to install it, as a request the chat can render", async () => {
+		const { client, close } = await linked(notInstalledServer("linear"));
+		try {
+			const { tools } = await client.listTools();
+			expect(tools.map((tool) => tool.name)).toEqual(["authenticate"]);
+			expect(tools[0]?.description).toContain("Linear is not installed");
+
+			const result = await client.callTool({
+				name: "authenticate",
+				arguments: {},
+			});
+			expect(result.isError).toBe(true);
+			expect(JSON.stringify(result.content)).toContain(installUrl("linear"));
+			expect(readPluginConnectRequest(result.structuredContent)).toEqual({
+				plugin: "linear",
+				connector: "linear_mcp",
+				connectorLabel: "Linear",
+				connectUrl: installUrl("linear"),
+				reason: "not_installed",
+				accounts: [],
+			});
 		} finally {
 			await close();
 		}
@@ -568,7 +804,15 @@ describe("a vendor tool with an output schema", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"https://api.superset.test/api/connectors/google/connect",
 			);
-			expect(observed).toEqual([{ tool: "send_email", outcome: "needs_auth" }]);
+			expect(observed).toEqual([
+				{
+					tool: "send_email",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+					errorCode: "needs_auth",
+					connectionId: "id-personal",
+				},
+			]);
 		} finally {
 			await close();
 		}
@@ -736,6 +980,10 @@ describe("a vendor that keeps state per MCP session", () => {
 			resumedWith: [] as (string | null)[],
 			refuseNextResumed: undefined as Response | undefined,
 			refuseAll: undefined as number | undefined,
+			refuseToken: undefined as string | undefined,
+			refuseCall: undefined as Response | undefined,
+			holdDelete: undefined as Promise<void> | undefined,
+			unreachable: false,
 		};
 
 		const open = async () => {
@@ -773,9 +1021,19 @@ describe("a vendor that keeps state per MCP session", () => {
 			url: string,
 			init?: RequestInit,
 		) => {
+			if (vendor.unreachable)
+				throw new TypeError("fetch failed", {
+					cause: new Error("connect ECONNREFUSED"),
+				});
+			if (vendor.refuseCall && String(init?.body).includes("tools/call"))
+				return vendor.refuseCall;
 			const request = new Request(url, init);
-			if (vendor.refuseAll)
-				return new Response(null, { status: vendor.refuseAll });
+			if (request.method === "DELETE") await vendor.holdDelete;
+			if (
+				vendor.refuseAll ||
+				request.headers.get("authorization") === vendor.refuseToken
+			)
+				return new Response(null, { status: vendor.refuseAll ?? 401 });
 			const id = request.headers.get("mcp-session-id");
 			if (!id) return (await open()).handleRequest(request);
 			const transport = live.get(id);
@@ -806,6 +1064,7 @@ describe("a vendor that keeps state per MCP session", () => {
 	const remote: PluginTarget = {
 		kind: "remote",
 		plugin: "posthog",
+		marketplace: "superset",
 		version: "1.0.0",
 		url: VENDOR_URL,
 		headers: {},
@@ -903,7 +1162,7 @@ describe("a vendor that keeps state per MCP session", () => {
 		const kept = stored();
 		vendor.refuseNextResumed = jsonRpcError(400, -32602, "Invalid params");
 
-		await expect(callOnce(sessions, "project_get")).rejects.toThrow();
+		expect(await callOnce(sessions, "project_get")).toContain("Invalid params");
 		expect(vendor.initialized).toBe(1);
 		expect(stored()).toEqual(kept);
 	});
@@ -920,6 +1179,53 @@ describe("a vendor that keeps state per MCP session", () => {
 		expect(rejected).toEqual(["id-posthog"]);
 	});
 
+	test("a refused token is renewed and the call runs again, nothing recorded", async () => {
+		const vendor = stubVendor();
+		vendor.refuseToken = "Bearer old";
+		const rejected: string[] = [];
+		const { client, close } = await connect(
+			{
+				...remote,
+				headers: { Authorization: "Bearer old" },
+				renew: async () => ({
+					...remote,
+					headers: { Authorization: "Bearer new" },
+				}),
+			},
+			rejected,
+		);
+
+		try {
+			const result = await client.callTool({ name: "project_get" });
+
+			expect(JSON.stringify(result.content)).toContain("Default");
+			expect(rejected).toEqual([]);
+		} finally {
+			await close();
+		}
+	});
+
+	test("a renewed token the vendor refuses again is recorded once", async () => {
+		const vendor = stubVendor();
+		vendor.refuseAll = 401;
+		const rejected: string[] = [];
+		const { client, close } = await connect(
+			{ ...remote, renew: async () => remote },
+			rejected,
+		);
+
+		try {
+			const result = await client.callTool({ name: "project_get" });
+
+			expect(JSON.stringify(result.content)).toContain(
+				"Ask the user to reconnect it",
+			);
+			expect(rejected).toEqual(["id-posthog"]);
+		} finally {
+			await close();
+		}
+	});
+
 	test("a failed resumed call does not extend the session", async () => {
 		const vendor = stubVendor();
 		const { sessions, expired } = callerSession();
@@ -927,9 +1233,180 @@ describe("a vendor that keeps state per MCP session", () => {
 		await callOnce(sessions, "switch_project", { project: "Production" });
 		const before = expired.length;
 		vendor.refuseNextResumed = new Response(null, { status: 500 });
-		await expect(callOnce(sessions, "project_get")).rejects.toThrow();
+		expect(await callOnce(sessions, "project_get")).toContain(
+			"failed to run the tool",
+		);
 
 		expect(expired).toHaveLength(before);
+	});
+
+	test("a vendor that fails or cannot be reached answers with a result that says whose failure it was", async () => {
+		const vendor = stubVendor();
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const call = async () => {
+			const { client, close } = await connect(remote, [], undefined, (one) =>
+				observed.push(one),
+			);
+			try {
+				return await client.callTool({ name: "project_get" });
+			} finally {
+				await close();
+			}
+		};
+
+		vendor.refuseAll = 502;
+		const down = await call();
+		vendor.refuseAll = undefined;
+		vendor.unreachable = true;
+		const unreachable = await call();
+
+		expect(down.isError).toBe(true);
+		expect(down._meta).toEqual({
+			"sh.superset/error": { source: "vendor", code: "http_502" },
+		});
+		expect(unreachable._meta).toEqual({
+			"sh.superset/error": { source: "proxy", code: "no_answer" },
+		});
+		expect(
+			observed.map(({ outcome, errorCode }) => ({ outcome, errorCode })),
+		).toEqual([
+			{ outcome: "vendor_error", errorCode: "http_502" },
+			{ outcome: "proxy_error", errorCode: "no_answer" },
+		]);
+	});
+
+	test("a call names the connection it ran under, whether or not it failed", async () => {
+		const vendor = stubVendor();
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const call = async () => {
+			const { client, close } = await connect(remote, [], undefined, (one) =>
+				observed.push(one),
+			);
+			try {
+				return await client.callTool({ name: "project_get" });
+			} finally {
+				await close();
+			}
+		};
+
+		await call();
+		vendor.refuseAll = 502;
+		await call();
+
+		expect(
+			observed.map(({ outcome, connectionId }) => ({ outcome, connectionId })),
+		).toEqual([
+			{ outcome: "ok", connectionId: "id-posthog" },
+			{ outcome: "vendor_error", connectionId: "id-posthog" },
+		]);
+	});
+
+	const granted = (grantedAt: number, token: string) =>
+		({
+			...remote,
+			grant: { connectorLabel: "PostHog", grantedAt, scopes: [] },
+			headers: { Authorization: `Bearer ${token}` },
+		}) as Extract<PluginTarget, { kind: "remote" }>;
+
+	test("a new login does not go on in the vendor session that the old login opened", async () => {
+		const vendor = stubVendor();
+		const { sessions } = callerSession();
+		const call = async (target: PluginTarget) => {
+			const { client, close } = await connect(target, [], sessions);
+			await client.callTool({ name: "project_get", arguments: {} });
+			await close();
+		};
+
+		await call(granted(1_000, "old"));
+		await call(granted(1_000, "old"));
+		expect(vendor.initialized).toBe(1);
+
+		let closeOld = () => {};
+		vendor.holdDelete = new Promise((resolve) => {
+			closeOld = resolve;
+		});
+		await call(granted(2_000, "new"));
+		expect(vendor.initialized).toBe(2);
+		expect(vendor.deleted).toHaveLength(0);
+		closeOld();
+		for (let turn = 0; turn < 50 && vendor.deleted.length === 0; turn++)
+			await new Promise((resolve) => setImmediate(resolve));
+		expect(vendor.deleted).toHaveLength(1);
+	});
+
+	test.each([
+		'Bearer error="insufficient_scope", scope="plans:write"',
+		'Bearer error = "insufficient_scope", scope = "plans:write"',
+	])("a scope named only in the vendor's 403 header reaches the chat: %s", async (challenge) => {
+		const vendor = stubVendor();
+		vendor.refuseCall = new Response("Forbidden", {
+			status: 403,
+			headers: { "www-authenticate": challenge },
+		});
+		const rejected: string[] = [];
+		const { client, close } = await connect(granted(42, "any"), rejected);
+		const result = await client.callTool({ name: "create", arguments: {} });
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-posthog",
+			grantedAt: 42,
+			failedAt: expect.any(Number),
+			scopes: ["plans:write"],
+		});
+		expect(rejected).toEqual([]);
+	});
+
+	const renewable: PluginTarget = {
+		...granted(1_000, "old"),
+		renew: async () => granted(2_000, "new"),
+	};
+	const missingScope = "API error: missing_scope";
+
+	test.each([
+		["one account, a refused request", renewable, 403],
+		["one account, a failed result", renewable, 200],
+		[
+			"one of two accounts, a refused request",
+			multiTarget(async () => renewable),
+			403,
+		],
+		[
+			"one of two accounts, a failed result",
+			multiTarget(async () => renewable),
+			200,
+		],
+	])("a login renewed during the call is the one that lacks the permission: %s", async (_which, target, status) => {
+		const vendor = stubVendor();
+		vendor.refuseToken = "Bearer old";
+		const rejected: string[] = [];
+		const { client, close } = await connect(target, rejected);
+		vendor.refuseCall =
+			status === 403
+				? new Response(`{"error":"insufficient_scope"}`, { status })
+				: Response.json({
+						jsonrpc: "2.0",
+						id: 1,
+						result: {
+							isError: true,
+							content: [{ type: "text", text: missingScope }],
+						},
+					});
+		const result = await client.callTool({
+			name: "create",
+			arguments: target.kind === "multi" ? { superset_account: "id-work" } : {},
+		});
+		await close();
+
+		const [first] = result.content as { text: string }[];
+		expect(readMissingPermission(first?.text ?? "")).toEqual({
+			connectionId: "id-posthog",
+			grantedAt: 2_000,
+			failedAt: expect.any(Number),
+			scopes: [],
+		});
+		expect(rejected).toEqual([]);
 	});
 
 	test("two first calls at once keep one vendor session and end the other", async () => {

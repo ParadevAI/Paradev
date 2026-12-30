@@ -1,5 +1,5 @@
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
-import * as Sentry from "@sentry/node";
+import { boxLog } from "../box-logs";
 
 const VITALS_INTERVAL_MS = 60_000;
 const LOOP_DELAY_RESOLUTION_MS = 20;
@@ -68,7 +68,7 @@ export function startVitalsLog(): () => void {
 			lastUtilization = utilization;
 			loopDelay.reset();
 			console.debug("[host-service:vitals]", JSON.stringify(vitals));
-			Sentry.logger.info("host-service.vitals", {
+			boxLog("info", "host-service.vitals", {
 				"vitals.uptime_s": vitals.uptimeSeconds,
 				"vitals.rss_mb": vitals.memoryMb.rss,
 				"vitals.heap_used_mb": vitals.memoryMb.heapUsed,

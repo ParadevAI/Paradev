@@ -28,7 +28,7 @@ function setup() {
 	} as unknown as HostServiceContext;
 	const bridge = createChatAgentBridge(ctx, { detailBroadcastMs: 60_000 });
 	let seq = 0;
-	const session = { queuedCount: 0 } as LiveSession;
+	const session = { queuedCount: 0, state: {} } as LiveSession;
 	const publish = (sessionId: string, event: unknown) =>
 		bridge.published(
 			{
@@ -51,8 +51,9 @@ function setup() {
 			turnId: "turn-1",
 			item: { id: "item-1", kind: "agent_message", text, startedAtMs: 0 },
 		});
-	const start = (sessionId: string) =>
+	const start = (sessionId: string, recoveryCommandId?: string) =>
 		bridge.started({
+			recoveryCommandId,
 			sessionId,
 			scopeId: WORKSPACE,
 			harness: "claude-acp",
@@ -100,6 +101,32 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
+	it("reports a goal's turns as finished once, when the goal ends", () => {
+		const { lifecycle, status, start, publish } = setup();
+		const goalTurnEnded = (goalStatus: string) =>
+			publish("chat-1", {
+				type: "session",
+				session: {
+					status: "idle",
+					harness: "codex-acp",
+					goal: {
+						objective: "ship it",
+						status: goalStatus,
+						actions: ["pause", "resume", "clear"],
+					},
+				},
+			});
+		start("chat-1");
+		status("chat-1", "running");
+		goalTurnEnded("active");
+		status("chat-1", "running");
+		goalTurnEnded("complete");
+		expect(lifecycle.mock.calls.map(([event]) => event.eventType)).toEqual([
+			"Start",
+			"Stop",
+		]);
+	});
+
 	it("a turn the user stopped settles quietly, with no Finished notification", () => {
 		const { bridge, lifecycle, status, start, publish, terminalAgentStore } =
 			setup();
@@ -123,7 +150,10 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
-	it("a turn that failed while the chat lives on reports Failed, not Finished", () => {
+	it.each([
+		"crashed",
+		"usage_limit",
+	] as const)("a %s turn while the chat lives on reports Failed, not Finished", (kind) => {
 		const { bridge, lifecycle, status, start, publish } = setup();
 		start("chat-1");
 		status("chat-1", "idle");
@@ -133,7 +163,7 @@ describe("createChatAgentBridge", () => {
 			turn: {
 				id: "turn-1",
 				status: "failed",
-				error: { message: "exited", kind: "crashed" },
+				error: { message: "exited", kind },
 				startedAtMs: 1,
 			},
 		});
@@ -261,6 +291,34 @@ describe("createChatAgentBridge", () => {
 			terminalAgentStore.listByWorkspace(WORKSPACE)[0]?.queuedPrompts,
 		).toBeUndefined();
 		bridge.stopped("chat-1");
+	});
+
+	it("keeps the source bound through a rejected retry and binds the committed retry", () => {
+		const { bridge, start, status, publish, terminalAgentStore } = setup();
+		start("source");
+		start("rejected", "retry1");
+		status("rejected", "idle");
+		bridge.stopped("rejected");
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe("source");
+		start("replacement", "retry2");
+		status("replacement", "idle");
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe("source");
+		publish("replacement", {
+			type: "item",
+			turnId: "retry-turn",
+			item: {
+				id: "prompt",
+				kind: "user_message",
+				clientId: "retry2",
+				content: [],
+				startedAtMs: 1,
+			},
+		});
+		expect(terminalAgentStore.getChat(TERMINAL)?.chatSessionId).toBe(
+			"replacement",
+		);
+		bridge.stopped("source");
+		bridge.stopped("replacement");
 	});
 
 	it("falls back to the earlier session when its replacement stops", () => {

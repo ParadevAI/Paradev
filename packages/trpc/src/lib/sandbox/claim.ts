@@ -4,6 +4,7 @@
  * its identity file, the credential rules for the firewall, the managed
  * environment to push after boot, and the host secret for the boot command.
  */
+import { latestBanEvent } from "@superset/auth/account-access";
 import { db } from "@superset/db/client";
 import { type cloudWorkspaces, users } from "@superset/db/schema";
 import {
@@ -15,12 +16,10 @@ import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
 } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
-	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
-	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	type SandboxIdentity,
 	type SandboxRepository,
 } from "@superset/shared/sandbox/contract";
@@ -30,9 +29,7 @@ import { resolveAgentSignIns } from "../../router/agent-credential";
 import { accessTokenExpiresAt } from "../../router/agent-credential/utils/chatgpt";
 import { currentBundleSha } from "../../router/environment/current-bundle";
 import { resolveEnvironment } from "../../router/environment/resolve-environment";
-import { posthog } from "../analytics";
 import { resolveMachineSize } from "../billing/plan";
-import { organizationFlagEnabled } from "../feature-flags";
 import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
 import { agentSignInKinds } from "./agent-sign-in-kinds";
@@ -79,36 +76,29 @@ export async function buildSandboxClaim(args: {
 	 */
 	withRepoHooks?: boolean;
 }): Promise<{
-	claim: SandboxClaim;
+	claim: SandboxClaim & { workspaceDrive: string };
 	environment: SandboxEnvironment;
 	repositories: SandboxRepository[];
 	agentCredentialDigest: string;
 	/** When the first token in the rules expires; null when none does. */
 	rulesExpireAt: Date | null;
 }> {
-	const [environment, signIns, boxLogs] = await Promise.all([
+	const [environment, signIns] = await Promise.all([
 		resolveEnvironment(args.row.environmentId, args.row.organizationId),
 		args.row.createdByUserId
 			? resolveAgentSignIns({ userId: args.row.createdByUserId })
 			: Promise.resolve({ env: {}, codexChatgpt: null }),
-		env.SENTRY_DSN_SANDBOX
-			? organizationFlagEnabled(
-					posthog,
-					FEATURE_FLAGS.SANDBOX_BOX_LOGS,
-					args.row.organizationId,
-				)
-			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
 	const workspaceDrive = args.row.workspaceDrive;
-	const source =
-		workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(environment.sourceRef)
-			? {
-					sourceKind: "image" as const,
-					sourceRef: SANDBOX_IMAGE_NAME,
-					bundleSha: await currentBundleSha(),
-				}
-			: environment;
+	if (!workspaceDrive) {
+		throw new Error(`cloud workspace ${args.row.id} has no drive`);
+	}
+	const source = {
+		sourceKind: "image" as const,
+		sourceRef: SANDBOX_IMAGE_NAME,
+		bundleSha: await currentBundleSha(),
+	};
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,
@@ -116,7 +106,7 @@ export async function buildSandboxClaim(args: {
 		workingBranch: args.row.branch,
 	});
 	const creator = args.row.createdByUserId;
-	const [userToken, githubAccount, creatorUser] = creator
+	const [userToken, githubAccount, creatorUser, access] = creator
 		? await Promise.all([
 				githubUserTokenFor(creator),
 				githubUserConnectionFor(creator),
@@ -124,8 +114,9 @@ export async function buildSandboxClaim(args: {
 					where: eq(users.id, creator),
 					columns: { name: true, email: true },
 				}),
+				latestBanEvent(creator),
 			])
-		: [null, null, undefined];
+		: [null, null, undefined, undefined];
 	const plugins = allowedPlugins(
 		await creatorPlugins(creator, args.row.organizationId),
 		environmentMcpAllowlist(environment.config),
@@ -165,9 +156,7 @@ export async function buildSandboxClaim(args: {
 		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
 		SUPERSET_BUNDLE_SHA: source.bundleSha,
-		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
-		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
-		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
+		SUPERSET_SANDBOX_OVERLAY: "1",
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -175,11 +164,11 @@ export async function buildSandboxClaim(args: {
 						env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "development",
 				}
 			: {}),
-		...(boxLogs ? { SUPERSET_SANDBOX_BOX_LOGS: "1" as const } : {}),
 		...(cloudAgentLaunchToEnv(args.launch) as Partial<SandboxIdentity>),
 	};
 	const { networkPolicy, managedEnv, files } = await deriveSandboxCredentials({
 		workspaceId: args.row.id,
+		accessVersion: access?.id,
 		environmentEnv: environment.envs,
 		userAgentEnv: signIns.env,
 		codexChatgpt: signIns.codexChatgpt,
@@ -210,7 +199,7 @@ export async function buildSandboxClaim(args: {
 			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
-			...(workspaceDrive ? { workspaceDrive } : {}),
+			workspaceDrive,
 		},
 		environment: {
 			sourceKind: source.sourceKind,

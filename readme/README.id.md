@@ -217,7 +217,6 @@ Paradev bekerja dengan agen coding berbasis CLI apa pun, termasuk:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Oh My Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) | Didukung penuh |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/opencode-white.svg" /><img height="16" align="top" alt="OpenCode" src="../packages/ui/src/assets/icons/preset-icons/opencode.svg" /></picture> &nbsp;[OpenCode](https://github.com/opencode-ai/opencode) | Didukung penuh |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/pi-white.svg" /><img height="16" align="top" alt="Pi" src="../packages/ui/src/assets/icons/preset-icons/pi.svg" /></picture> &nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) | Didukung penuh |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Didukung penuh |
 | Agen CLI lainnya | Bekerja tanpa konfigurasi |
 
 Kalau bisa berjalan di terminal, ia bisa berjalan di Paradev
@@ -270,7 +269,7 @@ Paradev sebelumnya bernama Superset, itulah sebabnya perintah CLI-nya masih `sup
 <summary>Agen coding apa saja yang didukung Paradev, dan apakah saya tetap memakai langganan saya sendiri?</summary>
 <br />
 
-Paradev punya dukungan bawaan untuk Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, dan lainnya, dan Anda bisa menambahkan agen CLI lain apa pun. Claude Code, Codex, OpenCode, dan Pi juga bisa berjalan sebagai chat. Agen memakai langganan dan API key Anda sendiri, dan Paradev tidak mem-proxy panggilan model. [Dokumentasi agen yang didukung](https://docs.paradev.com/supported-agents)
+Paradev punya dukungan bawaan untuk Claude Code, Codex, OpenCode, Cursor Agent, Gemini CLI, Amp, dan lainnya, dan Anda bisa menambahkan agen CLI lain apa pun. Claude Code, Codex, OpenCode, dan Pi juga bisa berjalan sebagai chat. Agen memakai langganan dan API key Anda sendiri, dan penyedia menagih Anda secara langsung. [Dokumentasi agen yang didukung](https://docs.paradev.com/supported-agents)
 
 </details>
 
@@ -374,7 +373,7 @@ Bisa. Paradev CLI membuat workspace dan memulai agen di dalamnya dari skrip shel
 <summary>Bisakah saya menjalankan agen coding di mesin jarak jauh atau di cloud dan me-review perubahannya dari laptop?</summary>
 <br />
 
-Bisa. Dengan akses jarak jauh Paradev (paket Pro), Anda membuka workspace yang di-host di mesin lain, seperti Mac mini atau server, dari laptop Anda. Workspace cloud (paket Team dan Ultra) menjalankan setiap workspace di mesin cloud-nya sendiri, jadi agen tetap bekerja saat laptop Anda tertutup. [Dokumentasi akses jarak jauh](https://docs.paradev.com/remote-access)
+Bisa. Dengan akses jarak jauh Paradev (paket Pro), Anda membuka workspace yang di-host di mesin lain, seperti Mac mini atau server, dari laptop Anda. Workspace cloud (paket berbayar) menjalankan setiap workspace di mesin cloud-nya sendiri, jadi agen tetap bekerja saat laptop Anda tertutup. [Dokumentasi akses jarak jauh](https://docs.paradev.com/remote-access)
 
 </details>
 

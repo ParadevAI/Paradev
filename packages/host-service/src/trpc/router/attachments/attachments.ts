@@ -20,7 +20,6 @@ import { resolveWorktreePath } from "../git/utils/resolve-worktree";
 import { type CloudAttachment, downloadAttachment } from "./download";
 import {
 	type AttachmentMetadata,
-	deleteAttachment,
 	handOutAttachment,
 	indexAttachmentFileId,
 	prepareAttachmentTarget,
@@ -229,18 +228,6 @@ export const attachmentsRouter = router({
 				mediaType: metadata.mediaType,
 				data: (await readFile(path)).toString("base64"),
 			};
-		}),
-
-	/**
-	 * Delete an attachment by id. Idempotent — succeeds whether or not
-	 * the directory still exists. Treat as cleanup; don't rely on it to
-	 * confirm the row was present.
-	 */
-	delete: protectedProcedure
-		.input(z.object({ attachmentId: z.string().uuid() }))
-		.mutation(({ input }) => {
-			deleteAttachment(input.attachmentId);
-			return { success: true as const };
 		}),
 });
 

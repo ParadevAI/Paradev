@@ -142,10 +142,14 @@ export function chatRows(
 		.map((chat): ChatRow => {
 			const messages = byChat.get(chat.id) ?? [];
 			const last = messages.at(-1);
+			const shown =
+				chat.kind === "direct"
+					? messages.filter((message) => !message.automationChange).at(-1)
+					: last;
 			return {
 				chat,
 				title: chatTitle(state, chat),
-				preview: last ? messagePreview(state, chat, last) : "",
+				preview: shown ? messagePreview(state, chat, shown) : "",
 				at: last?.at ?? null,
 				unread: unread.get(chat.id) ?? 0,
 				asking: askingPreview(state, chat.id, messages),

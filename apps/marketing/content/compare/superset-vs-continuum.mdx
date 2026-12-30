@@ -54,7 +54,7 @@ Both handle diffs and pull requests. Continuum puts plan approval first: a sessi
 
 Both show usage and let you switch accounts. Continuum shows rate-limit gauges per account, lets you stack two or three Claude or Codex subscriptions and switch between them, and tracks spend by repo, provider, model, and day. It also sells optional hosted inference: Plus at $25 per month, Max at $100 or $200, and Ultra at $500, each with a weekly usage budget. Its pricing page says new Plus sign-ups are paused.
 
-Paradev does not sell inference and never proxies model calls. Your agent talks to your provider directly, under your own account. Its [Usage](https://docs.paradev.com/usage) page shows quota meters for Claude Code, Codex, Grok, Antigravity, and OpenCode logins. You can add more than one Claude Code or Codex account and pick the default. When you switch, Paradev offers to restart running agents on the new login, and the conversation resumes. Token cost history covers 13 agents, estimated at API list rates, by agent, model, and workspace. Paradev does not switch accounts for you when a quota runs out, and it has no spend caps.
+Paradev does not sell inference. Your agent runs under your own account, and your provider bills you directly. **Settings → Agents** shows [quota meters](https://docs.paradev.com/usage) for Claude Code, Codex, Grok, Antigravity, and OpenCode logins. You can add more than one Claude Code or Codex account and set the order that new agents use. When you change the order, Paradev offers to restart running agents on the new login, and the conversation resumes. Token cost history covers 13 agents, estimated at API list rates, by agent, model, and workspace. Paradev does not switch accounts for you when a quota runs out, and it has no spend caps.
 
 ## What do teams get?
 
@@ -62,7 +62,7 @@ Paradev Pro adds shared hosts with access granted per member, automations with r
 
 ## Pricing
 
-Continuum's app is free on every client when you bring your own keys. Hosted inference plans start at $25 per month. Paradev has a Free plan for one user. Pro costs {{price:pro}} per user per month, or {{price:pro:yearly}} billed yearly. Team adds cloud workspaces at {{price:team}}, or {{price:team:yearly}} billed yearly, and Ultra costs {{price:ultra}}. Enterprise pricing is custom. See [pricing](/pricing). With Paradev you pay your model provider directly.
+Continuum's app is free on every client when you bring your own keys. Hosted inference plans start at $25 per month. Paradev has a Free plan for one user. Pro costs {{price:pro}} per user per month, or {{price:pro:yearly}} billed yearly. Team costs {{price:team}}, or {{price:team:yearly}} billed yearly, and Ultra costs {{price:ultra}}. Cloud workspaces come with every paid plan. Enterprise pricing is custom. See [pricing](/pricing). With Paradev you pay your model provider directly.
 
 ## Choose Continuum if
 
@@ -99,7 +99,7 @@ Yes. Both are on the App Store and run on iPhone and iPad. Paradev is also on Go
 
 ### Does Paradev proxy my model calls?
 
-No. Paradev never proxies model calls. Continuum runs your own subscriptions through each provider's CLI, and also offers optional hosted inference.
+It depends on the account. A Local account calls your provider straight from your machine. A Managed Claude Code, Codex, or Antigravity account on your machine calls it through Paradev's router. Your provider bills you directly in both cases. Continuum runs your own subscriptions through each provider's CLI, and also offers optional hosted inference.
 
 ### Do worktrees sandbox the agent?
 

@@ -17,6 +17,7 @@ describe("isPublicRoute", () => {
 		"/sign-up",
 		"/auth/desktop",
 		"/auth/integration-connect",
+		"/auth/suspended",
 		"/auth/desktop/success",
 		"/api/auth/desktop",
 		"/api/auth/desktop/callback",
@@ -32,6 +33,7 @@ describe("isPublicRoute", () => {
 		"/environments/environment-123",
 		"/page",
 		"/page/my-published-page",
+		"/chats/group-123/threads/thread-123",
 		"/robots.txt",
 	])("allows the exact public route or its children: %s", (pathname: string) => {
 		expect(isPublicRoute(pathname)).toBe(true);
@@ -44,6 +46,7 @@ describe("isPublicRoute", () => {
 		"/sign-internal/settings",
 		"/sign-upgrade",
 		"/auth/desktopish",
+		"/auth/suspended-other",
 		"/auth/integration-connect-other",
 		"/api/auth/desktopish",
 		"/accept-invitation-list",
@@ -53,6 +56,10 @@ describe("isPublicRoute", () => {
 		"/workspaces-list",
 		"/environmentsy",
 		"/pages",
+		"/chats",
+		"/chats/group-123",
+		"/chats/group-123/threads",
+		"/chats/group-123/threads/thread-123/settings",
 	])("keeps sibling routes protected: %s", (pathname: string) => {
 		expect(isPublicRoute(pathname)).toBe(false);
 	});

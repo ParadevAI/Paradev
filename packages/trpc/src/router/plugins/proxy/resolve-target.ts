@@ -7,6 +7,7 @@ import {
 } from "@superset/shared/connectors";
 import type { PluginConnectReason } from "@superset/shared/plugins/connect-request";
 import { env } from "../../../env";
+import { GRANTED_AT, parseGrantedAt } from "../../../lib/connectors/granted-at";
 import {
 	connectionById,
 	userConnections,
@@ -15,6 +16,7 @@ import {
 	ConnectorUnavailableError,
 	ensureFreshConnection,
 	NEEDS_REAUTH,
+	renewRejectedConnection,
 	UnrefreshableConnectionError,
 } from "../../../lib/connectors/refresh";
 import {
@@ -51,7 +53,17 @@ export class PluginNotInstalledError extends PluginTargetError {
 
 export interface TargetIdentity {
 	plugin: string;
+	marketplace: string;
 	version: string;
+}
+
+type RenewTarget = () => Promise<PluginTarget | null>;
+
+export interface ConnectionGrant {
+	connectorLabel: string;
+	/** Null for a login from before the time was kept. */
+	grantedAt: number | null;
+	scopes: readonly string[];
 }
 
 export type PluginTarget = TargetIdentity &
@@ -62,6 +74,7 @@ export type PluginTarget = TargetIdentity &
 				secrets: ConnectionSecrets;
 				connectionId: string;
 				account?: AccountRef;
+				grant?: ConnectionGrant;
 				storedAccessToken?: string;
 		  }
 		| {
@@ -71,7 +84,9 @@ export type PluginTarget = TargetIdentity &
 				publicOnly?: boolean;
 				connectionId: string;
 				account?: AccountRef;
+				grant?: ConnectionGrant;
 				storedAccessToken?: string;
+				renew?: RenewTarget;
 		  }
 		| {
 				kind: "multi";
@@ -100,9 +115,14 @@ export interface TargetRequest {
 	marketplace?: string;
 	plugin: string;
 	connectionId?: string | null;
+	/** Where the person lets somebody else use only some of their accounts: those. */
+	allowedConnectionIds?: string[] | null;
 }
 
-function connectUrl(slug: string, organizationId: string | null): string {
+export function connectUrl(
+	slug: string,
+	organizationId: string | null,
+): string {
 	const methods = getConnector(slug)?.methods ?? [];
 	if (methods.length && methods.every((method) => method.type === "api_key")) {
 		return `${env.NEXT_PUBLIC_WEB_URL}/connect/${slug}`;
@@ -113,11 +133,23 @@ function connectUrl(slug: string, organizationId: string | null): string {
 	return `${getBrowserApiUrl(env)}/api/connectors/${slug}/connect?${params}`;
 }
 
+/** Where a person installs a plugin: the web page that opens it in the desktop app. */
+export const installUrl = (plugin: string) =>
+	`${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(plugin)}`;
+
+const mayUse = (
+	{ allowedConnectionIds }: TargetRequest,
+	connectionId: string,
+): boolean =>
+	!allowedConnectionIds || allowedConnectionIds.includes(connectionId);
+
 async function pinnedConnection(
 	connectionId: string,
 	slug: string,
-	{ userId, organizationId }: TargetRequest,
+	request: TargetRequest,
 ): Promise<SelectConnection | null> {
+	const { userId, organizationId } = request;
+	if (!mayUse(request, connectionId)) return null;
 	const row = await connectionById(connectionId, { connector: slug });
 	if (!row) return null;
 	if (row.connectedByUserId !== userId) return null;
@@ -198,9 +230,11 @@ function remoteBinding(
 		"mcp.url",
 	);
 	const untrusted = !trustedManifest(install.marketplace);
-	if (untrusted && isInternalUrl(url)) {
+	if (isInternalUrl(url)) {
 		throw new PluginTargetError(
-			`"${install.manifest.name}" points at a private or internal address.`,
+			untrusted
+				? `"${install.manifest.name}" points at a private or internal address.`
+				: `"${install.manifest.name}" runs locally. Use its MCP tools in an agent on the same machine as the app.`,
 			403,
 		);
 	}
@@ -242,6 +276,7 @@ export async function resolveTarget(
 
 	const identity: TargetIdentity = {
 		plugin: install.manifest.name,
+		marketplace: install.marketplace,
 		version: install.manifest.version,
 	};
 	const slug = install.connector;
@@ -277,8 +312,9 @@ export async function resolveTarget(
 			})
 		).filter(
 			(candidate) =>
-				!candidate.disconnectedAt ||
-				candidate.disconnectReason === NEEDS_REAUTH,
+				mayUse(request, candidate.id) &&
+				(!candidate.disconnectedAt ||
+					candidate.disconnectReason === NEEDS_REAUTH),
 		);
 		if (rows.length > 1) {
 			return {
@@ -307,14 +343,54 @@ export async function resolveTarget(
 		};
 	}
 
-	let secrets: ConnectionSecrets;
-	let authMethod: string | null;
-	let storedAccessToken: string;
+	const connected = async (
+		held: SelectConnection,
+		renew?: RenewTarget,
+	): Promise<PluginTarget> => {
+		const secrets = await connectionSecrets(held);
+		const connection = {
+			...identity,
+			connectionId: row.id,
+			account: accountRef(row),
+			grant: {
+				connectorLabel: getConnector(slug)?.displayName ?? slug,
+				grantedAt: parseGrantedAt(secrets.config[GRANTED_AT]),
+				scopes: held.scopes ?? [],
+			},
+			storedAccessToken: held.accessToken,
+		};
+		// No `renew` here: a hosted tool can make several vendor calls, so running
+		// it again after a refusal part-way could repeat the earlier ones.
+		if (local) {
+			return { ...connection, kind: "first-party", build: local, secrets };
+		}
+
+		const binding = remoteBinding(
+			install,
+			slug,
+			{ config: { access_token: secrets.accessToken, ...secrets.config } },
+			held.authMethod,
+		);
+		if (!binding) {
+			throw new PluginTargetError(
+				`"${request.plugin}" declares no mcp url and has no first-party server.`,
+				501,
+			);
+		}
+		return {
+			...connection,
+			kind: "remote",
+			...binding,
+			...(renew ? { renew } : {}),
+		};
+	};
+
 	try {
 		const fresh = await ensureFreshConnection(row);
-		authMethod = fresh.authMethod;
-		storedAccessToken = fresh.accessToken;
-		secrets = await connectionSecrets(fresh);
+		return await connected(fresh, async () => {
+			const renewed = await renewRejectedConnection(fresh);
+			return renewed ? await connected(renewed) : null;
+		});
 	} catch (error) {
 		if (error instanceof UnrefreshableConnectionError) {
 			return {
@@ -335,36 +411,4 @@ export async function resolveTarget(
 		}
 		throw error;
 	}
-
-	if (local) {
-		return {
-			...identity,
-			kind: "first-party",
-			build: local,
-			secrets,
-			connectionId: row.id,
-			account: accountRef(row),
-			storedAccessToken,
-		};
-	}
-
-	const scope: TemplateScope = {
-		config: { access_token: secrets.accessToken, ...secrets.config },
-	};
-	const binding = remoteBinding(install, slug, scope, authMethod);
-	if (!binding) {
-		throw new PluginTargetError(
-			`"${request.plugin}" declares no mcp url and has no first-party server.`,
-			501,
-		);
-	}
-
-	return {
-		...identity,
-		kind: "remote",
-		...binding,
-		connectionId: row.id,
-		account: accountRef(row),
-		storedAccessToken,
-	};
 }

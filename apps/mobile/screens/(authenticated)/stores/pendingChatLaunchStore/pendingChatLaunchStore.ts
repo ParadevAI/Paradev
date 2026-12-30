@@ -3,8 +3,6 @@ import { create } from "zustand";
 
 export interface PendingChatLaunch {
 	content: UserContent[];
-	modelLabel: string | null;
-	effortLabel: string | null;
 }
 
 interface PendingChatLaunchStore {

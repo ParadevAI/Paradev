@@ -41,29 +41,15 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	hosts: [],
 	cloudRows: [],
 	cloudRepos: { status: "pending" },
-	cloudHasRows: false,
 	cloudInPlaces: false,
 	archived: false,
-	needsMeActive: false,
 	sort: "active",
 	pinnedAt: {},
 	collapsed: {},
 	activityTs: () => 0,
 	hostAttention: () => "review",
 	cloudAttention: () => null,
-	labels: {
-		noProject: "No project",
-		cloud: "Cloud",
-		pinned: "Pinned",
-		needsInput: "Needs input",
-		readyForReview: "Ready for review",
-		working: "Working",
-		hostFailed: "failed",
-		hostEmpty: "empty",
-		nothingSaved: "nothing saved",
-		cloudNoMatch: "no match",
-		cloudEmpty: "cloud empty",
-	},
+	labels: { noProject: "No project", pinned: "Pinned" },
 	...overrides,
 });
 
@@ -81,36 +67,46 @@ describe("buildHomeList", () => {
 		expect(workspaceIds(list.items)).toEqual(["b", "a"]);
 	});
 
-	test("counts a pinned row once in Needs me", () => {
+	test("lists every host's workspaces with no host headers", () => {
 		const list = buildHomeList(
-			input({
-				hosts: [host("m1", ["a", "b"])],
-				pinnedAt: { b: 1 },
-				needsMeActive: true,
-			}),
+			input({ hosts: [host("m1", ["a"]), host("m2", ["b"])] }),
 		);
-		expect(list.needsMeTotal).toBe(2);
-		expect(workspaceIds(list.items)).toEqual(["a", "b"]);
+		expect(list.items.some((item) => item.kind === "placeLabel")).toBe(false);
+		expect(
+			list.items.filter((item) => item.kind === "projectHeader"),
+		).toHaveLength(1);
+		expect(workspaceIds(list.items).sort()).toEqual(["a", "b"]);
 	});
 
-	test("leaves an offline host's rows out of Needs me", () => {
-		const list = buildHomeList(
-			input({
-				hosts: [host("m1", ["a"]), host("m2", ["x"], false)],
-				needsMeActive: true,
-			}),
-		);
-		expect(list.needsMeTotal).toBe(1);
-		expect(workspaceIds(list.items)).toEqual(["a"]);
+	test("says the list is empty once every host has answered", () => {
+		const list = buildHomeList(input({ hosts: [host("m1", [])] }));
+		expect(list).toMatchObject({ items: [], allPlacesLoading: false });
 	});
 
 	test("shows the placeholder for one offline host with nothing cached", () => {
 		const offline = { ...host("m1", [], false), state: undefined };
 		const list = buildHomeList(input({ scope: "host", hosts: [offline] }));
 		expect(list.showOfflinePlaceholder).toBe(true);
-		expect(list.needsMeHidden).toBe(true);
 		expect(list.items).toEqual([
 			{ kind: "hostOffline", hostName: "m1", lastSeenAt: undefined },
 		]);
 	});
+});
+
+test("several empty hosts load only while presence is pending", () => {
+	const machine = host("m1", [], false);
+	machine.status = "pending";
+	const build = () =>
+		buildHomeList(input({ hosts: [machine] })).allPlacesLoading;
+	expect(build()).toBe(true);
+	machine.status = "unknown";
+	expect(build()).toBe(false);
+});
+
+test("one host's failed list does not keep several hosts loading", () => {
+	const machine = host("m1", []);
+	if (!machine.state) throw new Error("Expected host state");
+	machine.state.failed = true;
+	const list = buildHomeList(input({ hosts: [machine, host("m2", [])] }));
+	expect(list).toMatchObject({ items: [], allPlacesLoading: false });
 });

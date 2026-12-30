@@ -1,6 +1,16 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import {
+	openSandboxTarget,
+	sandboxHostUrl,
+} from "@superset/shared/sandbox/open";
+import {
+	accessRefetchInterval,
+	createFailureStreak,
+	shownWakeError,
+	wakeRefetchInterval,
+} from "@superset/shared/sandbox/wake";
+import {
 	type QueryClient,
 	type UseQueryResult,
 	useQueries,
@@ -25,22 +35,11 @@ import {
 	hasOrAwaitsHostServiceSecret,
 } from "renderer/lib/host-service-auth";
 import {
-	cloudHostUrl,
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { useReconnectWhenWoken } from "./hooks/useReconnectWhenWoken";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
-import {
-	accessRefetchInterval,
-	createFailureStreak,
-	wakeRefetchInterval,
-} from "./utils/accessRefetchInterval";
-import {
-	openSandboxTarget,
-	type SandboxTarget,
-} from "./utils/openSandboxTarget";
-import { shownWakeError } from "./utils/shownWakeError";
 
 /**
  * The open workspace's wake is also what extends its sandbox session, which
@@ -49,6 +48,16 @@ import { shownWakeError } from "./utils/shownWakeError";
  */
 const OPEN_WORKSPACE_KEEPALIVE_MS = 10 * 60 * 1000;
 const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
+
+interface SandboxTarget {
+	/** The cloud workspace's id, which is also its host address key. */
+	workspaceId: string;
+	organizationId: string;
+	url: string;
+	/** The gate address of the workspace's desktop stream, ticketed separately. */
+	desktopUrl: string | null;
+	provisioning?: boolean;
+}
 
 interface SandboxAccessValue {
 	targets: SandboxTarget[];
@@ -182,7 +191,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		{ enabled: organizationId !== null, staleTime: GATE_ORIGIN_STALE_MS },
 	);
 	const openUrl =
-		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
+		gate && openRow ? sandboxHostUrl(gate.origin, openRow.id) : null;
 
 	const queryClient = useQueryClient();
 	const openWorkspace =
@@ -248,7 +257,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 							heldOpenUrl === openUrl || hasOrAwaitsHostServiceSecret(openUrl),
 					})
 				: null;
-		if (open) next.push(open);
+		if (open) next.push({ ...open, desktopUrl: open.url });
 		return next;
 	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 

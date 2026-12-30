@@ -50,7 +50,6 @@ const meta = {
 		projectName: "superset",
 		attention: null,
 		creating: false,
-		separator: false,
 		unreachable: false,
 		onOpen: action("open"),
 	},
@@ -73,11 +72,11 @@ export const Unreachable: Story = {
 	args: { unreachable: true, placeName: "Office Mac mini" },
 };
 
-/** Matches across places, with hairlines between rows. */
+/** Matches across places. */
 export const Results: Story = {
 	render: (args) => (
 		<View>
-			<SearchResultRow {...args} separator />
+			<SearchResultRow {...args} />
 			<SearchResultRow
 				{...args}
 				workspace={workspace(
@@ -88,7 +87,6 @@ export const Results: Story = {
 				placeName="Cloud"
 				projectName="acme/web-dashboard"
 				attention="review"
-				separator
 			/>
 			<SearchResultRow
 				{...args}
@@ -102,4 +100,21 @@ export const Results: Story = {
 			/>
 		</View>
 	),
+};
+
+export const Creating: Story = {
+	args: { creating: true, placeName: "Cloud" },
+};
+
+/** The place takes up to 40% of the row; the name takes the rest. */
+export const LongNames: Story = {
+	args: {
+		workspace: workspace(
+			"ws_long",
+			"Move the relay reconnect logic into the host-service client",
+			"kiet/relay-reconnect",
+		),
+		placeName: "build-server-04.eu-central.internal.example.com",
+		projectName: "customer-onboarding-service",
+	},
 };

@@ -2,7 +2,7 @@
 title: "Cloud Workspaces That Keep Coding Agents Running After You Close Your Laptop (2026)"
 description: "Cloud workspaces that keep Claude Code and Codex working with your laptop closed: Paradev, Claude Code cloud, and Codex Cloud compared."
 date: 2026-12-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -35,7 +35,7 @@ Paradev cloud workspaces, Claude Code cloud sessions, Codex Cloud, and Cursor Cl
 | **Agent** | The agents you sign in to, such as Claude Code and Codex | Claude Code | Codex | Cursor's agent, on a set of models Cursor picks |
 | **Uses your subscription** | Your own agent sign-ins, from **Settings → Agents** | Your Claude plan's usage limits | Your normal Codex usage limits | Billed at the selected model's rate |
 | **Runs on** | A cloud sandbox per workspace | An Anthropic-managed VM by default | OpenAI-managed computers | Isolated VMs in the cloud |
-| **Plan** | Paradev Team or Ultra | Pro, Max, Ultra, and Team, and some Enterprise seats | Eligible Plus, Pro, Business, Enterprise, Healthcare, and Education accounts | Premium and higher, Teams, Enterprise, or a legacy paid plan |
+| **Plan** | Any paid Paradev plan | Pro, Max, Ultra, and Team, and some Enterprise seats | Eligible Plus, Pro, Business, Enterprise, Healthcare, and Education accounts | Premium and higher, Teams, Enterprise, or a legacy paid plan |
 | **Open it from** | Desktop, iPhone, iPad, Android | Browser, Claude mobile and desktop apps, terminal | Web, desktop app, mobile, Codex CLI, Slack | Web, desktop, iOS app, Slack, GitHub, Linear, API |
 
 Sources: Paradev's [cloud workspaces docs](https://docs.paradev.com/cloud-workspaces), Anthropic's [Claude Code cloud docs](https://code.claude.com/docs/en/claude-code-on-the-web), OpenAI's [Codex Cloud docs](https://learn.chatgpt.com/docs/cloud) and [plan article](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), and Cursor's [Cloud Agents docs](https://docs.grok.com/build/agents-window/cloud-agent).
@@ -57,9 +57,22 @@ How the credential reaches the sandbox matters:
 
 The vendor clouds also use your subscription, each for its own agent. A Claude Code cloud session counts toward your Claude plan's usage limits, with no separate charge for the cloud VM. Codex Cloud usage counts toward your normal Codex usage limits, and standard cloud environments carry no separate VM charge at launch. If you use only one of the two agents, its vendor's cloud may be all you need. If you use both, you run two clouds with two environment setups, or one Paradev environment that both agents share.
 
+## What are the ways to run Claude Code in the cloud around the clock with my own Claude subscription?
+
+There are four ways to run Claude Code in the cloud on a Claude subscription instead of API billing: Anthropic's own cloud sessions, its cloud scheduled tasks, a Paradev cloud workspace, and a server you own. For a machine that never sleeps, use a server you own. For work that starts at set times, use scheduled tasks or a Paradev automation.
+
+| Way | Uses your Claude subscription | Runs around the clock |
+|---|---|---|
+| **Claude Code cloud session** | Yes, it counts toward your plan's limits | It runs while Claude works; the VM pauses after a few minutes without activity |
+| **Claude Code cloud scheduled tasks** (research preview) | Yes, runs count against your account's limits | Each run starts on a schedule, an API call, or a GitHub event |
+| **Paradev cloud workspace** | Yes, through your sign-in under **Settings → Agents** | It runs while an agent works, and stops after about an hour with no agent working and no viewer |
+| **Your own server with Paradev** | Yes, you sign in to `claude` on the server | Yes, for as long as the server is on. See [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) |
+
+Your plan's session and weekly limits still count in all four, so a subscription does not give you unlimited use. If `ANTHROPIC_API_KEY` is set on your own server, Claude Code uses that key and bills the API instead of your subscription ([Anthropic help center](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)). The sign-in must also be your own: Anthropic does not let a product resell or intermediate Claude usage for its users ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)). Anthropic's details were read on December 25, 2026.
+
 ## How do I start a Paradev cloud workspace?
 
-You need three things first: the Team or Ultra plan, GitHub connected in **Integrations** with the Paradev GitHub App given access to each repository, and your agents signed in under **Settings → Agents**.
+You need three things first: a paid plan, GitHub connected in **Integrations** with the Paradev GitHub App given access to each repository, and your agents signed in under **Settings → Agents**.
 
 1. **Create an environment.** Open **Settings → Environments** and click **New environment**. An environment holds one to 20 GitHub repositories, the variables to set, and the region. You set it up once and start as many workspaces from it as you need.
 2. **Start a workspace.** Press **⌘N**, pick **Cloud** in the device picker, then pick the project, the base branch, the environment, and the machine size. Paradev creates a new working branch from the base branch.
@@ -72,7 +85,7 @@ paradev workspaces create --machine-size large \
   --agent claude --prompt "Fix the login redirect"
 ```
 
-Machine sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB, the default), and Large (8 vCPU, 16 GB), each with a 64 GB disk. Two larger sizes are available on request. The docs give a rule of thumb: if the project runs well on an 8 GB laptop, use Medium.
+Machine sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB), and Large (8 vCPU, 16 GB, the default). Team and Ultra add X-Large (16 vCPU, 32 GB), and Ultra adds 2X-Large (32 vCPU, 64 GB). The disk depends on your plan, not on the machine size: 50 GB on Pro, 250 GB on Team, and 1 TB on Ultra. A workspace from an environment keeps the disk size of that environment, also after a plan change. The docs give a rule of thumb: if the project runs well on an 8 GB laptop, use Medium.
 
 To skip setup on later workspaces, set one workspace up fully, then right-click it in the sidebar and choose **Save as environment**. New workspaces from that environment start from the snapshot.
 
@@ -94,7 +107,7 @@ Each vendor's cloud ships inside that vendor's own apps, and for a single agent 
 - **Codex Cloud.** Tasks can keep working while your computer is asleep. A task can use any repository available through your connected GitHub or GitLab account. Free and Go plans do not include it.
 - **Cursor Cloud Agents.** They do not need your local machine to be online, and teammates can steer the same agent from Slack, Linear, or GitHub. Free and Plus plans do not include them.
 
-Paradev's side of the tradeoff is plain. Cloud workspaces need the Team or Ultra plan and clone through GitHub. In return, one environment serves more than one agent, and the workspace sits in the same app as the workspaces on your laptop and your own hosts.
+Paradev's side of the tradeoff is plain. Cloud workspaces need a paid plan and clone through GitHub. In return, one environment serves more than one agent, and the workspace sits in the same app as the workspaces on your laptop and your own hosts.
 
 ## Which option should I pick?
 
@@ -122,7 +135,7 @@ No. Cloud workspaces use your agent sign-in and ignore `ANTHROPIC_API_KEY` and `
 
 ### Which Paradev plan includes cloud workspaces?
 
-Team and Ultra. Usage counts against your organization's cloud usage limit, metered in GB-hours. See [pricing](/pricing).
+Every paid plan: Pro, Team, and Ultra. Usage counts against your organization's cloud usage limit, metered in GB-hours. See [pricing](/pricing).
 
 ### Can I check on a cloud agent from my phone?
 

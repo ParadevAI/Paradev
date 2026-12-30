@@ -14,8 +14,8 @@ export function useUsageFormat() {
 				});
 	/** As in the design: $0, cents under $100, whole dollars from there. */
 	const dollars = (usd: number) => withDigits(Math.abs(usd) < 100 ? 2 : 0)(usd);
-	/** One precision for figures shown together, as on one card: whole dollars once any reaches $100. */
-	const dollarsFor = (figures: number[]) =>
-		withDigits(figures.some((usd) => Math.abs(usd) >= 100) ? 0 : 2);
+	/** One precision for figures shown together, as on one card: whole dollars once any reaches `wholeFrom`. */
+	const dollarsFor = (figures: number[], wholeFrom = 100) =>
+		withDigits(figures.some((usd) => Math.abs(usd) >= wholeFrom) ? 0 : 2);
 	return { dollars, dollarsFor };
 }

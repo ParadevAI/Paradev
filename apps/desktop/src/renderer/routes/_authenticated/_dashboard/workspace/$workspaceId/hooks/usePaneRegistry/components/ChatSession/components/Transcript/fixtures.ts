@@ -113,7 +113,7 @@ export class ChatScript {
 	}
 
 	user(
-		text: string,
+		text: string | UserContent[],
 		extra: UserContent[] = [],
 		fields: Partial<UserMessage> = {},
 	): UserMessage {
@@ -124,7 +124,8 @@ export class ChatScript {
 			clientId: this.nextId("client"),
 			startedAtMs,
 			completedAtMs: startedAtMs,
-			content: [{ type: "text", text }, ...extra],
+			content:
+				typeof text === "string" ? [{ type: "text", text }, ...extra] : text,
 			...fields,
 		});
 	}
@@ -208,6 +209,11 @@ export class ChatScript {
 			kind,
 			startedAtMs: this.tick(),
 		});
+	}
+
+	/** A time after everything written so far, for a story that stops the clock there. */
+	later(seconds: number): number {
+		return this.clock + seconds * 1000;
 	}
 
 	/** Text the agent is still writing for `itemId`. */
@@ -332,6 +338,65 @@ const STACK_TRACE = Array.from(
 
 export function emptyChat(): ChatScript {
 	return new ChatScript();
+}
+
+export function automationChat(): ChatScript {
+	const chat = new ChatScript({ status: "idle", harness: "codex-acp" });
+	chat.turn();
+	chat.user(
+		"Update the incident report and remind me to review the rollout on Monday.",
+	);
+	chat.tool({
+		title: "Edit incident-report.html",
+		toolKind: "edit",
+		toolName: "Edit",
+		content: [
+			{
+				type: "diff",
+				path: "incident-report.html",
+				oldText: "<p>Rollout in progress</p>",
+				newText: "<p>Rollout complete</p>",
+			},
+		],
+	});
+	chat.agent(
+		'Updated the incident report. I scheduled a review for **Monday at 9 AM**.\n\n\uE200genui\uE202{"display_automation":{"automation_id":"Automation_0123456789abcdef0123456789abcdef"}}\uE201',
+	);
+	return chat;
+}
+
+export function resumedAutomationChat(): ChatScript {
+	const chat = new ChatScript({ status: "running", harness: "codex-acp" });
+	chat.turn("running");
+	chat.user("Send me the release notes every Friday.");
+	chat.agent(
+		'Scheduled a weekly summary for Fridays.\n\n\uE200genui\uE202{"display_automation":',
+		{
+			completedAtMs: undefined,
+		},
+	);
+	return chat;
+}
+
+export function automationListChat(): ChatScript {
+	const chat = new ChatScript({ status: "idle", harness: "codex-acp" });
+	chat.turn();
+	chat.user("Where can I see all my scheduled tasks?");
+	chat.agent('\uE200genui\uE202{"list_automations":{}}\uE201');
+	return chat;
+}
+
+export function interruptedChat(continuation?: UserContent[]): ChatScript {
+	const chat = new ChatScript();
+	chat.turn("interrupted", { kind: "host_stopped", message: "Paradev closed" });
+	chat.user("Fix the dark mode toggle and run the settings tests.");
+	chat.agent("I fixed the toggle. I’ll run the settings tests now.");
+	if (continuation) {
+		chat.turn();
+		chat.user(continuation);
+		chat.agent("All 12 settings tests passed.");
+	}
+	return chat;
 }
 
 export function shortChat(): ChatScript {
@@ -600,6 +665,7 @@ export function everyKindChat(): ChatScript {
 	chat.turn("running");
 	chat.user("Commit the change and push it.");
 	const push = chat.tool({
+		rawInput: { command: "git push origin dark-mode" },
 		title: "git push origin dark-mode",
 		toolKind: "execute",
 		toolName: "Bash",
@@ -634,6 +700,20 @@ export function everyKindChat(): ChatScript {
 	});
 	chat.user("Then open a pull request.", [], { queued: true });
 	chat.user(LONG_TEXT, [], { queued: true });
+	return chat;
+}
+
+/** The agent read a file and has sent nothing since: no call, reply or thought is open. */
+export function thinkingChat(): ChatScript {
+	const chat = shortChat();
+	chat.turn("running");
+	chat.user("Now add a test for the saved choice.");
+	chat.tool({
+		title: "Read src/theme/store.ts",
+		toolKind: "read",
+		toolName: "Read",
+		locations: [{ path: "src/theme/store.ts" }],
+	});
 	return chat;
 }
 
@@ -761,4 +841,43 @@ export function outboxEntry(
 		attempts: state === "failed" ? 5 : 1,
 		lastError: state === "failed" ? "The host did not answer." : null,
 	};
+}
+
+export const BEFORE = "Before\n\n| Item | Count |\n| --- | ---: |\n| A | 1 |";
+export const AFTER =
+	"After\n\n| Item | Count |\n| --- | ---: |\n| A | 2 |\n\n```python\nif ready:\n    run()\n```";
+
+export function multipartChat(
+	status: "running" | "interrupted" | "completed" = "completed",
+) {
+	const chat = new ChatScript().turn("running");
+	chat.user("Compare the two inventory snapshots and show the command.");
+	chat.agent(BEFORE);
+	chat.reasoning("Check the new count before reporting it.");
+	chat.tool({
+		title: "Read inventory.csv",
+		toolKind: "read",
+		toolName: "Read",
+	});
+	chat.agent(AFTER);
+	chat.tool({ title: "Read runner.py", toolKind: "read", toolName: "Read" });
+	if (status === "running") {
+		const reply = chat.agent("", { completedAtMs: undefined });
+		return chat.stream(reply.id, "Checking ").stream(reply.id, "the runner");
+	}
+	if (status === "completed") chat.agent("Done.");
+	return chat.endTurn(status);
+}
+
+export function previousRepliesChat() {
+	const chat = new ChatScript().turn();
+	chat.user("How many items were in stock yesterday?");
+	chat.agent("Yesterday’s inventory showed one item.");
+	chat.turn();
+	chat.user("And today?");
+	chat.agent("Today’s inventory shows two items.");
+	chat.turn();
+	chat.user("What changed?");
+	chat.agent("Stock increased by one item.");
+	return chat;
 }

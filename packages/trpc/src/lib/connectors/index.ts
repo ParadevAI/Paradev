@@ -418,6 +418,15 @@ interface JsonRpcMessage {
 const isJsonRpcResponse = (message: JsonRpcMessage): boolean =>
 	message.result !== undefined || message.error !== undefined;
 
+function isJson(text: string): boolean {
+	try {
+		JSON.parse(text);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 function readJsonRpc(text: string, id: number): JsonRpcMessage {
 	const messages: JsonRpcMessage[] = [];
 	const consider = (candidate: string) => {
@@ -452,6 +461,16 @@ function readJsonRpc(text: string, id: number): JsonRpcMessage {
 	if (!match)
 		throw new Error(`no JSON-RPC response in a ${text.length}-byte body`);
 	return match;
+}
+
+function parseJsonText(text: string): unknown {
+	const parsed: unknown = JSON.parse(text);
+	if (typeof parsed !== "string") return parsed;
+	try {
+		return JSON.parse(parsed);
+	} catch {
+		return parsed;
+	}
 }
 
 async function mcpIdentity(
@@ -539,18 +558,19 @@ async function mcpIdentity(
 			isError?: boolean;
 		};
 
-		const firstText = result.content?.find(
-			(item) => typeof item.text === "string",
-		)?.text;
+		const texts = (result.content ?? []).flatMap((item) =>
+			typeof item.text === "string" ? [item.text] : [],
+		);
+		const firstText = texts.find(isJson) ?? texts[0];
 		if (result.isError)
 			throw new Error(
-				`Connector "${slug}" identity tool errored: ${firstText?.slice(0, 200) ?? "no detail"}`,
+				`Connector "${slug}" identity tool errored: ${texts.map((text) => text.slice(0, 200)).join("\n") || "no detail"}`,
 			);
 		if (result.structuredContent) return result.structuredContent;
 		if (!firstText)
 			throw new Error(`Connector "${slug}" identity tool returned no content.`);
 		try {
-			return JSON.parse(firstText) as Record<string, unknown>;
+			return parseJsonText(firstText) as Record<string, unknown>;
 		} catch {
 			throw new Error(
 				`Connector "${slug}" identity tool returned text that is not JSON: ${firstText.slice(0, 400)}`,
@@ -583,6 +603,41 @@ function shapeOf(value: unknown): unknown {
 			Object.entries(value).map(([key, entry]) => [key, shapeOf(entry)]),
 		);
 	return typeof value;
+}
+
+const ACCESS_TOKEN_CLAIMS = "access_token_claims";
+const ID_TOKEN_CLAIMS = "id_token_claims";
+
+function decodeJwtPart(
+	part: string | undefined,
+): Record<string, unknown> | null {
+	if (!part) return null;
+	try {
+		const value: unknown = JSON.parse(
+			Buffer.from(part, "base64url").toString("utf8"),
+		);
+		return value && typeof value === "object" && !Array.isArray(value)
+			? (value as Record<string, unknown>)
+			: null;
+	} catch {
+		return null;
+	}
+}
+
+/** Unverified on purpose: the token came straight from the token endpoint, and its claims only name the account. */
+function jwtClaims(token: unknown): Record<string, unknown> | null {
+	if (typeof token !== "string") return null;
+	const parts = token.split(".");
+	if (parts.length !== 3 || !decodeJwtPart(parts[0])) return null;
+	return decodeJwtPart(parts[1]);
+}
+
+function readsClaims(root: string, path: string): boolean {
+	return (
+		path === `$.${root}` ||
+		path.startsWith(`$.${root}.`) ||
+		path.startsWith(`$.${root}[`)
+	);
 }
 
 export async function probeIdentity(
@@ -637,15 +692,24 @@ export async function probeIdentity(
 		payload = tokenPayload;
 	}
 
+	const claimSets = [
+		[ACCESS_TOKEN_CLAIMS, jwtClaims(accessToken)],
+		[ID_TOKEN_CLAIMS, jwtClaims(tokenPayload?.id_token)],
+	] as const;
+	const sourceOf = (path: string): unknown => {
+		for (const [root, claims] of claimSets)
+			if (claims && readsClaims(root, path)) return { [root]: claims };
+		return payload;
+	};
 	const read = (path: string): string | null => {
-		const value = readPath(payload, path);
+		const value = readPath(sourceOf(path), path);
 		return value === undefined || value === null ? null : String(value);
 	};
 
 	const accountId = read(probe.account.id);
 	if (!accountId)
 		throw new Error(
-			`Connector "${slug}" identity probe returned nothing at ${probe.account.id}. The result has the shape ${JSON.stringify(shapeOf(payload)).slice(0, 800)}`,
+			`Connector "${slug}" identity probe returned nothing at ${probe.account.id}. The result has the shape ${JSON.stringify(shapeOf(sourceOf(probe.account.id))).slice(0, 800)}`,
 		);
 
 	const userId = probe.user ? read(probe.user.id) : null;

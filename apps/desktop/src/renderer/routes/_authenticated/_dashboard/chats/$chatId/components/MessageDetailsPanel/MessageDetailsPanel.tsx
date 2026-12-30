@@ -10,7 +10,7 @@ import {
 import { formatDateTime } from "@superset/i18n/format";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { type ReactNode, useEffect, useState } from "react";
-import { LuLoaderCircle, LuX } from "react-icons/lu";
+import { LuLoaderCircle } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { TurnBlocks } from "../TurnBlocks";
 
@@ -18,7 +18,8 @@ interface MessageDetailsPanelProps {
 	state: ChatState;
 	message: Message;
 	load: SyncApi["messageDetails"];
-	onClose: () => void;
+	/** The Dev owner's debug view: what the Dev did in the turn. */
+	showsWork: boolean;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -32,14 +33,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * A message's details beside the thread: who sent it and when, and for a
- * Dev's message the turn that wrote it, with its thinking and every tool
- * call. Fetched when opened.
+ * Dev's message the turn that wrote it. Its owner with the debug view also
+ * sees the turn's thinking and every tool call. Fetched when opened.
  */
 export function MessageDetailsPanel({
 	state,
 	message,
 	load,
-	onClose,
+	showsWork,
 }: MessageDetailsPanelProps) {
 	const { t } = useLingui();
 	const [details, setDetails] = useState<ApiMessageDetails | null>(null);
@@ -71,21 +72,11 @@ export function MessageDetailsPanel({
 	const name = dev?.name ?? t({ message: "The Dev" });
 
 	return (
-		<aside className="flex h-full w-[420px] shrink-0 flex-col border-border border-l">
-			<div className="flex h-12 shrink-0 items-center justify-between pr-3 pl-4">
-				<h2 className="font-medium text-sm">
-					<Trans>Message details</Trans>
-				</h2>
-				<button
-					type="button"
-					aria-label={t({ message: "Close" })}
-					onClick={onClose}
-					className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground"
-				>
-					<LuX className="size-4" />
-				</button>
-			</div>
-			<div className="min-h-0 flex-1 select-text overflow-y-auto px-4 pb-8">
+		<aside
+			aria-label={t({ message: "Message details" })}
+			className="flex h-full flex-col"
+		>
+			<div className="min-h-0 flex-1 select-text overflow-y-auto px-4 pt-4 pb-8">
 				<dl className="grid grid-cols-[72px_1fr] items-start gap-x-3 gap-y-2.5 text-[13px]">
 					<Row label={t({ message: "From" })}>
 						<span className="flex items-center gap-1.5">
@@ -119,7 +110,7 @@ export function MessageDetailsPanel({
 					)}
 				</dl>
 
-				{message.turnId && (
+				{message.turnId && showsWork && (
 					<section className="pt-6 text-sm">
 						<h3 className="mb-2 font-medium text-muted-foreground text-xs">
 							<Trans>What {name} did</Trans>

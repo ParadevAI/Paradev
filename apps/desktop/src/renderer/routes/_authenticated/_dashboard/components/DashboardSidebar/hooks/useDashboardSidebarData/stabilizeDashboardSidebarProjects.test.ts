@@ -34,7 +34,7 @@ function makeWorkspace(
 		pendingTransaction: null,
 		isMine: true,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 		...overrides,
 	};
 }
@@ -53,6 +53,7 @@ function makeProject(
 		createdAt: DATE,
 		updatedAt: DATE,
 		isCollapsed: false,
+		groupId: null,
 		children: [
 			...workspaces.map((workspace) => ({
 				type: "workspace" as const,

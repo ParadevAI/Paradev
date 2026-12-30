@@ -7,18 +7,14 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
-import { Check, Copy, Split } from "lucide-react";
-import { useCallback } from "react";
-import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import { Split } from "lucide-react";
 import type { ChatForkTarget } from "../../../../types";
+import { CopyButton } from "../../../CopyButton";
 import { MessageTime } from "../MessageTime";
-
-const COPIED_MS = 1500;
 
 export function ReplyFooter({
 	canForkToWorktree = true,
-	className,
+	partial = false,
 	item,
 	onFork,
 	text,
@@ -27,46 +23,22 @@ export function ReplyFooter({
 	text: string;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
-	className?: string;
+	partial?: boolean;
 }) {
 	const { t } = useLingui();
-	const { copied, copyToClipboard } = useCopyToClipboard(COPIED_MS);
-
-	const copy = useCallback(() => {
-		copyToClipboard(text).catch((error: unknown) => {
-			console.error("[chat] copy failed", error);
-		});
-	}, [copyToClipboard, text]);
-
 	return (
-		<div
-			className={cn(
-				"flex items-center gap-2 text-muted-foreground/60 opacity-0 transition-opacity focus-within:opacity-100",
-				className,
+		<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground/70">
+			{text && (
+				<CopyButton
+					text={text}
+					showLabel
+					label={
+						partial
+							? t({ message: "Copy partial response" })
+							: t({ message: "Copy response" })
+					}
+				/>
 			)}
-		>
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<button
-						aria-label={t({ message: "Copy message" })}
-						className={cn(
-							"rounded p-1 transition-colors hover:bg-secondary hover:text-foreground",
-							copied && "text-foreground",
-						)}
-						onClick={copy}
-						type="button"
-					>
-						{copied ? (
-							<Check className="size-3.5" />
-						) : (
-							<Copy className="size-3.5" />
-						)}
-					</button>
-				</TooltipTrigger>
-				<TooltipContent>
-					<Trans>Copy message</Trans>
-				</TooltipContent>
-			</Tooltip>
 			{onFork && (
 				<DropdownMenu>
 					<Tooltip>
@@ -117,7 +89,10 @@ export function ReplyFooter({
 				</DropdownMenu>
 			)}
 			{item.model && (
-				<span className="max-w-48 truncate text-[11px]" title={item.model}>
+				<span
+					className="min-w-0 max-w-48 truncate text-[11px]"
+					title={item.model}
+				>
 					{item.model}
 				</span>
 			)}

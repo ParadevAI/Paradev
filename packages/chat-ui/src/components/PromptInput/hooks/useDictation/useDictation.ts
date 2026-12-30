@@ -14,13 +14,14 @@ const SILENCE_FLOOR = 0.0025;
 const SILENCE_ALPHA = 0.35;
 
 export type DictationStatus = "idle" | "recording" | "transcribing" | "error";
+type TranscriptHandler = (text: string) => void;
 
 export type UseDictationOptions = {
 	transcribe: (
 		audio: Blob,
 		options: { signal: AbortSignal },
 	) => Promise<string> | string;
-	onTranscript: (text: string) => void;
+	onTranscript: TranscriptHandler;
 	onError?: (error: PromptInputDictationError) => void;
 	maxSeconds?: number;
 	audioBitsPerSecond?: number;
@@ -32,7 +33,7 @@ export type Dictation = {
 	error: PromptInputDictationError | null;
 	canvasRef: RefObject<HTMLCanvasElement | null>;
 	start: () => Promise<void>;
-	finish: () => Promise<void>;
+	finish: (onResult?: TranscriptHandler) => Promise<void>;
 	retry: () => Promise<void>;
 	cancel: () => void;
 };
@@ -290,7 +291,7 @@ export function useDictation({
 		};
 	};
 
-	const runTranscription = async (audio: Blob) => {
+	const runTranscription = async (audio: Blob, onResult: TranscriptHandler) => {
 		const run = ++transcriptionRef.current;
 		setStatus("transcribing");
 		try {
@@ -300,7 +301,7 @@ export function useDictation({
 				transcribe(audio, { signal: controller.signal }),
 			);
 			if (run !== transcriptionRef.current) return;
-			if (text) onTranscript(text);
+			if (text.trim()) onResult(text);
 			retryAudioRef.current = null;
 			setError(null);
 			setStatus("idle");
@@ -321,7 +322,7 @@ export function useDictation({
 		}
 	};
 
-	const finish = async () => {
+	const finish = async (onResult = onTranscript) => {
 		const session = sessionRef.current;
 		if (!session) return;
 		sessionRef.current = null;
@@ -339,14 +340,14 @@ export function useDictation({
 			setStatus("idle");
 			return;
 		}
-		await runTranscription(audio);
+		await runTranscription(audio, onResult);
 	};
 	finishRef.current = finish;
 
 	const retry = async () => {
 		const audio = retryAudioRef.current;
 		if (!audio) return;
-		await runTranscription(audio);
+		await runTranscription(audio, onTranscript);
 	};
 
 	// Abort without inserting anything: tears down a live recording, drops a
