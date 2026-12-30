@@ -1,6 +1,7 @@
+import type { LoadClock } from "../../../useLoadClock";
+
 type RowsSource = "memory" | "stored" | "live";
 type LeftBy = "closed" | "switched" | "background";
-type StartedFrom = "press" | "mount" | "switch";
 
 /** What the chat views know. A report replaces only the facts it names. */
 export interface ChatOpenProgress {
@@ -20,8 +21,7 @@ export interface ChatOpenProgress {
 }
 
 export interface ChatOpenScreen {
-	/** Stays the same when a resumed chat replaces the session. */
-	chatKey: string | null;
+	/** Changes while the clock's key stays when a resumed chat replaces the session. */
 	sessionId: string | null;
 	/** "unknown" may still be a chat; null is not an open to time. */
 	kind: "chat" | "terminal" | "unknown" | null;
@@ -46,9 +46,8 @@ const MILESTONES = [
 type Milestone = (typeof MILESTONES)[number];
 
 interface ChatOpen {
-	startedAt: number;
-	startedFrom: StartedFrom;
-	appStart: "cold" | "warm";
+	clock: LoadClock;
+	start: Pick<LoadClock, "mark" | "startedFrom">;
 	screen: ChatOpenScreen | null;
 	cloudStatusAtOpen: string | null;
 	created: boolean;
@@ -59,11 +58,10 @@ interface ChatOpen {
 	sent: boolean;
 }
 
-function newOpen(
-	start: Pick<ChatOpen, "startedAt" | "startedFrom" | "appStart">,
-): ChatOpen {
+function newOpen(clock: LoadClock): ChatOpen {
 	return {
-		...start,
+		clock,
+		start: clock,
 		screen: null,
 		cloudStatusAtOpen: null,
 		created: false,
@@ -103,12 +101,11 @@ function hasSettled({ reached, progress }: ChatOpen): boolean {
 function eventOf(open: ChatOpen, leftBy: LeftBy | null, now: number) {
 	const { reached, progress, screen } = open;
 	const since = (at: number | undefined) =>
-		at === undefined ? null : Math.max(0, at - open.startedAt);
+		at === undefined ? null : Math.round(at - open.start.mark);
 	return {
 		home: screen?.home ?? null,
 		cloud_status_at_open: open.cloudStatusAtOpen,
-		app_start: open.appStart,
-		started_from: open.startedFrom,
+		started_from: open.start.startedFrom,
 		chat_known: screen?.kind === "chat",
 		first_rows_ms: since(reached.firstRows),
 		first_rows_source:
@@ -129,25 +126,25 @@ function eventOf(open: ChatOpen, leftBy: LeftBy | null, now: number) {
 	};
 }
 
-/** Times each chat a workspace screen opens and sends one event for it, when it settles or when the user leaves first. */
-export function createChatOpenTracker({
-	startedAt,
-	pressed,
-	appStart,
-	send,
-}: {
-	startedAt: number;
-	pressed: boolean;
-	appStart: "cold" | "warm";
-	send: (event: ChatOpenEvent) => void;
-}) {
-	let open = newOpen({
-		startedAt,
-		startedFrom: pressed ? "press" : "mount",
-		appStart,
-	});
+/** The screen tried a remembered session that is gone, so the chat it shows instead is still the same open. */
+function fellBack(open: ChatOpen): boolean {
+	return (
+		!open.sent &&
+		!open.created &&
+		open.screen?.listed === false &&
+		open.reached.firstRows === undefined
+	);
+}
 
-	const finish = (leftBy: LeftBy | null, now: number) => {
+/**
+ * Times each chat a workspace screen opens and sends one event for it, when it
+ * settles or when the user leaves first. The load clock says which open a call
+ * is for: a later start is the next open, an earlier one is a chat already left.
+ */
+export function createChatOpenTracker(send: (event: ChatOpenEvent) => void) {
+	let current: ChatOpen | null = null;
+
+	const finish = (open: ChatOpen, leftBy: LeftBy | null, now: number) => {
 		if (open.sent) return;
 		const kind = open.screen?.kind;
 		if (open.created || (kind !== "chat" && kind !== "unknown")) return;
@@ -155,56 +152,55 @@ export function createChatOpenTracker({
 		send(eventOf(open, leftBy, now));
 	};
 
-	const advance = (now: number) => {
+	const advance = (open: ChatOpen, now: number) => {
 		const held = holds(open);
 		for (const milestone of MILESTONES)
 			if (held[milestone]) open.reached[milestone] ??= now;
-		if (open.screen?.kind === "chat" && hasSettled(open)) finish(null, now);
+		if (open.screen?.kind === "chat" && hasSettled(open))
+			finish(open, null, now);
+	};
+
+	const openOf = (clock: LoadClock, now: number): ChatOpen | null => {
+		if (current && clock.mark < current.clock.mark) return null;
+		if (!current) current = newOpen(clock);
+		else if (clock.mark > current.clock.mark) {
+			const last = current;
+			current = newOpen(clock);
+			if (fellBack(last)) {
+				current.start = last.start;
+				current.cloudStatusAtOpen = last.cloudStatusAtOpen;
+				current.reached.boxAnswered = last.reached.boxAnswered;
+			} else finish(last, "switched", now);
+		}
+		return current;
 	};
 
 	return {
-		screen(next: ChatOpenScreen, now: number) {
+		screen(clock: LoadClock, next: ChatOpenScreen, now: number) {
+			const open = openOf(clock, now);
+			if (!open) return;
 			const last = open.screen;
-			const switched =
-				!!last?.chatKey && !!next.chatKey && last.chatKey !== next.chatKey;
-			if (switched) {
-				// The screen tried a remembered session that is gone: still the same open.
-				const fellBack =
-					!open.sent &&
-					!open.created &&
-					!last.listed &&
-					open.reached.firstRows === undefined;
-				if (!fellBack) {
-					finish("switched", now);
-					open = newOpen({
-						startedAt: now,
-						startedFrom: "switch",
-						appStart: "warm",
-					});
-				}
-			} else if (last?.sessionId && next.sessionId) {
+			if (last?.sessionId && next.sessionId)
 				open.replaced ||= last.sessionId !== next.sessionId;
-			}
-			open.screen = next.chatKey
-				? next
-				: {
-						...next,
-						chatKey: last?.chatKey ?? null,
-						sessionId: last?.sessionId ?? null,
-					};
+			open.screen = next;
 			open.created ||= next.creating;
 			open.cloudStatusAtOpen ??= next.cloudStatus;
-			advance(now);
+			advance(open, now);
 		},
-		report({ seedAttempt, ...progress }: ChatOpenProgress, now: number) {
-			if (open.sent) return;
+		report(
+			clock: LoadClock,
+			{ seedAttempt, ...progress }: ChatOpenProgress,
+			now: number,
+		) {
+			const open = openOf(clock, now);
+			if (!open || open.sent) return;
 			if (seedAttempt) open.seedAttempts += 1;
 			const rowsSource = open.progress.rowsSource ?? progress.rowsSource;
 			open.progress = { ...open.progress, ...progress, rowsSource };
-			advance(now);
+			advance(open, now);
 		},
 		leave(leftBy: LeftBy, now: number) {
-			finish(leftBy, now);
+			if (current) finish(current, leftBy, now);
 		},
 	};
 }

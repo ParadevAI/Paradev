@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import type { LoadClock } from "../../../useLoadClock";
 import {
 	type ChatOpenEvent,
 	type ChatOpenScreen,
@@ -6,7 +7,6 @@ import {
 } from "./chatOpenTracker";
 
 const cloudChat: ChatOpenScreen = {
-	chatKey: "a",
 	sessionId: "a",
 	kind: "chat",
 	listed: true,
@@ -23,39 +23,55 @@ const promptable = {
 	stopped: false,
 } as const;
 
+const pressed: LoadClock = {
+	key: "a",
+	at: 0,
+	mark: 1_000,
+	startedFrom: "press",
+};
+const switched: LoadClock = {
+	key: "b",
+	at: 0,
+	mark: 3_000,
+	startedFrom: "switch",
+};
+
 function track() {
 	const events: ChatOpenEvent[] = [];
-	const tracker = createChatOpenTracker({
-		startedAt: 1_000,
-		pressed: true,
-		appStart: "cold",
-		send: (event) => events.push(event),
-	});
+	const tracker = createChatOpenTracker((event) => events.push(event));
 	return { tracker, events };
 }
 
 test("an open sends one event, once it shows its rows and takes a prompt", () => {
 	const { tracker, events } = track();
-	tracker.screen(cloudChat, 1_050);
-	tracker.report({ rowsSource: "stored", items: 10, storedItems: 10 }, 1_100);
-	tracker.report({ rowsDrawn: true }, 1_300);
-	tracker.report({ seedAttempt: true }, 1_350);
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(
+		pressed,
+		{ rowsSource: "stored", items: 10, storedItems: 10 },
+		1_100,
+	);
+	tracker.report(pressed, { rowsDrawn: true }, 1_300);
+	tracker.report(pressed, { seedAttempt: true }, 1_350);
 	tracker.screen(
+		pressed,
 		{ ...cloudChat, cloudStatus: "awake", boxAnswered: true },
 		7_000,
 	);
-	tracker.report({ seedAttempt: true }, 7_000);
-	tracker.report({ rowsSource: "live", items: 12, seedReady: true }, 7_400);
-	tracker.report({ streamOpen: true, promptsHeld: true }, 7_600);
+	tracker.report(pressed, { seedAttempt: true }, 7_000);
+	tracker.report(
+		pressed,
+		{ rowsSource: "live", items: 12, seedReady: true },
+		7_400,
+	);
+	tracker.report(pressed, { streamOpen: true, promptsHeld: true }, 7_600);
 	expect(events).toEqual([]);
-	tracker.report({ promptsHeld: false, stopped: false }, 7_900);
-	tracker.report({ items: 13 }, 8_000);
+	tracker.report(pressed, { promptsHeld: false, stopped: false }, 7_900);
+	tracker.report(pressed, { items: 13 }, 8_000);
 	tracker.leave("closed", 9_000);
 	expect(events).toEqual([
 		{
 			home: "cloud",
 			cloud_status_at_open: "asleep",
-			app_start: "cold",
 			started_from: "press",
 			chat_known: true,
 			first_rows_ms: 300,
@@ -79,10 +95,10 @@ test("an open sends one event, once it shows its rows and takes a prompt", () =>
 
 test("a user who leaves first sends what the open reached, once", () => {
 	const { tracker, events } = track();
-	tracker.screen(cloudChat, 1_050);
-	tracker.report({ rowsSource: "stored", rowsDrawn: true }, 1_300);
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(pressed, { rowsSource: "stored", rowsDrawn: true }, 1_300);
 	tracker.leave("background", 5_000);
-	tracker.report({ ...drawn, ...promptable }, 9_000);
+	tracker.report(pressed, { ...drawn, ...promptable }, 9_000);
 	tracker.leave("closed", 9_500);
 	expect(events).toHaveLength(1);
 	expect(events[0]).toMatchObject({
@@ -96,11 +112,19 @@ test("a user who leaves first sends what the open reached, once", () => {
 
 test("a session replacement stays in the same open", () => {
 	const { tracker, events } = track();
-	tracker.screen(cloudChat, 1_050);
-	tracker.report({ ...drawn, ...promptable, promptsHeld: true }, 1_300);
-	tracker.report({ resumed: true }, 1_400);
-	tracker.screen({ ...cloudChat, sessionId: "b", listed: false }, 4_000);
-	tracker.report({ promptsHeld: false }, 5_000);
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(
+		pressed,
+		{ ...drawn, ...promptable, promptsHeld: true },
+		1_300,
+	);
+	tracker.report(pressed, { resumed: true }, 1_400);
+	tracker.screen(
+		pressed,
+		{ ...cloudChat, sessionId: "b", listed: false },
+		4_000,
+	);
+	tracker.report(pressed, { promptsHeld: false }, 5_000);
 	tracker.leave("closed", 6_000);
 	expect(events).toHaveLength(1);
 	expect(events[0]).toMatchObject({
@@ -113,14 +137,13 @@ test("a session replacement stays in the same open", () => {
 
 test("a switch to another chat ends one open and times the next from the switch", () => {
 	const { tracker, events } = track();
-	tracker.screen(cloudChat, 1_050);
-	tracker.screen({ ...cloudChat, chatKey: "b", sessionId: "b" }, 3_000);
-	tracker.report({ ...drawn, ...promptable }, 3_200);
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.screen(switched, { ...cloudChat, sessionId: "b" }, 3_000);
+	tracker.report(switched, { ...drawn, ...promptable }, 3_200);
 	expect(events).toHaveLength(2);
 	expect(events[0]).toMatchObject({ left_by: "switched", duration_ms: 2_000 });
 	expect(events[1]).toMatchObject({
 		started_from: "switch",
-		app_start: "warm",
 		first_rows_ms: 200,
 		left_early: false,
 	});
@@ -128,9 +151,9 @@ test("a switch to another chat ends one open and times the next from the switch"
 
 test("a remembered session that is gone hands its open to the chat shown instead", () => {
 	const { tracker, events } = track();
-	tracker.screen({ ...cloudChat, listed: false }, 1_050);
-	tracker.screen({ ...cloudChat, chatKey: "b", sessionId: "b" }, 3_000);
-	tracker.report({ ...drawn, ...promptable }, 3_200);
+	tracker.screen(pressed, { ...cloudChat, listed: false }, 1_050);
+	tracker.screen(switched, { ...cloudChat, sessionId: "b" }, 3_000);
+	tracker.report(switched, { ...drawn, ...promptable }, 3_200);
 	expect(events).toHaveLength(1);
 	expect(events[0]).toMatchObject({
 		started_from: "press",
@@ -139,10 +162,26 @@ test("a remembered session that is gone hands its open to the chat shown instead
 	});
 });
 
+test("a report counts for the chat it was made in, before or after the screen changes", () => {
+	const { tracker, events } = track();
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(switched, { ...drawn, streamOpen: true }, 3_000);
+	tracker.screen(switched, { ...cloudChat, sessionId: "b" }, 3_001);
+	tracker.report(pressed, { ...promptable, resumed: true }, 3_100);
+	expect(events).toHaveLength(1);
+	tracker.leave("closed", 3_500);
+	expect(events[1]).toMatchObject({
+		first_rows_ms: 0,
+		seed_ready_ms: null,
+		auto_resumed: false,
+		left_by: "closed",
+	});
+});
+
 test("a stopped chat and an empty chat settle without what they cannot reach", () => {
 	const stopped = track();
-	stopped.tracker.screen(cloudChat, 1_050);
-	stopped.tracker.report({ ...drawn, stopped: true }, 2_000);
+	stopped.tracker.screen(pressed, cloudChat, 1_050);
+	stopped.tracker.report(pressed, { ...drawn, stopped: true }, 2_000);
 	expect(stopped.events[0]).toMatchObject({
 		chat_stopped: true,
 		left_early: false,
@@ -150,8 +189,12 @@ test("a stopped chat and an empty chat settle without what they cannot reach", (
 	});
 
 	const empty = track();
-	empty.tracker.screen(cloudChat, 1_050);
-	empty.tracker.report({ ...promptable, items: 0, empty: true }, 2_000);
+	empty.tracker.screen(pressed, cloudChat, 1_050);
+	empty.tracker.report(
+		pressed,
+		{ ...promptable, items: 0, empty: true },
+		2_000,
+	);
 	expect(empty.events[0]).toMatchObject({
 		left_early: false,
 		first_rows_ms: null,
@@ -165,9 +208,9 @@ test("a terminal and a chat being made are not opens", () => {
 		{ ...cloudChat, creating: true },
 	]) {
 		const { tracker, events } = track();
-		tracker.screen(screen, 1_050);
-		tracker.screen({ ...screen, creating: false }, 1_100);
-		tracker.report({ ...drawn, ...promptable }, 1_200);
+		tracker.screen(pressed, screen, 1_050);
+		tracker.screen(pressed, { ...screen, creating: false }, 1_100);
+		tracker.report(pressed, { ...drawn, ...promptable }, 1_200);
 		tracker.leave("closed", 2_000);
 		expect(events).toEqual([]);
 	}

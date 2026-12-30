@@ -135,7 +135,10 @@ import {
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
-import { useChatOpenTelemetry } from "../hooks/useChatOpenTelemetry";
+import {
+	ChatOpenProvider,
+	useChatOpenTelemetry,
+} from "../hooks/useChatOpenTelemetry";
 import {
 	useScreenCommitLog,
 	useStateChangeLog,
@@ -145,7 +148,7 @@ import {
 	returnFailedLaunch,
 	useLaunchSession,
 } from "../hooks/useLaunchSession";
-import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
+import { useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
@@ -845,7 +848,7 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
-		openedAt: openStart ?? undefined,
+		openedAt: openStart?.at,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	const chatPath =
@@ -972,7 +975,7 @@ export function WorkspaceScreen() {
 			? replacement.key
 			: activeTerminalId;
 	const loadClock = useLoadClock(chatKey, openStart);
-	useScreenCommitLog(loadClock);
+	useScreenCommitLog(loadClock.at);
 	const boxAnswering = boxAnswers({
 		host: host !== null,
 		terminalsReady,
@@ -981,8 +984,7 @@ export function WorkspaceScreen() {
 	});
 	const reportOpenProgress = useChatOpenTelemetry({
 		workspaceId: id ?? null,
-		pressedAt: openStart,
-		chatKey,
+		clock: loadClock,
 		sessionId: activeTerminalId,
 		kind:
 			refusal || archivedCloud || hostCompatibility.incompatible
@@ -1869,7 +1871,7 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
-				<LoadClockContext.Provider value={loadClock}>
+				<ChatOpenProvider clock={loadClock} report={reportOpenProgress}>
 					<View className="flex-1">
 						{refusal ? (
 							<CloudWorkspaceRefusedState
@@ -1961,7 +1963,6 @@ export function WorkspaceScreen() {
 											: "failed"
 								}
 								key={activeTerminalId}
-								onOpenProgress={reportOpenProgress}
 								onRetryHistory={storedChat.retry}
 								onTap={dismissComposer}
 								notice={unreachableNotice}
@@ -2088,7 +2089,7 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-				</LoadClockContext.Provider>
+				</ChatOpenProvider>
 			</View>
 
 			{showComposer && !voiceActive ? (

@@ -1,1 +1,6 @@
-export { LoadClockContext, nextLoadClock, useLoadClock } from "./useLoadClock";
+export {
+	type LoadClock,
+	LoadClockContext,
+	nextLoadClock,
+	useLoadClock,
+} from "./useLoadClock";

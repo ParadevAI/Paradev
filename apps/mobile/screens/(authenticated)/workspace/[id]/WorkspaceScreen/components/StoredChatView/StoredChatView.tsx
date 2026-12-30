@@ -10,10 +10,12 @@ import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
-import type { ChatOpenProgress } from "../../../hooks/useChatOpenTelemetry";
+import {
+	useChatOpenReport,
+	useRowsDrawn,
+} from "../../../hooks/useChatOpenTelemetry";
 import {
 	useListTimingLog,
-	useRowsDrawnLog,
 	useTranscriptCommitLog,
 } from "../../../hooks/useChatTimingLog";
 import {
@@ -42,7 +44,6 @@ export function StoredChatView({
 	onTap,
 	onRefresh,
 	refreshing,
-	onOpenProgress,
 }: {
 	workspaceId: string;
 	hostUrl?: string;
@@ -65,7 +66,6 @@ export function StoredChatView({
 	onTap?: () => void;
 	onRefresh?: () => void;
 	refreshing?: boolean;
-	onOpenProgress?: (progress: ChatOpenProgress) => void;
 }) {
 	const { t } = useLingui();
 	const headerHeight = useHeaderHeight();
@@ -78,22 +78,17 @@ export function StoredChatView({
 		workspaceId,
 	);
 	useTranscriptCommitLog("stored", textRows.length);
-	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);
+	const onRowsDrawn = useRowsDrawn("stored", textRows.length);
 	const logListTiming = useListTimingLog("stored");
 	const items = snapshot.items.size;
-	useEffect(
-		() =>
-			onOpenProgress?.({
-				rowsSource: items > 0 ? "stored" : null,
-				items,
-				storedItems: items,
-			}),
-		[onOpenProgress, items],
-	);
-	const onRowsDrawn = useCallback(() => {
-		logRowsDrawn();
-		onOpenProgress?.({ rowsDrawn: true });
-	}, [logRowsDrawn, onOpenProgress]);
+	const reportOpen = useChatOpenReport();
+	useEffect(() => {
+		reportOpen({
+			rowsSource: items > 0 ? "stored" : null,
+			items,
+			storedItems: items,
+		});
+	}, [reportOpen, items]);
 	const olderPages = useLoadOlderOnStart({ hasOlder, onLoadOlder });
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";

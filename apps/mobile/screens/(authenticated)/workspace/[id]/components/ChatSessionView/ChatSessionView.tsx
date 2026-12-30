@@ -48,12 +48,12 @@ import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import {
 	type ChatOpenProgress,
-	withSeedAttempts,
+	useChatOpenReport,
+	useRowsDrawn,
 } from "../../hooks/useChatOpenTelemetry";
 import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
 	useListTimingLog,
-	useRowsDrawnLog,
 	useStateChangeLog,
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
@@ -76,6 +76,7 @@ import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
+import { withSeedAttempts } from "./utils/withSeedAttempts";
 
 const BANNER_SPACE = 36;
 
@@ -150,12 +151,12 @@ export const ChatSessionView = forwardRef<
 		fresh = false,
 		onFreshEnd,
 		notice,
-		onOpenProgress,
 	},
 	ref,
 ) {
 	const { t } = useLingui();
 	const { organizationId, machineId } = host;
+	const reportOpen = useChatOpenReport();
 	const client = useMemo(
 		() =>
 			withSeedAttempts(
@@ -164,9 +165,9 @@ export const ChatSessionView = forwardRef<
 					host: { organizationId, machineId },
 					hostUrl,
 				}),
-				() => onOpenProgress?.({ seedAttempt: true }),
+				() => reportOpen({ seedAttempt: true }),
 			),
-		[sessionId, organizationId, machineId, hostUrl, onOpenProgress],
+		[sessionId, organizationId, machineId, hostUrl, reportOpen],
 	);
 	useEffect(() => () => client.close(), [client]);
 
@@ -254,31 +255,35 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	useTranscriptCommitLog("live", textRows.length);
-	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const onRowsDrawn = useRowsDrawn("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
-	useEffect(() =>
-		onOpenProgress?.({
-			rowsSource:
-				history.items.size === 0
-					? null
-					: chat.snapshot.items.size === 0
-						? "stored"
-						: chat.status === "ready"
-							? "live"
-							: "memory",
-			empty:
-				chat.history === "loaded" &&
-				(history.items.size === 0 || textRows.length === 0),
-			items: history.items.size,
-			storedItems: stored.snapshot?.items.size ?? null,
-			seedReady: chat.status === "ready",
-			streamOpen: chat.connection === "open",
-		}),
-	);
-	const onRowsDrawn = useCallback(() => {
-		logRowsDrawn();
-		onOpenProgress?.({ rowsDrawn: true });
-	}, [logRowsDrawn, onOpenProgress]);
+	const items = history.items.size;
+	const storedItems = stored.snapshot?.items.size ?? null;
+	const seedReady = chat.status === "ready";
+	const ownSource = seedReady ? "live" : "memory";
+	const rowsSource =
+		items === 0 ? null : chat.snapshot.items.size === 0 ? "stored" : ownSource;
+	const empty =
+		chat.history === "loaded" && (items === 0 || textRows.length === 0);
+	const streamOpen = chat.connection === "open";
+	useEffect(() => {
+		reportOpen({
+			rowsSource,
+			empty,
+			items,
+			storedItems,
+			seedReady,
+			streamOpen,
+		});
+	}, [
+		reportOpen,
+		rowsSource,
+		empty,
+		items,
+		storedItems,
+		seedReady,
+		streamOpen,
+	]);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);
