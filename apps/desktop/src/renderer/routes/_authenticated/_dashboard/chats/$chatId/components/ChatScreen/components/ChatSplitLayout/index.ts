@@ -1,0 +1,1 @@
+export { ChatSplitLayout } from "./ChatSplitLayout";

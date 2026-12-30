@@ -3,6 +3,7 @@ import { db, dbWs } from "@superset/db/client";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import * as takeBack from "../../router/chats/lentPlugins/takeBack";
 import * as crypto from "../../router/plugins/crypto";
 import * as owner from "../lock-credential-owner";
 import * as triggerPins from "./trigger-pins";
@@ -73,6 +74,7 @@ stub(dbWs, {
 			}),
 		}),
 });
+stub(takeBack, { takeBackLostPlugins: () => Promise.resolve() });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
 	encryptOptional: (value: string | null | undefined) =>

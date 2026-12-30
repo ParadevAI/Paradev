@@ -14,10 +14,10 @@ import {
 	chatsTurns,
 	users,
 } from "@superset/db/schema";
-import { chatsGroupChannel } from "@superset/shared/chats-realtime";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { publishChats } from "../publish";
+import { publishIn } from "../threads/place";
+import { touchThread } from "../threads/threads";
 import { toMessage, toQuestion, toUser } from "../views";
 import type { BoxClaims } from "./box-auth";
 import { enqueueAnswerTurn, type TurnDeps } from "./engine";
@@ -185,7 +185,7 @@ function publishQuestion(
 	type: "question.answered" | "question.closed",
 	question: QuestionRow,
 ) {
-	publishChats(chatsGroupChannel(question.groupId), {
+	publishIn(question, {
 		type,
 		groupId: question.groupId,
 		question: toQuestion(question),
@@ -193,7 +193,7 @@ function publishQuestion(
 }
 
 /**
- * A question from a Dev's running turn, posted in its chat as the
+ * A question from a Dev's running turn, posted in its chat or thread as the
  * question's card: a message that carries it. The turn waits on it.
  */
 export async function askQuestion(
@@ -228,6 +228,7 @@ export async function askQuestion(
 			.insert(chatsQuestions)
 			.values({
 				groupId: claims.groupId,
+				threadId: claims.threadId,
 				agentId: claims.agentId,
 				turnId: claims.turnId,
 				taskId: turn.taskId,
@@ -248,6 +249,7 @@ export async function askQuestion(
 			.insert(chatsMessages)
 			.values({
 				groupId: claims.groupId,
+				threadId: claims.threadId,
 				authorAgentId: claims.agentId,
 				turnId: claims.turnId,
 				text: input.title,
@@ -257,10 +259,11 @@ export async function askQuestion(
 		if (!message) throw new Error("The question's message was not stored");
 		return { question, message };
 	});
-	publishChats(chatsGroupChannel(claims.groupId), {
+	publishIn(claims, {
 		type: "question.asked",
 		message: toMessage(message, question),
 	});
+	await touchThread(claims);
 	return toQuestion(question);
 }
 

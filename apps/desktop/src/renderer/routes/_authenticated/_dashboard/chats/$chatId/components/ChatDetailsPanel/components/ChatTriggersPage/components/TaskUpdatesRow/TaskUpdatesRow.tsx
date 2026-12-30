@@ -23,9 +23,9 @@ export function TaskUpdatesRow({ today, onOpen }: TaskUpdatesRowProps) {
 			<TriggerRowButton
 				icon={LuSquareCheck}
 				title={title}
-				details={[
-					t({ message: "Comments on tasks" }),
+				facts={[
 					t({ message: `${count} today` }),
+					t({ message: "Comments on tasks" }),
 				]}
 				onOpen={onOpen}
 			/>

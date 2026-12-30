@@ -105,6 +105,16 @@ export const Collapsed: Story = {
 						<QueueItem>
 							<QueueItemContent>Fix the streaming scroll jump</QueueItemContent>
 						</QueueItem>
+						<QueueItem>
+							<QueueItemContent>
+								Add haptics to the send button
+							</QueueItemContent>
+						</QueueItem>
+						<QueueItem>
+							<QueueItemContent>
+								Polish the empty conversation state
+							</QueueItemContent>
+						</QueueItem>
 					</QueueSectionContent>
 				</QueueSection>
 			</Queue>

@@ -9,6 +9,8 @@ import {
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
+import { cycleActiveTab } from "renderer/routes/_authenticated/_dashboard/utils/cycleActiveTab";
+import { replaceNewTabPane } from "renderer/routes/_authenticated/_dashboard/utils/replaceNewTabPane";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import type { StoreApi } from "zustand";
 import {
@@ -24,8 +26,7 @@ import {
 	type PaneViewerData,
 	type TerminalPaneData,
 } from "../../types";
-import { cycleActiveTab } from "../../utils/cycleActiveTab";
-import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
+import { getPaneKey } from "../../utils/getPaneKey";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
 import { useTabShortcut } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
@@ -77,6 +78,7 @@ export function useWorkspaceHotkeys({
 				mintTerminalId: launcher.mint,
 				browserUrl: defaultBrowserUrl,
 			}),
+			getPaneKey,
 		);
 		return true;
 	};

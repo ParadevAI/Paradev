@@ -9,7 +9,12 @@ export type LoadStatus =
 	| { kind: "error"; message: string };
 
 export type StoreAction =
-	| { type: "refresh"; fresh: ChatState; confirmedClientIds: Set<string> }
+	| {
+			type: "refresh";
+			fresh: ChatState;
+			confirmedClientIds: Set<string>;
+			heardThreadIds?: Set<string>;
+	  }
 	| { type: "update"; change: (s: ChatState) => ChatState };
 
 /**
@@ -26,6 +31,7 @@ export function syncStoreReducer(
 					state,
 					keepOlderMessages(state, action.fresh),
 					action.confirmedClientIds,
+					action.heardThreadIds,
 				)
 			: action.fresh;
 	return state ? action.change(state) : state;

@@ -8,9 +8,11 @@ const STATUSES = ["told", "did", "skipped"] as const;
 export interface EventReport {
 	status: (typeof STATUSES)[number];
 	note: string;
+	/** The event's message, by the id the input names it with (`#1a2b3c4d`). Needed when the turn has more than one event. */
+	event?: string;
 }
 
-/** Records what the Dev did with its turn's event, on the event's message. */
+/** Records what the Dev did with an event of its turn, on the event's message. */
 export type ReportEvent = (report: EventReport) => Promise<void>;
 
 const ReportParams = Type.Object({
@@ -25,6 +27,12 @@ const ReportParams = Type.Object({
 		maxLength: EVENT_NOTE_MAX,
 		description: "What you did, in a few words (at most 200 characters)",
 	}),
+	event: Type.Optional(
+		Type.String({
+			description:
+				"The `Event message` id of the event you report on (like #1a2b3c4d). Needed when this turn has more than one event",
+		}),
+	),
 });
 
 const isStatus = (value: unknown): value is EventReport["status"] =>
@@ -37,7 +45,7 @@ export function reportEventExtension(report: ReportEvent) {
 			name: REPORT_EVENT_TOOL,
 			label: "Report event",
 			description:
-				"Say what you did with this turn's event, before you finish: told, did or skipped, and a note of a few words. People see it on the event's message. Call it once; a second call replaces the first.",
+				"Say what you did with this turn's event, before you finish: told, did or skipped, and a note of a few words. People see it on the event's message. Call it once for each event; a second call for the same one replaces the first.",
 			promptSnippet: "Report what you did with the trigger's event",
 			parameters: ReportParams,
 			executionMode: "sequential",
@@ -50,7 +58,12 @@ export function reportEventExtension(report: ReportEvent) {
 					throw new Error(
 						`The note is longer than ${EVENT_NOTE_MAX} characters: say it in a few words`,
 					);
-				await report({ status: params.status, note });
+				const event = params.event?.trim();
+				await report({
+					status: params.status,
+					note,
+					...(event ? { event } : {}),
+				});
 				return {
 					content: [
 						{

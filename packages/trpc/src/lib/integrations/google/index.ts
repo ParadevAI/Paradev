@@ -16,6 +16,7 @@ export {
 	stopMailboxWatch,
 	watchMailbox,
 } from "../../../router/integration/google/gmail";
+export { dropOtherGoogleAccounts } from "../../../router/integration/google/google";
 export {
 	canReadGmail,
 	findGoogleConnection,

@@ -47,13 +47,24 @@ export const FileComment: Story = { args: { comment: FILE_COMMENT } };
 export const LineChanged: Story = { args: { stale: true } };
 
 /** The anchored file is gone from the changeset, so the card names it. */
-export const Orphaned: Story = { args: { orphaned: true } };
+export const Orphaned: Story = { args: { orphaned: true, stale: true } };
 
 export const LongBody: Story = {
 	args: {
 		comment: {
 			...LINE_COMMENT,
 			body: "This handler runs on every keystroke and rebuilds the whole diff list. On a 2,000-line file that is a visible stall on an iPhone 12. Debounce it, or keep the rows for files that did not change and only rebuild the one that did.",
+		},
+	},
+};
+
+export const OrphanedLongPath: Story = {
+	args: {
+		orphaned: true,
+		stale: true,
+		comment: {
+			...LINE_COMMENT,
+			path: "apps/mobile/screens/(authenticated)/workspace/[id]/pull-request/[pullRequestId]/components/PullRequestCard/PullRequestCard.tsx",
 		},
 	},
 };

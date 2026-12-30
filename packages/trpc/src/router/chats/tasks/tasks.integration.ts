@@ -142,7 +142,11 @@ test("a Dev reaches a task of a chat it is not in only when its owner asks", asy
 	});
 	const read = async (agentId: string) =>
 		chatTaskDetail(
-			await devActor({ agentId, turnId: "", userId: OWNER }),
+			await devActor({
+				agentId,
+				turnId: crypto.randomUUID(),
+				userId: OWNER,
+			}),
 			taskId,
 		).then(
 			(detail) => detail.task.title,
