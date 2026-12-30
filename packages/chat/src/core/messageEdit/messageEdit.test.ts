@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { UserContent, UserMessage } from "../../protocol/items";
 import { withQuotedReplies } from "../quotedReplies/quotedReplies";
 import type { TurnGroup } from "../timeline/deriveTimeline";
-import { isEditableMessage, timelineBefore } from "./messageEdit";
+import { editedPrompt, isEditableMessage, timelineBefore } from "./messageEdit";
 
 function userItem(id: string, text: string, startedAtMs: number) {
 	return {
@@ -81,6 +81,31 @@ describe("messageEdit", () => {
 		).toBe(false);
 		expect(editable({ type: "text", text: "hidden", hidden: true })).toBe(
 			false,
+		);
+	});
+
+	it("keeps the automation context and the quotes of an edited message", () => {
+		const context = [
+			"<automation_trigger_info>",
+			JSON.stringify({ automationId: "daily", triggerContext: {} }),
+			"</automation_trigger_info>",
+			"",
+			"",
+		].join("\n");
+		const message = {
+			id: "u",
+			kind: "user_message",
+			startedAtMs: 0,
+			content: [
+				{
+					type: "text",
+					text: context + withQuotedReplies(["a reply"], "sumarize"),
+				},
+			],
+		} as UserMessage;
+
+		expect(editedPrompt(message, "summarize")).toBe(
+			context + withQuotedReplies(["a reply"], "summarize"),
 		);
 	});
 });

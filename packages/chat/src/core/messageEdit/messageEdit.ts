@@ -3,6 +3,7 @@ import { parseAttachmentTags } from "../attachmentTags/attachmentTags";
 import { readBookkeeping } from "../bookkeeping/readBookkeeping";
 import { buildChatHandoffTranscript } from "../chatHandoffTranscript/chatHandoffTranscript";
 import { continuationKind } from "../continuePrompt/continuePrompt";
+import { withQuotedReplies } from "../quotedReplies/quotedReplies";
 import type { SessionSnapshot } from "../reducer/reducer";
 import type { TurnGroup } from "../timeline/deriveTimeline";
 import { userMessageText } from "../transcript/transcript";
@@ -20,6 +21,12 @@ export function isEditableMessage(
 	return (
 		text.length > 0 && attachments.length === 0 && pastedTexts.length === 0
 	);
+}
+
+/** The prompt that replaces `message`: its new text, with the automation context and quotes it had. */
+export function editedPrompt(message: UserMessage, text: string): string {
+	const { automation, quotes } = parseAttachmentTags(userMessageText(message));
+	return (automation?.prefix ?? "") + withQuotedReplies(quotes, text);
 }
 
 export function editableMessageIds(

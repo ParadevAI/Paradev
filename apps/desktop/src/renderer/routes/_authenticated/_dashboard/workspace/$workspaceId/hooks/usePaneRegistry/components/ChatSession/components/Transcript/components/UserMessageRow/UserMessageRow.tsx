@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	continuationKind,
+	editedPrompt,
 	messageCopyText,
 	readBookkeeping,
 	splitQuotedReplies,
 	transcriptItemKey,
 	userMessageText,
-	withQuotedReplies,
 } from "@superset/chat/core";
 import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
@@ -142,11 +142,7 @@ export function UserMessageRow({
 	const editable =
 		copyable &&
 		editMessage !== undefined &&
-		editableMessageIds?.has(item.id) === true &&
-		attachments.length === 0 &&
-		pastedTexts.length === 0 &&
-		files.length === 0 &&
-		imageParts.length === 0;
+		editableMessageIds?.has(item.id) === true;
 	if (editing && editable) {
 		return (
 			<Message className="pt-1.5 pb-5 pl-10" from="user">
@@ -156,10 +152,7 @@ export function UserMessageRow({
 					onCancel={() => setEditing(false)}
 					onSubmit={(edited) => {
 						setEditing(false);
-						editMessage(
-							item.id,
-							automationPrefix + withQuotedReplies(quotes, edited),
-						);
+						editMessage(item.id, editedPrompt(item, edited));
 					}}
 				/>
 			</Message>
