@@ -31,7 +31,7 @@ export function WorkspaceMoveMenu({
 		<Sub>
 			<SubTrigger>
 				<LuArrowRightLeft className={iconClassName} />
-				<Trans>Move to</Trans>
+				<Trans>Move to another machine</Trans>
 			</SubTrigger>
 			<SubContent>
 				{directions.includes("to-cloud") && (

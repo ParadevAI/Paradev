@@ -2497,8 +2497,14 @@ msgstr "Добавить в словарь"
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
+msgid "Add to group"
+msgstr "Добавить в группу"
+
 msgid "Add to merge queue"
 msgstr "Добавить в очередь объединения"
+
+msgid "Add to new group"
+msgstr "Добавить в новую группу"
 
 msgid "Add to project"
 msgstr "Добавить в проект"
@@ -13546,6 +13552,9 @@ msgstr "Перенести"
 msgid "Move to {companyName} in minutes."
 msgstr "Перейдите на {companyName} за несколько минут."
 
+msgid "Move to another machine"
+msgstr "Перенести на другую машину"
+
 msgid "Move to background"
 msgstr "Перевести в фон"
 
@@ -13828,9 +13837,6 @@ msgstr "Новая папка..."
 
 msgid "New group"
 msgstr "Новая группа"
-
-msgid "New group from workspace"
-msgstr "Новая группа из рабочей области"
 
 msgid "New group name…"
 msgstr "Название новой группы…"

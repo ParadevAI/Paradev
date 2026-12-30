@@ -2497,8 +2497,14 @@ msgstr "Přidat do slovníku"
 msgid "Add to favorites"
 msgstr "Přidat do oblíbených"
 
+msgid "Add to group"
+msgstr "Přidat do skupiny"
+
 msgid "Add to merge queue"
 msgstr "Přidat do fronty slučování"
+
+msgid "Add to new group"
+msgstr "Přidat do nové skupiny"
 
 msgid "Add to project"
 msgstr "Přidat do projektu"
@@ -13546,6 +13552,9 @@ msgstr "Přesunout do"
 msgid "Move to {companyName} in minutes."
 msgstr "Přejděte na {companyName} během pár minut."
 
+msgid "Move to another machine"
+msgstr "Přesunout na jiný počítač"
+
 msgid "Move to background"
 msgstr "Přesunout na pozadí"
 
@@ -13828,9 +13837,6 @@ msgstr "Nová složka..."
 
 msgid "New group"
 msgstr "Nová skupina"
-
-msgid "New group from workspace"
-msgstr "Nová skupina z pracovního prostoru"
 
 msgid "New group name…"
 msgstr "Název nové skupiny…"

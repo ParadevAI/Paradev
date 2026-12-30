@@ -2497,8 +2497,14 @@ msgstr "Sözlüğe ekle"
 msgid "Add to favorites"
 msgstr "Favorilere ekle"
 
+msgid "Add to group"
+msgstr "Gruba ekle"
+
 msgid "Add to merge queue"
 msgstr "Birleştirme kuyruğuna ekle"
+
+msgid "Add to new group"
+msgstr "Yeni gruba ekle"
 
 msgid "Add to project"
 msgstr "Projeye ekle"
@@ -13546,6 +13552,9 @@ msgstr "Taşı"
 msgid "Move to {companyName} in minutes."
 msgstr "Dakikalar içinde {companyName}'e geçin."
 
+msgid "Move to another machine"
+msgstr "Başka bir makineye taşı"
+
 msgid "Move to background"
 msgstr "Arka plana taşı"
 
@@ -13828,9 +13837,6 @@ msgstr "Yeni klasör..."
 
 msgid "New group"
 msgstr "Yeni grup"
-
-msgid "New group from workspace"
-msgstr "Çalışma alanından yeni grup"
 
 msgid "New group name…"
 msgstr "Yeni grup adı…"
