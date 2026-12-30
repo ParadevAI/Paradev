@@ -79,12 +79,45 @@ _superset_configure_router() {
     "-c" "model_providers.paradev-router={name=\"Paradev router\",base_url=\"$(_superset_toml_escape "$_superset_router_url")/codex\",wire_api=\"responses\",supports_websockets=false,requires_openai_auth=false$_superset_router_headers$_superset_router_auth}"
   )
   unset SUPERSET_CHAT_ACCOUNT
+  _superset_on_router="1"
   _superset_debug "routing Codex through $_superset_router_url"
 }
 
+_superset_on_router="0"
 _superset_configure_router
 if [[ "${SUPERSET_CHAT_ACCOUNT:-}" == router:* ]]; then exit 1; fi
 unset SUPERSET_CHAT_ACCOUNT
+
+_superset_session_changes_provider() {
+  local _superset_rollout _superset_session_provider _superset_session_on_router="0"
+  _superset_rollout="$(find -L "${CODEX_HOME:-$HOME/.codex}/sessions" -type f -name "rollout-*-$1*.jsonl" 2>/dev/null | sort | tail -n 1)"
+  [ -n "$_superset_rollout" ] || return 1
+  _superset_session_provider="$(head -n 1 "$_superset_rollout" 2>/dev/null | grep -oE '"model_provider":"[^"]+"' | head -n 1)"
+  [ -n "$_superset_session_provider" ] || return 1
+  [ "$_superset_session_provider" = '"model_provider":"paradev-router"' ] && _superset_session_on_router="1"
+  [ "$_superset_session_on_router" != "$_superset_on_router" ]
+}
+
+# Codex refuses to resume a session on another model provider, but can fork it with its history.
+_superset_uuid='^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'
+_superset_launch_args=()
+_superset_find_resume="1"
+_superset_prev_arg=""
+for _superset_arg in "$@"; do
+  case "$_superset_arg" in
+    --|exec|e) _superset_find_resume="0" ;;
+  esac
+  if [ "$_superset_find_resume" = "1" ] && [ "$_superset_prev_arg" = "resume" ] && [[ "$_superset_arg" =~ $_superset_uuid ]]; then
+    _superset_find_resume="0"
+    if _superset_session_changes_provider "$_superset_arg"; then
+      _superset_launch_args[${#_superset_launch_args[@]}-1]="fork"
+      _superset_debug "model provider changed, forking session $_superset_arg"
+    fi
+  fi
+  _superset_launch_args+=("$_superset_arg")
+  _superset_prev_arg="$_superset_arg"
+done
+set -- "${_superset_launch_args[@]}"
 
 _superset_child_pids_for() {
   if command -v pgrep >/dev/null 2>&1; then
