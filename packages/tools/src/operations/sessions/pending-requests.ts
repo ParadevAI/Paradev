@@ -13,7 +13,6 @@ function shellArg(value: string): string {
 export interface RequestTarget {
 	workspaceId: string;
 	sessionId: string;
-	/** The host flags the caller used, so the printed command reaches the same host. */
 	host?: string;
 	local?: boolean;
 }
@@ -43,7 +42,6 @@ function respondCommands(
 	];
 }
 
-/** Each request in full, ending with the commands that answer it. */
 export function pendingRequestsText(
 	requests: readonly ChatRequest[] | undefined,
 	target: RequestTarget,

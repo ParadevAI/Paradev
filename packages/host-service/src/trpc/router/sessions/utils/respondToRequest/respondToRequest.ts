@@ -17,7 +17,7 @@ import { sessionsClientId } from "../sessionsClientId";
 
 const SETTLE_TICKS = 50;
 
-/** Requests with an answer on its way to the journal, so a second answer in that gap loses. */
+/** The journal shows an answer late, so without this two callers could both win. */
 const answering = new WeakMap<ChatRuntime, Set<string>>();
 
 export function decisionText(
@@ -72,7 +72,6 @@ function openApproval(
 	return item;
 }
 
-/** Hands the agent a decision and returns once the journal shows it was taken. */
 export async function answerApproval(
 	chat: ChatRuntime,
 	sessionId: string,
@@ -145,10 +144,7 @@ export async function respondToRequest(
 	};
 }
 
-/**
- * No ACP agent takes a reason with a refusal, so it follows as a prompt: into
- * the running turn when the agent supports that, else as its next prompt.
- */
+/** A prompt, because ACP agents drop a reason that goes with a refusal. */
 function tellAgent(chat: ChatRuntime, sessionId: string, text: string) {
 	const commandId = randomUUID();
 	const turn = chat.live.get(sessionId)?.turn;

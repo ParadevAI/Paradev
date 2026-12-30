@@ -3661,6 +3661,98 @@
 			],
 			"args": []
 		},
+		"sessions respond": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "allow",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "allow-session",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "answer",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"variadic": true
+				},
+				{
+					"name": "cancel",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "command-id",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "decline",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "field",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"variadic": true
+				},
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "message",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "option",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "request",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "session",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "workspace",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				}
+			],
+			"args": []
+		},
 		"sessions resume": {
 			"runnable": true,
 			"options": [

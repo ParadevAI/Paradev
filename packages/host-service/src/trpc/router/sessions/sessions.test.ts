@@ -1041,6 +1041,7 @@ describe("pending requests", () => {
 		const input = {
 			...chat,
 			prompt: "blue",
+			handleRequests: true,
 			commandId: crypto.randomUUID(),
 		};
 		const sent = await caller.send(input);
@@ -1061,7 +1062,11 @@ describe("pending requests", () => {
 	test("send refuses to queue behind a request and names how to answer it", async () => {
 		const chat = await blockedChat([running, permission]);
 		await expect(
-			caller.send({ ...chat, prompt: "Also fix the tests" }),
+			caller.send({
+				...chat,
+				prompt: "Also fix the tests",
+				handleRequests: true,
+			}),
 		).rejects.toMatchObject({
 			code: "CONFLICT",
 			message: expect.stringContaining(
@@ -1071,11 +1076,35 @@ describe("pending requests", () => {
 		expect(runtime.sessions.get(chat.sessionId)?.queuedCount).toBe(0);
 	});
 
+	test("send without handleRequests queues or steers and leaves the request open, as released callers expect", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, question]);
+		expect(await caller.send({ ...chat, prompt: "blue" })).toEqual({
+			itemId: expect.any(String),
+			queued: true,
+			steered: false,
+		});
+		expect(
+			await caller.send({ ...chat, prompt: "Change course", mode: "steer" }),
+		).toEqual({ itemId: expect.any(String), queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+		expect(runtime.sessions.get(chat.sessionId)?.queuedCount).toBe(1);
+		expect(pendingRequests(runtime, chat.sessionId)).toMatchObject([
+			{ id: "question-1", status: "pending" },
+		]);
+	});
+
 	test("send in steer mode cancels the request and delivers the prompt now", async () => {
 		script = { turns: [], steer: true };
 		const chat = await blockedChat([running, permission]);
 		expect(
-			await caller.send({ ...chat, prompt: "Do this instead", mode: "steer" }),
+			await caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
 		).toMatchObject({ steered: true, cancelledRequestIds: ["permission-1"] });
 		await waitFor(() => harnesses[0]?.steered.length === 1);
 		expect(

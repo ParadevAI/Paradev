@@ -48,6 +48,7 @@ export const sessionsSend = defineOperation({
 				workspaceId: input.workspaceId,
 				sessionId: resumed.sessionId,
 				prompt: input.prompt,
+				handleRequests: true,
 				...(input.mode ? { mode: input.mode } : {}),
 			}),
 		);
@@ -58,12 +59,11 @@ export const sessionsSend = defineOperation({
 			output.sessionId === input.sessionId
 				? ""
 				: ` (resumed ${input.sessionId} as ${output.sessionId})`;
-		if ("answered" in output && output.answered)
+		if (output.answered)
 			return `Answered the pending question in session ${output.sessionId}: "${output.answered.title}" -> ${output.answered.answer}${resumedNote}`;
-		const cancelled =
-			"cancelledRequestIds" in output && output.cancelledRequestIds
-				? `, after cancelling request ${output.cancelledRequestIds.join(", ")}`
-				: "";
+		const cancelled = output.cancelledRequestIds
+			? `, after cancelling request ${output.cancelledRequestIds.join(", ")}`
+			: "";
 		if (output.steered)
 			return `Steered session ${output.sessionId} with prompt ${output.itemId}${cancelled}${resumedNote}`;
 		return output.queued

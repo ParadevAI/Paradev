@@ -57,12 +57,10 @@ export interface RequestedToolCall {
 	rawInput?: unknown;
 }
 
-/** What a chat agent asks before it goes on, as the CLI, MCP and host give it. */
 export interface ChatRequest {
 	id: string;
 	kind: "permission" | "question" | "sign_in";
 	status: ApprovalRequestItem["status"];
-	/** False for a question the agent keeps working beside. */
 	blocking: boolean;
 	title: string;
 	reason?: string;
@@ -81,7 +79,6 @@ export interface ChatRequest {
 	}[];
 	fields: ChatRequestField[];
 	link?: string;
-	/** The subagent's tool call, when a subagent asks. */
 	parentItemId?: string;
 	requestedAtMs: number;
 	decision?: RequestDecision;
@@ -133,7 +130,7 @@ export function chatRequest(
 const HIDING_CHARS = /(?![\n\t])[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;
 const MAX_DETAIL_LINES = 40;
 
-/** Agent text decides an approval, so characters that could hide part of it show as escapes. */
+/** The agent writes this text, and it could hide part of a command from the person who approves it. */
 function visible(text: string): string {
 	return text.replace(
 		HIDING_CHARS,
@@ -177,7 +174,6 @@ function fieldLines(field: ChatRequestField): string[] {
 	];
 }
 
-/** Fields that ask something themselves, without the free-text line beside a list of choices. */
 export function requestQuestions(
 	fields: readonly ChatRequestField[],
 ): ChatRequestField[] {
@@ -231,7 +227,6 @@ export function chatDecisionText(
 	}
 }
 
-/** A request as text: everything needed to decide while it is open, its answer after. */
 export function chatRequestLines(request: ChatRequest): string[] {
 	const head = `[request:${request.kind}]`;
 	const title = visible(request.title);

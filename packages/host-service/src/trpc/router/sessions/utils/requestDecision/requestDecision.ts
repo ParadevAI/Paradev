@@ -19,14 +19,11 @@ export const requestAnswerSchema = z.discriminatedUnion("type", [
 	z.object({ type: z.literal("accept_for_session") }),
 	z.object({ type: z.literal("decline") }),
 	z.object({ type: z.literal("cancel") }),
-	/** `option` is an option's id or its label. */
 	z.object({ type: z.literal("option"), option: z.string().min(1) }),
-	/** The answer to a request with one question: labels, values or free text. */
 	z.object({
 		type: z.literal("answer"),
 		answer: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
 	}),
-	/** Answers by field id, each a label, a value or free text. */
 	z.object({
 		type: z.literal("form"),
 		values: z.record(z.string(), z.union([z.string(), z.array(z.string())])),
@@ -218,7 +215,6 @@ function questionDecision(
 	}
 }
 
-/** The protocol decision for a caller's answer. Throws when it does not fit the request. */
 export function requestDecision(
 	item: ApprovalRequest,
 	answer: RequestAnswer,

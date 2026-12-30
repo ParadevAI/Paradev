@@ -233,7 +233,9 @@ superset sessions respond --local --workspace WORKSPACE_ID --session CHAT_SESSIO
 
 `sessions send` never waits behind a request. A prompt that answers the one pending question answers
 it (`answered`), `--mode steer` cancels what blocks the agent and sends the prompt now
-(`cancelledRequestIds`), and any other prompt fails and names each request.
+(`cancelledRequestIds`), and any other prompt fails and names each request. The CLI and MCP ask for
+this with `handleRequests` on the host's `sessions.send`. Without that input, as from a released CLI,
+or on an older host, a prompt queues behind the request and a steer leaves the request open.
 
 A host without `sessions.respond` returns an update instruction. `agents wait` still returns
 `blocked` there, without `pendingRequests`.

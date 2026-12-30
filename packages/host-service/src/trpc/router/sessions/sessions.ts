@@ -43,21 +43,40 @@ function resultsOf(chat: ChatRuntime): CommandResults {
 	return results;
 }
 
-/**
- * The apps' composer rule. Text that answers the one pending question answers
- * it. Otherwise a steer cancels what blocks the agent, and a queued prompt is
- * refused, as the turn it would wait for cannot end.
- */
-async function sendPrompt(
+interface PromptInput {
+	workspaceId: string;
+	sessionId: string;
+	prompt: string;
+	mode?: "queue" | "steer";
+	commandId: string;
+}
+
+export interface PromptResult {
+	itemId: string;
+	queued: boolean;
+	steered: boolean;
+	answered?: { requestId: string; title: string; answer: string };
+	cancelledRequestIds?: string[];
+}
+
+function sendPrompt(chat: ChatRuntime, input: PromptInput): PromptResult {
+	const turn =
+		input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
+	const steered = turn?.status === "running";
+	const result = chat.commands.prompt({
+		commandId: input.commandId,
+		sessionId: input.sessionId,
+		clientId: sessionsClientId(input.commandId),
+		content: [{ type: "text", text: input.prompt }],
+		...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
+	});
+	return { ...result, steered };
+}
+
+async function sendPromptPastRequests(
 	chat: ChatRuntime,
-	input: {
-		workspaceId: string;
-		sessionId: string;
-		prompt: string;
-		mode?: "queue" | "steer";
-		commandId: string;
-	},
-) {
+	input: PromptInput,
+): Promise<PromptResult> {
 	const { sessionId } = input;
 	const content: UserContent[] = [{ type: "text", text: input.prompt }];
 	const pending = pendingApprovals(chat, sessionId);
@@ -81,10 +100,9 @@ async function sendPrompt(
 			},
 		};
 	}
-	const live = chat.live.get(sessionId);
-	const turn = live?.turn?.status === "running" ? live.turn : null;
+	const turnRuns = chat.live.get(sessionId)?.turn?.status === "running";
 	const holding =
-		blocking.length || turn ? pending.filter(isBlockingApproval) : [];
+		blocking.length || turnRuns ? pending.filter(isBlockingApproval) : [];
 	if (input.mode !== "steer" && holding.length > 0)
 		throw new TRPCError({
 			code: "CONFLICT",
@@ -104,17 +122,8 @@ async function sendPrompt(
 			approvalId: id,
 			decision: { type: "cancel" },
 		});
-	const steer = input.mode === "steer" ? turn : null;
-	const result = chat.commands.prompt({
-		commandId: input.commandId,
-		sessionId,
-		clientId: sessionsClientId(input.commandId),
-		content,
-		...(steer ? { steer: { expectedTurnId: steer.id } } : {}),
-	});
 	return {
-		...result,
-		steered: steer !== null,
+		...sendPrompt(chat, input),
 		...(blocking.length
 			? { cancelledRequestIds: blocking.map(({ id }) => id) }
 			: {}),
@@ -222,6 +231,8 @@ export const sessionsRouter = router({
 				prompt: z.string().min(1),
 				commandId: z.string().uuid().optional(),
 				mode: z.enum(["queue", "steer"]).optional(),
+				/** Released callers do not send this and must keep the plain queue and steer. */
+				handleRequests: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -237,21 +248,21 @@ export const sessionsRouter = router({
 						"This chat session is stopped. Resume it before sending a prompt.",
 				});
 			const commandId = input.commandId ?? crypto.randomUUID();
-			const result = await resultsOf(chat).run(
-				`send:${input.sessionId}:${commandId}`,
-				() => sendPrompt(chat, { ...input, commandId }),
-			);
+			const prompt = { ...input, commandId };
+			const result = input.handleRequests
+				? await resultsOf(chat).run(
+						`send:${input.sessionId}:${commandId}`,
+						() => sendPromptPastRequests(chat, prompt),
+					)
+				: sendPrompt(chat, prompt);
 			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
 			return result;
 		}),
-	/** Answers what the agent asks. First answer wins; a refused answer comes back as `ok: false`. */
 	respond: protectedProcedure
 		.input(
 			sessionInput.extend({
-				/** May be left out when exactly one request is pending. */
 				requestId: z.string().min(1).optional(),
 				answer: requestAnswerSchema,
-				/** Tells the agent why, with an answer that declines or cancels. */
 				message: z.string().optional(),
 				commandId: z.string().uuid().optional(),
 			}),

@@ -1,6 +1,5 @@
 const CAPACITY = 500;
 
-/** A retried command gets the first run's result; a failed run is not kept, so its retry runs. */
 export class CommandResults {
 	private readonly results = new Map<string, Promise<unknown>>();
 

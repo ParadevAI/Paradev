@@ -106,7 +106,10 @@ describe("sessions operations", () => {
 			mode: "steer",
 		});
 		const output = await sessionsSend.run(input, ctx);
-		expect(calls.at(-1)?.[1]).toMatchObject({ mode: "steer" });
+		expect(calls.at(-1)?.[1]).toMatchObject({
+			mode: "steer",
+			handleRequests: true,
+		});
 		expect(sessionsSend.summary?.(output, input)).toContain("Steered");
 	});
 
