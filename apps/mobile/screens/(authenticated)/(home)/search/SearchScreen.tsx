@@ -7,36 +7,17 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
-import {
-	itemFromCloudRow,
-	useCloudWorkspaceItems,
-} from "@/hooks/useCloudWorkspaceItems";
-import { useHostsProjects } from "@/hooks/useHostProjects";
-import {
-	type HostWorkspaceItem,
-	useHostsWorkspaces,
-} from "@/hooks/useHostWorkspaces";
-import { useOrgHosts } from "@/hooks/useOrgHosts";
+import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { HeaderToolbar } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL } from "@/screens/(authenticated)/(home)/home/components/SectionLabel";
-import { useCloudRepos } from "@/screens/(authenticated)/(home)/home/hooks/useCloudRepos";
-import { useHostsTerminals } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
-import { useWorkspacesFilterStore } from "@/screens/(authenticated)/(home)/home/stores/workspacesFilterStore";
-import { cloudRepoName } from "@/screens/(authenticated)/(home)/home/utils/buildCloudSection";
-import { useCloudFilters } from "@/screens/(authenticated)/(home)/hooks/useCloudFilters";
-import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAttention";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
-import {
-	isPlaceUnreachable,
-	placeStatus,
-} from "@/screens/(authenticated)/(home)/utils/placeStatus";
-import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
-import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { useScopedWorkspaces } from "@/screens/(authenticated)/hooks/useScopedWorkspaces";
 import { SearchBar, type SearchBarHandle } from "./components/SearchBar";
 import { SearchResultRow } from "./components/SearchResultRow";
-import { filterWorkspaces, orderWorkspaces } from "./utils/workspaceSearch";
+import { filterWorkspaces } from "./utils/workspaceSearch";
+
+const WORKSPACE_SCREEN = "workspace/[id]/index";
 
 /**
  * The native search bar lives in this sheet, not on the home screen: on a
@@ -59,105 +40,15 @@ export function SearchScreen() {
 	const searchBarRef = useRef<SearchBarHandle>(null);
 	const [query, setQuery] = useState("");
 	const clearQuery = useCallback(() => setQuery(""), []);
-	const sort = useWorkspacesFilterStore((store) => store.sort);
-	const {
-		scope,
-		hosts: scopeHosts,
-		cloud: cloudSelected,
-		everything,
-	} = useScopeSelection();
+	const { scope, everything } = useScopeSelection();
 	const cloudScope = scope === "cloud";
 	const multiScope = scope === "multi";
-	const cloudInMulti = multiScope && cloudSelected;
-	const { workspaces } = useHostsWorkspaces(scopeHosts);
-	const { rows: activeCloud, items: cloudItems } = useCloudWorkspaceItems();
-	const cloudFilters = useCloudFilters();
-	const searchArchived = cloudScope && cloudFilters.status === "archived";
-	const { workspaces: archivedCloud } = useArchivedCloudWorkspaces({
-		enabled: searchArchived,
-	});
-	const { byHost: projectsByHost } = useHostsProjects(scopeHosts);
-	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
-	const { presenceStatus } = useOrgHosts();
-	const cloudRepos = useCloudRepos();
-	const hostsById = useMemo(
-		() => new Map(scopeHosts.map((host) => [host.machineId, host])),
-		[scopeHosts],
-	);
-	// Rows of a machine that can't answer are listed, dimmed, as on Home.
-	const isUnreachable = useCallback(
-		(workspace: HostWorkspaceItem) => {
-			const host = hostsById.get(workspace.hostId);
-			return (
-				!!host && isPlaceUnreachable(placeStatus(host.isOnline, presenceStatus))
-			);
-		},
-		[hostsById, presenceStatus],
-	);
-
-	// Same hosts the home list polls, so the query keys are shared and the
-	// sheet decorates from cache instead of paying its own fan-out.
-	const terminalHosts = useMemo(
-		() => scopeHosts.filter((host) => host.isOnline),
-		[scopeHosts],
-	);
-	const { terminalsByWorkspace, attentionByWorkspace } =
-		useHostsTerminals(terminalHosts);
-	const noProjectName = t({ message: "No project" });
-	const rowAttention = useRowAttention(attentionByWorkspace);
-	const cloudRowsById = useMemo(
-		() =>
-			new Map([...activeCloud, ...archivedCloud].map((row) => [row.id, row])),
-		[activeCloud, archivedCloud],
-	);
-
-	const projectNamesById = useMemo(
-		() =>
-			new Map(
-				[...projectsByHost.values()]
-					.flat()
-					.map((project) => [project.id, project.name]),
-			),
-		[projectsByHost],
-	);
-
-	const sorted = useMemo(() => {
-		const pool = cloudScope
-			? (searchArchived
-					? archivedCloud.map(itemFromCloudRow)
-					: cloudItems
-				).filter((workspace) =>
-					cloudFilters.matchesCreator(workspace.createdByUserId),
-				)
-			: [
-					...workspaces.filter(
-						(workspace) => workspace.worktreeExists !== false,
-					),
-					...(cloudInMulti
-						? cloudItems.filter((workspace) =>
-								cloudFilters.matchesCreator(workspace.createdByUserId),
-							)
-						: []),
-				];
-		return orderWorkspaces(pool, pinnedAt, (workspace) =>
-			workspaceSortTime(
-				workspace,
-				sort,
-				terminalsByWorkspace.get(workspace.id)?.map((row) => row.ts),
-			),
-		);
-	}, [
-		cloudScope,
-		cloudItems,
-		searchArchived,
-		archivedCloud,
-		cloudFilters.matchesCreator,
-		workspaces,
-		cloudInMulti,
-		pinnedAt,
-		sort,
+	const {
+		workspaces: sorted,
+		detailOf,
+		projectNamesById,
 		terminalsByWorkspace,
-	]);
+	} = useScopedWorkspaces();
 
 	const results = useMemo(
 		() =>
@@ -183,15 +74,20 @@ export function SearchScreen() {
 			// A push alone would land behind this sheet — the modal sits above
 			// the whole stack — so close first; the routing queue keeps order.
 			router.back();
-			router.push(`/(authenticated)/workspace/${workspace.id}`);
+			const { routes, index } = navigation.getState();
+			if (routes[index - 1]?.name === WORKSPACE_SCREEN) {
+				router.replace(`/(authenticated)/workspace/${workspace.id}`);
+			} else {
+				router.push(`/(authenticated)/workspace/${workspace.id}`);
+			}
 		},
-		[router],
+		[router, navigation],
 	);
 	const close = useCallback(() => router.back(), [router]);
 	const openFirst = useCallback(() => {
-		const first = results.find((workspace) => !isUnreachable(workspace));
+		const first = results.find((workspace) => !detailOf(workspace).unreachable);
 		if (first) open(first);
-	}, [results, open, isUnreachable]);
+	}, [results, open, detailOf]);
 
 	return (
 		<>
@@ -254,26 +150,15 @@ export function SearchScreen() {
 					) : undefined
 				}
 				renderItem={({ item: workspace }) => {
-					const host = hostsById.get(workspace.hostId);
-					const cloudRow = cloudRowsById.get(workspace.id);
+					const detail = detailOf(workspace);
 					return (
 						<SearchResultRow
 							workspace={workspace}
-							placeName={host?.name ?? t({ message: "Cloud" })}
-							projectName={
-								host
-									? (workspace.projectId &&
-											projectNamesById.get(workspace.projectId)) ||
-										noProjectName
-									: cloudRepoName(cloudRepos, workspace.id)
-							}
-							attention={
-								cloudRow
-									? rowAttention.cloud(cloudRow)
-									: rowAttention.host(workspace)
-							}
-							creating={cloudRow?.status === "provisioning"}
-							unreachable={isUnreachable(workspace)}
+							placeName={detail.placeName}
+							projectName={detail.projectName}
+							attention={detail.attention}
+							creating={detail.creating}
+							unreachable={detail.unreachable}
 							onOpen={() => open(workspace)}
 						/>
 					);
