@@ -27,7 +27,7 @@ export function WorkspaceDiffStats({
 	}
 	return (
 		<span
-			className={cn("font-mono", className)}
+			className={cn("font-mono text-muted-foreground", className)}
 			title={t({
 				message: plural(workspace.diffStats.fileCount, {
 					one: "# changed file",
@@ -35,12 +35,8 @@ export function WorkspaceDiffStats({
 				}),
 			})}
 		>
-			<span className="text-emerald-700 dark:text-emerald-400/70">
-				+{formatCount(workspace.diffStats.additions)}
-			</span>
-			<span className="text-red-700 dark:text-red-400/90">
-				−{formatCount(workspace.diffStats.deletions)}
-			</span>
+			<span>+{formatCount(workspace.diffStats.additions)}</span>
+			<span>−{formatCount(workspace.diffStats.deletions)}</span>
 		</span>
 	);
 }
