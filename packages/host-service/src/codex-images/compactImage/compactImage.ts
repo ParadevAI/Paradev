@@ -109,7 +109,7 @@ export async function compactImage(path: string): Promise<CompactImage | null> {
 		if (resized.length <= MAX_BYTES) return writeCopy(path, resized, format);
 	}
 	const jpeg = await bestJpeg((quality) =>
-		pixels().jpeg({ quality }).toBuffer(),
+		pixels().flatten({ background: "#fff" }).jpeg({ quality }).toBuffer(),
 	);
 	return writeCopy(path, jpeg, "jpeg");
 }

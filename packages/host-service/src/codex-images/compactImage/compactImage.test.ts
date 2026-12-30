@@ -83,6 +83,22 @@ describe("compactImage", () => {
 		});
 	});
 
+	it("puts transparent areas on white in a JPEG", async () => {
+		const [width, height] = [600, 400];
+		const pixels = randomBytes(width * height * 4);
+		for (let i = 0; i < 20 * width * 4; i++) pixels[i] = 0;
+		const path = join(dir, "clear.png");
+		await sharp(pixels, { raw: { width, height, channels: 4 } }).toFile(path);
+
+		const compact = await compactImage(path);
+		expect(compact?.mimeType).toBe("image/jpeg");
+		const top = await sharp(compact?.bytes)
+			.extract({ left: 0, top: 0, width, height: 8 })
+			.raw()
+			.toBuffer();
+		expect(Math.min(...top)).toBeGreaterThan(250);
+	});
+
 	it("removes copies that are a day old", async () => {
 		const path = await image("old.png", { width: 600, height: 400 });
 		const old = await compactImage(path);
