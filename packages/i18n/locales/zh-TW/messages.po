@@ -2497,8 +2497,14 @@ msgstr "新增到詞典"
 msgid "Add to favorites"
 msgstr "加入最愛"
 
+msgid "Add to group"
+msgstr "新增至群組"
+
 msgid "Add to merge queue"
 msgstr "加入合併佇列"
+
+msgid "Add to new group"
+msgstr "新增至新群組"
 
 msgid "Add to project"
 msgstr "新增至專案"
@@ -13546,6 +13552,9 @@ msgstr "移至"
 msgid "Move to {companyName} in minutes."
 msgstr "幾分鐘即可遷移到 {companyName}。"
 
+msgid "Move to another machine"
+msgstr "移至其他機器"
+
 msgid "Move to background"
 msgstr "移到背景"
 
@@ -13828,9 +13837,6 @@ msgstr "新建資料夾..."
 
 msgid "New group"
 msgstr "新建群組"
-
-msgid "New group from workspace"
-msgstr "以此工作區新建群組"
 
 msgid "New group name…"
 msgstr "新群組名稱…"

@@ -2497,8 +2497,14 @@ msgstr "添加到词典"
 msgid "Add to favorites"
 msgstr "添加到收藏"
 
+msgid "Add to group"
+msgstr "添加到分组"
+
 msgid "Add to merge queue"
 msgstr "加入合并队列"
+
+msgid "Add to new group"
+msgstr "添加到新分组"
 
 msgid "Add to project"
 msgstr "添加到项目"
@@ -13546,6 +13552,9 @@ msgstr "移至"
 msgid "Move to {companyName} in minutes."
 msgstr "几分钟即可迁移到 {companyName}。"
 
+msgid "Move to another machine"
+msgstr "移至其他机器"
+
 msgid "Move to background"
 msgstr "移到后台"
 
@@ -13828,9 +13837,6 @@ msgstr "新建文件夹..."
 
 msgid "New group"
 msgstr "新建分组"
-
-msgid "New group from workspace"
-msgstr "以此工作区新建分组"
 
 msgid "New group name…"
 msgstr "新分组名称…"

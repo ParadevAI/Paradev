@@ -2497,8 +2497,14 @@ msgstr "Tambahkan ke Kamus"
 msgid "Add to favorites"
 msgstr "Tambahkan ke favorit"
 
+msgid "Add to group"
+msgstr "Tambahkan ke grup"
+
 msgid "Add to merge queue"
 msgstr "Tambahkan ke antrean merge"
+
+msgid "Add to new group"
+msgstr "Tambahkan ke grup baru"
 
 msgid "Add to project"
 msgstr "Tambahkan ke proyek"
@@ -13546,6 +13552,9 @@ msgstr "Pindahkan ke"
 msgid "Move to {companyName} in minutes."
 msgstr "Pindah ke {companyName} dalam hitungan menit."
 
+msgid "Move to another machine"
+msgstr "Pindahkan ke mesin lain"
+
 msgid "Move to background"
 msgstr "Pindahkan ke latar belakang"
 
@@ -13828,9 +13837,6 @@ msgstr "Folder Baru..."
 
 msgid "New group"
 msgstr "Grup baru"
-
-msgid "New group from workspace"
-msgstr "Grup baru dari workspace"
 
 msgid "New group name…"
 msgstr "Nama grup baru…"

@@ -108,12 +108,12 @@ export function DashboardSidebarWorkspaceContextMenu({
 									<ContextMenuSeparator />
 									<ContextMenuItem onSelect={onCreateSection}>
 										<LuFolderPlus className="size-4 mr-2" />
-										<Trans>New group from workspace</Trans>
+										<Trans>Add to new group</Trans>
 									</ContextMenuItem>
 									<ContextMenuSub>
 										<ContextMenuSubTrigger>
 											<LuFolderSymlink className="size-4 mr-2" />
-											<Trans>Move to group</Trans>
+											<Trans>Add to group</Trans>
 										</ContextMenuSubTrigger>
 										<ContextMenuSubContent>
 											<MoveToGroupItems
@@ -122,7 +122,7 @@ export function DashboardSidebarWorkspaceContextMenu({
 											/>
 											<ContextMenuItem onSelect={onCreateSection}>
 												<LuFolderPlus className="size-4 mr-2" />
-												<Trans>Create new group</Trans>
+												<Trans>New group</Trans>
 											</ContextMenuItem>
 										</ContextMenuSubContent>
 									</ContextMenuSub>

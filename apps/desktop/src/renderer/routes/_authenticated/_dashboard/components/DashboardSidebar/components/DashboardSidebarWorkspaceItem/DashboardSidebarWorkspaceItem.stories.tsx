@@ -137,6 +137,22 @@ export const InFolder: Story = {
 	args: { isInSection: true },
 };
 
+export const GroupMenu: Story = {
+	play: async ({ canvasElement }) => {
+		await userEvent.pointer({
+			keys: "[MouseRight]",
+			target: within(canvasElement).getByText(TAX_ROUNDING.name),
+		});
+		const page = within(document.body);
+		await userEvent.hover(
+			await page.findByRole("menuitem", { name: "Add to group" }),
+		);
+		await waitFor(() =>
+			expect(page.getByRole("menuitem", { name: "New group" })).toBeVisible(),
+		);
+	},
+};
+
 export const LongName: Story = {
 	args: {
 		workspace: storyWorkspace({

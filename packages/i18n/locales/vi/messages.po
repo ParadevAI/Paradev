@@ -2497,8 +2497,14 @@ msgstr "Thêm vào từ điển"
 msgid "Add to favorites"
 msgstr "Thêm vào mục yêu thích"
 
+msgid "Add to group"
+msgstr "Thêm vào nhóm"
+
 msgid "Add to merge queue"
 msgstr "Thêm vào hàng đợi merge"
+
+msgid "Add to new group"
+msgstr "Thêm vào nhóm mới"
 
 msgid "Add to project"
 msgstr "Thêm vào dự án"
@@ -13546,6 +13552,9 @@ msgstr "Chuyển sang"
 msgid "Move to {companyName} in minutes."
 msgstr "Chuyển sang {companyName} chỉ trong vài phút."
 
+msgid "Move to another machine"
+msgstr "Chuyển sang máy khác"
+
 msgid "Move to background"
 msgstr "Chuyển sang chạy nền"
 
@@ -13828,9 +13837,6 @@ msgstr "Thư mục mới..."
 
 msgid "New group"
 msgstr "Nhóm mới"
-
-msgid "New group from workspace"
-msgstr "Nhóm mới từ workspace"
 
 msgid "New group name…"
 msgstr "Tên nhóm mới…"

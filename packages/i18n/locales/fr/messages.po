@@ -2497,8 +2497,14 @@ msgstr "Ajouter au dictionnaire"
 msgid "Add to favorites"
 msgstr "Ajouter aux favoris"
 
+msgid "Add to group"
+msgstr "Ajouter à un groupe"
+
 msgid "Add to merge queue"
 msgstr "Ajouter à la file de fusion"
+
+msgid "Add to new group"
+msgstr "Ajouter à un nouveau groupe"
 
 msgid "Add to project"
 msgstr "Ajouter à un projet"
@@ -13546,6 +13552,9 @@ msgstr "Déplacer vers"
 msgid "Move to {companyName} in minutes."
 msgstr "Passez à {companyName} en quelques minutes."
 
+msgid "Move to another machine"
+msgstr "Déplacer vers une autre machine"
+
 msgid "Move to background"
 msgstr "Passer en arrière-plan"
 
@@ -13828,9 +13837,6 @@ msgstr "Nouveau dossier..."
 
 msgid "New group"
 msgstr "Nouveau groupe"
-
-msgid "New group from workspace"
-msgstr "Nouveau groupe à partir de l'espace de travail"
 
 msgid "New group name…"
 msgstr "Nom du nouveau groupe…"
