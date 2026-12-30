@@ -11,9 +11,11 @@ const details = {
 function harness({
 	register = async () => {},
 	unregister = async () => {},
+	getToken,
 }: {
 	register?: () => Promise<unknown>;
 	unregister?: () => Promise<unknown>;
+	getToken?: () => Promise<string> | undefined;
 } = {}) {
 	const calls: string[] = [];
 	const phone = { allowed: true, token: "t1", now: 0 };
@@ -28,7 +30,7 @@ function harness({
 	const device = createDeviceRegistration({
 		notifications: {
 			isAllowed: async () => phone.allowed,
-			getToken: async () => phone.token,
+			getToken: () => getToken?.() ?? Promise.resolve(phone.token),
 			unregister: async () => {
 				calls.push("phone unregister");
 			},
@@ -132,4 +134,24 @@ test("a sync that a sign-out sets off cannot put the phone back; the next sign-i
 	expect(calls.filter((call) => call.startsWith("register"))).toHaveLength(1);
 	await device.sync({ ...details, sessionId: "s2" });
 	expect(calls.at(-1)).toBe("register t1");
+});
+
+test("a token request that never answers holds up neither the toggle nor sign-out", async () => {
+	let isStuck = false;
+	const { calls, state, device } = harness({
+		getToken: () => (isStuck ? new Promise(() => {}) : undefined),
+	});
+	await device.sync(details);
+	isStuck = true;
+	void device.sync(details);
+	state.wanted = false;
+	await device.sync(details);
+	expect(calls).toEqual(["register t1", "unregister"]);
+	state.wanted = true;
+	isStuck = false;
+	await device.sync(details);
+	isStuck = true;
+	void device.sync(details);
+	await device.signOut();
+	expect(calls.slice(3).sort()).toEqual(["phone unregister", "unregister"]);
 });

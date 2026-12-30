@@ -56,13 +56,17 @@ export function createDeviceRegistration({
 	};
 
 	return {
-		sync(details: DeviceDetails): Promise<void> {
+		async sync(details: DeviceDetails): Promise<void> {
 			sessionId = details.sessionId;
-			return inOrder(async () => {
+			const isOn =
+				store.getState().wanted === true && (await notifications.isAllowed());
+			// Outside the queue: with Apple's push service out of reach, iOS never answers this.
+			const token = isOn ? await notifications.getToken() : null;
+			await inOrder(async () => {
 				if (details.sessionId === endedSessionId) return;
 				const { wanted, deviceId, registered, setRegistered } =
 					store.getState();
-				if (!wanted || !(await notifications.isAllowed())) {
+				if (!wanted || token === null) {
 					last = null;
 					if (!registered) return;
 					await api.unregister({ deviceId });
@@ -70,7 +74,6 @@ export function createDeviceRegistration({
 					return;
 				}
 				const { userId, locale, followedWorkspaceIds } = details;
-				const token = await notifications.getToken();
 				const device = { deviceId, token, locale, followedWorkspaceIds };
 				const key = JSON.stringify([userId, device]);
 				if (last?.key === key && now() - last.at < REFRESH_MS) return;
