@@ -2,7 +2,10 @@ import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset, acpStartModes } from "@superset/chat/core";
 import { errorMessage } from "@superset/i18n/errors";
 import type { RendererContext } from "@superset/panes";
-import { hostRemembersChatSelections } from "@superset/shared/host-version";
+import {
+	chatStartModeForHost,
+	hostRemembersChatSelections,
+} from "@superset/shared/host-version";
 import { toast } from "@superset/ui/sonner";
 import { useWorkspaceClient } from "@superset/workspace-client";
 import { useCallback } from "react";
@@ -55,7 +58,11 @@ export function useSurfaceFork(
 			// rebind that terminal's agent.
 			const loaderTerminalId = crypto.randomUUID();
 			ignoreChatTerminal(loaderTerminalId);
-			const defaultModeId = acpStartModes(presetId)?.defaultModeId;
+			const defaultModeId = chatStartModeForHost(
+				presetId,
+				acpStartModes(presetId)?.defaultModeId,
+				hostInfo.data?.version,
+			);
 			const modeId =
 				readSavedChatMode(presetId) ??
 				(hostRemembersChatSelections(hostInfo.data?.version)

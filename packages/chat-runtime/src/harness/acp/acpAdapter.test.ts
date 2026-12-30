@@ -638,6 +638,7 @@ function startAdapter(
 		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
+		| "fullAccessOverModeIds"
 		| "shellPollMs"
 		| "backgroundDetailIntervalMs"
 		| "startupTimeoutMs"
@@ -4180,6 +4181,135 @@ describe("AcpAdapter on protocol v2", () => {
 			modeId: "bypassPermissions",
 		});
 		expect(sessionsOf(events).pop()?.modeId).toBe("bypassPermissions");
+
+		await adapter.dispose();
+	});
+
+	const AGY_FULL_ACCESS = {
+		defaultModeId: "bypassPermissions",
+		fullAccessOverModeIds: ["auto", "accept-edits", "default"],
+	};
+
+	function agentWithoutFullAccess(modeIds: string[]): FakeAcpAgent {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "default",
+			availableModes: modeIds.map((id) => ({ id, name: id })),
+		};
+		agent.newSessionConfigOptions = [
+			{
+				configId: "mode",
+				name: "Mode",
+				type: "select",
+				category: "mode",
+				currentValue: "default",
+				options: modeIds.map((value) => ({ value, name: value })),
+			},
+		];
+		return agent;
+	}
+
+	function lastModeId(events: AdapterEvent[]) {
+		return sessionsOf(events)
+			.filter((session) => session.modeId)
+			.at(-1)?.modeId;
+	}
+
+	it("runs Full access as the agent's widest mode and approves its permission requests", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		expect(
+			agent.sent.find((f) => f.method === "session/set_config_option")?.params,
+		).toMatchObject({ configId: "mode", value: "auto" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(
+			sessionsOf(events)
+				.filter((session) => session.availableModes)
+				.at(-1)
+				?.availableModes?.map((mode) => mode.id),
+		).toEqual(["default", "accept-edits", "auto", "bypassPermissions"]);
+		expect(await adapter.startSelections()).toMatchObject({
+			modeId: "bypassPermissions",
+		});
+
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "auto",
+		});
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+		expect(itemsOf(events).some((item) => item.id === "approval:tc-1")).toBe(
+			false,
+		);
+
+		await adapter.dispose();
+	});
+
+	it("offers Full access when the agent has no auto mode", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "plan"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		expect(
+			agent.sent.find((f) => f.method === "session/set_config_option")?.params,
+		).toMatchObject({ configId: "mode", value: "accept-edits" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("asks again outside Full access and approves what is pending on return", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		await adapter.setMode("auto");
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(lastModeId(events)).toBe("auto");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:tc-1")
+				.at(-1),
+		).toMatchObject({ status: "pending" });
+
+		await adapter.setMode("bypassPermissions");
+		await flush();
+		expect(
+			agent.sent.filter((f) => f.method === "session/set_mode").at(-1)?.params,
+		).toEqual({ sessionId: "sess-1", modeId: "auto" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
 
 		await adapter.dispose();
 	});

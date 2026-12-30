@@ -45,14 +45,14 @@ describe("presetForAnyHarness", () => {
 });
 
 describe("acpStartModes", () => {
-	test("Antigravity offers edit approval between asking and auto, with Plan separate", () => {
+	test("Antigravity starts in Full access and offers edit approval between asking and auto, with Plan separate", () => {
 		const start = acpStartModes("agy");
-		expect(start?.defaultModeId).toBe("auto");
+		expect(start?.defaultModeId).toBe("bypassPermissions");
 		expect(
 			start?.modes
 				.map((mode) => mode.id)
 				.filter((id) => !HIDDEN_MODE_IDS.has(id)),
-		).toEqual(["default", "accept-edits", "auto"]);
+		).toEqual(["default", "accept-edits", "auto", "bypassPermissions"]);
 	});
 
 	test("a start mode's default is one of its modes, and agents without known modes offer none", () => {

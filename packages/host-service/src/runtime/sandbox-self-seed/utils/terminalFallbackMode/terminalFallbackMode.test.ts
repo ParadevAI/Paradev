@@ -6,6 +6,7 @@ describe("terminalFallbackMode", () => {
 		expect(terminalFallbackMode("codex", undefined)).toBeUndefined();
 		expect(terminalFallbackMode("codex", "agent-full-access")).toBeUndefined();
 		expect(terminalFallbackMode("claude", "bypassPermissions")).toBeUndefined();
+		expect(terminalFallbackMode("agy", "bypassPermissions")).toBeUndefined();
 	});
 
 	it("refuses a narrower mode instead of widening it", () => {
@@ -15,7 +16,7 @@ describe("terminalFallbackMode", () => {
 		expect(() => terminalFallbackMode("claude", "plan")).toThrow();
 	});
 
-	it("refuses a default mode that is not full access", () => {
+	it("refuses Antigravity's own widest mode, which still asks", () => {
 		expect(() => terminalFallbackMode("agy", "auto")).toThrow();
 	});
 });
