@@ -83,10 +83,12 @@ describe("compactImage", () => {
 		});
 	});
 
-	it("puts transparent areas on white in a JPEG", async () => {
+	it("puts transparent areas on black in a JPEG, as Claude Code does", async () => {
 		const [width, height] = [600, 400];
 		const pixels = randomBytes(width * height * 4);
-		for (let i = 0; i < 20 * width * 4; i++) pixels[i] = 0;
+		for (let i = 0; i < 20 * width * 4; i++) {
+			pixels[i] = i % 4 === 3 ? 0 : 255;
+		}
 		const path = join(dir, "clear.png");
 		await sharp(pixels, { raw: { width, height, channels: 4 } }).toFile(path);
 
@@ -96,7 +98,7 @@ describe("compactImage", () => {
 			.extract({ left: 0, top: 0, width, height: 8 })
 			.raw()
 			.toBuffer();
-		expect(Math.min(...top)).toBeGreaterThan(250);
+		expect(Math.max(...top)).toBeLessThan(5);
 	});
 
 	it("removes copies that are a day old", async () => {
