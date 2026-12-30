@@ -10,3 +10,14 @@
  *          PIDs are silently omitted.
  */
 export function getPhysFootprints(pids: number[]): Record<number, number>;
+
+export function getPortSnapshot(): Promise<{
+	table: { pid: number; ppid: number; identity: string }[];
+	systemPorts: {
+		pid: number;
+		port: number;
+		address: string;
+		processName: string;
+		socketId: string;
+	}[];
+} | null>;

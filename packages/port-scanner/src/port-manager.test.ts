@@ -51,6 +51,7 @@ interface MockPortInfo {
 	pid: number;
 	address: string;
 	processName: string;
+	socketId?: string;
 }
 
 const spy: ScannerSpy = {
@@ -69,7 +70,7 @@ const spy: ScannerSpy = {
 let lsofDelayMs = 0;
 let listeningPorts: MockPortInfo[] = [];
 let systemListeningPorts: MockPortInfo[] | null = null;
-let systemScanError: Error | null = null;
+let onSystemListeningPorts: (() => void) | null = null;
 /** When set, the table-read mock blocks until the test resolves this promise. */
 let treeGate: Promise<void> | null = null;
 let envGate: Promise<void> | null = null;
@@ -79,13 +80,13 @@ let envError: Error | null = null;
  * separately (root → [root, root+1]), so this only needs the extra rows a
  * test cares about.
  */
-let processTable: { pid: number; ppid: number }[] = [];
+let processTable: { pid: number; ppid: number; identity?: string }[] = [];
 /** pid → terminal id the mocked environment reader reports. */
 let terminalIdEnv = new Map<number, string | null>();
 
 mock.module("./scanner", () => ({
 	getSystemListeningPorts: async () => {
-		if (systemScanError) throw systemScanError;
+		onSystemListeningPorts?.();
 		return systemListeningPorts;
 	},
 	readProcessTable: async () => {
@@ -178,9 +179,9 @@ function resetSpy(): void {
 	spy.lastSignal = undefined;
 	spy.aborted = 0;
 	lsofDelayMs = 0;
-	listeningPorts = [];
 	systemListeningPorts = null;
-	systemScanError = null;
+	onSystemListeningPorts = null;
+	listeningPorts = [];
 	treeGate = null;
 	envGate = null;
 	envError = null;
@@ -410,6 +411,45 @@ describe("PortManager — killPort", () => {
 		killManager.stopPeriodicScan();
 	});
 
+	it("closes a native listener when the close snapshot falls back to lsof", async () => {
+		processTable = [
+			{ pid: 1000, ppid: 500 },
+			{ pid: 1001, ppid: 1000 },
+		];
+		const killFn = mock(noopKill);
+		const readNativePortSnapshot = mock(async () => ({
+			table: processTable,
+			systemPorts: [
+				{
+					port: 3000,
+					pid: 1001,
+					address: "::",
+					processName: "long server name",
+				},
+			],
+		}));
+		manager = new PortManager({ readNativePortSnapshot, killFn });
+		manager.upsertSession("p1", "ws1", 1000);
+		await manager.forceScan();
+
+		readNativePortSnapshot.mockRejectedValueOnce(
+			new Error("native snapshot failed"),
+		);
+		listeningPorts = realScanner.parseLsofOutput(
+			"COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\n" +
+				String.raw`long\x20server\x20name 1001 test 3u IPv6 0x123 0t0 TCP *:3000 (LISTEN)`,
+		);
+
+		expect(
+			await manager.killPort({
+				terminalId: "p1",
+				workspaceId: "ws1",
+				port: 3000,
+			}),
+		).toEqual({ success: true });
+		expect(killFn).toHaveBeenCalledTimes(1);
+	});
+
 	it("reports success when the port is no longer tracked (already closed)", async () => {
 		// Regression: closing several ports at once kills a shared process tree, and
 		// a scan removes the now-dead sibling ports before their own kill calls run.
@@ -569,7 +609,7 @@ describe("PortManager — #3372 teardown (no orphan children)", () => {
 	});
 });
 
-describe("PortManager — idle decay (sessions without output scan rarely)", () => {
+describe("PortManager — scan cadence", () => {
 	const scan = () => pmInternals().scanAllSessions();
 	const session = (terminalId: string) => {
 		const entry = pmInternals().sessions.get(terminalId);
@@ -598,13 +638,12 @@ describe("PortManager — idle decay (sessions without output scan rarely)", () 
 		expect(spy.getProcessTrees).toBe(1);
 	});
 
-	it("any PTY output puts a session back on the fast cadence", async () => {
+	it("keeps a streaming session on the fast cadence", async () => {
 		manager.upsertSession("p1", "ws1", 1000);
 		const entry = session("p1");
 		entry.lastActivityAt = Date.now() - IDLE_AFTER_MS - 1;
 		entry.lastScannedAt = Date.now();
 
-		// Plain output — not a port hint — still counts as activity.
 		manager.checkOutputForHint("p1", "make: nothing to be done\n");
 		await scan();
 		expect(spy.getProcessTrees).toBe(1);
@@ -735,38 +774,141 @@ describe("PortManager — detached servers (agent background processes)", () => 
 		]);
 	}
 
-	it("reads environments only for detached listeners and their ancestors", async () => {
+	it("finds and closes a native listener without using the command socket scanners", async () => {
+		detachedServerTable();
+		const listener = {
+			port: 3000,
+			pid: 5001,
+			address: "::",
+			processName: "native-process",
+			socketId: "42",
+		};
+		const killed: number[] = [];
+		const readNativePortSnapshot = mock(async () => ({
+			table: processTable,
+			systemPorts: [listener],
+		}));
+		manager = new PortManager({
+			readNativePortSnapshot,
+			killFn: async ({ pid }) => {
+				killed.push(pid);
+				return { success: true };
+			},
+		});
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		onSystemListeningPorts = () => {
+			throw new Error("unexpected command scan");
+		};
+
+		await manager.forceScan();
+		expect(spy.getProcessTrees).toBe(0);
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3000]);
+		expect(
+			await manager.killPort({
+				terminalId: TERMINAL,
+				workspaceId: "ws1",
+				port: 3000,
+			}),
+		).toEqual({ success: true });
+		expect(readNativePortSnapshot).toHaveBeenCalledTimes(2);
+		expect(spy.getListeningPortsForPids).toBe(0);
+		expect(killed).toEqual([5001]);
+	});
+
+	it("falls back to the command scan when native inspection fails", async () => {
+		detachedServerTable();
+		manager.setNativePortSnapshotReader(async () => {
+			throw new Error("native inspection failed");
+		});
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		systemListeningPorts = [
+			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
+		];
+
+		await manager.forceScan();
+
+		expect(spy.getProcessTrees).toBe(1);
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3001]);
+	});
+
+	it("attributes system listeners using only detached listener and ancestor environments", async () => {
 		detachedServerTable();
 		manager.upsertSession(TERMINAL, "ws1", 1000);
 		systemListeningPorts = [
 			{ port: 3000, pid: 1001, address: "127.0.0.1", processName: "node" },
 			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
+			{ port: 3002, pid: 9000, address: "127.0.0.1", processName: "node" },
 		];
+
 		await manager.forceScan();
 
 		expect(spy.lastEnvReadPids).toEqual([5001, 5000]);
 		expect(spy.getListeningPortsForPids).toBe(0);
-		expect(
-			manager
-				.getAllPorts()
-				.map(({ port }) => port)
-				.sort(),
-		).toEqual([3000, 3001]);
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3000, 3001]);
 	});
 
-	it("keeps ports on a failed listener snapshot and clears them on a successful empty scan", async () => {
+	it("reuses environments until a listener changes and drops closed ports promptly", async () => {
+		detachedServerTable();
+		processTable = processTable.map((row) => ({
+			...row,
+			identity: String(row.pid),
+		}));
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		const listener = {
+			port: 3001,
+			pid: 5001,
+			address: "127.0.0.1",
+			processName: "node",
+			socketId: "0x1",
+		};
+		systemListeningPorts = [listener];
+		await pmInternals().scanAllSessions();
+		await pmInternals().scanAllSessions();
+		await pmInternals().scanAllSessions();
+		expect(spy.envReads).toBe(2);
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3001]);
+
+		systemListeningPorts = [{ ...listener, port: 3002, socketId: "0x2" }];
+		await pmInternals().scanAllSessions();
+		expect(spy.envReads).toBe(3);
+		expect(spy.lastEnvReadPids).toEqual([5001]);
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3002]);
+
+		systemListeningPorts = [];
+		await pmInternals().scanAllSessions();
+		expect(spy.envReads).toBe(3);
+		expect(manager.getAllPorts()).toEqual([]);
+	});
+
+	it("attributes a process that starts during listener enumeration on the same scan", async () => {
+		manager.upsertSession(TERMINAL, "ws1", 1000);
+		systemListeningPorts = [
+			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
+		];
+		onSystemListeningPorts = detachedServerTable;
+
+		await manager.forceScan();
+
+		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3001]);
+	});
+
+	it("keeps the last port list after a failed listener scan and clears it on a successful empty scan", async () => {
 		detachedServerTable();
 		manager.upsertSession(TERMINAL, "ws1", 1000);
 		systemListeningPorts = [
 			{ port: 3001, pid: 5001, address: "127.0.0.1", processName: "node" },
 		];
 		await manager.forceScan();
+		onSystemListeningPorts = () => {
+			throw new Error("listener inspection failed");
+		};
 
-		systemScanError = new Error("listener scan failed");
-		await expect(manager.forceScan()).rejects.toThrow("listener scan failed");
+		await expect(manager.forceScan()).rejects.toThrow(
+			"listener inspection failed",
+		);
 		expect(manager.getAllPorts().map(({ port }) => port)).toEqual([3001]);
 
-		systemScanError = null;
+		onSystemListeningPorts = null;
 		systemListeningPorts = [];
 		await manager.forceScan();
 		expect(manager.getAllPorts()).toEqual([]);
@@ -807,6 +949,10 @@ describe("PortManager — detached servers (agent background processes)", () => 
 
 	it("does not kill a detached PID whose owner changed since the last scan", async () => {
 		detachedServerTable();
+		processTable = processTable.map((row) => ({
+			...row,
+			identity: String(row.pid),
+		}));
 		const killed: number[] = [];
 		manager = new PortManager({
 			killFn: async ({ pid }) => {
@@ -818,7 +964,11 @@ describe("PortManager — detached servers (agent background processes)", () => 
 		listeningPorts = [
 			{ port: 3000, pid: 5000, address: "127.0.0.1", processName: "node" },
 		];
-		await manager.forceScan();
+		systemListeningPorts = listeningPorts.map((port) => ({
+			...port,
+			socketId: "0x1",
+		}));
+		await pmInternals().scanAllSessions();
 		terminalIdEnv.set(5000, "some-other-terminal");
 		// Deliberately do not rescan before clicking the stale control.
 		expect(

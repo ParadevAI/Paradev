@@ -19,9 +19,14 @@ export interface PortInfo {
 	processName: string;
 }
 
+export interface SystemPortInfo extends PortInfo {
+	socketId?: string;
+}
+
 export interface ProcessTableEntry {
 	pid: number;
 	ppid: number;
+	identity?: string;
 }
 
 /**
@@ -33,22 +38,76 @@ export interface ProcessTableEntry {
  * Throws when the table can't be read, so callers can keep previous state
  * instead of treating every session as exited.
  */
-export async function readProcessTable(): Promise<ProcessTableEntry[]> {
-	if (os.platform() !== "win32") return readProcessTablePs();
+export async function readProcessTable({
+	includeIdentity = false,
+	signal,
+}: {
+	includeIdentity?: boolean;
+	signal?: AbortSignal;
+} = {}): Promise<ProcessTableEntry[]> {
+	const platform = os.platform();
+	if (platform !== "win32") {
+		return readProcessTablePs(includeIdentity && platform === "darwin", signal);
+	}
 	const table = await pidtree(-1, { advanced: true });
 	return table.map(({ pid, ppid }) => ({ pid, ppid }));
 }
 
-async function readProcessTablePs(): Promise<ProcessTableEntry[]> {
+async function readProcessTablePs(
+	includeIdentity: boolean,
+	signal?: AbortSignal,
+): Promise<ProcessTableEntry[]> {
+	const observedAt = Date.now();
 	const { stdout } = await execFileAsync(
 		psCommand(),
-		["-A", "-o", "pid=,ppid="],
+		[
+			"-A",
+			"-o",
+			includeIdentity ? "pid=,ppid=,lstart=,uid=,ucomm=" : "pid=,ppid=",
+		],
 		{
 			maxBuffer: 10 * 1024 * 1024,
 			timeout: EXEC_TIMEOUT_MS,
+			signal,
+			...(includeIdentity && {
+				env: { ...process.env, LC_ALL: "C", TZ: "UTC" },
+			}),
 		},
 	);
-	return parseProcessTable(stdout);
+	return includeIdentity
+		? parseProcessTableWithIdentity(stdout, observedAt)
+		: parseProcessTable(stdout);
+}
+
+export function parseProcessTableWithIdentity(
+	output: string,
+	observedAt: number,
+): ProcessTableEntry[] {
+	const table: ProcessTableEntry[] = [];
+	for (const line of output.split("\n")) {
+		const match = line.match(/^\s*(\d+)\s+(\d+)\s+(.*)$/);
+		if (!match) continue;
+		const entry: ProcessTableEntry = {
+			pid: Number(match[1]),
+			ppid: Number(match[2]),
+		};
+		const metadata = match[3]?.match(
+			/^(\w+\s+\w+\s+\d+\s+\d{2}:\d{2}:\d{2}\s+\d{4})\s+(\d+)\s+(\S.*)$/,
+		);
+		const startedAt = metadata ? Date.parse(`${metadata[1]} UTC`) : NaN;
+		// ps rounds to seconds. A replacement PID could share this start time
+		// if the original process was observed in the same second it started.
+		if (metadata && startedAt + 1_000 <= observedAt) {
+			entry.identity = JSON.stringify([
+				startedAt,
+				entry.ppid,
+				metadata[2],
+				metadata[3],
+			]);
+		}
+		table.push(entry);
+	}
+	return table;
 }
 
 export function parseProcessTable(output: string): ProcessTableEntry[] {
@@ -139,7 +198,7 @@ export async function getListeningPortsForPids(
 
 export function getSystemListeningPorts(
 	signal?: AbortSignal,
-): Promise<PortInfo[] | null> {
+): Promise<SystemPortInfo[] | null> {
 	if (os.platform() !== "darwin") return Promise.resolve(null);
 	return getListeningPortsLsof(null, signal);
 }
@@ -147,7 +206,7 @@ export function getSystemListeningPorts(
 async function getListeningPortsLsof(
 	pids: number[] | null,
 	signal?: AbortSignal,
-): Promise<PortInfo[]> {
+): Promise<SystemPortInfo[]> {
 	try {
 		const pidSet = pids ? new Set(pids) : null;
 		// -a: AND the selectors — without it lsof ORs -p with -iTCP and
@@ -165,6 +224,8 @@ async function getListeningPortsLsof(
 				"-sTCP:LISTEN",
 				"-P",
 				"-n",
+				"+c",
+				"0",
 			],
 			{
 				maxBuffer: 10 * 1024 * 1024,
@@ -174,57 +235,7 @@ async function getListeningPortsLsof(
 			},
 		);
 
-		if (!output.trim()) return [];
-
-		const ports: PortInfo[] = [];
-		const lines = output.trim().split("\n").slice(1);
-
-		for (const line of lines) {
-			if (!line.trim()) continue;
-
-			// Format: COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
-			// Example: node 12345 user 23u IPv4 0x1234 0t0 TCP *:3000 (LISTEN)
-			const columns = line.split(/\s+/);
-			const processName = columns[0];
-			const pidStr = columns[1];
-			const name = columns[columns.length - 2]; // before (LISTEN)
-			if (
-				columns.length < 10 ||
-				processName === undefined ||
-				pidStr === undefined ||
-				name === undefined
-			) {
-				continue;
-			}
-
-			const pid = Number.parseInt(pidStr, 10);
-
-			// Defense in depth: -a should guarantee only requested PIDs appear,
-			// but a stray line must never attribute another process's port to a session
-			if (pidSet && !pidSet.has(pid)) continue;
-
-			// Parse address:port from NAME column
-			// Formats: *:3000, 127.0.0.1:3000, [::1]:3000, [::]:3000
-			const match = name.match(/^(?:\[([^\]]+)\]|([^:]+)):(\d+)$/);
-			if (!match) continue;
-
-			// match[3] is the mandatory port group; one of match[1]/[2] is the host.
-			const portStr = match[3];
-			if (portStr === undefined) continue;
-			const address = match[1] || match[2] || "*";
-			const port = Number.parseInt(portStr, 10);
-
-			if (port < 1 || port > 65535) continue;
-
-			ports.push({
-				port,
-				pid,
-				address: address === "*" ? "0.0.0.0" : address,
-				processName,
-			});
-		}
-
-		return ports;
+		return parseLsofOutput(output, pidSet, pids === null);
 	} catch (error) {
 		if (pids) return [];
 		signal?.throwIfAborted();
@@ -240,6 +251,78 @@ async function getListeningPortsLsof(
 			},
 		});
 	}
+}
+
+export function parseLsofOutput(
+	output: string,
+	pidSet: Set<number> | null = null,
+	includeSocketIds = false,
+): SystemPortInfo[] {
+	if (!output.trim()) return [];
+
+	const ports: SystemPortInfo[] = [];
+	const lines = output.trim().split("\n").slice(1);
+
+	for (const line of lines) {
+		if (!line.trim()) continue;
+
+		// Format: COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
+		// Example: node 12345 user 23u IPv4 0x1234 0t0 TCP *:3000 (LISTEN)
+		const columns = line.split(/\s+/);
+		const processName = columns[0];
+		const pidStr = columns[1];
+		const addressFamily = columns[4];
+		const device = columns[5];
+		const name = columns[columns.lastIndexOf("(LISTEN)") - 1];
+		if (
+			columns.length < 10 ||
+			processName === undefined ||
+			pidStr === undefined ||
+			name === undefined
+		) {
+			continue;
+		}
+
+		const pid = Number.parseInt(pidStr, 10);
+
+		// Defense in depth: -a should guarantee only requested PIDs appear,
+		// but a stray line must never attribute another process's port to a session
+		if (pidSet && !pidSet.has(pid)) continue;
+
+		// Parse address:port from NAME column
+		// Formats: *:3000, 127.0.0.1:3000, [::1]:3000, [::]:3000
+		const match = name.match(/^(?:\[([^\]]+)\]|([^:]+)):(\d+)$/);
+		if (!match) continue;
+
+		// match[3] is the mandatory port group; one of match[1]/[2] is the host.
+		const portStr = match[3];
+		if (portStr === undefined) continue;
+		const address = match[1] || match[2] || "*";
+		const port = Number.parseInt(portStr, 10);
+
+		if (port < 1 || port > 65535) continue;
+
+		ports.push({
+			port,
+			pid,
+			address:
+				address === "*"
+					? addressFamily === "IPv6"
+						? "::"
+						: "0.0.0.0"
+					: address,
+			processName: processName.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (escaped) =>
+				Buffer.from(escaped.replaceAll("\\x", ""), "hex").toString(),
+			),
+			...(includeSocketIds &&
+			device &&
+			/^0x[0-9a-f]*[1-9a-f][0-9a-f]*$/i.test(device)
+				? { socketId: device }
+				: {}),
+		});
+	}
+
+	return ports;
 }
 
 /**
