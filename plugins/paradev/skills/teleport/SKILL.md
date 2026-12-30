@@ -166,7 +166,7 @@ What it does. Tell the user these facts when you ask:
 - One chat moves, with its history, into a workspace that exists. That workspace can be of another project, on the same computer or on another of the user's computers.
 - No files move, and nothing is pushed to GitHub. The other chats and the terminals of the workspace that the chat leaves go on.
 - The agent in the chat gets two minutes to end its turn, then the move stops it. A new message from the user in that time cancels the move. Subagents that are still at work make it fail.
-- The chat is closed in the workspace that it leaves, with a note that says where it went.
+- The chat leaves the workspace that it was in. When it moves to another computer, a closed copy stays there, with a note that says where it went.
 
 What cannot move: a chat of an agent other than Claude, a chat in a cloud workspace, and a chat into a cloud workspace. The move does not make a workspace: if the user wants a new one, make it first with the `paradev:orchestrate` skill.
 

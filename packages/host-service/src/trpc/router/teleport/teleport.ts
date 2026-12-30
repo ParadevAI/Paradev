@@ -823,8 +823,13 @@ export const teleportRouter = router({
 			({
 				ctx,
 				input,
-			}): Promise<{ workspaceMoveId: string; resumesStopped: boolean }> =>
-				createTeleportCaller(ctx).moveWorkspace({
+			}): Promise<{ workspaceMoveId: string; resumesStopped: boolean }> => {
+				requireChat(
+					requireChatRuntime(ctx),
+					input.workspaceId,
+					input.chatSessionId,
+				);
+				return createTeleportCaller(ctx).moveWorkspace({
 					workspaceId: input.workspaceId,
 					chatSessionIds: [input.chatSessionId],
 					destination: {
@@ -835,7 +840,8 @@ export const teleportRouter = router({
 					resumeStopped: input.resumeStopped,
 					turnGraceMs: input.turnGraceMs,
 					continuationNote: input.continuationNote,
-				}),
+				});
+			},
 		),
 
 	/** The move of these chats failed or was abandoned: they stay here and stop being pushed for it. */

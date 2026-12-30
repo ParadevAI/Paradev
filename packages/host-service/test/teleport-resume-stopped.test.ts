@@ -710,6 +710,13 @@ describe("a move of a workspace whose agent is in a turn", () => {
 				stopIfBusy: true,
 			}),
 		).rejects.toThrow("not open in this workspace");
+		await expect(
+			source.caller.moveChat({
+				workspaceId: source.workspaceId,
+				chatSessionId: randomUUID(),
+				toWorkspaceId: randomUUID(),
+			}),
+		).rejects.toThrow("not in this workspace");
 	});
 
 	test("an agent that cannot take the message still starts at the destination", async () => {
