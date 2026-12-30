@@ -14,6 +14,7 @@
  *
  *   bun scripts/chat-open/stand-in.ts
  */
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -25,6 +26,7 @@ import {
 	createWsSink,
 	FakeHarness,
 	type HarnessRegistry,
+	type ScriptedEvent,
 } from "@superset/chat-runtime";
 import { MIN_HOST_SERVICE_VERSION } from "@superset/shared/host-version";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
@@ -70,6 +72,32 @@ let settings = { ...DEFAULTS };
 let awakeSince: number | null = null;
 let waking: Promise<boolean> | null = null;
 
+/** The scripted agent refuses a prompt when it has no turn left for it, and reads its turns at each prompt. */
+const SCRIPTED_TURNS = 20;
+
+function reply(): ScriptedEvent[] {
+	const turn = { id: randomUUID(), startedAtMs: Date.now() };
+	return [
+		{ kind: "turn", turn: { ...turn, status: "running" } },
+		{
+			kind: "item",
+			turnId: turn.id,
+			item: {
+				id: randomUUID(),
+				kind: "agent_message",
+				startedAtMs: turn.startedAtMs,
+				completedAtMs: turn.startedAtMs,
+				text: "The stand-in got the prompt.",
+			},
+		},
+		{
+			kind: "turn",
+			turn: { ...turn, status: "completed", completedAtMs: Date.now() },
+		},
+		{ kind: "session", session: { status: "idle" } },
+	];
+}
+
 const harnesses: HarnessRegistry = new Map([
 	[
 		STAND_IN_HARNESS,
@@ -87,7 +115,9 @@ const harnesses: HarnessRegistry = new Map([
 						},
 					},
 				],
-				turns: [],
+				get turns() {
+					return Array.from({ length: SCRIPTED_TURNS }, reply);
+				},
 			}),
 	],
 ]);
