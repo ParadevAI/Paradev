@@ -13,20 +13,28 @@ import {
 	sheetScreenOptions,
 	VisibleScreens,
 } from "@/lib/navigation";
+import {
+	drawerRouteKeys,
+	WorkspaceDrawer,
+} from "@/screens/(authenticated)/components/WorkspaceDrawer";
+import { useWorkspaceDrawerEnabled } from "@/screens/(authenticated)/hooks/useWorkspaceDrawerEnabled";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
 const HOME_SCREEN = "(home)/index";
+const WORKSPACE_SCREEN = "workspace/[id]/index";
 
 export const unstable_settings = { anchor: HOME_SCREEN };
 
 const PARENT_SCREENS = [
-	"workspace/[id]/index",
+	WORKSPACE_SCREEN,
 	"workspace/[id]/pull-request/[pullRequestId]/index",
 	"pages/index",
 	"pages/[slug]/index",
 	"settings/index",
 ];
+
+const NO_DRAWER_ROUTES: readonly string[] = [];
 
 const pageScreenOptions = {
 	headerShown: true,
@@ -46,6 +54,7 @@ export default function AuthenticatedLayout() {
 	const { t } = useLingui();
 	const { data: session } = useSession();
 	const pathname = usePathname();
+	const drawerOffered = useWorkspaceDrawerEnabled();
 
 	// Unpaid sessions may only see home (which renders the paywall) and
 	// settings — App Review requires sign-out, org switching, and account
@@ -80,7 +89,20 @@ export default function AuthenticatedLayout() {
 							navigation={navigation}
 							parents={PARENT_SCREENS}
 						>
-							{children}
+							<WorkspaceDrawer
+								routeKeys={
+									drawerOffered
+										? drawerRouteKeys(
+												state.routes,
+												(key) => descriptors[key]?.options.presentation,
+												WORKSPACE_SCREEN,
+											)
+										: NO_DRAWER_ROUTES
+								}
+								focusedRoute={state.routes[state.index]}
+							>
+								{children}
+							</WorkspaceDrawer>
 						</ParentScreens>
 					</VisibleScreens>
 				)}
@@ -217,7 +239,7 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
 				<Stack.Screen
-					name="workspace/[id]/index"
+					name={WORKSPACE_SCREEN}
 					options={{
 						headerShown: true,
 						headerBackButtonDisplayMode: "minimal",

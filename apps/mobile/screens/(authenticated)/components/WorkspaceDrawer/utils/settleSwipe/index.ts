@@ -1,0 +1,1 @@
+export { settleSwipe } from "./settleSwipe";
