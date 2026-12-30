@@ -81,6 +81,7 @@ const BANNER_IMAGE =
 const WORKSPACE: MessageWorkspace = {
 	workspaceId: "ws-1",
 	inSheet: false,
+	isFocused: () => true,
 	repo: { owner: "paradevai", name: "paradev" },
 	loadImage: async () => BANNER_IMAGE,
 	hasFile: async () => true,

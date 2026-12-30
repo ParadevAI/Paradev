@@ -6,6 +6,8 @@ import {
 } from "@/lib/host-service/client";
 import type { ChangesetSource } from "../../../hooks/useWorkspaceChangeset";
 import { workspaceFileHost } from "../../../utils/workspaceFileHost";
+import { type FileViewStatus, fileViewStatus } from "./utils/fileViewStatus";
+import { pathInWorktree } from "./utils/pathInWorktree";
 import {
 	readWorkspaceFile,
 	type WorkspaceFile,
@@ -20,13 +22,18 @@ export function useWorkspaceFile({
 	workspaceId: string | null;
 	path: string;
 	source: ChangesetSource | undefined;
-}) {
-	const { workspace, host, isResolving } = useWorkspaceHost(workspaceId);
+}): {
+	status: FileViewStatus;
+	file: WorkspaceFile | undefined;
+	/** The file that was found, which a shortened `path` does not name in full. */
+	foundPath: string;
+} {
+	const { workspace, host, isResolving, sandboxUnreachable } =
+		useWorkspaceHost(workspaceId);
 	const hostUrl =
 		host?.isOnline === true
 			? hostServiceUrl(host.organizationId, host.machineId)
 			: null;
-	const worktreePath = workspace?.worktreePath ?? "";
 
 	const query = useQuery({
 		// Distinct from the files-changed screen's diff-row cache: same procedure,
@@ -37,17 +44,14 @@ export function useWorkspaceFile({
 			source ?? "worktree",
 			path,
 		] as const,
-		enabled: hostUrl !== null && workspace !== null && path !== "",
+		enabled: hostUrl !== null && workspaceId !== null && path !== "",
 		staleTime: 15_000,
 		retry: 1,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<WorkspaceFile> => {
 			if (!hostUrl || !workspaceId) throw new Error("no host");
 			if (!source)
-				return readWorkspaceFile(path, {
-					host: workspaceFileHost(hostUrl, workspaceId),
-					worktreePath,
-				});
+				return readWorkspaceFile(path, workspaceFileHost(hostUrl, workspaceId));
 			const diff = await getHostServiceClientByUrl(hostUrl).git.getDiff.query({
 				workspaceId,
 				path,
@@ -57,9 +61,19 @@ export function useWorkspaceFile({
 		},
 	});
 
+	const file = query.data;
 	return {
-		file: query.data,
-		isError: query.isError,
-		isUnreachable: query.isPending && !workspace && !isResolving,
+		status: fileViewStatus({
+			hasFile: file !== undefined,
+			isError: query.isError,
+			hasHost: host !== null,
+			isResolving,
+			sandboxUnreachable,
+		}),
+		file,
+		foundPath:
+			file && file.kind !== "missing"
+				? pathInWorktree(file.path, workspace?.worktreePath ?? null)
+				: path,
 	};
 }

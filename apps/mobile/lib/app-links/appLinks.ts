@@ -26,16 +26,16 @@ export const WORKSPACE_DEEP_LINK = new RegExp(
 
 function webUrlOf(url: string, webUrl: string): string | null {
 	try {
+		const web = new URL(webUrl).origin;
 		const deepLink = url.match(DEEP_LINK);
-		if (!deepLink) {
-			const { origin } = new URL(url);
-			return isOwnOriginTwin(origin, new URL(webUrl).origin) ? url : null;
-		}
+		if (!deepLink)
+			return isOwnOriginTwin(new URL(url).origin, web) ? url : null;
 		const path = `/${deepLink[1]}`
 			.replace(/^\/(?:v2-)?workspaces?(?=\/)/, "/workspaces")
 			.replace(/^\/settings\/environments(?=\/)/, "/environments")
 			.replace(/^\/pages(?=\/)/, "/page");
-		return new URL(path, webUrl).toString();
+		const target = new URL(path, webUrl);
+		return target.origin === web ? target.toString() : null;
 	} catch {
 		return null;
 	}

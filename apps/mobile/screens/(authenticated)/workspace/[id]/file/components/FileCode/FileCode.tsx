@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
-import { CodeBlockContent } from "@/components/ai-elements/code-block";
+import {
+	CODE_BLOCK_PADDING,
+	CodeBlockContent,
+} from "@/components/ai-elements/code-block";
 import { languageForPath } from "../../../utils/languageForPath";
-
-/** `CodeBlockContent`'s own padding above the first line. */
-const CODE_PADDING = 12;
 
 /** A file's code with its cited line marked. Lines never wrap, so they share one height. */
 export function FileCode({
@@ -21,10 +21,10 @@ export function FileCode({
 }) {
 	const [height, setHeight] = useState(0);
 	const lineCount = useMemo(() => contents.split("\n").length, [contents]);
-	const lineHeight = (height - CODE_PADDING * 2) / lineCount;
+	const lineHeight = (height - CODE_BLOCK_PADDING * 2) / lineCount;
 	const top =
 		line !== undefined && lineHeight > 0
-			? CODE_PADDING + (Math.min(line, lineCount) - 1) * lineHeight
+			? CODE_BLOCK_PADDING + (Math.min(line, lineCount) - 1) * lineHeight
 			: null;
 
 	const reported = useRef(false);

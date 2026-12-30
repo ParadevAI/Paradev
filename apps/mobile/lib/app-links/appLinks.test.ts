@@ -37,6 +37,8 @@ test("a deep link cannot name another host", () => {
 	expect(appLinkFromUrl("superset:////evil.example/x", WEB)?.webUrl).toBe(
 		`${WEB}/evil.example/x`,
 	);
+	for (const path of ["\\evil.example/x", "\t/evil.example/x"])
+		expect(appLinkFromUrl(`superset://${path}`, WEB)).toBeNull();
 });
 
 test("other links are not app links", () => {

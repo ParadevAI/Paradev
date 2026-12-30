@@ -1,16 +1,15 @@
 import { chatImagePath, chatWorkspacePath } from "@superset/chat/core";
 import { bareWebUrl } from "@superset/shared/bare-web-url";
+import {
+	parseFileHref,
+	sandboxRelativePath,
+	workspaceMediaSource,
+} from "@superset/shared/file-links";
 
 export interface FileReference {
 	path: string;
 	line?: number;
 }
-
-const LINE_ANCHOR = /#L(\d+)(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/;
-const LINE_SUFFIX = /:(\d+)(?::\d+)?(?:-\d+(?::\d+)?)?$/;
-const FILE_URL_ROOT = /^file:\/\/(?:localhost)?(?=\/)/i;
-const SANDBOX_ROOT = /^sandbox:(?:\/\/)?\/workspace\//i;
-const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 const LOCATION = String.raw`(?::\d+(?::\d+)?(?:-\d+(?::\d+)?)?|#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?)?`;
 const DIRECTORY = String.raw`(?:file://)?[^\s:\\]*/`;
@@ -27,26 +26,14 @@ export const INLINE_CODE_FILE_PATH = new RegExp(
 	`(?:${DIRECTORY}${FILE_NAME}\\.[A-Za-z][A-Za-z0-9+-]{0,11}|${FILE_NAME}\\.${BARE_EXTENSION}|(?:${DIRECTORY})?(?:Dockerfile|Makefile|Gemfile|LICENSE))${LOCATION}`,
 );
 
-function decoded(path: string): string {
-	try {
-		return decodeURIComponent(path);
-	} catch {
-		return path;
-	}
-}
-
 /** The file a link in an agent's reply names, or null when it names something else. */
 export function fileReferenceFromUrl(url: string): FileReference | null {
 	const href = url.trim();
-	if (href === "" || href.startsWith("#")) return null;
-	const sandboxed = SANDBOX_ROOT.test(href);
-	const rest = href.replace(SANDBOX_ROOT, "").replace(FILE_URL_ROOT, "");
-	const location = rest.match(LINE_ANCHOR) ?? rest.match(LINE_SUFFIX);
-	const target = location ? rest.slice(0, location.index) : rest;
-	if (SCHEME.test(target)) return null;
-	const path = decoded(target.replace(/[?#].*$/, ""));
-	if (path === "" || (sandboxed && !chatWorkspacePath(path))) return null;
-	return location ? { path, line: Number(location[1]) } : { path };
+	const sandboxed = sandboxRelativePath(href);
+	const file = parseFileHref(sandboxed ?? href);
+	if (!file || (sandboxed !== null && !chatWorkspacePath(file.path)))
+		return null;
+	return file.row ? { path: file.path, line: file.row } : { path: file.path };
 }
 
 /**
@@ -74,16 +61,9 @@ export function workspaceImageSource(
 	url: string,
 	worktreePath: string | null,
 ): string | null {
-	let source = url.replace(SANDBOX_ROOT, "").replace(FILE_URL_ROOT, "");
-	if (worktreePath) {
-		const root = `${worktreePath.replace(/\/$/, "")}/`;
-		const encodedRoot = root.split("/").map(encodeURIComponent).join("/");
-		for (const prefix of [root, encodedRoot]) {
-			if (source.startsWith(prefix)) {
-				source = source.slice(prefix.length);
-				break;
-			}
-		}
-	}
+	const source = workspaceMediaSource(
+		sandboxRelativePath(url) ?? url,
+		worktreePath ?? undefined,
+	);
 	return chatImagePath(source) ? source : null;
 }

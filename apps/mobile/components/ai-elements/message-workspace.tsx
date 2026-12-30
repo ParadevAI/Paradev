@@ -6,6 +6,8 @@ export interface MessageWorkspace {
 	workspaceId: string;
 	/** The replies are in a sheet, which a link has to close. */
 	inSheet: boolean;
+	/** Whether the replies are still the screen a tap was made on. */
+	isFocused: () => boolean;
 	/** Null until the host's project answers. */
 	repo: LinkRepo | null;
 	/** An image in the worktree as a URI an image view can open. Null until the host can be asked. */

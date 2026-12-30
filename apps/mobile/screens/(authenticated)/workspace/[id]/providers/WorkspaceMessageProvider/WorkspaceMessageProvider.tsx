@@ -1,5 +1,7 @@
+import { locatePath } from "@superset/shared/file-links";
 import { getFileExtension } from "@superset/shared/media-files";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigation } from "expo-router";
 import { type ReactNode, useMemo } from "react";
 import {
 	type MessageWorkspace,
@@ -12,7 +14,6 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { useWorkspaceRepo } from "../../hooks/useWorkspaceRepo";
-import { locateWorkspaceFile } from "../../utils/locateWorkspaceFile";
 import { workspaceFileHost } from "../../utils/workspaceFileHost";
 import { imageUri } from "./utils/imageUri";
 
@@ -29,6 +30,7 @@ export function WorkspaceMessageProvider({
 	children: ReactNode;
 }) {
 	const queryClient = useQueryClient();
+	const { isFocused } = useNavigation();
 	const { workspace, host } = useWorkspaceHost(workspaceId);
 	const { owner, repo: name } = useWorkspaceRepo(workspaceId);
 	const worktreePath = workspace?.worktreePath || null;
@@ -41,6 +43,7 @@ export function WorkspaceMessageProvider({
 		() => ({
 			workspaceId,
 			inSheet,
+			isFocused,
 			repo: owner && name ? { owner, name } : null,
 			loadImage: hostUrl
 				? async (url) => {
@@ -66,13 +69,22 @@ export function WorkspaceMessageProvider({
 				: null,
 			hasFile: hostUrl
 				? async (path) =>
-						(await locateWorkspaceFile(
+						(await locatePath(
 							path,
 							workspaceFileHost(hostUrl, workspaceId),
 						)) !== null
 				: null,
 		}),
-		[queryClient, workspaceId, inSheet, owner, name, hostUrl, worktreePath],
+		[
+			queryClient,
+			workspaceId,
+			inSheet,
+			isFocused,
+			owner,
+			name,
+			hostUrl,
+			worktreePath,
+		],
 	);
 	return (
 		<MessageWorkspaceProvider value={value}>

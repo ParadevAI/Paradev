@@ -1,7 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getFileExtension } from "@superset/shared/media-files";
 import * as Clipboard from "expo-clipboard";
-import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef } from "react";
 import type { ScrollViewInstance, ViewInstance } from "react-native";
@@ -14,6 +12,7 @@ import {
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
 import type { ChangesetSource } from "../hooks/useWorkspaceChangeset";
 import { FileCode } from "./components/FileCode";
+import { FileImage } from "./components/FileImage";
 import { FileNotice } from "./components/FileNotice";
 import { useWorkspaceFile } from "./hooks/useWorkspaceFile";
 
@@ -28,10 +27,13 @@ export function FileViewerScreen() {
 		source?: ChangesetSource;
 		line?: string;
 	}>();
-	const requestedPath = params.path ?? "";
-	const { file, isError, isUnreachable } = useWorkspaceFile({
+	const {
+		status,
+		file,
+		foundPath: path,
+	} = useWorkspaceFile({
 		workspaceId: params.id ?? null,
-		path: requestedPath,
+		path: params.path ?? "",
 		source: params.source,
 	});
 	const shareAnchorRef = useRef<ViewInstance>(null);
@@ -41,7 +43,6 @@ export function FileViewerScreen() {
 			scrollRef.current?.scrollTo({ y: y - LINE_CONTEXT, animated: false });
 	}, []);
 
-	const path = file && file.kind !== "missing" ? file.path : requestedPath;
 	const line = Number(params.line) || undefined;
 	const contents = file?.kind === "text" ? file.contents : "";
 	const fileName = path.split("/").pop() || t({ message: "File" });
@@ -112,11 +113,11 @@ export function FileViewerScreen() {
 				contentInsetAdjustmentBehavior="automatic"
 				contentContainerStyle={{ paddingBottom: 48 }}
 			>
-				{isUnreachable ? (
+				{status === "unreachable" ? (
 					<FileNotice>
 						<Trans>Could not reach the workspace host</Trans>
 					</FileNotice>
-				) : isError && !file ? (
+				) : status === "failed" ? (
 					<FileNotice>
 						<Trans>Could not load this file.</Trans>
 					</FileNotice>
@@ -139,14 +140,7 @@ export function FileViewerScreen() {
 						<Trans>File is too large to preview</Trans>
 					</FileNotice>
 				) : file.kind === "image" ? (
-					<Image
-						accessibilityLabel={fileName}
-						contentFit="contain"
-						source={{
-							uri: `data:image/${getFileExtension(path)};base64,${file.base64}`,
-						}}
-						style={{ width: "100%", aspectRatio: 1 }}
-					/>
+					<FileImage base64={file.base64} fileName={fileName} />
 				) : contents.length === 0 ? (
 					<FileNotice>
 						<Trans>This file is empty or was deleted.</Trans>

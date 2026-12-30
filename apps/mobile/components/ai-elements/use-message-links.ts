@@ -2,13 +2,10 @@ import { presentImage } from "@superset/composer";
 import type { EnrichedMarkdownTextProps } from "react-native-enriched-markdown";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import { WORKSPACE_DEEP_LINK } from "@/lib/app-links";
-import {
-	INLINE_CODE_FILE_PATH,
-	isRemoteUrl,
-	withWebAddress,
-} from "@/lib/file-links";
+import { INLINE_CODE_FILE_PATH, isRemoteUrl } from "@/lib/file-links";
 import { showLinkMenu } from "@/lib/link-menu";
 import { useMessageWorkspace } from "./message-workspace";
+import { openMessageLink } from "./open-message-link";
 
 type LinkProps = Pick<
 	EnrichedMarkdownTextProps,
@@ -44,7 +41,7 @@ export function useMessageLinks({
 		props: {
 			linkRecognition: workspace ? WORKSPACE_LINKS : LINKS,
 			onLinkPress: ({ url }) =>
-				void withWebAddress(url, workspace?.hasFile ?? null).then(openLink),
+				void openMessageLink(url, { workspace, openLink }),
 			onLinkLongPress: ({ url }) => {
 				onLinkLongPress?.();
 				showLinkMenu(url);
@@ -53,8 +50,10 @@ export function useMessageLinks({
 				if (isRemoteUrl(url)) void presentImage(url);
 				else
 					loadImage?.(url).then(
-						(uri) => presentImage(uri),
-						() => openLink(url),
+						(uri) => {
+							if (workspace?.isFocused()) void presentImage(uri);
+						},
+						() => void openMessageLink(url, { workspace, openLink }),
 					);
 			},
 			resolveImageSource: ({ url }) => {
