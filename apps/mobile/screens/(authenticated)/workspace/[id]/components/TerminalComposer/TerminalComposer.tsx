@@ -183,9 +183,7 @@ export const TerminalComposer = forwardRef<
 				}));
 
 	const submit = async ({ text, attachments: held }: PromptInputMessage) => {
-		const files = allowAttachments
-			? await waitForPrepared(draftKey, held)
-			: [];
+		const files = allowAttachments ? await waitForPrepared(draftKey, held) : [];
 		let body = text;
 		let sent: PromptInputAttachmentItem[] | undefined;
 		// The tray is shared across tabs, so files attached in an agent session
