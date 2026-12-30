@@ -38,7 +38,6 @@ export function ActivitySheet() {
 							<ChatRowView
 								harness={undefined}
 								onDiscardPrompt={noop}
-								onLongPressMessage={noop}
 								onOpenActivity={noop}
 								onRespond={respondNoop}
 								onRetryPrompt={noop}

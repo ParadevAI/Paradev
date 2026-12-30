@@ -42,7 +42,6 @@ import {
 import { Alert, View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
-import { showActionSheet } from "@/lib/action-sheet";
 import type { ChatAttachmentPart } from "@/lib/attachments/chatParts";
 import {
 	type ChatHost,
@@ -88,6 +87,7 @@ import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { useLiveChanges } from "./hooks/useLiveChanges";
+import { useMessageEdit } from "./hooks/useMessageEdit";
 import { useOnReconnect } from "./hooks/useOnReconnect";
 import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
@@ -375,39 +375,36 @@ export const ChatSessionView = forwardRef<
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
-			showActionSheet(
-				{
-					options: [
-						t({ message: "Branch from here" }),
-						t({ message: "Cancel" }),
-					],
-					cancelButtonIndex: 1,
-				},
-				(index) => {
-					if (index !== 0) return;
-					const transport = getChatTransport(hostUrl);
-					void transport
-						.forkSession({
-							commandId: randomUUID(),
-							sessionId,
-							workspaceId,
-							fromItemId: itemId,
-						})
-						.then((forked) => {
-							if (!forked) {
-								Alert.alert(
-									t({ message: "This agent can't branch a conversation" }),
-								);
-								return;
-							}
-							onOpenSession(forked.sessionId);
-						})
-						.catch(failAlert(t({ message: "Could not branch the chat" })));
-				},
-			);
+			const transport = getChatTransport(hostUrl);
+			void transport
+				.forkSession({
+					commandId: randomUUID(),
+					sessionId,
+					workspaceId,
+					fromItemId: itemId,
+				})
+				.then((forked) => {
+					if (!forked) {
+						Alert.alert(
+							t({ message: "This agent can't branch a conversation" }),
+						);
+						return;
+					}
+					onOpenSession(forked.sessionId);
+				})
+				.catch(failAlert(t({ message: "Could not branch the chat" })));
 		},
 		[hostUrl, sessionId, workspaceId, onOpenSession, failAlert, t],
 	);
+	const editMessage = useMessageEdit({
+		sessionId,
+		workspaceId,
+		hostUrl,
+		snapshot: history,
+		running: turnId !== null,
+		onOpenSession,
+	});
+	const canEdit = loaded && !showPlaceholder && !holdPendingPrompts;
 
 	const availableModes = session?.availableModes;
 	const modes = useMemo(() => availableModes ?? [], [availableModes]);
@@ -647,6 +644,7 @@ export const ChatSessionView = forwardRef<
 				modeId={confirmedModeId}
 				onDiscardPrompt={chat.discardPrompt}
 				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
+				onEditMessage={canEdit ? editMessage : undefined}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -665,6 +663,8 @@ export const ChatSessionView = forwardRef<
 			shown,
 			onRespond,
 			branchFrom,
+			editMessage,
+			canEdit,
 			showPlaceholder,
 			positions,
 			replyEnds,

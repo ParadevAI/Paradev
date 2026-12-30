@@ -13,10 +13,10 @@ import { useTheme } from "@/hooks/useTheme";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
+import { useSheetAutoFocus } from "../hooks/useSheetAutoFocus";
 import { useCommentComposerStore } from "../stores/commentComposerStore";
 import { useDraftCommentsStore } from "../stores/draftCommentsStore";
 import { AnchorLineRow } from "./components/AnchorLineRow";
-import { useSheetAutoFocus } from "./hooks/useSheetAutoFocus";
 
 export function LineCommentSheet() {
 	const { t } = useLingui();

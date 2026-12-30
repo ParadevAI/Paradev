@@ -47,6 +47,7 @@ type ChatRowArgs = Omit<
 	ComponentProps<typeof ChatRowView>,
 	| "onDiscardPrompt"
 	| "onLongPressMessage"
+	| "onEditMessage"
 	| "onOpenActivity"
 	| "onRespond"
 	| "onRetryPrompt"
@@ -82,6 +83,7 @@ const meta = {
 			{...args}
 			onDiscardPrompt={action("discard prompt")}
 			onLongPressMessage={action("long press message")}
+			onEditMessage={action("edit message")}
 			onOpenActivity={action("open activity")}
 			onRespond={async (approvalId, decision) =>
 				action("respond")(approvalId, decision)

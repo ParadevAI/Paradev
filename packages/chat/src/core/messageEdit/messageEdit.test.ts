@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import type { TurnGroup } from "@superset/chat/core";
-import { timelineBefore } from "./messageEdit";
+import type { UserContent, UserMessage } from "../../protocol/items";
+import { withQuotedReplies } from "../quotedReplies/quotedReplies";
+import type { TurnGroup } from "../timeline/deriveTimeline";
+import { isEditableMessage, timelineBefore } from "./messageEdit";
 
 function userItem(id: string, text: string, startedAtMs: number) {
 	return {
@@ -49,5 +51,36 @@ describe("messageEdit", () => {
 				(entry) => entry.kind === "item" && entry.item.id,
 			),
 		).toEqual(["u2", "a2"]);
+	});
+
+	it("offers an edit only for a message that is all text", () => {
+		const editable = (...content: UserContent[]) =>
+			isEditableMessage(
+				{
+					id: "u",
+					kind: "user_message",
+					startedAtMs: 0,
+					content,
+				} as UserMessage,
+				"claude-acp",
+			);
+		const text = (value: string) => ({ type: "text" as const, text: value });
+
+		expect(editable(text("fix the typo"))).toBe(true);
+		expect(editable(text(withQuotedReplies(["a reply"], "why?")))).toBe(true);
+		expect(
+			editable(text("look"), {
+				type: "attachment",
+				attachmentId: "a",
+				name: "a.png",
+				mimeType: "image/png",
+			}),
+		).toBe(false);
+		expect(
+			editable(text('fix\n<pasted_text lines="1">\nlog\n</pasted_text>')),
+		).toBe(false);
+		expect(editable({ type: "text", text: "hidden", hidden: true })).toBe(
+			false,
+		);
 	});
 });

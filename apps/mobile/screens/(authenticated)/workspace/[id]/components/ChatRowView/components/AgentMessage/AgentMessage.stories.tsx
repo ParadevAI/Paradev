@@ -50,7 +50,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Not the last reply: no action row. */
+/** Not the last reply: holding it opens the menu; the web shows the action row. */
 export const Default: Story = {};
 
 /** The last finished reply: copy and branch. */

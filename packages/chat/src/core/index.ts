@@ -2,6 +2,7 @@ export * from "./approvals";
 export * from "./attachmentTags/attachmentTags";
 export * from "./backgroundTasks/backgroundTasks";
 export * from "./bookkeeping/readBookkeeping";
+export * from "./chatHandoffTranscript/chatHandoffTranscript";
 export * from "./coalesce";
 export * from "./composerAnswer/composerAnswer";
 export * from "./config/sessionSelections";
@@ -20,6 +21,8 @@ export {
 	mcpServerOf,
 	normalizeMcpCall,
 } from "./mcpTool/mcpTool";
+export * from "./messageCopyText/messageCopyText";
+export * from "./messageEdit/messageEdit";
 export * from "./outbox/outbox";
 export * from "./outline";
 export * from "./pastedText/pastedText";

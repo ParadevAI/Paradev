@@ -1,6 +1,8 @@
-import type { SessionSnapshot, TurnGroup } from "@superset/chat/core";
-import { displayText, userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import type { UserMessage } from "../../protocol/items";
+import type { SessionSnapshot } from "../reducer/reducer";
+import { displayText } from "../reducer/reducer";
+import type { TurnGroup } from "../timeline/deriveTimeline";
+import { userMessageText } from "../transcript/transcript";
 
 /**
  * The conversation as plain text, for handing to an agent that cannot resume

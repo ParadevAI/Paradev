@@ -1,6 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { approvalAsker, type SessionSnapshot } from "@superset/chat/core";
-import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
+import type {
+	ApprovalRequest,
+	Decision,
+	UserMessage,
+} from "@superset/chat/protocol";
 import { View } from "react-native";
 import type { ChatRow, GroupPosition } from "../../utils/chatRows";
 import { ChatRowView } from "../ChatRowView";
@@ -19,6 +23,7 @@ export function ChatTranscriptRow({
 	onRetryPrompt,
 	onDiscardPrompt,
 	onLongPressMessage,
+	onEditMessage,
 	onOpenActivity,
 }: {
 	row: ChatRow;
@@ -34,6 +39,7 @@ export function ChatTranscriptRow({
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
 	onLongPressMessage?: (itemId: string) => void;
+	onEditMessage?: (message: UserMessage) => void;
 	onOpenActivity: (key: string) => void;
 }) {
 	const { t } = useLingui();
@@ -55,6 +61,7 @@ export function ChatTranscriptRow({
 				hostUrl={hostUrl}
 				onDiscardPrompt={onDiscardPrompt}
 				onLongPressMessage={onLongPressMessage}
+				onEditMessage={onEditMessage}
 				onOpenActivity={onOpenActivity}
 				onRespond={onRespond}
 				onRetryPrompt={onRetryPrompt}

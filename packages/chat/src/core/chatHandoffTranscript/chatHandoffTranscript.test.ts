@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { SessionSnapshot, TurnGroup } from "@superset/chat/core";
+import type { SessionSnapshot } from "../reducer/reducer";
+import type { TurnGroup } from "../timeline/deriveTimeline";
 import { buildChatHandoffTranscript } from "./chatHandoffTranscript";
 
 function userItem(id: string, text: string) {

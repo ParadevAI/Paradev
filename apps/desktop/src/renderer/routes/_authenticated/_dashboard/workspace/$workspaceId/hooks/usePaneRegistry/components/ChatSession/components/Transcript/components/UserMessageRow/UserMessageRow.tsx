@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	continuationKind,
+	messageCopyText,
 	readBookkeeping,
 	splitQuotedReplies,
 	transcriptItemKey,
@@ -42,13 +43,6 @@ import { UserMessageEditor } from "./components/UserMessageEditor";
 import { UserMessageText } from "./components/UserMessageText";
 import { useFitsOneLine } from "./hooks/useFitsOneLine";
 import { textElementsFromText } from "./utils/textElementsFromText";
-
-function asMarkdownQuote(text: string): string {
-	return text
-		.split("\n")
-		.map((line) => (line ? `> ${line}` : ">"))
-		.join("\n");
-}
 
 function BookkeepingRow({ label }: { label: string }) {
 	return (
@@ -137,9 +131,7 @@ export function UserMessageRow({
 	const copyable =
 		(text.length > 0 || pastedTexts.length > 0 || quotes.length > 0) &&
 		!pending;
-	const copyText = [...quotes.map(asMarkdownQuote), text, ...pastedTexts]
-		.filter(Boolean)
-		.join("\n\n");
+	const copyText = messageCopyText({ quotes, text, pastedTexts });
 	const quoteBlocks = quotes.length > 0 && (
 		<div className="ml-auto flex w-full flex-col items-end gap-1.5">
 			{quotes.map((quote, index) => (

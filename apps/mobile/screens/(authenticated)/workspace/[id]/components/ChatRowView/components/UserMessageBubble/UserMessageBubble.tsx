@@ -1,13 +1,14 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	attachmentDisplayName,
+	messageCopyText,
 	parseAttachmentTags,
 	readBookkeeping,
 	userMessageText,
 } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import * as Haptics from "expo-haptics";
-import { CircleAlert, Zap } from "lucide-react-native";
+import { CircleAlert, Pencil, Zap } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
@@ -15,6 +16,10 @@ import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../../../SystemLine";
+import { useMessageMenu } from "../../hooks/useMessageMenu";
+import { copyMessage } from "../../utils/copyMessage";
+import { menuOnLongPress } from "../../utils/menuOnLongPress";
+import { CopyMessageButton } from "../CopyMessageButton";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { AutomationName } from "./components/AutomationName";
@@ -31,6 +36,8 @@ interface UserMessageBubbleProps {
 	sessionId?: string | undefined;
 	harness: string | undefined;
 	hostUrl?: string;
+	/** Absent where the message cannot be edited. */
+	onEdit?: () => void;
 	pending?: {
 		failed: boolean;
 		onRetry: () => void;
@@ -43,8 +50,11 @@ export function UserMessageBubble({
 	sessionId,
 	harness,
 	hostUrl,
+	onEdit,
 	pending,
 }: UserMessageBubbleProps) {
+	const { t } = useLingui();
+	const openMenu = useMessageMenu();
 	const failed = pending?.failed === true;
 	useFailureHaptic(failed);
 	const raw = userMessageText({ content });
@@ -79,6 +89,22 @@ export function UserMessageBubble({
 		})),
 	];
 	const wide = attachments.length > 0 || pastes.length > 0;
+	const copyText = pending
+		? ""
+		: messageCopyText({ quotes, text, pastedTexts: pastes });
+	const holdable = menuOnLongPress && copyText.length > 0;
+	const openActions = () => {
+		void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+		openMenu([
+			{
+				label: t({ message: "Copy message" }),
+				onPress: () => copyMessage(copyText),
+			},
+			...(onEdit
+				? [{ label: t({ message: "Edit message" }), onPress: onEdit }]
+				: []),
+		]);
+	};
 	return (
 		<View className="items-end gap-1">
 			{automation ? (
@@ -122,7 +148,12 @@ export function UserMessageBubble({
 					</Text>
 				</View>
 			))}
-			<View className="flex-row items-center justify-end gap-2">
+			<Pressable
+				accessible={holdable && !wide}
+				className="flex-row items-center justify-end gap-2"
+				delayLongPress={300}
+				onLongPress={holdable ? openActions : undefined}
+			>
 				{failed ? (
 					<Animated.View
 						accessibilityElementsHidden
@@ -177,13 +208,28 @@ export function UserMessageBubble({
 					{text ? (
 						<Text
 							className="text-foreground text-[17px] leading-[24px]"
-							selectable
+							selectable={!holdable}
 						>
 							{text}
 						</Text>
 					) : null}
 				</OutgoingBubble>
-			</View>
+			</Pressable>
+			{!menuOnLongPress && copyText ? (
+				<View className="-mr-1.5 flex-row items-center">
+					<CopyMessageButton text={copyText} />
+					{onEdit ? (
+						<Pressable
+							accessibilityLabel={t({ message: "Edit message" })}
+							accessibilityRole="button"
+							className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
+							onPress={onEdit}
+						>
+							<Icon as={Pencil} className="text-muted-foreground size-5" />
+						</Pressable>
+					) : null}
+				</View>
+			) : null}
 			{pending ? (
 				<Animated.View exiting={STATUS_OUT}>
 					<Animated.View
