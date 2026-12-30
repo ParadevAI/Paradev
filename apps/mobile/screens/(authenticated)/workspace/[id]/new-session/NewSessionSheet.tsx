@@ -1,47 +1,36 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { presetForAnyHarness } from "@superset/chat/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { randomUUID } from "expo-crypto";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SquareTerminal } from "lucide-react-native";
+import { History, SquareTerminal } from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
-import { getChatTransport } from "@/lib/chat";
-import { errorCopy } from "@/lib/errors";
-import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
+import { hostServiceUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
-import { queryAnswer } from "@/lib/query";
-import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
-import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useLaunchSession } from "../hooks/useLaunchSession";
-import { openDesktopChatTab } from "../utils/openDesktopChatTab";
-import { resumeChat } from "../utils/resumeChat";
-import { listEndedChats } from "./utils/listEndedChats";
+import { ResumeChatList } from "./components/ResumeChatList";
 
 /**
- * Bottom sheet for + when no agents are cached, and for "Resume a chat" — the
- * host's agent presets, a plain shell and the chats to resume. An agent
+ * Bottom sheet for + when no agents are cached — the host's agent presets and a
+ * plain shell — and, with `resume` set, for "Resume a chat". An agent
  * launches with the model and effort the home composer remembered for it,
  * shown under its name so the row says what it starts.
  */
 export function NewSessionSheet() {
 	const { t } = useLingui();
-	const { id } = useLocalSearchParams<{ id: string }>();
+	const { id, resume } = useLocalSearchParams<{
+		id: string;
+		resume?: string;
+	}>();
 	const router = useRouter();
 	const theme = useTheme();
-	const queryClient = useQueryClient();
-	const { workspace, host, cloud, isResolving } = useWorkspaceHost(id ?? null);
+	const { host, cloud, isResolving } = useWorkspaceHost(id ?? null);
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
@@ -51,16 +40,6 @@ export function NewSessionSheet() {
 		hostUrl,
 	});
 	const presets = presetsQuery.data ?? [];
-	const endedChatsQuery = useQuery({
-		queryKey: ["chat-v3", "ended", hostUrl, workspace?.id],
-		enabled: !!hostUrl && !!workspace,
-		queryFn: async () => {
-			if (!hostUrl || !workspace) return [];
-			return listEndedChats(getChatTransport(hostUrl), workspace.id);
-		},
-	});
-	const endedChats = endedChatsQuery.data ?? [];
-	const endedChatsFailed = queryAnswer([endedChatsQuery]) === "failed";
 	const launchDescriptions = useAgentLaunchDescriptions(presetsQuery.data);
 
 	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
@@ -109,38 +88,7 @@ export function NewSessionSheet() {
 		);
 	};
 
-	const resume = async (chat: (typeof endedChats)[number]) => {
-		if (!workspace || !hostUrl || !chat.harnessSessionId) return;
-		if (launchingKey !== null) return;
-		setHeldKey(chat.sessionId);
-		try {
-			const sessionId = await resumeChat({
-				transport: getChatTransport(hostUrl),
-				workspaceId: workspace.id,
-				chat: { ...chat, harnessSessionId: chat.harnessSessionId },
-				commandId: randomUUID(),
-			});
-			openDesktopChatTab(
-				getHostServiceClientByUrl(hostUrl),
-				workspace.id,
-				sessionId,
-			);
-			if (host) {
-				void queryClient.invalidateQueries({
-					queryKey: getHostTerminalsQueryKey(host.machineId),
-				});
-			}
-			router.dismissTo(
-				`/(authenticated)/workspace/${workspace.id}?tab=${sessionId}`,
-			);
-		} catch (error) {
-			setHeldKey(null);
-			Alert.alert(
-				t({ message: "Could not resume the chat" }),
-				errorCopy(error),
-			);
-		}
-	};
+	if (resume) return <ResumeChatList />;
 
 	const spinner = <ActivityIndicator size="small" />;
 
@@ -198,40 +146,15 @@ export function NewSessionSheet() {
 					label={t({ message: "Shell" })}
 					trailing={launchingKey === "shell" ? spinner : undefined}
 					onPress={() => void launch(null)}
-					isLast
 				/>
 			) : null}
-			{endedChats.length > 0 || endedChatsFailed ? (
-				<View className="pt-6">
-					<Text className="text-muted-foreground px-1 pb-2 text-xs font-medium">
-						<Trans>Resume a chat</Trans>
-					</Text>
-					{endedChatsFailed ? (
-						<LoadFailedNotice
-							message={t({ message: "Could not load chats" })}
-							onRetry={() => void endedChatsQuery.refetch()}
-						/>
-					) : null}
-					{endedChats.map((chat, index) => {
-						const agentId = presetForAnyHarness(chat.harness) ?? null;
-						return (
-							<ListRow
-								key={chat.sessionId}
-								icon={
-									<AgentMark
-										agentId={agentId ?? chat.harness}
-										size={19}
-										color={theme.mutedForeground}
-									/>
-								}
-								label={chat.title ?? agentId ?? chat.harness}
-								trailing={launchingKey === chat.sessionId ? spinner : undefined}
-								onPress={() => void resume(chat)}
-								isLast={index === endedChats.length - 1}
-							/>
-						);
-					})}
-				</View>
+			{host ? (
+				<ListRow
+					icon={<History size={19} color={theme.mutedForeground} />}
+					label={t({ message: "Resume a chat" })}
+					onPress={() => router.setParams({ resume: "1" })}
+					isLast
+				/>
 			) : null}
 		</ScrollView>
 	);
