@@ -129,10 +129,6 @@ const config: Configuration = {
 		"!**/*.map",
 		"!**/node_modules/@anthropic-ai/claude-agent-sdk-*/**",
 		"!**/node_modules/@openai/codex*/**",
-		// Linux does not use sharp: see `keepOriginalImages` in the host-service entry.
-		...(process.platform === "linux"
-			? ["!**/node_modules/@img/sharp-*/**"]
-			: []),
 	],
 
 	// Rebuild native modules for Electron's Node.js version

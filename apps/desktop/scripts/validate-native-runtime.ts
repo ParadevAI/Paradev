@@ -355,8 +355,10 @@ function validateParcelWatcherPrepared(): void {
 
 function validateSharpPrepared(): void {
 	const platform = process.env.TARGET_PLATFORM || process.platform;
-	if (platform === "linux") return;
-	const target = `${platform}-${process.env.TARGET_ARCH || process.arch}`;
+	const target =
+		platform === "linux"
+			? "wasm32"
+			: `${platform}-${process.env.TARGET_ARCH || process.arch}`;
 	assertExists(
 		join(projectRoot, "node_modules", "@img", `sharp-${target}`),
 		"Missing platform-specific sharp package. Run `bun run copy:native-modules` first.",

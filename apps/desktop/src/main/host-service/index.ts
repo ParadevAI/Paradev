@@ -121,8 +121,10 @@ async function main(): Promise<void> {
 					`http://127.0.0.1:${env.DESKTOP_VITE_PORT}`,
 				],
 				browserBridge: resolveBrowserBridgeFromEnv(env),
-				// Electron on Linux loads the system GLib, which conflicts with the one in sharp.
-				keepOriginalImages: process.platform === "linux",
+				// The packaged Linux app has a WebAssembly sharp. The native one from
+				// `bun install` conflicts with the GLib that Electron loads.
+				keepOriginalImages:
+					process.platform === "linux" && process.env.NODE_ENV !== "production",
 			},
 			providers: {
 				auth: authProvider,
