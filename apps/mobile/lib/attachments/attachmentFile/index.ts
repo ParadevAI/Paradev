@@ -1,5 +1,6 @@
 export {
 	attachmentSize,
+	discardAttachmentFile,
 	openAttachmentFile,
 	readAttachmentBase64,
 } from "./attachmentFile";
