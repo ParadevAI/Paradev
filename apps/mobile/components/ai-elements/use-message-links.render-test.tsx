@@ -77,6 +77,8 @@ const image = {
 	placement: "block",
 } as never;
 
+const NO_IMAGE = { uri: "data:," };
+
 beforeEach(() => {
 	routes.length = 0;
 	presented.length = 0;
@@ -112,14 +114,14 @@ test("holding a link opens its menu and tells the message", () => {
 	expect([held, menus]).toEqual([1, ["src/app.ts"]]);
 });
 
-test("an image that cannot load keeps its own address, and a tap says what is wrong", async () => {
+test("an image that cannot load is not looked for on the phone, and a tap says what is wrong", async () => {
 	const failing = {
 		loadImage: async () => {
 			throw new Error("no such image");
 		},
 	};
 	const { props } = links(failing);
-	expect(await props.resolveImageSource?.(image)).toBeUndefined();
+	expect(await props.resolveImageSource?.(image)).toEqual(NO_IMAGE);
 	await act(async () =>
 		props.onImagePress?.({ url: "out/a.png", altText: "" }),
 	);
@@ -144,7 +146,7 @@ test("an image waits for the host, and shows its alt text when the host cannot b
 	shown = { ...WORKSPACE, hostStatus: "failed" };
 	rerender();
 	expect(result.current.key).toBe(key + 1);
-	expect(result.current.props.resolveImageSource?.(image)).toBeUndefined();
+	expect(result.current.props.resolveImageSource?.(image)).toEqual(NO_IMAGE);
 
 	shown = WORKSPACE;
 	rerender();

@@ -20,6 +20,9 @@ type LinkProps = Pick<
 const LINKS = { text: WORKSPACE_DEEP_LINK };
 const WORKSPACE_LINKS = { ...LINKS, inlineCode: INLINE_CODE_FILE_PATH };
 
+/** Fails to load, which shows the alt text. The path as written would be looked up on the phone's own disk. */
+const NO_IMAGE = { uri: "data:," };
+
 /** The link and image behaviour of a reply, the same for every platform's renderer. */
 export function useMessageLinks({
 	onLinkLongPress,
@@ -68,18 +71,19 @@ export function useMessageLinks({
 					);
 			},
 			resolveImageSource: ({ url }) => {
-				if (isRemoteUrl(url) || !workspace) return undefined;
+				if (isRemoteUrl(url)) return undefined;
+				if (!workspace) return NO_IMAGE;
 				if (hostStatus === "ready")
 					return workspace.loadImage(url).then(
 						(uri) => ({ uri }),
 						() => {
 							missedImage.current = true;
-							return undefined;
+							return NO_IMAGE;
 						},
 					);
 				missedImage.current = true;
-				// An empty uri is a placeholder; the path as written fails and shows its alt text.
-				return hostStatus === "pending" ? { uri: "" } : undefined;
+				// An empty uri is a placeholder.
+				return hostStatus === "pending" ? { uri: "" } : NO_IMAGE;
 			},
 		},
 	};
