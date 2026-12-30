@@ -46,6 +46,10 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import {
+	type ChatOpenProgress,
+	withSeedAttempts,
+} from "../../hooks/useChatOpenTelemetry";
 import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
 	useListTimingLog,
@@ -112,6 +116,7 @@ export interface ChatSessionViewProps {
 	fresh?: boolean;
 	onFreshEnd?: () => void;
 	notice?: ComponentProps<typeof ChatNotice>;
+	onOpenProgress?: (progress: ChatOpenProgress) => void;
 }
 
 /**
@@ -145,6 +150,7 @@ export const ChatSessionView = forwardRef<
 		fresh = false,
 		onFreshEnd,
 		notice,
+		onOpenProgress,
 	},
 	ref,
 ) {
@@ -152,12 +158,15 @@ export const ChatSessionView = forwardRef<
 	const { organizationId, machineId } = host;
 	const client = useMemo(
 		() =>
-			createChatSessionClient({
-				sessionId,
-				host: { organizationId, machineId },
-				hostUrl,
-			}),
-		[sessionId, organizationId, machineId, hostUrl],
+			withSeedAttempts(
+				createChatSessionClient({
+					sessionId,
+					host: { organizationId, machineId },
+					hostUrl,
+				}),
+				() => onOpenProgress?.({ seedAttempt: true }),
+			),
+		[sessionId, organizationId, machineId, hostUrl, onOpenProgress],
 	);
 	useEffect(() => () => client.close(), [client]);
 
@@ -247,6 +256,29 @@ export const ChatSessionView = forwardRef<
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
+	useEffect(() =>
+		onOpenProgress?.({
+			rowsSource:
+				history.items.size === 0
+					? null
+					: chat.snapshot.items.size === 0
+						? "stored"
+						: chat.status === "ready"
+							? "live"
+							: "memory",
+			empty:
+				chat.history === "loaded" &&
+				(history.items.size === 0 || textRows.length === 0),
+			items: history.items.size,
+			storedItems: stored.snapshot?.items.size ?? null,
+			seedReady: chat.status === "ready",
+			streamOpen: chat.connection === "open",
+		}),
+	);
+	const onRowsDrawn = useCallback(() => {
+		logRowsDrawn();
+		onOpenProgress?.({ rowsDrawn: true });
+	}, [logRowsDrawn, onOpenProgress]);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);
@@ -603,7 +635,7 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
-						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
 					>

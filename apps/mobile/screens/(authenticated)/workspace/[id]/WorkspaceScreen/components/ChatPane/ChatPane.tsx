@@ -5,6 +5,7 @@ import { randomUUID } from "expo-crypto";
 import {
 	forwardRef,
 	useCallback,
+	useEffect,
 	useImperativeHandle,
 	useRef,
 	useState,
@@ -48,7 +49,8 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		ref,
 	) {
 		const { t } = useLingui();
-		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
+		const { sessionId, workspaceId, host, hostUrl, hostReady, onOpenProgress } =
+			view;
 		const answers = hostReady !== false;
 		const [connection, setConnection] = useState(0);
 		const [answered, setAnswered] = useState(answers);
@@ -66,6 +68,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const holdReplacement = useReplacementHold(hostUrl, host);
 		const resume = useCallback(
 			async (chat: { harness: string; harnessSessionId: string }) => {
+				onOpenProgress?.({ resumed: true });
 				const next = await resumeChat({
 					transport: getChatTransport(hostUrl),
 					workspaceId,
@@ -76,7 +79,14 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 				await holdReplacement(next);
 				onReplaced(next);
 			},
-			[hostUrl, workspaceId, sessionId, holdReplacement, onReplaced],
+			[
+				hostUrl,
+				workspaceId,
+				sessionId,
+				holdReplacement,
+				onReplaced,
+				onOpenProgress,
+			],
 		);
 		const recovery = useChatRecovery({
 			check: liveness.check,
@@ -94,6 +104,10 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		});
 		const held = recovery.holding || sessionGone.holding;
 		const stopped = recovery.stopped;
+		useEffect(
+			() => onOpenProgress?.({ promptsHeld: held, stopped: stopped !== null }),
+			[onOpenProgress, held, stopped],
+		);
 		const harness = liveness.check?.session?.harness;
 		const agentConfigId = liveness.check?.session?.agentConfigId ?? undefined;
 

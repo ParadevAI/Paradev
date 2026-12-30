@@ -135,6 +135,7 @@ import {
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
+import { useChatOpenTelemetry } from "../hooks/useChatOpenTelemetry";
 import {
 	useScreenCommitLog,
 	useStateChangeLog,
@@ -972,6 +973,32 @@ export function WorkspaceScreen() {
 			: activeTerminalId;
 	const loadClock = useLoadClock(chatKey, openStart);
 	useScreenCommitLog(loadClock);
+	const boxAnswering = boxAnswers({
+		host: host !== null,
+		terminalsReady,
+		terminalsFailed,
+		waking: sandboxWaking,
+	});
+	const reportOpenProgress = useChatOpenTelemetry({
+		workspaceId: id ?? null,
+		pressedAt: openStart,
+		chatKey,
+		sessionId: activeTerminalId,
+		kind:
+			refusal || archivedCloud || hostCompatibility.incompatible
+				? null
+				: (tabKind ?? (chatPath ? "unknown" : null)),
+		listed: activeRow !== undefined,
+		creating:
+			isCreating ||
+			showsLaunchView(mode) ||
+			(activeTerminalId !== null &&
+				(params.fresh === activeTerminalId ||
+					launch?.sessionId === activeTerminalId)),
+		home: cloud ? "cloud" : isResolving ? null : "host",
+		cloudStatus: cloud?.status ?? null,
+		boxAnswered: cloud !== null && boxAnswering,
+	});
 	const activeChatId = chatOpen ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
 	const chatSettings = useChatComposerSettings({
@@ -1899,17 +1926,9 @@ export function WorkspaceScreen() {
 								cloud={cloud !== null}
 								fresh={params.fresh === activeTerminalId}
 								onFreshEnd={endFresh}
-								hostReady={
-									cloud
-										? boxAnswers({
-												host: true,
-												terminalsReady,
-												terminalsFailed,
-												waking: sandboxWaking,
-											})
-										: undefined
-								}
+								hostReady={cloud ? boxAnswering : undefined}
 								onLaunchEnd={endLaunch}
+								onOpenProgress={reportOpenProgress}
 								placeholder={
 									launch?.sessionId === activeTerminalId
 										? (launchSnapshot ?? undefined)
@@ -1942,6 +1961,7 @@ export function WorkspaceScreen() {
 											: "failed"
 								}
 								key={activeTerminalId}
+								onOpenProgress={reportOpenProgress}
 								onRetryHistory={storedChat.retry}
 								onTap={dismissComposer}
 								notice={unreachableNotice}
