@@ -6460,6 +6460,15 @@ msgstr "リポジトリを読み込めませんでした。"
 msgid "Could not load teams."
 msgstr "チームを読み込めませんでした。"
 
+msgid "Could not load the changes."
+msgstr "変更を読み込めませんでした。"
+
+msgid "Could not load the pull requests."
+msgstr "プルリクエストを読み込めませんでした。"
+
+msgid "Could not load the sessions"
+msgstr "セッションを読み込めませんでした"
+
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
 
@@ -6549,6 +6558,9 @@ msgstr "クラウドワークスペースを記録できませんでした"
 
 msgid "Could not record environment"
 msgstr "環境を保存できませんでした"
+
+msgid "Could not refresh this pull request."
+msgstr "このプルリクエストを更新できませんでした。"
 
 msgid "Could not reinstall {name}"
 msgstr "{name} を再インストールできませんでした"

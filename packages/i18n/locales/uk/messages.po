@@ -6454,6 +6454,15 @@ msgstr "Не вдалося завантажити репозиторії."
 msgid "Could not load teams."
 msgstr "Не вдалося завантажити команди."
 
+msgid "Could not load the changes."
+msgstr "Не вдалося завантажити зміни."
+
+msgid "Could not load the pull requests."
+msgstr "Не вдалося завантажити пул-реквести."
+
+msgid "Could not load the sessions"
+msgstr "Не вдалося завантажити сеанси"
+
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
 
@@ -6543,6 +6552,9 @@ msgstr "Не вдалося зберегти хмарний робочий пр�
 
 msgid "Could not record environment"
 msgstr "Не вдалося зберегти середовище"
+
+msgid "Could not refresh this pull request."
+msgstr "Не вдалося оновити цей пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не вдалося перевстановити {name}"

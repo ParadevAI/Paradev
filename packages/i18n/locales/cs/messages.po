@@ -6460,6 +6460,15 @@ msgstr "Repozitáře se nepodařilo načíst."
 msgid "Could not load teams."
 msgstr "Týmy se nepodařilo načíst."
 
+msgid "Could not load the changes."
+msgstr "Změny se nepodařilo načíst."
+
+msgid "Could not load the pull requests."
+msgstr "Pull requesty se nepodařilo načíst."
+
+msgid "Could not load the sessions"
+msgstr "Relace se nepodařilo načíst"
+
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"
 
@@ -6549,6 +6558,9 @@ msgstr "Nepodařilo se zaznamenat cloudový pracovní prostor"
 
 msgid "Could not record environment"
 msgstr "Prostředí se nepodařilo uložit"
+
+msgid "Could not refresh this pull request."
+msgstr "Tento pull request se nepodařilo obnovit."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} se nepodařilo znovu nainstalovat"

@@ -1,6 +1,5 @@
 import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
 import { useQuery } from "@tanstack/react-query";
-import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { useSession } from "@/lib/auth/client";
 import { apiClient } from "@/lib/trpc/client";
 import type {
@@ -35,21 +34,20 @@ function getPullRequestDetailQueryKey(
  * would answer as whoever the box is.
  */
 export function useWorkspacePullRequestDetail({
-	workspaceId,
 	owner,
 	repo,
 	pullNumber,
+	isResolvingRepo,
+	retryRepo,
 }: {
-	workspaceId: string | null;
 	owner: string | null;
 	repo: string | null;
 	pullNumber: number | null;
+	isResolvingRepo: boolean;
+	retryRepo: () => Promise<unknown>;
 }) {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
-	// Only a route without its own coordinates still waits on the host's project.
-	const { isResolving, sandboxWaking, sandboxUnreachable } =
-		useWorkspaceHost(workspaceId);
 	const ready =
 		organizationId !== null &&
 		owner !== null &&
@@ -79,20 +77,17 @@ export function useWorkspacePullRequestDetail({
 		},
 	});
 
-	const resolvingRepo =
-		(owner === null || repo === null) &&
-		(isResolving || sandboxWaking) &&
-		!sandboxUnreachable;
+	const repoKnown = owner !== null && repo !== null;
 	return {
 		detail: query.data ?? null,
 		// An idle query is not an empty one: while the session or the repository
 		// is still unknown the pull request is unknown, not gone.
 		isLoading: ready
 			? query.isPending
-			: organizationId === null || resolvingRepo,
+			: organizationId === null || (!repoKnown && isResolvingRepo),
 		isRefetching: query.isRefetching,
 		error: query.error,
-		refetch: query.refetch,
+		refetch: repoKnown ? query.refetch : retryRepo,
 	};
 }
 

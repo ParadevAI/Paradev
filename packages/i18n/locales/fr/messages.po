@@ -6460,6 +6460,15 @@ msgstr "Impossible de charger les dépôts."
 msgid "Could not load teams."
 msgstr "Impossible de charger les équipes."
 
+msgid "Could not load the changes."
+msgstr "Impossible de charger les modifications."
+
+msgid "Could not load the pull requests."
+msgstr "Impossible de charger les pull requests."
+
+msgid "Could not load the sessions"
+msgstr "Impossible de charger les sessions"
+
 msgid "Could not load this diff"
 msgstr "Impossible de charger ce diff"
 
@@ -6549,6 +6558,9 @@ msgstr "Impossible d'enregistrer l'espace de travail cloud"
 
 msgid "Could not record environment"
 msgstr "Impossible d'enregistrer l'environnement"
+
+msgid "Could not refresh this pull request."
+msgstr "Impossible d'actualiser cette pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "Impossible de réinstaller {name}"

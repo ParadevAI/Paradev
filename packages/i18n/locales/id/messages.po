@@ -6460,6 +6460,15 @@ msgstr "Tidak dapat memuat repositori."
 msgid "Could not load teams."
 msgstr "Tidak dapat memuat tim."
 
+msgid "Could not load the changes."
+msgstr "Tidak bisa memuat perubahan."
+
+msgid "Could not load the pull requests."
+msgstr "Tidak bisa memuat pull request."
+
+msgid "Could not load the sessions"
+msgstr "Tidak bisa memuat sesi"
+
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"
 
@@ -6549,6 +6558,9 @@ msgstr "Tidak bisa mencatat workspace cloud"
 
 msgid "Could not record environment"
 msgstr "Tidak dapat menyimpan environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Tidak bisa memperbarui pull request ini."
 
 msgid "Could not reinstall {name}"
 msgstr "Tidak bisa memasang ulang {name}"

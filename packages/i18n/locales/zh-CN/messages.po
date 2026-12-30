@@ -6460,6 +6460,15 @@ msgstr "无法加载仓库。"
 msgid "Could not load teams."
 msgstr "无法加载团队。"
 
+msgid "Could not load the changes."
+msgstr "无法加载更改。"
+
+msgid "Could not load the pull requests."
+msgstr "无法加载拉取请求。"
+
+msgid "Could not load the sessions"
+msgstr "无法加载会话"
+
 msgid "Could not load this diff"
 msgstr "无法加载这个差异"
 
@@ -6549,6 +6558,9 @@ msgstr "无法记录云端工作区"
 
 msgid "Could not record environment"
 msgstr "无法保存环境"
+
+msgid "Could not refresh this pull request."
+msgstr "无法刷新此拉取请求。"
 
 msgid "Could not reinstall {name}"
 msgstr "无法重新安装 {name}"

@@ -6460,6 +6460,15 @@ msgstr "Repositorys konnten nicht geladen werden."
 msgid "Could not load teams."
 msgstr "Teams konnten nicht geladen werden."
 
+msgid "Could not load the changes."
+msgstr "Die Änderungen konnten nicht geladen werden."
+
+msgid "Could not load the pull requests."
+msgstr "Die Pull Requests konnten nicht geladen werden."
+
+msgid "Could not load the sessions"
+msgstr "Die Sitzungen konnten nicht geladen werden"
+
 msgid "Could not load this diff"
 msgstr "Dieser Diff konnte nicht geladen werden"
 
@@ -6549,6 +6558,9 @@ msgstr "Cloud-Arbeitsbereich konnte nicht erfasst werden"
 
 msgid "Could not record environment"
 msgstr "Umgebung konnte nicht gespeichert werden"
+
+msgid "Could not refresh this pull request."
+msgstr "Dieser Pull Request konnte nicht aktualisiert werden."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} konnte nicht neu installiert werden"

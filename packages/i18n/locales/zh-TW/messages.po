@@ -6460,6 +6460,15 @@ msgstr "無法載入儲存庫。"
 msgid "Could not load teams."
 msgstr "無法載入團隊。"
 
+msgid "Could not load the changes."
+msgstr "無法載入變更。"
+
+msgid "Could not load the pull requests."
+msgstr "無法載入拉取請求。"
+
+msgid "Could not load the sessions"
+msgstr "無法載入會話"
+
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
 
@@ -6549,6 +6558,9 @@ msgstr "無法記錄雲端工作區"
 
 msgid "Could not record environment"
 msgstr "無法儲存環境"
+
+msgid "Could not refresh this pull request."
+msgstr "無法重新整理此拉取請求。"
 
 msgid "Could not reinstall {name}"
 msgstr "無法重新安裝 {name}"
