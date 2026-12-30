@@ -1122,9 +1122,6 @@ msgstr "{failing} controlli su {total} non superati"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {# file modificato in questo workspace} other {# file modificati in questo workspace}}"
 
-msgid "{fileCount, plural, one {# file} other {# files}}"
-msgstr ""
-
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Modificato # file} other {Modificati # file}}"
 

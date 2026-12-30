@@ -29,7 +29,7 @@ export function QueuedPromptRow({
 	const [draft, setDraft] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
 
-	const { text, label, fileCount, lines } = describePrompt(prompt);
+	const { text, label, fileCount: count, lines } = describePrompt(prompt);
 
 	const save = async () => {
 		if (draft === null || saving) return;
@@ -85,11 +85,11 @@ export function QueuedPromptRow({
 			</Text>
 			<View className="flex-row flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
 				<View className="mr-auto flex-row flex-wrap items-center gap-2">
-					{fileCount > 0 ? (
+					{count > 0 ? (
 						<View className="flex-row items-center gap-1">
 							<Icon as={Paperclip} className="text-muted-foreground size-3.5" />
 							<Text className="text-muted-foreground text-[13px]">
-								<Plural value={fileCount} one="# file" other="# files" />
+								<Plural value={count} one="# file" other="# files" />
 							</Text>
 						</View>
 					) : null}

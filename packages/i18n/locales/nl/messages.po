@@ -1122,9 +1122,6 @@ msgstr "{failing} van {total} checks mislukt"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {# bestand gewijzigd in deze werkruimte} other {# bestanden gewijzigd in deze werkruimte}}"
 
-msgid "{fileCount, plural, one {# file} other {# files}}"
-msgstr ""
-
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# bestand bewerkt} other {# bestanden bewerkt}}"
 

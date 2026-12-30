@@ -1122,9 +1122,6 @@ msgstr "검사 {total}개 중 {failing}개 실패"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {이 워크스페이스에서 변경된 파일 #개} other {이 워크스페이스에서 변경된 파일 #개}}"
 
-msgid "{fileCount, plural, one {# file} other {# files}}"
-msgstr ""
-
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {파일 #개 편집} other {파일 #개 편집}}"
 
