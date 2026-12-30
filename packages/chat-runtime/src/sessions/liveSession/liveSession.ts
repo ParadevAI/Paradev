@@ -810,6 +810,8 @@ export class LiveSession {
 		await this.options.adapter.dispose();
 		await this.pump;
 		this.settleStranded();
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
 	}
 
 	private async run(stream: AsyncIterable<AdapterEvent>): Promise<void> {

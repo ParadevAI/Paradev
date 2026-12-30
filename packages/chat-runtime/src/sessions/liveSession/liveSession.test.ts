@@ -136,6 +136,37 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("closing a chat ends the background tasks that ran in its agent", async () => {
+		const { runtime, sessionId } = startSession({
+			start: [
+				{
+					kind: "session",
+					session: {
+						status: "idle",
+						backgroundTasks: [
+							{
+								id: "b1",
+								kind: "process",
+								name: "bun run dev",
+								canStop: true,
+								startedAtMs: 1,
+							},
+						],
+					},
+				},
+			],
+			turns: [],
+		});
+		const tasks = () =>
+			reduceMany(emptySnapshot(), journalEnvelopes(runtime, sessionId)).session
+				?.backgroundTasks;
+		await waitFor(() => tasks()?.length === 1);
+
+		await runtime.commands.closeSession({ sessionId });
+		expect(tasks()).toEqual([]);
+		await runtime.dispose();
+	});
+
 	test("sends a hidden part to the agent but keeps it off the user message", async () => {
 		const { runtime, sessionId, adapters } =
 			startSessionWithAdapters(SINGLE_TURN);
