@@ -28,7 +28,6 @@ import {
 import { useCloudFilters } from "@/screens/(authenticated)/(home)/hooks/useCloudFilters";
 import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAttention";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
-import { orderWorkspaces } from "@/screens/(authenticated)/(home)/search/utils/workspaceSearch";
 import {
 	isPlaceUnreachable,
 	placeStatus,
@@ -36,8 +35,10 @@ import {
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { scopeReady } from "@/screens/(authenticated)/utils/scopeReady";
+import { orderWorkspaces } from "./utils/orderWorkspaces";
 
-export interface ScopedWorkspaceDetail {
+interface ScopedWorkspaceDetail {
 	placeName: string;
 	projectName: string | null;
 	projectIconUrl: string | null;
@@ -48,7 +49,7 @@ export interface ScopedWorkspaceDetail {
 	pinned: boolean;
 }
 
-export interface ScopedWorkspaces {
+interface ScopedWorkspaces {
 	/** Pinned first, then newest first by the sort. */
 	workspaces: HostWorkspaceItem[];
 	detailOf: (workspace: HostWorkspaceItem) => ScopedWorkspaceDetail;
@@ -87,7 +88,8 @@ export function useScopedWorkspaces(options?: {
 	const archived = cloudScope && cloudFilters.status === "archived";
 	const { workspaces: archivedCloud, isReady: archivedReady } =
 		useArchivedCloudWorkspaces({ enabled: archived });
-	const { byHost: projectsByHost } = useHostsProjects(scopeHosts);
+	const { byHost: projectsByHost, isReady: projectsReady } =
+		useHostsProjects(scopeHosts);
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
 	const { query: hostsQuery, presenceStatus } = useOrgHosts();
 	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
@@ -180,7 +182,9 @@ export function useScopedWorkspaces(options?: {
 			return {
 				placeName: host?.name ?? cloudName,
 				projectName: host
-					? project?.name || noProjectName
+					? workspace.projectId && !project && !projectsReady
+						? null
+						: project?.name || noProjectName
 					: cloudRepoName(cloudRepos, workspace.id),
 				projectIconUrl: host
 					? (project?.iconUrl ?? null)
@@ -201,6 +205,7 @@ export function useScopedWorkspaces(options?: {
 			hostsById,
 			cloudRowsById,
 			projectsById,
+			projectsReady,
 			cloudRepos,
 			cloudName,
 			noProjectName,
@@ -210,18 +215,17 @@ export function useScopedWorkspaces(options?: {
 		],
 	);
 
-	// With no active organization the hosts query stays pending, and that is an answer.
-	const isReady =
-		hasHydrated &&
-		!isLoadingOrganizations &&
-		(!activeOrganizationId || !hostsQuery.isPending) &&
-		(cloudScope
-			? archived
-				? archivedReady
-				: cloudReady
-			: presenceStatus !== "pending" &&
-				hostsReady &&
-				(!cloudInMulti || cloudReady));
+	const isReady = scopeReady({
+		filtersHydrated: hasHydrated,
+		organizationsLoading: isLoadingOrganizations,
+		hasActiveOrganization: Boolean(activeOrganizationId),
+		hostsPending: hostsQuery.isPending,
+		presencePending: presenceStatus === "pending",
+		cloudOnly: cloudScope,
+		cloudIncluded: cloudInMulti,
+		cloudReady: archived ? archivedReady : cloudReady,
+		hostsReady: hostsReady && projectsReady,
+	});
 
 	return {
 		workspaces,

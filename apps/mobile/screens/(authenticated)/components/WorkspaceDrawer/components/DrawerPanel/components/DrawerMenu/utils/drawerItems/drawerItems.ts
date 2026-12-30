@@ -1,6 +1,6 @@
 import type { DrawerWorkspace } from "../../DrawerMenu.types";
 
-export type DrawerItem =
+type DrawerItem =
 	| { kind: "label"; key: string; label: string }
 	| { kind: "divider"; key: string }
 	| { kind: "workspace"; key: string; workspace: DrawerWorkspace };
@@ -11,7 +11,6 @@ const row = (workspace: DrawerWorkspace): DrawerItem => ({
 	workspace,
 });
 
-/** The list rows: pinned workspaces under their label, a divider, then the rest. */
 export function drawerItems(
 	workspaces: readonly DrawerWorkspace[],
 	pinnedLabel: string,

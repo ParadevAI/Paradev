@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
-import { HeaderToolbar } from "@/lib/navigation";
+import { HeaderToolbar, WORKSPACE_ROUTE_NAME } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL } from "@/screens/(authenticated)/(home)/home/components/SectionLabel";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
@@ -16,8 +16,6 @@ import { useScopedWorkspaces } from "@/screens/(authenticated)/hooks/useScopedWo
 import { SearchBar, type SearchBarHandle } from "./components/SearchBar";
 import { SearchResultRow } from "./components/SearchResultRow";
 import { filterWorkspaces } from "./utils/workspaceSearch";
-
-const WORKSPACE_SCREEN = "workspace/[id]/index";
 
 /**
  * The native search bar lives in this sheet, not on the home screen: on a
@@ -75,7 +73,7 @@ export function SearchScreen() {
 			// the whole stack — so close first; the routing queue keeps order.
 			router.back();
 			const { routes, index } = navigation.getState();
-			if (routes[index - 1]?.name === WORKSPACE_SCREEN) {
+			if (routes[index - 1]?.name === WORKSPACE_ROUTE_NAME) {
 				router.replace(`/(authenticated)/workspace/${workspace.id}`);
 			} else {
 				router.push(`/(authenticated)/workspace/${workspace.id}`);

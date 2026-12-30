@@ -1,0 +1,1 @@
+export { scopeReady } from "./scopeReady";

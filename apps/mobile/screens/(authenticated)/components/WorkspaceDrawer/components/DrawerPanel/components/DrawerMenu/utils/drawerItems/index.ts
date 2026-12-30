@@ -1,1 +1,1 @@
-export { type DrawerItem, drawerItems } from "./drawerItems";
+export { drawerItems } from "./drawerItems";

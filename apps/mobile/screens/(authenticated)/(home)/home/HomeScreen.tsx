@@ -43,6 +43,7 @@ import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice"
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { scopeReady } from "@/screens/(authenticated)/utils/scopeReady";
 import { HomeEmptyState } from "./components/HomeEmptyState";
 import {
 	type HomeListContext,
@@ -217,22 +218,18 @@ export function HomeScreen() {
 	);
 	const refreshPresence = useRefreshHostsPresence();
 
-	// An answer, not rows: an offline host and a host with no workspaces both
-	// settle. Decoration is not waited on. With no active organization the
-	// hosts query is disabled and stays pending forever, which is an answer of
-	// its own — waiting on it there left the list spinning permanently.
-	const contentReady =
-		hasHydrated &&
-		!isLoadingOrganizations &&
-		(!activeOrganizationId || !hostsQuery.isPending) &&
-		(cloudScope
-			? showArchived
-				? archivedReady
-				: cloudReady
-			: !presencePending &&
-				workspacesReady &&
-				projectsReady &&
-				(!cloudInMulti || cloudReady));
+	// Decoration is not waited on.
+	const contentReady = scopeReady({
+		filtersHydrated: hasHydrated,
+		organizationsLoading: isLoadingOrganizations,
+		hasActiveOrganization: Boolean(activeOrganizationId),
+		hostsPending: hostsQuery.isPending,
+		presencePending,
+		cloudOnly: cloudScope,
+		cloudIncluded: cloudInMulti,
+		cloudReady: cloudScope && showArchived ? archivedReady : cloudReady,
+		hostsReady: workspacesReady && projectsReady,
+	});
 
 	const hasPainted = useFirstPaint(contentReady);
 

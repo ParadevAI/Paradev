@@ -46,7 +46,7 @@ export function DrawerPanel({
 		[workspaces, detailOf],
 	);
 
-	const leave = (navigate: () => void) => () => {
+	const leave = (navigate: () => void) => {
 		void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 		setOpen(false);
 		navigate();
@@ -62,24 +62,28 @@ export function DrawerPanel({
 					? null
 					: { name: activeOrganization?.name, logo: activeOrganization?.logo }
 			}
-			onOpenWorkspace={(workspaceId) => {
-				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-				setOpen(false);
-				if (workspaceId === activeWorkspaceId) return;
-				// In place: the screen under the drawer changes with no transition.
-				router.setParams({
-					id: workspaceId,
-					tab: undefined,
-					fresh: undefined,
-				} as never);
-			}}
-			onHome={leave(() => router.dismissTo(HOME))}
-			onSearch={leave(() => router.push("/(authenticated)/(home)/search"))}
-			onNewWorkspace={leave(() => {
-				router.dismissTo(HOME);
-				requestComposerFocus();
-			})}
-			onSettings={leave(() => router.push("/(authenticated)/settings"))}
+			onOpenWorkspace={(workspaceId) =>
+				leave(() => {
+					if (workspaceId === activeWorkspaceId) return;
+					// In place: the screen under the drawer changes with no transition.
+					router.setParams({
+						id: workspaceId,
+						tab: undefined,
+						fresh: undefined,
+					});
+				})
+			}
+			onHome={() => leave(() => router.dismissTo(HOME))}
+			onSearch={() =>
+				leave(() => router.push("/(authenticated)/(home)/search"))
+			}
+			onNewWorkspace={() =>
+				leave(() => {
+					router.dismissTo(HOME);
+					requestComposerFocus();
+				})
+			}
+			onSettings={() => leave(() => router.push("/(authenticated)/settings"))}
 		/>
 	);
 }

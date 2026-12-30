@@ -12,9 +12,11 @@ import {
 	sheetHeaderOptions,
 	sheetScreenOptions,
 	VisibleScreens,
+	WORKSPACE_ROUTE_NAME,
 } from "@/lib/navigation";
 import {
-	drawerRouteKeys,
+	drawerRoutes,
+	NO_DRAWER_ROUTES,
 	WorkspaceDrawer,
 } from "@/screens/(authenticated)/components/WorkspaceDrawer";
 import { useWorkspaceDrawerEnabled } from "@/screens/(authenticated)/hooks/useWorkspaceDrawerEnabled";
@@ -22,19 +24,16 @@ import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
 const HOME_SCREEN = "(home)/index";
-const WORKSPACE_SCREEN = "workspace/[id]/index";
 
 export const unstable_settings = { anchor: HOME_SCREEN };
 
 const PARENT_SCREENS = [
-	WORKSPACE_SCREEN,
+	WORKSPACE_ROUTE_NAME,
 	"workspace/[id]/pull-request/[pullRequestId]/index",
 	"pages/index",
 	"pages/[slug]/index",
 	"settings/index",
 ];
-
-const NO_DRAWER_ROUTES: readonly string[] = [];
 
 const pageScreenOptions = {
 	headerShown: true,
@@ -54,7 +53,7 @@ export default function AuthenticatedLayout() {
 	const { t } = useLingui();
 	const { data: session } = useSession();
 	const pathname = usePathname();
-	const drawerOffered = useWorkspaceDrawerEnabled();
+	const drawerEnabled = useWorkspaceDrawerEnabled();
 
 	// Unpaid sessions may only see home (which renders the paywall) and
 	// settings — App Review requires sign-out, org switching, and account
@@ -90,16 +89,14 @@ export default function AuthenticatedLayout() {
 							parents={PARENT_SCREENS}
 						>
 							<WorkspaceDrawer
-								routeKeys={
-									drawerOffered
-										? drawerRouteKeys(
-												state.routes,
-												(key) => descriptors[key]?.options.presentation,
-												WORKSPACE_SCREEN,
-											)
-										: NO_DRAWER_ROUTES
-								}
-								focusedRoute={state.routes[state.index]}
+								{...(drawerEnabled
+									? drawerRoutes(
+											state.routes,
+											state.index,
+											(key) => descriptors[key]?.options.presentation,
+											WORKSPACE_ROUTE_NAME,
+										)
+									: NO_DRAWER_ROUTES)}
 							>
 								{children}
 							</WorkspaceDrawer>
@@ -239,7 +236,7 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
 				<Stack.Screen
-					name={WORKSPACE_SCREEN}
+					name={WORKSPACE_ROUTE_NAME}
 					options={{
 						headerShown: true,
 						headerBackButtonDisplayMode: "minimal",

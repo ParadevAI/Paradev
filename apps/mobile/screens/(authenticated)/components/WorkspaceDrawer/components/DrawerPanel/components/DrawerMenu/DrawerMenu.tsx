@@ -12,7 +12,6 @@ import type { DrawerWorkspace } from "./DrawerMenu.types";
 import { drawerItems } from "./utils/drawerItems";
 
 interface DrawerMenuProps {
-	/** Pinned first. */
 	workspaces: readonly DrawerWorkspace[];
 	/** The list has not answered yet, so an empty one is not "none". */
 	loading: boolean;

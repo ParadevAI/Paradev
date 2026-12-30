@@ -1,3 +1,3 @@
 export { useWorkspaceDrawerOffered } from "./hooks/useWorkspaceDrawerOffered";
-export { drawerRouteKeys } from "./utils/drawerRouteKeys";
+export { drawerRoutes, NO_DRAWER_ROUTES } from "./utils/drawerRoutes";
 export { WorkspaceDrawer } from "./WorkspaceDrawer";
