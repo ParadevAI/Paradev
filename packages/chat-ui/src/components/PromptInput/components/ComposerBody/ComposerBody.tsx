@@ -1216,7 +1216,7 @@ export function ComposerBody({
 				contentEditable={
 					<ContentEditable
 						className={cn(
-							"prompt-input-editor ph-no-capture",
+							"prompt-input-editor",
 							inline && "prompt-input-editor-inline",
 							field && "prompt-input-editor-field",
 						)}
@@ -1229,7 +1229,7 @@ export function ComposerBody({
 						className={cn(
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
-								? "top-[3px] left-0 text-muted-foreground"
+								? "inset-x-0 top-[3px] truncate text-muted-foreground"
 								: field
 									? "top-2 right-3 left-3 line-clamp-2 text-muted-foreground"
 									: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",

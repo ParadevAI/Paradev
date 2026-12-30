@@ -12,4 +12,4 @@ fi
 CONFIG="${1:-Asleep.cfg}"
 METADIR="$(mktemp -d)"
 trap 'rm -rf "$METADIR"' EXIT
-java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -workers 1 -metadir "$METADIR" -config "$CONFIG" Asleep.tla
+java -XX:+UseParallelGC -cp "$JAR" tlc2.TLC -workers "${WORKERS:-1}" -metadir "$METADIR" -config "$CONFIG" Asleep.tla

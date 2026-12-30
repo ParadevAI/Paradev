@@ -47,7 +47,7 @@ export function TelemetrySetting() {
 		!doNotTrack && data !== undefined && enabled !== enabledAtLaunch;
 
 	return (
-		<div className="ph-no-capture flex items-center justify-between gap-6 p-4">
+		<div className="flex items-center justify-between gap-6 p-4">
 			<div className="min-w-0 flex-1 space-y-0.5">
 				<Label htmlFor="telemetry" className="text-sm font-medium">
 					<HighlightText

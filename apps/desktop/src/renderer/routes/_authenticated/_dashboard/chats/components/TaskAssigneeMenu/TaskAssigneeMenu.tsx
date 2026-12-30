@@ -10,7 +10,7 @@ import {
 import { LuUser } from "react-icons/lu";
 import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
-import { TASK_CHIP } from "../TaskStatusMenu";
+import { PANEL_CHIP_BUTTON } from "../../constants";
 
 function Face({ assignee }: { assignee: TaskAssignee }) {
 	return assignee.kind === "dev" ? (
@@ -36,7 +36,7 @@ export function TaskAssigneeMenu({
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<button type="button" className={TASK_CHIP}>
+				<button type="button" className={PANEL_CHIP_BUTTON}>
 					{assignee ? (
 						<>
 							<Face assignee={assignee} />

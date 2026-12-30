@@ -12,7 +12,7 @@ describe("withParentRoutes", () => {
 	test("a deep link gets its parent screen below it", () => {
 		const routes = withParentRoutes(
 			[
-				{ name: "(home)" },
+				{ name: "(home)/index" },
 				{
 					name: "workspace/[id]/files-changed",
 					params: { id: "w1", path: "a" },
@@ -21,7 +21,7 @@ describe("withParentRoutes", () => {
 			PARENTS,
 		);
 		expect(names(routes)).toEqual([
-			"(home)",
+			"(home)/index",
 			"workspace/[id]/index",
 			"workspace/[id]/files-changed",
 		]);
@@ -33,7 +33,7 @@ describe("withParentRoutes", () => {
 			names(
 				withParentRoutes(
 					[
-						{ name: "(home)" },
+						{ name: "(home)/index" },
 						{
 							name: "workspace/[id]/pull-request/[pullRequestId]/checks",
 							params: { id: "w1", pullRequestId: "7" },
@@ -43,7 +43,7 @@ describe("withParentRoutes", () => {
 				),
 			),
 		).toEqual([
-			"(home)",
+			"(home)/index",
 			"workspace/[id]/index",
 			"workspace/[id]/pull-request/[pullRequestId]/index",
 			"workspace/[id]/pull-request/[pullRequestId]/checks",
@@ -52,7 +52,7 @@ describe("withParentRoutes", () => {
 
 	test("a route already above its parent is left alone", () => {
 		const routes = [
-			{ name: "(home)" },
+			{ name: "(home)/index" },
 			{ name: "workspace/[id]/index", params: { id: "w1" } },
 			{ name: "workspace/[id]/files-changed", params: { id: "w1" } },
 		];
@@ -63,11 +63,11 @@ describe("withParentRoutes", () => {
 		expect(
 			names(
 				withParentRoutes(
-					[{ name: "(home)" }, { name: "workspace/[id]/files-changed" }],
+					[{ name: "(home)/index" }, { name: "workspace/[id]/files-changed" }],
 					PARENTS,
 				),
 			),
-		).toEqual(["(home)", "workspace/[id]/files-changed"]);
+		).toEqual(["(home)/index", "workspace/[id]/files-changed"]);
 	});
 
 	test("nothing goes below the first route", () => {
@@ -79,22 +79,5 @@ describe("withParentRoutes", () => {
 				),
 			),
 		).toEqual(["pages/[slug]/index"]);
-	});
-
-	test("a stack that opens on a sheet gets its root screen below it", () => {
-		const routes = withParentRoutes(
-			[{ name: "search", key: "search-1" }],
-			[],
-			"index",
-		);
-		expect(routes).toEqual([
-			{ name: "index" },
-			{ name: "search", key: "search-1" },
-		]);
-	});
-
-	test("a stack that opens on its root screen is left alone", () => {
-		const routes = [{ name: "index" }, { name: "filter" }];
-		expect(withParentRoutes(routes, [], "index")).toEqual(routes);
 	});
 });

@@ -12,6 +12,7 @@ import {
 	pullRequestDiffQueryKey,
 	pullRequestStackQueryKey,
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient";
+import { placeInTabs } from "renderer/routes/_authenticated/_dashboard/utils/placeInTabs";
 import { fn } from "storybook/test";
 import { useDefaultPaneActions } from "../../../../hooks/useDefaultPaneActions";
 import { usePaneRegistry } from "../../../../hooks/usePaneRegistry";
@@ -20,7 +21,6 @@ import { BrowserToolbar } from "../../../../hooks/usePaneRegistry/components/Bro
 import { DesktopPane } from "../../../../hooks/usePaneRegistry/components/DesktopPane";
 import { TerminalSessionEndedFooter } from "../../../../hooks/usePaneRegistry/components/TerminalPane/components/TerminalSessionEndedFooter";
 import { useTerminalLauncher } from "../../../../hooks/useTerminalLauncher";
-import { placeInTabs } from "../../../../hooks/useWorkspacePaneLayout/utils/placeInTabs";
 import { RightPaneLinkTargetProvider } from "../../../../providers/RightPaneLinkTargetProvider";
 import { TabStatuses } from "../../../../providers/WorkspaceTabStatusProvider/WorkspaceTabStatusProvider";
 import { FileDocumentStoreProvider } from "../../../../state/fileDocumentStore";

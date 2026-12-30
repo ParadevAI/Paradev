@@ -1,11 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { useHotkey } from "renderer/hotkeys";
+import { useRightPaneMode } from "renderer/routes/_authenticated/_dashboard/hooks/useRightPaneMode";
 import {
 	forgetAgentSidebar,
 	noteUserSidebarChange,
 } from "renderer/stores/agent-sidebar-reveal";
 import { useRightSidebarToggleIntent } from "renderer/stores/right-sidebar-toggle-intent";
-import { useRightPaneMode } from "./hooks/useRightPaneMode";
 import { useWorkspaceRightSidebarOpen } from "./hooks/useWorkspaceRightSidebarOpen";
 
 export function useWorkspaceRightPane({

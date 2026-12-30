@@ -1,6 +1,11 @@
 import * as Sentry from "@sentry/nextjs";
 import { acceptsUserToken } from "@superset/auth/account-access";
-import { auth, getRequestSession, type Session } from "@superset/auth/server";
+import {
+	adminMcpUrl,
+	auth,
+	getRequestSession,
+	type Session,
+} from "@superset/auth/server";
 import { db } from "@superset/db/client";
 import * as authSchema from "@superset/db/schema/auth";
 import { CLI_OAUTH_CLIENT_IDS } from "@superset/shared/constants";
@@ -27,26 +32,22 @@ function looksLikeJwt(token: string): boolean {
 	return parts.length === 3 && parts.every(Boolean);
 }
 
-async function sessionFromOAuthBearer(
+async function sessionFromUserToken(
 	headers: Headers,
+	audience: string[],
+	isTrustedClient: (clientId: string) => boolean,
 ): Promise<Session | null> {
 	const authorization = headers.get("authorization");
 	const match = authorization?.match(/^Bearer\s+(.+)$/i);
 	const token = match?.[1];
 	if (!token || !looksLikeJwt(token)) return null;
 
-	const payload = await verifyUserBearer(
-		token,
-		apiUrl,
-		acceptedAudiences(apiUrl),
-	);
+	const payload = await verifyUserBearer(token, apiUrl, audience);
 	if (!payload || !(await acceptsUserToken(payload))) return null;
 
 	const authorizedClientId =
 		typeof payload.azp === "string" ? payload.azp : null;
-	if (authorizedClientId && !TRUSTED_API_CLIENTS.has(authorizedClientId)) {
-		return null;
-	}
+	if (authorizedClientId && !isTrustedClient(authorizedClientId)) return null;
 
 	const userId = payload.sub;
 	const user = await db.query.users.findFirst({
@@ -78,6 +79,19 @@ async function sessionFromOAuthBearer(
 		},
 	} as unknown as Session;
 }
+
+const sessionFromOAuthBearer = (headers: Headers) =>
+	sessionFromUserToken(headers, acceptedAudiences(apiUrl), (clientId) =>
+		TRUSTED_API_CLIENTS.has(clientId),
+	);
+
+/**
+ * The person behind a token issued for the admin MCP server. Its clients
+ * register themselves, so any client id is accepted: use it only where the
+ * admin MCP server calls on, never in `createContext`.
+ */
+export const sessionFromAdminMcpToken = async (headers: Headers) =>
+	adminMcpUrl ? sessionFromUserToken(headers, [adminMcpUrl], () => true) : null;
 
 /**
  * A cloud workspace calling for itself. The credential arrives on the header

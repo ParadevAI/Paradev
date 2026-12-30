@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Input } from "@superset/ui/input";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 interface NameSectionProps {
@@ -23,12 +23,17 @@ export function NameSection({
 }: NameSectionProps) {
 	const { t } = useLingui();
 	const [value, setValue] = useState(currentName);
+	const cancelledRef = useRef(false);
 
 	useEffect(() => {
 		setValue(currentName);
 	}, [currentName]);
 
 	const commit = () => {
+		if (cancelledRef.current) {
+			cancelledRef.current = false;
+			return;
+		}
 		const trimmed = value.trim();
 		if (!trimmed) {
 			setValue(currentName);
@@ -53,16 +58,20 @@ export function NameSection({
 			value={value}
 			disabled={!canRename}
 			onChange={(e) => setValue(e.target.value)}
+			onFocus={() => {
+				cancelledRef.current = false;
+			}}
 			onBlur={commit}
 			onKeyDown={(e) => {
 				if (e.key === "Enter") {
 					e.preventDefault();
-					(e.target as HTMLInputElement).blur();
+					e.currentTarget.blur();
 				}
 				if (e.key === "Escape") {
 					e.preventDefault();
+					cancelledRef.current = true;
 					setValue(currentName);
-					(e.target as HTMLInputElement).blur();
+					e.currentTarget.blur();
 				}
 			}}
 			placeholder={t({

@@ -1,48 +1,43 @@
 import { expect, test } from "bun:test";
-import { appendFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { appendFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { STORY_COVERAGE_BLOCKS } from "../.storybook/checks/config";
-import { NO_STORY_ALLOWED } from "./allowList";
+import { MOBILE_NO_STORY_ALLOWED, NO_STORY_ALLOWED } from "./allowList";
+import { componentFolders, REPO_ROOT } from "./componentFolders";
 
-const REPO_ROOT = join(import.meta.dir, "../../..");
 const CHAT_PANE =
 	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components";
-const CHAT_ROOTS = [
-	`${CHAT_PANE}/ChatSession`,
-	`${CHAT_PANE}/ChatPane`,
-	`${CHAT_PANE}/ChatPaneTitle`,
-	"apps/desktop/src/renderer/routes/_authenticated/_dashboard/chats",
-	"packages/chat-ui/src",
+
+const AREAS: {
+	name: string;
+	roots: string[];
+	allowed: Record<string, string>;
+}[] = [
+	{
+		name: "chat",
+		roots: [
+			`${CHAT_PANE}/ChatSession`,
+			`${CHAT_PANE}/ChatPane`,
+			`${CHAT_PANE}/ChatPaneTitle`,
+			"apps/desktop/src/renderer/routes/_authenticated/_dashboard/chats",
+			"packages/chat-ui/src",
+		],
+		allowed: NO_STORY_ALLOWED,
+	},
+	{
+		name: "mobile",
+		roots: [
+			"apps/mobile/components",
+			"apps/mobile/screens",
+			"apps/mobile/modules",
+		],
+		allowed: MOBILE_NO_STORY_ALLOWED,
+	},
 ];
 
-function isComponentFolder(folder: string, files: string[]): boolean {
-	const name = basename(folder);
-	return /^[A-Z]/.test(name) && files.includes(`${name}.tsx`);
-}
-
-function componentFolders(
-	folder: string,
-): { path: string; hasStory: boolean }[] {
-	const entries = readdirSync(folder);
-	const found = isComponentFolder(folder, entries)
-		? [
-				{
-					path: relative(REPO_ROOT, folder),
-					hasStory: entries.some((entry) => entry.endsWith(".stories.tsx")),
-				},
-			]
-		: [];
-	for (const entry of entries) {
-		const child = join(folder, entry);
-		if (entry === "providers" || entry === "node_modules") continue;
-		if (statSync(child).isDirectory()) found.push(...componentFolders(child));
-	}
-	return found;
-}
-
-function report(missing: string[], staleAllowed: string[]) {
+function report(area: string, missing: string[], staleAllowed: string[]) {
 	const lines = [
-		`Story coverage (report only): ${missing.length} chat component folders have no story. Set STORY_COVERAGE_BLOCKS in apps/storybook/.storybook/checks/config.ts to make this fail.`,
+		`Story coverage (report only): ${missing.length} ${area} component folders have no story. Set STORY_COVERAGE_BLOCKS in apps/storybook/.storybook/checks/config.ts to make this fail.`,
 		...missing.map((path) => `  ${path}`),
 	];
 	if (staleAllowed.length > 0) {
@@ -57,9 +52,9 @@ function report(missing: string[], staleAllowed: string[]) {
 	appendFileSync(
 		summaryFile,
 		[
-			"## Story coverage (report only)",
+			`## Story coverage: ${area} (report only)`,
 			"",
-			`${missing.length} chat component folders have no story.`,
+			`${missing.length} ${area} component folders have no story.`,
 			"",
 			"<details><summary>Folders</summary>",
 			"",
@@ -72,24 +67,31 @@ function report(missing: string[], staleAllowed: string[]) {
 	);
 }
 
-test("every chat component folder has a story or a named blocker", () => {
-	const folders = CHAT_ROOTS.flatMap((root) =>
+test.each(
+	AREAS,
+)("every $name component folder has a story or a named blocker", ({
+	name,
+	roots,
+	allowed,
+}) => {
+	const folders = roots.flatMap((root) =>
 		componentFolders(join(REPO_ROOT, root)),
 	);
 	const missing = folders
-		.filter((folder) => !folder.hasStory && !(folder.path in NO_STORY_ALLOWED))
+		.filter((folder) => !folder.hasStory && !(folder.path in allowed))
 		.map((folder) => folder.path);
-	const staleAllowed = Object.keys(NO_STORY_ALLOWED).filter(
+	const staleAllowed = Object.keys(allowed).filter(
 		(path) =>
 			!existsSync(join(REPO_ROOT, path)) ||
 			folders.some((folder) => folder.path === path && folder.hasStory),
 	);
 
-	for (const [path, blocker] of Object.entries(NO_STORY_ALLOWED)) {
+	expect(folders).not.toEqual([]);
+	for (const [path, blocker] of Object.entries(allowed)) {
 		expect(blocker.trim(), `blocker for ${path}`).not.toBe("");
 	}
 	if (missing.length > 0 || staleAllowed.length > 0) {
-		report(missing, staleAllowed);
+		report(name, missing, staleAllowed);
 	}
 	if (STORY_COVERAGE_BLOCKS) {
 		expect(missing).toEqual([]);

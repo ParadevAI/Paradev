@@ -32,6 +32,8 @@ export function BoardCardBody({
 } & React.ComponentPropsWithRef<"button">) {
 	const now = useNow(60_000);
 	const { t } = useLingui();
+	const asleepLabel =
+		workspace.sandbox?.status === "asleep" ? t(workspace.sandbox.label) : null;
 	const { formatCompactRelativeTime } = useFormat();
 	const isDone = workspace.pr?.state === "merged";
 	const isLocalWorkspace = workspace.type === "local";
@@ -86,9 +88,12 @@ export function BoardCardBody({
 				{workspace.hostType === "cloud" ? (
 					<span
 						className="flex min-w-0 shrink items-center gap-1"
-						title={t({ message: "Cloud workspace" })}
+						title={asleepLabel ?? t({ message: "Cloud workspace" })}
 					>
-						<CloudGlyph className="size-3 shrink-0" />
+						<CloudGlyph
+							className="size-3 shrink-0"
+							state={asleepLabel ? "asleep" : "on"}
+						/>
 						<span className="truncate">{workspace.hostName}</span>
 					</span>
 				) : workspace.hostType === "remote-device" ? (

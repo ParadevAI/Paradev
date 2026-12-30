@@ -1,11 +1,12 @@
 import { LuBox } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { CloudWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceStatus";
+import { useNotificationStore } from "renderer/stores/notifications";
 
 interface TaskWorkspaceRowProps {
 	workspace: Pick<
 		CloudWorkspaceRow,
-		"name" | "status" | "agentStatus" | "agentStatusAt"
+		"id" | "name" | "status" | "failureReason" | "agentStatus" | "agentStatusAt"
 	>;
 	now: Date;
 	onOpen: () => void;
@@ -16,6 +17,9 @@ export function TaskWorkspaceRow({
 	now,
 	onOpen,
 }: TaskWorkspaceRowProps) {
+	const seenAt = useNotificationStore(
+		(state) => state.workspaceSeenAt[workspace.id],
+	);
 	return (
 		<button
 			type="button"
@@ -25,7 +29,7 @@ export function TaskWorkspaceRow({
 			<LuBox className="size-3.5 shrink-0 text-muted-foreground" />
 			<span className="min-w-0 flex-1 truncate">{workspace.name}</span>
 			<span className="flex shrink-0 text-muted-foreground">
-				<CloudWorkspaceStatus workspace={workspace} isRead now={now} />
+				<CloudWorkspaceStatus workspace={workspace} seenAt={seenAt} now={now} />
 			</span>
 		</button>
 	);

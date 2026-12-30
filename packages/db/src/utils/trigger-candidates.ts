@@ -5,9 +5,9 @@ import {
 	automations,
 	automationTriggers,
 } from "../schema";
-import { automationActorId } from "./automation-actor";
+import { triggerActorId } from "./automation-actor";
 
-/** The triggers of enabled automations an event may satisfy, each with the person its automation acts as. */
+/** The triggers of enabled automations an event may satisfy, each with the person it acts as. */
 export function findTriggerCandidates(params: {
 	organizationId: string;
 	kind: AutomationTriggerKind;
@@ -22,7 +22,7 @@ export function findTriggerCandidates(params: {
 			config: automationTriggers.config,
 			connectionId: automationTriggers.connectionId,
 			automationId: automations.id,
-			ownerUserId: automationActorId,
+			ownerUserId: triggerActorId,
 		})
 		.from(automationTriggers)
 		.innerJoin(automations, eq(automations.id, automationTriggers.automationId))
@@ -37,9 +37,7 @@ export function findTriggerCandidates(params: {
 				params.triggerId
 					? eq(automationTriggers.id, params.triggerId)
 					: undefined,
-				params.ownerUserId
-					? eq(automationActorId, params.ownerUserId)
-					: undefined,
+				params.ownerUserId ? eq(triggerActorId, params.ownerUserId) : undefined,
 				params.integrationConnectionId
 					? or(
 							isNull(automationTriggers.connectionId),

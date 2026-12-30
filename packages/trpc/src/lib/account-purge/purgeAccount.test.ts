@@ -278,6 +278,16 @@ describe("purgeAccount", () => {
 		expect(connectionDeletes[0]?.params).toEqual([USER_ID, "user"]);
 	});
 
+	test("deletes the person's public handle and leaderboard data", async () => {
+		await purge();
+
+		for (const table of ["handles", "leaderboard_participants"]) {
+			expect(tombstoneDeletes.filter((entry) => entry.table === table)).toEqual(
+				[{ table, sql: `"${table}"."user_id" = $1`, params: [USER_ID] }],
+			);
+		}
+	});
+
 	test("pauses the automations of the person's own Devs", async () => {
 		await purgeAccount(USER_ID);
 

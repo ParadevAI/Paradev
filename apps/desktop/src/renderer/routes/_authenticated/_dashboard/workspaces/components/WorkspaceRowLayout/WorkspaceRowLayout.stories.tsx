@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LuArchive } from "react-icons/lu";
+import { cloudRowDisplayState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ArchivedWorkspaceRowView } from "../ArchivedWorkspacesList/components/ArchivedWorkspaceRow/components/ArchivedWorkspaceRowView";
 import { WorkspaceDiffStats } from "../WorkspaceDiffStats";
@@ -53,6 +54,26 @@ export const ActiveAndArchived: Story = {
 		await expect(first.getBoundingClientRect().x).toBe(
 			second.getBoundingClientRect().x,
 		);
+	},
+};
+
+export const Asleep: Story = {
+	args: {
+		workspace: {
+			...workspace,
+			hostType: "cloud",
+			sandbox: cloudRowDisplayState({
+				status: "asleep",
+				failureReason: null,
+				agentStatus: null,
+				agentStatusAt: null,
+			}).sandbox,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByTitle("Cloud workspace: asleep"),
+		).toBeVisible();
 	},
 };
 

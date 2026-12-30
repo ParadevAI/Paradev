@@ -137,12 +137,15 @@ describe("a helper's dev tool", () => {
 			["task", "list"],
 			["task", "show", "t1"],
 			["file", "list"],
+			["thread", "list"],
+			["thread", "read", "3f2a81c0"],
 		])
 			expect(refuseCommand(args)).toBeNull();
 		for (const args of [
 			["reply", "hi"],
 			["task", "done", "t1"],
 			["ask", "x"],
+			["thread", "stop", "3f2a81c0"],
 		])
 			expect(refuseCommand(args)).toContain("can only read");
 	});

@@ -1,99 +1,55 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
+import type { Dev } from "@superset/chats-core";
 import { useFormat } from "@superset/i18n/react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { LuEllipsis, LuPause, LuPlay, LuTrash2, LuZap } from "react-icons/lu";
+import { LuZap } from "react-icons/lu";
 import {
 	describeTrigger,
 	triggerProvider,
 } from "../../../../../../utils/describeTrigger";
-import type { ChatTrigger } from "../../ChatTriggersPage";
+import type { ChatTrigger } from "../../../../types";
+import { TriggerMenu } from "../../../TriggerMenu";
 import { TriggerRowButton } from "../TriggerRowButton";
 
 interface TriggerRowProps {
 	trigger: ChatTrigger;
-	/** The Dev it wakes, where the chat has several. */
-	devName: string | null;
-	/** A change to it is on its way. */
-	isBusy: boolean;
+	dev: Dev | undefined;
 	onOpen: () => void;
-	onPause: () => void;
-	onResume: () => void;
-	onRemove: () => void;
+	onChanged: () => void;
 }
 
-/** One trigger: its app and account, or its schedule in words, and how many events came in today. */
 export function TriggerRow({
 	trigger,
-	devName,
-	isBusy,
+	dev,
 	onOpen,
-	onPause,
-	onResume,
-	onRemove,
+	onChanged,
 }: TriggerRowProps) {
-	const { t, i18n } = useLingui();
+	const { t } = useLingui();
 	const { formatNumber } = useFormat();
-	const { title, enabled, source, more, labels, today, canChange } = trigger;
-	const provider = source && triggerProvider(source.kind);
-	const count = formatNumber(today);
-	const app =
-		provider &&
-		(typeof provider.label === "string"
-			? provider.label
-			: i18n._(provider.label));
-	const from =
-		source?.kind === "schedule"
-			? [describeTrigger(source, labels)]
-			: [app ?? source?.kind, source?.account];
+	const { title, enabled, source, more, labels, canChange } = trigger;
+	const count = formatNumber(trigger.today);
 	return (
 		<li
 			aria-label={title}
-			className="flex items-center rounded-lg pr-2 hover:bg-fill-hover"
+			className="group flex items-center rounded-lg pr-1 hover:bg-fill-hover"
 		>
 			<TriggerRowButton
-				icon={provider?.icon ?? LuZap}
+				icon={(source && triggerProvider(source.kind)?.icon) ?? LuZap}
 				title={title}
-				details={[
-					devName,
-					...from,
+				facts={[
+					enabled && t({ message: `${count} today` }),
 					more > 0 && t({ message: `+${more} more` }),
-					enabled ? t({ message: `${count} today` }) : t({ message: "Paused" }),
+					source && describeTrigger(source, labels),
 				]}
+				dev={dev}
 				isMuted={!enabled}
 				onOpen={onOpen}
 			/>
 			{canChange && (
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						disabled={isBusy}
-						aria-label={t({ message: `Actions for ${title}` })}
-						className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-selected hover:text-foreground disabled:opacity-50 data-[state=open]:bg-fill-selected data-[state=open]:text-foreground"
-					>
-						<LuEllipsis className="size-4" />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end">
-						{enabled ? (
-							<DropdownMenuItem onSelect={onPause}>
-								<LuPause className="size-4" />
-								<Trans>Pause</Trans>
-							</DropdownMenuItem>
-						) : (
-							<DropdownMenuItem onSelect={onResume}>
-								<LuPlay className="size-4" />
-								<Trans>Resume</Trans>
-							</DropdownMenuItem>
-						)}
-						<DropdownMenuItem variant="destructive" onSelect={onRemove}>
-							<LuTrash2 className="size-4" />
-							<Trans>Remove</Trans>
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
+				<TriggerMenu
+					trigger={trigger}
+					onSettled={onChanged}
+					className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+				/>
 			)}
 		</li>
 	);

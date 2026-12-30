@@ -1,0 +1,37 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "monday",
+	"version": "1.0.0",
+	"description": "Work in monday.com: find and read boards, items and docs, create and update items, post updates, and manage workspaces, forms and dashboards.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": [
+		"monday",
+		"monday.com",
+		"boards",
+		"items",
+		"project-management",
+		"productivity"
+	],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "monday.com",
+				"category": "Productivity",
+				"icon": "monday"
+			},
+			"connector": {
+				"slug": "monday_mcp"
+			},
+			"mcp": {
+				"type": "streamable-http",
+				"url": "https://mcp.monday.com/mcp"
+			}
+		}
+	}
+}

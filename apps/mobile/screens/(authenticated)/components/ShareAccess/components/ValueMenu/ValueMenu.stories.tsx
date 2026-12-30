@@ -39,3 +39,5 @@ export const Foreground: Story = {
 export const Ellipsis: Story = {
 	args: { label: undefined, a11yLabel: "More options for Diego Alvarez" },
 };
+
+export const Disabled: Story = { args: { disabled: true } };
