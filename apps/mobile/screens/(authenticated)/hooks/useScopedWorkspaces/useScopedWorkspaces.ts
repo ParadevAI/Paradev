@@ -46,6 +46,8 @@ interface ScopedWorkspaceDetail {
 	projectIconUrl: string | null;
 	attention: TerminalAttention | null;
 	creating: boolean;
+	/** As on a Home row: the newest activity of the workspace and its sessions. */
+	lastActiveAt: number | null;
 	/** Its machine cannot answer: listed, but not openable. */
 	unreachable: boolean;
 	pinned: boolean;
@@ -177,6 +179,11 @@ export function useScopedWorkspaces(options?: {
 				!host && cloudRepos.status === "success"
 					? cloudRepos.byWorkspace.get(workspace.id)?.fullName
 					: undefined;
+			const activity = workspaceSortTime(
+				workspace,
+				"active",
+				terminalsByWorkspace.get(workspace.id)?.map((row) => row.ts),
+			);
 			return {
 				placeName: host?.name ?? cloudName,
 				projectName: host
@@ -193,6 +200,11 @@ export function useScopedWorkspaces(options?: {
 					? rowAttention.cloud(cloudRow)
 					: rowAttention.host(workspace),
 				creating: cloudRow?.status === "provisioning",
+				lastActiveAt: cloudRow
+					? (cloudRow.agentStatusAt?.getTime() ?? null)
+					: activity > 0
+						? activity
+						: null,
 				unreachable:
 					!!host &&
 					isPlaceUnreachable(placeStatus(host.isOnline, presenceStatus)),
@@ -204,6 +216,7 @@ export function useScopedWorkspaces(options?: {
 			cloudRowsById,
 			projectsById,
 			projectsReady,
+			terminalsByWorkspace,
 			cloudRepos,
 			cloudName,
 			noProjectName,

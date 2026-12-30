@@ -39,6 +39,7 @@ export function DrawerPanel({
 					},
 					attention: detail.attention,
 					creating: detail.creating,
+					lastActiveAt: detail.lastActiveAt,
 					unreachable: detail.unreachable,
 					pinned: detail.pinned,
 				};

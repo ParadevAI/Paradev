@@ -8,6 +8,7 @@ export interface DrawerWorkspace {
 	avatar: { name: string; iconUrl: string | null };
 	attention: TerminalAttention | null;
 	creating: boolean;
+	lastActiveAt: number | null;
 	unreachable: boolean;
 	pinned: boolean;
 }

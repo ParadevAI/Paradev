@@ -3,12 +3,14 @@ import { Plus, Search } from "lucide-react-native";
 import { useMemo } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import type { QueryAnswer } from "@/lib/query";
+import { SectionLabel } from "@/screens/(authenticated)/(home)/home/components/SectionLabel";
 import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { OrganizationAvatar } from "@/screens/(authenticated)/components/OrganizationAvatar";
-import { DrawerButton } from "./components/DrawerButton";
 import { DrawerHomeRow } from "./components/DrawerHomeRow";
 import { DrawerRow } from "./components/DrawerRow";
 import type { DrawerWorkspace } from "./DrawerMenu.types";
@@ -56,43 +58,54 @@ export function DrawerMenu({
 			style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }}
 		>
 			<View className="flex-row items-center justify-between px-4 pb-2">
-				<DrawerButton
-					icon={Search}
+				<Button
+					variant="secondary"
+					size="icon"
+					className="rounded-full"
 					accessibilityLabel={t({ message: "Search workspaces" })}
 					onPress={onSearch}
-					phLabel="drawer-search"
-				/>
-				<DrawerButton
-					icon={Plus}
+					hitSlop={6}
+					ph-label="drawer-search"
+				>
+					<Icon
+						as={Search}
+						className="text-foreground size-5"
+						strokeWidth={1.75}
+					/>
+				</Button>
+				<Button
+					variant="secondary"
+					size="icon"
+					className="rounded-full"
 					accessibilityLabel={t({ message: "New workspace" })}
 					onPress={onNewWorkspace}
-					phLabel="drawer-new-workspace"
-				/>
+					hitSlop={6}
+					ph-label="drawer-new-workspace"
+				>
+					<Icon
+						as={Plus}
+						className="text-foreground size-5"
+						strokeWidth={1.75}
+					/>
+				</Button>
 			</View>
 			<FlatList
 				className="flex-1"
-				contentContainerClassName="px-2 pb-4"
+				contentContainerClassName="pb-4"
 				data={items}
 				keyExtractor={(item) => item.key}
 				ListHeaderComponent={
 					<>
 						<DrawerHomeRow onPress={onHome} />
-						<View className="bg-border mx-3 my-2 h-px" />
+						<View className="bg-border mx-4 my-2 h-px" />
 					</>
 				}
 				renderItem={({ item }) => {
 					if (item.kind === "label") {
-						return (
-							<Text
-								accessibilityRole="header"
-								className="text-muted-foreground px-3 pb-1 pt-3 text-[14px]"
-							>
-								{item.label}
-							</Text>
-						);
+						return <SectionLabel label={item.label} first />;
 					}
 					if (item.kind === "divider") {
-						return <View className="bg-border mx-3 my-2 h-px" />;
+						return <View className="bg-border mx-4 my-2 h-px" />;
 					}
 					return (
 						<DrawerRow
@@ -136,10 +149,10 @@ export function DrawerMenu({
 						<OrganizationAvatar
 							name={organization.name}
 							logo={organization.logo}
-							size={30}
+							size={26}
 						/>
 						<Text
-							className="min-w-0 shrink text-[17px] font-medium"
+							className="min-w-0 shrink text-base font-semibold"
 							numberOfLines={1}
 						>
 							{organization.name ?? t({ message: "Organization" })}

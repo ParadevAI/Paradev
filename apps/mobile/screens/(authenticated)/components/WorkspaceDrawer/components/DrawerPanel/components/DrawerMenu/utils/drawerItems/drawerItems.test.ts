@@ -9,6 +9,7 @@ const workspace = (id: string, pinned = false): DrawerWorkspace => ({
 	avatar: { name: id, iconUrl: null },
 	attention: null,
 	creating: false,
+	lastActiveAt: null,
 	unreachable: false,
 	pinned,
 });
