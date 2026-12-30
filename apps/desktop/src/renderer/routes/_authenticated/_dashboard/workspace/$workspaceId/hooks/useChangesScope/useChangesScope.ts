@@ -93,7 +93,7 @@ export function useChangesScope(workspaceId: string): ChangesScope {
 	);
 
 	const branches = workspaceTrpc.git.listBranches.useQuery(
-		{ workspaceId },
+		{ workspaceId, includeRemote: true },
 		{ refetchInterval: 30_000, refetchOnWindowFocus: true },
 	);
 

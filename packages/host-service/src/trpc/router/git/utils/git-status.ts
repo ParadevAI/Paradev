@@ -45,15 +45,17 @@ export async function getGitStatusSnapshot({
 	git,
 	worktreePath,
 	baseBranch,
+	preferredRemote,
 }: {
 	git: SimpleGit;
 	worktreePath: string;
 	baseBranch?: string;
+	preferredRemote?: string;
 }): Promise<GitStatusSnapshotComputation> {
 	const currentBranchName = (
 		await git.revparse(["--abbrev-ref", "HEAD"]).catch(() => "")
 	).trim();
-	const base = await resolveBaseComparison(git, baseBranch);
+	const base = await resolveBaseComparison(git, baseBranch, preferredRemote);
 	const defaultBranchName = base?.branchName ?? null;
 	const baseRef = base?.baseRef ?? "HEAD";
 
