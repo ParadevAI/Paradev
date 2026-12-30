@@ -10153,6 +10153,9 @@ msgstr "Ordner-Links"
 msgid "Folder view"
 msgstr "Ordneransicht"
 
+msgid "Folders can't be opened here."
+msgstr "Ordner können hier nicht geöffnet werden."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Ordner, die in neue Worktrees ausgecheckt werden, einer pro Zeile, relativ zur Repo-Wurzel. Dateien im Wurzelverzeichnis sind immer dabei. Leer checkt alles aus."
 

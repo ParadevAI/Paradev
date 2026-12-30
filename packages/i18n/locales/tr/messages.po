@@ -10153,6 +10153,9 @@ msgstr "Klasör bağlantıları"
 msgid "Folder view"
 msgstr "Klasör görünümü"
 
+msgid "Folders can't be opened here."
+msgstr "Klasörler burada açılamaz."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Yeni worktree'lere checkout edilecek klasörler; her satıra bir tane, depo köküne göre. Kökteki dosyalar her zaman dahildir. Boş bırakılırsa her şey checkout edilir."
 

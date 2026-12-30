@@ -10147,6 +10147,9 @@ msgstr "Посилання на папки"
 msgid "Folder view"
 msgstr "Перегляд папок"
 
+msgid "Folders can't be opened here."
+msgstr "Папки не можна відкрити тут."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки, що потрапляють у нові worktree, по одній у рядку, відносно кореня репозиторію. Файли в корені включаються завжди. Якщо поле порожнє, буде включено все."
 

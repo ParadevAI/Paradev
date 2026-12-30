@@ -10153,6 +10153,9 @@ msgstr "Liên kết thư mục"
 msgid "Folder view"
 msgstr "Xem theo thư mục"
 
+msgid "Folders can't be opened here."
+msgstr "Không thể mở thư mục tại đây."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Các thư mục sẽ được checkout vào worktree mới, mỗi dòng một thư mục, tính từ gốc repo. Tệp ở gốc luôn được đưa vào. Để trống sẽ checkout tất cả."
 

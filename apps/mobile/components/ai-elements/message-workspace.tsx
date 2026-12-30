@@ -1,0 +1,22 @@
+import { createContext, useContext } from "react";
+import type { LinkRepo } from "@/hooks/useOpenLink";
+
+/** What a reply's links and images need from the workspace it was written in. */
+export interface MessageWorkspace {
+	workspaceId: string;
+	/** The replies are in a sheet, which a link has to close. */
+	inSheet: boolean;
+	/** Null until the host's project answers. */
+	repo: LinkRepo | null;
+	/** An image in the worktree as a URI an image view can open. Null until the host can be asked. */
+	loadImage: ((url: string) => Promise<string>) | null;
+}
+
+const MessageWorkspaceContext = createContext<MessageWorkspace | null>(null);
+
+export const MessageWorkspaceProvider = MessageWorkspaceContext.Provider;
+
+/** Null outside a workspace. */
+export function useMessageWorkspace(): MessageWorkspace | null {
+	return useContext(MessageWorkspaceContext);
+}

@@ -10153,6 +10153,9 @@ msgstr "Liens vers des dossiers"
 msgid "Folder view"
 msgstr "Vue par dossiers"
 
+msgid "Folders can't be opened here."
+msgstr "Les dossiers ne peuvent pas être ouverts ici."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Dossiers à extraire dans les nouveaux worktrees, un par ligne, relatifs à la racine du dépôt. Les fichiers à la racine sont toujours inclus. Vide, tout est extrait."
 

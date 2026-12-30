@@ -8,6 +8,10 @@ import {
 	MessageContent,
 	MessageResponse,
 } from "@/components/ai-elements/message";
+import {
+	type MessageWorkspace,
+	MessageWorkspaceProvider,
+} from "@/components/ai-elements/message-workspace";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
@@ -65,6 +69,21 @@ const PARTIAL_CODE_MARKDOWN = `Reset the counter when the socket opens:
 \`\`\`ts
 socket.onopen = () => {
 	attempt = 0;`;
+
+const LINKS_MARKDOWN = `The fix is in \`src/relay/reconnect.ts:42\`, and \`process.env\` is unchanged. See [the test](src/relay/reconnect.test.ts#L10) and [the pull request](https://github.com/paradevai/paradev/pull/12).
+
+![Reconnect banner](./out/banner.png)
+`;
+
+const BANNER_IMAGE =
+	"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAH0lEQVR4nGNITvsIRHKa1kCEzGbAKYEpBGHjlqCDHQDa/UeBkkPfygAAAABJRU5ErkJggg==";
+
+const WORKSPACE: MessageWorkspace = {
+	workspaceId: "ws-1",
+	inSheet: false,
+	repo: { owner: "paradevai", name: "paradev" },
+	loadImage: async () => BANNER_IMAGE,
+};
 
 const meta = {
 	title: "ai-elements/Message",
@@ -180,6 +199,22 @@ export const StreamingUnclosedCode: Story = {
 					<MessageResponse streaming>{PARTIAL_CODE_MARKDOWN}</MessageResponse>
 				</MessageContent>
 			</Message>
+		</View>
+	),
+};
+
+/** Inside a workspace: file paths are links and its images load. */
+export const WorkspaceLinks: Story = {
+	args: { from: "assistant" },
+	render: (args) => (
+		<View className="w-full p-4">
+			<MessageWorkspaceProvider value={WORKSPACE}>
+				<Message {...args}>
+					<MessageContent>
+						<MessageResponse>{LINKS_MARKDOWN}</MessageResponse>
+					</MessageContent>
+				</Message>
+			</MessageWorkspaceProvider>
 		</View>
 	),
 };

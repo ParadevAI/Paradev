@@ -10153,6 +10153,9 @@ msgstr "資料夾連結"
 msgid "Folder view"
 msgstr "資料夾檢視"
 
+msgid "Folders can't be opened here."
+msgstr "無法在此處開啟資料夾。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫根目錄。根目錄下的檔案始終包含在內。留空則檢出全部。"
 

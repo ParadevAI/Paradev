@@ -10153,6 +10153,9 @@ msgstr "Tautan folder"
 msgid "Folder view"
 msgstr "Tampilan folder"
 
+msgid "Folders can't be opened here."
+msgstr "Folder tidak dapat dibuka di sini."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Folder yang di-checkout ke worktree baru, satu per baris, relatif terhadap root repo. File di root selalu disertakan. Kosong berarti checkout semuanya."
 

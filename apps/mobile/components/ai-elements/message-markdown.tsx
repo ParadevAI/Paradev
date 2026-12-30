@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
 import { createWorkletRuntime, runOnRuntimeAsync } from "react-native-worklets";
 import remend, { type RemendOptions } from "remend";
-import { useOpenLink } from "@/hooks/useOpenLink";
 import type { MessageMarkdownComponent } from "./message-markdown.types";
+import { useMessageLinks } from "./use-message-links";
 
 const REMEND_OPTIONS: RemendOptions = {
 	bold: true,
@@ -63,19 +63,21 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
 	streaming = false,
+	onLinkLongPress,
 }) => {
-	const openLink = useOpenLink();
 	const closed = useClosedMarkdown(markdown, streaming);
+	const links = useMessageLinks({ markdown, onLinkLongPress });
 
 	return (
 		<PostHogMaskView>
 			<EnrichedMarkdownText
+				key={links.key}
 				flavor="github"
 				markdown={closed}
 				markdownStyle={markdownStyle}
-				onLinkPress={({ url }) => openLink(url)}
 				selectable
 				streamingAnimation={streaming}
+				{...links.props}
 			/>
 		</PostHogMaskView>
 	);
