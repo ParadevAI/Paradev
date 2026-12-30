@@ -1,14 +1,9 @@
-import {
-	type FileLocation,
-	splitFileLocation,
-} from "renderer/lib/fileLocation";
-
-export type FileHref = FileLocation;
+import { type FileLocation, splitFileLocation } from "./file-location";
 
 const OTHER_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const BROWSER_SCHEME = /^(mailto|tel):/i;
 
-export function parseFileHref(href: string): FileHref | null {
+export function parseFileHref(href: string): FileLocation | null {
 	let rest = href.trim();
 	const isFileUrl = rest.startsWith("file://");
 	if (isFileUrl) {

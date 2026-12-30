@@ -1,5 +1,9 @@
 import { bareWebUrl } from "@superset/shared/bare-web-url";
-import { type LocatedPath, locatePath } from "../locatePath";
+import {
+	type LocatedPath,
+	locatePath,
+	type PathHost,
+} from "@superset/shared/file-links";
 
 export type ChatLinkTarget =
 	| ({ kind: "path" } & LocatedPath)
@@ -8,7 +12,7 @@ export type ChatLinkTarget =
 export async function locateChatLink(
 	href: string,
 	path: string,
-	host: Parameters<typeof locatePath>[1],
+	host: PathHost,
 ): Promise<ChatLinkTarget | null> {
 	const located = await locatePath(path, host);
 	if (located) return { kind: "path", ...located };

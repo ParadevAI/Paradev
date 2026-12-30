@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { splitFileLocation, splitLineAnchor } from "./fileLocation";
+import { splitFileLocation, splitLineAnchor } from "./file-location";
 
 test("splits the line forms agents write", () => {
 	expect(splitFileLocation("src/app.ts")).toEqual({ path: "src/app.ts" });

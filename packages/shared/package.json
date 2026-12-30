@@ -56,6 +56,10 @@
 			"types": "./src/bare-web-url/index.ts",
 			"default": "./src/bare-web-url/index.ts"
 		},
+		"./file-links": {
+			"types": "./src/file-links/index.ts",
+			"default": "./src/file-links/index.ts"
+		},
 		"./html-preview": {
 			"types": "./src/html-preview.ts",
 			"default": "./src/html-preview.ts"

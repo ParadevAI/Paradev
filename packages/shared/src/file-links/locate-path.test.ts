@@ -1,5 +1,5 @@
 import { expect, mock, test } from "bun:test";
-import { locatePath } from "./locatePath";
+import { locatePath } from "./locate-path";
 
 const FOUND = { resolvedPath: "/repo/src/app.ts", isDirectory: false };
 

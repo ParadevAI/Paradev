@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseFileHref } from "./parseFileHref";
+import { parseFileHref } from "./parse-file-href";
 
 test("reads paths and line positions the way agents write them", () => {
 	expect(parseFileHref("src/app.ts")).toEqual({ path: "src/app.ts" });
