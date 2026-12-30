@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { commandPreview } from "@superset/chat/core";
 import type { ApprovalRequest } from "@superset/chat/protocol";
 import { ChevronRight, SquareTerminal, TriangleAlert } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { CopyButton } from "../../../../../CopyButton";
 import { DetailScroll } from "../../../DetailScroll";
 import { ToolContentList } from "../../../ToolContentList";
-import { commandPreview } from "./commandPreview";
 
 function revealDeletion(element: HTMLElement | null) {
 	element?.scrollIntoView({ block: "center", container: "nearest" });

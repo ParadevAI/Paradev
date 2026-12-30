@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
+import { type ApprovalOption, optionRole } from "@superset/chat/core";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { type ApprovalOption, optionRole } from "../../utils/optionRole";
 
 type Choice = {
 	key: string;

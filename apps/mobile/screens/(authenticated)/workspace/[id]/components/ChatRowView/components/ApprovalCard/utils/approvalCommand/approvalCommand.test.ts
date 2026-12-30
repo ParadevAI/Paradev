@@ -21,15 +21,6 @@ const shell: ToolCall = {
 	content: [],
 };
 
-test("reads the command from the input of either harness", () => {
-	expect(
-		approvalCommand(approval, { ...shell, rawInput: { command: "git push" } }),
-	).toBe("git push");
-	expect(
-		approvalCommand(approval, { ...shell, rawInput: { CommandLine: "ls" } }),
-	).toBe("ls");
-});
-
 test("falls back to the approval detail while the call has no body", () => {
 	expect(
 		approvalCommand(

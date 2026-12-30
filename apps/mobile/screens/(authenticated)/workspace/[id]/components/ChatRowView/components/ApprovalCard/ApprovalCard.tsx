@@ -1,4 +1,5 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
+import { commandPreview, isUnrestrictedMode } from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -16,7 +17,6 @@ import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { modeMenuOption } from "@/screens/(authenticated)/utils/modeMenuOptions";
 import { ApprovalActions } from "./components/ApprovalActions";
 import { ApprovalOutcome } from "./components/ApprovalOutcome";
 import { ApprovalReason } from "./components/ApprovalReason";
@@ -24,7 +24,6 @@ import { AskerLabel } from "./components/AskerLabel";
 import { CommandBox } from "./components/CommandBox";
 import { QuestionForm } from "./components/QuestionForm";
 import { approvalCommand } from "./utils/approvalCommand";
-import { dangerousDeletion } from "./utils/dangerousDeletion";
 import { detailText } from "./utils/detailText";
 
 const DETAIL_CHARS = 600;
@@ -45,7 +44,6 @@ export function ApprovalCard({
 	modeId?: string | undefined;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
-	const { i18n } = useLingui();
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
@@ -101,13 +99,9 @@ export function ApprovalCard({
 		);
 	}
 
-	const unrestricted =
-		link === undefined &&
-		modeId !== undefined &&
-		modeMenuOption({ id: modeId, label: modeId }, (message) => i18n._(message))
-			.unrestricted;
+	const unrestricted = link === undefined && isUnrestrictedMode(modeId);
 	const deletion = command
-		? dangerousDeletion(command, approval.reason)
+		? commandPreview(command, approval.reason).deletion
 		: undefined;
 	const showTitle =
 		!command ||

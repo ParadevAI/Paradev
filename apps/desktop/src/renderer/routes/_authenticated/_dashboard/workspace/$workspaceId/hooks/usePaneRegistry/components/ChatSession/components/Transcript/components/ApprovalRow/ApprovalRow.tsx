@@ -1,6 +1,10 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { toolCallCommand } from "@superset/chat/core";
+import {
+	type ApprovalOption,
+	isUnrestrictedMode,
+	toolCallCommand,
+} from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -12,7 +16,6 @@ import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
@@ -21,7 +24,6 @@ import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 import { QuestionForm } from "./components/QuestionForm";
-import type { ApprovalOption } from "./utils/optionRole";
 
 const DECISION_ANSWERED = msg({
 	message: "Answered",

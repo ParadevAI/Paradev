@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
+import { type ApprovalOption, optionRole } from "@superset/chat/core";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { Button } from "@superset/ui/button";
-import { type ApprovalOption, optionRole } from "../../utils/optionRole";
 
 /**
  * Every choice sits together on the right, deny first and quiet; the

@@ -1,10 +1,15 @@
-import type { ApprovalRequest } from "@superset/chat/protocol";
+import type { ApprovalRequest } from "../../protocol/items";
 
 export type ApprovalOption = NonNullable<ApprovalRequest["options"]>[number];
 
 /** `allow` is a grant whose scope the agent left unsaid. */
-type OptionRole = "reject" | "allow_always" | "allow_once" | "allow";
+export type OptionRole = "reject" | "allow_always" | "allow_once" | "allow";
 
+/**
+ * Agents name their options freely; the ACP kind says what each one does,
+ * and the id and label stand in for it when the agent sent none. A label
+ * that says nothing about scope is not taken for the narrow grant.
+ */
 export function optionRole(option: ApprovalOption): OptionRole {
 	switch (option.kind) {
 		case "reject_once":

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import type { CommandDeletion } from "@superset/chat/core";
 import * as Clipboard from "expo-clipboard";
 import { Check, Copy } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,6 @@ import {
 } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import type { Deletion } from "../../utils/dangerousDeletion";
 
 const COPIED_MS = 2_000;
 
@@ -19,7 +19,7 @@ export function CommandBox({
 	deletion,
 }: {
 	command: string;
-	deletion?: Deletion | undefined;
+	deletion?: CommandDeletion | undefined;
 }) {
 	const { t } = useLingui();
 	const scroller = useRef<ScrollViewInstance>(null);
