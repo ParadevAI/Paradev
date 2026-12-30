@@ -12,7 +12,16 @@ const FALLBACK_IDENTITY = {
 };
 
 const GITLINK_MODE = "160000";
-const NESTED_REPO_ERROR = "it contains a nested repository or submodule";
+export const NESTED_REPO_CODE = "NESTED_REPOSITORY";
+
+function nestedRepositoryError() {
+	return Object.assign(
+		new Error("it contains a nested repository or submodule"),
+		{
+			code: NESTED_REPO_CODE,
+		},
+	);
+}
 
 export function archivedChangesRef(workspaceId: string): string {
 	return `refs/paradev/archived/${workspaceId}`;
@@ -103,7 +112,7 @@ export async function saveUncommittedChanges({
 			continue;
 		}
 		if (await containsGitDir(join(worktreePath, dir))) {
-			throw new Error(NESTED_REPO_ERROR);
+			throw nestedRepositoryError();
 		}
 	}
 
@@ -130,7 +139,7 @@ export async function saveUncommittedChanges({
 			nulList(await snapshotGit.raw(["ls-files", "--stage", "-z"])).some(
 				(entry) => entry.startsWith(`${GITLINK_MODE} `),
 			);
-		if (await hasGitlink()) throw new Error(NESTED_REPO_ERROR);
+		if (await hasGitlink()) throw nestedRepositoryError();
 
 		const flagged = nulList(await snapshotGit.raw(["ls-files", "-v", "-z"]));
 		const assumedUnchanged = flagged
@@ -164,7 +173,7 @@ export async function saveUncommittedChanges({
 		const staged = nulList(
 			await snapshotGit.raw(["ls-files", "--stage", "-z"]),
 		);
-		if (await hasGitlink()) throw new Error(NESTED_REPO_ERROR);
+		if (await hasGitlink()) throw nestedRepositoryError();
 		const worktreeTree = (await snapshotGit.raw(["write-tree"])).trim();
 
 		if (head) {

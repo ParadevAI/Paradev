@@ -54,6 +54,7 @@ import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
 import {
+	assertWorkspaceOwner,
 	isUserArchived,
 	notTombstoned,
 } from "../../../workspaces/archive-state";
@@ -539,7 +540,12 @@ export function trackTerminalAgentLaunched(
 async function runTerminalAgent(
 	ctx: Pick<
 		HostServiceContext,
-		"api" | "db" | "eventBus" | "terminalAgentStore" | "isLocalCaller"
+		| "api"
+		| "db"
+		| "eventBus"
+		| "terminalAgentStore"
+		| "isLocalCaller"
+		| "userId"
 	>,
 	input: AgentRunInput,
 	terminalId: string = crypto.randomUUID(),
@@ -554,6 +560,7 @@ async function runTerminalAgent(
 		workspaceId: input.workspaceId,
 		db: ctx.db,
 		eventBus: ctx.eventBus,
+		userId: ctx.userId,
 		initialCommand: fullCommand,
 		colors: input.colors,
 		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
@@ -867,6 +874,7 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
+	if (isUserArchived(workspace)) assertWorkspaceOwner(workspace, ctx.userId);
 	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);

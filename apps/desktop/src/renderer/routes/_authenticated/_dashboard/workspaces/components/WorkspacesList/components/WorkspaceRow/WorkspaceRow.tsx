@@ -126,12 +126,14 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 					<LuPin className="size-3.5" />
 				</RowHoverAction>
 			)}
-			<RowHoverAction
-				label={t({ message: "Archive workspace" })}
-				onClick={actions.archive}
-			>
-				<LuArchive className="size-3.5" />
-			</RowHoverAction>
+			{workspace.isCreatedByCurrentUser && (
+				<RowHoverAction
+					label={t({ message: "Archive workspace" })}
+					onClick={actions.archive}
+				>
+					<LuArchive className="size-3.5" />
+				</RowHoverAction>
+			)}
 		</>
 	);
 

@@ -70,6 +70,7 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
+import { useSession } from "@/lib/auth/client";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
@@ -322,6 +323,8 @@ export function WorkspaceScreen() {
 		if (refusedForPlan && isResolved && !canManagePlan)
 			recordUpgradeIntent("cloud-workspaces");
 	}, [refusedForPlan, isResolved, canManagePlan]);
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
@@ -1818,6 +1821,11 @@ export function WorkspaceScreen() {
 					badge={sessionsBadge}
 					pinned={pinned}
 					cloud={!!cloud}
+					canDelete={
+						!!viewerId &&
+						(cloud ? cloud.createdByUserId : workspace?.createdByUserId) ===
+							viewerId
+					}
 					actions={headerActions}
 				/>
 			) : null}

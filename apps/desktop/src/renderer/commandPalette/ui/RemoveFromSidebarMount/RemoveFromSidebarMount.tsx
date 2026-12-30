@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useNavigateAwayFromWorkspace } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useNavigateAwayFromWorkspace";
+import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
 
@@ -12,6 +14,7 @@ import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-fro
  * use the router/collections hooks the removal needs.
  */
 export function RemoveFromSidebarMount() {
+	const { workspaces, organizationId } = useCloudWorkspaces();
 	const target = useRemoveFromSidebarIntent((s) => s.target);
 	const clear = useRemoveFromSidebarIntent((s) => s.clear);
 	const { hideWorkspaceInSidebar } = useDashboardSidebarState();
@@ -24,9 +27,23 @@ export function RemoveFromSidebarMount() {
 		// the collection writes are idempotent. clear() resets the intent so each
 		// request is handled exactly once.
 		navigateAwayFromWorkspace(target.workspaceId);
-		hideWorkspaceInSidebar(target.workspaceId, target.projectId);
+		if (
+			organizationId &&
+			workspaces?.some((row) => row.id === target.workspaceId)
+		)
+			useCloudSidebarStore
+				.getState()
+				.setInSidebar(organizationId, target.workspaceId, false);
+		else hideWorkspaceInSidebar(target.workspaceId, target.projectId);
 		clear();
-	}, [target, navigateAwayFromWorkspace, hideWorkspaceInSidebar, clear]);
+	}, [
+		target,
+		navigateAwayFromWorkspace,
+		hideWorkspaceInSidebar,
+		clear,
+		workspaces,
+		organizationId,
+	]);
 
 	return null;
 }

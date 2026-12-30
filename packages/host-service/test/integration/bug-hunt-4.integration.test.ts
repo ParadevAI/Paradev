@@ -126,6 +126,7 @@ describe("bug-hunt-4: double-call cloud propagation", () => {
 			.insert(workspaces)
 			.values({
 				id: workspaceId,
+				createdByUserId: "owner",
 				projectId,
 				worktreePath: actualWorktreePath,
 				branch: "feature/double",

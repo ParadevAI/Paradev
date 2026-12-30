@@ -323,10 +323,6 @@ msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Đang tạo # workspace...} other {Đang tạo # workspace...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Xóa # workspace đã lưu trữ ngay bây giờ?} other {Xóa # workspace đã lưu trữ ngay bây giờ?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Xóa vĩnh viễn # tự động hóa?} other {Xóa vĩnh viễn # tự động hóa?}}"
@@ -992,6 +988,9 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Đã chuyển # tự động hóa vào {group}} other {Đã chuyển # tự động hóa vào {group}}}"
+
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {# bản lưu trữ của bạn trên {device} đã đạt giới hạn này. Các thư mục tương ứng có thể bị xóa trong vài phút tới.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {đã chạy # lệnh} other {đã chạy # lệnh}}"
@@ -2608,6 +2607,9 @@ msgstr "Sau 1 ngày"
 msgid "After 1 hour"
 msgstr "Sau 1 giờ"
 
+msgid "After 1 minute"
+msgstr "Sau 1 phút"
+
 msgid "After 3 days"
 msgstr "Sau 3 ngày"
 
@@ -3339,6 +3341,9 @@ msgstr "Áp dụng cho menu Trang và liên kết trang trong terminal, chat và
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Áp dụng cho URL trong terminal, tin nhắn chat và trình duyệt của tác vụ."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Áp dụng cho các bản lưu trữ hiện tại và tương lai của bạn trên {selectedHostName}. Thời gian được tính từ lúc bạn lưu trữ không gian làm việc."
+
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -3535,6 +3540,9 @@ msgstr "Hỏi AI về những dòng này…"
 
 msgid "Ask the AI…"
 msgstr "Hỏi AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Hãy yêu cầu chủ sở hữu lưu trữ không gian làm việc này."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Hãy nhờ chủ sở hữu không gian làm việc quản lý kết nối này."
@@ -3754,8 +3762,14 @@ msgstr "Tự động hóa tác vụ"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Tự động thiết lập workspace cho {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Đã bỏ qua thao tác xóa tự động"
+
 msgid "Automatic installation requires macOS."
 msgstr "Cần có macOS để cài đặt tự động."
+
+msgid "Automatically delete my archives"
+msgstr "Tự động xóa bản lưu trữ của tôi"
 
 msgid "Automation"
 msgstr "Tự động hóa"
@@ -4552,6 +4566,9 @@ msgstr "Lỗi chứng chỉ"
 msgid "Chain of Thought"
 msgstr "Chuỗi suy luận"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Đổi thời gian tự động xóa thành {duration}?"
+
 msgid "Change avatar"
 msgstr "Đổi ảnh đại diện"
 
@@ -4651,9 +4668,6 @@ msgstr "Đã lưu thay đổi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Đang thay đổi cấu hình môi trường"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Thay đổi này cũng áp dụng cho các không gian làm việc đã lưu trữ. Với tùy chọn “Ngay lập tức”, bạn có 1 phút để hoàn tác. Khi xóa, nhánh được giữ lại và các thay đổi chưa commit được lưu."
 
 msgid "Changing to {label}…"
 msgstr "Đang đổi sang {label}…"
@@ -4970,6 +4984,12 @@ msgstr "Claude hiện đang chạy trong workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Dọn các TODO cũ…"
+
+msgid "Cleanup failed"
+msgstr "Dọn dẹp thất bại"
+
+msgid "Cleanup pending"
+msgstr "Đang chờ dọn dẹp"
 
 msgid "Clear"
 msgstr "Trong suốt"
@@ -7777,12 +7797,6 @@ msgstr "Vẫn xóa"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
 
-msgid "Delete archived workspaces"
-msgstr "Xóa không gian làm việc đã lưu trữ"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Xóa workspace đã lưu trữ trên thiết bị này"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Xóa lệnh {0}"
@@ -7817,6 +7831,9 @@ msgstr "Xóa hình ảnh"
 
 msgid "Delete message"
 msgstr "Xóa tin nhắn"
+
+msgid "Delete mine…"
+msgstr "Xóa của tôi…"
 
 msgid "Delete organization"
 msgstr "Xóa tổ chức"
@@ -10487,11 +10504,17 @@ msgstr "Git & Worktree"
 msgid "Git author name"
 msgstr "Tên tác giả Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Các nhánh Git được giữ lại. Các tệp mà Git bỏ qua sẽ bị mất."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git không thể chạy ở vị trí này. Hãy chọn vị trí khác rồi thử lại."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git chỉ chạy được sau khi bạn chấp nhận giấy phép Xcode. Hãy chạy sudo xcodebuild -license trong Terminal rồi thử lại."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git không thể lưu kho lưu trữ lồng nhau hoặc mô-đun con cùng với phần còn lại của không gian làm việc này."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git chưa được cài trên máy Mac này. Hãy cài Command Line Tools của Apple rồi thử lại."
@@ -11196,10 +11219,6 @@ msgstr "Xem trước ảnh của {0}. Thu phóng bằng phím cộng và trừ, 
 
 msgid "Images"
 msgstr "Hình ảnh"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Ngay lập tức"
 
 msgid "Impersonates someone"
 msgstr "Mạo danh người khác"
@@ -12803,6 +12822,9 @@ msgstr "Tài khoản cục bộ chỉ hoạt động trên máy chủ này. Hãy
 msgid "Local and cloud"
 msgstr "Cục bộ và cloud"
 
+msgid "Local commits"
+msgstr "Commit cục bộ"
+
 msgid "Local Device"
 msgstr "Thiết bị cục bộ"
 
@@ -13751,6 +13773,9 @@ msgstr "Cần bạn"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Kho lưu trữ lồng nhau"
 
 msgid "Network"
 msgstr "Mạng"
@@ -18824,9 +18849,6 @@ msgstr "Đang tiếp tục phiên chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Tiếp tục sau {resumeSeconds} giây"
 
-msgid "Retention expired"
-msgstr "Đã hết thời hạn lưu giữ"
-
 msgid "Retry"
 msgstr "Thử lại"
 
@@ -19308,6 +19330,9 @@ msgstr "Lưu tùy chọn"
 
 msgid "Save profile"
 msgstr "Lưu hồ sơ"
+
+msgid "Save setting"
+msgstr "Lưu cài đặt"
 
 msgid "save the agent"
 msgstr "lưu agent"
@@ -22811,9 +22836,6 @@ msgstr "Các thư mục này vẫn còn tệp của bạn, nhưng chưa tự chu
 msgid "These ports are still in use"
 msgstr "Các cổng này vẫn đang được dùng"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Chúng đã quá giới hạn mới nên thiết bị này sẽ xóa thư mục của chúng trong vài phút tới. Nhánh được giữ lại và thay đổi chưa commit được lưu. Các tệp bị git bỏ qua sẽ mất."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Chúng chạy bằng gói đăng ký và khóa bạn đã có."
 
@@ -22973,6 +22995,9 @@ msgstr "Thiết bị này"
 
 msgid "this device ({id})"
 msgstr "thiết bị này ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Thiết bị này chưa thể hoàn tất việc dọn dẹp và sẽ thử lại."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Thiết bị này chưa kết nối tới relay của Paradev nên các lần chạy tự động hóa sẽ bị bỏ qua."
@@ -23211,6 +23236,12 @@ msgstr "Lịch này không hợp lệ."
 
 msgid "This screen doesn't exist"
 msgstr "Màn hình này không tồn tại"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Phiên này có các commit cục bộ. Ngay cả commit đầu tiên cũng được tính."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Phiên này có các thay đổi chưa được commit. Hãy khôi phục phiên để xem lại."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack này đã được {owner} kết nối. Hãy nhờ họ ngắt kết nối trước."

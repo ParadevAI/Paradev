@@ -9,8 +9,10 @@ import {
 	useContext,
 	useMemo,
 } from "react";
+import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";
+import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -51,18 +53,27 @@ export function CommandContextProvider({ children }: { children: ReactNode }) {
 		workspaceMatch !== false ? workspaceMatch.workspaceId : null;
 
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
+	const { data: session } = authClient.useSession();
+	const userId = session?.user.id;
+	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const hostWorkspace = useMemo(() => {
 		if (!routeWorkspaceId) return null;
 		const workspace = hostWorkspaces.find((w) => w.id === routeWorkspaceId);
 		if (!workspace) return null;
+		const cloud = cloudWorkspaces?.find((row) => row.id === routeWorkspaceId);
 		return {
 			id: workspace.id,
+			isCloud: !!cloud,
+			isMine:
+				!!userId &&
+				(cloud ? cloud.createdBy?.userId : workspace.createdByUserId) ===
+					userId,
 			name: getWorkspaceDisplayName(workspace),
 			projectId: workspace.projectId,
 			type: workspace.type,
 			hostId: workspace.hostId,
 		};
-	}, [hostWorkspaces, routeWorkspaceId]);
+	}, [hostWorkspaces, routeWorkspaceId, cloudWorkspaces, userId]);
 	const projectId = hostWorkspace?.projectId ?? null;
 
 	const { data: preferredAppRows = [] } = useLiveQuery(
@@ -86,6 +97,8 @@ export function CommandContextProvider({ children }: { children: ReactNode }) {
 			workspace: hostWorkspace
 				? {
 						id: hostWorkspace.id,
+						isMine: hostWorkspace.isMine,
+						isCloud: hostWorkspace.isCloud,
 						name: hostWorkspace.name,
 						projectId: hostWorkspace.projectId ?? undefined,
 						workspaceType: hostWorkspace.type,

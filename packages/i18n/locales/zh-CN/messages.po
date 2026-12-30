@@ -323,10 +323,6 @@ msgstr "{0, plural, one {无法删除#个工作区} other {无法删除#个工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在创建#个工作区...} other {正在创建#个工作区...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {现在删除 # 个已归档的工作区？} other {现在删除 # 个已归档的工作区？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久删除 # 个自动化？} other {永久删除 # 个自动化？}}"
@@ -992,6 +988,9 @@ msgstr "{count, plural, other {合并 # 个拉取请求?}}"
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已将 # 个自动化移动到 {group}} other {已将 # 个自动化移动到 {group}}}"
+
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {你在{device}上已有 # 个归档达到此期限。相应文件夹可能会在几分钟内被删除。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {运行了 # 个命令} other {运行了 # 个命令}}"
@@ -2608,6 +2607,9 @@ msgstr "1 天后"
 msgid "After 1 hour"
 msgstr "1 小时后"
 
+msgid "After 1 minute"
+msgstr "1 分钟后"
+
 msgid "After 3 days"
 msgstr "3 天后"
 
@@ -3339,6 +3341,9 @@ msgstr "适用于页面菜单，以及终端、聊天和其他页面中的页面
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "适用于终端、聊天消息和任务浏览器中的URL。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "适用于你在{selectedHostName}上已有和今后的归档。时间从归档工作区时开始计算。"
+
 msgid "Apply"
 msgstr "应用"
 
@@ -3535,6 +3540,9 @@ msgstr "就这几行向AI提问…"
 
 msgid "Ask the AI…"
 msgstr "问问AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "请让所有者归档此工作区。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "请让工作区所有者管理此连接。"
@@ -3754,8 +3762,14 @@ msgstr "自动化任务"
 msgid "Automate workspace setup for {projectName}"
 msgstr "为{projectName}自动化工作区初始化"
 
+msgid "Automatic deletion skipped"
+msgstr "已跳过自动删除"
+
 msgid "Automatic installation requires macOS."
 msgstr "自动安装需要 macOS。"
+
+msgid "Automatically delete my archives"
+msgstr "自动删除我的归档"
 
 msgid "Automation"
 msgstr "自动化"
@@ -4552,6 +4566,9 @@ msgstr "证书错误"
 msgid "Chain of Thought"
 msgstr "思维链"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "将自动删除时间改为{duration}后？"
+
 msgid "Change avatar"
 msgstr "更换头像"
 
@@ -4651,9 +4668,6 @@ msgstr "更改已保存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在更改环境配置"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "更改此设置也会影响已归档的工作区。选择“立即”后，你仍有 1 分钟可以撤销。删除时会保留分支并保存未提交的更改。"
 
 msgid "Changing to {label}…"
 msgstr "正在更改为 {label}…"
@@ -4970,6 +4984,12 @@ msgstr "Claude已在工作区component-showcase中运行。"
 
 msgid "Clean up stale TODOs…"
 msgstr "清理过期的TODO…"
+
+msgid "Cleanup failed"
+msgstr "清理失败"
+
+msgid "Cleanup pending"
+msgstr "等待清理"
 
 msgid "Clear"
 msgstr "透明"
@@ -7777,12 +7797,6 @@ msgstr "仍然删除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然删除」将完全跳过清理脚本。"
 
-msgid "Delete archived workspaces"
-msgstr "删除已归档的工作区"
-
-msgid "Delete archived workspaces on this device"
-msgstr "删除此设备上已归档的工作区"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "删除命令{0}"
@@ -7817,6 +7831,9 @@ msgstr "删除图片"
 
 msgid "Delete message"
 msgstr "删除消息"
+
+msgid "Delete mine…"
+msgstr "删除我的工作区…"
 
 msgid "Delete organization"
 msgstr "删除组织"
@@ -10487,11 +10504,17 @@ msgstr "Git与worktree"
 msgid "Git author name"
 msgstr "Git作者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git 分支会保留。Git 忽略的文件将会丢失。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git 无法在此位置运行。请选择其他位置后重试。"
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "接受 Xcode 许可协议后才能运行 Git。请在终端中运行 sudo xcodebuild -license，然后重试。"
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git 无法将嵌套仓库或子模块与此工作区的其他内容一起保存。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安装 Git。请安装 Apple 的 Command Line Tools，然后重试。"
@@ -11196,10 +11219,6 @@ msgstr "{0}的图片预览。用加号和减号缩放，用方向键平移，按
 
 msgid "Images"
 msgstr "图片"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "立即"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"
@@ -12803,6 +12822,9 @@ msgstr "本地账户仅在此主机上可用。云工作区请使用“托管”
 msgid "Local and cloud"
 msgstr "本地与云端"
 
+msgid "Local commits"
+msgstr "本地提交"
+
 msgid "Local Device"
 msgstr "本地设备"
 
@@ -13751,6 +13773,9 @@ msgstr "需要你"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "嵌套仓库"
 
 msgid "Network"
 msgstr "网络"
@@ -18824,9 +18849,6 @@ msgstr "正在恢复聊天会话"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒后继续"
 
-msgid "Retention expired"
-msgstr "保留期已过"
-
 msgid "Retry"
 msgstr "重试"
 
@@ -19308,6 +19330,9 @@ msgstr "保存偏好设置"
 
 msgid "Save profile"
 msgstr "保存资料"
+
+msgid "Save setting"
+msgstr "保存设置"
 
 msgid "save the agent"
 msgstr "保存智能体"
@@ -22811,9 +22836,6 @@ msgstr "这些文件夹中仍有你的文件，但没有自动迁移到新版 Pa
 msgid "These ports are still in use"
 msgstr "这些端口仍在使用中"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "它们已超过新的期限，此设备会在几分钟内删除其文件夹。分支会保留，未提交的更改会被保存。被 git 忽略的文件将丢失。"
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它们使用你已有的订阅和密钥运行。"
 
@@ -22973,6 +22995,9 @@ msgstr "本设备"
 
 msgid "this device ({id})"
 msgstr "此设备（{id}）"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "此设备未能完成清理，稍后会重试。"
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "此设备没有连接到Paradev中继，自动化的运行会被跳过。"
@@ -23211,6 +23236,12 @@ msgstr "此计划无效。"
 
 msgid "This screen doesn't exist"
 msgstr "此页面不存在"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "此会话有本地提交，初始提交也算在内。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "此会话有未提交的更改。请恢复会话以查看更改。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "这个Slack工作区已被{owner}连接。请让对方先断开连接。"

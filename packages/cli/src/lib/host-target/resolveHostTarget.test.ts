@@ -1,5 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { getHostId } from "@superset/shared/host-info";
 import type { ApiClient } from "../api-client";
+import { writeManifest } from "../host/manifest";
 import { resolveHostTarget } from "./resolveHostTarget";
 
 const seen: Headers[] = [];
@@ -94,6 +99,64 @@ describe("resolveHostTarget", () => {
 		expect(seen.at(-1)?.get("authorization")).toBe("Bearer user-jwt");
 	});
 
+	async function withLocalHost(run: (organizationId: string) => Promise<void>) {
+		const organizationId = crypto.randomUUID();
+		const previousHome = process.env.SUPERSET_HOME_DIR;
+		const home = mkdtempSync(join(tmpdir(), "cli-local-owner-"));
+		process.env.SUPERSET_HOME_DIR = home;
+		try {
+			writeManifest({
+				organizationId,
+				endpoint: relay.url.origin,
+				authToken: "test-host",
+				pid: process.pid,
+				startedAt: Date.now(),
+			});
+			await run(organizationId);
+		} finally {
+			if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
+			else process.env.SUPERSET_HOME_DIR = previousHome;
+			rmSync(home, { recursive: true, force: true });
+		}
+	}
+
+	test("a local API key stamps the same owner as a signed-in desktop", () =>
+		withLocalHost(async (organizationId) => {
+			const payload = Buffer.from(
+				JSON.stringify({ sub: "local-owner" }),
+			).toString("base64url");
+			const target = await resolveHostTarget({
+				organizationId,
+				requestedHostId: getHostId(),
+				userJwt: "sk_live_local_fixture",
+				api,
+				fetchImpl: (async () =>
+					Response.json({
+						token: `header.${payload}.signature`,
+					})) as unknown as typeof fetch,
+			});
+			await target.client.workspace.list.query();
+			expect(seen.at(-1)?.get("x-superset-user-id")).toBe("local-owner");
+			expect(seen.at(-1)?.get("authorization")).toBe("Bearer test-host");
+		}));
+	test("a token outage preserves local reads but refuses unowned writes", () =>
+		withLocalHost(async (organizationId) => {
+			const target = await resolveHostTarget({
+				organizationId,
+				requestedHostId: getHostId(),
+				userJwt: "sk_live_local_offline",
+				api,
+				fetchImpl: (async () =>
+					new Response(null, { status: 503 })) as unknown as typeof fetch,
+			});
+			await target.client.workspace.list.query();
+			expect(seen.at(-1)?.get("x-superset-user-id")).toBeNull();
+			const before = seen.length;
+			await expect(
+				target.client.workspace.delete.mutate({ id: crypto.randomUUID() }),
+			).rejects.toThrow("503");
+			expect(seen).toHaveLength(before);
+		}));
 	test("an API key is traded for a JWT before it reaches the relay", async () => {
 		const target = await resolveHostTarget({
 			requestedHostId: "some-other-host",

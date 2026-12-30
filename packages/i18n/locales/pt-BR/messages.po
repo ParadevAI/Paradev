@@ -323,10 +323,6 @@ msgstr "{0, plural, one {Não foi possível excluir # área de trabalho} other {
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Criando # área de trabalho...} other {Criando # áreas de trabalho...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Excluir # área de trabalho arquivada agora?} other {Excluir # áreas de trabalho arquivadas agora?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Excluir # automação permanentemente?} other {Excluir # automações permanentemente?}}"
@@ -992,6 +988,9 @@ msgstr "{count, plural, one {Fazer merge de # pull request?} other {Fazer merge 
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# automação movida para {group}} other {# automações movidas para {group}}}"
+
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {Um dos seus espaços arquivados em {device} já atingiu esse limite. A pasta dele pode ser excluída em poucos minutos.} other {# dos seus espaços arquivados em {device} já atingiram esse limite. As pastas deles podem ser excluídas em poucos minutos.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {executou # comando} other {executou # comandos}}"
@@ -2608,6 +2607,9 @@ msgstr "Após 1 dia"
 msgid "After 1 hour"
 msgstr "Após 1 hora"
 
+msgid "After 1 minute"
+msgstr "Após 1 minuto"
+
 msgid "After 3 days"
 msgstr "Após 3 dias"
 
@@ -3339,6 +3341,9 @@ msgstr "Aplica-se ao menu Páginas e a links de página em terminais, chat e out
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Vale para URLs em terminais, mensagens de chat e navegadores de tarefas."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Aplica-se aos seus espaços de trabalho já arquivados e aos que você arquivar em {selectedHostName}. O prazo começa no momento do arquivamento."
+
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -3535,6 +3540,9 @@ msgstr "Pergunte à IA sobre estas linhas…"
 
 msgid "Ask the AI…"
 msgstr "Pergunte à IA…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Peça ao proprietário para arquivar este espaço de trabalho."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Peça ao proprietário do espaço de trabalho para gerenciar esta conexão."
@@ -3754,8 +3762,14 @@ msgstr "Automatizar tarefas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automatize a preparação das áreas de trabalho de {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Exclusão automática ignorada"
+
 msgid "Automatic installation requires macOS."
 msgstr "A instalação automática requer o macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Excluir automaticamente meus espaços arquivados"
 
 msgid "Automation"
 msgstr "Automação"
@@ -4552,6 +4566,9 @@ msgstr "Erro de certificado"
 msgid "Chain of Thought"
 msgstr "Cadeia de raciocínio"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Alterar o prazo de exclusão automática para {duration}?"
+
 msgid "Change avatar"
 msgstr "Trocar o avatar"
 
@@ -4651,9 +4668,6 @@ msgstr "Alterações salvas"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Alterando configuração do ambiente"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Esta alteração também se aplica aos espaços de trabalho já arquivados. Com “Imediatamente”, você tem 1 minuto para desfazer a ação. A exclusão preserva a branch e salva as alterações sem commit."
 
 msgid "Changing to {label}…"
 msgstr "Alterando para {label}…"
@@ -4970,6 +4984,12 @@ msgstr "O Claude está rodando agora na área de trabalho component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpe os TODOs antigos…"
+
+msgid "Cleanup failed"
+msgstr "Falha na limpeza"
+
+msgid "Cleanup pending"
+msgstr "Limpeza pendente"
 
 msgid "Clear"
 msgstr "Transparente"
@@ -7777,12 +7797,6 @@ msgstr "Excluir mesmo assim"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Excluir mesmo assim vai pular completamente o script de teardown."
 
-msgid "Delete archived workspaces"
-msgstr "Excluir áreas de trabalho arquivadas"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Excluir áreas de trabalho arquivadas neste dispositivo"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Excluir o comando {0}"
@@ -7817,6 +7831,9 @@ msgstr "Excluir imagem"
 
 msgid "Delete message"
 msgstr "Excluir mensagem"
+
+msgid "Delete mine…"
+msgstr "Excluir os meus…"
 
 msgid "Delete organization"
 msgstr "Excluir organização"
@@ -10487,11 +10504,17 @@ msgstr "Git e worktrees"
 msgid "Git author name"
 msgstr "Nome do autor no Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "As branches do Git são mantidas. Os arquivos ignorados pelo Git serão perdidos."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "O Git não pode ser executado neste local. Escolha outro local e tente novamente."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "O Git só pode ser executado depois que você aceitar a licença do Xcode. Execute sudo xcodebuild -license no Terminal e tente novamente."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "O Git não consegue salvar um repositório aninhado ou submódulo junto com o restante deste espaço de trabalho."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "O Git ainda não está instalado neste Mac. Instale as Command Line Tools da Apple e tente novamente."
@@ -11196,10 +11219,6 @@ msgstr "Prévia da imagem de {0}. Dê zoom com mais e menos, mova com as setas, 
 
 msgid "Images"
 msgstr "Imagens"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Imediatamente"
 
 msgid "Impersonates someone"
 msgstr "Finge ser outra pessoa"
@@ -12803,6 +12822,9 @@ msgstr "Contas locais funcionam apenas neste host. Use Gerenciada para as áreas
 msgid "Local and cloud"
 msgstr "Local e na nuvem"
 
+msgid "Local commits"
+msgstr "Commits locais"
+
 msgid "Local Device"
 msgstr "Dispositivo local"
 
@@ -13751,6 +13773,9 @@ msgstr "Precisa de você"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Repositório aninhado"
 
 msgid "Network"
 msgstr "Rede"
@@ -18824,9 +18849,6 @@ msgstr "Retomando sessão de chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Retomando em {resumeSeconds} s"
 
-msgid "Retention expired"
-msgstr "Prazo de retenção expirado"
-
 msgid "Retry"
 msgstr "Tentar de novo"
 
@@ -19308,6 +19330,9 @@ msgstr "Salvar preferências"
 
 msgid "Save profile"
 msgstr "Salvar perfil"
+
+msgid "Save setting"
+msgstr "Salvar configuração"
 
 msgid "save the agent"
 msgstr "salvar o agente"
@@ -22811,9 +22836,6 @@ msgstr "Estas pastas ainda têm seus arquivos, mas não foram transferidas autom
 msgid "These ports are still in use"
 msgstr "Estas portas ainda estão em uso"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Elas passaram do novo limite, então este dispositivo exclui suas pastas nos próximos minutos. As branches são mantidas e as alterações sem commit são salvas. Arquivos ignorados pelo git são perdidos."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Eles rodam com as assinaturas e chaves que você já tem."
 
@@ -22973,6 +22995,9 @@ msgstr "Este dispositivo"
 
 msgid "this device ({id})"
 msgstr "este dispositivo ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Este dispositivo não conseguiu concluir a limpeza. Ele tentará novamente."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Este dispositivo não está conectado ao relay do Paradev, então as execuções de automações serão ignoradas."
@@ -23211,6 +23236,12 @@ msgstr "Esta agenda não é válida."
 
 msgid "This screen doesn't exist"
 msgstr "Esta tela não existe"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Esta sessão tem commits locais. Até o commit inicial conta."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Esta sessão tem alterações sem commit. Restaure a sessão para revisá-las."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Este workspace do Slack já está conectado por {owner}. Peça para essa pessoa desconectar primeiro."

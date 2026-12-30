@@ -14,6 +14,7 @@ import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspace
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useHotkey } from "renderer/hotkeys";
+import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
@@ -171,6 +172,7 @@ export const Route = createFileRoute(
 
 function WorkspacePage() {
 	const { workspace } = useWorkspace();
+	const userId = authClient.useSession().data?.user.id;
 	const isCloud = useSandboxAccess().targets.some(
 		(target) => target.workspaceId === workspace.id,
 	);
@@ -187,6 +189,7 @@ function WorkspacePage() {
 		return (
 			<StateScreenShell>
 				<WorkspaceMissingWorktreeState
+					canDelete={!!userId && workspace.createdByUserId === userId}
 					workspaceId={workspace.id}
 					workspaceName={workspace.name}
 					branch={workspace.branch}
