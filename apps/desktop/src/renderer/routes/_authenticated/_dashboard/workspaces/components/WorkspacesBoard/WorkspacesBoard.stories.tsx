@@ -23,7 +23,7 @@ import { WorkspacesBoard } from "./WorkspacesBoard";
 
 const meta = {
 	component: WorkspacesBoard,
-	args: { workspaces: liveWorkspaces, isReady: true },
+	args: { workspaces: liveWorkspaces, isReady: true, statusFilters: [] },
 	beforeEach: () => {
 		const restoreTime = freezeTime(NOW);
 		const resetFilters = () => store.setState(store.getInitialState());
@@ -95,9 +95,9 @@ export const EmptyColumns: Story = {
 };
 
 export const FilteredByStatus: Story = {
-	args: { workspaces: [needsPermissionWorkspace, finishedWorkspace] },
-	beforeEach: () => {
-		store.getState().applyView("needs-me");
+	args: {
+		workspaces: [needsPermissionWorkspace, finishedWorkspace],
+		statusFilters: ["attention", "finished"],
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

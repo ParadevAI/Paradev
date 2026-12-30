@@ -14,13 +14,15 @@ import { getVisibleBoardColumns } from "./utils/getVisibleBoardColumns";
 interface WorkspacesBoardProps {
 	workspaces: AccessibleV2Workspace[];
 	isReady: boolean;
+	statusFilters: readonly BoardColumnKey[];
 }
 
-export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
+export function WorkspacesBoard({
+	workspaces,
+	isReady,
+	statusFilters,
+}: WorkspacesBoardProps) {
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
-	const statusFilters = useWorkspacesFilterStore(
-		(state) => state.statusFilters,
-	);
 
 	const byColumn = useMemo(() => {
 		const map = new Map<BoardColumnKey, AccessibleV2Workspace[]>(
