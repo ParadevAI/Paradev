@@ -121,6 +121,8 @@ async function main(): Promise<void> {
 					`http://127.0.0.1:${env.DESKTOP_VITE_PORT}`,
 				],
 				browserBridge: resolveBrowserBridgeFromEnv(env),
+				// Electron on Linux loads the system GLib, which conflicts with the one in sharp.
+				keepOriginalImages: process.platform === "linux",
 			},
 			providers: {
 				auth: authProvider,

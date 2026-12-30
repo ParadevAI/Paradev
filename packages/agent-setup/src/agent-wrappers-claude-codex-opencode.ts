@@ -7,8 +7,10 @@ import {
 	buildWrapperScript,
 	createWrapper,
 	getManagedArtifactGuardHookCommand,
+	getManagedCodexImageHookCommand,
 	getManagedNotifyHookCommand,
 	isManagedArtifactGuardCommand,
+	isManagedCodexImageCommand,
 	isManagedNotifyCommand,
 	removeOwnedFileIfMarked,
 	writeFileIfChanged,
@@ -218,9 +220,22 @@ const CODEX_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	SubagentStop: {},
 };
 
+const CODEX_IMAGE_TOOL_MATCHER = "^view_image$";
+
 function codexHooksSpec(
 	notifyScriptPath: string,
 ): ManagedJsonHooksSpec<ClaudeHookDefinition> {
+	const desiredEntriesByEvent = buildNestedDesiredEntries<ClaudeHookDefinition>(
+		CODEX_MANAGED_EVENTS,
+		getManagedNotifyHookCommand("codex"),
+	);
+	desiredEntriesByEvent.PreToolUse = [
+		...(desiredEntriesByEvent.PreToolUse ?? []),
+		{
+			matcher: CODEX_IMAGE_TOOL_MATCHER,
+			hooks: [{ type: "command", command: getManagedCodexImageHookCommand() }],
+		},
+	];
 	return {
 		fileLabel: "Codex hooks.json",
 		agentLabel: "Codex",
@@ -230,13 +245,13 @@ function codexHooksSpec(
 		// launched outside Superset terminals. Superset terminals without the
 		// PATH wrapper still export SUPERSET_HOME_DIR, so the outside-wrapper
 		// fallback this file provides keeps working.
-		desiredEntriesByEvent: buildNestedDesiredEntries(
-			CODEX_MANAGED_EVENTS,
-			getManagedNotifyHookCommand("codex"),
-		),
+		desiredEntriesByEvent,
 		cleanEntry: (definition) =>
-			cleanNestedHookDefinition(definition, (command) =>
-				isManagedNotifyCommand(command, notifyScriptPath),
+			cleanNestedHookDefinition(
+				definition,
+				(command) =>
+					isManagedNotifyCommand(command, notifyScriptPath) ||
+					isManagedCodexImageCommand(command),
 			),
 		dropEmptyContainerOnRemove: true,
 	};

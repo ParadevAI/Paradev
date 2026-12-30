@@ -96,6 +96,15 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 		],
 		asarUnpackGlobs: ["**/node_modules/@parcel/watcher*/**/*"],
 	},
+	{
+		specifier: "sharp",
+		materialize: ["sharp", "@img/colour"],
+		packagedCopies: [copyWholeModule("sharp"), copyWholeModule("@img")],
+		asarUnpackGlobs: [
+			"**/node_modules/sharp/**/*",
+			"**/node_modules/@img/**/*",
+		],
+	},
 ];
 
 /** The device hub runs as its own process from app.asar.unpacked, so it and
@@ -115,6 +124,7 @@ const packagedSupportModules = [
 	copyWholeModule("is-extglob"),
 	copyWholeModule("picomatch"),
 	copyWholeModule("node-addon-api"),
+	copyWholeModule("semver"),
 ];
 
 export const mainExternalizedDependencies = [
@@ -152,4 +162,5 @@ export const requiredMaterializedNodeModules = [
 	"is-extglob",
 	"picomatch",
 	"node-addon-api",
+	"semver",
 ];

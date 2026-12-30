@@ -228,7 +228,7 @@ jobs:
               echo "::error::${BINDING#"$UNPACKED"/} is $(lipo -archs "$BINDING"), expected $EXPECTED_ARCH — it will fail to load."
               WRONG=1
             fi
-          done < <(find "$UNPACKED" -path "*/build/Release/*.node")
+          done < <(find "$UNPACKED" -path "*/build/Release/*.node" -o -path "*/@img/*.node")
           exit "$WRONG"
 
       - name: Upload DMG artifact

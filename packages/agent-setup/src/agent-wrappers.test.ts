@@ -110,8 +110,11 @@ const {
 	PI_EXTENSION_MARKER,
 	removeClaudeManagedHooks,
 } = await import("./agent-wrappers");
-const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
-	await import("./agent-wrappers-common");
+const {
+	getManagedArtifactGuardHookCommand,
+	getManagedCodexImageHookCommand,
+	getManagedNotifyHookCommand,
+} = await import("./agent-wrappers-common");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
@@ -2347,6 +2350,12 @@ describe("agent-wrappers codex hooks.json", () => {
 				matcher: "^request_user_input$",
 				hooks: [{ type: "command", command: expectedCommand }],
 			},
+			{
+				matcher: "^view_image$",
+				hooks: [
+					{ type: "command", command: getManagedCodexImageHookCommand() },
+				],
+			},
 		]);
 		expect(parsed.hooks.PostToolUse).toEqual([
 			{
@@ -2478,11 +2487,11 @@ describe("agent-wrappers codex hooks.json", () => {
 			).toBe(true);
 		}
 
-		for (const [eventName, matcher] of [
-			["PreToolUse", "^request_user_input$"],
-			["PostToolUse", "*"],
+		for (const [eventName, matcher, count] of [
+			["PreToolUse", "^request_user_input$", 3],
+			["PostToolUse", "*", 2],
 		] as const) {
-			expect(parsed.hooks[eventName]).toHaveLength(2);
+			expect(parsed.hooks[eventName]).toHaveLength(count);
 			expect(parsed.hooks[eventName]).toContainEqual({
 				matcher,
 				hooks: [{ type: "command", command: expectedManagedCommand }],

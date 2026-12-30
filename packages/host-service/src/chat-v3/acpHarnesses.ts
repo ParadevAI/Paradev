@@ -12,6 +12,11 @@ import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 
+export type AttachmentResolvers = {
+	original: ResolveAttachment;
+	codex: ResolveAttachment;
+};
+
 export function acpHarnessFactory(
 	harness: string,
 	db: HostDb,
@@ -85,12 +90,17 @@ export function acpHarnessFactory(
 
 export function acpHarnessEntries(
 	db: HostDb,
-	resolveAttachment: ResolveAttachment,
+	resolvers: AttachmentResolvers,
 	agents?: ChatAgentBridge,
 ): [string, HarnessFactory][] {
 	const entries: [string, HarnessFactory][] = [];
-	for (const harness of Object.keys(ACP_HARNESSES)) {
-		const factory = acpHarnessFactory(harness, db, resolveAttachment, agents);
+	for (const [harness, { binary }] of Object.entries(ACP_HARNESSES)) {
+		const factory = acpHarnessFactory(
+			harness,
+			db,
+			binary === "codex" ? resolvers.codex : resolvers.original,
+			agents,
+		);
 		if (factory) entries.push([harness, factory]);
 	}
 	return entries;

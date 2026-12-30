@@ -1,0 +1,91 @@
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, extname, join } from "node:path";
+
+/** The limits Claude Code 2.1.358 uses for an image it opens. */
+const MAX_EDGE_PX = 2000;
+const MAX_BYTES = 512_000;
+const TOP_JPEG_QUALITY = 90;
+
+const EXTENSIONS = { jpeg: "jpg", png: "png", webp: "webp" } as const;
+type ImageFormat = keyof typeof EXTENSIONS;
+
+function isImageFormat(format: string): format is ImageFormat {
+	return format in EXTENSIONS;
+}
+
+export type CompactImage = {
+	path: string;
+	bytes: Buffer;
+	mimeType: `image/${ImageFormat}`;
+};
+
+let copiesDir: Promise<string> | undefined;
+
+async function writeCopy(
+	original: string,
+	bytes: Buffer,
+	format: ImageFormat,
+): Promise<CompactImage> {
+	copiesDir ??= mkdtemp(join(tmpdir(), "paradev-images-"));
+	const dir = await copiesDir;
+	// The system can empty its temporary folder while this process runs.
+	await mkdir(dir, { recursive: true, mode: 0o700 });
+	const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+	const name = basename(original, extname(original));
+	const copy = join(dir, `${name}-${hash}.${EXTENSIONS[format]}`);
+	await writeFile(copy, bytes, { mode: 0o600 });
+	return { path: copy, bytes, mimeType: `image/${format}` };
+}
+
+/** The best JPEG that is not over the limit, or the smallest one there is. */
+async function bestJpeg(
+	encode: (quality: number) => Promise<Buffer>,
+): Promise<Buffer> {
+	let best = await encode(TOP_JPEG_QUALITY);
+	if (best.length <= MAX_BYTES) return best;
+	let low = 1;
+	let high = TOP_JPEG_QUALITY - 1;
+	while (low <= high) {
+		const quality = Math.floor((low + high) / 2);
+		const bytes = await encode(quality);
+		const fits = bytes.length <= MAX_BYTES;
+		if (fits || bytes.length < best.length) best = bytes;
+		if (fits) low = quality + 1;
+		else high = quality - 1;
+	}
+	return best;
+}
+
+/**
+ * A smaller copy of a large image, or null to send the original. Codex sends
+ * every image again on each turn, at the size it was given.
+ */
+export async function compactImage(path: string): Promise<CompactImage | null> {
+	const { size } = await stat(path);
+	const { default: sharp } = await import("sharp");
+	const { format, pages = 1, width, height } = await sharp(path).metadata();
+	if (!isImageFormat(format) || pages > 1) return null;
+	const isOverEdge = Math.max(width, height) > MAX_EDGE_PX;
+	if (!isOverEdge && size <= MAX_BYTES) return null;
+
+	const { data, info } = await sharp(path)
+		.autoOrient()
+		.resize(MAX_EDGE_PX, MAX_EDGE_PX, {
+			fit: "inside",
+			withoutEnlargement: true,
+		})
+		.raw()
+		.toBuffer({ resolveWithObject: true });
+	const pixels = () => sharp(data, { raw: info });
+
+	if (isOverEdge) {
+		const resized = await pixels().toFormat(format).toBuffer();
+		if (resized.length <= MAX_BYTES) return writeCopy(path, resized, format);
+	}
+	const jpeg = await bestJpeg((quality) =>
+		pixels().jpeg({ quality }).toBuffer(),
+	);
+	return writeCopy(path, jpeg, "jpeg");
+}
