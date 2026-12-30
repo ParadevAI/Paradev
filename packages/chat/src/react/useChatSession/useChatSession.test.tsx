@@ -41,7 +41,9 @@ import {
 import {
 	cachedSnapshot,
 	cacheSnapshot,
+	clearSnapshots,
 	forgetSnapshot,
+	setSnapshotStorage,
 } from "./utils/snapshotCache";
 
 registerDom();
@@ -1143,6 +1145,52 @@ describe("useChatSession", () => {
 		expect(host.requested).toEqual([]);
 		view.unmount();
 		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a chat read from disk streams from its cursor and loads a tool body when asked", async () => {
+		const files = new Map<string, string>();
+		setSnapshotStorage({
+			read: (id) => files.get(id) ?? null,
+			write: (id, encode) => {
+				const text = encode();
+				if (text !== null) files.set(id, text);
+			},
+			remove: (id) => files.delete(id),
+		});
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const transport = withOmittedTool(stack.transport);
+		const tool = () =>
+			session().snapshot.items.get("tool-1")?.item as ToolCall | undefined;
+		const body = [{ type: "text", text: "a\nb" }];
+		const open = (host: ChatTransport) => {
+			const client = stack.makeClient({ transport: host });
+			const view = render(<Probe client={client} />);
+			return () => {
+				view.unmount();
+				client.close();
+			};
+		};
+		try {
+			const close = open(transport);
+			await domWaitFor(() => expect(session().status).toBe("ready"));
+			act(() => session().requestItemBodies(["tool-1"]));
+			await domWaitFor(() => expect(tool()?.content).toEqual(body));
+			close();
+			clearSnapshots();
+
+			const host = countingRequests(transport);
+			const closeAgain = open(host.transport);
+			expect(tool()?.bodyOmitted).toBe(true);
+			act(() => session().requestItemBodies(["tool-1"]));
+			await domWaitFor(() => expect(tool()?.content).toEqual(body));
+			await domWaitFor(() => expect(session().connection).toBe("open"));
+			expect(host.requested).toEqual([]);
+			closeAgain();
+		} finally {
+			setSnapshotStorage(null);
+		}
 		await stack.runtime.dispose();
 	});
 
