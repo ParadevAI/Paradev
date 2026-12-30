@@ -2,7 +2,7 @@ import type { ChatSession } from "@superset/chat/react";
 import { useMemo } from "react";
 import type { ActivityBodies } from "../../../../stores/chatActivityStore";
 
-/** The host reads the bodies of a chat it sent; until then the stored copy shows, and the API reads them. */
+/** The host reads the bodies of a chat it sent. While a cloud box does not answer, the API reads them from the stored copy. */
 export function useShownBodies(
 	{
 		snapshot,
@@ -14,6 +14,7 @@ export function useShownBodies(
 		"snapshot" | "requestItemBodies" | "itemBodiesStatus" | "retryItemBodies"
 	>,
 	stored: ActivityBodies,
+	hostAnswers: boolean,
 ): ActivityBodies {
 	const live = useMemo(
 		() => ({
@@ -23,5 +24,5 @@ export function useShownBodies(
 		}),
 		[requestItemBodies, itemBodiesStatus, retryItemBodies],
 	);
-	return snapshot.items.size > 0 ? live : stored;
+	return hostAnswers && snapshot.items.size > 0 ? live : stored;
 }

@@ -7,6 +7,7 @@ const pending = {
 	cloud: true,
 	resolving: true,
 	unreachable: false,
+	wakeFailed: false,
 	storedItems: 3,
 };
 
@@ -25,6 +26,14 @@ test("a failed address shows the stored view, also with no stored rows", () => {
 	expect(chatView({ ...pending, unreachable: true, storedItems: 0 })).toBe(
 		"stored",
 	);
+});
+
+test("a failed wake keeps the stored rows, and takes the screen when there are none", () => {
+	const refused = { ...pending, wakeFailed: true };
+	expect(chatView(refused)).toBe("live");
+	expect(chatView({ ...refused, hostKnown: true })).toBe("live");
+	expect(chatView({ ...refused, unreachable: true })).toBe("stored");
+	expect(chatView({ ...refused, hostKnown: true, storedItems: 0 })).toBeNull();
 });
 
 test("a box that failed to start or was archived keeps its own view", () => {

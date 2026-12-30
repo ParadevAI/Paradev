@@ -6,4 +6,5 @@ export {
 	type SessionOutline,
 	snapshotFromOutline,
 	withItemBodies,
+	withSettledBodies,
 } from "./outline";

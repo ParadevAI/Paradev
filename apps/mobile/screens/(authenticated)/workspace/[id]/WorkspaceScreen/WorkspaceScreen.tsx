@@ -894,12 +894,14 @@ export function WorkspaceScreen() {
 		!showsLaunchView(mode) &&
 		!hostCompatibility.incompatible &&
 		(activeIsChat || tabKind === "chat");
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const view = chatView({
 		chatOpen,
 		hostKnown: host !== null,
 		cloud: cloud !== null,
 		resolving: isResolving,
 		unreachable: sandboxUnreachable,
+		wakeFailed,
 		storedItems: storedChat.snapshot?.items.size ?? 0,
 	});
 	const kindPending =
@@ -913,7 +915,7 @@ export function WorkspaceScreen() {
 	const chatHost =
 		host ??
 		(cloud && { organizationId: cloud.organizationId, machineId: cloud.id });
-	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
+	const showsWakeFailed = wakeFailed && view === null;
 	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
 	const storedPick = storedChatPick({
 		tabsHydrated,
@@ -1655,7 +1657,7 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		!wakeFailed &&
+		!showsWakeFailed &&
 		!refusal &&
 		(failedCreate !== null ||
 			blankChat ||
@@ -1926,7 +1928,7 @@ export function WorkspaceScreen() {
 								}
 								workspaceId={id}
 							/>
-						) : wakeFailed && cloud ? (
+						) : showsWakeFailed && cloud ? (
 							<CloudWorkspaceProvisioningState
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
@@ -1949,6 +1951,7 @@ export function WorkspaceScreen() {
 								host={chatHost}
 								hostUrl={hostUrl}
 								key={chatKey}
+								notice={wakeFailed ? unreachableNotice : undefined}
 								onOpenSession={openSession}
 								onPendingPromptsSent={clearPendingPrompts}
 								onPromptsReturned={returnFailedPrompts}

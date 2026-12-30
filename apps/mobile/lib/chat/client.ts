@@ -20,11 +20,6 @@ import {
 	sandboxSocketToken,
 } from "../sandbox-access";
 
-// Hermes has no crypto.randomUUID, and the chat outbox mints prompt ids with it.
-const scope = globalThis as { crypto?: { randomUUID?: () => string } };
-scope.crypto ??= {};
-scope.crypto.randomUUID ??= randomUUID;
-
 export interface ChatHost {
 	organizationId: string;
 	machineId: string;

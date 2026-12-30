@@ -179,6 +179,7 @@ function Probe(props: {
 	scheduler?: FrameScheduler;
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
+	mintId?: () => string;
 	hostReady?: boolean;
 	readSession?: SessionClient["getSession"];
 }) {
@@ -192,6 +193,7 @@ function Probe(props: {
 		scheduler: props.scheduler,
 		pageSize: props.pageSize,
 		wait: props.wait,
+		mintId: props.mintId,
 		hostReady: props.hostReady,
 		readSession: props.readSession,
 	});
@@ -510,6 +512,22 @@ describe("useChatSession", () => {
 		await expect(session().setMode("plan")).rejects.toThrow("no host");
 		expect(session().outbox).toEqual([]);
 		view.unmount();
+	});
+
+	test("a prompt's ids come from the given maker", async () => {
+		const stack = await startStack();
+		const client = stack.makeClient();
+		let minted = 0;
+		const mintId = () => `own-${++minted}`;
+		const view = render(<Probe client={client} mintId={mintId} />);
+		let entry: ReturnType<ChatSession["sendPrompt"]> | undefined;
+		act(() => {
+			entry = session().sendPrompt([{ type: "text", text: "hi" }]);
+		});
+		expect(entry).toMatchObject({ commandId: "own-1", clientId: "own-2" });
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
 	});
 
 	test("a ready flip leaves a first load in flight alone", async () => {

@@ -85,6 +85,25 @@ export function snapshotFromOutline(outline: SessionOutline): SessionSnapshot {
 	};
 }
 
+/** Bodies from another copy of the chat: only for a call that ended there as it did here. */
+export function withSettledBodies(
+	snapshot: SessionSnapshot,
+	bodies: readonly StoredItem[],
+): SessionSnapshot {
+	return withItemBodies(
+		snapshot,
+		bodies.filter(({ item }) => {
+			if (item.kind !== "tool_call" || hasOmittedBody(item)) return false;
+			const shown = snapshot.items.get(item.id)?.item;
+			return (
+				shown?.kind === "tool_call" &&
+				(shown as ToolCall).status !== "running" &&
+				(shown as ToolCall).status === (item as ToolCall).status
+			);
+		}),
+	);
+}
+
 export function withItemBodies(
 	snapshot: SessionSnapshot,
 	bodies: readonly StoredItem[],

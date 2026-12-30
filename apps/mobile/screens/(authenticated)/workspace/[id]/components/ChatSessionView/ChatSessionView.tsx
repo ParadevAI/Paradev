@@ -74,6 +74,7 @@ import { ChatRecovery } from "./components/ChatRecovery";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useFilledHistory } from "./hooks/useFilledHistory";
 import { useShownBodies } from "./hooks/useShownBodies";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -174,15 +175,28 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client?.close(), [client]);
 
-	const chat = useChatSession({ client, sessionId, hostReady, readSession });
+	const chat = useChatSession({
+		client,
+		sessionId,
+		mintId: randomUUID,
+		hostReady,
+		readSession,
+	});
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
 		sessionId,
 		kind: "chat",
 	});
-	const history = useStoredHistory(stored.snapshot, chat.snapshot);
-	const bodies = useShownBodies(chat, stored.bodies);
+	const history = useFilledHistory(
+		useStoredHistory(stored.snapshot, chat.snapshot),
+		stored.bodies.read,
+	);
+	const bodies = useShownBodies(
+		chat,
+		stored.bodies,
+		!cloud || (chat.status === "ready" && hostReady !== false),
+	);
 	const [settledId, setSettledId] = useState<string | null>(null);
 	const settled = settledId === sessionId;
 	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
@@ -202,6 +216,7 @@ export const ChatSessionView = forwardRef<
 	}, [chrome.launch, onLaunchEnd]);
 	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
+		mintId: randomUUID,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
 		ready: chat.status === "ready",

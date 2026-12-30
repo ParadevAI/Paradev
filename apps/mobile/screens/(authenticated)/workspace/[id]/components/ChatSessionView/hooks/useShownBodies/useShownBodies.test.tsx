@@ -4,10 +4,14 @@ import {
 	createSessionClient,
 	type StreamSocket,
 } from "@superset/chat/client";
-import { useChatSession } from "@superset/chat/react";
+import type { StoredItem } from "@superset/chat/core";
+import type { ToolCall } from "@superset/chat/protocol";
+import { useChatSession, useItemBody } from "@superset/chat/react";
+import { useMemo, useState } from "react";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 import { useChatActivityStore } from "../../../../stores/chatActivityStore";
 import { ChatBodiesProvider } from "../../../ChatBodiesProvider";
+import { useFilledHistory } from "../useFilledHistory";
 import { useShownBodies } from "./useShownBodies";
 
 registerDom();
@@ -75,7 +79,7 @@ test("the activity sheet reads a live chat's tool bodies from the host, and noth
 	function View() {
 		const chat = useChatSession({ client, hostReady: true });
 		return (
-			<ChatBodiesProvider bodies={useShownBodies(chat, stored)}>
+			<ChatBodiesProvider bodies={useShownBodies(chat, stored, true)}>
 				{chat.snapshot.items.size}
 			</ChatBodiesProvider>
 		);
@@ -93,5 +97,44 @@ test("the activity sheet reads a live chat's tool bodies from the host, and noth
 
 	unmount();
 	expect(sheetBodies()).toBeNull();
+	client.close();
+});
+
+test("while the box sleeps, a step of the saved chat opens with the body the API read", async () => {
+	const { asked, client } = liveChat();
+	const fromApi: string[][] = [];
+	function Step({ item }: { item: ToolCall }) {
+		useItemBody(item);
+		return item.bodyOmitted ? "closed" : "open";
+	}
+	function View({ hostAnswers }: { hostAnswers: boolean }) {
+		const chat = useChatSession({ client });
+		const [read, setRead] = useState<StoredItem[]>([]);
+		const stored = useMemo(
+			() => ({
+				request: (itemIds: readonly string[]) => {
+					fromApi.push([...itemIds]);
+					setRead([{ item: CALL as ToolCall, turnId: "t1" }]);
+				},
+			}),
+			[],
+		);
+		const history = useFilledHistory(chat.snapshot, read);
+		const item = history.items.get("call")?.item as ToolCall | undefined;
+		return (
+			<ChatBodiesProvider bodies={useShownBodies(chat, stored, hostAnswers)}>
+				{item ? <Step item={item} /> : null}
+			</ChatBodiesProvider>
+		);
+	}
+
+	const { container, rerender, unmount } = render(<View hostAnswers={false} />);
+	await waitFor(() => expect(container.textContent).toBe("open"));
+	expect(fromApi).toEqual([["call"]]);
+	rerender(<View hostAnswers />);
+	await act(async () => {});
+	expect(container.textContent).toBe("open");
+	expect(asked).toEqual([]);
+	unmount();
 	client.close();
 });

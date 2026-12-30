@@ -31,6 +31,7 @@ import {
 	reduceMany,
 	snapshotFromOutline,
 	withItemBodies,
+	withSettledBodies,
 } from "../../core";
 import type {
 	ControlGoalInput,
@@ -44,12 +45,7 @@ import type {
 	Envelope,
 } from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
-import type {
-	Decision,
-	ToolCall,
-	UserContent,
-	UserMessage,
-} from "../../protocol/items";
+import type { Decision, UserContent, UserMessage } from "../../protocol/items";
 
 import { newerThan } from "./utils/newerThan";
 import { registerOpenSnapshot } from "./utils/openSnapshots";
@@ -324,19 +320,9 @@ async function fetchInitialLoad({
 
 function withCachedBodies(seed: Seed, cached: SessionSnapshot): Seed {
 	if (seed.kind !== "whole") return seed;
-	const bodies = [...cached.items.values()].filter(({ item }) => {
-		if (item.kind !== "tool_call" || hasOmittedBody(item)) return false;
-		const fresh = seed.snapshot.items.get(item.id)?.item;
-		return (
-			fresh?.kind === "tool_call" &&
-			(fresh as ToolCall).status !== "running" &&
-			(fresh as ToolCall).status === (item as ToolCall).status
-		);
-	});
-	if (bodies.length === 0) return seed;
 	return {
 		kind: "whole",
-		snapshot: withItemBodies(seed.snapshot, bodies),
+		snapshot: withSettledBodies(seed.snapshot, [...cached.items.values()]),
 	};
 }
 
@@ -359,6 +345,8 @@ export type UseChatSessionOptions = ChatSessionSource & {
 	pageSize?: number;
 	scheduler?: FrameScheduler;
 	wait?: Wait;
+	/** Makes the prompts' ids, as in `createSessionClient`. */
+	mintId?: () => string;
 	/** Turning true cuts a waiting first-load retry short. */
 	hostReady?: boolean;
 	/** Set when the caller reads the session too, so that both share one request. */
@@ -495,9 +483,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const historyControlRef = useRef<HistoryControl | null>(null);
 	const loadGenerationRef = useRef(0);
 
+	const mintId = options.mintId;
 	const outbox = useMemo(
 		() =>
 			new Outbox({
+				mintId,
 				canSend: () =>
 					sendEnabledRef.current &&
 					connectedRef.current === client &&
@@ -513,7 +503,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					});
 				},
 			}),
-		[client],
+		[client, mintId],
 	);
 
 	useEffect(() => {
