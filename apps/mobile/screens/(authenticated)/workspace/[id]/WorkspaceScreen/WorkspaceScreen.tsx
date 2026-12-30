@@ -123,6 +123,7 @@ import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/termi
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
+import { LoadClockProvider } from "../components/LoadClockProvider";
 import { ScrollToBottomButton } from "../components/ScrollToBottomButton";
 import {
 	TerminalComposer,
@@ -146,7 +147,7 @@ import {
 	returnFailedLaunch,
 	useLaunchSession,
 } from "../hooks/useLaunchSession";
-import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
+import { useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
 import { useSessionsFailed } from "../hooks/useSessionsFailed";
@@ -861,9 +862,8 @@ export function WorkspaceScreen() {
 		openedAt: openStart ?? undefined,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	const chatPath =
-		cloud !== null &&
-		(tabKind === "chat" || storedChat.isChat || storedChat.loading);
+	const waitLabel =
+		tabKind === "chat" ? t({ message: "Loading chat" }) : undefined;
 	const queuePrompt = useCallback(
 		(content: UserContent[]) => {
 			if (activeTerminalId)
@@ -1856,7 +1856,7 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
-				<LoadClockContext.Provider value={loadClock}>
+				<LoadClockProvider openedAt={loadClock}>
 					<View className="flex-1">
 						{refusal ? (
 							<CloudWorkspaceRefusedState
@@ -1961,13 +1961,14 @@ export function WorkspaceScreen() {
 								notice={unreachableNotice}
 								pendingPrompts={pendingPrompts}
 								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
+								loading={storedChat.loading}
 								truncated={storedChat.truncated}
 								hasOlder={storedChat.hasOlder}
 								onLoadOlder={storedChat.loadOlder}
 								workspaceId={id}
 							/>
 						) : kindPending && !sandboxUnreachable ? (
-							<WorkspaceWaitState quiet={chatPath} />
+							<WorkspaceWaitState label={waitLabel} />
 						) : activeTerminalId && host && id ? (
 							<>
 								<TerminalWebView
@@ -2033,7 +2034,7 @@ export function WorkspaceScreen() {
 								unreachable={sandboxUnreachable}
 								onRetry={retrySandbox}
 								retrying={sandboxRetrying}
-								quiet={chatPath}
+								waitLabel={waitLabel}
 							/>
 						) : sessionsFailed && host && !cloud ? (
 							<WorkspacePlaceholder
@@ -2061,7 +2062,7 @@ export function WorkspaceScreen() {
 								!tabsHydrated ||
 								(cloud && terminalsFailed && rows.length === 0)) &&
 								host) ? (
-							<WorkspaceWaitState quiet={chatPath} />
+							<WorkspaceWaitState label={waitLabel} />
 						) : hostUnchecked ? (
 							<WorkspacePlaceholder
 								action={
@@ -2128,7 +2129,7 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-				</LoadClockContext.Provider>
+				</LoadClockProvider>
 			</View>
 
 			{showComposer && !voiceActive ? (

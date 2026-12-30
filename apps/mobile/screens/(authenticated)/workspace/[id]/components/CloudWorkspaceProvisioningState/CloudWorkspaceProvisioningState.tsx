@@ -34,7 +34,7 @@ export function CloudWorkspaceProvisioningState({
 	wakeFailed = false,
 	onRetry,
 	retrying = false,
-	quiet = false,
+	waitLabel,
 }: {
 	cloud: CloudWorkspaceRow;
 	/** The sandbox couldn't be woken or didn't answer; attempts continue. */
@@ -42,7 +42,7 @@ export function CloudWorkspaceProvisioningState({
 	wakeFailed?: boolean;
 	onRetry: () => void;
 	retrying?: boolean;
-	quiet?: boolean;
+	waitLabel?: string;
 }) {
 	const stuck = useDelayElapsed(true, STUCK_AFTER_MS);
 
@@ -66,7 +66,7 @@ export function CloudWorkspaceProvisioningState({
 				retrying={retrying}
 			/>
 		);
-	return <WorkspaceWaitState quiet={quiet} />;
+	return <WorkspaceWaitState label={waitLabel} />;
 }
 
 function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
