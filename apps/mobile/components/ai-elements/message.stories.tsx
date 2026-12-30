@@ -83,6 +83,7 @@ const WORKSPACE: MessageWorkspace = {
 	inSheet: false,
 	repo: { owner: "paradevai", name: "paradev" },
 	loadImage: async () => BANNER_IMAGE,
+	hasFile: async () => true,
 };
 
 const meta = {

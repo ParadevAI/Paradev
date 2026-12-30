@@ -1,4 +1,4 @@
-import { bareWebUrl } from "renderer/lib/bareWebUrl";
+import { bareWebUrl } from "@superset/shared/bare-web-url";
 import { type LocatedPath, locatePath } from "../locatePath";
 
 export type ChatLinkTarget =

@@ -6,6 +6,7 @@
  *  path against the filesystem before returning it as a link.
  *--------------------------------------------------------------------------------------------*/
 
+import { bareWebUrl } from "@superset/shared/bare-web-url";
 import {
 	detectFallbackLinks,
 	detectLinks,
@@ -14,7 +15,6 @@ import {
 	type IParsedLink,
 	removeLinkSuffix,
 } from "@superset/shared/terminal-link-parsing";
-import { bareWebUrl } from "renderer/lib/bareWebUrl";
 import { splitLineAnchor } from "renderer/lib/fileLocation";
 import { pathFileName } from "renderer/lib/pathText";
 import type { TerminalLinkResolver } from "./link-resolver";

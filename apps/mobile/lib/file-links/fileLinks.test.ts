@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	fileReferenceFromUrl,
 	INLINE_CODE_FILE_PATH,
+	withWebAddress,
 	workspaceImageSource,
 } from "./fileLinks";
 
@@ -59,6 +60,40 @@ describe("INLINE_CODE_FILE_PATH", () => {
 		"@superset/shared",
 	])("leaves %p as code", (text) => {
 		expect(names(text)).toBe(false);
+	});
+});
+
+describe("withWebAddress", () => {
+	const onHost =
+		(...files: string[]) =>
+		async (path: string) =>
+			files.includes(path);
+
+	test.each([
+		["example.com/x", "https://example.com/x"],
+		["docs.expo.dev/guides?q=a#b", "https://docs.expo.dev/guides?q=a#b"],
+		["src/app.ts", "src/app.ts"],
+		["README.md", "README.md"],
+		["notes.ai:12:4", "notes.ai:12:4"],
+		["https://example.com/x", "https://example.com/x"],
+	])("%s opens %s", async (url, opened) => {
+		expect(await withWebAddress(url, onHost())).toBe(opened);
+	});
+
+	test("a file of that name wins", async () => {
+		expect(await withWebAddress("main.cc", onHost("main.cc"))).toBe("main.cc");
+	});
+
+	test("a host that cannot say leaves the web address", async () => {
+		const failing = async () => {
+			throw new Error("offline");
+		};
+		expect(await withWebAddress("example.com", failing)).toBe(
+			"https://example.com/",
+		);
+		expect(await withWebAddress("example.com", null)).toBe(
+			"https://example.com/",
+		);
 	});
 });
 

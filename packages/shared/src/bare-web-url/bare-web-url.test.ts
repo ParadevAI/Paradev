@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { bareWebUrl } from "./bareWebUrl";
+import { bareWebUrl } from "./bare-web-url";
 
 describe("bareWebUrl", () => {
 	test.each([

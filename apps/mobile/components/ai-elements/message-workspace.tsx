@@ -10,6 +10,8 @@ export interface MessageWorkspace {
 	repo: LinkRepo | null;
 	/** An image in the worktree as a URI an image view can open. Null until the host can be asked. */
 	loadImage: ((url: string) => Promise<string>) | null;
+	/** Whether a path names something on the host. Null until the host can be asked. */
+	hasFile: ((path: string) => Promise<boolean>) | null;
 }
 
 const MessageWorkspaceContext = createContext<MessageWorkspace | null>(null);

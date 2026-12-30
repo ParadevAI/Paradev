@@ -1,0 +1,1 @@
+export { workspaceFileHost } from "./workspaceFileHost";

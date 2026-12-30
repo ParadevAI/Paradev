@@ -1,5 +1,5 @@
 import { chatWorkspacePath } from "@superset/chat/core";
-import { bareWebUrl } from "renderer/lib/bareWebUrl";
+import { bareWebUrl } from "@superset/shared/bare-web-url";
 import { splitFileLocation } from "renderer/lib/fileLocation";
 
 export function workspaceFileReference(source: string): string {

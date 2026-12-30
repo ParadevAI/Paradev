@@ -2,7 +2,11 @@ import { presentImage } from "@superset/composer";
 import type { EnrichedMarkdownTextProps } from "react-native-enriched-markdown";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import { WORKSPACE_DEEP_LINK } from "@/lib/app-links";
-import { INLINE_CODE_FILE_PATH, isRemoteUrl } from "@/lib/file-links";
+import {
+	INLINE_CODE_FILE_PATH,
+	isRemoteUrl,
+	withWebAddress,
+} from "@/lib/file-links";
 import { showLinkMenu } from "@/lib/link-menu";
 import { useMessageWorkspace } from "./message-workspace";
 
@@ -39,7 +43,8 @@ export function useMessageLinks({
 		key: workspace && !loadImage && markdown.includes("![") ? "waiting" : "",
 		props: {
 			linkRecognition: workspace ? WORKSPACE_LINKS : LINKS,
-			onLinkPress: ({ url }) => openLink(url),
+			onLinkPress: ({ url }) =>
+				void withWebAddress(url, workspace?.hasFile ?? null).then(openLink),
 			onLinkLongPress: ({ url }) => {
 				onLinkLongPress?.();
 				showLinkMenu(url);

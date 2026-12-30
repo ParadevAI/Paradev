@@ -1,4 +1,5 @@
 import { chatImagePath, chatWorkspacePath } from "@superset/chat/core";
+import { bareWebUrl } from "@superset/shared/bare-web-url";
 
 export interface FileReference {
 	path: string;
@@ -46,6 +47,21 @@ export function fileReferenceFromUrl(url: string): FileReference | null {
 	const path = decoded(target.replace(/[?#].*$/, ""));
 	if (path === "" || (sandboxed && !chatWorkspacePath(path))) return null;
 	return location ? { path, line: Number(location[1]) } : { path };
+}
+
+/**
+ * `example.com/x` as a web address and any other link as written. A file of
+ * that name wins, as on desktop; a host that cannot say leaves the address.
+ */
+export async function withWebAddress(
+	url: string,
+	hasFile: ((path: string) => Promise<boolean>) | null,
+): Promise<string> {
+	const webUrl = bareWebUrl(url);
+	const file = webUrl && fileReferenceFromUrl(url);
+	if (!file) return webUrl ?? url;
+	const isFile = (await hasFile?.(file.path).catch(() => false)) ?? false;
+	return isFile ? url : webUrl;
 }
 
 /** Loads as written: the phone needs nothing from the workspace. */

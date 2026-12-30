@@ -12,6 +12,8 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { useWorkspaceRepo } from "../../hooks/useWorkspaceRepo";
+import { locateWorkspaceFile } from "../../utils/locateWorkspaceFile";
+import { workspaceFileHost } from "../../utils/workspaceFileHost";
 import { imageUri } from "./utils/imageUri";
 
 const IMAGE_FRESH_MS = 60_000;
@@ -61,6 +63,13 @@ export function WorkspaceMessageProvider({
 							},
 						});
 					}
+				: null,
+			hasFile: hostUrl
+				? async (path) =>
+						(await locateWorkspaceFile(
+							path,
+							workspaceFileHost(hostUrl, workspaceId),
+						)) !== null
 				: null,
 		}),
 		[queryClient, workspaceId, inSheet, owner, name, hostUrl, worktreePath],

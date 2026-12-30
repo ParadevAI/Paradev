@@ -5,29 +5,11 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import type { ChangesetSource } from "../../../hooks/useWorkspaceChangeset";
+import { workspaceFileHost } from "../../../utils/workspaceFileHost";
 import {
-	type FileHost,
 	readWorkspaceFile,
 	type WorkspaceFile,
 } from "./utils/readWorkspaceFile";
-
-function fileHost(hostUrl: string, workspaceId: string): FileHost {
-	const { filesystem } = getHostServiceClientByUrl(hostUrl);
-	return {
-		stat: (path) => filesystem.statPath.mutate({ workspaceId, path }),
-		resolveFile: (reference) =>
-			filesystem.resolveFileReference.query({ workspaceId, reference }),
-		readText: (absolutePath, maxBytes) =>
-			filesystem.readFile.query({
-				workspaceId,
-				absolutePath,
-				maxBytes,
-				encoding: "utf-8",
-			}),
-		readBase64: (absolutePath, maxBytes) =>
-			filesystem.readFile.query({ workspaceId, absolutePath, maxBytes }),
-	};
-}
 
 /** A changed file as its diff's new side, or with no `source` any file as it is on disk. */
 export function useWorkspaceFile({
@@ -63,7 +45,7 @@ export function useWorkspaceFile({
 			if (!hostUrl || !workspaceId) throw new Error("no host");
 			if (!source)
 				return readWorkspaceFile(path, {
-					host: fileHost(hostUrl, workspaceId),
+					host: workspaceFileHost(hostUrl, workspaceId),
 					worktreePath,
 				});
 			const diff = await getHostServiceClientByUrl(hostUrl).git.getDiff.query({

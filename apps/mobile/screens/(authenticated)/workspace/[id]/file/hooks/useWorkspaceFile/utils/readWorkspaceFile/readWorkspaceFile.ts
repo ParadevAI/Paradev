@@ -4,6 +4,10 @@ import {
 	getFileExtension,
 	RASTER_IMAGE_EXTENSIONS,
 } from "@superset/shared/media-files";
+import {
+	type FileLocator,
+	locateWorkspaceFile,
+} from "../../../../../utils/locateWorkspaceFile";
 
 /** The code view draws every line at once. */
 const MAX_TEXT_BYTES = 256 * 1024;
@@ -13,12 +17,7 @@ interface ReadResult {
 	exceededLimit: boolean;
 }
 
-export interface FileHost {
-	stat: (
-		path: string,
-	) => Promise<{ resolvedPath: string; isDirectory: boolean } | null>;
-	/** The file a shortened path most plausibly means. */
-	resolveFile: (reference: string) => Promise<{ resolvedPath: string } | null>;
+export interface FileHost extends FileLocator {
 	readText: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
 	readBase64: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
 }
@@ -37,18 +36,16 @@ function relativeTo(root: string, absolutePath: string): string {
 		: absolutePath;
 }
 
-/** Finds the file an agent named, as desktop does, and reads it. */
+/** Finds the file an agent named and reads it. */
 export async function readWorkspaceFile(
 	reference: string,
 	{ host, worktreePath }: { host: FileHost; worktreePath: string },
 ): Promise<WorkspaceFile> {
-	const exact = await host.stat(reference);
-	const located =
-		exact ?? (await host.resolveFile(reference).catch(() => null));
+	const located = await locateWorkspaceFile(reference, host);
 	if (!located) return { kind: "missing" };
 	const { resolvedPath } = located;
 	const path = relativeTo(worktreePath, resolvedPath);
-	if (exact?.isDirectory) return { kind: "folder", path };
+	if (located.isDirectory) return { kind: "folder", path };
 
 	if (RASTER_IMAGE_EXTENSIONS.has(getFileExtension(resolvedPath))) {
 		const image = await host.readBase64(resolvedPath, MAX_THUMBNAIL_BYTES);
