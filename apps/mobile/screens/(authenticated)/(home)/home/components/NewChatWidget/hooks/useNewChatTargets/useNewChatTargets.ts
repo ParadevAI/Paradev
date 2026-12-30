@@ -68,6 +68,7 @@ export function useNewChatTargets(
 	/** Whether the machines, and the place's projects, could be read. */
 	placesAnswer: QueryAnswer;
 	targetsAnswer: QueryAnswer;
+	targetsError: Error | null;
 	retryPlaces: () => void;
 	retryTargets: () => void;
 } {
@@ -209,6 +210,7 @@ export function useNewChatTargets(
 		isResolving: answer === "loading",
 		placesAnswer: queryAnswer([hostsQuery]),
 		targetsAnswer: answer,
+		targetsError: listQuery.error,
 		retryPlaces: () => void hostsQuery.refetch(),
 		retryTargets: () => void listQuery.refetch(),
 	};

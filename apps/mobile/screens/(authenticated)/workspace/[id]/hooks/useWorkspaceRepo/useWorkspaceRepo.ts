@@ -11,6 +11,8 @@ import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
 export function useWorkspaceRepo(workspaceId: string | null): {
 	owner: string | null;
 	repo: string | null;
+	/** The project is known and is not on GitHub, unlike one that could not be read. */
+	hasNoRepo: boolean;
 	isResolving: boolean;
 	retry: () => Promise<unknown>;
 } {
@@ -39,9 +41,12 @@ export function useWorkspaceRepo(workspaceId: string | null): {
 			]),
 		[retryHost, queryClient],
 	);
+	const owner = project?.repoOwner ?? null;
+	const repo = project?.repoName ?? null;
 	return {
-		owner: project?.repoOwner ?? null,
-		repo: project?.repoName ?? null,
+		owner,
+		repo,
+		hasNoRepo: project !== undefined && (owner === null || repo === null),
 		isResolving: isResolving || !isReady,
 		retry,
 	};

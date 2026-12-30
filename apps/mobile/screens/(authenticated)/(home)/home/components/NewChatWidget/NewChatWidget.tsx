@@ -96,11 +96,8 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const {
-		place,
-		selectedTarget,
-		isResolving: targetsResolving,
-	} = useNewChatTargets(workspaces);
+	const { place, selectedTarget, targetsAnswer, targetsError, retryTargets } =
+		useNewChatTargets(workspaces);
 	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
 	const { environment: selectedEnvironment, environmentsQuery } =
@@ -109,7 +106,7 @@ export function NewChatWidget({
 		);
 	const readiness = sendReadiness({
 		hasTarget: selectedTarget !== null,
-		targetsResolving,
+		targets: targetsAnswer,
 		environments: isCloudTarget ? environmentsQuery : null,
 	});
 	const isWaitingToSend = readiness === "waiting";
@@ -233,6 +230,7 @@ export function NewChatWidget({
 		setIsHoldingSend(true);
 		if (readiness !== "ready") {
 			heldMessage.current = message;
+			if (readiness === "projectsFailed") retryTargets();
 			if (readiness === "environmentsFailed") void environmentsQuery.refetch();
 			return;
 		}
@@ -274,6 +272,13 @@ export function NewChatWidget({
 			effort,
 			destination: isCloudTarget ? "new_cloud_workspace" : "new_workspace",
 		});
+		if (readiness === "projectsFailed") {
+			Alert.alert(
+				t({ message: "Could not load projects" }),
+				errorCopy(targetsError),
+			);
+			return;
+		}
 		if (!selectedTarget) {
 			Alert.alert(
 				place && !place.isOnline
