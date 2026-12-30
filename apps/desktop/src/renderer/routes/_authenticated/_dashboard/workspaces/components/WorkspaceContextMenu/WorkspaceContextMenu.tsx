@@ -313,23 +313,25 @@ export function WorkspaceContextMenu({
 				{isArchived ? null : (
 					<>
 						<ContextMenuSeparator />
-						{workspace.isInSidebar ? (
-							canRemoveFromSidebar ? (
-								<ContextMenuItem
-									onSelect={removeFromSidebar}
-									disabled={isCurrentRoute}
-								>
-									<LuPanelLeftClose className="size-4" />
-									<Trans>Hide from Sidebar</Trans>
-								</ContextMenuItem>
-							) : null
-						) : (
-							<ContextMenuItem onSelect={addToSidebar}>
-								<LuPanelLeftOpen className="size-4" />
-								<Trans>Show on Sidebar</Trans>
-							</ContextMenuItem>
-						)}
-						{hasSidebarItem ? <ContextMenuSeparator /> : null}
+						{hasSidebarItem ? (
+							<>
+								{workspace.isInSidebar ? (
+									<ContextMenuItem
+										onSelect={removeFromSidebar}
+										disabled={isCurrentRoute}
+									>
+										<LuPanelLeftClose className="size-4" />
+										<Trans>Hide from Sidebar</Trans>
+									</ContextMenuItem>
+								) : (
+									<ContextMenuItem onSelect={addToSidebar}>
+										<LuPanelLeftOpen className="size-4" />
+										<Trans>Show on Sidebar</Trans>
+									</ContextMenuItem>
+								)}
+								<ContextMenuSeparator />
+							</>
+						) : null}
 						<ContextMenuItem onSelect={archive}>
 							<LuArchive className="size-4" />
 							<Trans>Archive</Trans>
