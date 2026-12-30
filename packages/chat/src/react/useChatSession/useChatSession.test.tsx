@@ -559,6 +559,48 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("loadOlder reports a request that failed and reads the same page again", async () => {
+		const stack = await startStack();
+		await stack.makeClient().prompt({
+			clientId: "client-1",
+			content: [{ type: "text", text: "hello" }],
+		});
+		await waitFor(
+			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
+		);
+
+		let offline = true;
+		const older = olderHost(stack.transport);
+		const transport: ChatTransport = {
+			...older,
+			getOutline: older.getOutline,
+			getSession: (input) => stack.transport.getSession(input),
+			getItems: (input) =>
+				input.before && offline
+					? Promise.reject(new Error("Network request failed"))
+					: stack.transport.getItems(input),
+		};
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} pageSize={2} />);
+		await domWaitFor(() => expect(session().hasOlder).toBe(true));
+		const seeded = session().snapshot;
+
+		await act(async () => {
+			expect(await session().loadOlder()).toBe(false);
+		});
+		expect(session().hasOlder).toBe(true);
+		expect(session().snapshot).toBe(seeded);
+
+		offline = false;
+		await act(async () => {
+			expect(await session().loadOlder()).toBe(true);
+		});
+		expect(session().snapshot).not.toBe(seeded);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("seeds the whole session from the outline, with nothing left to page", async () => {
 		const stack = await startStack();
 		const seedClient = stack.makeClient();

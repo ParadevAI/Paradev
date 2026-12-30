@@ -12677,9 +12677,6 @@ msgstr "charger les paramètres de l'agent"
 msgid "Load diff"
 msgstr "Charger le diff"
 
-msgid "Load earlier messages"
-msgstr "Charger les messages précédents"
-
 msgid "Load more"
 msgstr "Charger plus"
 

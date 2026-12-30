@@ -12677,9 +12677,6 @@ msgstr "загрузить настройки агента"
 msgid "Load diff"
 msgstr "Загрузить diff"
 
-msgid "Load earlier messages"
-msgstr "Загрузить более ранние сообщения"
-
 msgid "Load more"
 msgstr "Показать ещё"
 

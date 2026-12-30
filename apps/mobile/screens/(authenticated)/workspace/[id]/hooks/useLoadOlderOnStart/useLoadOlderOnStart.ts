@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
+export const OLDER_PAGES_KEEP_POSITION = { data: true, size: true };
+
 /**
  * A page per reach of the top, stopped by a failure until retried, as desktop's
  * Transcript/hooks/useLoadOlderOnReach/useLoadOlderOnReach.ts:8.
