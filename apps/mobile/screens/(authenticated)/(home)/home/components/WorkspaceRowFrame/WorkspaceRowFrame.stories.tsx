@@ -36,7 +36,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Selected: Story = {
-	args: { selected: true },
+	args: {
+		selected: true,
+		status: <WorkspaceStatus attention={null} creating={false} />,
+	},
 };
 
 export const Working: Story = {

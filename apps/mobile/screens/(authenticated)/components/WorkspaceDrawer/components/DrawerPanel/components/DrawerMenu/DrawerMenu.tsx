@@ -116,24 +116,27 @@ export function DrawerMenu({
 					);
 				}}
 				ListEmptyComponent={
-					answer === "loading" ? (
-						<View className="items-center py-16">
-							<Spinner />
-						</View>
-					) : answer === "failed" ? (
-						<View className="py-10">
-							<LoadFailedNotice
-								message={t({ message: "Could not load workspaces" })}
-								onRetry={onRetry}
-							/>
-						</View>
-					) : (
+					answer === "answered" ? (
 						<View className="items-center py-16">
 							<Text className="text-muted-foreground text-[14px]">
 								{t({ message: "No workspaces yet" })}
 							</Text>
 						</View>
-					)
+					) : undefined
+				}
+				ListFooterComponent={
+					answer === "loading" ? (
+						<View className="items-center py-10">
+							<Spinner />
+						</View>
+					) : answer === "failed" ? (
+						<View className="py-4">
+							<LoadFailedNotice
+								message={t({ message: "Could not load workspaces" })}
+								onRetry={onRetry}
+							/>
+						</View>
+					) : undefined
 				}
 			/>
 			<View className="min-h-11 flex-row items-center px-4 pt-2">

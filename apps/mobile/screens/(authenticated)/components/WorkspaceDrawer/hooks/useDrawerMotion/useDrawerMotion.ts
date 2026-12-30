@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard } from "react-native";
 import { usePanGesture } from "react-native-gesture-handler";
 import {
@@ -46,9 +46,14 @@ export function useDrawerMotion({
 	const offset = useSharedValue(0);
 	const startOffset = useSharedValue(0);
 
-	const hide = useCallback(() => setRevealed(false), []);
+	// A close that settled can report after the drawer was opened again.
+	const openNow = useRef(open);
+	const hide = useCallback(() => {
+		if (!openNow.current) setRevealed(false);
+	}, []);
 
 	useEffect(() => {
+		openNow.current = open;
 		if (open) {
 			Keyboard.dismiss();
 			setRevealed(true);

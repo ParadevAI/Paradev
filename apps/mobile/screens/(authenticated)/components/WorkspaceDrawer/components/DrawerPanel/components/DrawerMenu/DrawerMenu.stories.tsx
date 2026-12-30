@@ -18,7 +18,7 @@ function workspace(
 		avatar: { name: project, iconUrl: null },
 		attention: null,
 		creating: false,
-		lastActiveAt: Date.now() - 3 * 60 * 60_000,
+		lastActiveAt: null,
 		unreachable: false,
 		pinned: false,
 		...extra,
@@ -87,6 +87,10 @@ export const Loading: Story = {
 
 export const Failed: Story = {
 	args: { workspaces: [], answer: "failed" },
+};
+
+export const FailedWithRows: Story = {
+	args: { answer: "failed" },
 };
 
 export const Empty: Story = {
