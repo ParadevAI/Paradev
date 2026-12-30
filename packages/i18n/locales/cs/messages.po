@@ -1044,6 +1044,12 @@ msgstr "Proměnné nelze uložit ({count}). Podívejte se na zvýrazněné řád
 msgid "{count}/day"
 msgstr "{count}/den"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "Tento pracovní prostor vytvořil(a) {creator} a musí se přihlásit v části Nastavení → Agenti."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "Tento pracovní prostor vytvořil(a) {creator} a musí se přihlásit v části Nastavení → Agenti. Pak pokračujte zde."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} kreditu se odečte z dalších faktur."
 
@@ -2638,6 +2644,9 @@ msgstr "Proti main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent accounts"
+msgstr "Účty agentů"
+
 msgid "Agent Configs"
 msgstr "Konfigurace agentů"
 
@@ -2746,6 +2755,9 @@ msgstr "Agentů běžících najednou"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Agenti vidí jen zástupný údaj. Paradev přidá vaše přihlášení k odchozím požadavkům."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Už spuštění agenti dál používají přihlášení, se kterým začali. Chcete-li použít nové, restartujte pracovní prostor."
 
 msgid "Agents that run while you're away"
 msgstr "Agenti, kteří běží, když jste pryč"
@@ -4588,6 +4600,9 @@ msgstr "Chyba certifikátu"
 msgid "Chain of Thought"
 msgstr "Řetězec úvah"
 
+msgid "Change account"
+msgstr "Změnit účet"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Nastavit interval automatického mazání na {duration}?"
 
@@ -5433,6 +5448,9 @@ msgstr "Cloudové pracovní prostory nejsou pro {account} zapnuté. Jsou součá
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudové pracovní prostory nejsou součástí vašeho tarifu."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Cloudové pracovní prostory ho už nebudou moci použít ke spouštění {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloudové pracovní prostory nelze spustit, dokud se {date} neobnoví zahrnuté využití nebo dokud nekoupíte kredity."
@@ -6669,6 +6687,9 @@ msgstr "Přístup se nepodařilo odebrat"
 msgid "Could not remove repository"
 msgstr "Repozitář se nepodařilo odebrat"
 
+msgid "Could not remove the account"
+msgstr "Účet se nepodařilo odebrat"
+
 msgid "Could not rename the session"
 msgstr "Relaci se nepodařilo přejmenovat"
 
@@ -6689,6 +6710,9 @@ msgstr "Tento komentář se nepodařilo vyřešit"
 
 msgid "Could not restart the host service"
 msgstr "Službu hostitele se nepodařilo restartovat"
+
+msgid "Could not restart the workspace"
+msgstr "Pracovní prostor se nepodařilo restartovat"
 
 msgid "Could not resume"
 msgstr "Pokračování se nezdařilo"
@@ -13122,8 +13146,14 @@ msgstr "Spravované účty agentů v aplikaci Orca. Přihlaste se ke každému a
 msgid "Manual"
 msgstr "Manuální"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Ruční režim je zapnutý. Přihlášení zde ho nahradí ve všech cloudových pracovních prostorech."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Ruční režim je zapnutý. Přihlaste ho svým skriptem a pak pokračujte."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Ruční režim je zapnutý. Přihlaste ho svým skriptem."
 
 msgid "Manual order"
 msgstr "Ruční řazení"
@@ -18318,6 +18348,9 @@ msgstr "odebrat agenta"
 msgid "remove the PR link"
 msgstr "odebrat propojení s PR"
 
+msgid "Remove this account?"
+msgstr "Odebrat tento účet?"
+
 msgid "Remove trigger"
 msgstr "Odebrat spouštěč"
 
@@ -18714,6 +18747,9 @@ msgstr "Přeskládat"
 
 msgid "Restart"
 msgstr "Restartovat"
+
+msgid "Restart {name}?"
+msgstr "Restartovat {name}?"
 
 msgid "Restart all terminals?"
 msgstr "Restartovat všechny terminály?"
@@ -22387,6 +22423,9 @@ msgstr "Sázka na rok 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Účet, který každý agent používá, když běží v cloudu."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Účty, které používají vaše cloudové pracovní prostory"
+
 msgid "the active organization"
 msgstr "aktivní organizaci"
 
@@ -22488,6 +22527,9 @@ msgstr "Cloudový pracovní prostor neběží. Spusťte ho a zkuste to znovu."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Cloudový pracovní prostor se měl spustit, ale neodpověděl včas. Další běh to zkusí znovu."
+
+msgid "The code expired. Start again."
+msgstr "Platnost kódu vypršela. Začněte znovu."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Příkazy, které Paradev spouští při přípravě, spuštění a archivaci pracovních prostorů tohoto projektu, ze souboru config.toml v repozitáři."
@@ -22918,11 +22960,11 @@ msgstr "Pracovní prostor se nepodařilo vytvořit."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Tvůrce pracovního prostoru se musí přihlásit v desktopové aplikaci v části Nastavení → Agenti."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v části Nastavení → Agenti."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Tvůrce pracovního prostoru se musí přihlásit v desktopové aplikaci v části Nastavení → Agenti. Pak pokračujte zde."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v části Nastavení → Agenti. Pak pokračujte zde."
 
 msgid "The workspace did not become ready."
 msgstr "Pracovní prostor nebyl připraven."
@@ -23152,6 +23194,9 @@ msgstr "Tento adresář neexistuje. Terminálový skript se vrátí ke kořeni p
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Tento e-mail je již zaregistrován jiným způsobem přihlášení a poskytovatel jej nepotvrdil jako ověřený. Přihlaste se způsobem, který jste použili dříve."
+
+msgid "This ends every terminal and agent in the workspace."
+msgstr "Tím ukončíte všechny terminály a agenty v pracovním prostoru."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Toto prostředí blokuje tento plugin. Zkontrolujte nastavení prostředí."
@@ -23520,6 +23565,12 @@ msgstr "Tento pracovní prostor byl přesunut"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Záznam tohoto pracovního prostoru pořád existuje, ale jeho složka worktree už na tomto hostu není. Terminály a operace se soubory nejsou k dispozici."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Tento pracovní prostor používá váš účet agenta. Přihlaste se znovu."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Tento pracovní prostor používá váš účet agenta. Přihlaste se a pak pokračujte."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "Soubory tohoto pracovního prostoru se nepodařilo zachovat, takže se už nemůže znovu spustit."
@@ -24429,6 +24480,9 @@ msgstr "Aktualizuji prostředí"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Aktualizuji úkol"
+
+msgid "Updating the workspace…"
+msgstr "Aktualizace pracovního prostoru…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25759,9 @@ msgstr "Jste offline"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Jste přihlášeni jako {email}. Tento účet není členem organizace, pro kterou je tento odkaz."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Jste přihlášeni, ale pracovní prostor nové přihlášení nedostal."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Jste jediný vlastník organizace, která má další členy. Nejprve převeďte vlastnictví nebo organizaci smažte."
 
@@ -25924,6 +25981,9 @@ msgstr "Historie chatu zůstane. Restartuje se jen agent."
 msgid "Your cloud usage"
 msgstr "Vaše využití cloudu"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Vaše cloudové pracovní prostory spouštějí každého agenta pod vaším účtem. Účet přidaný v desktopové aplikaci zde není uveden a použije se přednostně."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Vaše cloudové pracovní prostory už k tomuto hostu nebudou mít přístup."
 
@@ -26023,6 +26083,12 @@ msgstr "Vaše běžící aplikace v prohlížeči, který mohou ovládat vaši a
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Přihlášení se nepodařilo obnovit. Zkontrolujte připojení a zkuste to znovu."
+
+msgid "Your sign-in is up to date."
+msgstr "Vaše přihlášení je aktuální."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Vaše přihlášení je aktuální. Pokračujte, aby se použilo."
 
 msgid "Your signed-in session"
 msgstr "Vaše přihlášená relace"

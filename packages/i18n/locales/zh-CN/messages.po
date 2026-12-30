@@ -1044,6 +1044,12 @@ msgstr "有 {count} 个变量无法保存。请查看高亮的行"
 msgid "{count}/day"
 msgstr "{count}/天"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} 创建了此工作区，需要由其在“设置 → 智能体”中登录。"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} 创建了此工作区，需要由其在“设置 → 智能体”中登录。然后请回到这里继续。"
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 的抵扣额将用于后续账单。"
 
@@ -2638,6 +2644,9 @@ msgstr "对比main"
 msgid "Agent"
 msgstr "智能体"
 
+msgid "Agent accounts"
+msgstr "智能体账号"
+
 msgid "Agent Configs"
 msgstr "智能体配置"
 
@@ -2746,6 +2755,9 @@ msgstr "同时运行的智能体数"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "智能体只看到占位符。Paradev 会把你的登录凭据添加到外发请求中。"
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "正在运行的智能体会继续使用启动时的登录。重启工作区以使用新的登录。"
 
 msgid "Agents that run while you're away"
 msgstr "你离开时也在运行的智能体"
@@ -4588,6 +4600,9 @@ msgstr "证书错误"
 msgid "Chain of Thought"
 msgstr "思维链"
 
+msgid "Change account"
+msgstr "更改账号"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "将自动删除时间改为{duration}后？"
 
@@ -5433,6 +5448,9 @@ msgstr "{account} 未开通云工作区。云工作区包含在所有付费方�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含云工作区。"
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "云工作区将无法再使用它运行 {agentLabel}。"
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "在额度于 {date} 重置或你购买额度之前，云工作区无法启动。"
@@ -6669,6 +6687,9 @@ msgstr "无法移除访问权限"
 msgid "Could not remove repository"
 msgstr "无法移除仓库"
 
+msgid "Could not remove the account"
+msgstr "无法移除账号"
+
 msgid "Could not rename the session"
 msgstr "无法重命名会话"
 
@@ -6689,6 +6710,9 @@ msgstr "无法解决此评论"
 
 msgid "Could not restart the host service"
 msgstr "无法重启主机服务"
+
+msgid "Could not restart the workspace"
+msgstr "无法重启工作区"
 
 msgid "Could not resume"
 msgstr "无法继续"
@@ -13122,8 +13146,14 @@ msgstr "Orca 中的托管智能体账号。请重新登录每个智能体"
 msgid "Manual"
 msgstr "手动"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "手动模式已开启。在此登录会在所有云工作区中取代手动模式。"
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "手动模式已开启。请用你的脚本为它登录，然后继续。"
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "手动模式已开启。请用你的脚本为它登录。"
 
 msgid "Manual order"
 msgstr "手动排序"
@@ -18318,6 +18348,9 @@ msgstr "移除智能体"
 msgid "remove the PR link"
 msgstr "移除PR链接"
 
+msgid "Remove this account?"
+msgstr "移除此账号？"
+
 msgid "Remove trigger"
 msgstr "移除触发器"
 
@@ -18714,6 +18747,9 @@ msgstr "重建堆栈"
 
 msgid "Restart"
 msgstr "重启"
+
+msgid "Restart {name}?"
+msgstr "重启 {name}？"
 
 msgid "Restart all terminals?"
 msgstr "重启所有终端？"
@@ -22387,6 +22423,9 @@ msgstr "2026年的赌注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每个智能体在云中运行时使用的账号。"
 
+msgid "The accounts your cloud workspaces use"
+msgstr "你的云工作区使用的账号"
+
 msgid "the active organization"
 msgstr "当前组织"
 
@@ -22488,6 +22527,9 @@ msgstr "云端工作区未运行。请先启动它，然后重试。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "云端工作区本应已启动，但没有及时响应。下次运行时会重试。"
+
+msgid "The code expired. Start again."
+msgstr "代码已过期。请重新开始。"
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev 在设置、运行和归档此项目的工作区时执行的命令，来自仓库的 config.toml。"
@@ -22918,11 +22960,11 @@ msgstr "无法创建工作区。"
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "无法连接到工作区。请检查它是否正在运行，然后重试。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。"
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "工作区创建者需要在“设置 → 智能体”中登录。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "工作区创建者需要在桌面应用的“设置 → 智能体”中登录。然后请回到这里继续。"
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "工作区创建者需要在“设置 → 智能体”中登录。然后请回到这里继续。"
 
 msgid "The workspace did not become ready."
 msgstr "工作区未能就绪。"
@@ -23152,6 +23194,9 @@ msgstr "此目录不存在。终端脚本将回退到工作区根目录。"
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此邮箱已通过其他登录方式注册，且提供方未将其确认为已验证。请使用你之前使用的方式登录。"
+
+msgid "This ends every terminal and agent in the workspace."
+msgstr "这会结束工作区中的所有终端和智能体。"
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "此环境已阻止使用此插件。请检查环境设置。"
@@ -23520,6 +23565,12 @@ msgstr "此工作区已移动"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作区记录仍然存在，但它的worktree文件夹已不在此主机上。终端和文件操作不可用。"
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "此工作区使用你的智能体账号运行。请重新登录。"
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "此工作区使用你的智能体账号运行。请登录，然后继续。"
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "无法保留此工作区的文件，因此它无法再次启动。"
@@ -24429,6 +24480,9 @@ msgstr "正在更新环境"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "正在更新任务"
+
+msgid "Updating the workspace…"
+msgstr "正在更新工作区…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25759,9 @@ msgstr "你已离线"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你当前以 {email} 登录。此账号不是该链接所属组织的成员。"
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "你已登录，但工作区未收到新的登录。"
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "你是某个仍有其他成员的组织的唯一所有者。请先转移所有权或删除该组织。"
 
@@ -25924,6 +25981,9 @@ msgstr "你的聊天记录会保留。只有智能体会重启。"
 msgid "Your cloud usage"
 msgstr "你的云端用量"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "你的云工作区使用你的账号运行每个智能体。在桌面应用中添加的账号不会在此列出，并且会优先使用。"
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的云端工作区将无法再访问此主机。"
 
@@ -26023,6 +26083,12 @@ msgstr "你正在运行的应用，放进智能体可操作的浏览器里。"
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "无法刷新您的登录状态。请检查网络连接，然后重试。"
+
+msgid "Your sign-in is up to date."
+msgstr "你的登录已是最新。"
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "你的登录已是最新。继续即可使用。"
 
 msgid "Your signed-in session"
 msgstr "你已登录的会话"

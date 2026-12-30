@@ -114,9 +114,36 @@ export const CodexInConversation: Story = {
 		);
 	},
 };
-export const Cloud: Story = { args: { label: "Claude Code", cloud: true } };
-export const CloudWithPendingWork: Story = {
-	args: { label: "Codex", cloud: true, onContinue: undefined },
+export const CloudOwner: Story = {
+	args: {
+		label: "Claude Code",
+		cloudSignIn: { by: "viewer", state: "needed" },
+	},
+};
+export const CloudOwnerWithPendingWork: Story = {
+	args: {
+		label: "Codex",
+		cloudSignIn: { by: "viewer", state: "needed" },
+		onContinue: undefined,
+	},
+};
+export const CloudOwnerSignedInAgain: Story = {
+	args: { label: "Codex", cloudSignIn: { by: "viewer", state: "renewed" } },
+};
+export const CloudOwnerManual: Story = {
+	args: {
+		label: "Claude Code",
+		cloudSignIn: { by: "viewer", state: "manual" },
+	},
+};
+export const CloudGuest: Story = {
+	args: {
+		label: "Claude Code",
+		cloudSignIn: { by: "creator", name: "Maya Fernández" },
+	},
+};
+export const CloudChecking: Story = {
+	args: { label: "Codex", cloudSignIn: { by: "unknown" } },
 };
 export const Terminal: Story = {};
 export const Restarting: Story = { args: { label: "Codex", busy: true } };

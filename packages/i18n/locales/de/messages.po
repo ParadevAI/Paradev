@@ -1044,6 +1044,12 @@ msgstr "{count} Variablen können nicht gespeichert werden. Siehe die markierten
 msgid "{count}/day"
 msgstr "{count}/Tag"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} hat diesen Arbeitsbereich erstellt und muss sich unter Einstellungen → Agenten anmelden."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} hat diesen Arbeitsbereich erstellt und muss sich unter Einstellungen → Agenten anmelden. Fahre danach hier fort."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} Guthaben wird mit Ihren nächsten Rechnungen verrechnet."
 
@@ -2638,6 +2644,9 @@ msgstr "Gegen main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent accounts"
+msgstr "Agentenkonten"
+
 msgid "Agent Configs"
 msgstr "Agenten-Konfigurationen"
 
@@ -2746,6 +2755,9 @@ msgstr "Gleichzeitig laufende Agenten"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Agenten sehen nur einen Platzhalter. Paradev fügt deine Anmeldung zu ausgehenden Anfragen hinzu."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Agenten, die bereits laufen, behalten die Anmeldung, mit der sie gestartet sind. Starte einen Arbeitsbereich neu, um die neue zu verwenden."
 
 msgid "Agents that run while you're away"
 msgstr "Agenten, die laufen, während du weg bist"
@@ -4588,6 +4600,9 @@ msgstr "Zertifikatsfehler"
 msgid "Chain of Thought"
 msgstr "Gedankenkette"
 
+msgid "Change account"
+msgstr "Konto ändern"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Automatische Löschung auf {duration} ändern?"
 
@@ -5433,6 +5448,9 @@ msgstr "Cloud-Workspaces sind für {account} nicht aktiviert. Sie sind in jedem 
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud-Workspaces sind in Ihrem Tarif nicht enthalten."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Cloud-Arbeitsbereiche können {agentLabel} dann nicht mehr damit ausführen."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloud-Arbeitsbereiche können erst starten, wenn das Kontingent am {date} zurückgesetzt wird oder Sie Guthaben kaufen."
@@ -6669,6 +6687,9 @@ msgstr "Zugriff konnte nicht entfernt werden"
 msgid "Could not remove repository"
 msgstr "Repository konnte nicht entfernt werden"
 
+msgid "Could not remove the account"
+msgstr "Das Konto konnte nicht entfernt werden"
+
 msgid "Could not rename the session"
 msgstr "Sitzung konnte nicht umbenannt werden"
 
@@ -6689,6 +6710,9 @@ msgstr "Dieser Kommentar konnte nicht erledigt werden"
 
 msgid "Could not restart the host service"
 msgstr "Der Host-Dienst konnte nicht neu gestartet werden"
+
+msgid "Could not restart the workspace"
+msgstr "Der Arbeitsbereich konnte nicht neu gestartet werden"
 
 msgid "Could not resume"
 msgstr "Fortsetzen nicht möglich"
@@ -13122,8 +13146,14 @@ msgstr "Verwaltete Agentenkonten in Orca. Melde dich bei jedem Agenten neu an"
 msgid "Manual"
 msgstr "Manuell"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Der manuelle Modus ist an. Eine Anmeldung hier ersetzt ihn in allen Cloud-Arbeitsbereichen."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Der manuelle Modus ist an. Melde ihn mit deinem Skript an und mach dann weiter."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Der manuelle Modus ist an. Melde ihn mit deinem Skript an."
 
 msgid "Manual order"
 msgstr "Manuelle Reihenfolge"
@@ -18318,6 +18348,9 @@ msgstr "den Agenten entfernen"
 msgid "remove the PR link"
 msgstr "den PR-Link entfernen"
 
+msgid "Remove this account?"
+msgstr "Dieses Konto entfernen?"
+
 msgid "Remove trigger"
 msgstr "Auslöser entfernen"
 
@@ -18714,6 +18747,9 @@ msgstr "Restack"
 
 msgid "Restart"
 msgstr "Neu starten"
+
+msgid "Restart {name}?"
+msgstr "{name} neu starten?"
 
 msgid "Restart all terminals?"
 msgstr "Alle Terminals neu starten?"
@@ -22387,6 +22423,9 @@ msgstr "Die Wette für 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Das Konto, das jeder Agent nutzt, wenn er in der Cloud läuft."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Die Konten, die deine Cloud-Arbeitsbereiche verwenden"
+
 msgid "the active organization"
 msgstr "die aktive Organisation"
 
@@ -22488,6 +22527,9 @@ msgstr "Der Cloud-Arbeitsbereich läuft nicht. Starte ihn und versuche es dann e
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Der Cloud-Arbeitsbereich hätte starten sollen, hat aber nicht rechtzeitig geantwortet. Der nächste Lauf versucht es erneut."
+
+msgid "The code expired. Start again."
+msgstr "Der Code ist abgelaufen. Starte erneut."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Die Befehle aus der config.toml des Repositorys, mit denen Paradev die Arbeitsbereiche dieses Projekts einrichtet, startet und archiviert."
@@ -22918,11 +22960,11 @@ msgstr "Der Arbeitsbereich konnte nicht erstellt werden."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Der Arbeitsbereich war nicht erreichbar. Prüfe, ob er läuft, und versuche es dann erneut."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Wer den Arbeitsbereich erstellt hat, muss sich in der Desktop-App unter Einstellungen → Agenten anmelden."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Wer den Arbeitsbereich erstellt hat, muss sich unter Einstellungen → Agenten anmelden."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Wer den Arbeitsbereich erstellt hat, muss sich in der Desktop-App unter Einstellungen → Agenten anmelden. Fahre danach hier fort."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Wer den Arbeitsbereich erstellt hat, muss sich unter Einstellungen → Agenten anmelden. Fahre danach hier fort."
 
 msgid "The workspace did not become ready."
 msgstr "Der Arbeitsbereich wurde nicht bereit."
@@ -23152,6 +23194,9 @@ msgstr "Dieses Verzeichnis existiert nicht. Das Terminal-Skript greift auf die W
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Diese E-Mail-Adresse ist bereits mit einer anderen Anmeldemethode registriert, und der Anbieter hat sie nicht als verifiziert bestätigt. Melde dich mit der zuvor verwendeten Methode an."
+
+msgid "This ends every terminal and agent in the workspace."
+msgstr "Das beendet alle Terminals und Agenten im Arbeitsbereich."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Diese Umgebung blockiert das Plugin. Prüfe die Umgebungseinstellungen."
@@ -23520,6 +23565,12 @@ msgstr "Dieser Arbeitsbereich wurde verschoben"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dieser Arbeitsbereich-Eintrag existiert noch, aber sein Worktree-Ordner liegt nicht mehr auf diesem Host. Terminals und Dateiaktionen sind nicht verfügbar."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Dieser Arbeitsbereich läuft über dein Agentenkonto. Melde dich erneut an."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Dieser Arbeitsbereich läuft über dein Agentenkonto. Melde dich an und mach dann weiter."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "Die Dateien dieses Arbeitsbereichs konnten nicht behalten werden, daher kann er nicht mehr starten."
@@ -24429,6 +24480,9 @@ msgstr "Umgebung wird aktualisiert"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Aufgabe wird aktualisiert"
+
+msgid "Updating the workspace…"
+msgstr "Arbeitsbereich wird aktualisiert…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25759,9 @@ msgstr "Du bist offline"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Du bist als {email} angemeldet. Dieses Konto ist kein Mitglied der Organisation dieses Links."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Du bist angemeldet, aber der Arbeitsbereich hat die neue Anmeldung nicht erhalten."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Du bist die einzige Inhaberin einer Organisation, die weitere Mitglieder hat. Übertrage zuerst die Inhaberschaft oder lösche die Organisation."
 
@@ -25924,6 +25981,9 @@ msgstr "Dein Chatverlauf bleibt erhalten. Nur der Agent wird neu gestartet."
 msgid "Your cloud usage"
 msgstr "Ihre Cloud-Nutzung"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Deine Cloud-Arbeitsbereiche führen jeden Agenten über dein Konto aus. Ein in der Desktop-App hinzugefügtes Konto wird hier nicht angezeigt und zuerst verwendet."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Deine Cloud-Arbeitsbereiche können nicht mehr auf diesen Host zugreifen."
 
@@ -26023,6 +26083,12 @@ msgstr "Deine laufende App in einem Browser, den deine Agenten steuern können."
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Deine Anmeldung konnte nicht erneuert werden. Prüfe deine Verbindung und versuche es dann erneut."
+
+msgid "Your sign-in is up to date."
+msgstr "Deine Anmeldung ist aktuell."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Deine Anmeldung ist aktuell. Mach weiter, um sie zu verwenden."
 
 msgid "Your signed-in session"
 msgstr "Deine angemeldete Sitzung"

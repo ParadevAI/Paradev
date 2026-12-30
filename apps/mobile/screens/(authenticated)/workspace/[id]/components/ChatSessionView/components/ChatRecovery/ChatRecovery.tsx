@@ -1,11 +1,17 @@
+import { presetForAnyHarness } from "@superset/chat/core";
 import type { ChatSession } from "@superset/chat/react";
+import { useRouter } from "expo-router";
+import { signInAgent } from "@/screens/(authenticated)/settings/agents/constants";
 import type { useChatRecovery } from "../../../../hooks/useChatRecovery";
+import { latestTurn } from "../../../../hooks/useChatRecovery/utils/turnRecovery";
 import { TurnFailureNotice } from "./components/TurnFailureNotice";
 import { UsageLimitNotice } from "./components/UsageLimitNotice";
+import { useCloudSignIn } from "./hooks/useCloudSignIn";
 
 export function ChatRecovery({
 	chat,
 	cloud,
+	workspaceId,
 	onNewChat,
 	onChangeModel,
 	recovery,
@@ -13,12 +19,15 @@ export function ChatRecovery({
 }: {
 	chat: ChatSession;
 	cloud: boolean;
+	workspaceId: string;
 	onNewChat?: () => void;
 	onChangeModel?: () => void;
 	recovery: ReturnType<typeof useChatRecovery>;
 	onPickAccount: () => void;
 }) {
-	const limit = chat.snapshot.session?.usageLimit;
+	const router = useRouter();
+	const { session } = chat.snapshot;
+	const limit = session?.usageLimit;
 	const {
 		disabled,
 		busy,
@@ -29,13 +38,33 @@ export function ChatRecovery({
 		failure,
 		providerLabel,
 	} = recovery;
+	const agent = signInAgent(
+		session ? presetForAnyHarness(session.harness) : undefined,
+	);
+	const failedTurn = latestTurn(chat.snapshot);
+	const cloudSignIn = useCloudSignIn({
+		workspaceId: cloud && failure?.kind === "auth" ? workspaceId : null,
+		agent: agent?.id,
+		failedAtMs: failedTurn?.completedAtMs ?? failedTurn?.startedAtMs ?? 0,
+	});
 	if (!limit) {
 		if (!failure) return null;
+		// An agent the API has no sign-in for is signed in from a terminal, as on a host.
+		const inTerminal = !agent && cloudSignIn?.by === "viewer";
 		return (
 			<TurnFailureNotice
 				{...failure}
 				label={providerLabel}
-				cloud={cloud}
+				cloudSignIn={inTerminal ? undefined : cloudSignIn}
+				onSignIn={
+					cloudSignIn && agent
+						? () =>
+								router.push({
+									pathname: "/(authenticated)/settings/agents/[agent]",
+									params: { agent: agent.id, workspace: workspaceId },
+								})
+						: failure.onSignIn
+				}
 				busy={busy}
 				onChangeModel={onChangeModel}
 				onNewChat={onNewChat}
