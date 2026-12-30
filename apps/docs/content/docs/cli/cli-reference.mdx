@@ -323,6 +323,7 @@ Stop the local host server.
 	name="paradev stop"
 	options={[
 		{ flag: "--terminals", description: "Also stop the terminal daemon. This ends every terminal and agent on the machine for the organization." },
+		{ flag: "--org <id>", description: "Organization the host runs under (id, slug, or name). Default: the active organization. An id needs no network, so it also works with a revoked key." },
 	]}
 >
 Sends SIGTERM, waits up to 10 seconds, sends SIGKILL if still alive, then
@@ -422,6 +423,7 @@ Update the Paradev CLI and host server binary.
 		{ flag: "--check", description: "Only check for updates; don't install." },
 		{ flag: "--force", description: "Re-install even if already on that version." },
 		{ flag: "--version <version>", description: "Install a specific release that supports the managed runtime." },
+		{ flag: "--keep-backup", description: "Keep the previous runtime for rollback and print its path." },
 	]}
 >
 Use this command only after a [managed standalone install](/cli/getting-started#standalone-install).
@@ -461,6 +463,7 @@ Updated 0.1.4 → 0.1.5 (/Users/you/.paradev/runtime)
   target: string;
   updated: boolean;
   installRoot?: string;
+  backupRoot?: string; // with --keep-backup
 }
 ```
 </JsonOutput>
@@ -603,6 +606,8 @@ paradev projects create --name "my-app" --local --import ~/code/my-app
 		{ flag: "--import <path>", description: "Existing repo path on the target host (import mode)." },
 		{ flag: "--path <path>", description: "Alias for `--import`." },
 		{ flag: "--allow-relocate", description: "Permit re-importing at a different path if the project is already set up here. `--import`/`--path` only." },
+		{ flag: "--repo-url <url>", description: "Clone URL of the repo, when the target host does not know the project yet." },
+		{ flag: "--name <name>", description: "Project name, when the target host does not know the project yet." },
 	]}
 	output={`{
   repoPath: string;
@@ -1057,6 +1062,7 @@ paradev workspaces share remove ws_a --user ann@example.com
 	]}
 	options={[
 		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 		{ flag: "--field <name>", description: "Print a single field's raw value (e.g. name, branch, worktreePath). Alias: -f." },
 	]}
 	output={`{
@@ -1092,6 +1098,7 @@ paradev workspaces get --field branch   # inside a workspace
 	]}
 	options={[
 		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 		{ flag: "--name <name>", description: "New workspace name." },
 		{ flag: "--task-id <id>", description: "Link the workspace to a task by id." },
 		{ flag: "--clear-task", description: "Unlink the workspace from its current task. Mutually exclusive with --task-id." },
@@ -1134,6 +1141,7 @@ paradev workspaces update ws_… --machine-size xlarge
 	]}
 	options={[
 		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 		{ flag: "--print", description: "Print the deep link instead of opening the desktop app." },
 	]}
 	output={`{
@@ -1930,10 +1938,14 @@ row 50/50
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
 		{ flag: "--terminal <id>", description: "Show this existing terminal. Otherwise a new one is created." },
 		{ flag: "--command <cmd>", description: "Command to run in the new terminal." },
+		{ flag: "--session <id>", description: "Show this chat session instead of a terminal. Not with `--terminal` or `--command`." },
+		{ flag: "--focus", description: "Select the new tab." },
+		{ flag: "--sidebar", description: "Open the tab in the right sidebar." },
 		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
 	]}
 >
-Open a new tab with a terminal pane, without moving focus.
+Open a new tab with a terminal or chat pane. Focus does not move unless you pass
+`--focus`.
 </Command>
 
 <Command
@@ -1971,10 +1983,13 @@ Set a pane's share of the split it sits in. `paradev panes equalize
 		{ flag: "--to <id>", description: "Place it beside this pane, in the same tab or another one." },
 		{ flag: "--direction <side>", description: "With --to: right, left, down, or up." },
 		{ flag: "--new-tab", description: "Move it into a tab of its own instead." },
+		{ flag: "--sidebar", description: "Move it into a new tab in the right sidebar instead." },
+		{ flag: "--main", description: "Move it into a new tab in the main area instead." },
 		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
 	]}
 >
-Move a pane. A tab left empty closes. `paradev panes swap --workspace <id>
+Move a pane. Pass `--to` with `--direction`, or one of `--new-tab`,
+`--sidebar`, and `--main`. A tab left empty closes. `paradev panes swap --workspace <id>
 --pane A --with B` exchanges two panes, and `paradev panes focus --workspace <id>
 --pane P` focuses one.
 </Command>
@@ -2044,6 +2059,7 @@ List the browser panes open in a workspace.
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
 		{ flag: "--url <url>", required: true, description: "URL to open (http/https)." },
 		{ flag: "--target <t>", description: "`current-tab` (default) or `new-tab`." },
+		{ flag: "--show", description: "Show the browser to the user by switching the app to its workspace." },
 		{ flag: "--host <id>", description: "Host the workspace lives on (default: this machine)." },
 	]}
 	output={`{
@@ -2300,12 +2316,15 @@ version history.
 		{ name: "page", required: true, description: "Page ID or slug." },
 	]}
 	options={[
-		{ flag: "--key <key>", description: "Show each person's value for this key." },
+		{ flag: "--key <key>", description: "The key to read or write. Without `--set` or `--remove`, shows each person's value for it." },
+		{ flag: "--scope <scope>", description: "`slot` (default), `private`, or `shared`. See [Pages](/pages)." },
+		{ flag: "--set <json>", description: "Store this JSON value under `--key`. Mutually exclusive with `--remove`." },
+		{ flag: "--remove", description: "Remove your value under `--key`." },
 	]}
-	output="{ pageId, keys: Array<{ key, records, updatedAt }> } | { pageId, key, records: Array<{ userId, name, image, value, updatedAt }> }"
+	output="{ pageId, keys: Array<{ key, scope, records, updatedAt }> } | { pageId, key, scope, records: Array<{ userId, name, image, value, updatedAt }> }"
 >
-Read what viewers stored with `window.superset.storage` on a page.
-Without `--key`, lists each key with its record count (KEY, RECORDS, UPDATED).
+Read or write what viewers stored with `window.superset.storage` on a page.
+Without `--key`, lists each key with its record count (KEY, SCOPE, RECORDS, UPDATED).
 With `--key`, lists each person's value for that key (NAME, VALUE, UPDATED).
 On a `just_me` page only the creator can read storage. On an `org` or
 `everyone` page, members of the page's organization can read it, even when the
@@ -2314,6 +2333,7 @@ page is public.
 ```bash
 paradev pages storage weekly-report
 paradev pages storage weekly-report --key votes --json
+paradev pages storage weekly-report --key data --scope shared --set '{"deals": 42}'
 ```
 </Command>
 
@@ -2441,7 +2461,12 @@ Disable an installed plugin without dropping it.
 Uninstall a plugin and drop its skills.
 </Command>
 
-<Command name="paradev plugins sync">
+<Command
+	name="paradev plugins sync"
+	options={[
+		{ flag: "--forget-organizations", description: "Remove every organization's plugins from this machine without signing in, as sign-out does." },
+	]}
+>
 Reconcile installed plugins with the skill directories agents read and the MCP
 entries Claude, Codex, and pdev read, adding, refreshing, and reaping both.
 </Command>
@@ -2719,6 +2744,7 @@ a JSON trigger set; see [Automations](/automations#triggers).
 	options={[
 		{ flag: "--name <text>", description: "Case-insensitive substring filter on the automation name. Alias: -n." },
 		{ flag: "--group <name>", description: "Only automations in this group (case-insensitive)." },
+		{ flag: "--archived", description: "List archived automations instead." },
 	]}
 	output="Array<Automation>"
 	humanColumns={["ID", "NAME", "GROUP", "AGENT", "SCHEDULE", "ENABLED", "NEXT RUN"]}
@@ -2752,8 +2778,11 @@ Use [`automations logs`](#paradev-automations-logs-id) for run history.
 		{ flag: "--dtstart <iso8601>", description: "Default: now." },
 		{ flag: "--workspace <workspaceId>", description: "Reuse an existing workspace (session workspaces are accepted)." },
 		{ flag: "--project <projectId>", description: "Project ID for new-workspace-per-run mode. Omit (with no --workspace) for session mode." },
+		{ flag: "--local", description: "Run the automation on this machine (the default)." },
 		{ flag: "--host <hostId>", description: "Host the automation dispatches to, or `cloud` for `--cloud` (default: this machine)." },
 		{ flag: "--cloud", description: "Run in the cloud: each run starts a cloud workspace from `--environment`, or reuses the one `--workspace` names." },
+		{ flag: "--environment <id>", description: "Environment each run's cloud workspace starts from. Implies `--cloud`. Required when several environments have repositories." },
+		{ flag: "--machine-size <size>", description: "Machine size of each run's new cloud workspace: `small`, `medium`, or `large` (the default), and `xlarge` or `2xlarge` where your plan includes them. Implies `--cloud`." },
 		{ flag: "--agent <agent>", description: "Host agent presetId, instance UUID, or 'superset' for built-in chat. Default: claude." },
 		{ flag: "--model <id>", description: "Model for the selected agent. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--continue-session", description: "Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs." },
@@ -2776,6 +2805,8 @@ into the matching sidebar folders. By default automations are tagged
 `automation`, so their runs collect in an **automation** folder per project;
 pass `--tag` to file runs elsewhere. Tags file the runs; `--group` files the
 automation itself in the automations table.
+
+A cloud automation does not take `--project`, `--host <id>`, `--local`, or `--tag`.
 
 With both `--model` and `--continue-session`, a run continues only a live, idle
 chat that uses that model. Otherwise it starts a new session.
@@ -2819,7 +2850,10 @@ paradev automations trigger-options --group slack
 		{ flag: "--timezone <iana>", description: "New timezone." },
 		{ flag: "--dtstart <iso8601>", description: "New start time." },
 		{ flag: "--host <hostId>", description: "New target host, or `cloud` for `--cloud`." },
+		{ flag: "--local", description: "Move the automation to this machine." },
 		{ flag: "--cloud", description: "Move the automation to the cloud. Pass `--environment` or `--workspace` with it." },
+		{ flag: "--environment <id>", description: "Environment each run's cloud workspace starts from. Implies `--cloud`." },
+		{ flag: "--machine-size <size>", description: "Machine size of each run's new cloud workspace: `small`, `medium`, `large`, or `xlarge` and `2xlarge` where your plan includes them. Only for a cloud automation." },
 		{ flag: "--project <projectId>", description: "New v2 project ID." },
 		{ flag: "--workspace <workspaceId>", description: "New v2 workspace ID." },
 		{ flag: "--session", description: "Switch to session mode: clears the project and any workspace pin; each run creates a project-less session workspace. Mutually exclusive with --project/--workspace." },
