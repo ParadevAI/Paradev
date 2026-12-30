@@ -446,6 +446,37 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(prompt).not.toContain("stopped your turn");
 	});
 
+	test("a new message to an agent that restarted while the move waits cancels the move", async () => {
+		let restarted = false;
+		let idle: Chat | undefined;
+		const source = await createHost([NEVER_ENDS], {
+			whenMoveStarts: (host) => {
+				const chat = idle;
+				if (!chat || restarted) return;
+				restarted = true;
+				void host.runtime.commands
+					.relaunchSession(chat.chatSessionId)
+					.then(() => send(host, chat));
+			},
+		});
+		idle = await startChat(source);
+		await startTurn(source, idle);
+		source.harnesses[0]?.endTurn();
+		await waitFor(() => statusOf(source, idle.chatSessionId) === "idle");
+		const working = await startChat(source);
+		await startTurn(source, working);
+
+		await expect(
+			source.caller.prepareWorkspace({
+				workspaceId: source.workspaceId,
+				stopIfBusy: true,
+				turnGraceMs: 2_000,
+			}),
+		).rejects.toThrow("new message");
+		expect(cancelsOf(source)).toBe(0);
+		expect(source.harnesses).toHaveLength(3);
+	});
+
 	test("a new message while the move waits cancels the move, and no agent is stopped", async () => {
 		let working: Chat | undefined;
 		const source = await createHost([NEVER_ENDS, NEVER_ENDS], {

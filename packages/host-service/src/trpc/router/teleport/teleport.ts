@@ -222,15 +222,22 @@ function hasSubagentsAtWork(chat: ChatRuntime, sessionId: string): boolean {
 	);
 }
 
+/** A restart of the agent replaces the live session and starts its count at zero. */
+type PromptsAtStart = ReadonlyMap<
+	string,
+	{ live: ReturnType<ChatRuntime["live"]["get"]>; prompts: number }
+>;
+
 /** New instructions win over a move: a chat got a message since `promptsAtStart`, or has one waiting to start. */
 function assertNoNewMessage(
 	chat: ChatRuntime,
-	promptsAtStart: ReadonlyMap<string, number>,
+	promptsAtStart: PromptsAtStart,
 ): void {
-	for (const [sessionId, prompts] of promptsAtStart) {
+	for (const [sessionId, start] of promptsAtStart) {
 		const live = chat.live.get(sessionId);
 		if (!live) continue;
 		const messageWaits = live.queuedCount > 0 && !live.state.queuePaused;
+		const prompts = live === start.live ? start.prompts : 0;
 		if (live.promptsSent > prompts || messageWaits) {
 			throw new TRPCError({
 				code: "PRECONDITION_FAILED",
@@ -246,7 +253,7 @@ function assertNoNewMessage(
  */
 async function waitForTurnsToEnd(
 	chat: ChatRuntime,
-	promptsAtStart: ReadonlyMap<string, number>,
+	promptsAtStart: PromptsAtStart,
 	graceMs: number,
 	signal: AbortSignal | undefined,
 ): Promise<void> {
@@ -378,11 +385,11 @@ export const teleportRouter = router({
 						(sessionId) => chat.live.get(sessionId)?.turn?.status === "running",
 					),
 			);
-			const promptsAtStart = new Map(
-				movable.map(({ sessionId }) => [
-					sessionId,
-					chat.live.get(sessionId)?.promptsSent ?? 0,
-				]),
+			const promptsAtStart: PromptsAtStart = new Map(
+				movable.map(({ sessionId }) => {
+					const live = chat.live.get(sessionId);
+					return [sessionId, { live, prompts: live?.promptsSent ?? 0 }];
+				}),
 			);
 
 			const env = resolveDefaultAccountTerminalEnv(ctx.db);
