@@ -22,9 +22,16 @@ export type CompactImage = {
 };
 
 const COPIES_DIR_PREFIX = "paradev-images-";
+/** Leaves room for the hash: a file name can have 255 bytes. */
+const MAX_NAME_LENGTH = 60;
 const COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 let copiesDir: Promise<string> | undefined;
+const originals = new Map<string, string>();
+
+export function originalImagePath(copy: string): string | undefined {
+	return originals.get(copy);
+}
 
 /** Codex reads a copy when the turn starts, so an old one is not needed again. */
 async function removeOld(dir: string, prefix = ""): Promise<void> {
@@ -37,6 +44,7 @@ async function removeOld(dir: string, prefix = ""): Promise<void> {
 				const { mtimeMs } = await stat(path);
 				if (Date.now() - mtimeMs < COPY_MAX_AGE_MS) return;
 				await rm(path, { recursive: true, force: true });
+				originals.delete(path);
 			}),
 	);
 }
@@ -51,15 +59,19 @@ async function writeCopy(
 	bytes: Buffer,
 	format: ImageFormat,
 ): Promise<CompactImage> {
-	copiesDir ??= createCopiesDir();
+	copiesDir ??= createCopiesDir().catch((error) => {
+		copiesDir = undefined;
+		throw error;
+	});
 	const dir = await copiesDir;
 	// The system can empty its temporary folder while this process runs.
 	await mkdir(dir, { recursive: true, mode: 0o700 });
 	await removeOld(dir);
 	const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
-	const name = basename(original, extname(original));
+	const name = basename(original, extname(original)).slice(0, MAX_NAME_LENGTH);
 	const copy = join(dir, `${name}-${hash}.${EXTENSIONS[format]}`);
 	await writeFile(copy, bytes, { mode: 0o600 });
+	originals.set(copy, original);
 	return { path: copy, bytes, mimeType: `image/${format}` };
 }
 

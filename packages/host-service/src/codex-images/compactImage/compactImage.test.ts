@@ -101,6 +101,16 @@ describe("compactImage", () => {
 		expect(Math.max(...top)).toBeLessThan(5);
 	});
 
+	it("makes a copy of a file with a very long name", async () => {
+		const path = await image(`${"n".repeat(250)}.png`, {
+			width: 600,
+			height: 400,
+		});
+		expect(
+			(await stat((await compactImage(path))?.path ?? "")).size,
+		).toBeGreaterThan(0);
+	});
+
 	it("removes copies that are a day old", async () => {
 		const path = await image("old.png", { width: 600, height: 400 });
 		const old = await compactImage(path);

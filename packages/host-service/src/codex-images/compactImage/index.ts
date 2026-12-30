@@ -1,1 +1,5 @@
-export { type CompactImage, compactImage } from "./compactImage";
+export {
+	type CompactImage,
+	compactImage,
+	originalImagePath,
+} from "./compactImage";

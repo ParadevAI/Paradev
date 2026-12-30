@@ -25,7 +25,7 @@ import {
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
 import { trackChatAgentLaunched } from "../agent-launch-analytics";
-import { withCompactImages } from "../codex-images";
+import { withCompactImages, withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../sentry";
 import { storedChatConfig } from "../trpc/router/agents/agents";
@@ -113,6 +113,7 @@ function harnessRegistry(
 			(options) =>
 				new CodexAdapter({
 					resolveAttachment: resolvers.codex,
+					mapItem: withOriginalPath,
 					launch: async () => {
 						const cli = await resolveAgentCli({
 							binary: "codex",
