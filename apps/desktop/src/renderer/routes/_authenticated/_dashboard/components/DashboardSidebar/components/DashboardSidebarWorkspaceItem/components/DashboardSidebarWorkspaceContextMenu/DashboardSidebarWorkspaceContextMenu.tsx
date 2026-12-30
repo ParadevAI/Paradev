@@ -122,7 +122,7 @@ export function DashboardSidebarWorkspaceContextMenu({
 											/>
 											<ContextMenuItem onSelect={onCreateSection}>
 												<LuFolderPlus className="size-4 mr-2" />
-												<Trans>New group</Trans>
+												<Trans>Create new group</Trans>
 											</ContextMenuItem>
 										</ContextMenuSubContent>
 									</ContextMenuSub>

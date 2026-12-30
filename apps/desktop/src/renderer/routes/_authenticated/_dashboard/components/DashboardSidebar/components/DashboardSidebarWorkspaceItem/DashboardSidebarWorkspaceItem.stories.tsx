@@ -148,7 +148,9 @@ export const GroupMenu: Story = {
 			await page.findByRole("menuitem", { name: "Add to group" }),
 		);
 		await waitFor(() =>
-			expect(page.getByRole("menuitem", { name: "New group" })).toBeVisible(),
+			expect(
+				page.getByRole("menuitem", { name: "Create new group" }),
+			).toBeVisible(),
 		);
 	},
 };
