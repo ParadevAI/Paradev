@@ -9,6 +9,7 @@ export const CODEX_IMAGE_SCRIPT_NAME = "codex-image.sh";
 export const CODEX_IMAGE_SCRIPT_MARKER = "# Paradev Codex image hook v1";
 export const CODEX_IMAGE_HOOK_PATH = "/agent-hooks/codex-image";
 export const CODEX_IMAGE_HOOK_TERMINAL_HEADER = "x-paradev-terminal-id";
+export const CODEX_IMAGE_ENDPOINT_ENV = "SUPERSET_CODEX_IMAGE_ENDPOINT";
 
 const HOOK_COMMAND = `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/hooks/${CODEX_IMAGE_SCRIPT_NAME}" ] && "$SUPERSET_HOME_DIR/hooks/${CODEX_IMAGE_SCRIPT_NAME}" || true`;
 const HOOK_MATCHER = "^view_image$";
@@ -60,7 +61,8 @@ export function getCodexImageScriptContent(): string {
 		.replaceAll("{{MARKER}}", CODEX_IMAGE_SCRIPT_MARKER)
 		.replaceAll("{{APP_HOME_DIR_NAME}}", APP_HOME_DIR_NAME)
 		.replaceAll("{{HOOK_PATH}}", CODEX_IMAGE_HOOK_PATH)
-		.replaceAll("{{TERMINAL_HEADER}}", CODEX_IMAGE_HOOK_TERMINAL_HEADER);
+		.replaceAll("{{TERMINAL_HEADER}}", CODEX_IMAGE_HOOK_TERMINAL_HEADER)
+		.replaceAll("{{ENDPOINT_ENV}}", CODEX_IMAGE_ENDPOINT_ENV);
 }
 
 export function createCodexImageScript(): void {

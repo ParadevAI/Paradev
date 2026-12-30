@@ -113,7 +113,7 @@ function harnessRegistry(
 			(options) =>
 				new CodexAdapter({
 					resolveAttachment: resolvers.codex,
-					mapItem: withOriginalPath,
+					mapItem: withOriginalPath(options.cwd),
 					launch: async () => {
 						const cli = await resolveAgentCli({
 							binary: "codex",

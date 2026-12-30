@@ -82,11 +82,11 @@ const READ_BATCH_ROWS = 10;
 
 class UnreadableJournalError extends Error {}
 
-function* envelopesSince(
+export function* journalRowsSince(
 	db: ChatDb,
 	sessionId: string,
 	cursor: Cursor,
-): Generator<DurableEnvelope> {
+): Generator<JournalRow> {
 	let after = cursor.seq;
 	for (;;) {
 		const rows = db
@@ -103,16 +103,26 @@ function* envelopesSince(
 			.limit(READ_BATCH_ROWS)
 			.all();
 		for (const row of rows) {
-			let envelope: DurableEnvelope;
-			try {
-				envelope = parseJournalRow(row);
-			} catch {
-				throw new UnreadableJournalError();
-			}
-			yield envelope;
+			yield row;
 			after = row.seq;
 		}
 		if (rows.length < READ_BATCH_ROWS) return;
+	}
+}
+
+function* envelopesSince(
+	db: ChatDb,
+	sessionId: string,
+	cursor: Cursor,
+): Generator<DurableEnvelope> {
+	for (const row of journalRowsSince(db, sessionId, cursor)) {
+		let envelope: DurableEnvelope;
+		try {
+			envelope = parseJournalRow(row);
+		} catch {
+			throw new UnreadableJournalError();
+		}
+		yield envelope;
 	}
 }
 
