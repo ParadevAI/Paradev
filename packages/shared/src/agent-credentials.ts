@@ -49,6 +49,43 @@ export const MANUAL_PROVIDER = "manual";
 
 export const MANUAL_SIGN_IN_AGENTS = ["claude", "codex"] as const;
 
+/** Prints the long-lived token that a Claude subscription is signed in with. */
+export const SETUP_TOKEN_COMMAND = "claude setup-token";
+
+/** Where a person turns on device code sign-in for their ChatGPT account. */
+export const CHATGPT_SECURITY_SETTINGS =
+	"https://chatgpt.com/settings/security";
+
+export const CHATGPT_DEVICE_CODE_LIFETIME_MS = 15 * 60 * 1000;
+
+export interface ApiKeyProvider {
+	name: string;
+	placeholder: string;
+	keysUrl: string;
+}
+
+export const API_KEY_PROVIDERS: Record<
+	"claude" | "codex" | "agy",
+	ApiKeyProvider
+> &
+	Partial<Record<string, ApiKeyProvider>> = {
+	claude: {
+		name: "Anthropic",
+		placeholder: "sk-ant-api03-…",
+		keysUrl: "https://console.anthropic.com/settings/keys",
+	},
+	codex: {
+		name: "OpenAI",
+		placeholder: "sk-proj-…",
+		keysUrl: "https://platform.openai.com/api-keys",
+	},
+	agy: {
+		name: "Google",
+		placeholder: "AIza…",
+		keysUrl: "https://aistudio.google.com/apikey",
+	},
+};
+
 export function isManualSignIn(credential: {
 	provider?: string | null;
 }): boolean {

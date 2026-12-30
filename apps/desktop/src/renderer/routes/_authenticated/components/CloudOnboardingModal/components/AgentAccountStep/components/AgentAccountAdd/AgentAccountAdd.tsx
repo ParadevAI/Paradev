@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { API_KEY_PROVIDERS } from "@superset/shared/agent-credentials";
 import { Button } from "@superset/ui/button";
 import {
 	DialogDescription,
@@ -12,11 +13,7 @@ import { type ReactNode, useState } from "react";
 import { LuArrowLeft } from "react-icons/lu";
 import type { AgentAccountMethod, CloudAccountAgent } from "../../types";
 import { MethodOption } from "./components/MethodOption";
-import {
-	ADD_METHODS,
-	API_KEY_PROVIDERS,
-	DEFAULT_ADD_METHODS,
-} from "./constants";
+import { ADD_METHODS, DEFAULT_ADD_METHODS } from "./constants";
 
 interface AgentAccountAddProps {
 	agent: CloudAccountAgent;
