@@ -39,6 +39,7 @@ const meta = {
 	parameters: { ownsScroll: true },
 	args: {
 		items: suggestions(""),
+		load: { state: "ready", retry: action("retry") },
 		searching: false,
 		organizationName: "Northwind",
 		roles: PAGE_ROLES,
@@ -59,6 +60,19 @@ export const Suggested: Story = {};
 /** Each pick shows its role menu before the filled tick. */
 export const Picked: Story = {
 	args: { items: suggestions("", [{ kind: "user", person: DIEGO }]) },
+};
+
+export const Loading: Story = {
+	args: { load: { state: "pending", retry: action("retry") } },
+};
+
+/** The members could not be read, so a search cannot say that no one matches. */
+export const Failed: Story = {
+	args: {
+		items: suggestions("zz"),
+		load: { state: "failed", retry: action("retry") },
+		searching: true,
+	},
 };
 
 export const NoMatch: Story = {

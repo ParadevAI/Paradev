@@ -6345,6 +6345,9 @@ msgstr "Konnte nicht ändern, wer dieses Plugin erhält"
 msgid "Could not change who has access"
 msgstr "Es konnte nicht geändert werden, wer Zugriff hat"
 
+msgid "Could not check who has access"
+msgstr "Es konnte nicht geprüft werden, wer Zugriff hat"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Dein Tarif konnte nicht überprüft werden. Prüfe deine Verbindung und versuche es erneut."
 
@@ -6356,6 +6359,9 @@ msgstr "Sitzung konnte nicht geschlossen werden"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} konnte nicht verbunden werden. Versuchen Sie es erneut."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub konnte nicht verbunden werden"
 
 msgid "Could not copy the link"
 msgstr "Link konnte nicht kopiert werden"
@@ -6389,6 +6395,9 @@ msgstr "Diese Seite konnte nicht gelöscht werden"
 
 msgid "Could not disable plugin"
 msgstr "Plugin konnte nicht deaktiviert werden"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub konnte nicht getrennt werden"
 
 msgid "Could not download {names}."
 msgstr "Herunterladen fehlgeschlagen: {names}."
