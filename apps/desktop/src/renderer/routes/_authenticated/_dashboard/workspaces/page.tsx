@@ -225,6 +225,7 @@ function WorkspacesPage() {
 		isReady,
 		isArchivedView,
 		statusFilters,
+		projectFilters,
 	);
 
 	const filterOptions = {
@@ -262,6 +263,7 @@ function WorkspacesPage() {
 						workspaces={shown.workspaces}
 						isReady={shown.isReady}
 						statusFilters={shown.statusFilters}
+						showProject={shown.projectFilters.length !== 1}
 					/>
 				) : (
 					<WorkspacesList

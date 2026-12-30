@@ -12,7 +12,7 @@ import { WorkspacesBoardCard } from "./WorkspacesBoardCard";
 
 const meta = {
 	component: WorkspacesBoardCard,
-	args: { workspace: idleWorkspace },
+	args: { workspace: idleWorkspace, showProject: true },
 	beforeEach: () => freezeTime(NOW),
 	decorators: [
 		(Story) => (

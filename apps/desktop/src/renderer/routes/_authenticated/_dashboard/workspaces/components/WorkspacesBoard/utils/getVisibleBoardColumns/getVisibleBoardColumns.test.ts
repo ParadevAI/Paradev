@@ -3,7 +3,7 @@ import { getVisibleBoardColumns } from "./getVisibleBoardColumns";
 
 describe("getVisibleBoardColumns", () => {
 	test("shows the live columns and hides an empty Merged", () => {
-		expect(getVisibleBoardColumns(() => 0)).toEqual([
+		expect(getVisibleBoardColumns(() => 0, [])).toEqual([
 			"idle",
 			"working",
 			"attention",
@@ -14,7 +14,7 @@ describe("getVisibleBoardColumns", () => {
 
 	test("shows Merged once a workspace with a merged pull request is in it", () => {
 		expect(
-			getVisibleBoardColumns((column) => (column === "merged" ? 1 : 0)),
+			getVisibleBoardColumns((column) => (column === "merged" ? 1 : 0), []),
 		).toContain("merged");
 	});
 

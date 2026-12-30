@@ -15,12 +15,14 @@ interface WorkspacesBoardProps {
 	workspaces: AccessibleV2Workspace[];
 	isReady: boolean;
 	statusFilters: readonly BoardColumnKey[];
+	showProject: boolean;
 }
 
 export function WorkspacesBoard({
 	workspaces,
 	isReady,
 	statusFilters,
+	showProject,
 }: WorkspacesBoardProps) {
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 
@@ -53,6 +55,7 @@ export function WorkspacesBoard({
 					key={column}
 					column={column}
 					workspaces={byColumn.get(column) ?? []}
+					showProject={showProject}
 				/>
 			))}
 		</div>
