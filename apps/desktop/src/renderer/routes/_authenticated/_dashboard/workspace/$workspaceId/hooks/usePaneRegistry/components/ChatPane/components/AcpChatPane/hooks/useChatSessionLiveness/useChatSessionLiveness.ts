@@ -61,12 +61,18 @@ export function useChatSessionLiveness({
 		useCallback((onChange) => bus.subscribeConnectionStatus(onChange), [bus]),
 		() => bus.getConnectionStatus(),
 	);
+	const enabled = sessionId !== null && connection.state === "open";
+	const request = useMemo(
+		() => ({
+			queryKey: livenessKey(sessionId, hostUrl, connection),
+			networkMode: "always" as const,
+			queryFn: () => transport.getSession({ sessionId: sessionId as string }),
+		}),
+		[sessionId, hostUrl, connection, transport],
+	);
 	const query = useQuery({
-		enabled: sessionId !== null && connection.state === "open",
-		queryKey: livenessKey(sessionId, hostUrl, connection),
-		networkMode: "always",
-		queryFn: () =>
-			sessionId ? transport.getSession({ sessionId }) : Promise.resolve(null),
+		...request,
+		enabled,
 		staleTime: 5_000,
 		refetchOnMount: "always",
 		refetchInterval: (query) => {
@@ -78,11 +84,18 @@ export function useChatSessionLiveness({
 		refetchIntervalInBackground: true,
 	});
 
+	const queryClient = useQueryClient();
+	const read = useCallback(
+		() => queryClient.fetchQuery({ ...request, staleTime: 0 }),
+		[queryClient, request],
+	);
+
 	const checking =
 		sessionId !== null && (connection.state !== "open" || !query.isSuccess);
 	return {
 		stored: checking ? undefined : query.data,
 		checking,
 		checkedAt: query.dataUpdatedAt,
+		read: enabled ? read : undefined,
 	};
 }

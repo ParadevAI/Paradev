@@ -152,6 +152,7 @@ export function SessionView({
 	onNewChat,
 	workspaceId,
 	hostReady,
+	readSession,
 }: {
 	client: SessionClient;
 	chatKey: string;
@@ -217,6 +218,7 @@ export function SessionView({
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
 	hostReady?: boolean;
+	readSession?: SessionClient["getSession"];
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -225,6 +227,7 @@ export function SessionView({
 		sendEnabled: held === undefined,
 		snapshotWorktree,
 		hostReady,
+		readSession,
 	});
 	const composerRef = useRef<ComposerHandle>(null);
 	const drawerRef = useRef<WorkDrawerHandle>(null);

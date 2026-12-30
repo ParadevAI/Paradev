@@ -229,7 +229,7 @@ export function AcpChatPane({
 	});
 
 	const [launchExpired, setLaunchExpired] = useState(false);
-	const { stored, checking, checkedAt } = useChatSessionLiveness({
+	const { stored, checking, checkedAt, read } = useChatSessionLiveness({
 		hostUrl,
 		sessionId,
 		transport: wiring.transport,
@@ -1220,6 +1220,7 @@ export function AcpChatPane({
 			<SessionView
 				chatKey={terminalId}
 				hostReady={hostReady}
+				readSession={read}
 				presetId={agent?.id}
 				client={client}
 				draftKey={draftKey}
