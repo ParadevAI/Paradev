@@ -83,6 +83,7 @@ import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { useLiveChanges } from "./hooks/useLiveChanges";
+import { useOnReconnect } from "./hooks/useOnReconnect";
 import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
@@ -104,6 +105,8 @@ export interface ChatSessionViewProps {
 	hostReady?: boolean;
 	/** The host says no agent runs behind this chat, so its stored running work is over. */
 	agentGone?: boolean;
+	/** The stream opened again after a drop, so the host can have restarted. */
+	onReconnect?: () => void;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -160,6 +163,7 @@ export const ChatSessionView = forwardRef<
 		cloud,
 		hostReady,
 		agentGone = false,
+		onReconnect,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -203,6 +207,7 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
+	useOnReconnect(chat.connection === "open", onReconnect);
 	const live =
 		chat.status === "ready" &&
 		chat.snapshot.session?.status !== "dead" &&
