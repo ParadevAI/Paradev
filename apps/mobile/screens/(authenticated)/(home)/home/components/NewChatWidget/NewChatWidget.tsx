@@ -5,7 +5,7 @@ import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { type Href, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
@@ -34,6 +34,7 @@ import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsS
 import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
+import { useHeldSend } from "./hooks/useHeldSend";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
 import { useScreenShown } from "./hooks/useScreenShown";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
@@ -109,7 +110,6 @@ export function NewChatWidget({
 		targets: targetsAnswer,
 		environments: isCloudTarget ? environmentsQuery : null,
 	});
-	const isWaitingToSend = readiness === "waiting";
 
 	const { data: branchData } = useQuery({
 		queryKey: [
@@ -201,14 +201,19 @@ export function NewChatWidget({
 		composerRef.current?.focus();
 	}, [focusNonce, shown]);
 
-	// A send now begins with an await — the attachment uploads — so the
-	// mutation's own `isPending` no longer covers the whole of it. Without a
-	// lock taken before that await, a second tap slips through the gap and
-	// creates a second workspace with its own id.
-	const sending = useRef(false);
-	const [isHoldingSend, setIsHoldingSend] = useState(false);
+	// A send begins with an await (the attachment uploads), so the mutation's own
+	// `isPending` does not cover all of it: a second tap would slip through and
+	// create a second workspace.
+	const { submit, isHolding } = useHeldSend<PromptInputMessage>({
+		readiness,
+		retry: () =>
+			readiness === "projectsFailed"
+				? retryTargets()
+				: environmentsQuery.refetch(),
+		send: (message) => send(message),
+	});
 	const isSending =
-		isHoldingSend ||
+		isHolding ||
 		createTerminalWorkspace.isPending ||
 		createCloudWorkspace.isPending;
 
@@ -220,42 +225,6 @@ export function NewChatWidget({
 		composerRef.current?.clear();
 		draft.clear();
 	};
-
-	const heldMessage = useRef<PromptInputMessage | null>(null);
-
-	const submit = async (message: PromptInputMessage) => {
-		if (__DEV__) logChatTiming("send", null);
-		if (sending.current) return;
-		sending.current = true;
-		setIsHoldingSend(true);
-		if (readiness !== "ready") {
-			heldMessage.current = message;
-			if (readiness === "projectsFailed") retryTargets();
-			if (readiness === "environmentsFailed") void environmentsQuery.refetch();
-			return;
-		}
-		try {
-			await send(message);
-		} finally {
-			sending.current = false;
-			setIsHoldingSend(false);
-		}
-	};
-
-	const sendHeldMessage = useEffectEvent(async () => {
-		const message = heldMessage.current;
-		if (!message) return;
-		heldMessage.current = null;
-		try {
-			await send(message);
-		} finally {
-			sending.current = false;
-			setIsHoldingSend(false);
-		}
-	});
-	useEffect(() => {
-		if (!isWaitingToSend) void sendHeldMessage();
-	}, [isWaitingToSend]);
 
 	const send = async (held: PromptInputMessage) => {
 		const message = {
@@ -426,7 +395,10 @@ export function NewChatWidget({
 					},
 				});
 			}}
-			onSubmit={(text) => void submit({ text, attachments: draft.attachments })}
+			onSubmit={(text) => {
+				if (__DEV__) logChatTiming("send", null);
+				void submit({ text, attachments: draft.attachments });
+			}}
 			onDraftChange={draft.setText}
 			onRemoveAttachment={(id) => draft.remove(id)}
 			onExpandedChange={(expanded) => {

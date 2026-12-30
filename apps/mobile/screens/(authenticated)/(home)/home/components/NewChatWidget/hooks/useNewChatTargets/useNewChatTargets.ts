@@ -70,7 +70,7 @@ export function useNewChatTargets(
 	targetsAnswer: QueryAnswer;
 	targetsError: Error | null;
 	retryPlaces: () => void;
-	retryTargets: () => void;
+	retryTargets: () => Promise<unknown>;
 } {
 	const { t } = useLingui();
 	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
@@ -212,6 +212,6 @@ export function useNewChatTargets(
 		targetsAnswer: answer,
 		targetsError: listQuery.error,
 		retryPlaces: () => void hostsQuery.refetch(),
-		retryTargets: () => void listQuery.refetch(),
+		retryTargets: () => listQuery.refetch(),
 	};
 }

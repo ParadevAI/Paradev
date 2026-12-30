@@ -45,10 +45,22 @@ test("a host with no chat route, or too old for this call, has no ended chats", 
 	expect(await listEndedChats(tooOld, "w1")).toEqual([]);
 });
 
-test("a host that is offline, broken or cut off is still a failure", async () => {
+test("a host that is offline, gone, broken or cut off is still a failure", async () => {
 	const offline = hostAnswering(() => trpcError(503, "Host is not online"));
 	await expect(listEndedChats(offline, "w1")).rejects.toThrow(
 		"Host is not online",
+	);
+	server?.stop(true);
+
+	const sandboxGone = hostAnswering(
+		() =>
+			new Response("This sandbox was not found\n\nSANDBOX_NOT_FOUND\n\nsfo", {
+				status: 404,
+				headers: { "x-vercel-error": "SANDBOX_NOT_FOUND" },
+			}),
+	);
+	await expect(listEndedChats(sandboxGone, "w1")).rejects.toThrow(
+		"This sandbox was not found",
 	);
 	server?.stop(true);
 

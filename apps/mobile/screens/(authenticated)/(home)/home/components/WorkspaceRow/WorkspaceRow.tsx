@@ -7,7 +7,9 @@ import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
+import { pullRequestFromUrl } from "@/lib/pull-request-links";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { pullRequestParams } from "@/screens/(authenticated)/workspace/[id]/pull-request/[pullRequestId]/utils/pullRequestParams";
 import {
 	PULL_REQUEST_STATUS,
 	pullRequestStatus,
@@ -119,9 +121,14 @@ export function WorkspaceRow({
 									ink: prIcon.ink,
 									label: pullRequestLabel,
 									onPress: () =>
-										router.push(
-											`/(authenticated)/workspace/${workspace.id}/pull-request/${pullRequest.prNumber}`,
-										),
+										router.push({
+											pathname: "/workspace/[id]/pull-request/[pullRequestId]",
+											params: pullRequestParams({
+												workspaceId: workspace.id,
+												pullNumber: pullRequest.prNumber,
+												...pullRequestFromUrl(pullRequest.url),
+											}),
+										}),
 								}
 							: null
 					}
