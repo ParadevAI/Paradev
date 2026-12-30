@@ -51,14 +51,19 @@ export function EnvironmentView({
 	const canChange = useCanChangeEnvironment(environment.data);
 	const [confirmingArchive, setConfirmingArchive] = useState(false);
 
-	const updateOptions = {
+	const update = cloudTrpc.environment.update.useMutation({
 		onSuccess: async () => {
 			await utils.environment.invalidate();
 		},
-		onError: (error: unknown) => toast.error(errorMessage(error)),
-	};
-	const update = cloudTrpc.environment.update.useMutation(updateOptions);
-	const rename = cloudTrpc.environment.update.useMutation(updateOptions);
+		onError: (error) => toast.error(errorMessage(error)),
+	});
+	const rename = cloudTrpc.environment.update.useMutation({
+		onSuccess: async () => {
+			await utils.environment.get.invalidate({ id: environmentId });
+			void utils.environment.list.invalidate();
+		},
+		onError: (error) => toast.error(errorMessage(error)),
+	});
 	const archive = cloudTrpc.environment.archive.useMutation({
 		onSuccess: async () => {
 			await Promise.all([
