@@ -8,28 +8,31 @@ const MAX_CHARS = 2_000_000;
 
 type SavedSnapshot = SessionOutline & { v: number };
 
+type Approval = Item & { status?: unknown; link?: unknown; detail?: unknown };
+
 /** An approval's link can carry a sign-in token, and its detail is a tool body. */
 function savedItem(item: Item): Item {
 	if (item.kind !== "approval_request") return item;
-	const {
-		link: _link,
-		detail: _detail,
-		...rest
-	} = item as Item & {
-		link?: unknown;
-		detail?: unknown;
-	};
+	const { link: _link, detail: _detail, ...rest } = item as Approval;
 	return rest;
 }
 
-/** The durable part of a chat with no tool bodies, cut to its newest items; null when not even one fits. */
+function losesWhatItShows(item: Item): boolean {
+	if (item.kind !== "approval_request") return false;
+	const { status, link, detail } = item as Approval;
+	return status === "pending" && (link !== undefined || detail !== undefined);
+}
+
+/**
+ * The durable part of a chat with no tool bodies, cut to its newest items; null when not even one fits.
+ * The next open streams on from the cursor, so a copy that lost what no event brings back has none.
+ */
 export function encodeSnapshot(
 	snapshot: SessionSnapshot,
 	maxChars = MAX_CHARS,
 ): string | null {
 	const outline = outlineSnapshot(snapshot);
 	const session = JSON.stringify(outline.session);
-	const cursor = JSON.stringify(outline.cursor);
 	const turnsWithItems = new Set(outline.items.map(({ turnId }) => turnId));
 	const keptTurns = new Set(
 		outline.turns.map(({ id }) => id).filter((id) => !turnsWithItems.has(id)),
@@ -46,6 +49,10 @@ export function encodeSnapshot(
 		keptTurns.add(turnId);
 	}
 	if (items.length === 0) return null;
+	const whole =
+		items.length === outline.items.length &&
+		!outline.items.some(({ item }) => losesWhatItShows(item));
+	const cursor = JSON.stringify(whole ? outline.cursor : null);
 	const turns = JSON.stringify(
 		outline.turns.filter(({ id }) => keptTurns.has(id)),
 	);

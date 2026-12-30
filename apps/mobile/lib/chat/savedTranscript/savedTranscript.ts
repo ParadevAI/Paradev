@@ -38,7 +38,10 @@ export function withSavedTranscript(
 	write: (sessionId: string, encode: () => string | null) => void,
 ): SessionClient {
 	const { sessionId } = client;
-	let loaded: (() => SessionSnapshot) | null = null;
+	/** What the streamed envelopes go on top of; null while events can be missing between the two. */
+	let loaded: { cursor: Cursor | null; read: () => SessionSnapshot } | null =
+		null;
+	let resets = 0;
 	/** The newest envelope of each item, turn and session, so a long stream holds no old versions. */
 	const streamed = new Map<string, DurableEnvelope>();
 
@@ -47,7 +50,7 @@ export function withSavedTranscript(
 		const base = loaded;
 		const envelopes = [...streamed.values()];
 		write(sessionId, () => {
-			const snapshot = base();
+			const snapshot = base.read();
 			return encodeSnapshot(
 				reduceMany(
 					snapshot,
@@ -60,17 +63,28 @@ export function withSavedTranscript(
 	return {
 		...client,
 		getOutline: async () => {
+			const resetsBefore = resets;
 			const result = await client.getOutline();
-			if (result.ok) {
+			if (result.ok && resets === resetsBefore) {
 				const { outline } = result;
-				loaded = () => snapshotFromOutline(outline);
+				loaded = {
+					cursor: outline.cursor,
+					read: () => snapshotFromOutline(outline),
+				};
 				save();
 			}
 			return result;
 		},
 		subscribe: (options) => {
-			const seed = loaded ? undefined : cachedSnapshot(sessionId);
-			if (seed && isAt(seed.cursor, options.since ?? null)) loaded = () => seed;
+			const since = options.since ?? null;
+			if (!isAt(loaded?.cursor, since)) {
+				const seed = cachedSnapshot(sessionId);
+				loaded =
+					seed && isAt(seed.cursor, since)
+						? { cursor: since, read: () => seed }
+						: null;
+			}
+			streamed.clear();
 			openChats.add(save);
 			const stream = client.subscribe({
 				...options,
@@ -78,6 +92,12 @@ export function withSavedTranscript(
 					if (isDurableEnvelope(envelope))
 						streamed.set(subjectOf(envelope), envelope);
 					options.onEnvelope(envelope);
+				},
+				onReset: (reason) => {
+					resets += 1;
+					loaded = null;
+					streamed.clear();
+					options.onReset?.(reason);
 				},
 			});
 			return {

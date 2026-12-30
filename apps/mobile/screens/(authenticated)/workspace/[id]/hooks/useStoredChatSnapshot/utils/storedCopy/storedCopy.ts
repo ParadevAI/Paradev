@@ -1,6 +1,25 @@
 import { type StoredChat, withStoredHistory } from "@superset/chat/core";
+import { parseCursor, serializeCursor } from "@superset/chat/protocol";
 import { decodeSnapshot, encodeSnapshot } from "@superset/chat/react";
 import { type ChatStore, chatStore } from "@/lib/chat/chatStore";
+
+/**
+ * The encoded snapshot has no cursor when it was cut, but how far the copy goes
+ * is still compared with the live chat. Nothing streams on from a stored chat.
+ */
+function encodeCopy({ snapshot }: StoredChat): string | null {
+	const text = encodeSnapshot(snapshot);
+	return text && snapshot.cursor
+		? `${serializeCursor(snapshot.cursor)}\n${text}`
+		: null;
+}
+
+function decodeCopy(copy: string) {
+	const end = copy.indexOf("\n");
+	const snapshot = decodeSnapshot(copy.slice(end + 1));
+	if (end < 0 || !snapshot) return null;
+	return { ...snapshot, cursor: parseCursor(copy.slice(0, end)) };
+}
 
 /**
  * The stored chat this device kept, to show until the API answers. It has no
@@ -13,8 +32,8 @@ export function readStoredCopy(
 ): StoredChat | undefined {
 	const text = store.read("stored", chatSessionId);
 	if (text === null) return undefined;
-	const snapshot = decodeSnapshot(text);
-	if (!snapshot?.cursor) {
+	const snapshot = decodeCopy(text);
+	if (!snapshot) {
 		store.remove("stored", chatSessionId);
 		return undefined;
 	}
@@ -56,5 +75,5 @@ export function overStoredCopy(
 export function storedCopyWriter(store: ChatStore = chatStore) {
 	const write = store.writer("stored");
 	return (chatSessionId: string, stored: StoredChat | null) =>
-		write(chatSessionId, () => stored && encodeSnapshot(stored.snapshot));
+		write(chatSessionId, () => stored && encodeCopy(stored));
 }

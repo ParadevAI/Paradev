@@ -95,6 +95,41 @@ test("a chat over the size cap keeps its newest items and their turns", () => {
 	expect(saved?.turns.size).toBe(ids.length);
 });
 
+test("a copy with items dropped has no cursor to stream on from", () => {
+	const saved = chat([reply("m1", "x".repeat(500)), reply("m2")]);
+	expect(decodeSnapshot(encoded(saved))?.cursor).toEqual(saved.cursor);
+	expect(decodeSnapshot(encoded(saved, 400))?.cursor).toBeNull();
+});
+
+test("a copy whose pending approval lost its link or detail has no cursor", () => {
+	const cursorWith = (approval: object) =>
+		decodeSnapshot(
+			encoded(
+				chat([
+					{
+						kind: "approval_request",
+						id: "approval",
+						targetItemId: null,
+						title: "Sign in",
+						status: "pending",
+						startedAtMs: 1,
+						...approval,
+					},
+				]),
+			),
+		)?.cursor;
+	const link = { url: "https://auth.test/" };
+	const detail = [{ type: "text", text: "rm -r build" }];
+
+	expect(cursorWith({ link })).toBeNull();
+	expect(cursorWith({ detail })).toBeNull();
+	expect(cursorWith({})).toEqual({ epoch: "e1", seq: 7 });
+	expect(cursorWith({ link, detail, status: "answered" })).toEqual({
+		epoch: "e1",
+		seq: 7,
+	});
+});
+
 test("nothing is written when the newest item alone is over the cap", () => {
 	expect(encodeSnapshot(chat([reply("m1", "x".repeat(500))]), 400)).toBeNull();
 });
