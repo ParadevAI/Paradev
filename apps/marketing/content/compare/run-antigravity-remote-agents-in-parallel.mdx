@@ -1,0 +1,186 @@
+---
+title: "How to Run Antigravity Remote Agents in Parallel"
+description: "Run several Google Antigravity Remote Agents at once from the web, app, CLI, or phone, bring the work back as PRs, and run agy locally in Paradev."
+date: 2026-12-29
+lastUpdated: 2026-12-29
+type: "tutorial"
+competitors:
+  - antigravity
+  - git-worktrees
+keywords:
+  - antigravity remote agents
+  - run antigravity remote agents in parallel
+  - antigravity mobile app
+  - antigravity android app
+  - antigravity ios app
+  - agy --remote-agent
+  - antigravity remote agents vs remote control
+  - antigravity cloud agents
+  - antigravity free plan remote agents
+---
+
+To run Antigravity Remote Agents in parallel, start one remote conversation per task. Pick **Remote** in the Antigravity app or on your phone, use antigravity.google.com, or run `agy --remote-agent`. Each new remote conversation starts in a fresh, Google-managed cloud environment, so tasks do not share working files and your laptop can be closed. Since December 22, 2026, every personal plan includes Remote Agents, Free too. For tasks that need your local tools or files, run `agy` in one Git worktree per task instead, which Paradev sets up for you.
+
+## What shipped
+
+Google made two changes in December 2026:
+
+- **December 21: native mobile apps.** Google [released Antigravity for Android and iOS](https://antigravity.google/blog/antigravity-mobile). The app starts and follows Remote Agents, and it controls Antigravity on your own computer through Remote Control.
+- **December 22: Remote Agents on all personal plans.** Antigravity App 2.43.0 opened Remote Agents to every personal Google Account plan and added plugin sync between the desktop app and Remote Agents ([changelog](https://antigravity.google/docs/changelog/)). Remote Agents first started to roll out on November 3, 2026.
+
+| | Antigravity Remote Agents |
+|---|---|
+| **Where they run** | An isolated cloud environment that Google manages |
+| **Start from** | Web, desktop app, CLI (`agy --remote-agent`), Android, iPhone, and iPad |
+| **Personal plans** | Free, Google AI Plus, Pro, and Ultra |
+| **Work accounts** | Gemini Team plans and Google Workspace pay-as-you-go, after an admin turns on **Hosted remote agents**. Not on Gemini Enterprise |
+| **Code access** | GitHub repositories (personal accounts only), Google Drive files, and uploads |
+| **Scheduled cloud tasks** | Pro, Ultra, and eligible work accounts |
+| **Default permissions** | Turbo: runs all commands without asking |
+| **Mobile app needs** | Android 14, or iOS 26 or iPadOS 26, or later. Not available in the EEA, the UK, or Switzerland |
+
+These details come from Google's [Remote Agents](https://antigravity.google/docs/remote-agents/) and [mobile](https://antigravity.google/docs/mobile/overview/) docs, checked on December 29, 2026.
+
+## Remote Agents or Remote Control?
+
+The names are close, but the agent runs in a different place.
+
+| | Remote Agents | Remote Control |
+|---|---|---|
+| **Runs on** | Google's cloud | Your own computer or server |
+| **Your computer** | Can be off | Must stay on and online |
+| **Works on** | Attached GitHub repositories, Drive files, and uploads | Your local folders, tools, and Git worktrees |
+| **Good for** | Repository tasks while you are away | Tasks that need local hardware, dev servers, or uncommitted changes |
+
+## Run several Remote Agents at once
+
+### 1. Connect the repository
+
+In the Antigravity app, open the project selector in the message box, select **Remote**, then **GitHub Repositories**, and pick a repository. All private repositories in one project must have the same GitHub owner.
+
+### 2. Make each environment ready to work
+
+Every new conversation starts from a fresh environment, so ten conversations install your dependencies ten times. Run `/env-setup` once in a remote chat. The agent works out the install commands and saves them, either in a pull request that adds `.agents/environment.json` or as a setup script on the project. A minimal file looks like this:
+
+```json
+{ "install": "npm ci" }
+```
+
+Do not put secrets in this file. Use **Network secrets** in the project settings, which stay outside the environment.
+
+### 3. Start one conversation per task
+
+From the CLI, open one terminal per task and use the same project:
+
+```bash
+agy update
+agy --remote-agent --project="My project"
+```
+
+Then send one scoped prompt in each. Google's docs do not say that each conversation gets its own branch, so name one in the prompt:
+
+```text
+Task A: Create the branch ai/fix-login-redirect. Fix the redirect
+after login and add a test for it. Run the auth tests.
+Push the branch and stop. Do not merge.
+
+Task B: Create the branch ai/api-docs. Update the API reference in
+docs/ to match the current routes. Change only files in docs/.
+Push the branch and stop. Do not merge.
+```
+
+Remote Agents run every command without asking by default. To approve sensitive operations first, choose the **Request Review** preset before you send the prompt.
+
+### 4. Watch them in one list
+
+With Antigravity CLI 1.6.0 or later, [Agent View](https://antigravity.google/blog/agent-view-in-antigravity-cli) lists your cloud sessions by what needs you:
+
+```bash
+agy agentview --remote-agent
+```
+
+On the phone, the Antigravity app groups runs by status and sends an alert when a run needs you or finishes.
+
+### 5. Review and push
+
+In the desktop app or on the web, open **Review** to read the diff, commit, and push. The GitHub plugin lets the agent open pull requests. The CLI does not show diffs for remote sessions yet: `/diff` is not available there.
+
+For one large task instead of several small ones, `/swarm` also works in remote sessions. It splits the task across parallel agents that share a message board. Google's [swarm docs](https://antigravity.google/docs/swarm/) say it uses quota much faster than a single conversation.
+
+### What to check before you start many
+
+- **Quota.** Parallel conversations use the same plan limits. Free and Google AI Plus have a weekly limit; Pro and Ultra refresh every five hours, up to a weekly limit ([plans](https://antigravity.google/docs/plans/)).
+- **Local setup.** A remote session does not see uncommitted changes, local MCP servers, or skills installed only on your machine. It does load `AGENTS.md`, `GEMINI.md`, and `.agents/skills` from the repository.
+- **Merge conflicts.** Separate environments keep files apart. Two branches can still change the same lines, so run your checks again after you merge.
+
+## Run Antigravity in Paradev
+
+Paradev is a desktop app that runs the Antigravity CLI, Claude Code, Codex, and other CLI agents side by side. Each task gets its own Git worktree and branch, with a **Changes** pane and a pull request pane next to the agent. Paradev is open source under the MIT License. It fits next to Remote Agents in two ways.
+
+### Run the local tasks in parallel
+
+Use this for work that needs your own tools, services, or uncommitted setup. In the app, create a workspace for each task and pick Antigravity as the agent. Or start a batch from the `paradev` CLI:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name login-redirect \
+  --branch ai/login-redirect --tag antigravity \
+  --command "agy --mode accept-edits -i 'Fix the redirect after login and add a test for it'"
+
+paradev ws create --local --project PROJECT_ID --name api-docs \
+  --branch ai/api-docs --tag antigravity \
+  --command "agy --mode accept-edits -i 'Update the API reference in docs/ to match the current routes'"
+
+paradev ws list --local --tag antigravity
+```
+
+`paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name. Worktrees separate working files. They do not sandbox processes, and tasks on one machine still share its ports and databases.
+
+You can start `agy --remote-agent` in a Paradev terminal too, but that session edits files in Google's cloud. Its changes do not show in the workspace's **Changes** pane until you check out the branch.
+
+### Bring a remote agent's pull request back
+
+When a Remote Agent has opened a pull request, check it out in its own workspace to run it on your machine:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name review-login --pr 123
+```
+
+Test it there, read the diff, and ask any agent for a follow-up. For example, Claude Code or Codex can review what Antigravity wrote.
+
+### Keep agents running without your laptop
+
+Remote Agents run Google's agent only. To close your laptop while agents from several vendors work, use a [cloud workspace](/cloud), which comes with every paid Paradev plan. You can also use a host you added through [Remote Access](https://docs.paradev.com/remote-access), or your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud). In a cloud workspace, Antigravity chats use a Gemini API key and not your Google sign-in. The [iPhone, iPad, and Android app](/mobile) shows them all in one place on the Pro plan.
+
+## Frequently Asked Questions
+
+### Are Antigravity Remote Agents free?
+
+Yes, within limits. Since December 22, 2026, they work on every personal plan, Free included, and usage counts toward your plan's quota. Scheduled Automations in the cloud need Google AI Pro, Ultra, or an eligible work account.
+
+### How many Remote Agents can I run at once?
+
+Google's Remote Agents docs do not give a number. Your plan's quota is the practical limit, because every conversation uses it.
+
+### Does Antigravity have a mobile app?
+
+Yes. Google released native Android and iOS apps on December 21, 2026. They need Android 14, iOS 26, or iPadOS 26, or later. They are not available in the European Economic Area, the UK, or Switzerland, where Antigravity still works on desktop, web, and the CLI.
+
+### Do Remote Agents keep working when my laptop is closed?
+
+Yes. They run in Google's cloud. Remote Control is different: it uses your own computer, which must stay on and online.
+
+### Can Remote Agents work on a private GitHub repository?
+
+Yes, with a personal Google Account and GitHub connected. Work accounts cannot attach GitHub repositories to Remote Agents yet.
+
+### Can I script Remote Agents with `agy --print`?
+
+Not yet. Google lists print mode as unavailable in `--remote-agent` sessions. They also need a Google Account sign-in, not a Gemini API key.
+
+### Can I run Remote Agents next to Claude Code or Codex?
+
+Yes. They are separate tools and can work on the same GitHub repository on different branches. In Paradev, you can check out each pull request in its own workspace and compare the diffs.
+
+### Where can I read more?
+
+See [Paradev vs Google Antigravity](/compare/superset-vs-antigravity), [Best IDE for Antigravity CLI](/compare/best-ide-for-antigravity-cli), [How to run Gemini Helium in parallel](/compare/run-gemini-helium-in-parallel), and [Coding agent mobile apps](/compare/coding-agent-mobile-apps).
