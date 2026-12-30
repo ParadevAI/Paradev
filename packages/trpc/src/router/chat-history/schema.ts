@@ -89,3 +89,11 @@ export const chatEventsInputSchema = z.object({
 	beforeSeq: z.number().int().positive().max(2_147_483_647).optional(),
 	outline: outlineSchema,
 });
+
+/** As many bodies as a live chat's host reads at once. */
+const MAX_ITEM_BODIES = 100;
+
+export const itemBodiesInputSchema = z.object({
+	chatSessionId: z.string().uuid(),
+	itemIds: z.array(z.string().min(1)).min(1).max(MAX_ITEM_BODIES),
+});

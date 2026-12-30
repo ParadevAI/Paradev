@@ -60,3 +60,11 @@ test("a tool call of an unknown shape is left as it is", () => {
 	const odd = stored(1, { kind: "tool_call", detail: "from a newer host" });
 	expect(outlineEvents([odd])).toEqual([odd]);
 });
+
+test("each event keeps the state it was recorded with", () => {
+	const statuses = outlineEvents([
+		stored(1, { ...call, id: "c1", status: "running" }),
+		stored(2, { ...call, id: "c1", status: "completed" }),
+	]).map(({ event }) => event.type === "item" && event.item.status);
+	expect(statuses).toEqual(["running", "completed"]);
+});

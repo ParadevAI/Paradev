@@ -8,7 +8,7 @@ import {
 	expect,
 	test,
 } from "bun:test";
-import type { DurableEvent } from "@superset/chat/protocol";
+import type { DurableEvent, Item } from "@superset/chat/protocol";
 import { stub } from "../../../test/stub";
 
 const { db } = await import("@superset/db/client");
@@ -430,46 +430,105 @@ describe("stored chats of a sleeping cloud workspace", () => {
 		).toBeNull();
 	});
 
-	test("an outline leaves out tool call bodies; without it they are sent", async () => {
-		const chat = newSession();
-		const call = toolCall("tool-1", "completed", "ls");
-		const body = {
+	describe("outlined pages and item bodies", () => {
+		const outlineOf = toolCall("tool-1", "completed", "ls") as {
+			item: Record<string, unknown>;
+		};
+		const itemWith = (fields: object) =>
+			({
+				...outlineOf,
+				item: { ...outlineOf.item, ...fields },
+			}) as DurableEvent;
+		const full = itemWith({
 			content: [{ type: "text", text: "a.ts" }],
 			rawInput: { command: "ls" },
-		};
-		const full = {
-			...call,
-			item: { ...(call as { item: object }).item, ...body },
-		} as DurableEvent;
-		await push(chat, [{ seq: 1, event: full }], { workspaceId: MY_CLOUD });
+		});
 
-		const byWorkspace = { workspaceId: MY_CLOUD };
-		const byChat = { chatSessionId: chat, latest: true };
-		for (const page of [
-			await owner.newestOfWorkspace(byWorkspace),
-			await owner.events(byChat),
-		]) {
-			expect(page?.events).toEqual([{ seq: 1, event: full }]);
-		}
-		for (const page of [
-			await owner.newestOfWorkspace({ ...byWorkspace, outline: true }),
-			await owner.events({ ...byChat, outline: true }),
-			await owner.events({ chatSessionId: chat, outline: true }),
-		]) {
-			expect(page?.events).toEqual([
-				{
-					seq: 1,
-					event: {
-						...call,
-						item: {
-							...(call as { item: object }).item,
-							content: [],
-							bodyOmitted: true,
-						},
-					} as DurableEvent,
-				},
+		test("an outline leaves out tool call bodies; without it they are sent", async () => {
+			const chat = newSession();
+			await push(chat, [{ seq: 1, event: full }], { workspaceId: MY_CLOUD });
+
+			const byWorkspace = { workspaceId: MY_CLOUD };
+			const byChat = { chatSessionId: chat, latest: true };
+			for (const page of [
+				await owner.newestOfWorkspace(byWorkspace),
+				await owner.events(byChat),
+			]) {
+				expect(page?.events).toEqual([{ seq: 1, version: 1, event: full }]);
+			}
+			const outlined = itemWith({ bodyOmitted: true });
+			for (const page of [
+				await owner.newestOfWorkspace({ ...byWorkspace, outline: true }),
+				await owner.events({ ...byChat, outline: true }),
+			]) {
+				expect(page?.events).toEqual([{ seq: 1, version: 1, event: outlined }]);
+			}
+			const forward = { chatSessionId: chat, outline: true };
+			expect((await owner.events(forward)).events).toEqual([
+				{ seq: 1, event: outlined },
 			]);
-		}
+		});
+
+		test("an outline keeps what an MCP call's output says about it", async () => {
+			const chat = newSession();
+			const marker =
+				"[paradev:missing-permission connection=c1 grant=1 at=2 scopes=read]";
+			await push(
+				chat,
+				[
+					{
+						seq: 1,
+						event: itemWith({
+							id: "denied",
+							toolName: "mcp__linear__get_issue",
+							rawOutput: {
+								isError: true,
+								content: [{ type: "text", text: `Refused. ${marker}` }],
+							},
+						}),
+					},
+					{
+						seq: 2,
+						event: itemWith({
+							id: "broken",
+							toolName: "mcp__linear__get_issue",
+							rawOutput: { isError: true, content: [] },
+						}),
+					},
+				],
+				{ workspaceId: MY_CLOUD },
+			);
+
+			const { events } = await owner.events({
+				chatSessionId: chat,
+				latest: true,
+				outline: true,
+			});
+			expect(
+				events.map(({ event }) => event.type === "item" && event.item),
+			).toMatchObject([
+				{ status: "failed", content: [{ type: "text", text: marker }] },
+				{ status: "failed", content: [] },
+			]);
+		});
+
+		test("item bodies come whole with their version, only for who can read the chat", async () => {
+			const chat = newSession();
+			const at = { workspaceId: MY_CLOUD };
+			await push(chat, [{ seq: 1, event: itemWith({}) }], at);
+			await push(chat, [{ seq: 7, event: full }], at);
+
+			const asked = { chatSessionId: chat, itemIds: ["tool-1", "not-stored"] };
+			expect(await owner.itemBodies(asked)).toEqual({
+				epoch: "epoch-1",
+				items: [
+					{ seq: 7, turnId: "turn-1", item: (full as { item: Item }).item },
+				],
+			});
+			await expect(
+				callerFor(OTHER_USER).itemBodies(asked),
+			).rejects.toMatchObject({ code: "NOT_FOUND" });
+		});
 	});
 
 	test("another person's newer chat in the same workspace is not the newest", async () => {
