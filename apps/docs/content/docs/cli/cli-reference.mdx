@@ -1046,11 +1046,29 @@ Show a cloud workspace's owner, visibility, and who it is shared with.
 	]}
 >
 Share a cloud workspace with members or teams; pass at least one `--user` or
-`--team`. `paradev workspaces share remove` takes the same options and stops sharing. Only the workspace's creator
-can change who it is shared with.
+`--team`. Only the workspace's creator can change who it is shared with.
 
 ```bash
 paradev workspaces share add ws_a --user ann@example.com
+```
+</Command>
+
+<Command
+	name="paradev workspaces share remove [id]"
+	args={[
+		{ name: "id", description: "Cloud workspace ID. Defaults to the cloud workspace this runs in." },
+	]}
+	options={[
+		{ flag: "--user <email|id>", description: "Organization member. Repeatable." },
+		{ flag: "--team <id>", description: "Team. Repeatable." },
+	]}
+	output={`{ id: string; removed: number }`}
+>
+Stop sharing a cloud workspace with members or teams. Pass at least one `--user` or `--team`.
+Only the workspace's creator can change who it is shared with. The workspace's visibility does
+not change. `removed` is the number of members and teams that lost access.
+
+```bash
 paradev workspaces share remove ws_a --user ann@example.com
 ```
 </Command>
@@ -1131,6 +1149,26 @@ paradev workspaces update ws_… --tag perf --tag infra
 paradev workspaces update ws_… --clear-task
 paradev workspaces update ws_… --add-label bug --visibility org
 paradev workspaces update ws_… --machine-size xlarge
+```
+</Command>
+
+<Command
+	name="paradev workspaces description set [description]"
+	args={[
+		{ name: "description", description: "The description, as markdown. Read from stdin when omitted." },
+	]}
+	options={[
+		{ flag: "--workspace <id>", description: "Cloud workspace ID. Defaults to the cloud workspace this runs in." },
+	]}
+	output={`{ id: string; description: string | null }`}
+>
+Replace a cloud workspace's description, the markdown shown on its page. An empty description is
+an error, and the limit is 20,000 characters. A command that runs inside a cloud workspace can
+only describe that workspace.
+
+```bash
+paradev workspaces description set --workspace ws_a "Fixes the login redirect"
+cat summary.md | paradev workspaces description set --workspace ws_a
 ```
 </Command>
 
@@ -1412,8 +1450,40 @@ Archive an environment. Its snapshot is deleted and no new workspace can start f
 		{ flag: "--visible", description: "Store it readable in settings instead of as a secret." },
 	]}
 >
-Set a variable on an environment. `secrets list` shows the names, never the values, and
-`secrets delete <name>` removes one.
+Set a variable on an environment.
+</Command>
+
+<Command
+	name="paradev environments secrets list"
+	options={[
+		{ flag: "--environment <id>", description: "Environment ID. Required when the organization has several." },
+	]}
+	output={`{
+  environment: { id: string; name: string };
+  secrets: Array<{
+    key: string;
+    visibility: "secret" | "visible";
+    updatedAt: string;
+    ignoredReason: string | null;
+  }>;
+}`}
+	humanColumns={["NAME", "VISIBILITY", "UPDATED", "NOTE"]}
+>
+List an environment's variables. Values are never shown. `ignoredReason` is set when cloud
+workspaces reserve the name, so the variable is not passed to them.
+</Command>
+
+<Command
+	name="paradev environments secrets delete <name>"
+	args={[
+		{ name: "name", required: true, description: "Variable name." },
+	]}
+	options={[
+		{ flag: "--environment <id>", description: "Environment ID. Required when the organization has several." },
+	]}
+	output={`{ environment: string; key: string }`}
+>
+Delete a variable from an environment. New cloud workspaces no longer get it.
 </Command>
 
 ---
@@ -1437,8 +1507,19 @@ Show where the GitHub App is installed and how many repositories it can see.
 	]}
 >
 Install the GitHub App in the browser, then wait until it is installed. Needs the Pro plan and a
-GitHub account that can install apps on the repositories' owner. `integrations github disconnect`
-removes it, and its repositories leave every environment; it asks first, or takes `--yes`.
+GitHub account that can install apps on the repositories' owner.
+</Command>
+
+<Command
+	name="paradev integrations github disconnect"
+	options={[
+		{ flag: "--account <login>", description: "GitHub account to disconnect. Required when several are connected." },
+		{ flag: "--yes", description: "Disconnect without asking. Required without a terminal." },
+	]}
+	output={`{ disconnected: boolean; account?: string }`}
+>
+Disconnect a GitHub account from the organization's GitHub App. Its repositories leave every
+environment that uses them. The command asks you to confirm first.
 </Command>
 
 ---
@@ -1454,8 +1535,24 @@ Your own accounts that the cloud workspaces you start sign in with.
 	]}
 >
 Connect your GitHub account in the browser, so your cloud workspaces push and open pull requests
-as you instead of as the GitHub App. `connections github status` shows the account, and
-`connections github disconnect` removes it.
+as you instead of as the GitHub App.
+</Command>
+
+<Command
+	name="paradev connections github status"
+	options={[]}
+	output={`{ available: boolean; connection: { login: string; name: string | null } | null }`}
+>
+Show which GitHub account your cloud workspaces act as. `connection` is null when no account is
+connected, and `available` is false when the server does not support GitHub account connections.
+</Command>
+
+<Command
+	name="paradev connections github disconnect"
+	options={[]}
+	output={`{ disconnected: true }`}
+>
+Disconnect your GitHub account. Your cloud workspaces push as the Paradev GitHub App again.
 </Command>
 
 <Command
@@ -1472,8 +1569,34 @@ as you instead of as the GitHub App. `connections github status` shows the accou
 Sign an agent in for your cloud workspaces. A token or key is read from stdin or a prompt.
 `set codex --kind subscription` reads nothing: it starts a ChatGPT device-code sign-in and
 waits until you approve it in the browser.
-`connections agents list` shows which agents are signed in, and `connections agents remove
-<agent>` signs one out. For Claude, run `claude setup-token` and paste the token it prints.
+For Claude, run `claude setup-token` and paste the token it prints.
+</Command>
+
+<Command
+	name="paradev connections agents list"
+	options={[]}
+	output={`Array<{
+  agent: string;
+  kind: string;
+  baseUrl: string | null;
+  provider: string | null;
+  accountLabel: string | null;
+  lastValidatedAt: string | null;
+  updatedAt: string;
+}>`}
+>
+List the agents signed in for your cloud workspaces, with the account each one uses. Tokens and
+keys are never shown.
+</Command>
+
+<Command
+	name="paradev connections agents remove <agent>"
+	args={[
+		{ name: "agent", required: true, description: "`claude` or `codex`." },
+	]}
+	output={`{ agent: string }`}
+>
+Sign an agent out of your cloud workspaces.
 </Command>
 
 ---
@@ -1689,6 +1812,209 @@ Every Codex model supports `ultra` except GPT-6 Luna and GPT-5.6 Luna.
 
 Other agents, including Paradev chat, currently use their own default and
 reject an explicit effort override.
+
+---
+
+### sessions
+
+Chat agent sessions in a workspace. A chat session is separate from an agent that runs in a
+terminal, and `terminals read` cannot read it. See [Chat](/chat). If a host is too old for these
+commands, update the Paradev desktop app or host service on it.
+
+<Command
+	name="paradev sessions list"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--limit <n>", description: "Number of sessions to return, from 1 to 200. Defaults to 50." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	humanColumns={["SESSION", "HARNESS", "STATUS", "LIVE", "TITLE"]}
+>
+List the chat sessions in a workspace.
+
+```bash
+paradev sessions list --workspace ws_…
+```
+</Command>
+
+<Command
+	name="paradev sessions create"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--agent <id>", required: true, description: "Chat-capable agent preset ID, such as `claude` or `codex`, or an agent instance UUID." },
+		{ flag: "--prompt <text>", description: "First prompt." },
+		{ flag: "--model <id>", description: "Model for this launch. Defaults to the agent's own default." },
+		{ flag: "--mode <mode>", description: "Launch mode. The values depend on the agent." },
+		{ flag: "--attachment <path>", description: "Local file to upload and attach. Repeatable." },
+		{ flag: "--attachment-id <uuid>", description: "Attachment that is already on the host. Repeatable." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{
+  kind: "chat";
+  sessionId: string;
+  terminalId: string;
+  label: string;
+  openedInDesktop: boolean;
+}`}
+>
+Start a chat session in an existing workspace. This always starts a chat. `agents create`
+starts a chat or a terminal, as your settings say. Without `--prompt`, the chat opens idle. If the
+desktop app has the workspace open, the session also opens in a tab there.
+
+```bash
+paradev sessions create --workspace ws_… --agent claude --prompt "Fix the failing test"
+```
+</Command>
+
+<Command
+	name="paradev sessions send"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--session <id>", required: true, description: "Chat session ID." },
+		{ flag: "--prompt <text>", required: true, description: "Prompt to send." },
+		{ flag: "--mode <queue|steer>", description: "What to do when the agent is in the middle of a turn. `queue` (default) waits for the turn to end. `steer` delivers the prompt now." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{ sessionId: string; itemId: string; queued: boolean; steered: boolean }`}
+>
+Send a prompt to a chat session. A stopped session resumes first. The resumed session can have a
+new ID, so use the returned `sessionId` afterwards.
+
+With `--mode steer`, an agent that supports steering takes the prompt into its current turn. For
+an agent that does not, the turn is interrupted and the prompt runs next.
+
+```bash
+paradev sessions send --workspace ws_… --session SESSION_ID --prompt "Now add a test"
+```
+</Command>
+
+<Command
+	name="paradev sessions read"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--session <id>", required: true, description: "Chat session ID." },
+		{ flag: "--limit <n>", description: "Number of events to return, from 1 to 500. Defaults to 200." },
+		{ flag: "--before <cursor>", description: "Return events older than this cursor: the `nextBefore` value of a previous read, as JSON." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`| { ok: true; envelopes: Array<object>; nextBefore: { epoch: string; seq: number } | null }
+| { ok: false; reset: string }`}
+>
+Read the newest events of a chat session: messages, tool calls, reasoning, and status changes.
+When there are older events, the text output ends with the `--before` value to pass next.
+`ok` is false when the session's event log was reset.
+
+```bash
+paradev sessions read --workspace ws_… --session SESSION_ID
+paradev sessions read --workspace ws_… --session SESSION_ID --before '{"epoch":"EPOCH","seq":42}'
+```
+</Command>
+
+<Command
+	name="paradev sessions resume"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--session <id>", required: true, description: "Chat session ID." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{
+  kind: "chat";
+  sessionId: string;
+  terminalId: string;
+  label: string;
+  openedInDesktop: boolean;
+  notice?: string;
+}`}
+>
+Restart a stopped chat session. A session that is already running is returned as it is. The
+returned `sessionId` can differ from the one you passed. `notice` is set when the agent
+configuration the chat used is gone and the chat resumed on the default account.
+</Command>
+
+<Command
+	name="paradev sessions close"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--session <id>", required: true, description: "Chat session ID." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{ sessionId: string; closed: true }`}
+>
+Stop a running chat session. Its history stays, so `sessions read` still works, and
+`sessions resume` or `sessions send` starts it again.
+</Command>
+
+<Command
+	name="paradev sessions open"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--session <id>", required: true, description: "Chat session ID." },
+		{ flag: "--print", description: "Print the deep link instead of opening the desktop app." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{ workspaceId: string; sessionId: string; url: string }`}
+>
+Open a chat session in the desktop app.
+</Command>
+
+<Command
+	name="paradev sessions import"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--agent <id>", required: true, description: "Chat-capable agent preset ID, such as `claude` or `codex`, or an agent instance UUID." },
+		{ flag: "--native-session <id>", required: true, description: "The agent's own session ID, such as the one `claude --resume` takes." },
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`. See [Choosing a host](#choosing-a-host)." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+	]}
+	output={`{
+  kind: "chat";
+  sessionId: string;
+  terminalId: string;
+  label: string;
+  openedInDesktop: boolean;
+}`}
+>
+Bring a session that an agent started outside Paradev into a new chat session, with its history.
+
+```bash
+paradev sessions import --workspace ws_… --agent claude --native-session NATIVE_ID
+```
+</Command>
+
+<Command
+	name="paradev sessions search <query>"
+	args={[
+		{ name: "query", required: true, description: "Words or code names to find." },
+	]}
+	options={[
+		{ flag: "--limit <n>", description: "Number of conversations to return, from 1 to 50. Defaults to 20." },
+	]}
+	output={`Array<{
+  sessionId: string;
+  title: string;
+  workspaceId: string;
+  harness: string;
+  snippet: string;
+  score: number;
+  lastActiveAt: string;
+}>`}
+	humanColumns={["SESSION", "TITLE", "WORKSPACE", "MATCH", "UPDATED"]}
+>
+Search your chat sessions that are stored in the cloud, across workspaces. These are the chats on
+cloud workspaces and the chats moved there. Chats that exist only on your own machine are not
+searched.
+
+```bash
+paradev sessions search "login redirect"
+```
+</Command>
 
 ---
 
@@ -1971,8 +2297,18 @@ Split a pane and show a terminal in the new half.
 		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
 	]}
 >
-Set a pane's share of the split it sits in. `paradev panes equalize
---workspace <id> [--tab <id>]` evens out every split instead.
+Set a pane's share of the split it sits in.
+</Command>
+
+<Command
+	name="paradev panes equalize"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--tab <id>", description: "Change only this tab." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Give the panes in a tab equal space. Without `--tab`, applies to every tab.
 </Command>
 
 <Command
@@ -1989,9 +2325,30 @@ Set a pane's share of the split it sits in. `paradev panes equalize
 	]}
 >
 Move a pane. Pass `--to` with `--direction`, or one of `--new-tab`,
-`--sidebar`, and `--main`. A tab left empty closes. `paradev panes swap --workspace <id>
---pane A --with B` exchanges two panes, and `paradev panes focus --workspace <id>
---pane P` focuses one.
+`--sidebar`, and `--main`. A tab left empty closes.
+</Command>
+
+<Command
+	name="paradev panes swap"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--pane <id>", required: true, description: "First pane." },
+		{ flag: "--with <id>", required: true, description: "Second pane." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Swap the places of two panes, in the same tab or in different tabs.
+</Command>
+
+<Command
+	name="paradev panes focus"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--pane <id>", required: true, description: "Pane to focus." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Make a pane and its tab the active ones.
 </Command>
 
 <Command
@@ -2004,6 +2361,52 @@ Move a pane. Pass `--to` with `--direction`, or one of `--new-tab`,
 	]}
 >
 Close a pane and end its terminal, as the close button in the app does.
+</Command>
+
+<Command
+	name="paradev panes open <what> [path]"
+	args={[
+		{ name: "what", required: true, description: "`changes`, `file`, `files`, `pages`, or `browser`." },
+		{ name: "path", description: "File to show: in the editor for `file`, or its diff for `changes`." },
+	]}
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--line <n>", description: "Line to scroll to. Needs a path." },
+		{ flag: "--url <url>", description: "Address to open. Only with `browser`." },
+		{ flag: "--slug <slug>", description: "Page to show. Only with `pages`." },
+		{ flag: "--background", description: "Add the tab without showing the sidebar or changing its active tab." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Open a tool in the right sidebar and show it. If the tool already has a tab, the command uses that
+tab. `file` needs a path, and the path must be inside the workspace.
+
+```bash
+paradev panes open file src/app.ts --line 40 --workspace ws_…
+paradev panes open changes --workspace ws_…
+paradev panes open browser --url http://localhost:3000 --workspace ws_…
+```
+</Command>
+
+<Command
+	name="paradev panes sidebar show"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--full-screen", description: "Expand the sidebar to fill the workspace." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Show the right sidebar. Without `--full-screen`, a full-screen sidebar goes back to its normal width.
+</Command>
+
+<Command
+	name="paradev panes sidebar hide"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Hide the right sidebar. Its tabs stay open.
 </Command>
 
 ### notifications
@@ -2149,6 +2552,33 @@ The URL embeds an auth token; treat it as a secret.
 </Command>
 
 <Command
+	name="paradev browser import-login"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--pane <id>", required: true, description: "Pane ID." },
+		{ flag: "--from <browser>", description: "Browser to import from, such as `Chrome`. An exact name wins over a partial match." },
+		{ flag: "--profile <name>", description: "Profile to use when the browser has several." },
+		{ flag: "--host <id>", description: "Host the workspace lives on (default: this machine)." },
+	]}
+	output={`// with --from
+{ imported: number; skipped: number; keyUnavailable: boolean }
+// without --from
+Array<{ id: string; browserName: string; profileName: string }>`}
+>
+Import logins (cookies) from a system browser into a browser pane's session. Paradev can
+import from Chromium-based browsers such as Chrome, Edge, Brave, and Arc. Without `--from`, the
+command lists the browsers and profiles it finds and imports nothing.
+
+Reload the pane after an import. If `keyUnavailable` is true, quit the source browser, allow
+Keychain access, and try again.
+
+```bash
+paradev browser import-login --workspace ws_… --pane pane_…
+paradev browser import-login --workspace ws_… --pane pane_… --from Chrome
+```
+</Command>
+
+<Command
 	name="paradev browser extensions list"
 	options={[
 		{ flag: "--host <id>", description: "Host to ask (default: this machine)." },
@@ -2192,8 +2622,19 @@ Remove an extension and its data. The app asks you first.
 		{ flag: "--host <id>", description: "Host the extension is on (default: this machine)." },
 	]}
 >
-Pin an extension to the browser pane toolbar. `paradev browser extensions unpin`
-takes the same arguments and unpins it. Neither asks for confirmation.
+Pin an extension to the browser pane toolbar. The command does not ask for
+confirmation.
+</Command>
+
+<Command
+	name="paradev browser extensions unpin"
+	options={[
+		{ flag: "<extension>", required: true, description: "Extension ID (from `browser extensions list`)." },
+		{ flag: "--host <id>", description: "Host the extension is on (default: this machine)." },
+	]}
+	output={`{ extensionId: string; pinned: false }`}
+>
+Unpin an extension from the browser pane toolbar. The command does not ask for confirmation.
 </Command>
 
 ---
@@ -2258,6 +2699,55 @@ Page metadata including `id`, `title`, `version`, and `url`, plus `unanchored`,
 `watching`, and asset upload/reuse counts. Unlinked publishes include a
 `republish` command. When the publish tries to register the session for comments, `watchNote` says whether it worked.
 </CommandReturns>
+</Command>
+
+<Command
+	name="paradev pages get <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+>
+Show a page's details: title, description, visibility, URLs, linked workspaces, whether you can
+edit it, and its latest version. `servedVersion` is the version that viewers see. To read the HTML, use
+`pages pull`.
+</Command>
+
+<Command
+	name="paradev pages versions <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	output={`Array<{
+  version: number;
+  label: string | null;
+  contentType: string;
+  sizeBytes: number;
+  sha256: string;
+  createdAt: string;
+  createdByUserId: string | null;
+  thumbnailUrl: string;
+}>`}
+	humanColumns={["V", "LABEL", "SIZE", "PUBLISHED"]}
+>
+List a page's versions, newest first. Every publish adds a version.
+</Command>
+
+<Command
+	name="paradev pages pull <page>"
+	args={[
+		{ name: "page", required: true, description: "Page ID, slug or link." },
+	]}
+	options={[
+		{ flag: "--version <n>, -v <n>", description: "Version to fetch. Defaults to the `?v=` in a link, otherwise the version the page currently serves." },
+	]}
+>
+Write a published version's HTML to stdout. Signed out, you can pull a page that anyone with the
+link can see, by slug or link, and only the version it currently serves.
+
+```bash
+paradev pages pull weekly-report > report.html
+paradev pages pull weekly-report --version 3 > report-v3.html
+```
 </Command>
 
 <Command
@@ -2373,6 +2863,102 @@ Remove your value under a key in a page's storage. With `--scope shared`, remove
 the one shared value.
 </Command>
 
+<Command
+	name="paradev pages comments list"
+	options={[
+		{ flag: "--page <page>", description: "Page ID, slug or link." },
+		{ flag: "--thread-id <id>, --thread <id>", description: "Show only this thread." },
+		{ flag: "--unresolved, --open", description: "Show only threads that are still open." },
+		{ flag: "--workspace <id>", description: "Without `--page`, only list threads on this workspace's pages." },
+	]}
+	output={`Array<{
+  id: string;
+  // main fields
+  anchorKind: "element" | "page";
+  anchor: object | null;
+  anchorText: string | null;
+  resolved: boolean;
+  createdAt: string;
+  version: number;
+  comments: Array<{
+    id: string;
+    body: string;
+    authorKind: "human" | "agent";
+    authorName: string;
+    attachments: Array<{ fileId: string; name: string; contentType: string; url: string }>;
+    createdAt: string;
+  }>;
+}>`}
+>
+List comment threads, oldest first, with every reply. Without `--page`, lists threads on every page
+you can see. In a Paradev terminal, only threads that a person handed to an agent appear.
+
+```bash
+paradev pages comments list --page weekly-report --unresolved
+```
+</Command>
+
+<Command
+	name="paradev pages comments reply <body>"
+	args={[
+		{ name: "body", required: true, description: "Reply text, up to 10,000 characters." },
+	]}
+	options={[
+		{ flag: "--thread-id <id>, --thread <id>", required: true, description: "Thread to reply to." },
+	]}
+>
+Reply to a comment thread. In a Paradev terminal, the reply is marked as written by an agent, and
+only threads that a person handed to an agent accept it.
+
+```bash
+paradev pages comments reply "Updated the chart" --thread-id THREAD_ID
+```
+</Command>
+
+<Command
+	name="paradev pages comments resolve"
+	options={[
+		{ flag: "--thread-id <id>, --thread <id>", required: true, description: "Thread to resolve." },
+		{ flag: "--reopen", description: "Reopen the thread instead." },
+	]}
+	output={`{ id: string; resolved: boolean }`}
+>
+Mark a comment thread resolved. Reply first, so the reader sees what changed.
+</Command>
+
+<Command
+	name="paradev pages watch list"
+	options={[
+		{ flag: "--workspace <id>", description: "Only show pages watched from this workspace." },
+	]}
+	output={`Array<{
+  pageId: string;
+  slug: string;
+  title: string;
+  workspaceId: string;
+  terminalId: string;
+  agentId: string | null;
+  assignedAt: number;
+  lastHumanCommentAt: number;
+  pendingSince: number | null;
+  sessionTitle: string | null;
+}>`}
+	humanColumns={["TITLE", "SLUG", "AGENT", "TERMINAL"]}
+>
+List the pages this machine watches for comments, with the terminal and agent that get them. A
+publish from an agent's terminal starts a watch.
+</Command>
+
+<Command
+	name="paradev pages watch stop"
+	options={[
+		{ flag: "--page <page>", required: true, description: "Page ID, slug or link." },
+	]}
+	output={`{ pageId: string }`}
+>
+Stop this machine from watching a page. New comments no longer go to the agent's terminal.
+</Command>
+
 ---
 
 ### plugins (alias: `plugin`)
@@ -2388,6 +2974,47 @@ MCP servers to Claude, Codex, and pdev.
 	]}
 >
 List installed plugins, or everything available with `--available`.
+</Command>
+
+<Command
+	name="paradev plugins search <query>"
+	args={[
+		{ name: "query", required: true, description: "What you want done, such as `linear issues` or `send email`." },
+	]}
+	options={[
+		{ flag: "--limit <n>", description: "Number of results, from 1 to 20. Defaults to 8." },
+	]}
+	output={`{
+  plugins: Array<{
+    name: string;
+    displayName: string;
+    marketplace: string;
+    description: string;
+    category: string;
+    status: "ready" | "needs_connection" | "disabled" | "not_installed";
+  }>;
+}`}
+>
+Find plugins that can do something, installed or not. `status` says whether the plugin is ready to
+use, needs an account, is disabled, or is not installed.
+
+```bash
+paradev plugins search "send email"
+```
+</Command>
+
+<Command
+	name="paradev plugins request-connection <plugin>"
+	args={[
+		{ name: "plugin", required: true, description: "Plugin name." },
+	]}
+	options={[
+		{ flag: "--marketplace <name>", description: "Marketplace, when two plugins share a name." },
+	]}
+>
+Ask for a plugin to be set up. An agent runs this in a chat, and the chat shows you a card to
+install, enable, or connect the plugin. A terminal shows no card, so set the plugin up in
+**Plugins** instead. If the plugin is ready, the command says so and asks for nothing.
 </Command>
 
 <Command
@@ -2472,11 +3099,120 @@ entries Claude, Codex, and pdev read, adding, refreshing, and reaping both.
 </Command>
 
 <Command
-	name="paradev plugins marketplace <add|list|remove>"
+	name="paradev plugins marketplace add <source>"
+	args={[
+		{ name: "source", required: true, description: "`owner/repo`, `owner/repo@ref`, a GitHub URL, or a local path." },
+	]}
+	options={[
+		{ flag: "--name <name>", description: "Register it under this name instead of the one in its manifest." },
+	]}
+	output={`Array<{ name: string; plugins: number; location: string }>`}
+	humanColumns={["MARKETPLACE", "PLUGINS", "LOCATION"]}
 >
-`add <source> [--name <name>]` adds a marketplace from a GitHub repo or local
-path. `list` shows the marketplaces on your account. `remove <name>` removes
-one.
+Add a marketplace to your account from a GitHub repository or a local path. If the marketplace is
+already on this machine, the command updates it.
+
+```bash
+paradev plugins marketplace add acme/paradev-plugins
+```
+</Command>
+
+<Command
+	name="paradev plugins marketplace list"
+	options={[]}
+	output={`Array<{ name: string; source: string; builtin: boolean }>`}
+	humanColumns={["MARKETPLACE", "SOURCE"]}
+>
+List the marketplaces on your account.
+</Command>
+
+<Command
+	name="paradev plugins marketplace remove <name>"
+	args={[
+		{ name: "name", required: true, description: "Marketplace name." },
+	]}
+	output={`{ name: string }`}
+>
+Remove a marketplace from your account.
+</Command>
+
+<Command
+	name="paradev plugins organization list"
+	options={[]}
+	humanColumns={["PLUGIN", "VERSION", "SOURCE", "MEMBER", "ADMIN", "OWNER"]}
+>
+List your [organization's plugins](/plugins/organization-plugins) and who can install each one.
+Owners and admins see every plugin. Members see the plugins their role can use.
+</Command>
+
+<Command
+	name="paradev plugins organization access <name>"
+	args={[
+		{ name: "name", required: true, description: "Plugin name." },
+	]}
+	options={[
+		{ flag: "--member <access>", description: "`unavailable`, `available`, or `installed`, for members." },
+		{ flag: "--admin <access>", description: "`unavailable`, `available`, or `installed`, for admins." },
+		{ flag: "--owner <access>", description: "`unavailable`, `available`, or `installed`, for owners." },
+	]}
+	output={`{ name: string; policy: Record<string, "unavailable" | "available" | "installed"> }`}
+>
+Choose what each role can do with a plugin. Roles you do not name keep their setting. With
+`installed`, everyone in the role gets the plugin. With `unavailable`, existing installs are
+removed for that role. Needs an owner or admin.
+
+```bash
+paradev plugins organization access deploy-runbook --member installed
+```
+</Command>
+
+<Command
+	name="paradev plugins organization sources add <repo>"
+	args={[
+		{ name: "repo", required: true, description: "`owner/name` of the repository." },
+	]}
+	options={[
+		{ flag: "--ref <ref>", description: "Branch, tag, or commit to sync. Defaults to the default branch." },
+		{ flag: "--path <dir>", description: "Directory of the marketplace file, when it is not at the root." },
+	]}
+>
+Sync your organization's plugins from a GitHub repository. The Paradev GitHub App must be installed
+on it, and your connected GitHub account must be able to read it. The first sync starts at once.
+Needs an owner or admin.
+
+```bash
+paradev plugins organization sources add acme/paradev-plugins
+```
+</Command>
+
+<Command
+	name="paradev plugins organization sources list"
+	options={[]}
+	humanColumns={["ID", "REPO", "REF", "PATH", "SYNCED", "ERROR"]}
+>
+List the repositories your organization's plugins sync from, with the last sync and its error, if
+any. Needs an owner or admin.
+</Command>
+
+<Command
+	name="paradev plugins organization sources sync <source>"
+	args={[
+		{ name: "source", required: true, description: "Source ID or `owner/name`." },
+	]}
+	output={`{ id: string; repo: string }`}
+>
+Sync a repository now. Needs an owner or admin.
+</Command>
+
+<Command
+	name="paradev plugins organization sources remove <source>"
+	args={[
+		{ name: "source", required: true, description: "Source ID or `owner/name`." },
+	]}
+	output={`{ removed: string; repo: string }`}
+>
+Stop syncing from a repository, and remove its plugins from the organization and every member.
+Needs an owner or admin.
 </Command>
 
 <Command
@@ -3229,6 +3965,33 @@ relaunch, or the app may overwrite the change.)
 ```bash
 paradev settings theme set monokai
 paradev settings theme set system --system-light light --system-dark monokai
+```
+</Command>
+
+---
+
+### feedback
+
+<Command
+	name="paradev feedback submit"
+	options={[
+		{ flag: "--type <bug|feature|general>", required: true, description: "Kind of feedback." },
+		{ flag: "--title <text>", required: true, description: "One-line summary, up to 200 characters." },
+		{ flag: "--body <text>", description: "Full report, up to 20,000 characters." },
+		{ flag: "--body-file <path>", description: "File that contains the report, or `-` for stdin." },
+		{ flag: "--attach <paths>", description: "Comma-separated files to attach, such as screenshots and logs." },
+		{ flag: "--diagnostics", description: "Attach versions, your OS, and the last 200 lines of the app and host-service logs." },
+	]}
+	output={`{ submitted: true; attachments: number }`}
+>
+Send a report privately to the Paradev team from your account. A copy goes to your email, and you
+can reply there. Pass the report with `--body` or `--body-file`.
+
+A report can have up to 5 attachments, and the diagnostics bundle counts as one. Your files can
+total 3.2 MB. A single larger file is cut to its last part.
+
+```bash
+paradev feedback submit --type bug --title "Terminal goes blank" --body-file report.md --diagnostics
 ```
 </Command>
 
