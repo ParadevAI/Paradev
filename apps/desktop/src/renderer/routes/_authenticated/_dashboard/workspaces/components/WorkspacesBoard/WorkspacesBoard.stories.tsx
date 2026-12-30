@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import { expectNoPageScroll } from "renderer/lib/storybook/layoutChecks";
 import { useWorkspacesFilterStore as store } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { expect, within } from "storybook/test";
 import {
@@ -72,6 +73,7 @@ export const EveryColumn: Story = {
 				mergedWorkspace,
 			].map((workspace) => workspace.name),
 		);
+		expectNoPageScroll();
 	},
 };
 

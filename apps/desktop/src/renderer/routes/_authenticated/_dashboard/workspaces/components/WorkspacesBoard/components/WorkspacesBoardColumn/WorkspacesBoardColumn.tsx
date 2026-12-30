@@ -32,7 +32,7 @@ export function WorkspacesBoardColumn({
 		>
 			<div
 				title={label}
-				className="flex items-center gap-2 px-3 pt-2.5 pb-2 @max-[8rem]:justify-center @max-[8rem]:px-0"
+				className="relative flex items-center gap-2 px-3 pt-2.5 pb-2 @max-[8rem]:justify-center @max-[8rem]:px-0"
 			>
 				<BoardColumnIcon column={column} />
 				<h3
