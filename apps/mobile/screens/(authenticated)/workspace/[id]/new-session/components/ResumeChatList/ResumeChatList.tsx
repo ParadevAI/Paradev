@@ -120,20 +120,26 @@ export function ResumeChatList() {
 				keyboardShouldPersistTaps="handled"
 				keyExtractor={(chat) => chat.key}
 				ListHeaderComponent={
-					<View className="relative justify-center pb-1 pt-3">
-						<View className="absolute left-3 z-10">
-							<Ionicons color={theme.mutedForeground} name="search" size={16} />
+					<View className="pb-1 pt-3">
+						<View className="relative justify-center">
+							<View className="absolute left-3 z-10">
+								<Ionicons
+									color={theme.mutedForeground}
+									name="search"
+									size={16}
+								/>
+							</View>
+							<Input
+								accessibilityLabel={t({ message: "Search chats..." })}
+								autoCapitalize="none"
+								autoCorrect={false}
+								className="rounded-full pl-9"
+								onChangeText={setQuery}
+								placeholder={t({ message: "Search chats..." })}
+								returnKeyType="search"
+								value={query}
+							/>
 						</View>
-						<Input
-							accessibilityLabel={t({ message: "Search chats..." })}
-							autoCapitalize="none"
-							autoCorrect={false}
-							className="rounded-full pl-9"
-							onChangeText={setQuery}
-							placeholder={t({ message: "Search chats..." })}
-							returnKeyType="search"
-							value={query}
-						/>
 					</View>
 				}
 				ListFooterComponent={
