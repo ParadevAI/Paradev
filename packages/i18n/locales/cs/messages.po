@@ -6436,6 +6436,12 @@ msgstr "Klíče API se nepodařilo načíst."
 msgid "Could not load billing."
 msgstr "Fakturaci se nepodařilo načíst."
 
+msgid "Could not load branches"
+msgstr "Nepodařilo se načíst větve"
+
+msgid "Could not load chats"
+msgstr "Nepodařilo se načíst chaty"
+
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
 
@@ -6463,6 +6469,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not load presets from the host"
 msgstr "Nepodařilo se načíst přednastavení z hosta"
 
+msgid "Could not load projects"
+msgstr "Nepodařilo se načíst projekty"
+
 msgid "Could not load repositories."
 msgstr "Repozitáře se nepodařilo načíst."
 
@@ -6486,6 +6495,9 @@ msgstr "Tento soubor se nepodařilo načíst."
 
 msgid "Could not load this pull request."
 msgstr "Tento pull request se nepodařilo načíst."
+
+msgid "Could not load workspaces"
+msgstr "Nepodařilo se načíst pracovní prostory"
 
 msgid "Could not load your agent accounts."
 msgstr "Účty agentů se nepodařilo načíst."

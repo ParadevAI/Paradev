@@ -6436,6 +6436,12 @@ msgstr "Nie udało się wczytać kluczy API."
 msgid "Could not load billing."
 msgstr "Nie udało się wczytać rozliczeń."
 
+msgid "Could not load branches"
+msgstr "Nie udało się wczytać gałęzi"
+
+msgid "Could not load chats"
+msgstr "Nie udało się wczytać czatów"
+
 msgid "Could not load environments"
 msgstr "Nie udało się wczytać środowisk"
 
@@ -6463,6 +6469,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not load presets from the host"
 msgstr "Nie udało się wczytać presetów z hosta"
 
+msgid "Could not load projects"
+msgstr "Nie udało się wczytać projektów"
+
 msgid "Could not load repositories."
 msgstr "Nie udało się wczytać repozytoriów."
 
@@ -6486,6 +6495,9 @@ msgstr "Nie udało się wczytać tego pliku."
 
 msgid "Could not load this pull request."
 msgstr "Nie udało się wczytać tego pull requesta."
+
+msgid "Could not load workspaces"
+msgstr "Nie udało się wczytać obszarów roboczych"
 
 msgid "Could not load your agent accounts."
 msgstr "Nie udało się wczytać kont agentów."
