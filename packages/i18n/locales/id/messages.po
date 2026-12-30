@@ -6350,6 +6350,9 @@ msgstr "Tidak dapat mengubah siapa yang mendapat plugin ini"
 msgid "Could not change who has access"
 msgstr "Tidak bisa mengubah siapa yang punya akses"
 
+msgid "Could not check who has access"
+msgstr "Tidak bisa memeriksa siapa yang punya akses"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Tidak dapat memeriksa paket Anda. Periksa koneksi Anda dan coba lagi."
 
@@ -6361,6 +6364,9 @@ msgstr "Tidak dapat menutup sesi"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Tidak dapat menghubungkan {plugin}. Coba lagi."
+
+msgid "Could not connect GitHub"
+msgstr "Tidak dapat menghubungkan GitHub"
 
 msgid "Could not copy the link"
 msgstr "Tidak bisa menyalin tautan"
@@ -6394,6 +6400,9 @@ msgstr "Tidak bisa menghapus halaman ini"
 
 msgid "Could not disable plugin"
 msgstr "Tidak dapat menonaktifkan plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Tidak dapat memutuskan GitHub"
 
 msgid "Could not download {names}."
 msgstr "Tidak dapat mengunduh {names}."
@@ -6429,6 +6438,12 @@ msgstr "Tidak dapat memuat kunci API."
 msgid "Could not load billing."
 msgstr "Tidak dapat memuat penagihan."
 
+msgid "Could not load branches"
+msgstr "Tidak dapat memuat branch"
+
+msgid "Could not load chats"
+msgstr "Tidak dapat memuat obrolan"
+
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
 
@@ -6456,11 +6471,23 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
 
+msgid "Could not load projects"
+msgstr "Tidak dapat memuat proyek"
+
 msgid "Could not load repositories."
 msgstr "Tidak dapat memuat repositori."
 
 msgid "Could not load teams."
 msgstr "Tidak dapat memuat tim."
+
+msgid "Could not load the changes."
+msgstr "Tidak bisa memuat perubahan."
+
+msgid "Could not load the pull requests."
+msgstr "Tidak bisa memuat pull request."
+
+msgid "Could not load the sessions"
+msgstr "Tidak bisa memuat sesi"
 
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"
@@ -6470,6 +6497,9 @@ msgstr "Tidak bisa memuat file ini."
 
 msgid "Could not load this pull request."
 msgstr "Tidak bisa memuat pull request ini."
+
+msgid "Could not load workspaces"
+msgstr "Tidak dapat memuat workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Tidak dapat memuat akun agen Anda."
@@ -6551,6 +6581,9 @@ msgstr "Tidak bisa mencatat workspace cloud"
 
 msgid "Could not record environment"
 msgstr "Tidak dapat menyimpan environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Tidak bisa memperbarui pull request ini."
 
 msgid "Could not reinstall {name}"
 msgstr "Tidak bisa memasang ulang {name}"

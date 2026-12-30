@@ -6350,6 +6350,9 @@ msgstr "Nepodařilo se změnit, kdo tento plugin dostane"
 msgid "Could not change who has access"
 msgstr "Nepodařilo se změnit, kdo má přístup"
 
+msgid "Could not check who has access"
+msgstr "Nepodařilo se ověřit, kdo má přístup"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste to znovu."
 
@@ -6361,6 +6364,9 @@ msgstr "Relaci se nepodařilo zavřít"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nepodařilo se připojit {plugin}. Zkuste to znovu."
+
+msgid "Could not connect GitHub"
+msgstr "Nepodařilo se připojit GitHub"
 
 msgid "Could not copy the link"
 msgstr "Odkaz se nepodařilo zkopírovat"
@@ -6394,6 +6400,9 @@ msgstr "Tuto stránku se nepodařilo smazat"
 
 msgid "Could not disable plugin"
 msgstr "Plugin se nepodařilo zakázat"
+
+msgid "Could not disconnect GitHub"
+msgstr "Nepodařilo se odpojit GitHub"
 
 msgid "Could not download {names}."
 msgstr "Nepodařilo se stáhnout {names}."
@@ -6429,6 +6438,12 @@ msgstr "Klíče API se nepodařilo načíst."
 msgid "Could not load billing."
 msgstr "Fakturaci se nepodařilo načíst."
 
+msgid "Could not load branches"
+msgstr "Nepodařilo se načíst větve"
+
+msgid "Could not load chats"
+msgstr "Nepodařilo se načíst chaty"
+
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
 
@@ -6456,11 +6471,23 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not load presets from the host"
 msgstr "Nepodařilo se načíst přednastavení z hosta"
 
+msgid "Could not load projects"
+msgstr "Nepodařilo se načíst projekty"
+
 msgid "Could not load repositories."
 msgstr "Repozitáře se nepodařilo načíst."
 
 msgid "Could not load teams."
 msgstr "Týmy se nepodařilo načíst."
+
+msgid "Could not load the changes."
+msgstr "Změny se nepodařilo načíst."
+
+msgid "Could not load the pull requests."
+msgstr "Pull requesty se nepodařilo načíst."
+
+msgid "Could not load the sessions"
+msgstr "Relace se nepodařilo načíst"
 
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"
@@ -6470,6 +6497,9 @@ msgstr "Tento soubor se nepodařilo načíst."
 
 msgid "Could not load this pull request."
 msgstr "Tento pull request se nepodařilo načíst."
+
+msgid "Could not load workspaces"
+msgstr "Nepodařilo se načíst pracovní prostory"
 
 msgid "Could not load your agent accounts."
 msgstr "Účty agentů se nepodařilo načíst."
@@ -6551,6 +6581,9 @@ msgstr "Nepodařilo se zaznamenat cloudový pracovní prostor"
 
 msgid "Could not record environment"
 msgstr "Prostředí se nepodařilo uložit"
+
+msgid "Could not refresh this pull request."
+msgstr "Tento pull request se nepodařilo obnovit."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} se nepodařilo znovu nainstalovat"

@@ -54,11 +54,12 @@ export function AllCommentsSheet() {
 	const store = usePageComments({ pageId, version, user });
 	const {
 		rows: threads,
+		isLoading: threadsLoading,
 		error: threadsError,
 		refetch: refetchThreads,
 	} = usePageCommentThreads({ pageId, version });
 	const loadError = page.error ?? threadsError;
-	const loading = !loadError && (!pageId || version === 0);
+	const loading = !loadError && threadsLoading;
 
 	const open = useMemo(() => threads.filter((row) => !row.resolved), [threads]);
 	const resolved = useMemo(

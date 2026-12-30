@@ -6350,6 +6350,9 @@ msgstr "Konnte nicht ändern, wer dieses Plugin erhält"
 msgid "Could not change who has access"
 msgstr "Es konnte nicht geändert werden, wer Zugriff hat"
 
+msgid "Could not check who has access"
+msgstr "Es konnte nicht geprüft werden, wer Zugriff hat"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Dein Tarif konnte nicht überprüft werden. Prüfe deine Verbindung und versuche es erneut."
 
@@ -6361,6 +6364,9 @@ msgstr "Sitzung konnte nicht geschlossen werden"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} konnte nicht verbunden werden. Versuchen Sie es erneut."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub konnte nicht verbunden werden"
 
 msgid "Could not copy the link"
 msgstr "Link konnte nicht kopiert werden"
@@ -6394,6 +6400,9 @@ msgstr "Diese Seite konnte nicht gelöscht werden"
 
 msgid "Could not disable plugin"
 msgstr "Plugin konnte nicht deaktiviert werden"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub konnte nicht getrennt werden"
 
 msgid "Could not download {names}."
 msgstr "Herunterladen fehlgeschlagen: {names}."
@@ -6429,6 +6438,12 @@ msgstr "API-Schlüssel konnten nicht geladen werden."
 msgid "Could not load billing."
 msgstr "Abrechnung konnte nicht geladen werden."
 
+msgid "Could not load branches"
+msgstr "Branches konnten nicht geladen werden"
+
+msgid "Could not load chats"
+msgstr "Chats konnten nicht geladen werden"
+
 msgid "Could not load environments"
 msgstr "Umgebungen konnten nicht geladen werden"
 
@@ -6456,11 +6471,23 @@ msgstr "Plugins konnten nicht geladen werden. Prüfe deine Verbindung und versuc
 msgid "Could not load presets from the host"
 msgstr "Presets konnten nicht vom Host geladen werden"
 
+msgid "Could not load projects"
+msgstr "Projekte konnten nicht geladen werden"
+
 msgid "Could not load repositories."
 msgstr "Repositorys konnten nicht geladen werden."
 
 msgid "Could not load teams."
 msgstr "Teams konnten nicht geladen werden."
+
+msgid "Could not load the changes."
+msgstr "Die Änderungen konnten nicht geladen werden."
+
+msgid "Could not load the pull requests."
+msgstr "Die Pull Requests konnten nicht geladen werden."
+
+msgid "Could not load the sessions"
+msgstr "Die Sitzungen konnten nicht geladen werden"
 
 msgid "Could not load this diff"
 msgstr "Dieser Diff konnte nicht geladen werden"
@@ -6470,6 +6497,9 @@ msgstr "Diese Datei konnte nicht geladen werden."
 
 msgid "Could not load this pull request."
 msgstr "Dieser Pull Request konnte nicht geladen werden."
+
+msgid "Could not load workspaces"
+msgstr "Arbeitsbereiche konnten nicht geladen werden"
 
 msgid "Could not load your agent accounts."
 msgstr "Deine Agentenkonten konnten nicht geladen werden."
@@ -6551,6 +6581,9 @@ msgstr "Cloud-Arbeitsbereich konnte nicht erfasst werden"
 
 msgid "Could not record environment"
 msgstr "Umgebung konnte nicht gespeichert werden"
+
+msgid "Could not refresh this pull request."
+msgstr "Dieser Pull Request konnte nicht aktualisiert werden."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} konnte nicht neu installiert werden"

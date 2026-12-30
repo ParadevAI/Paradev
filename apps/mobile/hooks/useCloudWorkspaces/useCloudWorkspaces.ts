@@ -35,6 +35,8 @@ export interface CloudWorkspacesValue {
 	organizationId: string | null;
 	/** True once the list answered. */
 	isReady: boolean;
+	/** The list could not be read and nothing is saved. */
+	failed: boolean;
 }
 
 /**
@@ -119,5 +121,6 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		workspaces: query.data ?? NO_ROWS,
 		organizationId,
 		isReady: organizationId === null || query.isSuccess || query.isError,
+		failed: query.isLoadingError,
 	};
 }

@@ -149,6 +149,7 @@ import {
 import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
+import { useSessionsFailed } from "../hooks/useSessionsFailed";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useStoredChats } from "../hooks/useStoredChats";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
@@ -413,6 +414,11 @@ export function WorkspaceScreen() {
 		failed: terminalsFailed,
 		empty: rows.length === 0,
 		settling: wakeSettling,
+	});
+	const sessionsFailed = useSessionsFailed({
+		workspaceId: id ?? null,
+		ready: terminalsReady,
+		failed: terminalsFailed,
 	});
 	const unknownSessions = sessionsUnknown({
 		listed,
@@ -2022,6 +2028,26 @@ export function WorkspaceScreen() {
 								onRetry={retrySandbox}
 								retrying={sandboxRetrying}
 								quiet={chatPath}
+							/>
+						) : sessionsFailed && host && !cloud ? (
+							<WorkspacePlaceholder
+								action={
+									<Pressable
+										accessibilityRole="button"
+										accessibilityState={{ busy: refreshing }}
+										className="bg-secondary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
+										disabled={refreshing}
+										onPress={() => void onRefresh()}
+									>
+										<Text className="font-medium text-[15px]">
+											<Trans>Try again</Trans>
+										</Text>
+									</Pressable>
+								}
+								icon={TriangleAlert}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({ message: "Could not load the sessions" })}
 							/>
 						) : isResolving ||
 							((!terminalsReady ||

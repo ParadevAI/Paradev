@@ -6350,6 +6350,9 @@ msgstr "Could not change who gets this plugin"
 msgid "Could not change who has access"
 msgstr "Could not change who has access"
 
+msgid "Could not check who has access"
+msgstr "Could not check who has access"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Could not check your plan. Check your connection and try again."
 
@@ -6361,6 +6364,9 @@ msgstr "Could not close the session"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Could not connect {plugin}. Try again."
+
+msgid "Could not connect GitHub"
+msgstr "Could not connect GitHub"
 
 msgid "Could not copy the link"
 msgstr "Could not copy the link"
@@ -6394,6 +6400,9 @@ msgstr "Could not delete this page"
 
 msgid "Could not disable plugin"
 msgstr "Could not disable plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Could not disconnect GitHub"
 
 msgid "Could not download {names}."
 msgstr "Could not download {names}."
@@ -6429,6 +6438,12 @@ msgstr "Could not load API keys."
 msgid "Could not load billing."
 msgstr "Could not load billing."
 
+msgid "Could not load branches"
+msgstr "Could not load branches"
+
+msgid "Could not load chats"
+msgstr "Could not load chats"
+
 msgid "Could not load environments"
 msgstr "Could not load environments"
 
@@ -6456,11 +6471,23 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not load presets from the host"
 msgstr "Could not load presets from the host"
 
+msgid "Could not load projects"
+msgstr "Could not load projects"
+
 msgid "Could not load repositories."
 msgstr "Could not load repositories."
 
 msgid "Could not load teams."
 msgstr "Could not load teams."
+
+msgid "Could not load the changes."
+msgstr "Could not load the changes."
+
+msgid "Could not load the pull requests."
+msgstr "Could not load the pull requests."
+
+msgid "Could not load the sessions"
+msgstr "Could not load the sessions"
 
 msgid "Could not load this diff"
 msgstr "Could not load this diff"
@@ -6470,6 +6497,9 @@ msgstr "Could not load this file."
 
 msgid "Could not load this pull request."
 msgstr "Could not load this pull request."
+
+msgid "Could not load workspaces"
+msgstr "Could not load workspaces"
 
 msgid "Could not load your agent accounts."
 msgstr "Could not load your agent accounts."
@@ -6551,6 +6581,9 @@ msgstr "Could not record cloud workspace"
 
 msgid "Could not record environment"
 msgstr "Could not record environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Could not refresh this pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "Could not reinstall {name}"

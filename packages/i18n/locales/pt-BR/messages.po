@@ -6350,6 +6350,9 @@ msgstr "Não foi possível mudar quem recebe este plugin"
 msgid "Could not change who has access"
 msgstr "Não foi possível alterar quem tem acesso"
 
+msgid "Could not check who has access"
+msgstr "Não foi possível verificar quem tem acesso"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Não foi possível verificar seu plano. Verifique sua conexão e tente novamente."
 
@@ -6361,6 +6364,9 @@ msgstr "Não foi possível fechar a sessão"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Não foi possível conectar o {plugin}. Tente novamente."
+
+msgid "Could not connect GitHub"
+msgstr "Não foi possível conectar o GitHub"
 
 msgid "Could not copy the link"
 msgstr "Não foi possível copiar o link"
@@ -6394,6 +6400,9 @@ msgstr "Não foi possível excluir esta página"
 
 msgid "Could not disable plugin"
 msgstr "Não foi possível desativar o plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Não foi possível desconectar o GitHub"
 
 msgid "Could not download {names}."
 msgstr "Não foi possível baixar {names}."
@@ -6429,6 +6438,12 @@ msgstr "Não foi possível carregar as chaves de API."
 msgid "Could not load billing."
 msgstr "Não foi possível carregar o faturamento."
 
+msgid "Could not load branches"
+msgstr "Não foi possível carregar os branches"
+
+msgid "Could not load chats"
+msgstr "Não foi possível carregar os chats"
+
 msgid "Could not load environments"
 msgstr "Não foi possível carregar os ambientes"
 
@@ -6456,11 +6471,23 @@ msgstr "Não foi possível carregar os plugins. Verifique sua conexão e tente n
 msgid "Could not load presets from the host"
 msgstr "Não foi possível carregar os presets do host"
 
+msgid "Could not load projects"
+msgstr "Não foi possível carregar os projetos"
+
 msgid "Could not load repositories."
 msgstr "Não foi possível carregar os repositórios."
 
 msgid "Could not load teams."
 msgstr "Não foi possível carregar as equipes."
+
+msgid "Could not load the changes."
+msgstr "Não foi possível carregar as alterações."
+
+msgid "Could not load the pull requests."
+msgstr "Não foi possível carregar os pull requests."
+
+msgid "Could not load the sessions"
+msgstr "Não foi possível carregar as sessões"
 
 msgid "Could not load this diff"
 msgstr "Não foi possível carregar este diff"
@@ -6470,6 +6497,9 @@ msgstr "Não foi possível carregar este arquivo."
 
 msgid "Could not load this pull request."
 msgstr "Não foi possível carregar este pull request."
+
+msgid "Could not load workspaces"
+msgstr "Não foi possível carregar as áreas de trabalho"
 
 msgid "Could not load your agent accounts."
 msgstr "Não foi possível carregar as contas dos seus agentes."
@@ -6551,6 +6581,9 @@ msgstr "Não foi possível registrar a área de trabalho na nuvem"
 
 msgid "Could not record environment"
 msgstr "Não foi possível salvar o ambiente"
+
+msgid "Could not refresh this pull request."
+msgstr "Não foi possível atualizar este pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "Não foi possível reinstalar {name}"

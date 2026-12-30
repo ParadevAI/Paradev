@@ -6350,6 +6350,9 @@ msgstr "无法更改此插件的获取对象"
 msgid "Could not change who has access"
 msgstr "无法更改有访问权限的人"
 
+msgid "Could not check who has access"
+msgstr "无法检查谁有访问权限"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "无法检查您的套餐。请检查网络连接后重试。"
 
@@ -6361,6 +6364,9 @@ msgstr "无法关闭会话"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "无法连接 {plugin}。请重试。"
+
+msgid "Could not connect GitHub"
+msgstr "无法连接 GitHub"
 
 msgid "Could not copy the link"
 msgstr "无法复制链接"
@@ -6394,6 +6400,9 @@ msgstr "无法删除这个页面"
 
 msgid "Could not disable plugin"
 msgstr "无法停用插件"
+
+msgid "Could not disconnect GitHub"
+msgstr "无法断开 GitHub 连接"
 
 msgid "Could not download {names}."
 msgstr "无法下载 {names}。"
@@ -6429,6 +6438,12 @@ msgstr "无法加载 API 密钥。"
 msgid "Could not load billing."
 msgstr "无法加载账单。"
 
+msgid "Could not load branches"
+msgstr "无法加载分支"
+
+msgid "Could not load chats"
+msgstr "无法加载聊天"
+
 msgid "Could not load environments"
 msgstr "无法加载环境"
 
@@ -6456,11 +6471,23 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not load presets from the host"
 msgstr "无法从主机加载预设"
 
+msgid "Could not load projects"
+msgstr "无法加载项目"
+
 msgid "Could not load repositories."
 msgstr "无法加载仓库。"
 
 msgid "Could not load teams."
 msgstr "无法加载团队。"
+
+msgid "Could not load the changes."
+msgstr "无法加载更改。"
+
+msgid "Could not load the pull requests."
+msgstr "无法加载拉取请求。"
+
+msgid "Could not load the sessions"
+msgstr "无法加载会话"
 
 msgid "Could not load this diff"
 msgstr "无法加载这个差异"
@@ -6470,6 +6497,9 @@ msgstr "无法加载这个文件。"
 
 msgid "Could not load this pull request."
 msgstr "无法加载此拉取请求。"
+
+msgid "Could not load workspaces"
+msgstr "无法加载工作区"
 
 msgid "Could not load your agent accounts."
 msgstr "无法加载你的智能体账号。"
@@ -6551,6 +6581,9 @@ msgstr "无法记录云端工作区"
 
 msgid "Could not record environment"
 msgstr "无法保存环境"
+
+msgid "Could not refresh this pull request."
+msgstr "无法刷新此拉取请求。"
 
 msgid "Could not reinstall {name}"
 msgstr "无法重新安装 {name}"
