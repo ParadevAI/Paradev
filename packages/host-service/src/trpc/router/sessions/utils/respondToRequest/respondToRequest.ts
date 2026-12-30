@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setImmediate } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import type { ChatRuntime } from "@superset/chat-runtime";
 import {
@@ -112,8 +113,12 @@ export async function answerApproval(
 			await setImmediate();
 			current = approvalById(chat, sessionId, item.id);
 		}
-		if (current?.status === "answered") return;
-		if (current?.status === "stale") throw closedError(current);
+		if (
+			current?.status === "answered" &&
+			isDeepStrictEqual(current.decision, decision)
+		)
+			return;
+		if (current && current.status !== "pending") throw closedError(current);
 		throw new RequestError(
 			"answer_not_taken",
 			`The agent did not take the answer to request ${item.id}, which is still pending.`,

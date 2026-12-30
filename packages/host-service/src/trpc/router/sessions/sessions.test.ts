@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
-import type { ApprovalRequest } from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import {
 	type ChatRuntime,
 	FakeHarness,
@@ -29,6 +29,13 @@ let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
 class SessionHarness extends FakeHarness {
+	private readonly taken = new Set<string>();
+	/** The real adapters ignore an answer to a closed request; the fake throws. */
+	respondToApproval(approvalId: string, decision: Decision) {
+		if (this.taken.has(approvalId)) return;
+		this.taken.add(approvalId);
+		super.respondToApproval(approvalId, decision);
+	}
 	push(event: ScriptedEvent) {
 		this.emit(event);
 	}
@@ -1152,6 +1159,21 @@ describe("pending requests", () => {
 		]);
 		expect(answered.ok).toBe(true);
 		expect(sent).not.toHaveProperty("cancelledRequestIds");
+	});
+
+	test("respond does not report an allow that a cancel came before", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		const [, answered] = await Promise.all([
+			caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
+			caller.respond({ ...chat, answer: accept }),
+		]);
+		expect(answered).toMatchObject({ ok: false, code: "request_answered" });
 	});
 
 	test("send in steer mode cancels the request and delivers the prompt now", async () => {
