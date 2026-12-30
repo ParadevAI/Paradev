@@ -521,10 +521,6 @@ msgstr "{0}, GitHub App’in yüklü olduğu bir depo değil"
 msgid "{0} is not running."
 msgstr "{0} çalışmıyor."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} çevrimdışı"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} Ücretsiz planda. {appName} Mobile, Pro planındaki kuruluşlar için kullanılabilir."
@@ -4404,8 +4400,14 @@ msgstr "Uygulama genelindeki tooltip'leri standartlaştırabilir misin?"
 msgid "can’t check"
 msgstr "kontrol edilemiyor"
 
+msgid "Can’t check"
+msgstr "Kontrol edilemiyor"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName} kontrol edilemiyor"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Bu çalışma alanının host'u kontrol edilemiyor"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Geçerli çalışma alanının bölümü daraltılamaz"

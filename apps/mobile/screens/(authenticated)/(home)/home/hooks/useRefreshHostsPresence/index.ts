@@ -1,1 +1,4 @@
-export { useRefreshHostsPresence } from "./useRefreshHostsPresence";
+export {
+	refreshHostsPresence,
+	useRefreshHostsPresence,
+} from "./useRefreshHostsPresence";

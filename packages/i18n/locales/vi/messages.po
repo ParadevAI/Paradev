@@ -521,10 +521,6 @@ msgstr "{0} không phải là kho lưu trữ đã cài đặt GitHub App"
 msgid "{0} is not running."
 msgstr "{0} chưa chạy."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} đang ngoại tuyến"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} đang dùng gói Free. {appName} Mobile chỉ dành cho tổ chức dùng gói Pro."
@@ -4404,8 +4400,14 @@ msgstr "Bạn chuẩn hóa tooltip trên toàn ứng dụng được không?"
 msgid "can’t check"
 msgstr "không thể kiểm tra"
 
+msgid "Can’t check"
+msgstr "Không thể kiểm tra"
+
 msgid "Can’t check {hostName}"
 msgstr "Không thể kiểm tra {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Không thể kiểm tra host của workspace này"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Không thể thu gọn mục của workspace hiện tại"

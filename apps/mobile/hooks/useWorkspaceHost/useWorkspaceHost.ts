@@ -22,6 +22,7 @@ import {
 } from "@/lib/host-service/client";
 
 import { cloudRowOf } from "./utils/cloudRowOf";
+import { hostLookup } from "./utils/hostLookup";
 
 const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
 
@@ -64,6 +65,8 @@ export interface WorkspaceHostResult {
 	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
+	/** Presence could not be read, so a null `host` does not mean offline. */
+	hostUnchecked: boolean;
 }
 
 /**
@@ -86,7 +89,7 @@ export function useWorkspaceHost(
 		wake?: boolean;
 	} = {},
 ): WorkspaceHostResult {
-	const { hosts, query: hostsQuery } = useOrgHosts();
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
 	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
@@ -219,6 +222,7 @@ export function useWorkspaceHost(
 			retrySandbox: retryCloud,
 			sandboxRetrying,
 			isResolving: !cloudHost && isLiveCloudWorkspaceStatus(cloud.status),
+			hostUnchecked: false,
 		};
 	}
 	let workspace: HostWorkspaceRow | null = null;
@@ -231,11 +235,14 @@ export function useWorkspaceHost(
 			host = target;
 		}
 	});
-	const isResolving =
-		!workspace &&
-		(hostsQuery.isLoading ||
+	const { isResolving, hostUnchecked } = hostLookup({
+		found: workspace !== null,
+		listsPending:
+			hostsQuery.isLoading ||
 			!cloudReady ||
-			queries.some((query) => query.isLoading));
+			queries.some((query) => query.isLoading),
+		presenceStatus,
+	});
 	return {
 		workspace,
 		host,
@@ -247,5 +254,6 @@ export function useWorkspaceHost(
 		retrySandbox,
 		sandboxRetrying: false,
 		isResolving,
+		hostUnchecked,
 	};
 }

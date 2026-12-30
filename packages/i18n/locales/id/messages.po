@@ -521,10 +521,6 @@ msgstr "{0} bukan repositori tempat GitHub App terpasang"
 msgid "{0} is not running."
 msgstr "{0} tidak berjalan."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} sedang offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} memakai paket Gratis. {appName} Mobile tersedia untuk organisasi dengan paket Pro."
@@ -4404,8 +4400,14 @@ msgstr "Bisakah kamu menyeragamkan tooltip di seluruh aplikasi?"
 msgid "can’t check"
 msgstr "tidak bisa dicek"
 
+msgid "Can’t check"
+msgstr "Tidak dapat diperiksa"
+
 msgid "Can’t check {hostName}"
 msgstr "Tidak dapat memeriksa {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Tidak dapat memeriksa host workspace ini"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Bagian workspace saat ini tidak bisa diciutkan"

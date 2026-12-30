@@ -521,10 +521,6 @@ msgstr "{0} は GitHub App がインストールされているリポジトリ�
 msgid "{0} is not running."
 msgstr "{0} は起動していません。"
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}はオフラインです"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}はFreeプランです。{appName} MobileはProプランの組織でご利用いただけます。"
@@ -4404,8 +4400,14 @@ msgstr "アプリ全体のtooltipを統一できますか?"
 msgid "can’t check"
 msgstr "確認できません"
 
+msgid "Can’t check"
+msgstr "確認できません"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName}を確認できません"
+
+msgid "Can’t check this workspace’s host"
+msgstr "このワークスペースのホストを確認できません"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "現在のワークスペースのセクションは折りたためません"

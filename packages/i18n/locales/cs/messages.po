@@ -521,10 +521,6 @@ msgstr "{0} není repozitář, ve kterém je nainstalována aplikace GitHub App"
 msgid "{0} is not running."
 msgstr "{0} neběží."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} je offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} má tarif Free. {appName} Mobile je dostupný pro organizace s tarifem Pro."
@@ -4404,8 +4400,14 @@ msgstr "Můžeš sjednotit tooltipy napříč aplikací?"
 msgid "can’t check"
 msgstr "nelze ověřit"
 
+msgid "Can’t check"
+msgstr "Nelze zkontrolovat"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName} nelze zkontrolovat"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Host tohoto pracovního prostoru nelze zkontrolovat"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Sekci aktuálního pracovního prostoru nelze sbalit"

@@ -4,9 +4,11 @@ import {
 	Plus,
 	SquareTerminal,
 	TriangleAlert,
+	WifiOff,
 } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { action } from "storybook/actions";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { WorkspacePlaceholder } from "./WorkspacePlaceholder";
@@ -36,6 +38,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const HostOffline: Story = {};
+
+export const HostUnchecked: Story = {
+	args: {
+		icon: WifiOff,
+		title: "Can’t check this workspace’s host",
+		body: "We couldn’t reach this host. Check your connection and try again.",
+		action: (
+			<Button onPress={action("try again")} variant="secondary">
+				<Text>Try again</Text>
+			</Button>
+		),
+	},
+};
 
 /** Pulled down: the refresh spinner shows. */
 export const Refreshing: Story = { args: { refreshing: true } };
