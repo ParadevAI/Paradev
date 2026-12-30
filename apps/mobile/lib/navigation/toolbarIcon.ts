@@ -19,6 +19,7 @@ const DRAWABLE: Record<ToolbarIconName, ToolbarIconSource> = {
 	fix: require("./toolbar-icons/fix.xml"),
 	jumpToFile: require("./toolbar-icons/jumpToFile.xml"),
 	link: require("./toolbar-icons/link.xml"),
+	menu: require("./toolbar-icons/menu.xml"),
 	mic: require("./toolbar-icons/mic.xml"),
 	micOff: require("./toolbar-icons/micOff.xml"),
 	more: require("./toolbar-icons/more.xml"),
