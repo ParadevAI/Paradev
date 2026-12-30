@@ -22275,6 +22275,9 @@ msgstr "die aktive Organisation"
 msgid "The address is unreachable"
 msgstr "Die Adresse ist nicht erreichbar"
 
+msgid "The agent already has this message."
+msgstr "Der Agent hat diese Nachricht bereits."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Der Agent klickt und tippt im selben Bereich, um die Änderung zu testen. Du siehst dabei zu."
 

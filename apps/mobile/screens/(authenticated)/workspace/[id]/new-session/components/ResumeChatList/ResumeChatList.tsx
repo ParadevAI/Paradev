@@ -2,8 +2,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import {
+	Stack,
+	useLocalSearchParams,
+	useNavigation,
+	useRouter,
+} from "expo-router";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +23,7 @@ import {
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import { useAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { openDesktopChatTab } from "../../../utils/openDesktopChatTab";
 import { resumeChat } from "../../../utils/resumeChat";
@@ -30,67 +36,54 @@ export function ResumeChatList() {
 	const { t } = useLingui();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
+	const navigation = useNavigation();
 	const theme = useTheme();
 	const queryClient = useQueryClient();
-	const { workspace, host, cloud, isResolving } = useWorkspaceHost(id ?? null);
+	const { host, cloud, isResolving } = useWorkspaceHost(id);
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
+	const transport = hostUrl ? getChatTransport(hostUrl) : null;
 	const agentsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
 	const history = useChatHistory({
 		hostUrl,
-		workspaceId: workspace?.id ?? null,
-		agents: agentsQuery.data,
+		workspaceId: id,
+		transport,
+		agentsQuery,
+		agentHistory: useAcpChatEnabled(),
 	});
 	const [query, setQuery] = useState("");
+	const busy = useRef(false);
 	const [resumingKey, setResumingKey] = useState<string | null>(null);
 
 	const chats = searchHistory(history.entries, query);
-	const reachable = !!hostUrl && !!workspace;
-	const isLoading = reachable
-		? history.isLoading || agentsQuery.isPending
-		: isResolving;
+	const isLoading = transport ? history.isLoading : isResolving;
 	const failedAgents = history.failedAgents.join(", ");
 
 	const resume = async (chat: HistoryEntry) => {
-		if (!workspace || !hostUrl || resumingKey !== null) return;
+		if (!transport || !hostUrl || busy.current) return;
+		busy.current = true;
 		setResumingKey(chat.key);
 		try {
-			const transport = getChatTransport(hostUrl);
-			const commandId = randomUUID();
-			const sessionId = chat.sessionId
-				? await resumeChat({
-						transport,
-						workspaceId: workspace.id,
-						chat: { ...chat, sessionId: chat.sessionId },
-						commandId,
-					})
-				: (
-						await transport.createSession({
-							commandId,
-							workspaceId: workspace.id,
-							harness: chat.harness,
-							agentConfigId: chat.agentConfigId ?? undefined,
-							resume: { harnessSessionId: chat.harnessSessionId },
-						})
-					).sessionId;
-			openDesktopChatTab(
-				getHostServiceClientByUrl(hostUrl),
-				workspace.id,
-				sessionId,
-			);
+			const sessionId = await resumeChat({
+				transport,
+				workspaceId: id,
+				chat,
+				commandId: randomUUID(),
+			});
+			openDesktopChatTab(getHostServiceClientByUrl(hostUrl), id, sessionId);
 			if (host) {
 				void queryClient.invalidateQueries({
 					queryKey: getHostTerminalsQueryKey(host.machineId),
 				});
 			}
-			router.dismissTo(
-				`/(authenticated)/workspace/${workspace.id}?tab=${sessionId}`,
-			);
+			if (navigation.isFocused())
+				router.dismissTo(`/(authenticated)/workspace/${id}?tab=${sessionId}`);
 		} catch (error) {
+			busy.current = false;
 			setResumingKey(null);
 			Alert.alert(
 				t({ message: "Could not resume the chat" }),
@@ -146,7 +139,7 @@ export function ResumeChatList() {
 					<View className="items-center gap-3 pt-5">
 						{isLoading ? (
 							<ActivityIndicator size="small" />
-						) : !reachable ? (
+						) : !transport ? (
 							<Text className="text-muted-foreground text-sm">
 								<Trans>Could not reach this workspace's machine</Trans>
 							</Text>

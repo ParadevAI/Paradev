@@ -5,15 +5,11 @@ import { Alert, ScrollView } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
 import { useActiveChat } from "../stores/activeChatStore";
 import { QueuedPrompts } from "./components/QueuedPrompts";
-import { useQueueEdits } from "./hooks/useQueueEdits";
 
 export function QueuedSheet() {
 	const { t } = useLingui();
 	const router = useRouter();
-	const { id, session } = useLocalSearchParams<{
-		id: string;
-		session?: string;
-	}>();
+	const { session } = useLocalSearchParams<{ session?: string }>();
 	const {
 		queued,
 		queuePaused,
@@ -23,13 +19,10 @@ export function QueuedSheet() {
 		queueControls,
 		steerQueued,
 		removeQueued,
+		updateQueued,
+		clearQueued,
 		resumeQueue,
 	} = useActiveChat(session);
-
-	const { update, clear } = useQueueEdits({
-		workspaceId: id ?? null,
-		sessionId: session ?? null,
-	});
 
 	const confirmClear = () =>
 		Alert.alert(
@@ -40,7 +33,7 @@ export function QueuedSheet() {
 				{
 					text: t({ message: "Clear all" }),
 					style: "destructive",
-					onPress: () => void clear(queued),
+					onPress: () => clearQueued(queued),
 				},
 			],
 		);
@@ -75,7 +68,7 @@ export function QueuedSheet() {
 						steerQueued(itemId);
 						router.back();
 					}}
-					onUpdate={update}
+					onUpdate={updateQueued}
 					paused={queuePaused}
 					pausedByShutdown={queuePausedByShutdown}
 					pausedByRecovery={queuePausedByRecovery}

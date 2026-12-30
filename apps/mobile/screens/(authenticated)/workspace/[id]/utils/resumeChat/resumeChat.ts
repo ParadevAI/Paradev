@@ -2,7 +2,8 @@ import type { ChatTransport } from "@superset/chat/client";
 
 /**
  * Starts a finished chat's agent session again under a new chat session, which
- * replaces the old one. Resolves to the new chat session id.
+ * replaces the old one. A chat only the agent's own history knows has no old
+ * one. Resolves to the new chat session id.
  */
 export async function resumeChat({
 	transport,
@@ -12,18 +13,27 @@ export async function resumeChat({
 }: {
 	transport: Pick<ChatTransport, "closeSession" | "createSession">;
 	workspaceId: string;
-	chat: { sessionId: string; harness: string; harnessSessionId: string };
+	chat: {
+		sessionId: string | null;
+		harness: string;
+		harnessSessionId: string;
+		/** Which of the host's agent configs lists the chat; a saved chat already has its own. */
+		agentConfigId?: string | null;
+	};
 	commandId: string;
 }): Promise<string> {
-	await transport.closeSession({ sessionId: chat.sessionId }).catch(() => {});
+	const { sessionId, harness, harnessSessionId, agentConfigId } = chat;
+	if (sessionId) await transport.closeSession({ sessionId }).catch(() => {});
 	const created = await transport.createSession({
 		commandId,
 		workspaceId,
-		harness: chat.harness,
-		resume: {
-			harnessSessionId: chat.harnessSessionId,
-			replacesSessionId: chat.sessionId,
-		},
+		harness,
+		...(sessionId
+			? { resume: { harnessSessionId, replacesSessionId: sessionId } }
+			: {
+					agentConfigId: agentConfigId ?? undefined,
+					resume: { harnessSessionId },
+				}),
 	});
 	return created.sessionId;
 }

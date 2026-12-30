@@ -1,24 +1,27 @@
+import type { ChatTransport } from "@superset/chat/client";
 import { acpHarnessForPreset } from "@superset/chat/core";
-import type { DiscoverSessionsResult } from "@superset/chat/protocol";
+import {
+	type DiscoverSessionsResult,
+	isAgentNotFound,
+} from "@superset/chat/protocol";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import {
+	skipToken,
+	type UseQueryResult,
+	useQueries,
+	useQuery,
+} from "@tanstack/react-query";
 import { useState } from "react";
-import { getChatTransport } from "@/lib/chat";
-import { useAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { type HistoryAgent, historyEntries } from "../../utils/historyEntries";
 
 const SAVED_LIMIT = 200;
 // Listing an agent's history starts its process on the host.
 const DISCOVERY_STALE_MS = 60_000;
-const AGENT_NOT_INSTALLED = /was not found, so this chat cannot start/;
 const NO_AGENTS: readonly HistoryAgent[] = [];
 
 function unsupportedWhenAbsent(error: unknown): DiscoverSessionsResult {
-	if (
-		isMissingProcedureError(error) ||
-		AGENT_NOT_INSTALLED.test(rawErrorMessage(error))
-	)
+	if (isMissingProcedureError(error) || isAgentNotFound(rawErrorMessage(error)))
 		return { supported: false, sessions: [] };
 	throw error;
 }
@@ -27,28 +30,34 @@ function unsupportedWhenAbsent(error: unknown): DiscoverSessionsResult {
 export function useChatHistory({
 	hostUrl,
 	workspaceId,
-	agents = NO_AGENTS,
+	transport,
+	agentsQuery,
+	agentHistory,
 }: {
 	hostUrl: string | null;
-	workspaceId: string | null;
-	agents: readonly HistoryAgent[] | undefined;
+	workspaceId: string;
+	/** Null while the workspace's host is not known. */
+	transport: Pick<ChatTransport, "listSessions" | "discoverSessions"> | null;
+	agentsQuery: Pick<
+		UseQueryResult<readonly HistoryAgent[]>,
+		"data" | "isPending" | "isError"
+	> & { refetch: () => unknown };
+	/** Whether to ask each agent for its own history too. */
+	agentHistory: boolean;
 }) {
-	const chatEnabled = useAcpChatEnabled();
-	const reachable = !!hostUrl && !!workspaceId;
+	const agents = agentsQuery.data ?? NO_AGENTS;
+	const agentsFailed = agentHistory && agentsQuery.isError && !agentsQuery.data;
 	const [cursors, setCursors] = useState<Record<string, string[]>>({});
 
 	const saved = useQuery({
 		queryKey: ["chat-v3", "history", hostUrl, workspaceId],
-		enabled: reachable,
-		queryFn: () =>
-			getChatTransport(hostUrl as string).listSessions({
-				workspaceId: workspaceId as string,
-				limit: SAVED_LIMIT,
-			}),
+		queryFn: transport
+			? () => transport.listSessions({ workspaceId, limit: SAVED_LIMIT })
+			: skipToken,
 	});
 
 	const requests =
-		reachable && chatEnabled
+		transport && agentHistory
 			? agents.flatMap((agent) => {
 					const harness = acpHarnessForPreset(agent.presetId);
 					if (!harness) return [];
@@ -73,15 +82,17 @@ export function useChatHistory({
 			staleTime: DISCOVERY_STALE_MS,
 			retry: false,
 			refetchOnWindowFocus: false,
-			queryFn: () =>
-				getChatTransport(hostUrl as string)
-					.discoverSessions({
-						workspaceId: workspaceId as string,
-						harness,
-						agentConfigId,
-						...(cursor ? { cursor } : {}),
-					})
-					.catch(unsupportedWhenAbsent),
+			queryFn: transport
+				? () =>
+						transport
+							.discoverSessions({
+								workspaceId,
+								harness,
+								agentConfigId,
+								...(cursor ? { cursor } : {}),
+							})
+							.catch(unsupportedWhenAbsent)
+				: skipToken,
 		})),
 		combine: (results) => ({
 			sessions: results.map((result) => result.data?.sessions),
@@ -105,21 +116,25 @@ export function useChatHistory({
 
 	return {
 		entries: historyEntries(saved.data ?? [], discovered, agents),
-		isLoading: reachable && (saved.isPending || pages.isFetching),
-		isError: saved.isError || pages.failed.length > 0,
-		/** Empty when the host's own saved chats are what failed. */
-		failedAgents: saved.isError
-			? []
-			: agents
-					.filter((agent) =>
-						requests.some(
-							(request, index) =>
-								request.agentConfigId === agent.id && pages.errored[index],
-						),
-					)
-					.map((agent) => agent.label),
+		isLoading:
+			!!transport &&
+			(saved.isPending || agentsQuery.isPending || pages.isFetching),
+		isError: saved.isError || agentsFailed || pages.failed.length > 0,
+		/** Empty when more than single agents failed. */
+		failedAgents:
+			saved.isError || agentsFailed
+				? []
+				: agents
+						.filter((agent) =>
+							requests.some(
+								(request, index) =>
+									request.agentConfigId === agent.id && pages.errored[index],
+							),
+						)
+						.map((agent) => agent.label),
 		retry: () => {
 			if (saved.isError) void saved.refetch();
+			if (agentsFailed) void agentsQuery.refetch();
 			for (const page of pages.failed) void page.refetch();
 		},
 		hasMore: nextPages.length > 0,
