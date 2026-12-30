@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, {
 	interpolate,
-	useAnimatedProps,
 	useAnimatedStyle,
 } from "react-native-reanimated";
 import { useTheme } from "@/hooks/useTheme";
@@ -94,10 +93,6 @@ export function WorkspaceDrawer({
 			[0, CONTENT_RADIUS],
 		),
 	}));
-	const scrimProps = useAnimatedProps(() => ({
-		pointerEvents: offset.value > 1 ? ("auto" as const) : ("none" as const),
-	}));
-
 	return (
 		<GestureDetector gesture={gesture}>
 			<View className="bg-background flex-1" collapsable={false}>
@@ -123,11 +118,13 @@ export function WorkspaceDrawer({
 					<Animated.View
 						accessibilityElementsHidden={!open}
 						importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-						animatedProps={scrimProps}
 						style={[
 							StyleSheet.absoluteFill,
 							styles.scrim,
-							{ borderColor: theme.border },
+							{
+								borderColor: theme.border,
+								pointerEvents: open ? "auto" : "none",
+							},
 							scrimStyle,
 						]}
 					>

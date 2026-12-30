@@ -31,7 +31,7 @@ interface DrawerMotion {
 	/** How far the screens have moved aside: 0 closed, `width` open. */
 	offset: SharedValue<number>;
 	gesture: ReturnType<typeof usePanGesture>;
-	/** The panel has been shown and is still wanted, so it stays mounted. */
+	/** The panel is in view or moving. It unmounts when closed, so its polling stops. */
 	revealed: boolean;
 }
 
@@ -46,9 +46,7 @@ export function useDrawerMotion({
 	const offset = useSharedValue(0);
 	const startOffset = useSharedValue(0);
 
-	const handleSettledClosed = useCallback(() => {
-		if (!available) setRevealed(false);
-	}, [available]);
+	const hide = useCallback(() => setRevealed(false), []);
 
 	useEffect(() => {
 		if (open) {
@@ -56,9 +54,9 @@ export function useDrawerMotion({
 			setRevealed(true);
 		}
 		offset.value = withSpring(open ? width : 0, SPRING, (finished) => {
-			if (finished && !open) scheduleOnRN(handleSettledClosed);
+			if (finished && !open) scheduleOnRN(hide);
 		});
-	}, [open, width, offset, handleSettledClosed]);
+	}, [open, width, offset, hide]);
 
 	const handleSwipeStart = useCallback(() => {
 		Keyboard.dismiss();
@@ -94,10 +92,13 @@ export function useDrawerMotion({
 				velocityX: event.velocityX,
 				canceled: event.canceled,
 			});
-			offset.value = withSpring(nextOpen ? width : 0, {
-				...SPRING,
-				velocity: event.velocityX,
-			});
+			offset.value = withSpring(
+				nextOpen ? width : 0,
+				{ ...SPRING, velocity: event.velocityX },
+				(finished) => {
+					if (finished && !nextOpen) scheduleOnRN(hide);
+				},
+			);
 			if (nextOpen !== open) scheduleOnRN(setOpen, nextOpen);
 		},
 	});
