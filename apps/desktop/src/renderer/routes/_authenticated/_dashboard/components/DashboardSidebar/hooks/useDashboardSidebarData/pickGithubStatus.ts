@@ -1,5 +1,7 @@
 import type { DashboardSidebarGithubStatus } from "../../types";
 
+const QUIET_HOLD_MS = 60_000;
+
 interface GithubStatusEntry {
 	machineId: string;
 	/** Undefined from a host older than the field; null when the sweep is healthy. */
@@ -22,7 +24,14 @@ export function pickGithubStatus(
 			entry,
 		): entry is GithubStatusEntry & {
 			status: DashboardSidebarGithubStatus;
-		} => !!entry.status && entry.status.until > now,
+		} =>
+			!!entry.status &&
+			entry.status.until > now &&
+			!(
+				entry.status.reason === "unreachable" &&
+				entry.status.unreachableAttempts === 1 &&
+				entry.status.until - entry.status.since <= QUIET_HOLD_MS
+			),
 	);
 	const pick =
 		held.find((entry) => entry.machineId === localMachineId) ?? held[0];

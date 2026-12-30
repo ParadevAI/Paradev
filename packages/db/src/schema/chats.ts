@@ -3,6 +3,7 @@ import {
 	type AnyPgColumn,
 	boolean,
 	check,
+	foreignKey,
 	index,
 	integer,
 	jsonb,
@@ -10,12 +11,13 @@ import {
 	primaryKey,
 	text,
 	timestamp,
+	unique,
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
 
 import { organizations, users } from "./auth";
-import { files, tasks } from "./schema";
+import { automations, files, tasks } from "./schema";
 
 export const chatsSchema = pgSchema("chats");
 
@@ -165,6 +167,41 @@ export const chatsGroupAgents = chatsSchema.table(
 	],
 );
 
+/**
+ * The apps members turned on for a group's Dev: it acts there with that
+ * member's own access. One member for each app and Dev.
+ */
+export const chatsAgentPlugins = chatsSchema.table(
+	"agent_plugins",
+	{
+		agentId: uuid("agent_id").notNull(),
+		/** `paradev`, or the name of one of the member's plugins. */
+		app: text("app").notNull(),
+		/** The Dev's group. */
+		groupId: uuid("group_id").notNull(),
+		userId: uuid("user_id").notNull(),
+		/** The member's `connections` that they agreed to: one they connect later is not among them. */
+		connectionIds: uuid("connection_ids").array().notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.agentId, t.app] }),
+		// A member who leaves the group takes their access with them. First, because making a group locks members, then agents.
+		foreignKey({
+			name: "agent_plugins_member_fk",
+			columns: [t.groupId, t.userId],
+			foreignColumns: [chatsGroupMembers.groupId, chatsGroupMembers.userId],
+		}).onDelete("cascade"),
+		foreignKey({
+			name: "agent_plugins_agent_fk",
+			columns: [t.agentId],
+			foreignColumns: [chatsAgents.id],
+		}).onDelete("cascade"),
+		index("agent_plugins_member_idx").on(t.groupId, t.userId),
+		index("agent_plugins_user_idx").on(t.userId),
+	],
+);
+
 export const chatsEventStatus = chatsSchema.enum("event_status", [
 	"told",
 	"did",
@@ -192,6 +229,111 @@ export interface ChatsAutomationChange {
 	labels: Record<string, string>;
 }
 
+/**
+ * A conversation beside a chat's main one. A task has one, a trigger has one
+ * for each thing its events are about, and one that somebody started has
+ * neither.
+ */
+export const chatsThreads = chatsSchema.table(
+	"threads",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		groupId: uuid("group_id")
+			.notNull()
+			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		taskId: uuid("task_id"),
+		/** The trigger whose event opened it; null once that trigger is deleted. */
+		automationId: uuid("automation_id").references(
+			(): AnyPgColumn => automations.id,
+			{ onDelete: "set null" },
+		),
+		/** The event that opened it, by its automation run. */
+		// No foreign key: it would lock automation_runs after automations (a deadlock against run inserts), and the thread outlives a deleted run.
+		automationRunId: uuid("automation_run_id"),
+		/** What its events are about, as `automation_runs` names it: a pull request, an issue. Null when each event stands alone. */
+		resourceKey: text("resource_key"),
+		/** The agent that answers here without a mention. A task's thread has none: the task's assignee answers. */
+		agentId: uuid("agent_id").references((): AnyPgColumn => chatsAgents.id, {
+			onDelete: "set null",
+		}),
+		/** Null for a task's thread, which goes by the task's title. */
+		title: text("title"),
+		createdBy: uuid("created_by").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		createdByAgentId: uuid("created_by_agent_id").references(
+			(): AnyPgColumn => chatsAgents.id,
+			{ onDelete: "set null" },
+		),
+		lastActiveAt: timestamp("last_active_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		// For the keys of the tables that name a thread: what is in a thread is in the thread's chat.
+		unique("threads_id_group_key").on(t.id, t.groupId),
+		foreignKey({
+			name: "threads_task_fk",
+			columns: [t.taskId, t.groupId],
+			foreignColumns: [chatsTasks.taskId, chatsTasks.groupId],
+		}).onDelete("cascade"),
+		uniqueIndex("threads_one_per_task_idx")
+			.on(t.taskId)
+			.where(sql`${t.taskId} is not null`),
+		uniqueIndex("threads_one_per_automation_run_idx")
+			.on(t.automationRunId)
+			.where(sql`${t.automationRunId} is not null`),
+		uniqueIndex("threads_one_per_resource_idx")
+			.on(t.automationId, t.groupId, t.resourceKey)
+			.where(sql`${t.resourceKey} is not null`),
+		index("threads_group_active_idx").on(t.groupId, t.lastActiveAt),
+		index("threads_automation_active_idx")
+			.on(t.automationId, t.lastActiveAt)
+			.where(sql`${t.automationId} is not null`),
+		index("threads_agent_idx")
+			.on(t.agentId)
+			.where(sql`${t.agentId} is not null`),
+		check(
+			"threads_task_or_event_check",
+			sql`${t.taskId} is null or (${t.automationId} is null and ${t.automationRunId} is null and ${t.agentId} is null)`,
+		),
+		check(
+			"threads_trigger_has_event_check",
+			sql`${t.automationId} is null or ${t.automationRunId} is not null`,
+		),
+		check(
+			"threads_title_check",
+			sql`(${t.taskId} is null) = (${t.title} is not null)`,
+		),
+	],
+);
+
+/** How far a person has read a thread. A read only moves forward. */
+export const chatsThreadReads = chatsSchema.table(
+	"thread_reads",
+	{
+		userId: uuid("user_id")
+			.notNull()
+			.references(() => users.id, { onDelete: "cascade" }),
+		threadId: uuid("thread_id")
+			.notNull()
+			.references(() => chatsThreads.id, { onDelete: "cascade" }),
+		// No foreign key: a read holds by its time once its message is deleted.
+		lastReadMessageId: uuid("last_read_message_id").notNull(),
+		lastReadMessageAt: timestamp("last_read_message_at", {
+			withTimezone: true,
+		}).notNull(),
+		lastReadAt: timestamp("last_read_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		primaryKey({ columns: [t.userId, t.threadId] }),
+		index("thread_reads_thread_idx").on(t.threadId),
+	],
+);
+
 export const chatsMessages = chatsSchema.table(
 	"messages",
 	{
@@ -199,6 +341,8 @@ export const chatsMessages = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** The thread it is in; null in the chat's main conversation. */
+		threadId: uuid("thread_id"),
 		/** The person who wrote it; null for an agent's message and for system notes. */
 		authorId: uuid("author_id").references(() => users.id, {
 			onDelete: "set null",
@@ -245,7 +389,18 @@ export const chatsMessages = chatsSchema.table(
 		createdAt: createdAt(),
 	},
 	(t) => [
+		foreignKey({
+			name: "messages_thread_fk",
+			columns: [t.threadId, t.groupId],
+			foreignColumns: [chatsThreads.id, chatsThreads.groupId],
+		}).onDelete("cascade"),
 		index("messages_group_created_idx").on(t.groupId, t.createdAt),
+		index("messages_main_created_idx")
+			.on(t.groupId, t.createdAt)
+			.where(sql`${t.threadId} is null`),
+		index("messages_thread_created_idx")
+			.on(t.threadId, t.createdAt)
+			.where(sql`${t.threadId} is not null`),
 		index("messages_file_idx").on(t.fileId).where(sql`${t.fileId} is not null`),
 		index("messages_turn_idx").on(t.turnId).where(sql`${t.turnId} is not null`),
 		index("messages_task_idx").on(t.taskId).where(sql`${t.taskId} is not null`),
@@ -317,6 +472,8 @@ export const chatsQuestions = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** The thread it is in; null in the chat's main conversation. */
+		threadId: uuid("thread_id"),
 		agentId: uuid("agent_id").references((): AnyPgColumn => chatsAgents.id, {
 			onDelete: "set null",
 		}),
@@ -353,7 +510,15 @@ export const chatsQuestions = chatsSchema.table(
 		createdAt: createdAt(),
 	},
 	(t) => [
+		foreignKey({
+			name: "questions_thread_fk",
+			columns: [t.threadId, t.groupId],
+			foreignColumns: [chatsThreads.id, chatsThreads.groupId],
+		}).onDelete("cascade"),
 		index("questions_turn_status_idx").on(t.turnId, t.status),
+		index("questions_thread_idx")
+			.on(t.threadId)
+			.where(sql`${t.threadId} is not null`),
 		index("questions_group_idx").on(t.groupId),
 		index("questions_task_idx")
 			.on(t.taskId)
@@ -409,6 +574,8 @@ export const chatsTurns = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** The thread it is in; null in the chat's main conversation. */
+		threadId: uuid("thread_id"),
 		messageId: uuid("message_id").references(
 			(): AnyPgColumn => chatsMessages.id,
 			{ onDelete: "set null" },
@@ -420,6 +587,8 @@ export const chatsTurns = chatsSchema.table(
 		}),
 		/** Set for one agent asking another. */
 		parentTurnId: uuid("parent_turn_id"),
+		/** The running turn that took this one's event with its own; that turn does its work. */
+		joinedTurnId: uuid("joined_turn_id"),
 		taskId: uuid("task_id").references(() => tasks.id, {
 			onDelete: "set null",
 		}),
@@ -447,6 +616,11 @@ export const chatsTurns = chatsSchema.table(
 		createdAt: createdAt(),
 	},
 	(t) => [
+		foreignKey({
+			name: "turns_thread_fk",
+			columns: [t.threadId, t.groupId],
+			foreignColumns: [chatsThreads.id, chatsThreads.groupId],
+		}).onDelete("cascade"),
 		index("turns_agent_status_idx").on(t.agentId, t.status),
 		index("turns_open_idx")
 			.on(t.status)
@@ -458,9 +632,15 @@ export const chatsTurns = chatsSchema.table(
 		),
 		index("turns_task_idx").on(t.taskId).where(sql`${t.taskId} is not null`),
 		index("turns_group_idx").on(t.groupId),
+		index("turns_thread_created_idx")
+			.on(t.threadId, t.createdAt)
+			.where(sql`${t.threadId} is not null`),
 		index("turns_parent_idx")
 			.on(t.parentTurnId)
 			.where(sql`${t.parentTurnId} is not null`),
+		index("turns_joined_idx")
+			.on(t.joinedTurnId)
+			.where(sql`${t.joinedTurnId} is not null`),
 		index("turns_message_idx")
 			.on(t.messageId)
 			.where(sql`${t.messageId} is not null`),
@@ -706,6 +886,8 @@ export const chatsTasks = chatsSchema.table(
 	},
 	(t) => [
 		index("tasks_group_idx").on(t.groupId),
+		// For the key of `threads`: a task's thread is in the task's chat.
+		unique("tasks_task_group_key").on(t.taskId, t.groupId),
 		index("tasks_assignee_agent_idx")
 			.on(t.assigneeAgentId)
 			.where(sql`${t.assigneeAgentId} is not null`),
@@ -822,8 +1004,9 @@ export const chatsSessionKind = chatsSchema.enum("session_kind", [
 
 /**
  * An agent's session in a group; its id keys the session log. One chat
- * session is open per agent and group: a rollover archives it and opens a new
- * one that names it as the previous one. A helper's session names the session
+ * session is open per agent in a group's main conversation and in each of its
+ * threads: a rollover archives it and opens a new one that names it as the
+ * previous one. A helper's session names the session
  * that started it.
  */
 export const chatsSessions = chatsSchema.table(
@@ -836,6 +1019,8 @@ export const chatsSessions = chatsSchema.table(
 		groupId: uuid("group_id")
 			.notNull()
 			.references(() => chatsGroups.id, { onDelete: "cascade" }),
+		/** The thread it is in; null in the chat's main conversation. */
+		threadId: uuid("thread_id"),
 		kind: chatsSessionKind("kind").notNull(),
 		parentSessionId: uuid("parent_session_id").references(
 			(): AnyPgColumn => chatsSessions.id,
@@ -847,10 +1032,25 @@ export const chatsSessions = chatsSchema.table(
 		archivedAt: timestamp("archived_at", { withTimezone: true }),
 	},
 	(t) => [
+		foreignKey({
+			name: "sessions_thread_fk",
+			columns: [t.threadId, t.groupId],
+			foreignColumns: [chatsThreads.id, chatsThreads.groupId],
+		}).onDelete("cascade"),
 		uniqueIndex("sessions_one_open_chat_idx")
 			.on(t.agentId, t.groupId)
-			.where(sql`${t.kind} = 'chat' and ${t.archivedAt} is null`),
+			.where(
+				sql`${t.kind} = 'chat' and ${t.archivedAt} is null and ${t.threadId} is null`,
+			),
+		uniqueIndex("sessions_one_open_thread_idx")
+			.on(t.agentId, t.threadId)
+			.where(
+				sql`${t.kind} = 'chat' and ${t.archivedAt} is null and ${t.threadId} is not null`,
+			),
 		index("sessions_group_idx").on(t.groupId),
+		index("sessions_thread_idx")
+			.on(t.threadId)
+			.where(sql`${t.threadId} is not null`),
 		index("sessions_agent_idx").on(t.agentId),
 		index("sessions_parent_idx")
 			.on(t.parentSessionId)

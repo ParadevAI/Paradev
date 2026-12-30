@@ -5,12 +5,18 @@ import {
 	DEFAULT_EFFORT_ID,
 	getAgentModelSupport,
 } from "@superset/shared/agent-models";
+import { withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
+
+export type AttachmentResolvers = {
+	original: ResolveAttachment;
+	codex: ResolveAttachment;
+};
 
 export function acpHarnessFactory(
 	harness: string,
@@ -35,6 +41,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
+			...(entry.binary === "codex"
+				? { mapItem: withOriginalPath(options.cwd) }
+				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
 			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
@@ -85,12 +94,17 @@ export function acpHarnessFactory(
 
 export function acpHarnessEntries(
 	db: HostDb,
-	resolveAttachment: ResolveAttachment,
+	resolvers: AttachmentResolvers,
 	agents?: ChatAgentBridge,
 ): [string, HarnessFactory][] {
 	const entries: [string, HarnessFactory][] = [];
-	for (const harness of Object.keys(ACP_HARNESSES)) {
-		const factory = acpHarnessFactory(harness, db, resolveAttachment, agents);
+	for (const [harness, { binary }] of Object.entries(ACP_HARNESSES)) {
+		const factory = acpHarnessFactory(
+			harness,
+			db,
+			binary === "codex" ? resolvers.codex : resolvers.original,
+			agents,
+		);
 		if (factory) entries.push([harness, factory]);
 	}
 	return entries;

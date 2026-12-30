@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
 	type ChatSelections,
-	CONTINUE_PROMPT,
+	continuePrompt,
 	sessionSelections,
 	userMessageText,
 	userStopOf,
@@ -11,6 +11,7 @@ import {
 	type DiscoverSessionsResult,
 	type DurableEvent,
 	type Envelope,
+	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
 	type SessionState,
@@ -32,7 +33,7 @@ import type {
 	HarnessAdapter,
 	HarnessStartOptions,
 } from "../../harness";
-import type { ChatJournal, StoppedTurn } from "../../journal";
+import type { ChatJournal, SessionHandoff, StoppedTurn } from "../../journal";
 
 export type LiveSessionOptions = {
 	sessionId: string;
@@ -56,8 +57,6 @@ export const USAGE_LIMIT_GRACE_MS = 30_000;
 
 /** The most a timer can wait; a reset further out is re-armed when it fires. */
 const MAX_TIMER_MS = 2_147_483_647;
-
-const CONTINUE: UserContent[] = [{ type: "text", text: CONTINUE_PROMPT }];
 
 export type PromptResult = {
 	itemId: string;
@@ -399,6 +398,7 @@ export class LiveSession {
 		clientId: string,
 		options: {
 			steerTurnId?: string;
+			handoff?: SessionHandoff;
 			softSteer?: boolean;
 			snapshotWorktree?: boolean;
 		} = {},
@@ -471,7 +471,7 @@ export class LiveSession {
 			}
 			return { itemId, queued: true };
 		}
-		this.appendDurable({ type: "item", item, turnId });
+		this.appendDurable({ type: "item", item, turnId }, options.handoff);
 		this.deliver({ item, content: sent, turnId, seq, snapshotWorktree });
 		return { itemId, queued: false };
 	}
@@ -614,7 +614,7 @@ export class LiveSession {
 		const idle = this.currentTurn?.status !== "running" && !this.inFlight();
 		this.resumeQueue();
 		if (idle && this.queue.length === 0 && !this.inFlight()) {
-			this.prompt(CONTINUE, this.mintId());
+			this.prompt(continuePrompt(), this.mintId());
 		}
 	}
 
@@ -718,6 +718,8 @@ export class LiveSession {
 				queuePausedByShutdown: false,
 			});
 		}
+		if (this.sessionState.goal?.status === "active")
+			void this.controlGoal("pause").catch(() => false);
 		this.options.adapter.cancelTurn();
 	}
 
@@ -763,6 +765,10 @@ export class LiveSession {
 			this.options.adapter.stopBackgroundTask?.(taskId) ??
 			Promise.resolve(false)
 		);
+	}
+
+	controlGoal(action: GoalAction): Promise<boolean> {
+		return this.options.adapter.controlGoal?.(action) ?? Promise.resolve(false);
 	}
 
 	steerSubagent(taskId: string, content: UserContent[]): Promise<boolean> {
@@ -1407,7 +1413,7 @@ export class LiveSession {
 		this.appendDurable({ type: "session", session: this.sessionState });
 	}
 
-	private appendDurable(event: DurableEvent): void {
+	private appendDurable(event: DurableEvent, handoff?: SessionHandoff): void {
 		const startedAtMs =
 			event.type === "item"
 				? event.item.startedAtMs
@@ -1416,7 +1422,11 @@ export class LiveSession {
 					: 0;
 		this.latestStartMs = Math.max(this.latestStartMs, startedAtMs);
 		this.options.publish(
-			this.options.journal.appendEnvelope(this.options.sessionId, event),
+			this.options.journal.appendEnvelope(
+				this.options.sessionId,
+				event,
+				handoff,
+			),
 		);
 	}
 

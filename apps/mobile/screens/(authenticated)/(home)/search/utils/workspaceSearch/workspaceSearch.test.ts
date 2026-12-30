@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
-import { filterWorkspaces, orderWorkspaces } from "./workspaceSearch";
+import { orderWorkspaces } from "@/screens/(authenticated)/hooks/useScopedWorkspaces/utils/orderWorkspaces";
+import { filterWorkspaces } from "./workspaceSearch";
 
 const row = (
 	id: string,

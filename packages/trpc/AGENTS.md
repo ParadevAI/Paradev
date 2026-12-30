@@ -25,8 +25,8 @@ enough.**
    stricter auth (for example `publicProcedure` → `personProcedure`).
 5. **Keep output shapes stable**: no removed, renamed, retyped, wrapped, or newly nullable field.
    A `db.query.*.findMany/findFirst` without `columns` passes table columns through to the output,
-   so a column change in `packages/db` is an output change. Pick columns explicitly when you touch
-   one.
+   so a column change in `packages/db` is an output change. Declare an `.output()` schema when you
+   touch one.
 6. **Keep behavior stable, not only types**: no new default `limit` on a list, no new sort order,
    no new meaning for `null` or an empty value.
 7. **Error codes are contract.** Desktop branches on `NOT_FOUND`, `CONFLICT`, `UNAUTHORIZED`,

@@ -5,7 +5,8 @@ export const PARADEV_SEARCH_TOOL = "mcp__paradev__plugins_search";
 
 const NOT_ON = "not_on_for_you";
 
-const NOT_ON_NOTE = `${NOT_ON}: ready for your owner, but not switched on for you, so its tools are not yours. Call plugins_request_connection with it: your owner gets a card in the chat to switch it on for you.`;
+const notOnNote = (who: string) =>
+	`${NOT_ON}: ready for ${who}, but not switched on for you, so its tools are not yours. Call plugins_request_connection with it: ${who} gets a card in the chat to switch it on for you.`;
 
 interface FoundPlugin {
 	name?: unknown;
@@ -27,6 +28,7 @@ function foundPlugins(structuredContent: unknown): FoundPlugin[] | null {
  */
 export function pluginsSearchNoteExtension(opts: {
 	devPlugins: ReadonlySet<string>;
+	who?: string;
 }) {
 	return (pi: ExtensionAPI) => {
 		pi.on("tool_result", async (event) => {
@@ -44,7 +46,7 @@ export function pluginsSearchNoteExtension(opts: {
 				content: [
 					{
 						type: "text" as const,
-						text: `${JSON.stringify({ plugins: marked }, null, 2)}\n\n${NOT_ON_NOTE}`,
+						text: `${JSON.stringify({ plugins: marked }, null, 2)}\n\n${notOnNote(opts.who ?? "your owner")}`,
 					},
 				],
 			};

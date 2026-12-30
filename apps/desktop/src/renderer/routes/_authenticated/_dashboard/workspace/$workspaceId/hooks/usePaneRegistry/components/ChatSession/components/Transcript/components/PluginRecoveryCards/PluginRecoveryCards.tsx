@@ -9,12 +9,15 @@ import type { ReactNode } from "react";
 import { useTranscriptHarness } from "../../providers/TranscriptHarnessProvider";
 import {
 	environmentBlocks,
+	hasSuccessfulRetry,
+	useAppRecovery,
 	usePluginAccess,
 	usePluginAllowlist,
 	useTranscriptPlugins,
 } from "../../providers/TranscriptPluginsProvider";
 import { pluginRecovery } from "../../utils/pluginConnectCall";
 import {
+	codexAppTool,
 	pluginForMcpServer,
 	pluginForTool,
 } from "../../utils/pluginForMcpServer";
@@ -23,9 +26,20 @@ import { PluginActionCard } from "../PluginActionCard";
 
 export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 	const access = usePluginAccess();
+	const { email, successes, dismissed, dismiss } = useAppRecovery();
 	const plugins = useTranscriptPlugins();
 	const allowlist = usePluginAllowlist();
 	const harness = useTranscriptHarness();
+	function dismissConnector(connectorId: string) {
+		const ids = items.flatMap((item) => {
+			const failure = pluginRecovery(item);
+			return failure?.kind === "chatgpt" && failure.connectorId === connectorId
+				? [item.id]
+				: [];
+		});
+		dismiss(ids);
+	}
+
 	const pendingApps = items.some(
 		(item) => item.bodyOmitted && mcpServerOf(item)?.name === "codex_apps",
 	);
@@ -90,6 +104,12 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 			(pendingApps && recovery.kind === "chatgpt")
 		)
 			continue;
+		if (recovery.kind === "chatgpt") {
+			const appName = codexAppTool(server)?.app;
+			if (appName && hasSuccessfulRetry(item, successes?.get(appName)))
+				continue;
+			if (dismissed.has(item.id)) continue;
+		}
 		cards.set(
 			key,
 			<PluginActionCard
@@ -99,18 +119,33 @@ export function PluginRecoveryCards({ items }: { items: readonly ToolCall[] }) {
 				description={
 					recovery.kind === "account_not_linked" ? (
 						<Trans>The tool reported an unlinked account.</Trans>
+					) : recovery.kind === "chatgpt" && email ? (
+						<Trans>Use {email} in ChatGPT</Trans>
 					) : (
 						<Trans>Reconnect required</Trans>
 					)
 				}
 				actions={
 					recovery.kind === "chatgpt" ? (
-						<Button asChild size="sm">
-							<a href={recovery.url} target="_blank" rel="noopener noreferrer">
-								<Trans>Reconnect in ChatGPT</Trans>
-								<ExternalLink />
-							</a>
-						</Button>
+						<>
+							<Button
+								size="sm"
+								variant="ghost"
+								onClick={() => dismissConnector(recovery.connectorId)}
+							>
+								<Trans>Not now</Trans>
+							</Button>
+							<Button asChild size="sm">
+								<a
+									href={recovery.url}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<Trans>Reconnect in ChatGPT</Trans>
+									<ExternalLink />
+								</a>
+							</Button>
+						</>
 					) : recovery.kind === "settings" ? (
 						<Button asChild size="sm">
 							<Link

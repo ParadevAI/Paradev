@@ -6,7 +6,10 @@ import { APIError } from "@vercel/sandbox";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import { controlSink } from "../../lib/control-log";
 import * as sandbox from "../../lib/sandbox";
+import * as burstLimit from "./burst-limit";
+import * as jobs from "./jobs";
 import * as meter from "./meter";
 import * as sandboxExpiry from "./sandbox-expiry";
 import * as sandboxSleep from "./sandbox-sleep";
@@ -32,14 +35,14 @@ const noBootUnderWay = {
 		from: () => ({ where: () => ({ limit: async () => [] }) }),
 	}),
 };
+const realAdmitBurst = burstLimit.admitBurst;
 
 describe("restartCloudWorkspace", () => {
 	const recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
 	let gone = false;
 	stub(sandbox, {
 		describeSandbox: async () => {
-			if (gone) throw new sandbox.SandboxUnavailableError("ws-box");
-			return { running: true };
+			return gone ? null : { session: { state: "running" } };
 		},
 		stopAndSnapshot: async () => ({ sessionId: "session_1" }),
 		buildSandboxClaim: async () => {
@@ -90,7 +93,7 @@ describe("restartCloudWorkspace", () => {
 
 describe("a keepalive wake of a serving box", () => {
 	const logged: unknown[] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (...args: unknown[]) => logged.push(args),
 		warn: (...args: unknown[]) => logged.push(args),
 		error: (...args: unknown[]) => logged.push(args),
@@ -109,7 +112,7 @@ describe("a keepalive wake of a serving box", () => {
 			sessionId: null,
 		}),
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, noBootUnderWay);
 
 	test("writes no control record", async () => {
@@ -160,7 +163,7 @@ describe("wakeAfterStop", () => {
 			endedBoots.push([scope.cloudWorkspaceId, ended]);
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		...noBootUnderWay,
 		update: () => ({ set: () => ({ where: async () => [] }) }),
@@ -188,7 +191,7 @@ describe("a wake that boots the box", () => {
 		caller?: string;
 	}[] = [];
 	const completed: Record<string, unknown>[] = [];
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string, fields: Record<string, unknown>) => {
 			if (event === "wake.completed") completed.push(fields);
 		},
@@ -234,7 +237,7 @@ describe("a wake that boots the box", () => {
 		},
 		attachBootSession: async () => {},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		...noBootUnderWay,
 		update: () => ({
@@ -348,6 +351,33 @@ describe("a drive-layout wake", () => {
 		"stopped";
 	let moveWins = true;
 	let refused = false;
+	let overBurst = false;
+	let burstWaits: number[] = [];
+	let takes = 0;
+	let madeMeanwhile = false;
+	const events: string[] = [];
+	stub(controlSink, {
+		info: (event: string) => void events.push(event),
+		warn: (event: string) => void events.push(event),
+		error: (event: string) => void events.push(event),
+	});
+	stub(burstLimit, {
+		admitBurst: (
+			scope: Parameters<typeof realAdmitBurst>[0],
+			vcpus: number,
+			options: Parameters<typeof realAdmitBurst>[2],
+		) =>
+			realAdmitBurst(scope, vcpus, {
+				...options,
+				take: async () => {
+					takes += 1;
+					return {
+						fitsInMs: burstWaits.shift() ?? (overBurst ? 60_000 : 0),
+						vcpusPerMinute: 300,
+					};
+				},
+			}),
+	});
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
@@ -389,7 +419,8 @@ describe("a drive-layout wake", () => {
 					edgeMs: 0,
 					probeMs: 0,
 				});
-			if (box === "stopped") return null;
+			const made = madeMeanwhile && args.providerSandboxId === "ws-made";
+			if (box === "stopped" && !made) return null;
 			calls.push("boot ws-box again");
 			return {
 				hostTarget: "https://box.test",
@@ -400,6 +431,7 @@ describe("a drive-layout wake", () => {
 				sessionId: "sess_1",
 			};
 		},
+		describeSandbox: async () => null,
 		provisionOnDrive: async ({ name }: { name: string }) => {
 			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
 			if (createFails) throw new sandbox.CloudWorkspaceNotStartedError();
@@ -419,12 +451,32 @@ describe("a drive-layout wake", () => {
 			return { sessionId: null };
 		},
 	});
+	const queued: { body: unknown; runLocally: (body: unknown) => unknown }[] =
+		[];
+	const asleep: unknown[] = [];
+	stub(jobs, {
+		publishCloudWorkspaceJob: async (job: (typeof queued)[number]) => {
+			queued.push(job);
+		},
+	});
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({
+			organizationId: ROW.organizationId,
+			providerSandboxId: movedTo,
+			sandboxExpiresAt: new Date(0),
+			sandboxSessionId: "sess_1",
+		}),
+	});
 	stub(sandboxSleep, {
+		recordSandboxAsleep: async (id: string, stopped: unknown) => {
+			asleep.push([id, stopped]);
+		},
 		recordBootEnd: async (_scope: unknown, ended: { reason: string }) => {
 			calls.push(`end ${ended.reason}`);
 		},
 	});
 	stub(meter, {
+		queueSettleWorkspace: async () => {},
 		settleWorkspaceNow: async () => {
 			calls.push("settle");
 		},
@@ -446,7 +498,7 @@ describe("a drive-layout wake", () => {
 			openBoots.delete(bootId);
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+	stub(sandboxExpiry, { markAwake: async () => "recorded" });
 	stub(db, {
 		select: () => ({
 			from: () => ({
@@ -486,8 +538,16 @@ describe("a drive-layout wake", () => {
 	});
 	beforeEach(() => {
 		calls.length = 0;
+		events.length = 0;
+		queued.length = 0;
+		asleep.length = 0;
 		moveWins = true;
 		refused = false;
+		overBurst = false;
+		burstWaits = [];
+		takes = 0;
+		madeMeanwhile = false;
+		bootsUnderWay = 0;
 	});
 
 	test("a stopped box is never resumed: the boots settle, the row moves to a new name, that box is made, and the old one goes", async () => {
@@ -548,6 +608,19 @@ describe("a drive-layout wake", () => {
 		expect(calls.slice(0, 3)).toEqual(["read boots", "settle", "authorize"]);
 	});
 
+	test("a wake that moved the row and made no box queues the watch that records it asleep", async () => {
+		box = "stopped";
+		createFails = true;
+		await expect(
+			wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS),
+		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		createFails = false;
+		expect(queued).toHaveLength(1);
+		await queued[0]?.runLocally(queued[0].body);
+		expect(asleep).toEqual([[ROW.id, { sessionId: "sess_1", box: movedTo }]]);
+		expect(movedTo).not.toBe("ws-box");
+	});
+
 	test("a joiner whose row was archived during the wait wakes nothing", async () => {
 		box = "running";
 		bootsUnderWay = 1;
@@ -566,6 +639,52 @@ describe("a drive-layout wake", () => {
 			"usage refused",
 		);
 		expect(calls).toEqual(["read boots", "settle", "authorize", "read boots"]);
+	});
+
+	test("a burst refusal answers 429 before anything is settled or authorized, and is not a failed wake", async () => {
+		box = "stopped";
+		overBurst = true;
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toMatchObject({
+			code: "TOO_MANY_REQUESTS",
+		});
+		expect(calls).not.toContain("settle");
+		expect(calls).not.toContain("authorize");
+		expect(events).toContain("boot.refused");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake held back for budget starts again from the row as it is now, and boots nothing when another wake made the box", async () => {
+		box = "stopped";
+		burstWaits = [1_000];
+		madeMeanwhile = true;
+		const woken = await wakeCloudWorkspace(ROW, ACCESS);
+		expect(woken.hostTarget).toBe("https://box.test");
+		expect(wokenBox).toBe("ws-made");
+		expect(calls).toEqual(["read boots", "read boots", "boot ws-box again"]);
+		expect(events).toContain("boot.paced");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake held back for budget makes its box after the wait and takes the budget once", async () => {
+		box = "stopped";
+		burstWaits = [1_000];
+		const woken = await wakeCloudWorkspace(ROW, ACCESS);
+		expect(woken.hostTarget).toBe("https://new.test");
+		expect(takes).toBe(2);
+		expect(calls.filter((call) => call === "authorize")).toEqual(["authorize"]);
+	});
+
+	test("a wake after our own stop is held back, never refused: the box we stopped starts again", async () => {
+		box = "stopped";
+		overBurst = true;
+		const woken = await wakeAfterStop(
+			ROW,
+			{ sessionId: "sess_1" },
+			"cloudWorkspace.restart",
+		);
+		expect(woken.hostTarget).toBe("https://new.test");
+		expect(events).toContain("boot.paced");
+		expect(events).not.toContain("boot.refused");
 	});
 
 	test.each([
@@ -651,8 +770,17 @@ describe("a drive-layout wake", () => {
 	});
 });
 
-describe("a wake whose row moved to another box while it ran", () => {
+describe("a wake whose awake record does not land", () => {
 	const stopped: string[] = [];
+	const events: string[] = [];
+	const captured: unknown[][] = [];
+	let markAwake = async () => "moved";
+	stub(Sentry, {
+		captureException: (...args: unknown[]) => captured.push(args),
+	});
+	stub(controlSink, {
+		error: (event: string) => void events.push(event),
+	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({ claim: { workspaceDrive: "drive-ws" } }),
 		wakeSandbox: async () => ({
@@ -663,10 +791,24 @@ describe("a wake whose row moved to another box while it ran", () => {
 		}),
 		stopSandbox: async (name: string) => void stopped.push(name),
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => false });
+	stub(sandboxExpiry, { markAwake: () => markAwake() });
 	stub(db, noBootUnderWay);
 
-	test("stops the box it resumed and asks the client to try again", async () => {
+	test("fails with the write's error, logged as wake.failed and reported with the workspace's tags", async () => {
+		const down = new Error("db down");
+		markAwake = () => Promise.reject(down);
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBe(down);
+		expect(events).toEqual(["wake.failed"]);
+		expect(captured).toEqual([
+			[
+				down,
+				{ tags: expect.objectContaining({ "cloud_workspace.id": "ws_1" }) },
+			],
+		]);
+	});
+
+	test("stops the box and asks the client to try again when the row moved to another box", async () => {
+		markAwake = async () => "moved";
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
@@ -683,13 +825,15 @@ describe("a wake that fails while another wake may be under way", () => {
 	let clock = 0;
 	let sleeps = 0;
 	let waking = false;
+	let stoppedBox = false;
 	beforeEach(() => {
 		waking = false;
+		stoppedBox = false;
 		events.length = 0;
 		clock = 0;
 		sleeps = 0;
 	});
-	stub(Sentry.logger, {
+	stub(controlSink, {
 		info: (event: string) => void events.push(event),
 		warn: (event: string) => void events.push(event),
 		error: (event: string) => void events.push(event),
@@ -707,9 +851,21 @@ describe("a wake that fails while another wake may be under way", () => {
 			beforeResume: (box: { memoryMb: number; vcpus: number }) => Promise<void>;
 		}) => {
 			waking = true;
+			if (stoppedBox) return null;
 			await args.beforeResume({ memoryMb: 8192, vcpus: 4 });
 			throw resuming;
 		},
+	});
+	stub(burstLimit, {
+		admitBurst: (
+			scope: Parameters<typeof realAdmitBurst>[0],
+			vcpus: number,
+			options: Parameters<typeof realAdmitBurst>[2],
+		) =>
+			realAdmitBurst(scope, vcpus, {
+				...options,
+				take: async () => ({ fitsInMs: 60_000, vcpusPerMinute: 300 }),
+			}),
 	});
 	stub(meter, {
 		authorizeBoot: async () => ({ bootId: "boot_lost" }),
@@ -746,6 +902,23 @@ describe("a wake that fails while another wake may be under way", () => {
 		);
 		expect(woken.hostTarget).toBe("https://won.test");
 		expect(events).toContain("wake.superseded");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("a wake refused for budget still answers with the box another wake is making", async () => {
+		stoppedBox = true;
+		otherBoots = [{ id: "boot_won" }];
+		current = {
+			status: "awake",
+			sandboxSessionId: "sess_won",
+			sandboxUrl: "https://won.test",
+		};
+		const woken = await wakeCloudWorkspace(
+			{ ...ROW, sandboxSessionId: "sess_old" } as Row,
+			ACCESS,
+		);
+		expect(woken.hostTarget).toBe("https://won.test");
+		expect(events).toContain("boot.refused");
 		expect(events).not.toContain("wake.failed");
 	});
 
@@ -806,6 +979,21 @@ describe("wakeFailureFields", () => {
 			"failure.reason": "host_not_ready",
 			"failure.last_phase": "host.exec",
 		});
+	});
+
+	test("a provider refusal gives its status and code, and a 429 its own reason", () => {
+		const limited = new APIError(new Response(null, { status: 429 }), {
+			message: "Sandbox vCPU allocation limit exceeded",
+			json: { error: { code: "rate_limit_exceeded" } },
+		});
+		expect(wakeFailureFields(limited)).toEqual({
+			"failure.reason": "provider_rate_limited",
+			"failure.status": 429,
+			"failure.code": "rate_limit_exceeded",
+		});
+		expect(
+			wakeFailureFields(new APIError(new Response(null, { status: 500 }))),
+		).toEqual({ "failure.reason": "provider_error", "failure.status": 500 });
 	});
 
 	test("any other error gives its name, code and status, never its message", () => {

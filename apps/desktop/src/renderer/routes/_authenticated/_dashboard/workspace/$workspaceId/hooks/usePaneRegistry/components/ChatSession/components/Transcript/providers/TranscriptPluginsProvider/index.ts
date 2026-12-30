@@ -1,5 +1,7 @@
+export { hasSuccessfulRetry } from "./appSuccesses";
 export {
 	TranscriptPluginsProvider,
+	useAppRecovery,
 	usePluginAccess,
 	usePluginAllowlist,
 	useTranscriptPlugins,

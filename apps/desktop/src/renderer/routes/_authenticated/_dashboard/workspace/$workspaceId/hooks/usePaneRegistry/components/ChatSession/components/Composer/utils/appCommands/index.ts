@@ -4,4 +4,5 @@ export {
 	type AppCommandChoice,
 	type AppCommandContext,
 	type AppCommandOutcome,
+	type GoalControl,
 } from "./appCommands";

@@ -26,6 +26,8 @@ export * from "./sync-store/sync-store.ts";
 export * from "./task-actions/task-actions.ts";
 export * from "./task-form/task-form.ts";
 export * from "./task-view-actions/task-view-actions.ts";
+export * from "./thread-sync/thread-sync.ts";
+export * from "./thread-talk/thread-talk.ts";
 export * from "./trigger-field-options/trigger-field-options.ts";
 export * from "./turn-details/turn-details.ts";
 export * from "./turn-watch/turn-watch.ts";

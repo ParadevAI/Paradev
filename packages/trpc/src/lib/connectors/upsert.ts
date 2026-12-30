@@ -11,6 +11,7 @@ import {
 } from "@superset/db/schema";
 import type { Connector } from "@superset/shared/connectors";
 import { and, eq, inArray, isNull, ne, or, type SQL, sql } from "drizzle-orm";
+import { takeBackLostPlugins } from "../../router/chats/lentPlugins/takeBack";
 import {
 	decryptOptional,
 	decryptSecret,
@@ -18,6 +19,7 @@ import {
 	encryptSecret,
 } from "../../router/plugins/crypto";
 import { installConnector } from "../../router/plugins/manifest";
+import { lockCredentialOwner } from "../lock-credential-owner";
 import { identifiesAccount } from "./account-identity";
 import { GRANTED_AT } from "./granted-at";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
@@ -78,6 +80,7 @@ export async function upsertConnection(input: {
 	connector: Connector;
 	slug: string;
 	authMethod: string;
+	authorizedAt?: Date;
 	organizationId: string;
 	userId: string;
 	tokens: ConnectorTokens;
@@ -141,6 +144,8 @@ export async function upsertConnection(input: {
 	// then the new row is in `previousConnectionIds` and the transition it
 	// keys on has already happened.
 	return dbWs.transaction(async (tx) => {
+		if (ownerKind === "user")
+			await lockCredentialOwner(tx, userId, input.authorizedAt);
 		const previousConnectionIds =
 			ownerKind === "user"
 				? await liveConnectionIds(organizationId, slug, userId, tx)
@@ -233,6 +238,11 @@ export async function upsertConnection(input: {
 				organizationId,
 				userId,
 				connector: slug,
+				connectionId: row.id,
+			});
+			await takeBackLostPlugins({
+				organizationId,
+				userId,
 				connectionId: row.id,
 			});
 		}

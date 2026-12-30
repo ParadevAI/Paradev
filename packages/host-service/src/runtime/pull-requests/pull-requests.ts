@@ -22,6 +22,7 @@ import {
 	classifyGitHubHold,
 	GitHubAvailabilityGate,
 	type GitHubAvailabilityStatus,
+	type GitHubConnectivityEvent,
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./utils/github-availability";
@@ -171,6 +172,7 @@ export interface WorkspacePullRequestHistory {
 }
 
 export interface PullRequestRuntimeManagerOptions {
+	onGitHubConnectivity?: (event: GitHubConnectivityEvent) => void;
 	db: HostDb;
 	execGh: ExecGh;
 	git: GitFactory;
@@ -262,7 +264,7 @@ export class PullRequestRuntimeManager {
 	private readonly inFlightProjects = new Map<string, Promise<void>>();
 	// One gate for every GitHub call the runtime makes: an unreachable GitHub
 	// is a property of this host's network, not of any repo.
-	private readonly githubGate = new GitHubAvailabilityGate();
+	private readonly githubGate: GitHubAvailabilityGate;
 	// Fires one fleet refresh the moment a hold ends, so "new pull requests
 	// appear once the limit resets" is true within seconds rather than at
 	// the next 5-minute sweep.
@@ -331,6 +333,9 @@ export class PullRequestRuntimeManager {
 
 	constructor(options: PullRequestRuntimeManagerOptions) {
 		this.db = options.db;
+		this.githubGate = new GitHubAvailabilityGate({
+			onConnectivity: options.onGitHubConnectivity,
+		});
 		this.conditionalGh = new ConditionalGh(options.execGh);
 		this.execGh = this.conditionalGh.exec;
 		this.git = options.git;
@@ -1414,6 +1419,7 @@ export class PullRequestRuntimeManager {
 				this.noteGitHubFailure(ghError);
 				throw ghError;
 			}
+			this.githubGate.checkForRecovery(ghError);
 			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,

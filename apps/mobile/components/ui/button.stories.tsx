@@ -44,3 +44,15 @@ export const Destructive: Story = { args: { variant: "destructive" } };
 export const Outline: Story = { args: { variant: "outline" } };
 
 export const Secondary: Story = { args: { variant: "secondary" } };
+
+export const Ghost: Story = { args: { variant: "ghost" } };
+
+export const Link: Story = { args: { variant: "link" } };
+
+export const Disabled: Story = {
+	render: () => (
+		<Button disabled>
+			<Text>Button</Text>
+		</Button>
+	),
+};

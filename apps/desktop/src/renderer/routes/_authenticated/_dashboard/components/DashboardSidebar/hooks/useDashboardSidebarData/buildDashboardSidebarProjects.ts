@@ -131,7 +131,7 @@ function decorateSidebarWorkspace(
 		pendingTransaction: workspace.pendingTransaction,
 		isMine: workspace.isMine ?? null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 	};
 }
 

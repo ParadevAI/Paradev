@@ -7,10 +7,22 @@ const LABEL_SELECTOR = "[data-footer-label]";
 const overflows = (element: Element) =>
 	element.scrollWidth > element.clientWidth + 1;
 
-export function useFooterTier(rootRef: RefObject<HTMLElement | null>) {
+export function useFooterTier(
+	rootRef: RefObject<HTMLElement | null>,
+	contentKey?: string,
+) {
 	const [tier, setTier] = useState(0);
 	const tierRef = useRef(0);
 	const demotionWidthsRef = useRef<ReadonlyArray<number | undefined>>([]);
+	const contentKeyRef = useRef(contentKey);
+
+	useLayoutEffect(() => {
+		if (contentKeyRef.current === contentKey) return;
+		contentKeyRef.current = contentKey;
+		demotionWidthsRef.current = [];
+		tierRef.current = 0;
+		setTier(0);
+	}, [contentKey]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-measure after each tier renders
 	useLayoutEffect(() => {

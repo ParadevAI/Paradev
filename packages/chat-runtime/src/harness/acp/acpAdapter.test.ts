@@ -21,6 +21,10 @@ import type { AcpImageSource } from "./imageBlocks";
 import type { AcpTransport, AcpTransportHandlers } from "./rpcClient";
 import { acpUsageUpdateSchema } from "./wire";
 
+function airMeta(air: Record<string, unknown>) {
+	return { jetbrains: { air: { version: 1, ...air } } };
+}
+
 /**
  * A scripted ACP agent: auto-responds to initialize/session_new, and for
  * session/prompt delivers a canned stream of session/update notifications
@@ -71,6 +75,7 @@ class FakeAcpAgent {
 	rejectModes = new Set<string>();
 	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
 	echoModes = false;
+	goalActions: string[] | null = null;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -114,7 +119,7 @@ class FakeAcpAgent {
 		this.handlers.onLine(JSON.stringify(frame));
 	}
 
-	private respond(id: number, result: unknown): void {
+	respond(id: number, result: unknown): void {
 		this.deliver({ jsonrpc: "2.0", id, result });
 	}
 
@@ -367,9 +372,12 @@ class FakeAcpAgent {
 					...(this.agentName
 						? { [this.agentInfoField]: { name: this.agentName } }
 						: {}),
-					...(this.steeringOutcome
-						? { _meta: { steering: { supported: true } } }
-						: {}),
+					_meta: {
+						...(this.steeringOutcome ? { steering: { supported: true } } : {}),
+						...(this.goalActions
+							? airMeta({ goal: { version: 1, actions: this.goalActions } })
+							: {}),
+					},
 					protocolVersion: this.protocolVersion,
 					capabilities: {
 						promptCapabilities: this.promptCapabilities,
@@ -378,6 +386,8 @@ class FakeAcpAgent {
 							: {}),
 					},
 				});
+			} else if (frame.method === "_session/goal") {
+				this.respond(frame.id as number, {});
 			} else if (frame.method === "session/new" && this.newSessionError) {
 				this.deliver({
 					jsonrpc: "2.0",
@@ -3496,6 +3506,30 @@ describe("AcpAdapter on protocol v2", () => {
 				},
 			],
 		});
+		await adapter.dispose();
+	});
+
+	it("stores a cut copy of a large Codex MCP result", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const text = `HEAD${"x".repeat(1_000_000)}TAIL`;
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-rows",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "neon", tool: "run_sql", arguments: {} },
+			rawOutput: { result: { content: [{ type: "text", text }] }, error: null },
+			status: "completed",
+		});
+		await flush();
+		const call = itemsOf(events).find((i) => i.kind === "tool_call");
+		expect(call).toMatchObject({
+			toolName: "neon/run_sql",
+			status: "completed",
+			content: [{ type: "text", text: expect.stringMatching(/^HEAD.*TAIL$/s) }],
+		});
+		expect(JSON.stringify(call).length).toBeLessThan(110_000);
 		await adapter.dispose();
 	});
 
@@ -10157,4 +10191,263 @@ it("discovers model options announced after the native session opens", async () 
 		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
+});
+
+describe("goals", () => {
+	const OBJECTIVE = "Create a.txt and b.txt";
+	const CODEX_ACTIONS = ["set", "pause", "resume", "clear"];
+	const CLAUDE_ACTIONS = ["set", "clear"];
+	const usage = (outputTokens: number) => ({
+		usage: { inputTokens: 1, outputTokens },
+	});
+
+	async function startGoal(goalActions: string[], stamp: object) {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.holdPrompts = true;
+		agent.goalActions = goalActions;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const publish = (status: string | null) =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: airMeta({
+					goal: status && { objective: OBJECTIVE, status, ...stamp },
+				}),
+			});
+		const thread = (type: "active" | "idle" | "systemError") =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: { codex: { threadStatus: { type } } },
+			});
+		const prompt = async (text: string) => {
+			adapter.prompt([{ type: "text", text }]);
+			await flush();
+		};
+		const goal = () =>
+			events
+				.flatMap((e) =>
+					e.kind === "session" && "goal" in e.session ? [e.session.goal] : [],
+				)
+				.at(-1);
+		const turns = () =>
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		const goalRequests = () =>
+			agent.sent
+				.filter((frame) => frame.method === "_session/goal")
+				.map((frame) => (frame.params as { action: string }).action);
+		await prompt(`/goal ${OBJECTIVE}`);
+		publish("active");
+		await flush();
+		return {
+			adapter,
+			agent,
+			goal,
+			goalRequests,
+			prompt,
+			publish,
+			thread,
+			turns,
+		};
+	}
+
+	const startCodexGoal = () => startGoal(CODEX_ACTIONS, { updatedAt: 1000 });
+	const startClaudeGoal = () => startGoal(CLAUDE_ACTIONS, {});
+
+	it("shows each turn Codex starts for its goal until the goal is complete", async () => {
+		const codex = await startCodexGoal();
+		expect(codex.goal()).toEqual({
+			objective: OBJECTIVE,
+			status: "active",
+			actions: ["pause", "resume", "clear"],
+		});
+		codex.thread("active");
+		codex.thread("idle");
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const [first] = codex.turns();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "running" });
+		expect(codex.turns().at(-1)?.id).not.toBe(first?.id);
+
+		codex.publish("complete");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "completed" });
+		expect(codex.goal()?.status).toBe("complete");
+		await codex.adapter.dispose();
+	});
+
+	it("shows a stopped goal turn as interrupted", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		await flush();
+		codex.adapter.cancelTurn();
+		codex.publish("paused");
+		codex.thread("idle");
+		await flush();
+		expect(
+			codex.agent.sent.some((frame) => frame.method === "session/cancel"),
+		).toBe(true);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("shows a goal turn that hit an error as failed", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		codex.thread("systemError");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "failed" });
+		await codex.adapter.dispose();
+	});
+
+	it("answers a prompt in the goal turn that started just before it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const goalTurn = codex.turns().at(-1);
+		await codex.prompt("What is 2+2?");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "running",
+		});
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "completed",
+		});
+		await codex.adapter.dispose();
+	});
+
+	it("cancels the running goal turn when Stop beats the prompt that joined it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		codex.adapter.prompt([{ type: "text", text: "What is 2+2?" }]);
+		codex.adapter.cancelTurn();
+		await flush();
+		const methods = codex.agent.sent.map((frame) => frame.method);
+		expect(methods).toContain("session/cancel");
+		expect(methods.filter((name) => name === "session/prompt")).toHaveLength(1);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("keeps a goal that replaced the one being cleared", async () => {
+		const claude = await startClaudeGoal();
+		const cleared = claude.adapter.controlGoal("clear");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "Next goal", status: "active" } }),
+		});
+		await cleared;
+		await flush();
+		expect(claude.goal()?.objective).toBe("Next goal");
+		await claude.adapter.dispose();
+	});
+
+	it("shows the goal turn Codex starts while its session is loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.goalActions = CODEX_ACTIONS;
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: {
+				...airMeta({
+					goal: { objective: OBJECTIVE, status: "active", updatedAt: 1000 },
+				}),
+				codex: { threadStatus: { type: "active" } },
+			},
+		});
+		const load = agent.sent.find((frame) => frame.method === "session/load");
+		agent.respond(load?.id as number, null);
+		await flush();
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running"]);
+		await adapter.dispose();
+	});
+
+	it("drops Claude's goal once a turn meets it, not after a local command", async () => {
+		const claude = await startClaudeGoal();
+		claude.adapter.cancelTurn();
+		claude.publish(null);
+		claude.agent.releasePrompts("cancelled", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("/goal");
+		claude.agent.releasePrompts("end_turn", usage(0));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("go on");
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("keeps Claude's goal while background work is still to report", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "sleep 14",
+		});
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		const task = (asyncTaskId: string) =>
+			claude.agent.notify("sess-1", {
+				sessionUpdate: "async_task_state_update",
+				asyncTaskId,
+				state: "completed",
+			});
+		task("task-1");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "turn-1",
+			taskType: "turn",
+		});
+		task("turn-1");
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("clears the goal and refuses an action the agent does not have", async () => {
+		const claude = await startClaudeGoal();
+		expect(await claude.adapter.controlGoal("pause")).toBe(false);
+		expect(await claude.adapter.controlGoal("clear")).toBe(true);
+		expect(claude.goalRequests()).toEqual(["clear"]);
+		expect(claude.goal()).toBeUndefined();
+		expect(await claude.adapter.controlGoal("clear")).toBe(false);
+		await claude.adapter.dispose();
+	});
+
+	it("reads Claude's other words for clear as no goal", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "stop", status: "active" } }),
+		});
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
 });

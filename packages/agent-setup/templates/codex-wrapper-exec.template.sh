@@ -47,6 +47,7 @@ _superset_configure_project_trust() {
 }
 
 _superset_configure_project_trust
+_superset_codex_args+=({{IMAGE_HOOK_ARGS}})
 
 # The box firewall rewrites headers and breaks WebSocket upgrades, so stay on HTTP.
 _superset_configure_router() {

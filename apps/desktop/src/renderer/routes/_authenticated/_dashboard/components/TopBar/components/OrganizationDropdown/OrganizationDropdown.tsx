@@ -195,7 +195,11 @@ export function OrganizationDropdown({
 						</DropdownMenuSub>
 					)}
 
-					<DropdownMenuItem onSelect={() => openNewWindow.mutate()}>
+					<DropdownMenuItem
+						onSelect={() =>
+							openNewWindow.mutate({ source: "organization_menu" })
+						}
+					>
 						<HiOutlineWindow className="h-4 w-4" />
 						<span>
 							<Trans>New window</Trans>

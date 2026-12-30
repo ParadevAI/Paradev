@@ -8,7 +8,7 @@ import { chatsBoxParadevCaller, recordAppCall } from "@superset/trpc/chats-box";
 import { after } from "next/server";
 import { env } from "@/env";
 
-/** Paradev's own tools for a Dev's box, run as the Dev's owner. */
+/** Paradev's own tools for a Dev's box, run as its owner, or as the member who turned Paradev on for a group's Dev. */
 async function handle(request: Request): Promise<Response> {
 	const caller = await chatsBoxParadevCaller(request);
 	if (caller instanceof Response) return caller;
@@ -27,7 +27,8 @@ async function handle(request: Request): Promise<Response> {
 			? Response.json(
 					{
 						code: "forbidden",
-						message: "This Dev's owner can't be used in this organization",
+						message:
+							"The person whose access this Dev uses can't be used in this organization",
 					},
 					{ status: 403 },
 				)

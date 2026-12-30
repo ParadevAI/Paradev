@@ -49,15 +49,11 @@ export function DevPluginsSection({
 			{named && <DevHeading dev={dev} />}
 			{dev.plugins === undefined ? (
 				<>
-					{dev.ownerId !== null && !!dev.pluginNames?.length && (
+					{!!dev.pluginNames?.length && (
 						<DevPluginList plugins={dev.pluginNames} />
 					)}
 					<p className="px-1 text-muted-foreground text-xs">
-						{dev.ownerId === null ? (
-							<Trans>
-								{name} belongs to the group and uses no one's plugins.
-							</Trans>
-						) : dev.pluginNames === undefined ? (
+						{dev.pluginNames === undefined ? (
 							<Trans>
 								Only {name}'s owner can see and change what it uses.
 							</Trans>

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import {
-	CONTINUE_PROMPT,
+	continuePrompt,
 	emptySnapshot,
 	type SessionSnapshot,
 	type StoredItem,
@@ -169,7 +169,7 @@ test("a partial response or different turn never replays the original instructio
 			startedAtMs: 2,
 		},
 	});
-	const resume = [{ type: "text", text: CONTINUE_PROMPT }];
+	const resume = continuePrompt();
 	expect(recoveryPrompt({ ...snapshot, items: copy }, "turn")).toEqual(resume);
 	expect(recoveryPrompt(snapshot, "different")).toEqual(resume);
 });

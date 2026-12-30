@@ -21,6 +21,12 @@ test("a group's Dev cannot use triggers that match on an owner's account", () =>
 		]),
 	).toContain('"me"');
 	expect(
+		needsAccount(
+			[config({ kind: "gmail", event: "message.received", from: any })],
+			new Set(["gmail"]),
+		),
+	).toBeNull();
+	expect(
 		needsAccount([
 			config({ kind: "sentry", event: "issue.created", projects: any }),
 			config({ kind: "webhook" }),

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AgentMessage } from "@superset/chat/protocol";
-import { expect, fn, within } from "storybook/test";
+import { within } from "storybook/test";
 import {
 	expectContentInside,
 	expectNoPageScroll,
@@ -12,7 +12,6 @@ import {
 	STORY_TIME_MS,
 	STORY_WORKSPACE_ID,
 	storyPane,
-	tabTo,
 	WIDE_PANE_PX,
 } from "../../utils/messageRowStories";
 import { AgentMessageRow } from "./AgentMessageRow";
@@ -54,7 +53,7 @@ function reply(overrides: Partial<AgentMessage> = {}): AgentMessage {
 
 const meta = {
 	component: AgentMessageRow,
-	args: { item: reply(), text: REPLY, lastReply: true },
+	args: { item: reply(), text: REPLY },
 	beforeEach: freezeStoryTime,
 	decorators: [
 		(Story, { parameters }) => (
@@ -73,36 +72,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The last reply of a turn has a footer, reached by keyboard. */
-export const LastReply: Story = {
-	args: { onFork: fn() },
-	play: async ({ canvasElement }) => {
-		await tabTo(
-			within(canvasElement).getByRole("button", { name: "Copy message" }),
-		);
-	},
-};
+export const Reply: Story = {};
 
-/** A reply before the last one has no footer. */
-export const EarlierReply: Story = {
-	args: { lastReply: false },
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).queryByRole("button", { name: "Copy message" }),
-		).toBeNull();
-	},
-};
-
-/** Still streaming: no footer yet. */
 export const Streaming: Story = {
 	args: {
 		item: reply({ completedAtMs: undefined }),
 		text: "The postcode error stays because the submit handler",
-	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).queryByRole("button", { name: "Copy message" }),
-		).toBeNull();
 	},
 };
 
@@ -161,6 +136,5 @@ export const MarkdownNarrow: Story = {
 };
 
 export const MarkdownWide: Story = {
-	args: { onFork: fn() },
 	parameters: { paneWidth: WIDE_PANE_PX },
 };

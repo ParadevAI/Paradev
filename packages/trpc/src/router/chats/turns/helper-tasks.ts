@@ -63,7 +63,7 @@ export function helperTasks(
 ): HelperTasks {
 	const inChat = inArray(
 		chatsHelpers.sessionId,
-		helperSessionsOf(scope.agentId, scope.groupId),
+		helperSessionsOf(scope.agentId, scope),
 	);
 	const listed = (where?: SQL) =>
 		db

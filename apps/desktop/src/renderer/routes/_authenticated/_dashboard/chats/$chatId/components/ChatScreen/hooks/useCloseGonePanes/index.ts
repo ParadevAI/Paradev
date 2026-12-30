@@ -1,0 +1,1 @@
+export { useCloseGonePanes } from "./useCloseGonePanes";

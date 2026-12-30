@@ -113,7 +113,7 @@ export class ChatScript {
 	}
 
 	user(
-		text: string,
+		text: string | UserContent[],
 		extra: UserContent[] = [],
 		fields: Partial<UserMessage> = {},
 	): UserMessage {
@@ -124,7 +124,8 @@ export class ChatScript {
 			clientId: this.nextId("client"),
 			startedAtMs,
 			completedAtMs: startedAtMs,
-			content: [{ type: "text", text }, ...extra],
+			content:
+				typeof text === "string" ? [{ type: "text", text }, ...extra] : text,
 			...fields,
 		});
 	}
@@ -382,6 +383,19 @@ export function automationListChat(): ChatScript {
 	chat.turn();
 	chat.user("Where can I see all my scheduled tasks?");
 	chat.agent('\uE200genui\uE202{"list_automations":{}}\uE201');
+	return chat;
+}
+
+export function interruptedChat(continuation?: UserContent[]): ChatScript {
+	const chat = new ChatScript();
+	chat.turn("interrupted", { kind: "host_stopped", message: "Paradev closed" });
+	chat.user("Fix the dark mode toggle and run the settings tests.");
+	chat.agent("I fixed the toggle. I’ll run the settings tests now.");
+	if (continuation) {
+		chat.turn();
+		chat.user(continuation);
+		chat.agent("All 12 settings tests passed.");
+	}
 	return chat;
 }
 
@@ -827,4 +841,43 @@ export function outboxEntry(
 		attempts: state === "failed" ? 5 : 1,
 		lastError: state === "failed" ? "The host did not answer." : null,
 	};
+}
+
+export const BEFORE = "Before\n\n| Item | Count |\n| --- | ---: |\n| A | 1 |";
+export const AFTER =
+	"After\n\n| Item | Count |\n| --- | ---: |\n| A | 2 |\n\n```python\nif ready:\n    run()\n```";
+
+export function multipartChat(
+	status: "running" | "interrupted" | "completed" = "completed",
+) {
+	const chat = new ChatScript().turn("running");
+	chat.user("Compare the two inventory snapshots and show the command.");
+	chat.agent(BEFORE);
+	chat.reasoning("Check the new count before reporting it.");
+	chat.tool({
+		title: "Read inventory.csv",
+		toolKind: "read",
+		toolName: "Read",
+	});
+	chat.agent(AFTER);
+	chat.tool({ title: "Read runner.py", toolKind: "read", toolName: "Read" });
+	if (status === "running") {
+		const reply = chat.agent("", { completedAtMs: undefined });
+		return chat.stream(reply.id, "Checking ").stream(reply.id, "the runner");
+	}
+	if (status === "completed") chat.agent("Done.");
+	return chat.endTurn(status);
+}
+
+export function previousRepliesChat() {
+	const chat = new ChatScript().turn();
+	chat.user("How many items were in stock yesterday?");
+	chat.agent("Yesterday’s inventory showed one item.");
+	chat.turn();
+	chat.user("And today?");
+	chat.agent("Today’s inventory shows two items.");
+	chat.turn();
+	chat.user("What changed?");
+	chat.agent("Stock increased by one item.");
+	return chat;
 }

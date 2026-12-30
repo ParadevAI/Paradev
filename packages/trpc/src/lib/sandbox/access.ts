@@ -1,4 +1,5 @@
 import {
+	sandboxApiCredential,
 	sandboxGateUrl,
 	sandboxHostSecret,
 	signSandboxGateTicket,
@@ -27,6 +28,7 @@ export async function mintSandboxGateAccess(args: {
 	const token = await signSandboxGateTicket(env.SANDBOX_GATE_SECRET, {
 		workspaceId: args.workspaceId,
 		userId: args.userId,
+		issuedAtMs: Date.now(),
 		port: args.port,
 		target: args.target,
 		exp: Math.floor(expiresAt.getTime() / 1000),
@@ -41,4 +43,18 @@ export async function mintSandboxGateAccess(args: {
 /** The bearer host-service in this workspace's sandbox is booted with and the gate presents. */
 export function sandboxHostSecretFor(workspaceId: string): Promise<string> {
 	return sandboxHostSecret(env.SANDBOX_GATE_SECRET, workspaceId);
+}
+
+export async function sandboxCredentialHeader(
+	workspaceId: string,
+	version?: number,
+) {
+	const signature = await sandboxApiCredential(
+		env.SANDBOX_GATE_SECRET,
+		workspaceId,
+		version,
+	);
+	return version === undefined
+		? `${workspaceId}.${signature}`
+		: `${workspaceId}.${signature}.${version}`;
 }

@@ -13,6 +13,7 @@ import {
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
 import { isCloudUsageRefusal, MACHINE_SIZES } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { parseProjectConfig } from "@superset/shared/project-config";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
@@ -60,7 +61,6 @@ import {
 } from "../../lib/sandbox/environment-build";
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
-import { isLiveStatus } from "../cloud-workspace/live";
 import { recordBootEnd } from "../cloud-workspace/sandbox-sleep";
 import { assertMachineSizeOffered } from "../cloud-workspace/start";
 import { wakeAfterStop } from "../cloud-workspace/wake";
@@ -72,6 +72,11 @@ import {
 	assertEnvironmentCapacityLocked,
 } from "./limit";
 import { regionForRequest } from "./region-for-request";
+import {
+	createEnvironmentOutputSchema,
+	environmentDetailOutputSchema,
+	environmentOutputSchema,
+} from "./schema";
 import { secretsRouter } from "./secrets";
 import { decryptSecret, encryptSecret } from "./secrets/utils/crypto";
 
@@ -312,7 +317,7 @@ async function loadPromotable(
 	cloudWorkspaceId: string,
 ) {
 	const workspace = await loadVisibleWorkspace(ctx, cloudWorkspaceId);
-	if (!isLiveStatus(workspace.status)) {
+	if (!isLiveCloudWorkspaceStatus(workspace.status)) {
 		throw userError({
 			code: "PRECONDITION_FAILED",
 			message: "Only a ready workspace can become an environment",
@@ -406,6 +411,7 @@ export const environmentRouter = {
 
 	list: personProcedure
 		.input(z.object({ organizationId: z.string().uuid() }))
+		.output(z.array(environmentDetailOutputSchema))
 		.query(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			await assertCloudAccess(ctx, input.organizationId);
@@ -438,6 +444,7 @@ export const environmentRouter = {
 
 	get: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
+		.output(environmentDetailOutputSchema)
 		.query(async ({ ctx, input }) => {
 			const row = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, row.organizationId);
@@ -468,6 +475,7 @@ export const environmentRouter = {
 				machineSize: z.enum(MACHINE_SIZES).optional(),
 			}),
 		)
+		.output(createEnvironmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
 			await assertCloudAccess(ctx, input.organizationId);
@@ -602,6 +610,7 @@ export const environmentRouter = {
 					},
 				),
 		)
+		.output(environmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const { workspace, source, checkouts } = await loadPromotable(
 				ctx,
@@ -998,13 +1007,15 @@ export const environmentRouter = {
 				expectedConfig: z.string().nullable().optional(),
 			}),
 		)
+		.output(environmentOutputSchema)
 		.mutation(async ({ ctx, input }) => {
 			const current = await loadEnvironment(input.id, ctx);
 			await assertCloudAccess(ctx, current.organizationId);
 			if (
 				input.machineSize !== undefined ||
 				input.config !== undefined ||
-				(input.scope !== undefined && input.scope !== current.scope)
+				(input.scope !== undefined && input.scope !== current.scope) ||
+				(input.name !== undefined && input.name !== current.name)
 			) {
 				await assertCanChangeForEveryone(current, ctx);
 			}

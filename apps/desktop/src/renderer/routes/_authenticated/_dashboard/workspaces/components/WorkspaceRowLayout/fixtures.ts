@@ -7,6 +7,7 @@ export const workspace = {
 	hostType: "local-device",
 	hostName: "Avi's MacBook Pro",
 	hostIsOnline: true,
+	sandbox: null,
 	createdByName: "Avi Chen",
 	createdByImage: null,
 	isCreatedByCurrentUser: false,

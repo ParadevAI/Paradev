@@ -31,6 +31,7 @@ import {
 import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
+import { admitBurst, CREATE_BURST } from "./burst-limit";
 import { generateCloudWorkspaceName } from "./generate-name";
 import { attachBootSession, authorizeBoot, boxFor, releaseBoot } from "./meter";
 import { recordSandboxAwake } from "./sandbox-expiry";
@@ -259,6 +260,7 @@ async function provisionBox(
 	span: Sentry.Span,
 ): Promise<ProvisionCloudWorkspaceOutcome> {
 	let bootId: string | null = null;
+	let creationStarted = false;
 	let preparedClaim: Awaited<ReturnType<typeof buildSandboxClaim>>;
 	const providerSandboxId = found.providerSandboxId;
 	let row = found;
@@ -276,7 +278,7 @@ async function provisionBox(
 				error,
 			});
 		} finally {
-			await cleanupProvision(row, bootId, "provision_failed");
+			await cleanupProvision(row, bootId, "provision_failed", creationStarted);
 		}
 		console.error(`[cloud-workspace] provisioning failed for ${row.id}`, error);
 		return "failed" as const;
@@ -309,30 +311,11 @@ async function provisionBox(
 			return "skipped";
 		}
 		row = drive.row;
-		const prepare = async () => {
-			const built = await Sentry.startSpan(
-				{ name: "claim", op: "sandbox" },
-				() =>
-					buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
-			);
-			({ bootId } = await Sentry.startSpan(
-				{ name: "authorize boot", op: "billing" },
-				() =>
-					authorizeBoot({
-						organizationId: row.organizationId,
-						cloudWorkspaceId: row.id,
-						createdByUserId: row.createdByUserId,
-						...boxFor(built.claim.vcpus),
-						origin: "create",
-						traceId: span.spanContext().traceId,
-					}),
-			));
-			return built;
-		};
-		// Settle both, so a boot authorized beside a failed fork is still released.
 		const [fork, prepared] = await Promise.allSettled([
 			drive.forked,
-			prepare(),
+			Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
+				buildSandboxClaim({ row, launch: input.launch, withRepoHooks: true }),
+			),
 		]);
 		if (fork.status === "rejected") throw fork.reason;
 		if (prepared.status === "rejected") throw prepared.reason;
@@ -342,9 +325,28 @@ async function provisionBox(
 	}
 	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 		preparedClaim;
-	if (bootId) span.setAttribute("boot.id", bootId);
+	await admitBurst(
+		{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
+		claim.vcpus,
+		CREATE_BURST,
+	);
 	const created = await withProvisionLock(row.id, async () => {
 		try {
+			// A duplicate can be refused because the creator already holds the remaining balance.
+			if (!(await stillProvisioning(row))) return null;
+			({ bootId } = await Sentry.startSpan(
+				{ name: "authorize boot", op: "billing" },
+				() =>
+					authorizeBoot({
+						organizationId: row.organizationId,
+						cloudWorkspaceId: row.id,
+						createdByUserId: row.createdByUserId,
+						...boxFor(claim.vcpus),
+						origin: "create",
+						traceId: span.spanContext().traceId,
+					}),
+			));
+			if (bootId) span.setAttribute("boot.id", bootId);
 			if (!(await stillProvisioning(row))) {
 				if (bootId)
 					await releaseBoot(bootId, "provision_abandoned", {
@@ -352,6 +354,7 @@ async function provisionBox(
 					});
 				return null;
 			}
+			creationStarted = true;
 			const sandbox = await Sentry.startSpan(
 				{ name: "create", op: "sandbox" },
 				() =>
@@ -397,7 +400,12 @@ async function provisionBox(
 				},
 			});
 			if (!ready) {
-				await cleanupProvision(row, bootId, "provision_abandoned");
+				await cleanupProvision(
+					row,
+					bootId,
+					"provision_abandoned",
+					creationStarted,
+				);
 				return null;
 			}
 			return { sandbox, answer };
@@ -441,14 +449,18 @@ async function cleanupProvision(
 	row: typeof cloudWorkspaces.$inferSelect,
 	bootId: string | null,
 	cause: "provision_abandoned" | "provision_failed",
+	creationStarted: boolean,
 ) {
 	const current = await db.query.cloudWorkspaces.findFirst({
 		where: eq(cloudWorkspaces.id, row.id),
 		columns: { status: true, providerSandboxId: true },
 	});
 	const sameBox = current?.providerSandboxId === row.providerSandboxId;
+	// Before the create call an archived box belongs to a previous delivery, still available for undo.
 	const live =
-		sameBox && current.status !== "archived" && current.status !== "failed";
+		sameBox &&
+		current.status !== "failed" &&
+		(current.status !== "archived" || !creationStarted);
 	if (live && cause === "provision_abandoned") return;
 
 	// A duplicate can own the session that the winning delivery uses.

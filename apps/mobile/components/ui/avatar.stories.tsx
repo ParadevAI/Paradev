@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { PERSON_PHOTO } from "@/.rnstorybook/fixtures/images";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Text } from "@/components/ui/text";
 
@@ -10,7 +11,7 @@ const meta = {
 	},
 	render: () => (
 		<Avatar alt="User avatar" className="size-12">
-			<AvatarImage source={{ uri: "https://github.com/shadcn.png" }} />
+			<AvatarImage source={{ uri: PERSON_PHOTO }} />
 			<AvatarFallback>
 				<Text>CN</Text>
 			</AvatarFallback>

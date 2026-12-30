@@ -4,6 +4,7 @@ import { workspaceShareUrl } from "@/lib/web-links";
 import {
 	granteeKey,
 	ShareAccessSheet,
+	shareLoadOf,
 	useShareDirectory,
 } from "@/screens/(authenticated)/components/ShareAccess";
 import { useWorkspaceGeneralAccess } from "./hooks/useWorkspaceGeneralAccess";
@@ -23,7 +24,7 @@ export function WorkspaceShareSheet() {
 		<ShareAccessSheet
 			linkUrl={id ? workspaceShareUrl(id) : null}
 			owner={sharing.data?.owner ?? null}
-			loaded={sharing.isSuccess}
+			load={shareLoadOf([sharing])}
 			currentUserId={share.currentUserId}
 			grantees={sharing.data?.grantees ?? []}
 			canManage={sharing.data?.canManage ?? false}

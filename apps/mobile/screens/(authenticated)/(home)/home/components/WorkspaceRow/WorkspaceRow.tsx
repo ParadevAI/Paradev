@@ -1,19 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SelectGithubPullRequest } from "@superset/db/schema";
-import { useFormat } from "@superset/i18n/react";
 import { getWorkspaceActivityTime } from "@superset/shared/workspace-activity";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
 import { RowLink } from "@/components/RowLink";
-import { Text } from "@/components/ui/text";
 import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
-import { useTheme } from "@/hooks/useTheme";
 import { useSession } from "@/lib/auth/client";
-import { cn } from "@/lib/utils";
-import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import {
 	PULL_REQUEST_STATUS,
@@ -27,14 +21,13 @@ import type {
 import type { GroupBarSpan } from "../../types";
 import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
 import { WorkspaceStatus } from "../WorkspaceStatus";
+import { SessionMarks } from "./components/SessionMarks";
 import {
 	WorkspaceRowMenu,
 	type WorkspaceRowMenuProps,
 } from "./components/WorkspaceRowMenu";
 import { useWorkspaceMove } from "./hooks/useWorkspaceMove";
 import { useWorkspaceRowActions } from "./hooks/useWorkspaceRowActions";
-
-const MAX_SESSION_MARKS = 3;
 
 export function WorkspaceRow({
 	workspace,
@@ -70,8 +63,6 @@ export function WorkspaceRow({
 	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
-	const theme = useTheme();
-	const { formatNumber } = useFormat();
 	const prIcon = pullRequest
 		? PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)]
 		: null;
@@ -105,8 +96,6 @@ export function WorkspaceRow({
 	return (
 		<RowLink href={href}>
 			<WorkspaceRowMenu
-				// Deleting a local workspace retires the record and leaves the
-				// checkout alone, so every row on a host is deletable.
 				canRename
 				canDelete={!!viewerId && workspace.createdByUserId === viewerId}
 				isCloud={false}
@@ -146,30 +135,7 @@ export function WorkspaceRow({
 					}
 					name={workspace.name}
 					trailing={
-						sessions.length > 0 ? (
-							<View className="flex-row items-center">
-								{sessions.slice(0, MAX_SESSION_MARKS).map((session, index) => (
-									<View
-										key={session.terminalId}
-										className={cn(
-											"bg-secondary size-6 items-center justify-center rounded-full",
-											index > 0 && "-ml-2",
-										)}
-									>
-										<AgentMark
-											agentId={session.agentId ?? ""}
-											size={12}
-											color={theme.mutedForeground}
-										/>
-									</View>
-								))}
-								{sessions.length > MAX_SESSION_MARKS ? (
-									<Text className="text-muted-foreground pl-1 text-[14px] tabular-nums">
-										+{formatNumber(sessions.length - MAX_SESSION_MARKS)}
-									</Text>
-								) : null}
-							</View>
-						) : null
+						sessions.length > 0 ? <SessionMarks sessions={sessions} /> : null
 					}
 					card={card}
 					grouped={group !== undefined}

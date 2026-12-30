@@ -16,29 +16,38 @@ import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/w
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
 import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
+import { branchRepeatsName } from "./utils/branchRepeatsName";
+import { hasStateBeyondColumn } from "./utils/hasStateBeyondColumn";
 
-const PILL_CLASS =
-	"inline-flex h-5 shrink-0 items-center gap-1 rounded-md border border-border/60 bg-background/40 px-1.5 text-[11px] tabular-nums leading-none text-muted-foreground";
+const FACT_CLASS =
+	"inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums leading-none text-muted-foreground";
 
 export function BoardCardBody({
 	workspace,
+	showProject,
 	onOpen,
 	...triggerProps
 }: {
 	workspace: AccessibleV2Workspace;
+	showProject: boolean;
 	onOpen?: () => void;
 	// ContextMenuTrigger asChild merges its handlers/ref in here; they must
 	// reach the real <button> or right-click never opens the menu.
 } & React.ComponentPropsWithRef<"button">) {
 	const now = useNow(60_000);
 	const { t } = useLingui();
+	const asleepLabel =
+		workspace.sandbox?.status === "asleep" ? t(workspace.sandbox.label) : null;
 	const { formatCompactRelativeTime } = useFormat();
 	const isDone = workspace.pr?.state === "merged";
 	const isLocalWorkspace = workspace.type === "local";
-	// Same rule as the list row: the branch line only earns its slot when it
-	// says something the title doesn't.
-	const showBranch = shouldShowWorkspaceBranch(workspace);
+	const hasBranch = shouldShowWorkspaceBranch(workspace);
+	const showBranch = hasBranch && !branchRepeatsName(workspace);
 	const name = getWorkspaceDisplayName(workspace);
+	const nameTitle =
+		hasBranch && !showBranch
+			? `${name}\n${t({ message: `Branch: ${workspace.branch}` })}`
+			: name;
 	const timeLabel = formatCompactRelativeTime(
 		workspaceActivityAt(workspace),
 		now,
@@ -49,23 +58,22 @@ export function BoardCardBody({
 			{...triggerProps}
 			type="button"
 			onClick={onOpen}
-			className="w-full cursor-pointer rounded-lg border border-border/50 bg-card px-3.5 py-3 text-left shadow-xs transition-colors hover:border-border hover:bg-accent/30"
+			className="w-full cursor-pointer rounded-lg border border-transparent bg-card px-3.5 py-3 text-left shadow-xs transition-colors hover:border-border hover:bg-accent/30"
 		>
 			<div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-				<WorkspaceProjectIcon
-					projectName={
-						workspace.projectName ??
-						t({
-							message: "Session",
-						})
-					}
-					iconUrl={workspace.projectIconUrl}
-					size="sm"
-					className="size-4 rounded-sm text-[9px]"
-				/>
-				<span className="min-w-0 truncate">
-					{workspace.projectName ?? <Trans>Session</Trans>}
-				</span>
+				{showProject && workspace.projectName && workspace.projectIconUrl ? (
+					<WorkspaceProjectIcon
+						projectName={workspace.projectName}
+						iconUrl={workspace.projectIconUrl}
+						size="sm"
+						className="size-4 rounded-sm text-[9px]"
+					/>
+				) : null}
+				{showProject ? (
+					<span className="min-w-0 truncate">
+						{workspace.projectName ?? <Trans>Session</Trans>}
+					</span>
+				) : null}
 				{isLocalWorkspace ? (
 					<Tooltip delayDuration={300}>
 						<TooltipTrigger asChild>
@@ -86,9 +94,12 @@ export function BoardCardBody({
 				{workspace.hostType === "cloud" ? (
 					<span
 						className="flex min-w-0 shrink items-center gap-1"
-						title={t({ message: "Cloud workspace" })}
+						title={asleepLabel ?? t({ message: "Cloud workspace" })}
 					>
-						<CloudGlyph className="size-3 shrink-0" />
+						<CloudGlyph
+							className="size-3 shrink-0"
+							state={asleepLabel ? "asleep" : "on"}
+						/>
 						<span className="truncate">{workspace.hostName}</span>
 					</span>
 				) : workspace.hostType === "remote-device" ? (
@@ -103,16 +114,23 @@ export function BoardCardBody({
 				</span>
 			</div>
 
-			<p
-				title={name}
-				className={cn(
-					"line-clamp-2 min-w-0 wrap-anywhere text-[13px] font-medium leading-[18px]",
-					// Done states recede so live work owns the contrast.
-					isDone ? "text-muted-foreground" : "text-foreground",
-				)}
-			>
-				{name}
-			</p>
+			<div className="flex items-start gap-2">
+				<p
+					title={nameTitle}
+					className={cn(
+						"line-clamp-2 min-w-0 flex-1 wrap-anywhere text-[13px] font-medium leading-[18px]",
+						// Done states recede so live work owns the contrast.
+						isDone ? "text-muted-foreground" : "text-foreground",
+					)}
+				>
+					{name}
+				</p>
+				{hasStateBeyondColumn(workspace) ? (
+					<span className="flex h-[18px] shrink-0 items-center">
+						<WorkspaceStateGlyph workspace={workspace} />
+					</span>
+				) : null}
+			</div>
 
 			{showBranch ? (
 				<div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -121,9 +139,9 @@ export function BoardCardBody({
 				</div>
 			) : null}
 
-			<div className="mt-2 flex flex-wrap items-center gap-1.5">
+			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
 				{workspace.pr ? (
-					<span className={PILL_CLASS}>
+					<span className={FACT_CLASS}>
 						<PRIcon state={workspace.pr.state} className="size-3" />#
 						{workspace.pr.prNumber}
 						<WorkspaceChecksDot
@@ -132,10 +150,7 @@ export function BoardCardBody({
 						/>
 					</span>
 				) : null}
-				<WorkspaceDiffStats workspace={workspace} className={PILL_CLASS} />
-				<span className="ml-auto flex shrink-0 items-center">
-					<WorkspaceStateGlyph workspace={workspace} />
-				</span>
+				<WorkspaceDiffStats workspace={workspace} className={FACT_CLASS} />
 			</div>
 		</button>
 	);

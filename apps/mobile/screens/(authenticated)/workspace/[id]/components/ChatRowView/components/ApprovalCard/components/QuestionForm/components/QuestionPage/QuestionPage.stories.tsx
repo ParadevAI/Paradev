@@ -112,3 +112,40 @@ export const InvalidNumber: Story = {
 export const Disabled: Story = {
 	args: { values: { region: "iad" }, disabled: true },
 };
+
+/** Several picks and a free answer that is still empty. */
+export const MultiSelectWithOther: Story = {
+	args: {
+		...MultiSelect.args,
+		page: {
+			field: PLATFORMS_FIELD,
+			other: {
+				id: "platforms_custom",
+				title: "Other platform",
+				input: "text",
+			},
+		},
+	},
+};
+
+export const LongOptions: Story = {
+	args: {
+		question:
+			"The archived filter can live in three places. Which one should I use for the home list, the search screen and the desktop sidebar?",
+		choices: [
+			{
+				value: "query",
+				label: "In listWorkspaces, with a flag that every caller has to pass",
+				description:
+					"One change in the API. Released desktop and mobile builds do not send the flag, so it needs a default.",
+			},
+			{
+				value: "client",
+				label: "In each client, after the rows arrive",
+				description:
+					"No API change, but the archived rows still travel to every device on each refresh.",
+			},
+		],
+		values: { region: "query" },
+	},
+};

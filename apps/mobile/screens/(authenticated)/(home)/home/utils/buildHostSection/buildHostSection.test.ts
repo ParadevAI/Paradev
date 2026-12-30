@@ -46,8 +46,6 @@ const describeItem = (item: HomeListItem) => {
 			return `ws:${item.workspace.id}${item.offline ? ":offline" : ""}`;
 		case "cloudRow":
 			return `cloud:${item.row.id}`;
-		case "placeEmpty":
-			return `empty:${item.label ?? "loading"}`;
 		default:
 			return item.kind;
 	}

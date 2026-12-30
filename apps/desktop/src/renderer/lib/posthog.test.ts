@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { POSTHOG_PRIVACY_CONFIG } from "@superset/shared/posthog-privacy";
 import type { CaptureResult } from "posthog-js";
 import posthogFull from "posthog-js/dist/module.full.no-external";
 import { createPostHogConfig } from "./posthog";
@@ -23,15 +22,7 @@ function snapshotEvent(): CaptureResult {
 	return {
 		uuid: "1",
 		event: "$snapshot",
-		properties: {
-			$snapshot_data: [
-				{ type: 6, data: { plugin: "rrweb/console@1" } },
-				{
-					type: 2,
-					data: { node: { tagName: "a", attributes: { title: "secret" } } },
-				},
-			],
-		},
+		properties: { $snapshot_data: [] },
 	} as CaptureResult;
 }
 
@@ -39,10 +30,45 @@ function exceptionEvent(): CaptureResult {
 	return {
 		uuid: "2",
 		event: "$exception",
-		properties: {
-			$exception_list: [{ value: "failed at /Users/alice/project" }],
-		},
+		properties: { $exception_list: [{ value: "failed" }] },
 	} as CaptureResult;
+}
+
+const REPO_ROOT = Bun.fileURLToPath(
+	new URL("../../../../../", import.meta.url),
+);
+const DASHBOARD = "apps/desktop/src/renderer/routes/_authenticated/_dashboard";
+const AUTHENTICATED = "apps/desktop/src/renderer/routes/_authenticated";
+const CHAT = `${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components`;
+const THREADS = `${DASHBOARD}/chats/$chatId/components/ChatScreen/components/ThreadsHeader/components`;
+const MASKED_ZONES = [
+	`${CHAT}/Transcript/Transcript.tsx`,
+	`${CHAT}/WorkDrawer/components/QueuedPromptRow/QueuedPromptRow.tsx`,
+	`${CHAT}/WorkDrawer/components/QueuedPromptRow/components/PromptPreview/PromptPreview.tsx`,
+	`${DASHBOARD}/chats/$chatId/components/ChatThread/ChatThread.tsx`,
+	`${DASHBOARD}/chats/$chatId/components/TurnBlocks/TurnBlocks.tsx`,
+	`${DASHBOARD}/chats/$chatId/components/EventRow/EventRow.tsx`,
+	`${THREADS}/ThreadTabs/components/ThreadTab/ThreadTab.tsx`,
+	`${THREADS}/ThreadListButton/components/ThreadRow/ThreadRow.tsx`,
+	`${DASHBOARD}/chats/components/ChatsSidebar/components/ChatListRow/ChatListRow.tsx`,
+	`${DASHBOARD}/automations/runs/components/RunPayloadPanel/RunPayloadPanel.tsx`,
+];
+const BLOCKED_ZONES = [
+	`${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/FilePane/registry/views/MarkdownPreviewView/MarkdownPreviewView.tsx`,
+	`${AUTHENTICATED}/components/EnvironmentView/components/EnvironmentVariables/components/EnvironmentVariablesList/components/SecretRow/SecretRow.tsx`,
+	`${AUTHENTICATED}/components/CloudOnboardingModal/components/AgentAccountStep/components/DeviceCodePanel/DeviceCodePanel.tsx`,
+	`${AUTHENTICATED}/components/AgentAccounts/components/ChatgptSignInDialog/ChatgptSignInDialog.tsx`,
+	"apps/web/src/app/cli/auth/code/components/CliAuthCodeDisplay/CliAuthCodeDisplay.tsx",
+];
+
+async function filesWithout(
+	files: string[],
+	className: string,
+): Promise<string[]> {
+	const texts = await Promise.all(
+		files.map((file) => Bun.file(`${REPO_ROOT}${file}`).text()),
+	);
+	return files.filter((_, index) => !texts[index]?.includes(className));
 }
 
 afterEach(() => setTelemetryEnabled(true));
@@ -91,25 +117,29 @@ describe("createPostHogConfig", () => {
 		expect(runBeforeSend(createPostHogConfig(true), event)).toEqual(event);
 	});
 
-	test("with usage data on, carries the recording masking options", () => {
+	test("with usage data on, sends events and records sessions", () => {
 		const config = createPostHogConfig(true);
 
-		expect(config).toMatchObject(POSTHOG_PRIVACY_CONFIG);
 		expect(config.opt_out_capturing_by_default).toBe(false);
 		expect(config.disable_session_recording).toBe(false);
 		expect(config.advanced_disable_flags).toBeUndefined();
+		expect(runBeforeSend(config, snapshotEvent())).not.toBeNull();
+	});
 
-		const snapshot = runBeforeSend(config, snapshotEvent());
-		expect(snapshot?.properties.$snapshot_data).toEqual([
-			{
-				type: 2,
-				data: { node: { tagName: "a", attributes: { title: "***" } } },
-			},
+	test("every recording zone keeps its selector or class", async () => {
+		const recording = createPostHogConfig(true).session_recording;
+
+		expect(recording?.blockSelector?.split(", ")).toEqual([
+			"img",
+			".xterm",
+			".cm-editor",
+			"diffs-container",
 		]);
-		const exception = runBeforeSend(config, exceptionEvent());
-		expect(exception?.properties.$exception_list).toEqual([
-			{ value: "failed at ~/project" },
-		]);
+		expect(recording?.maskTextSelector).toBe(
+			'[contenteditable]:not([contenteditable="false"])',
+		);
+		expect(await filesWithout(MASKED_ZONES, "ph-mask")).toEqual([]);
+		expect(await filesWithout(BLOCKED_ZONES, "ph-no-capture")).toEqual([]);
 	});
 
 	test("with usage data off, drops every event", () => {

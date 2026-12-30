@@ -55,7 +55,7 @@ function contentFor(absolutePath: string): string {
 	return btoa(absolutePath.split("/").pop() ?? "");
 }
 
-function renderGallery(thumbnails: number) {
+function renderGallery(thumbnails: number, gallery = images) {
 	const reads: string[] = [];
 	const link: TRPCLink<AppRouter> = () => (call) =>
 		observable((observer) => {
@@ -87,8 +87,8 @@ function renderGallery(thumbnails: number) {
 			>
 				<QueryClientProvider client={queryClient}>
 					<ChatPaneActionsProvider workspaceId="ws">
-						<ChatImageGalleryProvider images={images}>
-							{images.slice(0, thumbnails).map((image) => (
+						<ChatImageGalleryProvider images={gallery}>
+							{gallery.slice(0, thumbnails).map((image) => (
 								<AttachmentImage
 									key={image.id}
 									owner={image.id.includes("m-a") ? "m-a" : "m-b"}
@@ -138,6 +138,19 @@ describe("ChatImageGalleryProvider", () => {
 		fireEvent.click(view.getByRole("button", { name: "Next image" }));
 		await waitFor(async () => expect(await shownBytes(view)).toBe("a.png"));
 		expect(view.getByText("1 of 3")).toBeTruthy();
+	});
+
+	test("a two-image gallery preloads its only neighbour once", async () => {
+		const { view } = renderGallery(1, images.slice(0, 2));
+		fireEvent.click(await view.findByRole("button", { name: "Preview a.png" }));
+		await waitFor(async () => {
+			const bytes = await Promise.all(
+				[...objectUrls.values()].map((blob) => blob.text()),
+			);
+			expect(bytes.filter((value) => value === "b.png")).toHaveLength(1);
+		});
+		fireEvent.keyDown(window, { key: "ArrowLeft" });
+		await waitFor(async () => expect(await shownBytes(view)).toBe("b.png"));
 	});
 
 	test("prefetches the neighbours of the open image, across the wrap", async () => {

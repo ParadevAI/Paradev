@@ -41,7 +41,6 @@ the lockstep workflow skips the CLI build.
 | `… --daemon` | Also ship a pty-daemon fix (patch-bumps it on `0.x`). |
 | `bun run release check` | Verify versions are unified (exit 1 on drift). |
 | `bun run release mobile` | Mobile store release: builds iOS and Android on EAS from `main`. See `apps/mobile/RELEASE.md`. |
-| `bun run release mobile review --whats-new "…"` | Sends the uploaded iOS build to App Review. |
 
 `version` for a desktop release is `MAJOR.MINOR.PATCH` (or omit for the
 patch/minor/major menu). See `bun run release --help`.
@@ -104,29 +103,6 @@ standalone CLI — no manual CLI step.
    setup needs the new public installer. After retirement, run
    `gh workflow run bump-homebrew.yml --ref main -f tag=cli-v<version>`
    for the version currently in the managed feed and check both formulae.
-
-The App Store review host runs its own copy of `/opt/review-host/update.sh`.
-Its timer follows desktop releases and skips CLI-only hotfixes. Before
-publishing the first desktop release with the new archive names, refresh
-that copy with `apps/review-host/update.sh` from the release checkout. Verify the
-files match before triggering the update. The updated script accepts both
-archive names.
-
-## After publishing: rebuild the App Store review host
-
-`superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
-`release.published`, with a 6h timer behind it — so this is normally nothing to
-do. To force it early, or if the automation is paused:
-
-```bash
-gcloud compute ssh superset-review-host --zone=us-west1-b --command \
-  'sudo SUPERSET_VERSION=<version> bash /opt/review-host/update.sh'
-```
-
-Nothing did this for three weeks, which is how the box sat on 1.22.0 from
-2026-08-14 to 2026-09-05 while the app shipped 1.26.0, 404ing on seven procedures
-the mobile app calls — with no upgrade prompt, because it still cleared
-`MIN_HOST_SERVICE_VERSION`.
 
 ## When the daemon guard blocks
 

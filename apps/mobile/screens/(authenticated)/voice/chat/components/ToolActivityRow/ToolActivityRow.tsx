@@ -28,7 +28,7 @@ export function ToolActivityRow({
 			) : (
 				<Icon as={X} className="text-destructive size-3.5" />
 			)}
-			<Text className="text-muted-foreground text-[13px]">{label}</Text>
+			<Text className="text-muted-foreground shrink text-[13px]">{label}</Text>
 		</View>
 	);
 }

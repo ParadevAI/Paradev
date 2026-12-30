@@ -105,6 +105,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
+import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -470,6 +471,7 @@ export function SessionView({
 	);
 	const {
 		cancelTurn,
+		controlGoal,
 		loadOlder,
 		respondToApproval,
 		sendPrompt,
@@ -548,8 +550,9 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const softSteer = useChatSendMode() === "steer";
+	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
 	const onSend = useMainSend({
-		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
+		approvals: sendApprovals,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -584,6 +587,16 @@ export function SessionView({
 					toast.error(t({ message: "Couldn't stop the background task" }));
 				}),
 		[stopBackgroundTask, t],
+	);
+	const onControlGoal = useCallback(
+		(control: "pause" | "clear") => {
+			void controlGoal(control)
+				.catch(() => false)
+				.then((done) => {
+					if (!done) toast.error(t({ message: "Couldn't update the goal" }));
+				});
+		},
+		[controlGoal, t],
 	);
 	const subagent = useSubagentTarget({
 		client,
@@ -704,6 +717,16 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
+	const limited = limit !== undefined;
+	const onResumeGoal = useCallback(async () => {
+		try {
+			// A prompt sent while the limit stands waits in the paused queue.
+			if (limited) await respondToUsageLimit("dismiss");
+			sendPrompt([{ type: "text", text: "/goal resume" }]);
+		} catch {
+			toast.error(t({ message: "Couldn't update the goal" }));
+		}
+	}, [limited, respondToUsageLimit, sendPrompt, t]);
 	const target = useWorkspaceHostTarget(workspaceId);
 	const hostUrl = target.status === "ready" ? target.url : null;
 	const pluginAccess = workspacePluginAccess(
@@ -814,6 +837,10 @@ export function SessionView({
 			onRespond={usageLimit.respond}
 		/>
 	);
+	const goal =
+		focusedSubagentId || sessionState?.status === "dead"
+			? undefined
+			: sessionState?.goal;
 	const setupRunningNotice = shownSetupNotice === "running" && (
 		<SetupRunningNotice />
 	);
@@ -865,6 +892,12 @@ export function SessionView({
 						<SessionModeProvider value={sessionState?.modeId}>
 							<TranscriptPluginsProvider
 								value={plugins}
+								items={shownSnapshot.items}
+								codexEmail={
+									sessionAccount?.agent === "codex"
+										? sessionAccount.email
+										: undefined
+								}
 								access={pluginAccess}
 								environmentConfig={environmentConfig}
 							>
@@ -976,7 +1009,19 @@ export function SessionView({
 					modes={sessionState?.availableModes}
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
+					goal={goal}
+					onControlGoal={onControlGoal}
+					onResumeGoal={onResumeGoal}
 					draftKey={subagent.draftKey}
+					dictationSendTarget={dictationSendTarget({
+						draftKey: subagent.draftKey,
+						session: sessionState,
+						loaded,
+						held: !!holdPrompt,
+						steer: softSteer,
+						runningTurnId: subagent.target ? null : runningTurnId,
+						approvals: subagent.target ? NO_APPROVALS : sendApprovals,
+					})}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}

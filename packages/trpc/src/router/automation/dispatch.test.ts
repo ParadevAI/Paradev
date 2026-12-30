@@ -4,7 +4,11 @@ import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
-import { type DispatchableAutomation, dispatchAutomation } from "./dispatch";
+import {
+	createWorkspaceOnHost,
+	type DispatchableAutomation,
+	dispatchAutomation,
+} from "./dispatch";
 
 const AUTOMATION = {
 	id: "00000000-0000-4000-8000-000000000001",
@@ -17,6 +21,53 @@ const AUTOMATION = {
 	targetHostId: CLOUD_HOST_ID,
 } as DispatchableAutomation;
 
+test("a Relay access failure cannot redirect a PR automation to a fresh branch", async () => {
+	let response: Response;
+	const targets: (number | "branch")[] = [];
+	const relay = Bun.serve({
+		port: 0,
+		hostname: "127.0.0.1",
+		async fetch(req) {
+			const { json } = (await req.json()) as { json: { pr?: number } };
+			targets.push(json.pr ?? "branch");
+			if (json.pr) return response;
+			return Response.json({
+				result: { data: { json: { workspace: { id: "fresh" } } } },
+			});
+		},
+	});
+	const create = () =>
+		createWorkspaceOnHost({
+			relayUrl: relay.url.origin,
+			hostId: "host",
+			jwt: "test",
+			projectId: "project",
+			automation: { ...AUTOMATION, tags: [] },
+			runId: "run",
+			pullRequest: 42,
+		});
+	try {
+		response = new Response(null, { status: 503 });
+		await expect(create()).rejects.toMatchObject({ status: 503 });
+		const refusal = (status: number, message: string, path?: string) =>
+			Response.json(
+				{ error: { json: { message, data: { path } } } },
+				{ status },
+			);
+		response = refusal(401, "Unauthorized");
+		await expect(create()).rejects.toMatchObject({ status: 401 });
+		response = refusal(400, "PR checkout failed", "workspaces.create");
+		expect(await create()).toEqual({ workspaceId: "fresh" });
+		expect(targets).toEqual([42, 42, 42, "branch"]);
+	} finally {
+		relay.stop(true);
+	}
+});
+
+let banned = false;
+stub(db.query.accountBanEvents, {
+	findFirst: async () => (banned ? { banned: true } : undefined),
+});
 describe("a retry of a run whose cloud workspace was not ready", () => {
 	let reclaimed: { set: unknown; where: { sql: string; params: unknown[] } };
 	let inserts = 0;
@@ -37,6 +88,29 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 		},
 	});
 
+	test("a banned owner cannot dispatch to a cloud or local host", async () => {
+		banned = true;
+		try {
+			for (const targetHostId of [CLOUD_HOST_ID, "local"]) {
+				const outcome = await dispatchAutomation({
+					automation: { ...AUTOMATION, targetHostId },
+					relayUrl: "https://relay.test",
+					retry: true,
+					trigger: { triggerId: "t", eventId: "e" },
+				});
+				expect(outcome).toMatchObject({
+					status: "dispatch_failed",
+					error: "Automation owner cannot start a run",
+				});
+				expect(reclaimed.set).toMatchObject({
+					status: "dispatch_failed",
+					hostId: targetHostId,
+				});
+			}
+		} finally {
+			banned = false;
+		}
+	});
 	test("takes back only that cause's run that failed with cloud_not_ready, and inserts none", async () => {
 		const outcome = await dispatchAutomation({
 			automation: AUTOMATION,

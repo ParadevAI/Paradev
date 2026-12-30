@@ -11,6 +11,19 @@ export type CloudPullRequest = Pick<
 	"url" | "number" | "title" | "state" | "isDraft" | "additions" | "deletions"
 >;
 
+export type CloudPullRequestStatus = Pick<
+	CloudPullRequestRecord,
+	| "url"
+	| "number"
+	| "title"
+	| "state"
+	| "isDraft"
+	| "reviewDecision"
+	| "checksStatus"
+	| "checks"
+	| "mergedAt"
+>;
+
 export function useCloudPullRequests({
 	active,
 	archived,

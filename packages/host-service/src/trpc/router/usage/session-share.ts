@@ -41,6 +41,11 @@ import {
 } from "node:fs";
 import { homedir, platform } from "node:os";
 import { join, resolve } from "node:path";
+import {
+	moveClaudeProjectsAfterHomeMove,
+	movedClaudeProjectPath,
+} from "@superset/agent-setup/claude-project-links";
+import type { LegacyHomeMoveRecord } from "@superset/agent-setup/legacy-home-move";
 
 /**
  * What one provider keeps that is safe to share. `dirs` are session-scoped
@@ -51,10 +56,13 @@ import { join, resolve } from "node:path";
  * the share's source and so can never be its target.
  */
 interface SessionShareSpec {
+	resolveAlias?: Record<string, ResolveAlias>;
 	dirs: readonly string[];
 	historyFiles: readonly string[];
 	providerHomes: readonly string[];
 }
+
+type ResolveAlias = (path: string) => string | null;
 
 const CLAUDE_SHARE: SessionShareSpec = {
 	dirs: [
@@ -153,7 +161,11 @@ export function sameFilesystem(
  * Conflicts (a path that already exists in `dstDir`) are left behind in
  * `srcDir`; empty dirs are pruned as the move drains them.
  */
-function moveTreeInto(srcDir: string, dstDir: string): void {
+function moveTreeInto(
+	srcDir: string,
+	dstDir: string,
+	resolveAlias?: ResolveAlias,
+): void {
 	for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
 		const from = join(srcDir, entry.name);
 		const to = join(dstDir, entry.name);
@@ -161,6 +173,12 @@ function moveTreeInto(srcDir: string, dstDir: string): void {
 			const toInfo = lstatOrNull(to);
 			if (!toInfo) {
 				renameSync(from, to);
+				continue;
+			}
+			if (resolveAlias && toInfo.isSymbolicLink()) {
+				const moved = resolveAlias(to);
+				if (moved && lstatOrNull(moved)?.isDirectory())
+					moveTreeInto(from, moved);
 				continue;
 			}
 			if (!toInfo.isDirectory()) continue;
@@ -181,6 +199,7 @@ export function mergeAndLinkSessionDir(
 	main: string,
 	name: string,
 	onSameFilesystem: (left: string, right: string) => boolean = sameFilesystem,
+	resolveAlias?: ResolveAlias,
 ): void {
 	const src = join(profile, name);
 	const dst = join(main, name);
@@ -196,7 +215,7 @@ export function mergeAndLinkSessionDir(
 			if (!lstatOrNull(src)) renameSync(pending, src);
 			return;
 		}
-		moveTreeInto(pending, dst);
+		moveTreeInto(pending, dst, resolveAlias);
 	}
 	const info = lstatOrNull(src);
 	if (info?.isSymbolicLink()) return;
@@ -224,7 +243,7 @@ export function mergeAndLinkSessionDir(
 		moveTreeInto(pending, src);
 		return;
 	}
-	moveTreeInto(pending, dst);
+	moveTreeInto(pending, dst, resolveAlias);
 }
 
 function historyPendingPaths(profile: string, name: string): string[] {
@@ -362,7 +381,14 @@ function shareSessionState(
 	const main = resolve(mainHome);
 	const steps: Array<() => void> = [
 		...spec.dirs.map(
-			(name) => () => mergeAndLinkSessionDir(profile, main, name),
+			(name) => () =>
+				mergeAndLinkSessionDir(
+					profile,
+					main,
+					name,
+					sameFilesystem,
+					spec.resolveAlias?.[name],
+				),
 		),
 		...spec.historyFiles.map(
 			(name) => () => mergeAndLinkHistory(profile, main, name),
@@ -389,8 +415,23 @@ function shareSessionState(
 export function shareClaudeSessionState(
 	configDir: string,
 	mainHome: string,
+	move?: LegacyHomeMoveRecord | null,
 ): void {
-	shareSessionState(configDir, mainHome, CLAUDE_SHARE);
+	shareSessionState(configDir, mainHome, {
+		...CLAUDE_SHARE,
+		resolveAlias: move
+			? { projects: (path) => movedClaudeProjectPath(path, move) }
+			: undefined,
+	});
+	if (move) {
+		// A pending profile merge can bring back a broken link after boot repair.
+		moveClaudeProjectsAfterHomeMove({
+			legacyHomeDir: move.from,
+			homeDir: move.to,
+			claudeConfigDirs: [mainHome],
+			operation: "repair",
+		});
+	}
 }
 
 /**

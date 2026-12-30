@@ -1,4 +1,5 @@
 import {
+	continuationKind,
 	displayText,
 	readBookkeeping,
 	type SessionSnapshot,
@@ -50,6 +51,7 @@ function itemText(
 	if (!isKnownItem(item)) return "";
 	switch (item.kind) {
 		case "user_message": {
+			if (continuationKind(item)) return "";
 			const raw = userMessageText(item);
 			if (readBookkeeping(harness, raw)) return "";
 			return parseAttachmentTags(raw).text;
@@ -87,6 +89,7 @@ export function findSegments(
 			continue;
 		}
 		if (row.kind === "outbox") {
+			if (continuationKind(row.entry)) continue;
 			const text = parseAttachmentTags(userMessageText(row.entry)).text;
 			if (text) {
 				segments.push({ rowKey: row.key, itemId: row.entry.clientId, text });

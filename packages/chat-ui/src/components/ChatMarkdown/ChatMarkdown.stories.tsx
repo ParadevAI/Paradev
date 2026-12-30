@@ -147,9 +147,17 @@ export const TableWithCopyActions: Story = {
 	args: { children: TEST_RESULTS, components: { table: ChatTable } },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		).toBeVisible();
+		const copy = canvas.getByRole("button", { name: "Copy table" });
+		if (
+			matchMedia(
+				"(hover: hover) and (pointer: fine) and (not (any-pointer: coarse))",
+			).matches
+		) {
+			await expect(copy).not.toBeVisible();
+		}
+		await userEvent.tab();
+		await expect(copy).toHaveFocus();
+		await expect(copy).toBeVisible();
 		await expect(
 			canvas.getByRole("button", { name: "Choose copy format" }),
 		).toBeVisible();
@@ -183,14 +191,13 @@ export const TableCopied: Story = {
 export const TableCopyFailed: Story = {
 	args: { children: TEST_RESULTS, components: { table: ChatTable } },
 	play: async ({ canvasElement }) => {
+		spyOn(navigator.clipboard, "write").mockRejectedValue(new Error("Denied"));
 		spyOn(navigator.clipboard, "writeText").mockRejectedValue(
 			new DOMException("Write permission denied.", "NotAllowedError"),
 		);
 		spyOn(console, "error").mockImplementation(() => {});
 		const canvas = within(canvasElement);
-		await userEvent.click(
-			canvas.getByRole("button", { name: "Copy as Markdown" }),
-		);
+		await userEvent.click(canvas.getByRole("button", { name: "Copy table" }));
 		await expect(
 			await canvas.findByRole("button", { name: "Copy failed" }),
 		).toBeVisible();

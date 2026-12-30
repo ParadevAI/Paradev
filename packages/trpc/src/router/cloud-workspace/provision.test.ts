@@ -7,6 +7,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import { userError } from "../../i18n-error";
 import * as plan from "../../lib/billing/plan";
+import { controlSink } from "../../lib/control-log";
 import * as featureFlags from "../../lib/feature-flags";
 import * as realtime from "../../lib/realtime";
 import * as sandbox from "../../lib/sandbox";
@@ -80,7 +81,7 @@ stub(failedMoves, {
 		failedInto.push(workspace);
 	},
 });
-stub(Sentry.logger, {
+stub(controlSink, {
 	warn: (...args: unknown[]) => logged.push(["warn", ...args]),
 	error: (...args: unknown[]) => logged.push(["error", ...args]),
 });
@@ -372,9 +373,10 @@ describe("a provision whose host answered", () => {
 		]);
 	});
 
-	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
+	test("a failed drive fork fails the row before any reservation or box creation", async () => {
 		template = "tpl-1";
 		forkError = new Error("no template to fork drive-ws-box from");
+		authorized.length = 0;
 		created.length = 0;
 		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
 			"failed",
@@ -383,28 +385,27 @@ describe("a provision whose host answered", () => {
 		environment = imageEnvironment;
 		template = null;
 		expect(created).toEqual([]);
-		expect(released).toEqual(["boot_1 provision_failed"]);
+		expect(authorized).toEqual([]);
+		expect(released).toEqual([]);
 	});
 });
 
 describe("a provision whose row was deleted while the box was made", () => {
 	const deleted: string[] = [];
 	const stopped: string[] = [];
-	let reads = 0;
+	let rowDeleted = false;
 	stub(db.query.cloudWorkspaces, {
-		findFirst: async () => {
-			reads += 1;
-			return reads <= 2
-				? {
+		findFirst: async () =>
+			rowDeleted
+				? undefined
+				: {
 						id: "ws_1",
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
-						workspaceDrive: reads === 2 ? "drive-ws-box" : null,
-						version: 1,
-					}
-				: undefined;
-		},
+						workspaceDrive: "drive-ws-box",
+						version: 2,
+					},
 	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
@@ -412,10 +413,13 @@ describe("a provision whose row was deleted while the box was made", () => {
 			environment: {},
 			agentCredentialDigest: "digest",
 		}),
-		provisionSandbox: async () => ({
-			providerSandboxId: "ws-box",
-			sandboxUrl: "https://box.test",
-		}),
+		provisionSandbox: async () => {
+			rowDeleted = true;
+			return {
+				providerSandboxId: "ws-box",
+				sandboxUrl: "https://box.test",
+			};
+		},
 		settleSandbox: async () => ({ stamps: [], answeredAt: 0 }),
 		deleteSandbox: async (id: string) => {
 			deleted.push(id);
