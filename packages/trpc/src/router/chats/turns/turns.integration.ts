@@ -39,7 +39,6 @@ const {
 const { mentionToken } = await import("@superset/chats-core");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
-const { postEventMessage } = await import("../eventMessages");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../../trpc");
 const { finishTurn, postDevMessage, settleTurn, stopIfIdle } = await import(
@@ -330,10 +329,11 @@ test("an event that comes in between two messages is no reply to the first", asy
 	});
 	await owner.chats.sendMessage({ groupId: group.id, text: "first" });
 	await startedTurn(1);
-	const event = await postEventMessage({
-		runId: crypto.randomUUID(),
-		agentId: dev.id,
+	await db.insert(chatsMessages).values({
 		groupId: group.id,
+		authorAgentId: dev.id,
+		text: "The deploy failed",
+		automationRunId: crypto.randomUUID(),
 		event: {
 			automationId: crypto.randomUUID(),
 			automationName: "Deploys",
@@ -343,7 +343,6 @@ test("an event that comes in between two messages is no reply to the first", asy
 			at: new Date().toISOString(),
 		},
 	});
-	expect(event?.threadId).toBeNull();
 	await owner.chats.sendMessage({ groupId: group.id, text: "second" });
 	const second = await startedTurn(2);
 	expect(second.text).toContain("- Person 0: first");

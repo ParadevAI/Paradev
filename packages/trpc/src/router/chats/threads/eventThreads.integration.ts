@@ -13,11 +13,11 @@ stub(await import("../publish"), {
 
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
-const { THREADS_FLAG } = await import("./flag");
-let threadsFlag = true;
+const { LOOP_OUTSIDE_FLAG } = await import("../turns/loop-outside");
+let runsOutside = true;
 stub(posthog, {
 	isFeatureEnabled: (flag: string) =>
-		Promise.resolve(flag === THREADS_FLAG ? threadsFlag : true),
+		Promise.resolve(flag === LOOP_OUTSIDE_FLAG ? runsOutside : true),
 });
 const {
 	automationEvents,
@@ -136,7 +136,7 @@ beforeEach(() => {
 	act = () => undefined;
 	startedRuns = [];
 	freedRuns = [];
-	threadsFlag = true;
+	runsOutside = true;
 	logFails = () => false;
 	const logs = memorySessionLogs();
 	deps = {
@@ -401,16 +401,6 @@ test("events with no one thing to be about each get a thread, and a repeated eve
 	await send(from, eventId);
 	const threads = await threadsIn(from.groupId);
 	expect(threads.map((thread) => thread.resourceKey)).toEqual([null, null]);
-});
-
-test("with the flag off an event is in the main chat, as before threads", async () => {
-	threadsFlag = false;
-	const from = await trigger();
-	const turn = await eventTurn(from, `${REPO}#7`);
-	expect(turn.threadId).toBeNull();
-	expect((await eventOf(turn)).threadId).toBeNull();
-	expect(await threadsIn(from.groupId)).toEqual([]);
-	expect(published.map(({ data }) => data.type)).toContain("message.created");
 });
 
 test("of ten threads with an event, five run and five wait for one of them to end", async () => {
@@ -780,7 +770,7 @@ test("the main conversation gets the events of its threads for the time that its
 		between.id,
 	]);
 
-	threadsFlag = false;
+	runsOutside = false;
 	expect(
 		await owner.chats.bootstrap({ organizationId: ORG }),
 	).not.toHaveProperty("threadEvents");

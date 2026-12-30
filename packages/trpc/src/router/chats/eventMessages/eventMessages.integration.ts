@@ -2,17 +2,18 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { stub } from "../../../../test/stub";
 
 const published: { channel: string; data: Record<string, unknown> }[] = [];
+let failsOn: string | null = null;
 stub(await import("../publish"), {
 	publishChats: (channel: string, data: Record<string, unknown>) => {
+		if (data.type === failsOn) throw new Error("realtime is down");
 		published.push({ channel, data });
 	},
 });
 
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
-const { THREADS_FLAG } = await import("../threads/flag");
 stub(posthog, {
-	isFeatureEnabled: (flag: string) => Promise.resolve(flag !== THREADS_FLAG),
+	isFeatureEnabled: () => Promise.resolve(true),
 });
 const {
 	automationEvents,
@@ -41,6 +42,16 @@ const { reportEvent, NOT_AN_EVENT_TURN } = await import("./eventMessages");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("../turns/engine").TurnDeps;
+
+/** What was sent, also what was sent inside a thread's event. */
+const sentOf = (type: string) =>
+	published
+		.map(({ data }) =>
+			data.type === "thread.event"
+				? (data.event as Record<string, unknown>)
+				: data,
+		)
+		.filter((data) => data.type === type);
 
 const ORG = crypto.randomUUID();
 const OWNER = crypto.randomUUID();
@@ -88,6 +99,7 @@ beforeAll(async () => {
 beforeEach(() => {
 	published.length = 0;
 	startFails = false;
+	failsOn = null;
 	deps = {
 		boxes: memoryBoxes(),
 		runner: {
@@ -208,7 +220,7 @@ const eventOf = async (groupId: string) => {
 	return message;
 };
 
-test("a dispatched run posts its event in the Dev's chat once, and the turn's prompt names it", async () => {
+test("a dispatched run posts its event in a thread of the Dev's chat once, and the turn's prompt names it", async () => {
 	const { dev, group, automationId } = await devAutomation("PR review");
 	const eventId = await githubEvent();
 	const first = (await dispatch(automationId, eventId)) as { runId: string };
@@ -232,9 +244,11 @@ test("a dispatched run posts its event in the Dev's chat once, and the turn's pr
 			url: "https://github.com/acme/app/pull/482",
 		},
 	});
-	const created = published.filter((p) => p.data.type === "message.created");
+	expect(message?.threadId).toBeString();
+	expect(sentOf("message.created")).toEqual([]);
+	const created = sentOf("thread.created");
 	expect(created).toHaveLength(1);
-	expect(created[0]?.data.message).toMatchObject({
+	expect(created[0]?.message).toMatchObject({
 		id: message?.id,
 		automationRunId: first.runId,
 		eventStatus: null,
@@ -249,9 +263,7 @@ test("a dispatched run posts its event in the Dev's chat once, and the turn's pr
 	const { unread, messages: loaded } = await owner.chats.bootstrap({
 		organizationId: ORG,
 	});
-	expect(loaded.find((m) => m.id === message?.id)?.event?.title).toBe(
-		"PR #482 opened: Fix the flaky deploy",
-	);
+	expect(loaded.some((m) => m.id === message?.id)).toBe(false);
 	expect(unread[group.id]).toBe(0);
 });
 
@@ -301,15 +313,7 @@ test("a run whose turn does not start marks its event failed", async () => {
 
 	startFails = false;
 	const other = await devAutomation();
-	let calls = 0;
-	deps.flags = {
-		isFeatureEnabled: (flag: string) => {
-			if (flag === THREADS_FLAG) return Promise.resolve(false);
-			calls += 1;
-			if (calls > 2) throw new Error("flags are down");
-			return Promise.resolve(true);
-		},
-	} as never;
+	failsOn = "thread.created";
 	const outcome = await dispatch(other.automationId, await githubEvent());
 	expect(outcome.status).toBe("dispatch_failed");
 	expect(await eventOf(other.group.id)).toMatchObject({
@@ -329,13 +333,13 @@ test("report_event sets the event's status and note as an update, not an edit; t
 		eventNote: "Commented on the PR",
 		editedAt: null,
 	});
-	const updates = published.filter((p) => p.data.type === "message.updated");
-	expect(updates.at(-1)?.data.message).toMatchObject({
+	const updates = sentOf("message.updated");
+	expect(updates.at(-1)?.message).toMatchObject({
 		id: message.id,
 		eventStatus: "did",
 		eventNote: "Commented on the PR",
 	});
-	expect(updates.at(-1)?.data.message).not.toHaveProperty("editedAt");
+	expect(updates.at(-1)?.message).not.toHaveProperty("editedAt");
 });
 
 test("report_event is refused outside an automation turn, and only an automation turn's step has it", async () => {
@@ -381,7 +385,7 @@ test("a turn that ends without a report: told when the Dev posted, with its mess
 	expect(message.eventNote).toHaveLength(200);
 });
 
-test("a turn that ends without a report or a post: skipped, with its final text as the note", async () => {
+test("a turn that ends without a report or a post: skipped, with a note that says so", async () => {
 	const { group, turn } = await dispatchedTurn();
 	await settleFunctionTurn(deps, turn.id, {
 		answer: "Only a typo fix, nothing to do.",
@@ -389,7 +393,7 @@ test("a turn that ends without a report or a post: skipped, with its final text 
 	await finishTurn(deps, turn.id, { timedOut: false, logged: true });
 	expect(await eventOf(group.id)).toMatchObject({
 		eventStatus: "skipped",
-		eventNote: "Only a typo fix, nothing to do.",
+		eventNote: "The Dev reported no result.",
 	});
 });
 
@@ -435,9 +439,7 @@ async function failureLines(groupId: string) {
 		.where(eq(chatsMessages.groupId, groupId));
 	return {
 		notes: messages.filter((m) => !m.authorAgentId).map((m) => m.text),
-		noted: published
-			.filter((p) => p.data.type === "turn.ended")
-			.map((p) => p.data.noted),
+		noted: sentOf("turn.ended").map(({ noted }) => noted),
 	};
 }
 
@@ -468,12 +470,16 @@ test("a failed automation turn says so once: on its event, or in a note when its
 		noted: [true],
 	});
 
-	const { group, automationId } = await devAutomation();
+	const { dev, group, automationId } = await devAutomation();
 	published.length = 0;
 	startFails = true;
 	await dispatch(automationId, await githubEvent());
 	expect((await eventOf(group.id)).eventStatus).toBe("failed");
-	expect(await failureLines(group.id)).toEqual({ notes: [], noted: [true] });
+	// The turn that would tell the main conversation cannot start either, so the note is there.
+	expect(await failureLines(group.id)).toEqual({
+		notes: [`${dev.name} couldn't reply: it could not start`],
+		noted: [true, true],
+	});
 });
 
 test("a rejected run posts nothing in the chat", async () => {

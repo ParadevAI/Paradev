@@ -48,45 +48,43 @@ async function publishUpdated(message: MessageRow) {
 }
 
 /**
- * Posts an automation run's event in the Dev's chat, as the Dev, with the
- * title as its text; with `thread`, in the thread for what the event is
- * about. A run has one event message: posting it again does nothing and
- * returns null.
+ * Posts an automation run's event as the Dev, with the title as its text, in
+ * the thread of the Dev's chat for what the event is about. A run has one
+ * event message: posting it again does nothing and returns null.
  */
 export async function postEventMessage(input: {
 	runId: string;
 	agentId: string;
 	groupId: string;
 	event: ChatsMessageEvent;
-	thread?: { key: string | null };
+	/** What the event is about; null opens a thread of its own. */
+	threadKey: string | null;
 }): Promise<MessageRow | null> {
-	const { runId, agentId, groupId, event, thread: about } = input;
+	const { runId, agentId, groupId, event, threadKey } = input;
 	const said = {
 		authorAgentId: agentId,
 		text: event.title,
 		automationRunId: runId,
 		event,
 	};
-	const place = about
-		? await threadForEvent(
-				{
-					groupId,
-					agentId,
-					automationId: event.automationId,
-					runId,
-					key: about.key,
-					title: await titleFrom(event.title),
-				},
-				said,
-			)
-		: null;
-	if (place?.message) {
+	const place = await threadForEvent(
+		{
+			groupId,
+			agentId,
+			automationId: event.automationId,
+			runId,
+			key: threadKey,
+			title: await titleFrom(event.title),
+		},
+		said,
+	);
+	if (place.message) {
 		await announceThread(place.thread, place.message);
 		return place.message;
 	}
 	const [message] = await db
 		.insert(chatsMessages)
-		.values({ ...said, groupId, threadId: place?.thread.id ?? null })
+		.values({ ...said, groupId, threadId: place.thread.id })
 		.onConflictDoNothing({
 			target: chatsMessages.automationRunId,
 			where: sql`${chatsMessages.automationRunId} is not null`,
@@ -181,16 +179,13 @@ export function failureNote(error: string | null, superseded: boolean) {
 /**
  * At an automation turn's end, for an event the Dev did not report: failed
  * when the turn failed or was stopped; told when the Dev posted about it, with
- * its first such message as the note; otherwise skipped, in a thread with a
- * note that says so, else with the turn's final text. A message is about the
- * event when it replies to it, or when the event was the turn's only input.
+ * its first such message as the note; otherwise skipped, with a note that says
+ * so. A message is about the event when it replies to it, or when the event
+ * was the turn's only input.
  * True when the event shows that the turn failed.
  */
 export async function settleTurnEvent(
-	turn: Pick<
-		TurnRow,
-		"id" | "agentId" | "automationRunId" | "threadId" | "superseded" | "answer"
-	>,
+	turn: Pick<TurnRow, "id" | "agentId" | "automationRunId" | "superseded">,
 	ended: { error: string | null },
 ): Promise<boolean> {
 	if (!turn.automationRunId) return false;
@@ -227,11 +222,8 @@ export async function settleTurnEvent(
 		? setEventStatus(turn.automationRunId, "told", posted.text, {
 				onlyOpen: true,
 			})
-		: setEventStatus(
-				turn.automationRunId,
-				"skipped",
-				turn.threadId === null ? turn.answer : NOT_REPORTED,
-				{ onlyOpen: true },
-			));
+		: setEventStatus(turn.automationRunId, "skipped", NOT_REPORTED, {
+				onlyOpen: true,
+			}));
 	return false;
 }

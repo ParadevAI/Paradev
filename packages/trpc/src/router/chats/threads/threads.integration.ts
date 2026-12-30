@@ -62,7 +62,8 @@ const owner = callerFor(OWNER);
 const member = callerFor(MEMBER);
 const outsider = callerFor(OUTSIDER);
 
-let threadsFlag = true;
+const { LOOP_OUTSIDE_FLAG } = await import("../turns/loop-outside");
+let runsOutside = true;
 const deps = {
 	boxes: memoryBoxes(),
 	functionTurns: memorySessionLogs(),
@@ -73,7 +74,7 @@ const deps = {
 	},
 	flags: {
 		isFeatureEnabled: async (flag: string) =>
-			flag === "devs-threads" ? threadsFlag : true,
+			flag === LOOP_OUTSIDE_FLAG ? runsOutside : true,
 	},
 } as unknown as TurnDeps;
 
@@ -156,7 +157,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-	threadsFlag = true;
+	runsOutside = true;
 	failsOn = null;
 	setChatsTurnRuntime(deps);
 });
@@ -496,7 +497,7 @@ test("a turn that waited long and runs now still shows as running", async () => 
 
 test("with the flag off no thread starts and the apps are given none", async () => {
 	const { groupId } = await oneToOne();
-	threadsFlag = false;
+	runsOutside = false;
 	expect(await code(start(groupId, "hi"))).toBe("BAD_REQUEST");
 	expect(await bootstrap()).not.toHaveProperty("threads");
 	expect(
