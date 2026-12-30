@@ -10,7 +10,7 @@ import { getBinDir } from "./paths";
 export { SUPERSET_MANAGED_BINARIES };
 
 export const WRAPPER_MARKER_PREFIX = "# Superset agent-wrapper";
-export const WRAPPER_MARKER = `${WRAPPER_MARKER_PREFIX} v5`;
+export const WRAPPER_MARKER = `${WRAPPER_MARKER_PREFIX} v6`;
 
 /** Wrapper passes allowed per binary in one process tree before it refuses to run. */
 export const MAX_WRAPPER_NESTING = 8;

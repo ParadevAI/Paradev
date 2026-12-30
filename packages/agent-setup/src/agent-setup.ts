@@ -74,7 +74,13 @@ const BOOTSTRAP_SETUP: readonly LabeledAction[] = [
 ];
 
 interface AgentSetupDefinition {
-	/** Writers that (re)register the agent's Superset integration. */
+	/**
+	 * Writers that provision or refresh the wrapper under ~/.paradev/bin.
+	 * They run even when the user disables the agent's hook integration, so a
+	 * stale wrapper cannot stay on PATH. Empty for agents without a wrapper.
+	 */
+	wrappers: readonly (() => void)[];
+	/** Writers that (re)register the agent's Superset hooks/global config. */
 	setup: readonly (() => void)[];
 	/**
 	 * Removes Superset's footprint from the agent's global config when the
@@ -91,89 +97,91 @@ const AGENT_SETUP_DEFINITIONS: Record<
 	AgentSetupDefinition
 > = {
 	amp: {
-		setup: [createAmpPlugin, createAmpWrapper],
+		wrappers: [createAmpWrapper],
+		setup: [createAmpPlugin],
 		teardown: [removeAmpPlugin],
 	},
 	claude: {
-		setup: [createClaudeSettingsJson, createClaudeWrapper],
+		wrappers: [createClaudeWrapper],
+		setup: [createClaudeSettingsJson],
 		teardown: [removeClaudeManagedHooks],
 	},
 	codex: {
-		setup: [createCodexHooksJson, createCodexWrapper],
+		wrappers: [createCodexWrapper],
+		setup: [createCodexHooksJson],
 		teardown: [removeCodexManagedHooks],
 	},
 	droid: {
-		setup: [createDroidWrapper, createDroidSettingsJson],
+		wrappers: [createDroidWrapper],
+		setup: [createDroidSettingsJson],
 		teardown: [removeDroidManagedHooks],
 	},
 	opencode: {
-		setup: [
-			createOpenCodePlugin,
-			createOpenCodeTuiPlugin,
-			createOpenCodeWrapper,
-		],
+		wrappers: [createOpenCodeWrapper],
+		setup: [createOpenCodePlugin, createOpenCodeTuiPlugin],
 		teardown: [removeOpenCodeTuiPlugin],
 	},
 	omp: {
+		wrappers: [],
 		setup: [createOmpExtension],
 		teardown: [removeOmpExtension],
 	},
 	pi: {
+		wrappers: [],
 		setup: [createPiExtension],
 		teardown: [removePiExtension],
 	},
 	"cursor-agent": {
-		setup: [
-			createCursorHookScript,
-			createCursorAgentWrapper,
-			createCursorHooksJson,
-		],
+		wrappers: [createCursorAgentWrapper],
+		setup: [createCursorHookScript, createCursorHooksJson],
 		teardown: [removeCursorManagedHooks],
 	},
 	gemini: {
-		setup: [
-			createGeminiHookScript,
-			createGeminiWrapper,
-			createGeminiSettingsJson,
-		],
+		wrappers: [createGeminiWrapper],
+		setup: [createGeminiHookScript, createGeminiSettingsJson],
 		teardown: [removeGeminiManagedHooks],
 	},
 	mastracode: {
-		setup: [createMastraWrapper, createMastraHooksJson],
+		wrappers: [createMastraWrapper],
+		setup: [createMastraHooksJson],
 		teardown: [removeMastraManagedHooks],
 	},
 	kimi: {
-		setup: [createKimiConfigToml, createKimiWrapper],
+		wrappers: [createKimiWrapper],
+		setup: [createKimiConfigToml],
 		teardown: [removeKimiManagedHooks],
 	},
 	grok: {
-		setup: [createGrokHooksJson, createGrokConfigToml, createGrokWrapper],
+		wrappers: [createGrokWrapper],
+		setup: [createGrokHooksJson, createGrokConfigToml],
 		teardown: [removeGrokManagedHooks],
 	},
 	copilot: {
-		setup: [createCopilotHookScript, createCopilotWrapper],
+		wrappers: [createCopilotWrapper],
+		setup: [createCopilotHookScript],
 	},
 	vibe: {
-		setup: [createVibeHooksToml, createVibeWrapper],
+		wrappers: [createVibeWrapper],
+		setup: [createVibeHooksToml],
 		teardown: [removeVibeManagedHooks],
 	},
 	devin: {
-		setup: [createDevinConfigJson, createDevinWrapper],
+		wrappers: [createDevinWrapper],
+		setup: [createDevinConfigJson],
 		teardown: [removeDevinManagedHooks],
 	},
 	muse: {
-		setup: [
-			createMuseManagedHooksFile,
-			createMuseSettingsJson,
-			createMuseWrapper,
-		],
+		wrappers: [createMuseWrapper],
+		setup: [createMuseManagedHooksFile, createMuseSettingsJson],
 		teardown: [removeMuseManagedHooks],
 	},
 	ufo: {
-		setup: [createUfoWrapper],
+		wrappers: [createUfoWrapper],
+		setup: [],
 	},
 	agy: {
-		setup: [createAgyHooksJson, createAgyWrapper],
+		wrappers: [createAgyWrapper],
+		setup: [createAgyHooksJson],
 		teardown: [removeAgyManagedHooks],
 	},
 };
@@ -213,9 +221,10 @@ function warnOnFailures(failed: string[]): void {
 
 interface SetupAgentCapabilitiesOptions {
 	/**
-	 * Agents whose hook integration the user disabled. Their teardown actions
-	 * run instead of setup, actively reaping entries written by older app
-	 * versions or while the toggle changed offline.
+	 * Agents whose hook integration the user disabled. Their wrappers still
+	 * refresh, and their teardown actions run instead of setup, actively
+	 * reaping entries written by older app versions or while the toggle
+	 * changed offline.
 	 */
 	disabledAgentIds?: readonly string[];
 	/** Skills the user disabled; withheld from provisioning and reaped. */
@@ -246,6 +255,7 @@ export function setupAgentCapabilities({
 
 	for (const target of AGENT_SETUP_TARGETS) {
 		const definition = AGENT_SETUP_DEFINITIONS[target.id];
+		runAgentActions(target.id, definition.wrappers, failed);
 		runAgentActions(
 			target.id,
 			disabled.has(target.id) ? definition.teardown : definition.setup,
@@ -280,20 +290,22 @@ export function setupSingleAgent(agentId: string): boolean {
 	) {
 		failed.push("managed-skills");
 	}
+	runAgentActions(agentId, definition.wrappers, failed);
 	runAgentActions(agentId, definition.setup, failed);
 	warnOnFailures(failed);
 	return true;
 }
 
 /**
- * Removes one agent's Superset footprint from its global config. Returns
- * `false` for unknown ids; `true` even when the agent has no teardown
- * actions (no global footprint to remove).
+ * Refreshes one agent's wrapper and removes its Superset footprint from its
+ * global config. Returns `false` for unknown ids; `true` even when the agent
+ * has no teardown actions (no global footprint to remove).
  */
 export function teardownSingleAgent(agentId: string): boolean {
 	const definition = AGENT_SETUP_DEFINITIONS[agentId as AgentSetupTargetId];
 	if (!definition) return false;
 	const failed: string[] = [];
+	runAgentActions(agentId, definition.wrappers, failed);
 	runAgentActions(agentId, definition.teardown, failed);
 	warnOnFailures(failed);
 	return true;
