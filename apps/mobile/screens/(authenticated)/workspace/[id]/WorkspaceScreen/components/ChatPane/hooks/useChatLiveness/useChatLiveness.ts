@@ -28,7 +28,7 @@ export function useChatLiveness({
 	connection,
 }: {
 	transport: Pick<ChatTransport, "getSession">;
-	hostUrl: string;
+	hostUrl: string | null;
 	sessionId: string | null;
 	connection: number;
 }): {

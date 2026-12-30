@@ -32,7 +32,15 @@ export interface ChatHost {
 
 const transportCache = new Map<string, ChatTransport>();
 
-export function getChatTransport(hostUrl: string): ChatTransport {
+/** Requests to a cloud box with no address yet wait; the chat gets a new client when the address comes. */
+const unaddressedTransport = chatTransportFromTrpc(
+	createTRPCClient<ChatRouter>({
+		links: [httpLink({ url: "", fetch: () => new Promise(() => {}) })],
+	}),
+);
+
+export function getChatTransport(hostUrl: string | null): ChatTransport {
+	if (hostUrl === null) return unaddressedTransport;
 	const cached = transportCache.get(hostUrl);
 	if (cached) return cached;
 
@@ -55,9 +63,10 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 
 async function signedStreamUrl(
 	host: ChatHost,
-	hostUrl: string,
+	hostUrl: string | null,
 	url: string,
 ): Promise<string> {
+	if (hostUrl === null) return new Promise(() => {});
 	const token = isSandboxHost(host.machineId)
 		? await sandboxSocketToken(host.machineId, hostUrl)
 		: await getHostAuthToken();
@@ -72,7 +81,7 @@ async function signedStreamUrl(
  */
 function createDeferredSocket(
 	host: ChatHost,
-	hostUrl: string,
+	hostUrl: string | null,
 	url: string,
 ): StreamSocket {
 	let inner: WebSocket | null = null;
@@ -110,7 +119,8 @@ function createDeferredSocket(
 interface ChatSessionTarget {
 	sessionId: string;
 	host: ChatHost;
-	hostUrl: string;
+	/** Null while a cloud box has no address. */
+	hostUrl: string | null;
 }
 
 export function createChatSessionClient(
@@ -119,7 +129,7 @@ export function createChatSessionClient(
 	return createSessionClient({
 		sessionId: options.sessionId,
 		transport: getChatTransport(options.hostUrl),
-		streamBaseUrl: `${options.hostUrl}/chat-v3`,
+		streamBaseUrl: `${options.hostUrl ?? ""}/chat-v3`,
 		createSocket: (url) =>
 			createDeferredSocket(options.host, options.hostUrl, url),
 		mintId: randomUUID,

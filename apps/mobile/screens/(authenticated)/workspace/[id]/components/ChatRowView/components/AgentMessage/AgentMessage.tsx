@@ -45,12 +45,14 @@ export function AgentMessage({
 
 	return (
 		<View className="w-full gap-1">
-			{branchOnLongPress && onBranch ? (
+			{branchOnLongPress ? (
 				<Pressable
+					accessible={onBranch !== undefined}
 					delayLongPress={300}
+					disabled={onBranch === undefined}
 					onLongPress={() => {
 						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-						onBranch();
+						onBranch?.();
 					}}
 				>
 					{response}

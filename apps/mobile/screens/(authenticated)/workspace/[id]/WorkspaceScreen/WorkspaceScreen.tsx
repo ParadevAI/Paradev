@@ -194,6 +194,7 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { boxAnswers } from "./utils/boxAnswers";
+import { chatView } from "./utils/chatView";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { knownChats } from "./utils/knownChats";
@@ -893,7 +894,14 @@ export function WorkspaceScreen() {
 		!showsLaunchView(mode) &&
 		!hostCompatibility.incompatible &&
 		(activeIsChat || tabKind === "chat");
-	const storedOnly = chatOpen && cloud !== null && sandboxUnreachable;
+	const view = chatView({
+		chatOpen,
+		hostKnown: host !== null,
+		cloud: cloud !== null,
+		resolving: isResolving,
+		unreachable: sandboxUnreachable,
+		storedItems: storedChat.snapshot?.items.size ?? 0,
+	});
 	const kindPending =
 		activeTerminalId !== null &&
 		host !== null &&
@@ -902,6 +910,9 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
+	const chatHost =
+		host ??
+		(cloud && { organizationId: cloud.organizationId, machineId: cloud.id });
 	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
 	const storedPick = storedChatPick({
@@ -1513,7 +1524,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (queuesMessage(mode) && activeTerminalId) {
+			if ((queuesMessage(mode) || (chatOpen && !hostUrl)) && activeTerminalId) {
 				if (attachments.length > 0)
 					throw new Error(
 						t({
@@ -1650,7 +1661,7 @@ export function WorkspaceScreen() {
 			blankChat ||
 			(activeTerminalId !== null &&
 				!kindPending &&
-				(host !== null || storedOnly || launching))) &&
+				(host !== null || view !== null || launching))) &&
 		!hostCompatibility.incompatible;
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
@@ -1923,7 +1934,7 @@ export function WorkspaceScreen() {
 								onRetry={retrySandbox}
 								retrying={sandboxRetrying}
 							/>
-						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
+						) : view === "live" && activeTerminalId && chatHost && id ? (
 							<ChatPane
 								cloud={cloud !== null}
 								fresh={params.fresh === activeTerminalId}
@@ -1935,7 +1946,7 @@ export function WorkspaceScreen() {
 										? (launchSnapshot ?? undefined)
 										: undefined
 								}
-								host={host}
+								host={chatHost}
 								hostUrl={hostUrl}
 								key={chatKey}
 								onOpenSession={openSession}
@@ -1952,7 +1963,7 @@ export function WorkspaceScreen() {
 								sessionId={activeTerminalId}
 								workspaceId={id}
 							/>
-						) : storedOnly && activeTerminalId && id ? (
+						) : view === "stored" && activeTerminalId && id ? (
 							<StoredChatView
 								history={
 									!storedChat.failed

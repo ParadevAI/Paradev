@@ -79,6 +79,7 @@ import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
 const BANNER_SPACE = 36;
+const OLDER_ROWS_KEEP_POSITION = { data: true, size: true };
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
@@ -105,7 +106,8 @@ export interface ChatSessionViewProps {
 	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
-	hostUrl: string;
+	/** Null while a cloud box has no address: its stored rows show and its requests wait. */
+	hostUrl: string | null;
 	onOpenSession: (sessionId: string) => void;
 	onNewChat?: () => void;
 	onTap?: () => void;
@@ -553,16 +555,17 @@ export const ChatSessionView = forwardRef<
 
 	const router = useRouter();
 	const headerHeight = useHeaderHeight();
+	const canBranch = !showPlaceholder && hostUrl !== null;
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
 			<ChatTranscriptRow
 				harness={harness}
-				hostUrl={hostUrl}
+				hostUrl={hostUrl ?? undefined}
 				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
 				onDiscardPrompt={chat.discardPrompt}
-				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
+				onLongPressMessage={canBranch ? branchFrom : undefined}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -580,7 +583,7 @@ export const ChatSessionView = forwardRef<
 			shown,
 			onRespond,
 			branchFrom,
-			showPlaceholder,
+			canBranch,
 			positions,
 			replyEnds,
 			openActivity,
@@ -643,6 +646,7 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						maintainVisibleContentPosition={OLDER_ROWS_KEEP_POSITION}
 						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
