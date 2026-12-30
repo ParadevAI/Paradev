@@ -30,6 +30,7 @@ import apifyIconUrl from "renderer/assets/icons/apify-icon.png";
 import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import beeperIconUrl from "renderer/assets/icons/beeper-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
+import clerkIconUrl from "renderer/assets/icons/clerk-icon.svg";
 import clickupIconUrl from "renderer/assets/icons/clickup-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
@@ -42,11 +43,13 @@ import huggingfaceIconUrl from "renderer/assets/icons/huggingface-icon.svg";
 import miroIconUrl from "renderer/assets/icons/miro-icon.svg";
 import mondayIconUrl from "renderer/assets/icons/monday-icon.svg";
 import neonIconUrl from "renderer/assets/icons/neon-icon.png";
+import postmanIconUrl from "renderer/assets/icons/postman-icon.svg";
 import serpapiIconUrl from "renderer/assets/icons/serpapi-icon.svg";
 import slackIconUrl from "renderer/assets/icons/slack-icon.svg";
 import stripeIconUrl from "renderer/assets/icons/stripe-icon.svg";
 import ynabIconUrl from "renderer/assets/icons/ynab-icon.png";
 import { AhrefsIcon } from "./components/AhrefsIcon";
+import { AmplitudeIcon } from "./components/AmplitudeIcon";
 import { ApolloIcon } from "./components/ApolloIcon";
 import { AttioIcon } from "./components/AttioIcon";
 import { AutumnIcon } from "./components/AutumnIcon";
@@ -56,6 +59,7 @@ import { InngestIcon } from "./components/InngestIcon";
 import { LaunchDarklyIcon } from "./components/LaunchDarklyIcon";
 import { NetlifyIcon } from "./components/NetlifyIcon";
 import { PeecIcon } from "./components/PeecIcon";
+import { RailwayIcon } from "./components/RailwayIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
@@ -85,6 +89,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	slack: slackIconUrl,
 	neon: neonIconUrl,
 	circleback: circlebackIconUrl,
+	clerk: clerkIconUrl,
 	clickup: clickupIconUrl,
 	huggingface: huggingfaceIconUrl,
 	gmail: gmailIconUrl,
@@ -94,6 +99,7 @@ const IMAGE_ICONS: Record<string, string> = {
 	granola: granolaIconUrl,
 	miro: miroIconUrl,
 	monday: mondayIconUrl,
+	postman: postmanIconUrl,
 	exa: exaIconUrl,
 	serpapi: serpapiIconUrl,
 	"google-calendar": googleCalendarIconUrl,
@@ -101,6 +107,7 @@ const IMAGE_ICONS: Record<string, string> = {
 
 const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
+	amplitude: { icon: AmplitudeIcon, color: "#0052F2" },
 	apollo: { icon: ApolloIcon },
 	attio: { icon: AttioIcon },
 	autumn: { icon: AutumnIcon },
@@ -119,6 +126,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	planetscale: { icon: SiPlanetscale },
 	posthog: { icon: SiPosthog },
 	prisma: { icon: SiPrisma },
+	railway: { icon: RailwayIcon },
 	resend: { icon: ResendIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },

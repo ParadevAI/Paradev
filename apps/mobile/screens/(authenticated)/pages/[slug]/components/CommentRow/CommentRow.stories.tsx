@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-native";
 import type { ServerThread } from "@superset/cloud-client";
 import { View } from "react-native";
 import { action } from "storybook/actions";
+import { SCREENSHOT_IMAGE } from "@/.rnstorybook/fixtures/images";
 import { CommentRow } from "./CommentRow";
 
 type Comment = ServerThread["comments"][number];
@@ -68,6 +69,21 @@ export const LongName: Story = {
 		comment: {
 			...HUMAN,
 			authorName: "Maximilian Alexander Featherstonehaugh-Montgomery",
+		},
+	},
+};
+
+export const WithImages: Story = {
+	args: {
+		comment: {
+			...HUMAN,
+			body: "The table is cut off on my phone, in both orientations.",
+			attachments: ["portrait.png", "landscape.png"].map((name) => ({
+				fileId: name,
+				name,
+				contentType: "image/png",
+				url: SCREENSHOT_IMAGE,
+			})),
 		},
 	},
 };

@@ -16,6 +16,13 @@ const WITH_SUBAGENT: SessionSnapshot["items"] = new Map([
 	[REVIEW_SUBAGENT.id, { item: REVIEW_SUBAGENT, turnId: "turn-1" }],
 ]);
 
+const WITH_UNTITLED_SUBAGENT: SessionSnapshot["items"] = new Map([
+	[
+		REVIEW_SUBAGENT.id,
+		{ item: { ...REVIEW_SUBAGENT, title: "" }, turnId: "turn-1" },
+	],
+]);
+
 const meta = {
 	title: "workspace/ChatTranscriptRow",
 	component: ChatTranscriptRow,
@@ -65,4 +72,9 @@ export const SubagentApproval: Story = {
 		text: "",
 		items: WITH_SUBAGENT,
 	},
+};
+
+/** The subagent has no title, so the label is generic. */
+export const UntitledSubagentApproval: Story = {
+	args: { ...SubagentApproval.args, items: WITH_UNTITLED_SUBAGENT },
 };

@@ -66,9 +66,13 @@ const SERVICE_HOSTS: [RegExp, string][] = [
 	[HUGGING_FACE_HOST, "huggingface"],
 	[/(^|\.)serpapi\.com$/, "serpapi"],
 	[/(^|\.)netlify\.com$/, "netlify"],
+	[/(^|\.)clerk\.com$/, "clerk"],
 	[/(^|\.)miro\.com$/, "miro"],
 	[/(^|\.)webflow\.com$/, "webflow"],
 	[/(^|\.)apollo\.io$/, "apollo"],
+	[/(^|\.)((get)?postman\.com|postman\.co)$/, "postman"],
+	[/(^|\.)railway\.com$/, "railway"],
+	[/(^|\.)amplitude\.com$/, "amplitude"],
 ];
 
 const FILE_EXTENSION = /[^.]\.((?=\d*[a-z])[a-z0-9]{1,8})$/i;

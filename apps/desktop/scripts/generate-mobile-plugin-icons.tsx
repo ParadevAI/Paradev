@@ -22,6 +22,7 @@ import {
 	SiWebflow,
 } from "react-icons/si";
 import { AhrefsIcon } from "../src/renderer/components/PluginIcon/components/AhrefsIcon";
+import { AmplitudeIcon } from "../src/renderer/components/PluginIcon/components/AmplitudeIcon";
 import { ApolloIcon } from "../src/renderer/components/PluginIcon/components/ApolloIcon";
 import { AttioIcon } from "../src/renderer/components/PluginIcon/components/AttioIcon";
 import { AutumnIcon } from "../src/renderer/components/PluginIcon/components/AutumnIcon";
@@ -31,6 +32,7 @@ import { InngestIcon } from "../src/renderer/components/PluginIcon/components/In
 import { LaunchDarklyIcon } from "../src/renderer/components/PluginIcon/components/LaunchDarklyIcon";
 import { NetlifyIcon } from "../src/renderer/components/PluginIcon/components/NetlifyIcon";
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
+import { RailwayIcon } from "../src/renderer/components/PluginIcon/components/RailwayIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
@@ -42,6 +44,7 @@ import { ZapierIcon } from "../src/renderer/components/PluginIcon/components/Zap
 // Mirrors PLUGIN_ICONS and the SVG entries of IMAGE_ICONS in renderer/components/PluginIcon.
 const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	ahrefs: { icon: AhrefsIcon, color: "#FF8D00" },
+	amplitude: { icon: AmplitudeIcon, color: "#0052F2" },
 	apollo: { icon: ApolloIcon },
 	attio: { icon: AttioIcon },
 	autumn: { icon: AutumnIcon },
@@ -60,6 +63,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	planetscale: { icon: SiPlanetscale },
 	posthog: { icon: SiPosthog },
 	prisma: { icon: SiPrisma },
+	railway: { icon: RailwayIcon },
 	resend: { icon: ResendIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
@@ -78,12 +82,14 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 };
 
 const SVG_FILES: Record<string, string> = {
+	clerk: "clerk-icon.svg",
 	figma: "figma-icon.svg",
 	slack: "slack-icon.svg",
 	gmail: "gmail-icon.svg",
 	stripe: "stripe-icon.svg",
 	miro: "miro-icon.svg",
 	monday: "monday-icon.svg",
+	postman: "postman-icon.svg",
 	exa: "exa-icon.svg",
 	serpapi: "serpapi-icon.svg",
 	"google-calendar": "google-calendar-icon.svg",

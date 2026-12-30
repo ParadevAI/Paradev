@@ -2088,6 +2088,158 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"postman": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "postman",
+		"version": "1.0.0",
+		"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"postman",
+			"api",
+			"collections",
+			"openapi",
+			"api-testing",
+			"mock-servers"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Postman",
+					"category": "Developer tools",
+					"icon": "postman"
+				},
+				"connector": {
+					"slug": "postman_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.postman.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"railway": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "railway",
+		"version": "1.0.0",
+		"description": "Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"railway",
+			"deployments",
+			"hosting",
+			"databases",
+			"logs",
+			"infrastructure"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Railway",
+					"category": "Developer tools",
+					"icon": "railway"
+				},
+				"connector": {
+					"slug": "railway_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.railway.com"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"clerk": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "clerk",
+		"version": "1.0.0",
+		"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"clerk",
+			"authentication",
+			"users",
+			"organizations",
+			"sign-in",
+			"oauth"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Clerk",
+					"category": "Developer tools",
+					"icon": "clerk"
+				},
+				"connector": {
+					"slug": "clerk_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.clerk.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
+	"amplitude": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "amplitude",
+		"version": "1.0.0",
+		"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"amplitude",
+			"analytics",
+			"events",
+			"experiments",
+			"feature-flags",
+			"product"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Amplitude",
+					"category": "Data & APIs",
+					"icon": "amplitude"
+				},
+				"connector": {
+					"slug": "amplitude_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.amplitude.com/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

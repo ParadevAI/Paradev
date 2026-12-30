@@ -506,6 +506,46 @@
 			"category": "data & apis",
 			"source": "./plugins/apollo",
 			"version": "1.0.0"
+		},
+		{
+			"name": "postman",
+			"description": "Work in Postman: search and edit collections, environments and API specs, and manage mock servers, monitors and workspaces.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/postman",
+			"version": "1.0.0"
+		},
+		{
+			"name": "railway",
+			"description": "Work with Railway: manage projects, databases, deployments, automations and cloud agent tasks, and read feature flags, logs and metrics.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/railway",
+			"version": "1.0.0"
+		},
+		{
+			"name": "clerk",
+			"description": "Work with Clerk authentication: manage applications, instance settings and users, check domains, read Organizations and activity, and get Clerk SDK snippets.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/clerk",
+			"version": "1.0.0"
+		},
+		{
+			"name": "amplitude",
+			"description": "Work with your Amplitude product analytics: query charts, funnels and retention, and manage dashboards, cohorts, experiments, feature flags and your tracking plan.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "data & apis",
+			"source": "./plugins/amplitude",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

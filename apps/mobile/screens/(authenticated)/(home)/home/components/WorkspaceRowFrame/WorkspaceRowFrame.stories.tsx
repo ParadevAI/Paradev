@@ -275,3 +275,14 @@ export const UnderAProject: Story = {
 		</View>
 	),
 };
+
+/** The name gives way to the marks on its right. */
+export const LongNameWithMarks: Story = {
+	args: {
+		...LongName.args,
+		badge: <CloudStateGlyph state="awake" />,
+		trailing: twoSessionMarks,
+		pullRequest: openPullRequest,
+		status: <WorkspaceStatus attention="working" creating={false} />,
+	},
+};

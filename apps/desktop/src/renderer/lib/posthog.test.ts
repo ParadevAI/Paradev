@@ -40,12 +40,16 @@ const REPO_ROOT = Bun.fileURLToPath(
 const DASHBOARD = "apps/desktop/src/renderer/routes/_authenticated/_dashboard";
 const AUTHENTICATED = "apps/desktop/src/renderer/routes/_authenticated";
 const CHAT = `${DASHBOARD}/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components`;
+const THREADS = `${DASHBOARD}/chats/$chatId/components/ChatScreen/components/ThreadsHeader/components`;
 const MASKED_ZONES = [
 	`${CHAT}/Transcript/Transcript.tsx`,
 	`${CHAT}/WorkDrawer/components/QueuedPromptRow/QueuedPromptRow.tsx`,
 	`${CHAT}/WorkDrawer/components/QueuedPromptRow/components/PromptPreview/PromptPreview.tsx`,
 	`${DASHBOARD}/chats/$chatId/components/ChatThread/ChatThread.tsx`,
 	`${DASHBOARD}/chats/$chatId/components/TurnBlocks/TurnBlocks.tsx`,
+	`${DASHBOARD}/chats/$chatId/components/EventRow/EventRow.tsx`,
+	`${THREADS}/ThreadTabs/components/ThreadTab/ThreadTab.tsx`,
+	`${THREADS}/ThreadListButton/components/ThreadRow/ThreadRow.tsx`,
 	`${DASHBOARD}/chats/components/ChatsSidebar/components/ChatListRow/ChatListRow.tsx`,
 	`${DASHBOARD}/automations/runs/components/RunPayloadPanel/RunPayloadPanel.tsx`,
 ];

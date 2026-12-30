@@ -3,6 +3,7 @@ import type {
 	Decision,
 	Delta,
 	DiscoverSessionsResult,
+	GoalAction,
 	Item,
 	SessionConfigOption,
 	SessionState,
@@ -79,6 +80,7 @@ export interface HarnessAdapter {
 	/** Whether a new session of this agent can start as a `fork` of this one. */
 	canFork?(cut?: ForkCut): boolean;
 	stopBackgroundTask?(taskId: string): Promise<boolean>;
+	controlGoal?(action: GoalAction): Promise<boolean>;
 	steerSubagent?(taskId: string, content: UserContent[]): Promise<boolean>;
 	backgroundSubagent?(taskId: string): Promise<boolean>;
 	/**

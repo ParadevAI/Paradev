@@ -92,3 +92,32 @@ export const Default: Story = {
 		</View>
 	),
 };
+
+export const Collapsed: Story = {
+	render: () => (
+		<View className="w-full">
+			<Queue>
+				<QueueSection defaultOpen={false}>
+					<QueueSectionTrigger>
+						<QueueSectionLabel count={3} label="queued messages" />
+					</QueueSectionTrigger>
+					<QueueSectionContent>
+						<QueueItem>
+							<QueueItemContent>Fix the streaming scroll jump</QueueItemContent>
+						</QueueItem>
+						<QueueItem>
+							<QueueItemContent>
+								Add haptics to the send button
+							</QueueItemContent>
+						</QueueItem>
+						<QueueItem>
+							<QueueItemContent>
+								Polish the empty conversation state
+							</QueueItemContent>
+						</QueueItem>
+					</QueueSectionContent>
+				</QueueSection>
+			</Queue>
+		</View>
+	),
+};
