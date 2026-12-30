@@ -39,6 +39,16 @@ export function WorkspacesBoard({
 		return map;
 	}, [workspaces, orderBy]);
 
+	const showProject = useMemo(
+		() =>
+			new Set(
+				workspaces
+					.filter((workspace) => workspace.archivedAt == null)
+					.map((workspace) => workspace.projectId),
+			).size > 1,
+		[workspaces],
+	);
+
 	if (workspaces.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
 	const visibleColumns = getVisibleBoardColumns(
@@ -53,6 +63,7 @@ export function WorkspacesBoard({
 					key={column}
 					column={column}
 					workspaces={byColumn.get(column) ?? []}
+					showProject={showProject}
 				/>
 			))}
 		</div>

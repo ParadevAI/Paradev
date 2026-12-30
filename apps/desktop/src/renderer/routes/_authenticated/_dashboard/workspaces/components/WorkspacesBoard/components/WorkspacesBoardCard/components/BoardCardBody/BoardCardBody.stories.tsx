@@ -50,8 +50,38 @@ type Story = StoryObj<typeof meta>;
 
 export const Working: Story = {
 	play: async ({ args, canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByRole("button"));
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByText(workspace.branch)).toBeNull();
+		await expect(
+			canvas.getByTitle(new RegExp(`Branch: ${workspace.branch}`)),
+		).toBeVisible();
+		await userEvent.click(canvas.getByRole("button"));
 		await expect(args.onOpen).toHaveBeenCalledOnce();
+	},
+};
+
+export const BranchSaysMore: Story = {
+	args: { workspace: { ...workspace, branch: "lee/search-v2" } },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText("lee/search-v2"),
+		).toBeVisible();
+	},
+};
+
+export const FailedAgent: Story = {
+	args: { workspace: { ...workspace, agentStatus: "failed" } },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", { name: /Agent failed/ }),
+		).toBeVisible();
+	},
+};
+
+export const OnASingleProjectBoard: Story = {
+	args: { showProject: false },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).queryByText("Desktop")).toBeNull();
 	},
 };
 

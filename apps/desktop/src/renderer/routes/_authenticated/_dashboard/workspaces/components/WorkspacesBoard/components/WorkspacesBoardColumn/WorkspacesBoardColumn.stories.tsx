@@ -15,6 +15,7 @@ const meta = {
 	args: {
 		column: "attention",
 		workspaces: [needsPermissionWorkspace, failedSandboxSession],
+		showProject: true,
 	},
 	beforeEach: () => freezeTime(NOW),
 	decorators: [
@@ -36,7 +37,7 @@ export const WithCards: Story = {
 		});
 		await expect(within(lane).getAllByRole("listitem")).toHaveLength(2);
 		await expect(
-			within(lane).getByRole("button", { name: /Needs input/ }),
+			within(lane).getByRole("button", { name: /Sandbox stopped responding/ }),
 		).toBeVisible();
 	},
 };

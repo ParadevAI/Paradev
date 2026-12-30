@@ -12,11 +12,13 @@ import { WorkspacesBoardCard } from "../WorkspacesBoardCard";
 interface WorkspacesBoardColumnProps {
 	column: BoardColumnKey;
 	workspaces: AccessibleV2Workspace[];
+	showProject: boolean;
 }
 
 export function WorkspacesBoardColumn({
 	column,
 	workspaces,
+	showProject,
 }: WorkspacesBoardColumnProps) {
 	const label = i18n._(BOARD_COLUMN_LABELS[column]);
 	const isEmpty = workspaces.length === 0;
@@ -26,8 +28,8 @@ export function WorkspacesBoardColumn({
 		// read as items sitting in a column rather than floating on the canvas.
 		<div
 			className={cn(
-				"@container flex w-[280px] flex-col rounded-lg bg-muted/30",
-				isEmpty ? "min-w-11 shrink" : "min-w-[280px] shrink-0",
+				"@container flex w-[280px] flex-col rounded-lg",
+				isEmpty ? "min-w-11 shrink" : "min-w-[280px] shrink-0 bg-muted/30",
 			)}
 		>
 			<div
@@ -52,7 +54,10 @@ export function WorkspacesBoardColumn({
 			>
 				{workspaces.map((workspace) => (
 					<li key={workspace.id}>
-						<WorkspacesBoardCard workspace={workspace} />
+						<WorkspacesBoardCard
+							workspace={workspace}
+							showProject={showProject}
+						/>
 					</li>
 				))}
 			</ul>
