@@ -9,12 +9,17 @@ import * as ImagePicker from "expo-image-picker";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 import {
+	type AttachmentCandidate,
 	createAttachmentId,
-	documentAssetToAttachment,
-	imageAssetToAttachment,
+	documentAssetCandidate,
+	imageAssetCandidate,
 	type PromptInputAttachmentInput,
 } from "@/components/ai-elements/prompt-input";
-import { attachmentSize } from "@/lib/attachments/attachmentFile";
+import {
+	attachmentSize,
+	discardAttachmentFile,
+} from "@/lib/attachments/attachmentFile";
+import { swapPrepared } from "@/lib/attachments/swapPrepared";
 import {
 	cancelAttachmentUpload,
 	startAttachmentUploads,
@@ -83,64 +88,127 @@ export function useComposerDraft(key: string) {
 		[key],
 	);
 
+	const room = useCallback(
+		() =>
+			Math.max(
+				0,
+				MAX_ATTACHMENTS -
+					(useComposerDraftsStore.getState().draftsByKey[key]?.attachments
+						.length ?? 0),
+			),
+		[key],
+	);
+
+	const alertFull = useCallback(
+		() =>
+			Alert.alert(
+				t({
+					message: `You can attach up to ${MAX_ATTACHMENTS} files`,
+				}),
+			),
+		[t],
+	);
+
+	const alertTooLarge = useCallback(
+		() =>
+			Alert.alert(
+				t({
+					message: "Attachment is too large",
+				}),
+				t({
+					message: `Each attachment is at most ${formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)} MB.`,
+				}),
+			),
+		[t],
+	);
+
 	// Enforced here rather than at send: this is the one funnel every source
 	// goes through (both pickers, the camera, the native sheet, paste), and a
 	// file the composer cannot send is better refused while the user is still
 	// looking at the picker than after they have written a message around it.
 	const add = useCallback(
-		(items: PromptInputAttachmentInput[], source: AttachmentSource) => {
+		async (items: AttachmentCandidate[], source: AttachmentSource) => {
 			if (items.length === 0) return;
 
+			// A candidate with `prepare` is measured once it is ready: what it
+			// shows meanwhile is not what is sent.
 			const sized = items.filter(
-				(item) => sizeOf(item) <= MAX_ATTACHMENT_BYTES,
+				(item) => item.prepare || sizeOf(item) <= MAX_ATTACHMENT_BYTES,
 			);
 			// From the store, not the rendered list: two adds in one tick — a
 			// paste landing while a picker returns — would both measure the
 			// same stale count and together overshoot the cap, which the
 			// host then refuses once the uploads have already run.
-			const held =
-				useComposerDraftsStore.getState().draftsByKey[key]?.attachments
-					.length ?? 0;
-			const capacity = Math.max(0, MAX_ATTACHMENTS - held);
-			const accepted = sized.slice(0, capacity);
+			const accepted = sized.slice(0, room());
 
 			// One reason, size first: it names a specific file the user chose,
 			// where the count is about the tray as a whole. Two alerts in a row
 			// would only bury the more useful one.
-			if (sized.length < items.length) {
-				Alert.alert(
-					t({
-						message: "Attachment is too large",
-					}),
-					t({
-						message: `Each attachment is at most ${formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)} MB.`,
-					}),
-				);
-			} else if (accepted.length < sized.length) {
-				Alert.alert(
-					t({
-						message: `You can attach up to ${MAX_ATTACHMENTS} files`,
-					}),
-				);
-			}
+			if (sized.length < items.length) alertTooLarge();
+			else if (accepted.length < sized.length) alertFull();
 			if (accepted.length === 0) return;
 
-			const withIds = accepted.map((item) => ({
-				...item,
-				id: createAttachmentId(),
+			const held = accepted.map(({ prepare, ...item }) => ({
+				item: { ...item, id: createAttachmentId() },
+				prepare,
 			}));
-			addForKey(key, withIds);
+			addForKey(
+				key,
+				held.map(({ item }) => item),
+			);
 			// Started here rather than at send: the upload then runs while the
 			// message is still being written, which on a large file is the
 			// whole difference in how the send feels.
-			startAttachmentUploads(key, withIds);
-			posthog.capture("attachment_added", {
-				source,
-				count: accepted.length,
-				composer: composerName(key),
-			});
+			startAttachmentUploads(
+				key,
+				held.filter(({ prepare }) => !prepare).map(({ item }) => item),
+			);
+
+			const unreadable: string[] = [];
+			let tooLarge = false;
+			let added = accepted.length;
+			await Promise.all(
+				held.map(async ({ item, prepare }) => {
+					if (!prepare) return;
+					const outcome = await swapPrepared(
+						key,
+						item,
+						prepare,
+						discardAttachmentFile,
+					);
+					if (outcome.status === "ready") {
+						if (sizeOf(outcome.item) <= MAX_ATTACHMENT_BYTES) {
+							startAttachmentUploads(key, [outcome.item]);
+							return;
+						}
+						removeForKey(key, item.id);
+						tooLarge = true;
+					} else if (outcome.status === "unreadable") {
+						unreadable.push(item.name ?? "");
+					}
+					added -= 1;
+				}),
+			);
+
+			if (unreadable.length > 0) {
+				Alert.alert(
+					t({
+						message: "Unable to read file",
+					}),
+					unreadable.filter(Boolean).join("\n") || undefined,
+				);
+			} else if (tooLarge) {
+				alertTooLarge();
+			}
+			if (added > 0) {
+				posthog.capture("attachment_added", {
+					source,
+					count: added,
+					composer: composerName(key),
+				});
+			}
 		},
-		[key, addForKey, t],
+		[key, addForKey, removeForKey, room, alertFull, alertTooLarge, t],
 	);
 
 	const remove = useCallback(
@@ -163,24 +231,24 @@ export function useComposerDraft(key: string) {
 	}, [key, clearForKey]);
 
 	const openImagePicker = useCallback(async () => {
+		const selectionLimit = room();
+		if (selectionLimit === 0) {
+			alertFull();
+			return false;
+		}
 		try {
 			const result = await ImagePicker.launchImageLibraryAsync({
 				allowsMultipleSelection: true,
+				selectionLimit,
 				mediaTypes: ["images"],
 				// Automatic, stacked over the attachments sheet, sometimes hides
 				// the picker's bottom bar.
 				presentationStyle:
 					ImagePicker.UIImagePickerPresentationStyle.PAGE_SHEET,
-				quality: 0.8,
+				quality: 1,
 			});
 			if (result.canceled) return false;
-			const items = await Promise.all(
-				result.assets.map(imageAssetToAttachment),
-			);
-			add(
-				items.filter((item) => item !== null),
-				"photos",
-			);
+			void add(result.assets.map(imageAssetCandidate), "photos");
 			return true;
 		} catch {
 			Alert.alert(
@@ -190,16 +258,13 @@ export function useComposerDraft(key: string) {
 			);
 			return false;
 		}
-	}, [add, t]);
+	}, [add, room, alertFull, t]);
 
 	const openFilePicker = useCallback(async () => {
 		try {
 			const result = await DocumentPicker.getDocumentAsync({ multiple: true });
 			if (result.canceled) return false;
-			add(
-				await Promise.all(result.assets.map(documentAssetToAttachment)),
-				"files",
-			);
+			void add(result.assets.map(documentAssetCandidate), "files");
 			return true;
 		} catch {
 			Alert.alert(

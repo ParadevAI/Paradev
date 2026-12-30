@@ -14,6 +14,14 @@ export const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
 export const MAX_CHAT_IMAGE_BYTES = 50 * 1024 * 1024;
 
+/**
+ * What a client fits an image inside before it attaches it. The model API
+ * rejects an image with a longer edge once a request holds many, and refuses
+ * one whose base64 is over 5 MiB.
+ */
+export const MAX_AGENT_IMAGE_EDGE = 2000;
+export const MAX_AGENT_IMAGE_BYTES = Math.floor((5 * 1024 * 1024 * 3) / 4);
+
 /** Per send, matching what the desktop terminal composer accepts. */
 export const MAX_ATTACHMENTS = 10;
 

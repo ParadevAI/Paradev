@@ -2,7 +2,6 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import * as DocumentPicker from "expo-document-picker";
 import { Image } from "expo-image";
-import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import {
 	ArrowUpIcon,
@@ -45,6 +44,8 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { Textarea } from "@/components/ui/textarea";
+import { discardAttachmentFile } from "@/lib/attachments/attachmentFile";
+import { fitImage, fittedFields } from "@/lib/attachments/fitImage";
 import { cn } from "@/lib/utils";
 
 export type ChatStatus = "submitted" | "streaming" | "ready" | "error";
@@ -59,6 +60,15 @@ export interface PromptInputAttachmentItem {
 }
 
 export type PromptInputAttachmentInput = Omit<PromptInputAttachmentItem, "id">;
+
+/**
+ * What a source hands the tray. With `prepare`, the fields are a stand-in
+ * shown while it runs, and what it resolves to is what is sent: null when the
+ * source cannot be read.
+ */
+export type AttachmentCandidate = PromptInputAttachmentInput & {
+	prepare?: () => Promise<PromptInputAttachmentInput | null>;
+};
 
 export interface AttachmentsContext {
 	attachments: PromptInputAttachmentItem[];
@@ -87,36 +97,37 @@ export const createAttachmentId = () => {
 	return `attachment-${Date.now()}-${attachmentIdCounter}`;
 };
 
-// The picker re-encodes JPEG/PNG (quality < 1), which already drops EXIF GPS;
-// HEIC and the rest arrive as original bytes and the agent API rejects HEIC.
+// A pick arrives as the original bytes (the picker runs at quality 1): EXIF GPS
+// included, often HEIC, which the agent API rejects.
 export const imageAssetToAttachment = async (
 	asset: ImagePicker.ImagePickerAsset,
 ): Promise<PromptInputAttachmentInput | null> => {
-	if (asset.mimeType === "image/jpeg" || asset.mimeType === "image/png") {
-		return {
-			mediaType: asset.mimeType,
-			name: asset.fileName ?? undefined,
-			size: asset.fileSize,
-			type: "image",
-			uri: asset.uri,
-		};
-	}
 	try {
-		const converted = await manipulateAsync(asset.uri, [], {
-			compress: 0.8,
-			format: SaveFormat.JPEG,
-		});
+		const fitted = await fitImage(
+			asset.uri,
+			asset.mimeType === "image/png" ? "png" : "jpeg",
+		);
+		discardAttachmentFile(asset.uri);
 		return {
-			mediaType: "image/jpeg",
-			name: asset.fileName?.replace(/\.[^.]+$/, ".jpg") ?? undefined,
+			...fittedFields(asset.fileName ?? undefined, fitted),
 			type: "image",
-			uri: converted.uri,
 		};
 	} catch {
 		// Never attach undecodable originals: they may carry EXIF GPS.
+		discardAttachmentFile(asset.uri);
 		return null;
 	}
 };
+
+export const imageAssetCandidate = (
+	asset: ImagePicker.ImagePickerAsset,
+): AttachmentCandidate => ({
+	mediaType: asset.mimeType,
+	name: asset.fileName ?? undefined,
+	type: "image",
+	uri: asset.uri,
+	prepare: () => imageAssetToAttachment(asset),
+});
 
 /** Formats UIImage decodes whose bytes can carry EXIF GPS. */
 const EXIF_IMAGE_TYPES = new Set([
@@ -129,23 +140,16 @@ const EXIF_IMAGE_TYPES = new Set([
 ]);
 
 // The document picker always hands back original bytes — EXIF GPS included.
-// PNG stays PNG for transparency.
 export const documentAssetToAttachment = async (
 	asset: DocumentPicker.DocumentPickerAsset,
 ): Promise<PromptInputAttachmentInput> => {
 	if (asset.mimeType && EXIF_IMAGE_TYPES.has(asset.mimeType)) {
 		try {
-			const png = asset.mimeType === "image/png";
-			const converted = await manipulateAsync(asset.uri, [], {
-				compress: png ? undefined : 0.8,
-				format: png ? SaveFormat.PNG : SaveFormat.JPEG,
-			});
-			return {
-				mediaType: png ? "image/png" : "image/jpeg",
-				name: png ? asset.name : asset.name.replace(/\.[^.]+$/, ".jpg"),
-				type: "image",
-				uri: converted.uri,
-			};
+			const fitted = await fitImage(
+				asset.uri,
+				asset.mimeType === "image/png" ? "png" : "jpeg",
+			);
+			return { ...fittedFields(asset.name, fitted), type: "image" };
 		} catch {
 			// Undecodable image bytes may carry EXIF GPS — hand them over as a
 			// plain file, not an image.
@@ -164,6 +168,20 @@ export const documentAssetToAttachment = async (
 		size: asset.size,
 		type: asset.mimeType?.startsWith("image/") ? "image" : "file",
 		uri: asset.uri,
+	};
+};
+
+export const documentAssetCandidate = (
+	asset: DocumentPicker.DocumentPickerAsset,
+): AttachmentCandidate => {
+	const rendered = asset.mimeType && EXIF_IMAGE_TYPES.has(asset.mimeType);
+	return {
+		mediaType: asset.mimeType,
+		name: asset.name,
+		size: asset.size,
+		type: asset.mimeType?.startsWith("image/") ? "image" : "file",
+		uri: asset.uri,
+		prepare: rendered ? () => documentAssetToAttachment(asset) : undefined,
 	};
 };
 
@@ -197,7 +215,7 @@ const useAttachmentsContextValue = (): AttachmentsContext => {
 				// the picker's bottom bar.
 				presentationStyle:
 					ImagePicker.UIImagePickerPresentationStyle.PAGE_SHEET,
-				quality: 0.8,
+				quality: 1,
 			});
 			if (result.canceled) {
 				return false;
