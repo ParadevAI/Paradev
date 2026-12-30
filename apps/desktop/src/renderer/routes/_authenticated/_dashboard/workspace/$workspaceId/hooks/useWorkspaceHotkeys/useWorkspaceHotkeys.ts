@@ -8,7 +8,7 @@ import {
 	type WorkspaceStore,
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
-import { useHotkey } from "renderer/hotkeys";
+import { PLATFORM, type Platform, useHotkey } from "renderer/hotkeys";
 import { cycleActiveTab } from "renderer/routes/_authenticated/_dashboard/utils/cycleActiveTab";
 import { replaceNewTabPane } from "renderer/routes/_authenticated/_dashboard/utils/replaceNewTabPane";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -34,7 +34,7 @@ import type { TerminalLauncher } from "../useTerminalLauncher";
 
 export function splitRight(
 	state: WorkspaceStore<PaneViewerData>,
-	kind: "chat" | "terminal",
+	platform: Platform,
 	openNewChat: OpenNewChat,
 	launcher: Pick<TerminalLauncher, "mint">,
 ) {
@@ -48,7 +48,7 @@ export function splitRight(
 			newPane,
 		});
 	};
-	if (kind === "chat") {
+	if (platform === "mac") {
 		void openNewChat(split);
 		return;
 	}
@@ -114,11 +114,6 @@ export function useWorkspaceHotkeys({
 		);
 		return true;
 	};
-
-	useTabShortcut("NEW_CHAT", (kind) => {
-		if (kind === "terminal") void addTerminalTab();
-		else void openNewChat();
-	});
 
 	useTabShortcut("NEW_GROUP", async () => {
 		if (replaceFocusedNewTab("terminal")) return;
@@ -254,8 +249,13 @@ export function useWorkspaceHotkeys({
 		});
 	});
 
-	useTabShortcut("SPLIT_RIGHT", (kind) => {
-		splitRight(getCloseTarget().store.getState(), kind, openNewChat, launcher);
+	useHotkey("SPLIT_RIGHT", () => {
+		splitRight(
+			getCloseTarget().store.getState(),
+			PLATFORM,
+			openNewChat,
+			launcher,
+		);
 	});
 
 	useHotkey("SPLIT_DOWN", () => {

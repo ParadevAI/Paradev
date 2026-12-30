@@ -582,7 +582,7 @@ export const HOTKEYS_REGISTRY = {
 	},
 	NEW_GROUP: {
 		key: {
-			mac: L("meta+shift+t"),
+			mac: L("ctrl+backquote"),
 			windows: L("ctrl+shift+t"),
 			linux: L("ctrl+shift+t"),
 		},

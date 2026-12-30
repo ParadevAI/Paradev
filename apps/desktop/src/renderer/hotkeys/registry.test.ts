@@ -52,12 +52,12 @@ function* allBindings(): Generator<{
 }
 
 describe("HOTKEYS_REGISTRY shape", () => {
-	it("binds New Chat to Cmd+T and New Terminal to Cmd+Shift+T on Mac", () => {
+	it("binds New Chat to Cmd+T and New Terminal to Control+backtick on Mac", () => {
 		expect(HOTKEYS_REGISTRY.NEW_CHAT.key.mac).toMatchObject({
 			chord: "meta+t",
 		});
 		expect(HOTKEYS_REGISTRY.NEW_GROUP.key.mac).toMatchObject({
-			chord: "meta+shift+t",
+			chord: "ctrl+backquote",
 		});
 	});
 

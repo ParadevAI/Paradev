@@ -1,10 +1,9 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { cleanup, fireEvent, render, renderHook } from "@testing-library/react";
 import { HOTKEYS, PLATFORM, useHotkeyOverridesStore } from "renderer/hotkeys";
-import { resolveBinding } from "renderer/hotkeys/utils/resolveBinding";
 import * as analytics from "renderer/lib/analytics";
 import { browserRuntimeRegistry } from "../usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
-import { shortcutPaneKind, useTabShortcut } from "./useTabShortcut";
+import { useTabShortcut } from "./useTabShortcut";
 
 const originalOverrides = useHotkeyOverridesStore.getState().overrides;
 
@@ -13,15 +12,11 @@ afterEach(() => {
 	useHotkeyOverridesStore.setState({ overrides: originalOverrides });
 });
 
-function pressT() {
-	const mac = PLATFORM === "mac";
-	const init = {
-		key: "t",
-		code: "KeyT",
-		metaKey: mac,
-		ctrlKey: !mac,
-		shiftKey: true,
-	};
+function pressNewTerminal() {
+	const init =
+		PLATFORM === "mac"
+			? { key: "`", code: "Backquote", ctrlKey: true }
+			: { key: "t", code: "KeyT", ctrlKey: true, shiftKey: true };
 	fireEvent.keyDown(document, init);
 	fireEvent.keyUp(document, init);
 }
@@ -39,7 +34,7 @@ test("New Terminal records the pane focused before the shortcut moves focus", ()
 	const input = getByRole("textbox");
 	input.focus();
 	renderHook(() => useTabShortcut("NEW_GROUP", () => input.blur()));
-	pressT();
+	pressNewTerminal();
 	expect(document.activeElement).not.toBe(input);
 	expect(track.mock.calls).toEqual([
 		[
@@ -63,7 +58,7 @@ test("a shortcut forwarded from the browser records its pane without its ID", ()
 		"getFocusedPaneId",
 	).mockReturnValue("private-pane");
 	renderHook(() => useTabShortcut("NEW_GROUP", () => {}));
-	pressT();
+	pressNewTerminal();
 	expect(track.mock.calls).toEqual([
 		[
 			"workspace_tab_shortcut_used",
@@ -81,7 +76,7 @@ test("a reassigned default still counts as the default binding", () => {
 		.getState()
 		.setOverride("NEW_GROUP", HOTKEYS.NEW_GROUP.key);
 	renderHook(() => useTabShortcut("NEW_GROUP", () => {}));
-	pressT();
+	pressNewTerminal();
 	expect(track.mock.calls[0]?.[1]?.is_default).toBe(true);
 });
 
@@ -94,13 +89,13 @@ test("only the remapped shortcut fires and its keys stay private", () => {
 		.getState()
 		.setOverride(
 			"NEW_CHAT",
-			PLATFORM === "mac" ? "meta+shift+t" : "ctrl+shift+t",
+			PLATFORM === "mac" ? "ctrl+backquote" : "ctrl+shift+t",
 		);
 	const open = mock(() => {});
 	renderHook(() => useTabShortcut("NEW_CHAT", open));
 	fireEvent.keyDown(document, { key: "a", code: "KeyA" });
 	fireEvent.keyUp(document, { key: "a", code: "KeyA" });
-	pressT();
+	pressNewTerminal();
 	expect(open).toHaveBeenCalledTimes(1);
 	expect(track.mock.calls).toEqual([
 		[
@@ -114,88 +109,42 @@ test("only the remapped shortcut fires and its keys stay private", () => {
 	]);
 });
 
-test("a saved Mac chat shortcut opens only chat after upgrading", () => {
-	using _track = spyOn(analytics, "track").mockImplementation(() => {});
-	const overrides = {
-		NEW_CHAT: { version: 2, mode: "logical", chord: "meta+shift+t" },
-	} as const;
-	expect(resolveBinding("NEW_GROUP", overrides, null, "mac")).toMatchObject({
-		chord: "meta+t",
-	});
-	useHotkeyOverridesStore.setState({ overrides });
-	const open = mock(() => {});
-	renderHook(() => {
-		useTabShortcut("NEW_CHAT", open);
-		useTabShortcut("NEW_GROUP", open);
-	});
-	const init = { key: "t", code: "KeyT", metaKey: true, shiftKey: true };
-	fireEvent.keyDown(document, init);
-	fireEvent.keyUp(document, init);
-	expect(open).toHaveBeenCalledTimes(1);
-	expect(open).toHaveBeenCalledWith("chat");
-});
-
 test("shortcuts keep working without tracking before and after the study", () => {
 	using clock = spyOn(Date, "now");
 	using track = spyOn(analytics, "track").mockImplementation(() => {});
 	const open = mock(() => {});
 	renderHook(() => useTabShortcut("NEW_GROUP", open));
 	clock.mockReturnValue(Date.parse("2026-12-29T23:59:59Z"));
-	pressT();
+	pressNewTerminal();
 	clock.mockReturnValue(Date.parse("2027-01-13T00:00:00Z"));
-	pressT();
+	pressNewTerminal();
 	expect(open).toHaveBeenCalledTimes(2);
 	expect(track).not.toHaveBeenCalled();
 });
 
-test("default Mac New Chat and Split Right follow terminal focus", () => {
-	for (const id of ["NEW_CHAT", "SPLIT_RIGHT"] as const) {
-		expect(shortcutPaneKind(id, "mac", "terminal")).toBe("terminal");
-		expect(shortcutPaneKind(id, "mac", "chat")).toBe("chat");
-		expect(shortcutPaneKind(id, "mac", "file")).toBe("chat");
-	}
-	expect(shortcutPaneKind("NEW_CHAT", "mac", "none")).toBe("chat");
-	expect(shortcutPaneKind("NEW_GROUP", "mac", "chat")).toBe("terminal");
-});
-
-test("an explicit Mac chat binding keeps opening chat when it becomes the default", () => {
-	useHotkeyOverridesStore.getState().setOverride("NEW_CHAT", {
-		version: 2,
-		mode: "logical",
-		chord: "meta+t",
-	});
-	expect(shortcutPaneKind("NEW_CHAT", "mac", "terminal")).toBe("chat");
-});
-
-test("a remapped Split Right keeps opening a terminal", () => {
-	useHotkeyOverridesStore.getState().setOverride("SPLIT_RIGHT", "meta+shift+x");
-	expect(shortcutPaneKind("SPLIT_RIGHT", "mac", "chat")).toBe("terminal");
-});
-
-test("non-Mac bindings keep their original actions", () => {
-	for (const platform of ["windows", "linux"] as const) {
-		expect(shortcutPaneKind("NEW_CHAT", platform, "terminal")).toBe("chat");
-		expect(shortcutPaneKind("SPLIT_RIGHT", platform, "chat")).toBe("terminal");
-	}
-});
-
-test("Split Right does not count as opening a tab", () => {
-	using _clock = spyOn(Date, "now").mockReturnValue(
-		Date.parse("2027-01-01T00:00:00Z"),
+test("New Chat from a terminal only opens chat", () => {
+	using _track = spyOn(analytics, "track").mockImplementation(() => {});
+	const { getByRole } = render(
+		<div data-pane-kind="terminal">
+			<textarea />
+		</div>,
 	);
-	using track = spyOn(analytics, "track").mockImplementation(() => {});
-	const open = mock(() => {});
-	renderHook(() => useTabShortcut("SPLIT_RIGHT", open));
-	const mac = PLATFORM === "mac";
-	const init = {
-		key: "d",
-		code: "KeyD",
-		metaKey: mac,
-		ctrlKey: !mac,
-		shiftKey: !mac,
-	};
-	fireEvent.keyDown(document, init);
-	fireEvent.keyUp(document, init);
-	expect(open).toHaveBeenCalledWith(mac ? "chat" : "terminal");
-	expect(track).not.toHaveBeenCalled();
+	getByRole("textbox").focus();
+	const chat = mock(() => {});
+	const terminal = mock(() => {});
+	renderHook(() => {
+		useTabShortcut("NEW_CHAT", chat);
+		useTabShortcut("NEW_GROUP", terminal);
+	});
+	const init =
+		PLATFORM === "mac"
+			? { key: "t", code: "KeyT", metaKey: true }
+			: { key: "j", code: "KeyJ", ctrlKey: true, shiftKey: true, altKey: true };
+	for (const type of ["keydown", "keyup"]) {
+		const event = new KeyboardEvent(type, { ...init, bubbles: true });
+		event.getModifierState = () => false;
+		fireEvent(document, event);
+	}
+	expect(chat).toHaveBeenCalledTimes(1);
+	expect(terminal).not.toHaveBeenCalled();
 });

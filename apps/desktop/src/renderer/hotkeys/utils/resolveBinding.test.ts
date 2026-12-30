@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { bindingToDispatchChord } from "./binding";
 import { resolveBinding } from "./resolveBinding";
 
-test("keeps the previous Mac tab keys when a saved binding owns Shift+Cmd+T", () => {
-	const overrides = { NEW_BROWSER: "shift+meta+t" };
+test("keeps the previous Mac tab keys when a saved binding owns Control+backtick", () => {
+	const overrides = { NEW_BROWSER: "ctrl+backquote" };
 	expect(resolveBinding("NEW_GROUP", overrides, null, "mac")).toMatchObject({
 		chord: "meta+t",
 	});
@@ -21,11 +21,11 @@ test("uses only unclaimed shortcuts when both chat keys are taken", () => {
 });
 
 test("checks a physical override against the active layout", () => {
-	const overrides = { NEW_CHAT: "meta+shift+k" };
-	const layout = new Map([["KeyK", "t"]]);
+	const overrides = { NEW_CHAT: "ctrl+k" };
+	const layout = new Map([["KeyK", "`"]]);
 	const terminal = resolveBinding("NEW_GROUP", overrides, layout, "mac");
-	expect(bindingToDispatchChord(terminal, layout)).toBe("meta+k");
+	expect(bindingToDispatchChord(terminal, layout)).toBe("meta+t");
 	expect(resolveBinding("NEW_GROUP", overrides, null, "mac")).toMatchObject({
-		chord: "meta+shift+t",
+		chord: "ctrl+backquote",
 	});
 });
