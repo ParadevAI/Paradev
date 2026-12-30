@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
-import { SIGN_IN_AGENTS } from "../../../constants";
+import { SIGN_IN_AGENTS } from "@/screens/(authenticated)/utils/signInAgents";
 import { CredentialForm } from "./CredentialForm";
 
 const [claude] = SIGN_IN_AGENTS;

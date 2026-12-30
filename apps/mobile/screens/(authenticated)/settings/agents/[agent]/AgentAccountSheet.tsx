@@ -14,7 +14,7 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { openUrl } from "@/lib/open-url";
 import { apiClient } from "@/lib/trpc/client";
 import { useAgentCredentials } from "@/screens/(authenticated)/hooks/useAgentCredentials";
-import { signInAgent } from "../constants";
+import { signInAgent } from "@/screens/(authenticated)/utils/signInAgents";
 import { credentialSummary } from "../utils/credentialSummary";
 import { ChatgptSignIn } from "./components/ChatgptSignIn";
 import { ConnectedAccount } from "./components/ConnectedAccount";

@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { openUrl } from "@/lib/open-url";
-import type { SignInAgent } from "../../../constants";
+import type { SignInAgent } from "@/screens/(authenticated)/utils/signInAgents";
 
 const SETUP_TOKEN_COMMAND = "claude setup-token";
 

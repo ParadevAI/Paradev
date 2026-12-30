@@ -1,7 +1,7 @@
 import { presetForAnyHarness } from "@superset/chat/core";
 import type { ChatSession } from "@superset/chat/react";
 import { useRouter } from "expo-router";
-import { signInAgent } from "@/screens/(authenticated)/settings/agents/constants";
+import { signInAgent } from "@/screens/(authenticated)/utils/signInAgents";
 import type { useChatRecovery } from "../../../../hooks/useChatRecovery";
 import { latestTurn } from "../../../../hooks/useChatRecovery/utils/turnRecovery";
 import { TurnFailureNotice } from "./components/TurnFailureNotice";

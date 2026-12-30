@@ -9,7 +9,7 @@ import { AGENT_ICONS } from "@/lib/agent-icons";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
 import { ListRowValue } from "@/screens/(authenticated)/components/ListRowValue";
 import { useAgentCredentials } from "@/screens/(authenticated)/hooks/useAgentCredentials";
-import { SIGN_IN_AGENTS } from "./constants";
+import { SIGN_IN_AGENTS } from "@/screens/(authenticated)/utils/signInAgents";
 import { credentialSummary } from "./utils/credentialSummary";
 
 export function AgentsSettingsScreen() {
