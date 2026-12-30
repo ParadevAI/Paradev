@@ -153,11 +153,11 @@ export function createChatSync(args: {
 			let bytes = 0;
 			let hasMore = false;
 			for (const row of unpushed) {
+				hasMore = events.length === batchEvents;
+				if (hasMore) break;
 				const event = prepareEventForCloud(JSON.parse(row.eventJson));
 				bytes += eventBytes(event);
-				hasMore =
-					events.length === batchEvents ||
-					(events.length > 0 && bytes > MAX_PUSH_BYTES);
+				hasMore = events.length > 0 && bytes > MAX_PUSH_BYTES;
 				if (hasMore) break;
 				events.push({ seq: row.seq, ts: row.ts, event });
 			}
