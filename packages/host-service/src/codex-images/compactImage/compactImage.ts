@@ -67,7 +67,11 @@ async function writeCopy(
 	// The system can empty its temporary folder while this process runs.
 	await mkdir(dir, { recursive: true, mode: 0o700 });
 	await removeOld(dir);
-	const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+	const hash = createHash("sha256")
+		.update(original)
+		.update(bytes)
+		.digest("hex")
+		.slice(0, 12);
 	const name = basename(original, extname(original)).slice(0, MAX_NAME_LENGTH);
 	const copy = join(dir, `${name}-${hash}.${EXTENSIONS[format]}`);
 	await writeFile(copy, bytes, { mode: 0o600 });

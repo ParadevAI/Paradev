@@ -41,7 +41,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
-			...(entry.binary === "codex" ? { mapItem: withOriginalPath } : {}),
+			...(entry.binary === "codex"
+				? { mapItem: withOriginalPath(options.cwd) }
+				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
 			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
