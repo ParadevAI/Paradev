@@ -3,14 +3,19 @@ import { structuredPatch } from "diff";
 
 type DiffToolContent = Extract<ToolContent, { type: "diff" }>;
 
+export interface DiffStats {
+	additions: number;
+	deletions: number;
+}
+
 export interface DiffText {
 	/** One line per diff line, each starting with "+", "-" or a space. */
 	text: string;
 	/** Null when the two sides were too different to compare line by line. */
-	stats: { additions: number; deletions: number } | null;
+	stats: DiffStats | null;
 }
 
-export const HUNK_GAP = "⋯";
+const HUNK_GAP = "⋯";
 
 const MAX_PATCH_CHARS = 400_000;
 const MAX_EDIT_LENGTH = 500;
@@ -52,4 +57,17 @@ export function diffText(content: DiffToolContent): DiffText {
 		text: hunks.map((lines) => lines.join("\n")).join(`\n${HUNK_GAP}\n`),
 		stats: { additions: count("+"), deletions: count("-") },
 	};
+}
+
+/** The lines a call changed over all its diffs; null when one of them has no count. */
+export function diffStats(content: readonly ToolContent[]): DiffStats | null {
+	const total: DiffStats = { additions: 0, deletions: 0 };
+	for (const part of content) {
+		if (part.type !== "diff") continue;
+		const { stats } = diffText(part);
+		if (!stats) return null;
+		total.additions += stats.additions;
+		total.deletions += stats.deletions;
+	}
+	return total;
 }

@@ -1,4 +1,1 @@
-export {
-	type RequestItemBodies,
-	useChatActivityStore,
-} from "./chatActivityStore";
+export { useChatActivityStore } from "./chatActivityStore";

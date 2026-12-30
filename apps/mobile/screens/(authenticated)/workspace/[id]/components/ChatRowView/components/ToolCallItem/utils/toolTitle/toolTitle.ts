@@ -1,10 +1,10 @@
 import {
+	commandTitle,
 	type FileChange,
 	fileChangeOf,
 	type ShellIntent,
 	toolCallCommand,
 	toolCallIntent,
-	unwrapShellCommand,
 } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { toolCallTitle } from "../../../../../../utils/toolCallTitle";
@@ -22,11 +22,5 @@ export function toolTitle(item: ToolCall): ToolTitle {
 	const intent = toolCallIntent(item);
 	if (intent) return { kind: "intent", intent };
 	const command = item.toolKind === "execute" ? toolCallCommand(item) : null;
-	return {
-		kind: "text",
-		text:
-			command && text.endsWith(command)
-				? text.slice(0, -command.length) + unwrapShellCommand(command)
-				: text,
-	};
+	return { kind: "text", text: command ? commandTitle(text, command) : text };
 }

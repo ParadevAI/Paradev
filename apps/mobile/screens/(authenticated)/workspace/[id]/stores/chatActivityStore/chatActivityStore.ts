@@ -1,7 +1,6 @@
+import type { RequestItemBodies } from "@superset/chat/react";
 import { create } from "zustand";
 import type { ChatRow } from "../../utils/chatRows";
-
-export type RequestItemBodies = (itemIds: readonly string[]) => void;
 
 interface ChatActivityStore {
 	openKey: string | null;

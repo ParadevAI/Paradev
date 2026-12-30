@@ -3,13 +3,15 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type FileChange,
-	fileName,
+	pathLabel,
 	type ShellIntent,
 	type ShellVerb,
 } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { View } from "react-native";
 import { Text } from "@/components/ui/text";
+import { Diffstat } from "../../../../../Diffstat";
+import type { DiffStats } from "../../utils/diffText";
 import { toolTitle } from "../../utils/toolTitle";
 
 type Verb = { running: MessageDescriptor; settled: MessageDescriptor };
@@ -52,16 +54,17 @@ const SHELL_VERBS: Record<ShellVerb, Verb> = {
 	},
 };
 
-const ABSOLUTE_PATH = /^(?:[a-zA-Z]:)?[\\/~]/;
-
 function intentTarget({ query, path, startLine }: ShellIntent): string {
-	if (query) return query;
-	if (!path) return "";
-	const shown = ABSOLUTE_PATH.test(path) ? fileName(path) : path;
-	return startLine === undefined ? shown : `${shown}:${startLine}`;
+	return query ?? (path ? pathLabel(path, startLine) : "");
 }
 
-export function ToolCallTitle({ item }: { item: ToolCall }) {
+export function ToolCallTitle({
+	item,
+	stats,
+}: {
+	item: ToolCall;
+	stats: DiffStats | null;
+}) {
 	const { i18n } = useLingui();
 	const title = toolTitle(item);
 	if (title.kind === "text") {
@@ -100,6 +103,11 @@ export function ToolCallTitle({ item }: { item: ToolCall }) {
 				>
 					<Trans>in {intent.path}</Trans>
 				</Text>
+			) : null}
+			{stats ? (
+				<View className="shrink-0">
+					<Diffstat {...stats} className="text-xs" />
+				</View>
 			) : null}
 		</View>
 	);

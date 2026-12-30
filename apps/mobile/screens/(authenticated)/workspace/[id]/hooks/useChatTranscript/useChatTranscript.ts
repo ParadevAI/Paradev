@@ -3,13 +3,10 @@ import {
 	type OutboxEntry,
 	type SessionSnapshot,
 } from "@superset/chat/core";
-import { useTimeline } from "@superset/chat/react";
+import { type RequestItemBodies, useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-	type RequestItemBodies,
-	useChatActivityStore,
-} from "../../stores/chatActivityStore";
+import { useChatActivityStore } from "../../stores/chatActivityStore";
 import {
 	type ChatRow,
 	chatRows,

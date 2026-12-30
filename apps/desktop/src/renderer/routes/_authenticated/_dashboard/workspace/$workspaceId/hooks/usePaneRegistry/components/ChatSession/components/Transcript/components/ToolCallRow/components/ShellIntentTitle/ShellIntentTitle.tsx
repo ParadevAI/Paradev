@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	fileName,
 	intentLocation,
+	pathLabel,
 	type ShellIntent,
 } from "@superset/chat/core";
 import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
@@ -87,14 +88,7 @@ function PathChip({
 }) {
 	const { openLink } = useChatPaneActions();
 	const target = line === undefined ? location : `${location}:${line}`;
-	const typed = line === undefined ? path : `${path}:${line}`;
-	// An absolute path is mostly the checkout's own prefix; the name is what
-	// the row has room for, as on an edit chip. The full path is the tooltip.
-	const shown = /^(?:[a-zA-Z]:)?[\\/~]/.test(path)
-		? line === undefined
-			? fileName(path)
-			: `${fileName(path)}:${line}`
-		: typed;
+	const shown = pathLabel(path, line);
 	const openable = openLink !== undefined && isLocalPathText(target);
 	const icon = (
 		<FileIcon

@@ -36,8 +36,35 @@ export const Search: Story = { args: { item: SEARCH_CALLERS } };
 /** The row counts the lines; open it for the removed and added lines. */
 export const Edit: Story = { args: { item: EDIT_ROUTER } };
 
+/** A name that does not fit is cut, and the line counts stay in view. */
+export const EditLongName: Story = {
+	args: {
+		item: toolCall("tool-edit-long-name", {
+			title: "Edit OrganizationNotificationPreferencesPanel.tsx",
+			toolKind: "edit",
+			content: [
+				{
+					type: "diff",
+					path: "packages/workspace-settings/src/components/OrganizationNotificationPreferencesPanel/OrganizationNotificationPreferencesPanel.tsx",
+					oldText: "if (!token) return null;",
+					newText: "if (!token) throw new AuthError(401);",
+				},
+			],
+		}),
+	},
+};
+
+/** Output the host has not sent yet: the plain title, and nothing to open. */
+export const OutputNotLoaded: Story = {
+	args: {
+		item: { ...TYPECHECK_FAILED, content: [], bodyOmitted: true },
+	},
+};
+
 /** Spinner and running time while the command runs. */
-export const Running: Story = { args: { item: RUN_TESTS_RUNNING } };
+export const Running: Story = {
+	args: { item: { ...RUN_TESTS_RUNNING, startedAtMs: Date.now() - 19_000 } },
+};
 
 export const Failed: Story = { args: { item: TYPECHECK_FAILED } };
 

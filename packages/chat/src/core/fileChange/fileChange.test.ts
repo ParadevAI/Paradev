@@ -5,6 +5,7 @@ import {
 	fileChangeKind,
 	fileChangeOf,
 	fileName,
+	pathLabel,
 } from "./fileChange";
 
 function call(
@@ -143,4 +144,11 @@ describe("changedPaths", () => {
 			),
 		).toEqual(["/repo/src/a.ts", "/repo/src/b.ts"]);
 	});
+});
+
+test("a label keeps a relative path and cuts an absolute one to its name", () => {
+	expect(pathLabel("src/login.ts", 12)).toBe("src/login.ts:12");
+	expect(pathLabel("/repo/src/login.ts")).toBe("login.ts");
+	expect(pathLabel("C:\\repo\\login.ts", 3)).toBe("login.ts:3");
+	expect(pathLabel("~/notes.md")).toBe("notes.md");
 });

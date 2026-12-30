@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { diffText } from "./diffText";
+import { diffStats, diffText } from "./diffText";
 
 const diff = (oldText: string | null, newText: string, deleted?: boolean) =>
 	diffText({ type: "diff", path: "a.ts", oldText, newText, deleted });
@@ -29,4 +29,13 @@ test("a rewrite too large to compare still shows both sides, without a count", (
 	expect(stats).toBeNull();
 	expect(text.startsWith("-old0\n")).toBe(true);
 	expect(text.endsWith("\n+new599")).toBe(true);
+});
+
+test("the count of a file edited in several places covers every place", () => {
+	const place = (oldText: string, newText: string) =>
+		({ type: "diff", path: "a.ts", oldText, newText }) as const;
+	expect(diffStats([place("a\n", "A\n"), place("b\n", "b\nc\nd\n")])).toEqual({
+		additions: 3,
+		deletions: 1,
+	});
 });

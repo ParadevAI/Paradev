@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import {
+	commandTitle,
 	fileChangeOf,
 	isCodexMcpTitle,
 	mcpServerOf,
@@ -8,7 +9,6 @@ import {
 	type ShellVerb,
 	toolCallCommand,
 	toolCallIntent,
-	unwrapShellCommand,
 } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
@@ -113,8 +113,8 @@ export function toolTitle(
 	const label =
 		running && execute && item.title === "Terminal"
 			? t(msg({ message: "Running" }))
-			: shell && titleIsCommand
-				? item.title.slice(0, -shell.length) + unwrapShellCommand(shell)
+			: shell
+				? commandTitle(item.title, shell)
 				: item.title;
 	return {
 		label,

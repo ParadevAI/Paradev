@@ -1,1 +1,1 @@
-export { type DiffText, diffText, HUNK_GAP } from "./diffText";
+export { type DiffStats, diffStats, diffText } from "./diffText";

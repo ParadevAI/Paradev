@@ -22,14 +22,13 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { isRawMcpTitle } from "../../../../utils/toolCallTitle";
-import { Diffstat } from "../../../Diffstat";
 import { ToolStatusLabel } from "../ToolStatusLabel";
 import { hasPluginIcon, PluginIcon } from "./components/PluginIcon";
 import { RunningTime } from "./components/RunningTime";
 import { TextContent } from "./components/TextContent";
 import { ToolCallTitle } from "./components/ToolCallTitle";
 import { ToolContentList } from "./components/ToolContentList";
-import { diffText } from "./utils/diffText";
+import { diffStats } from "./utils/diffText";
 
 const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 	read: FileText,
@@ -45,10 +44,9 @@ const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 
 export function ToolCallItem({ item }: { item: ToolCall }) {
 	useItemBody(item);
-	const diff = item.content.find((content) => content.type === "diff");
 	const stats = useMemo(
-		() => (diff && fileChangeOf(item) ? diffText(diff).stats : null),
-		[diff, item],
+		() => (fileChangeOf(item) ? diffStats(item.content) : null),
+		[item],
 	);
 	const command =
 		item.toolKind === "execute" &&
@@ -61,13 +59,7 @@ export function ToolCallItem({ item }: { item: ToolCall }) {
 
 	return (
 		<ToolCallRow
-			description={
-				stats ? (
-					<Diffstat {...stats} className="text-xs" />
-				) : server && !branded ? (
-					server.name
-				) : undefined
-			}
+			description={server && !branded ? server.name : undefined}
 			icon={ICON_BY_KIND[effectiveToolKind(item)] ?? Wrench}
 			leading={branded ? <PluginIcon pluginName={branded.name} /> : undefined}
 			isPending={item.status === "running"}
@@ -78,7 +70,7 @@ export function ToolCallItem({ item }: { item: ToolCall }) {
 					<ToolStatusLabel status={item.status} />
 				)
 			}
-			title={<ToolCallTitle item={item} />}
+			title={<ToolCallTitle item={item} stats={stats} />}
 		>
 			{command || item.content.length > 0 ? (
 				<View className="gap-2 py-1 pl-3">
