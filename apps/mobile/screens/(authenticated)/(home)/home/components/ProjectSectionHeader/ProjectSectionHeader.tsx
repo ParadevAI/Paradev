@@ -8,7 +8,6 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { useTheme } from "@/hooks/useTheme";
-import { cn } from "@/lib/utils";
 import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
 import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
@@ -26,7 +25,6 @@ interface ProjectSectionHeaderProps {
 	onNewWorkspace?: () => void;
 	/** The most urgent state of the rows a collapsed project hides. */
 	attention?: TerminalAttention | null;
-	afterLabel?: boolean;
 }
 
 export function ProjectSectionHeader({
@@ -38,7 +36,6 @@ export function ProjectSectionHeader({
 	onToggle,
 	onNewWorkspace,
 	attention,
-	afterLabel = false,
 }: ProjectSectionHeaderProps) {
 	const attentionLabel = useAttentionLabel();
 	const { t } = useLingui();
@@ -49,9 +46,7 @@ export function ProjectSectionHeader({
 		// The collapse target and the "+" are siblings on purpose: a control
 		// nested inside an accessible Pressable is folded into its parent and
 		// VoiceOver never reaches it.
-		<View
-			className={cn("flex-row items-center px-4", afterLabel ? "pt-1" : "pt-4")}
-		>
+		<View className="bg-background flex-row items-center rounded-xl px-4">
 			<Pressable
 				onPress={onToggle}
 				accessibilityRole="button"

@@ -91,8 +91,11 @@ export function WorkspaceContextMenu({
 		hostUrl !== null &&
 		(workspace.hostType === "local-device" || workspace.hostIsOnline);
 	const isUserArchived = !isCloud && workspace.archiveReason === "user";
-	const canRestore = isArchived && (isCloud || isUserArchived);
-	const canDelete = isUserArchived;
+	const canRestore =
+		workspace.isCreatedByCurrentUser &&
+		isArchived &&
+		(isCloud || isUserArchived);
+	const canDelete = workspace.isCreatedByCurrentUser && isUserArchived;
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
 	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
@@ -329,13 +332,15 @@ export function WorkspaceContextMenu({
 										<Trans>Show on Sidebar</Trans>
 									</ContextMenuItem>
 								)}
-								<ContextMenuSeparator />
+								{workspace.isCreatedByCurrentUser && <ContextMenuSeparator />}
 							</>
 						) : null}
-						<ContextMenuItem onSelect={archive}>
-							<LuArchive className="size-4" />
-							<Trans>Archive</Trans>
-						</ContextMenuItem>
+						{workspace.isCreatedByCurrentUser && (
+							<ContextMenuItem onSelect={archive}>
+								<LuArchive className="size-4" />
+								<Trans>Archive</Trans>
+							</ContextMenuItem>
+						)}
 					</>
 				)}
 				{isArchived && canDelete ? (

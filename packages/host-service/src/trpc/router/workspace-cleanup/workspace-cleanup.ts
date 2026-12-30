@@ -22,6 +22,7 @@ import { disposeSessionsByWorkspaceId } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import type { GitTaskEnv } from "../../../workers/tasks/git";
 import {
+	assertWorkspaceOwner,
 	isUserArchived,
 	notTombstoned,
 	type TombstoneReason,
@@ -118,6 +119,7 @@ export interface DestroyWorkspaceInput {
 	teardownMode: "blocking" | "best-effort" | "skip";
 	/** Delete only if the row is still the user archive stamped at this time. */
 	expectedArchivedAt?: number;
+	expectedOwnerId?: string;
 	retentionUnchanged?: () => boolean;
 	/**
 	 * Save a worktree's uncommitted changes to `archivedChangesRef` before
@@ -170,6 +172,7 @@ export const workspaceCleanupRouter = router({
 				ctx,
 				input.workspaceId,
 			);
+			if (local) assertWorkspaceOwner(local, ctx.userId);
 			// Nothing on disk goes away with a local workspace, so there is
 			// no uncommitted or unpushed work to warn about losing.
 			if (!local || sharesProjectCheckout) {
@@ -274,7 +277,7 @@ export const workspaceCleanupRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) =>
-			destroyWorkspace(ctx, {
+			destroyOwnedWorkspace(ctx, {
 				workspaceId: input.workspaceId,
 				deleteBranch: input.deleteBranch,
 				force: input.force,
@@ -282,6 +285,15 @@ export const workspaceCleanupRouter = router({
 			}),
 		),
 });
+
+export async function destroyOwnedWorkspace(
+	ctx: HostServiceContext,
+	input: DestroyWorkspaceInput,
+) {
+	const row = getLocalWorkspace(ctx.db, input.workspaceId);
+	if (row) assertWorkspaceOwner(row, ctx.userId);
+	return destroyWorkspace(ctx, { ...input, expectedOwnerId: ctx.userId });
+}
 
 export async function destroyWorkspace(
 	ctx: HostServiceContext,
@@ -346,12 +358,16 @@ async function runDestroy(
 	// project, no PRs; reason is always "deleted"), and session folder
 	// names are claimed against ALL rows including tombstones, so a
 	// tombstone's path can't be reused.
+	if (local && input.expectedOwnerId !== undefined)
+		assertWorkspaceOwner(local, input.expectedOwnerId);
 	if (input.expectedArchivedAt !== undefined) {
 		const current = getLocalWorkspace(ctx.db, input.workspaceId);
 		if (
 			!current ||
 			!isUserArchived(current) ||
 			current.archivedAt !== input.expectedArchivedAt ||
+			(input.expectedOwnerId !== undefined &&
+				current.createdByUserId !== input.expectedOwnerId) ||
 			input.retentionUnchanged?.() === false
 		) {
 			throw new TRPCError({

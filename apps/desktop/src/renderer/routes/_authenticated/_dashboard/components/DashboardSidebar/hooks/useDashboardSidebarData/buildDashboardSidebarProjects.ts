@@ -50,6 +50,7 @@ export interface SidebarSectionInput {
 }
 
 export interface SidebarWorkspaceInput {
+	isMine?: boolean | null;
 	id: string;
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
@@ -128,7 +129,7 @@ function decorateSidebarWorkspace(
 		taskId: workspace.taskId,
 		isPinned: workspace.pinnedAt != null,
 		pendingTransaction: workspace.pendingTransaction,
-		isMine: null,
+		isMine: workspace.isMine ?? null,
 		creator: null,
 		sandbox: null,
 	};
