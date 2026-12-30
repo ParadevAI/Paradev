@@ -662,7 +662,6 @@ export class PullRequestRuntimeManager {
 		}
 
 		const existing = this.findPullRequestRow(repo, pullRequest.number);
-		const existingChecks = parseChecksJson(existing?.checksJson ?? null);
 		const now = Date.now();
 		const isDraft = pullRequest.isDraft ?? false;
 		const rowId = this.upsertPullRequestRow({
@@ -678,8 +677,7 @@ export class PullRequestRuntimeManager {
 			headSha: pullRequest.headRefOid,
 			mergedAt: parseMergedAt(pullRequest.mergedAt ?? null),
 			reviewDecision: coerceReviewDecision(existing?.reviewDecision ?? null),
-			checksStatus: coerceChecksStatus(existing?.checksStatus ?? null),
-			checksJson: JSON.stringify(existingChecks),
+			checks: null,
 			lastFetchedAt: existing?.lastFetchedAt ?? now,
 			error: null,
 			now,
@@ -1314,8 +1312,7 @@ export class PullRequestRuntimeManager {
 		headSha,
 		mergedAt,
 		reviewDecision,
-		checksStatus,
-		checksJson,
+		checks,
 		lastFetchedAt,
 		error,
 		now,
@@ -1333,13 +1330,15 @@ export class PullRequestRuntimeManager {
 		/** GitHub's merged_at as epoch ms; null when the source has none. */
 		mergedAt: number | null;
 		reviewDecision: ReviewDecision;
-		checksStatus: ChecksStatus;
-		checksJson: string;
+		/** null means unavailable. An empty array is a complete result. */
+		checks: PullRequestCheck[] | null;
 		lastFetchedAt: number | null;
 		error: string | null;
 		now: number;
 	}): string {
 		const rowId = existing?.id ?? randomUUID();
+		// Only reuse checks and run URLs for the commit they describe.
+		const cached = existing?.headSha === headSha ? existing : undefined;
 		const data = {
 			projectId,
 			repoProvider: repo.provider,
@@ -1353,8 +1352,12 @@ export class PullRequestRuntimeManager {
 			headBranch,
 			headSha,
 			reviewDecision,
-			checksStatus,
-			checksJson,
+			checksStatus: checks
+				? computeChecksStatus(checks)
+				: coerceChecksStatus(cached?.checksStatus ?? null),
+			checksJson: checks
+				? JSON.stringify(checks)
+				: (cached?.checksJson ?? "[]"),
 			// GitHub's merged_at wins, so a PR merged on day D but first seen on
 			// D+3 is attributed to D. A row stamped at observation time heals
 			// when that PR head is fetched again; fetches cover heads of
@@ -1829,7 +1832,6 @@ export class PullRequestRuntimeManager {
 			) {
 				return;
 			}
-			const headChanged = latest.headSha !== node.headRefOid;
 			const now = Date.now();
 			this.upsertPullRequestRow({
 				existing: latest,
@@ -1844,10 +1846,7 @@ export class PullRequestRuntimeManager {
 				headSha: node.headRefOid,
 				mergedAt: node.mergedAt,
 				reviewDecision: coerceReviewDecision(latest.reviewDecision),
-				checksStatus: headChanged
-					? "none"
-					: coerceChecksStatus(latest.checksStatus),
-				checksJson: headChanged ? "[]" : latest.checksJson,
+				checks: null,
 				lastFetchedAt: now,
 				error: null,
 				now,
@@ -2029,11 +2028,7 @@ export class PullRequestRuntimeManager {
 				continue;
 			}
 			const existing = this.findPullRequestRow(repo, node.number);
-			// A failed fetch keeps the last-known state rather than blanking it.
 			const details = detailsByNumber.get(node.number);
-			const checks = details
-				? parseCheckContexts(details.checks)
-				: parseChecksJson(existing?.checksJson ?? null);
 			const reviewDecision = details
 				? mapReviewDecision(details.reviewDecision)
 				: coerceReviewDecision(existing?.reviewDecision ?? null);
@@ -2053,8 +2048,7 @@ export class PullRequestRuntimeManager {
 				headSha: node.headRefOid,
 				mergedAt: node.mergedAt,
 				reviewDecision,
-				checksStatus: computeChecksStatus(checks),
-				checksJson: JSON.stringify(checks),
+				checks: details ? parseCheckContexts(details.checks) : null,
 				lastFetchedAt: now,
 				error: null,
 				now,
