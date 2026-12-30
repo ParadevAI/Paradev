@@ -1,9 +1,12 @@
 import { useRef } from "react";
-import { PLATFORM, useHotkey, useHotkeyOverridesStore } from "renderer/hotkeys";
+import { HOTKEYS, PLATFORM, useBinding, useHotkey } from "renderer/hotkeys";
 
 export function useNewThreadHotkey() {
-	const customized = useHotkeyOverridesStore((s) => "NEW_GROUP" in s.overrides);
-	return PLATFORM === "mac" && !customized ? "NEW_CHAT" : "NEW_GROUP";
+	const chat = useBinding("NEW_CHAT");
+	const terminal = useBinding("NEW_GROUP");
+	return PLATFORM === "mac" && chat && terminal === HOTKEYS.NEW_GROUP.key
+		? "NEW_CHAT"
+		: "NEW_GROUP";
 }
 
 interface UseThreadShortcutsOptions {

@@ -122,6 +122,18 @@ test("the keys do nothing while the server has no threads", () => {
 	expect(onNew).not.toHaveBeenCalled();
 });
 
+test("unassigning New Chat keeps the New Terminal key available for threads", () => {
+	const { overrides, setOverride } = useHotkeyOverridesStore.getState();
+	try {
+		setOverride("NEW_CHAT", null);
+		const { onNew } = setup(null);
+		press("NEW_GROUP");
+		expect(onNew).toHaveBeenCalledTimes(1);
+	} finally {
+		useHotkeyOverridesStore.setState({ overrides });
+	}
+});
+
 test("a custom new tab binding still opens a thread", () => {
 	const { overrides, setOverride } = useHotkeyOverridesStore.getState();
 	try {

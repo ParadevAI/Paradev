@@ -36,7 +36,8 @@ export function shortcutPaneKind(
 	if (id === "NEW_GROUP") return "terminal";
 	if (
 		platform === "mac" &&
-		!(id in useHotkeyOverridesStore.getState().overrides)
+		!(id in useHotkeyOverridesStore.getState().overrides) &&
+		bindingsEqual(getBinding(id), HOTKEYS[id].key)
 	) {
 		return pane === "terminal" ? "terminal" : "chat";
 	}
