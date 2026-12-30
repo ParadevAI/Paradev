@@ -18,6 +18,7 @@ import {
 import { storedGrantedAt } from "../../lib/connectors/granted-at";
 import { sendPluginConnected } from "../../lib/plugin-activation";
 import { personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { forgetUpstreamTools } from "../plugins/proxy";
 
@@ -295,11 +296,17 @@ export const connectorsRouter = {
 						reachable,
 					),
 				)
-				.returning({ id: connections.id });
+				.returning({ id: connections.id, connector: connections.connector });
 
 			if (!row)
 				throw new TRPCError({ code: "NOT_FOUND", message: "No connection" });
 			forgetUpstreamTools(row.id);
+			await takeBackLostPlugins({
+				organizationId: input.organizationId,
+				userId: existing.ownerKind === "org" ? undefined : ctx.session.user.id,
+				connector: row.connector,
+				connectionId: row.id,
+			});
 			return { disconnected: row.id };
 		}),
 } satisfies TRPCRouterRecord;

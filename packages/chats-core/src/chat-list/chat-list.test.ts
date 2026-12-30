@@ -217,6 +217,28 @@ describe("chatRows", () => {
 		]);
 	});
 
+	test("a trigger change is not the preview of a 1:1, whose thread does not show it", () => {
+		const state = fixture();
+		const change = {
+			automationId: "watch",
+			name: "Watch #support",
+			action: "created" as const,
+			triggers: [],
+			labels: {},
+		};
+		for (const chatId of ["ledger-dm", "trip"])
+			state.messages.push({
+				...msg(`${chatId}-change`, chatId, "2026-10-11T09:00:00.000Z"),
+				text: "Watch #support",
+				automationChange: change,
+			});
+		const previews = new Map(
+			chatRows(state).map((row) => [row.title, row.preview]),
+		);
+		expect(previews.get("Ledger")).not.toContain("Watch #support");
+		expect(previews.get("Trip")).toContain("Watch #support");
+	});
+
 	test("filters by chip and search text", () => {
 		const state = fixture();
 		expect(chatRows(state, "unread").map((r) => r.title)).toEqual(["Trip"]);

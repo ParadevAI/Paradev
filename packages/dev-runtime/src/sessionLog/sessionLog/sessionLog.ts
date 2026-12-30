@@ -102,6 +102,21 @@ export const hasInput = (
 			) && isUserMessage(row),
 	);
 
+/** What the turn's steps were given to read so far: its input, and the messages that reached it while it ran. */
+export const inputsOf = (rows: TranscriptRow[], turnId: string): string[] =>
+	rows
+		.filter((row) => row.stepKey.startsWith(`${turnId}:`) && isUserMessage(row))
+		.map((row) => {
+			const { content } = (
+				row.entry as {
+					message: { content: string | { type: string; text?: string }[] };
+				}
+			).message;
+			return typeof content === "string"
+				? content
+				: content.map((part) => part.text ?? "").join("");
+		});
+
 export const stepKey = (key: {
 	turnId: string;
 	step: number;

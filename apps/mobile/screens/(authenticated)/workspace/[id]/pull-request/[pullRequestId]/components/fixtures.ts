@@ -1,3 +1,8 @@
+import {
+	LOGO_IMAGE,
+	PERSON_PHOTO,
+	SECOND_PERSON_PHOTO,
+} from "@/.rnstorybook/fixtures/images";
 import type {
 	PullRequest,
 	PullRequestCapabilities,
@@ -20,23 +25,21 @@ export interface PullRequestScenario {
 	capabilities: PullRequestCapabilities;
 }
 
-const avatar = (login: string) => `https://github.com/${login}.png?size=96`;
-
 const KIET: PullRequestReviewer = {
 	login: "Kitenite",
-	avatarUrl: avatar("Kitenite"),
+	avatarUrl: SECOND_PERSON_PHOTO,
 	isTeam: false,
 	state: "REQUESTED",
 };
 const AVI: PullRequestReviewer = {
 	login: "AviPeltz",
-	avatarUrl: avatar("AviPeltz"),
+	avatarUrl: PERSON_PHOTO,
 	isTeam: false,
 	state: "REQUESTED",
 };
 const RABBIT: PullRequestReviewer = {
 	login: "coderabbitai[bot]",
-	avatarUrl: avatar("coderabbitai"),
+	avatarUrl: LOGO_IMAGE,
 	isTeam: false,
 	state: "COMMENTED",
 };
@@ -378,7 +381,7 @@ export const SCENARIOS = {
 			deletions: 0,
 			state: "merged",
 			mergedAt: new Date("2026-08-15T22:25:00Z"),
-			mergedBy: { login: "saddlepaddle", avatarUrl: avatar("saddlepaddle") },
+			mergedBy: { login: "saddlepaddle", avatarUrl: PERSON_PHOTO },
 		},
 		reviewers: [{ ...KIET, state: "APPROVED" }],
 		mergeability: { approvals: 1 },
@@ -432,6 +435,56 @@ export const SCENARIOS = {
 			},
 		],
 		mergeability: { approvals: 1 },
+	}),
+
+	openChangesRequested: scenario("Open · changes requested", {
+		reviewers: [{ ...KIET, state: "CHANGES_REQUESTED" }, AVI],
+		mergeability: { reviewDecision: "CHANGES_REQUESTED" },
+	}),
+
+	openUnresolvedConversations: scenario("Open · conversations unresolved", {
+		reviewers: [{ ...KIET, state: "APPROVED" }],
+		mergeability: {
+			approvals: 1,
+			mergeStateStatus: "BLOCKED",
+			unresolvedThreads: 3,
+			requiresThreadResolution: true,
+		},
+	}),
+
+	openCheckNeedsAction: scenario("Open · a check waits for a person", {
+		checks: [
+			check("CI / Build", { isRequired: true }),
+			check("Deploy Preview / Approve", {
+				conclusion: "ACTION_REQUIRED",
+				isRequired: true,
+			}),
+		],
+		reviewers: [{ ...KIET, state: "APPROVED" }],
+		mergeability: { approvals: 1 },
+	}),
+
+	openChecksSkipped: scenario("Open · every check skipped", {
+		checks: [
+			check("CI / Build", { conclusion: "SKIPPED" }),
+			check("CI / Test", { conclusion: "SKIPPED" }),
+		],
+		mergeability: { requiredApprovals: 0 },
+	}),
+
+	openReviewDismissed: scenario("Open · the only review was dismissed", {
+		reviewers: [{ ...KIET, state: "DISMISSED" }],
+	}),
+
+	openReadyCannotMerge: scenario("Open · ready · the viewer cannot merge", {
+		reviewers: [{ ...KIET, state: "APPROVED" }],
+		mergeability: { approvals: 1 },
+		capabilities: { merge: false },
+	}),
+
+	closedCannotReopen: scenario("Closed · the viewer cannot reopen", {
+		pullRequest: { state: "closed" },
+		capabilities: { reopen: false },
 	}),
 } satisfies Record<string, PullRequestScenario>;
 

@@ -7,8 +7,17 @@ import {
 	READ_ROUTER,
 	RUN_TESTS_RUNNING,
 	SEARCH_CALLERS,
+	STARTED_AT_MS,
+	toolCall,
 } from "../../fixtures";
 import { ActivityRow } from "./ActivityRow";
+
+const THOUGHT = {
+	id: "reasoning-1",
+	kind: "reasoning" as const,
+	startedAtMs: STARTED_AT_MS,
+	text: "The filter belongs in listWorkspaces, not in each caller.",
+};
 
 const meta = {
 	title: "workspace/ActivityRow",
@@ -46,4 +55,22 @@ export const OneStep: Story = { args: { rows: [itemRow(READ_ROUTER)] } };
 /** A tool is still running, so the count becomes a shimmer. */
 export const Live: Story = {
 	args: { rows: [itemRow(READ_ROUTER), itemRow(RUN_TESTS_RUNNING)] },
+};
+
+/** The agent is thinking and has used no tool, so no title follows. */
+export const LiveWithoutTool: Story = { args: { rows: [itemRow(THOUGHT)] } };
+
+export const LongToolTitle: Story = {
+	args: {
+		rows: [
+			itemRow(READ_ROUTER),
+			itemRow(
+				toolCall("tool-long", {
+					title:
+						"bun test packages/trpc/src/router/workspace/workspace.test.ts --timeout 5000",
+					toolKind: "execute",
+				}),
+			),
+		],
+	},
 };

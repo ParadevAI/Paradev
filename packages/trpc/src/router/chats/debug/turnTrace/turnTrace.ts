@@ -13,6 +13,7 @@ import {
 import { signAgentSessionTicket } from "@superset/shared/usercontent";
 import { and, desc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { env } from "../../../../env";
+import { inPlace } from "../../threads/place";
 
 const TICKET_SECONDS = 60;
 
@@ -21,6 +22,7 @@ type Turn = Pick<
 	| "id"
 	| "agentId"
 	| "groupId"
+	| "threadId"
 	| "runtime"
 	| "trace"
 	| "createdAt"
@@ -69,7 +71,7 @@ export async function turnSessions(turn: Turn) {
 		.where(
 			and(
 				eq(chatsSessions.agentId, turn.agentId),
-				eq(chatsSessions.groupId, turn.groupId),
+				inPlace(chatsSessions, turn),
 				eq(chatsSessions.kind, "chat"),
 				lte(chatsSessions.createdAt, turn.endedAt ?? new Date()),
 				or(

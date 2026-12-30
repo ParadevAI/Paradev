@@ -7,6 +7,8 @@ import {
 	createMessageHistory,
 	createReadMarker,
 	createTaskActions,
+	createThreadSync,
+	createThreadTalks,
 	createTurnWatches,
 	createTypingReporter,
 	createTypingWatch,
@@ -21,6 +23,7 @@ import {
 	type SyncStatus,
 	startSync,
 	syncStoreReducer,
+	threadTurns,
 	withTraces,
 } from "@superset/chats-sync";
 import { CHATS_REALTIME_PATH } from "@superset/shared/chats-realtime";
@@ -35,7 +38,9 @@ import {
 } from "react";
 import { env } from "renderer/env.renderer";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { useThreadTabsStore } from "../../stores/threadTabsStore";
 import { createActionBatcher, nextFrame } from "../../utils/actionBatch";
+import { moveChatDraft } from "../../utils/chatDrafts";
 import { createChatsApi } from "../../utils/chatsApi";
 import { devShowsWork } from "../../utils/devShowsWork";
 import { followSessionLog } from "../../utils/sessionLogFollower";
@@ -45,6 +50,7 @@ const applyAll = (state: LiveTurns, actions: LiveAction[]) =>
 
 const REALTIME_URL = `${env.REALTIME_URL.replace(/^http/, "ws")}${CHATS_REALTIME_PATH}`;
 const UNAUTHORIZED_RETRY_MS = 15_000;
+const NO_THREADS: string[] = [];
 
 /** A clock that never repeats a millisecond, so files sent together keep the order they were picked in. */
 function increasingNow(): () => Date {
@@ -56,7 +62,7 @@ function increasingNow(): () => Date {
 }
 
 /** A call the chat API does not serve yet fails as a request would, so the sync layer's own error path shows it. */
-function withUnserved(api: object): SyncApi {
+function withUnserved<Api extends object>(api: Api): SyncApi & Api {
 	return new Proxy(api, {
 		get: (target, key) =>
 			Reflect.get(target, key) ??
@@ -64,7 +70,7 @@ function withUnserved(api: object): SyncApi {
 				Promise.reject(
 					new Error(`Chats: ${String(key)} is not available yet`),
 				)),
-	}) as SyncApi;
+	}) as SyncApi & Api;
 }
 
 /**
@@ -129,7 +135,11 @@ export function useChatsStore(organizationId: string) {
 			fallback: (turn, onStream) =>
 				followSessionLog({
 					ticket: () =>
-						apiRef.current.debug.sessionLog(turn.devId, turn.groupId),
+						apiRef.current.debug.sessionLog(
+							turn.devId,
+							turn.groupId,
+							turn.threadId,
+						),
 					turnId: turn.turnId,
 					onStream,
 				}),
@@ -138,13 +148,22 @@ export function useChatsStore(organizationId: string) {
 		}),
 	);
 	const [viewedChatId, watchChat] = useState<string | null>(null);
+	const [viewedThreadIds, watchThreads] = useState<string[]>(NO_THREADS);
 	useEffect(
 		() =>
 			watches.update(
-				turns.active.filter((turn) => showsWork(turn.devId)),
+				[
+					...turns.active,
+					...viewedThreadIds.flatMap((threadId) =>
+						threadTurns(turns, threadId).active.map((turn) => ({
+							...turn,
+							threadId,
+						})),
+					),
+				].filter((turn) => showsWork(turn.devId)),
 				viewedChatId,
 			),
-		[watches, turns.active, viewedChatId, showsWork],
+		[watches, turns, viewedChatId, viewedThreadIds, showsWork],
 	);
 	const showsWorkRef = useRef(showsWork);
 	showsWorkRef.current = showsWork;
@@ -179,6 +198,27 @@ export function useChatsStore(organizationId: string) {
 			listeners.current.delete(listener);
 		};
 	}, []);
+
+	const threadSync = useMemo(
+		() =>
+			createThreadSync({
+				api,
+				getState: () => stateRef.current,
+				update,
+				onThread: (thread, requestedAt) =>
+					batcher.push({ type: "thread", thread, requestedAt }),
+			}),
+		[api, update, batcher],
+	);
+	useEffect(() => {
+		const unsubscribe = subscribe(threadSync.signal);
+		return () => {
+			unsubscribe();
+			threadSync.stop();
+		};
+	}, [subscribe, threadSync]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message in a thread on screen is read too
+	useEffect(() => threadSync.changed(), [threadSync, state?.threadMessages]);
 
 	const live = useMemo(
 		() => ({
@@ -216,6 +256,37 @@ export function useChatsStore(organizationId: string) {
 		});
 	}, []);
 
+	const dispatch = useMemo(
+		() =>
+			createChatDispatch({
+				api: withUnserved(api),
+				getState: () => stateRef.current,
+				update,
+				fail,
+				notify: (title, description) => toast(title, { description }),
+			}),
+		[api, update, fail],
+	);
+
+	const threadTalks = useMemo(
+		() =>
+			createThreadTalks({
+				api: withUnserved(api),
+				dispatchInMain: dispatch,
+				getState: () => stateRef.current,
+				update,
+				subscribe,
+				fail,
+				notify: (title, description) => toast(title, { description }),
+				onStarted: (newId, threadId) => {
+					moveChatDraft(newId, threadId);
+					useThreadTabsStore.getState().replaceTab(newId, threadId);
+				},
+				now: increasingNow(),
+			}),
+		[api, dispatch, update, subscribe, fail],
+	);
+
 	const session = useRef<ReturnType<typeof startSync> | null>(null);
 	const [restarts, setRestarts] = useState(0);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `restarts` starts the sync again
@@ -224,8 +295,8 @@ export function useChatsStore(organizationId: string) {
 		const sync = startSync({
 			api,
 			realtimeUrl: REALTIME_URL,
-			onSnapshot: (fresh, confirmedClientIds) => {
-				store({ type: "refresh", fresh, confirmedClientIds });
+			onSnapshot: (fresh, confirmedClientIds, heardThreadIds) => {
+				store({ type: "refresh", fresh, confirmedClientIds, heardThreadIds });
 				setStatus({ kind: "ready" });
 			},
 			onLoadError: () =>
@@ -275,18 +346,6 @@ export function useChatsStore(organizationId: string) {
 		[api, update, fail, signal],
 	);
 
-	const dispatch = useMemo(
-		() =>
-			createChatDispatch({
-				api: withUnserved(api),
-				getState: () => stateRef.current,
-				update,
-				fail,
-				notify: (title, description) => toast(title, { description }),
-			}),
-		[api, update, fail],
-	);
-
 	const taskActions = useMemo(
 		() =>
 			createTaskActions({
@@ -316,6 +375,10 @@ export function useChatsStore(organizationId: string) {
 		showsWork,
 		/** Says which chat is on screen: its Devs' running turns are streamed from their boxes, or their session logs. */
 		watchChat,
+		/** The same for the threads on screen. */
+		watchThreads,
+		threadSync,
+		threadTalks,
 		retry,
 	};
 }
