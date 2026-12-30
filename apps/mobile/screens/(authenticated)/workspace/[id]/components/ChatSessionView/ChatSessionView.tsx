@@ -267,12 +267,12 @@ export const ChatSessionView = forwardRef<
 	const { items: pages, refetch: refetchPages } =
 		useWorkspacePagesQuery(workspaceId);
 	const pageCount = pages.length;
-	const turnRunning = turnId !== null;
-	const turnWasRunning = useRef(false);
+	const previousTurnId = useRef(turnId);
 	useEffect(() => {
-		if (turnWasRunning.current && !turnRunning) void refetchPages();
-		turnWasRunning.current = turnRunning;
-	}, [turnRunning, refetchPages]);
+		const endedTurnId = previousTurnId.current;
+		previousTurnId.current = turnId;
+		if (endedTurnId !== null && endedTurnId !== turnId) void refetchPages();
+	}, [turnId, refetchPages]);
 
 	const hasPendingLaunch = usePendingChatLaunchStore(
 		(state) => sessionId in state.bySessionId,
