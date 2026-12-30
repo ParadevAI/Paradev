@@ -47,16 +47,14 @@ export function WorkspacesBoard({
 	);
 
 	return (
-		<div className="flex-1 overflow-x-auto overflow-y-hidden">
-			<div className="flex h-full gap-3 py-4 pl-6 after:w-3 after:shrink-0 after:content-['']">
-				{visibleColumns.map((column) => (
-					<WorkspacesBoardColumn
-						key={column}
-						column={column}
-						workspaces={byColumn.get(column) ?? []}
-					/>
-				))}
-			</div>
+		<div className="flex flex-1 gap-3 overflow-x-auto overflow-y-hidden px-6 py-4">
+			{visibleColumns.map((column) => (
+				<WorkspacesBoardColumn
+					key={column}
+					column={column}
+					workspaces={byColumn.get(column) ?? []}
+				/>
+			))}
 		</div>
 	);
 }
