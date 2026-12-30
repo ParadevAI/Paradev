@@ -1,6 +1,7 @@
 const FIRST_LINES = 40;
 const FIRST_CHARS = 4_000;
-const GROWTH = 5;
+const LINES_PER_STEP = 200;
+const CHARS_PER_STEP = 20_000;
 
 export type PreviewFrom = "start" | "end";
 
@@ -10,9 +11,8 @@ export function previewText(
 	from: PreviewFrom,
 	step: number,
 ): string {
-	const scale = GROWTH ** step;
-	const maxLines = FIRST_LINES * scale;
-	const maxChars = FIRST_CHARS * scale;
+	const maxLines = FIRST_LINES + LINES_PER_STEP * step;
+	const maxChars = FIRST_CHARS + CHARS_PER_STEP * step;
 	if (from === "start") {
 		let cut = -1;
 		for (let line = 0; line < maxLines; line += 1) {
