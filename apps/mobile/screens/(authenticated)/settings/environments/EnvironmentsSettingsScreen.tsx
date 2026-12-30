@@ -10,7 +10,6 @@ import { useCloudEnvironments } from "@/hooks/useCloudEnvironments";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
 import { billingRefusal } from "@/lib/errors";
-import { neverLoaded } from "@/lib/query";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
 
 export function EnvironmentsSettingsScreen() {
@@ -66,7 +65,7 @@ export function EnvironmentsSettingsScreen() {
 							isLast
 						/>
 					</>
-				) : neverLoaded(environmentsQuery) ? (
+				) : environmentsQuery.isError ? (
 					<View className="items-center gap-4 py-16">
 						<Text
 							className="text-center text-sm leading-5"
