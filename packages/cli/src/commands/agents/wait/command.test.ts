@@ -32,7 +32,10 @@ withLocalHostService("org-1", {
 				title: "Run a command",
 				tool: { name: "Bash", kind: "execute", title: "Clean", command: "ls" },
 				detail: [],
-				options: [{ id: "once", label: "Allow", kind: "allow_once" }],
+				options: [
+					{ id: "once", label: "Allow", kind: "allow_once" },
+					{ id: "no", label: "Deny", kind: "reject_once" },
+				],
 				fields: [],
 				requestedAtMs: 1,
 			},

@@ -217,13 +217,17 @@ describe("sessions commands", () => {
 		};
 		await runCommand(respondSessionCommand, {
 			session: SESSION_ID,
-			field: ["colour=Red", "size=Small", "size=a=b"],
+			field: ["colour=Red", "size=Small", "size=a=b", "toString=Red"],
 		});
 		expect(respondInput).toMatchObject({
 			sessionId: SESSION_ID,
 			answer: {
 				type: "form",
-				values: { colour: "Red", size: ["Small", "a=b"] },
+				values: {
+					colour: "Red",
+					size: ["Small", "a=b"],
+					toString: "Red",
+				},
 			},
 		});
 	});

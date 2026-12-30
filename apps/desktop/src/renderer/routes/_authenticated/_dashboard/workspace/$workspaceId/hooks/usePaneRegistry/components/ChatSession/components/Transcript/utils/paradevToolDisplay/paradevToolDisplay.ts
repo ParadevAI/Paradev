@@ -164,8 +164,8 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		settled: msg({ message: "Answered chat request", context: "Paradev tool" }),
 	},
 	sessions_set_mode: {
-		running: msg({ message: "Changing chat mode", context: "Paradev tool" }),
-		settled: msg({ message: "Changed chat mode", context: "Paradev tool" }),
+		running: msg({ message: "Chat mode", context: "Paradev tool" }),
+		settled: msg({ message: "Chat mode", context: "Paradev tool" }),
 	},
 	terminals_create: {
 		running: msg({ message: "Opening terminal", context: "Paradev tool" }),

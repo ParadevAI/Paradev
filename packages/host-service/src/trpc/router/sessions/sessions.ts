@@ -105,6 +105,7 @@ async function sendPromptPastRequests(
 	const turnRuns = chat.live.get(sessionId)?.turn?.status === "running";
 	const holding =
 		blocking.length || turnRuns ? pending.filter(isBlockingApproval) : [];
+	const steerCancelsAll = blocking.length === holding.length;
 	if (input.mode !== "steer" && holding.length > 0)
 		throw new TRPCError({
 			code: "CONFLICT",
@@ -114,7 +115,7 @@ async function sendPromptPastRequests(
 					({ id, title }) =>
 						`${visibleLine(title)}\n  paradev sessions respond --workspace ${input.workspaceId} --session ${shellArg(sessionId)} --request ${shellArg(id)}`,
 				),
-				"Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer cancels the request and sends the prompt now.",
+				`Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer sends the prompt now${steerCancelsAll ? " and cancels the request" : ", but a subagent's request stays open until it is answered"}.`,
 			].join("\n"),
 		});
 	for (const { id } of blocking)

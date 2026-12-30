@@ -254,9 +254,11 @@ export function requestDecision(
 				({ optionId }) => /^(decline|deny|reject)/i.test(optionId),
 			);
 		case "option": {
-			const byId = options.find(({ optionId }) => optionId === answer.option);
+			const exact =
+				options.find(({ optionId }) => optionId === answer.option) ??
+				options.find(({ label }) => label === answer.option);
 			const byLabel = options.filter((option) => named(option, answer.option));
-			const chosen = byId ?? (byLabel.length === 1 ? byLabel[0] : undefined);
+			const chosen = exact ?? (byLabel.length === 1 ? byLabel[0] : undefined);
 			if (!chosen)
 				throw invalid(
 					item,

@@ -117,9 +117,8 @@ describe("workspaces create", () => {
 	test("forwards --mode with the agent, and refuses it without one", async () => {
 		await invoke({ agent: "claude", prompt: "Hi", mode: "default" });
 		expect(createInput?.agents).toMatchObject([{ mode: "default" }]);
-		await expect(invoke({ mode: "default" })).rejects.toThrow(
-			"--mode requires --agent",
-		);
+		for (const mode of ["default", ""])
+			await expect(invoke({ mode })).rejects.toThrow("--mode requires --agent");
 	});
 
 	for (const session of [undefined, false]) {

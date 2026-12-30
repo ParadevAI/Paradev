@@ -4626,10 +4626,6 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "変更失敗率が2四半期連続で人間の時代の基準値以下に収まる。"
 
 msgctxt "Paradev tool"
-msgid "Changed chat mode"
-msgstr "チャットのモードを変更しました"
-
-msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "環境設定を変更しました"
 
@@ -4653,10 +4649,6 @@ msgstr "変更がリクエストされています"
 
 msgid "Changes saved"
 msgstr "変更を保存しました"
-
-msgctxt "Paradev tool"
-msgid "Changing chat mode"
-msgstr "チャットのモードを変更中"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"
@@ -4691,6 +4683,10 @@ msgstr "チャット履歴"
 
 msgid "Chat interface"
 msgstr "チャット画面"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "チャットのモード"
 
 msgid "Chat name"
 msgstr "チャット名"

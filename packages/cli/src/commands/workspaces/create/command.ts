@@ -218,7 +218,7 @@ export default command({
 				"Pass --agent <id> alongside --model",
 			);
 		}
-		if (options.mode && !options.agent) {
+		if (options.mode !== undefined && !options.agent) {
 			throw new CLIError(
 				"--mode requires --agent",
 				"Pass --agent <id> alongside --mode",

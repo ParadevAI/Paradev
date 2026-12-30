@@ -4626,10 +4626,6 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Tỷ lệ thay đổi gây lỗi bằng hoặc thấp hơn mức nền của thời con người trong hai quý liên tiếp."
 
 msgctxt "Paradev tool"
-msgid "Changed chat mode"
-msgstr "Đã đổi chế độ của cuộc trò chuyện"
-
-msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Đã thay đổi cấu hình môi trường"
 
@@ -4653,10 +4649,6 @@ msgstr "Yêu cầu thay đổi"
 
 msgid "Changes saved"
 msgstr "Đã lưu thay đổi"
-
-msgctxt "Paradev tool"
-msgid "Changing chat mode"
-msgstr "Đang đổi chế độ của cuộc trò chuyện"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"
@@ -4691,6 +4683,10 @@ msgstr "Lịch sử trò chuyện"
 
 msgid "Chat interface"
 msgstr "Giao diện chat"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Chế độ của cuộc trò chuyện"
 
 msgid "Chat name"
 msgstr "Tên cuộc trò chuyện"

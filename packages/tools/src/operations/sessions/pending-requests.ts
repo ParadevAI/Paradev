@@ -30,10 +30,21 @@ function respondCommands(
 					`${command} ${questions.map(({ id }) => `--field ${shellArg(`${id}=ANSWER`)}`).join(" ")}`,
 				]
 			: [`${command} --answer "LABEL OR TEXT"`];
+	const { options } = request;
+	const offers = (kind: string) =>
+		options.length === 0 || options.some((option) => option.kind === kind);
+	const allow = offers("allow_once");
+	const decline = offers("reject_once");
 	return [
-		`${command} --allow`,
-		...(request.options.length > 2 ? [`${command} --option OPTION_ID`] : []),
-		`${command} --decline${request.kind === "permission" ? ' --message "WHY"' : ""}`,
+		...(allow ? [`${command} --allow`] : []),
+		...(options.length > 2 || !allow || !decline
+			? [`${command} --option OPTION_ID`]
+			: []),
+		...(decline
+			? [
+					`${command} --decline${request.kind === "permission" ? ' --message "WHY"' : ""}`,
+				]
+			: []),
 	];
 }
 

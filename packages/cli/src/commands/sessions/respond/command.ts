@@ -17,7 +17,7 @@ function parseFields(
 	entries: readonly string[] | undefined,
 ): Record<string, string | string[]> | undefined {
 	if (!entries?.length) return undefined;
-	const fields: Record<string, string | string[]> = {};
+	const fields: Record<string, string | string[]> = Object.create(null);
 	for (const entry of entries) {
 		const split = entry.indexOf("=");
 		if (split < 1)

@@ -4626,10 +4626,6 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Доля неудачных изменений на уровне человеческой эпохи или ниже два квартала подряд."
 
 msgctxt "Paradev tool"
-msgid "Changed chat mode"
-msgstr "Режим чата изменён"
-
-msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Конфигурация окружения изменена"
 
@@ -4653,10 +4649,6 @@ msgstr "Запрошены изменения"
 
 msgid "Changes saved"
 msgstr "Изменения сохранены"
-
-msgctxt "Paradev tool"
-msgid "Changing chat mode"
-msgstr "Смена режима чата"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"
@@ -4691,6 +4683,10 @@ msgstr "История чатов"
 
 msgid "Chat interface"
 msgstr "Интерфейс чата"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Режим чата"
 
 msgid "Chat name"
 msgstr "Название чата"

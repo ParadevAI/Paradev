@@ -3,6 +3,7 @@ import type { HostClient, ToolContext } from "../../context";
 import { agentsWait } from "../agents/wait";
 import { sessionsCreate } from "./create";
 import { sessionsList } from "./list";
+import { pendingRequestsText } from "./pending-requests";
 import { sessionsRespond } from "./respond";
 import { sessionsSend } from "./send";
 
@@ -225,6 +226,30 @@ describe("sessions operations", () => {
 				contextWith({ "sessions.respond": () => ({ ok: true }) }, calls),
 			);
 			expect(calls).toMatchObject([["sessions.respond", { answer }]]);
+		});
+
+		test("a request whose options have no kind is answered by option, not by allow or decline", () => {
+			const text = pendingRequestsText(
+				[
+					{
+						id: "request-1",
+						kind: "permission",
+						status: "pending",
+						blocking: true,
+						title: "Run a command",
+						detail: [],
+						options: [
+							{ id: "a", label: "Allow" },
+							{ id: "b", label: "Deny" },
+						],
+						fields: [],
+						requestedAtMs: 1,
+					},
+				],
+				chat,
+			);
+			expect(text).toEndWith("--request request-1 --option OPTION_ID");
+			expect(text).not.toContain("--allow");
 		});
 
 		test("respond needs exactly one answer", async () => {

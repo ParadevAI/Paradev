@@ -59,6 +59,16 @@ describe("requestDecision", () => {
 		});
 	});
 
+	test("an option label that differs only in case from another picks its own", () => {
+		const options = [
+			{ optionId: "1", label: "us" },
+			{ optionId: "2", label: "US" },
+		];
+		expect(
+			requestDecision(item({ options }), { type: "option", option: "US" }),
+		).toEqual({ type: "option", optionId: "2" });
+	});
+
 	test("allow for the session never picks a rule that outlasts it", () => {
 		expect(() =>
 			requestDecision(permission, { type: "accept_for_session" }),

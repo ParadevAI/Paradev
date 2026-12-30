@@ -1107,6 +1107,18 @@ describe("pending requests", () => {
 		expect(runtime.sessions.get(chat.sessionId)?.queuedCount).toBe(0);
 	});
 
+	test("send says that steer leaves a subagent's request open", async () => {
+		const chat = await blockedChat([
+			running,
+			request({ parentItemId: "tool-1" }),
+		]);
+		await expect(
+			caller.send({ ...chat, prompt: "Go on", handleRequests: true }),
+		).rejects.toMatchObject({
+			message: expect.stringContaining("a subagent's request stays open"),
+		});
+	});
+
 	test("send without handleRequests queues or steers and leaves the request open, as released callers expect", async () => {
 		script = { turns: [], steer: true };
 		const chat = await blockedChat([running, question]);
