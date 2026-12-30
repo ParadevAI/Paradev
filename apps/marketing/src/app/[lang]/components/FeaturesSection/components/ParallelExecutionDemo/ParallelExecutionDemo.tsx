@@ -68,10 +68,10 @@ export function ParallelExecutionDemo() {
 
 	return (
 		<DemoWindow windowRef={ref} inView={isInView} className="w-full max-w-2xl">
-			<div className="flex h-[360px]">
-				<div className="flex w-[42%] min-w-[140px] max-w-52 shrink-0 flex-col gap-3 overflow-hidden bg-[#121212] p-2 opacity-70">
+			<div className="flex h-[320px]">
+				<div className="hidden min-[460px]:flex w-[40%] max-w-52 shrink-0 flex-col gap-3 overflow-hidden bg-[#f7f7f5] p-2">
 					<div className="flex flex-col gap-0.5">
-						<div className="flex h-6 items-center px-2 text-[12px] font-medium text-neutral-100/50">
+						<div className="flex h-6 items-center px-2 text-[12px] font-medium text-foreground/65">
 							<Trans>In Progress</Trans>
 						</div>
 						{IN_PROGRESS_TASKS.map((task, index) => (
@@ -93,13 +93,13 @@ export function ParallelExecutionDemo() {
 					</div>
 
 					<div className="flex flex-col gap-0.5">
-						<div className="flex h-6 items-center px-2 text-[12px] font-medium text-neutral-100/50">
+						<div className="flex h-6 items-center px-2 text-[12px] font-medium text-foreground/65">
 							<Trans>Ready for Review</Trans>
 						</div>
 						{READY_FOR_REVIEW.map((task, index) => (
 							<m.div
 								key={task.id}
-								className={`flex h-7 items-center gap-2 rounded-md px-2 ${index === 0 ? "bg-neutral-100/[0.08]" : ""}`}
+								className={`flex h-7 items-center gap-2 rounded-md px-2 ${index === 0 ? "bg-cobalt/10" : ""}`}
 								initial={{ opacity: 0, x: -10 }}
 								animate={
 									isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }
@@ -108,7 +108,7 @@ export function ParallelExecutionDemo() {
 							>
 								<AgentLogo agent={task.agent} dimmed={index !== 0} />
 								<span
-									className={`min-w-0 flex-1 truncate ${index === 0 ? "text-neutral-100/90" : "text-neutral-100/70"}`}
+									className={`min-w-0 flex-1 truncate ${index === 0 ? "text-foreground" : "text-foreground/80"}`}
 								>
 									{task.name}
 								</span>
@@ -119,12 +119,12 @@ export function ParallelExecutionDemo() {
 
 				<div className="flex min-w-0 flex-1 flex-col gap-4 p-4">
 					<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
-						<div className="self-end rounded-[10px] bg-neutral-100/[0.04] px-3 py-2 text-neutral-100/90">
+						<div className="self-end rounded-[10px] bg-foreground/[0.04] px-3 py-2 text-foreground">
 							Implement order validation
 						</div>
 						<div className="flex items-center gap-2">
 							<AgentLogo agent="claude" />
-							<span className="text-neutral-100/90">Claude Code</span>
+							<span className="text-foreground">Claude Code</span>
 						</div>
 						<div className="flex flex-col gap-2.5">
 							{TRANSCRIPT.map((line, index) => (
@@ -133,16 +133,16 @@ export function ParallelExecutionDemo() {
 									className={`flex items-start gap-2 transition-opacity duration-300 motion-reduce:transition-none ${index < shown ? "opacity-100" : "opacity-0"}`}
 								>
 									{line.kind === "read" && (
-										<LuEye className="mt-0.5 size-4 shrink-0 text-neutral-100/40" />
+										<LuEye className="mt-0.5 size-4 shrink-0 text-foreground/60" />
 									)}
 									{line.kind === "done" && (
-										<LuCheck className="mt-0.5 size-4 shrink-0 text-[#58da98]" />
+										<LuCheck className="mt-0.5 size-4 shrink-0 text-emerald-700" />
 									)}
 									<span
 										className={
 											line.kind === "read"
-												? "font-mono text-[12px] text-neutral-100/55"
-												: "text-neutral-100/90"
+												? "font-mono text-[12px] text-muted-foreground"
+												: "text-foreground"
 										}
 									>
 										{line.text}
@@ -152,7 +152,7 @@ export function ParallelExecutionDemo() {
 						</div>
 					</div>
 
-					<div className="shrink-0 truncate rounded-xl bg-[#232323] px-3 py-2.5 text-neutral-100/55 shadow-[inset_0_0_0_1px_rgb(245_245_245/0.06)]">
+					<div className="shrink-0 truncate rounded-xl bg-white px-3 py-2.5 text-muted-foreground ring-1 ring-foreground/10 shadow-xs">
 						<Trans>Type a task for Claude…</Trans>
 					</div>
 				</div>

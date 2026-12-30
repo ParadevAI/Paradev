@@ -1,49 +1,61 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
+import Link from "next/link";
 import { useState } from "react";
-import { FaGithub } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../../../DownloadButton";
+import { LoopingArt } from "../../../LoopingArt";
 import { WaitlistModal } from "../../../WaitlistModal";
 
 export function CTASection() {
-	const { t } = useLingui();
+	const { i18n } = useLingui();
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
 
 	return (
 		<>
-			<section className="w-full py-14 [@media(max-height:800px)]:py-8">
-				<div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col items-center text-center">
-					<h2 className="text-3xl sm:text-5xl lg:text-7xl lg:[@media(max-height:800px)]:text-6xl font-light tracking-tight leading-[1.1] text-foreground mb-10 [@media(max-height:800px)]:mb-8">
-						<Trans comment="Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.">
-							Smash your backlog.
+			<section className="relative mx-auto w-full max-w-7xl overflow-x-clip px-5 pt-24 pb-14 sm:px-8 lg:pt-[11.875rem] lg:pb-[9.375rem]">
+				<LoopingArt
+					name="gate"
+					width={1056}
+					height={960}
+					className="relative ml-auto w-full max-w-[26rem] max-lg:mb-4 lg:absolute lg:top-[8.125rem] lg:-right-12 lg:w-[48%] lg:max-w-[38.5rem]"
+					controlClassName="right-[10%] bottom-[12%]"
+				/>
+				<div className="relative">
+					<p className="mb-3.5 text-sm">
+						<Trans>Get started</Trans>
+					</p>
+					<h2 className="text-[clamp(3.75rem,8.05vw,7.25rem)] leading-[0.98] tracking-[-0.058em]">
+						<Trans>
+							Build
+							<br />
+							your own
 						</Trans>
 					</h2>
-					<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+					<p className="mt-7 text-[1.0625rem] tracking-[-0.012em] text-muted-foreground">
+						<Trans>
+							Free to start. Your first agent is running in minutes.
+						</Trans>
+					</p>
+					<div className="mt-6 flex flex-wrap items-center gap-2.5">
 						<DownloadButton
 							source="footer"
 							onJoinWaitlist={() => setIsWaitlistOpen(true)}
 						/>
-						<button
-							type="button"
-							className="px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-normal bg-background border border-border text-foreground hover:bg-muted transition-colors flex items-center gap-2"
-							onClick={() => {
-								track("github_clicked", { source: "cta_section" });
-								window.open(
-									COMPANY.GITHUB_URL,
-									"_blank",
-									"noopener,noreferrer",
-								);
-							}}
-							aria-label={t({
-								message: "Star on GitHub",
-							})}
+						<Link
+							href={
+								i18n.locale === "en"
+									? "/enterprise"
+									: `/${i18n.locale}/enterprise`
+							}
+							className="site-button site-button-secondary"
+							onClick={() =>
+								track("contact_sales_clicked", { source: "footer" })
+							}
 						>
-							<Trans>Star on GitHub</Trans>
-							<FaGithub className="size-4" />
-						</button>
+							<Trans>Contact sales</Trans>
+						</Link>
 					</div>
 				</div>
 			</section>

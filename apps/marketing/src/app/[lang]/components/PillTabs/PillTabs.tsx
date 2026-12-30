@@ -21,7 +21,7 @@ export function PillTabs<T extends string>({
 }: PillTabsProps<T>) {
 	return (
 		<div
-			className="flex flex-wrap items-center gap-2"
+			className="site-segments max-w-full flex-wrap items-center"
 			role="tablist"
 			aria-label={label}
 		>
@@ -34,17 +34,11 @@ export function PillTabs<T extends string>({
 						role="tab"
 						aria-selected={active}
 						onClick={() => onChange(option.id)}
-						className={`min-h-11 px-4 py-2 text-sm border rounded-[2px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-							active
-								? accent
-									? ""
-									: "border-brand text-brand bg-brand/5"
-								: "border-border text-muted-foreground hover:text-foreground"
-						}`}
+						className="site-segment"
 						style={
 							active && accent
 								? {
-										borderColor: `rgba(${accent},0.5)`,
+										boxShadow: `inset 0 0 0 1px rgba(${accent},0.28)`,
 										color: `rgb(${accent})`,
 										background: `rgba(${accent},0.06)`,
 									}

@@ -1,41 +1,73 @@
+"use client";
+
 import Image from "next/image";
+import { type PointerEvent, useRef } from "react";
 import { CLIENT_LOGOS } from "@/lib/client-logos";
+import styles from "./LogoMarquee.module.css";
 
-const LOGO_SCALE = 0.8;
+export function LogoMarquee({ paused = false }: { paused?: boolean }) {
+	const drag = useRef<{
+		animation: Animation;
+		x: number;
+		start: number;
+		duration: number;
+	} | null>(null);
 
-const MARQUEE_CSS = `
-@keyframes logo-marquee {
-	to { transform: translateX(calc(-50% - 1.5rem)); }
-}
-.logo-marquee-track { animation: logo-marquee 40s linear infinite; }
-.logo-marquee:hover .logo-marquee-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-	.logo-marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
-}
-`;
+	function startDrag(event: PointerEvent<HTMLUListElement>) {
+		if (!event.isPrimary || event.button !== 0) return;
+		const [animation] = event.currentTarget.getAnimations();
+		const duration = animation?.effect?.getTiming().duration;
+		if (!animation || typeof duration !== "number") return;
+		event.currentTarget.setPointerCapture(event.pointerId);
+		drag.current = {
+			animation,
+			x: event.clientX,
+			start: Number(animation.currentTime),
+			duration,
+		};
+	}
 
-export function LogoMarquee() {
+	function slide(event: PointerEvent<HTMLUListElement>) {
+		if (
+			!drag.current ||
+			!event.currentTarget.hasPointerCapture(event.pointerId)
+		)
+			return;
+		const { animation, x, start, duration } = drag.current;
+		const distance =
+			(x - event.clientX) / (event.currentTarget.offsetWidth / 2);
+		animation.currentTime = (start + (distance + 1) * duration) % duration;
+	}
+
 	return (
-		<div className="logo-marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-			<style>{MARQUEE_CSS}</style>
-			<ul className="logo-marquee-track flex w-max items-center gap-12">
+		<div className={styles.marquee}>
+			<ul
+				className={`${styles.track} select-none in-[.paper]:invert`}
+				data-paused={paused}
+				onPointerDown={startDrag}
+				onPointerMove={slide}
+				onLostPointerCapture={() => {
+					drag.current = null;
+				}}
+			>
 				{[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => (
 					<li
 						key={`${client.name}-${index}`}
 						aria-hidden={index >= CLIENT_LOGOS.length}
-						className="flex h-14 shrink-0 items-center"
+						className="flex h-14 w-36 max-w-full shrink-0 items-center justify-center px-3 sm:w-44 sm:px-6"
 					>
 						<Image
 							src={client.logo}
 							alt={index >= CLIENT_LOGOS.length ? "" : client.label}
 							width={200}
 							height={client.height}
-							className={`object-contain opacity-80 ${client.invert === false ? "" : "grayscale brightness-0 invert"}`}
+							draggable={false}
+							className={`pointer-events-none object-contain opacity-90 ${client.invert === false ? "" : "grayscale brightness-0 invert"}`}
 							style={{
-								height: client.height * LOGO_SCALE,
+								height: client.height,
 								width: "auto",
-								borderRadius: client.borderRadius ?? 0,
-								marginTop: (client.marginTop ?? 0) * LOGO_SCALE,
+								borderRadius: client.borderRadius,
+								marginTop: client.marginTop,
 							}}
 							unoptimized
 						/>

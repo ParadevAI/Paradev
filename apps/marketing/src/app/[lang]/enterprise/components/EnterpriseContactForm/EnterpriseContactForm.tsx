@@ -74,38 +74,40 @@ export function EnterpriseContactForm() {
 				<div>
 					<label
 						htmlFor="ent-name"
-						className="block text-sm text-muted-foreground mb-1.5"
+						className="mb-1.5 block text-sm font-medium"
 					>
 						<Trans>Full name</Trans>
 					</label>
 					<input
 						id="ent-name"
+						autoComplete="name"
 						type="text"
 						required
 						value={formState.name}
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, name: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 
 				<div>
 					<label
 						htmlFor="ent-role"
-						className="block text-sm text-muted-foreground mb-1.5"
+						className="mb-1.5 block text-sm font-medium"
 					>
 						<Trans>Role</Trans>
 					</label>
 					<input
 						id="ent-role"
+						autoComplete="organization-title"
 						type="text"
 						required
 						value={formState.role}
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, role: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 			</div>
@@ -113,19 +115,20 @@ export function EnterpriseContactForm() {
 			<div>
 				<label
 					htmlFor="ent-company"
-					className="block text-sm text-muted-foreground mb-1.5"
+					className="mb-1.5 block text-sm font-medium"
 				>
 					<Trans>Company</Trans>
 				</label>
 				<input
 					id="ent-company"
+					autoComplete="organization"
 					type="text"
 					required
 					value={formState.company}
 					onChange={(e) =>
 						setFormState((s) => ({ ...s, company: e.target.value }))
 					}
-					className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+					className="site-field"
 				/>
 			</div>
 
@@ -133,37 +136,39 @@ export function EnterpriseContactForm() {
 				<div>
 					<label
 						htmlFor="ent-email"
-						className="block text-sm text-muted-foreground mb-1.5"
+						className="mb-1.5 block text-sm font-medium"
 					>
 						<Trans>Company email</Trans>
 					</label>
 					<input
 						id="ent-email"
+						autoComplete="email"
 						type="email"
 						required
 						value={formState.email}
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, email: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 
 				<div>
 					<label
 						htmlFor="ent-phone"
-						className="block text-sm text-muted-foreground mb-1.5"
+						className="mb-1.5 block text-sm font-medium"
 					>
 						<Trans>Phone number</Trans>
 					</label>
 					<input
 						id="ent-phone"
+						autoComplete="tel"
 						type="tel"
 						value={formState.phone}
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, phone: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 			</div>
@@ -171,7 +176,7 @@ export function EnterpriseContactForm() {
 			<div>
 				<label
 					htmlFor="ent-message"
-					className="block text-sm text-muted-foreground mb-1.5"
+					className="mb-1.5 block text-sm font-medium"
 				>
 					<Trans>What problem are you trying to solve?</Trans>
 				</label>
@@ -182,7 +187,7 @@ export function EnterpriseContactForm() {
 					onChange={(e) =>
 						setFormState((s) => ({ ...s, message: e.target.value }))
 					}
-					className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors resize-none"
+					className="site-field resize-y"
 				/>
 			</div>
 
@@ -201,13 +206,13 @@ export function EnterpriseContactForm() {
 			/>
 
 			{status === "error" && (
-				<p className="text-sm text-red-400">{errorMessage}</p>
+				<p className="text-sm text-red-700">{errorMessage}</p>
 			)}
 
 			<button
 				type="submit"
 				disabled={status === "submitting"}
-				className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50"
+				className="site-button"
 			>
 				{status === "submitting" ? (
 					<>

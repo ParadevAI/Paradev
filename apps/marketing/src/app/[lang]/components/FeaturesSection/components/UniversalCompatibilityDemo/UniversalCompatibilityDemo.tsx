@@ -29,24 +29,18 @@ export function UniversalCompatibilityDemo() {
 	const isInView = useInView(ref, { once: true, margin: "-100px" });
 
 	return (
-		<DemoWindow
-			windowRef={ref}
-			inView={isInView}
-			className="h-[min(400px,65svh)] w-full max-w-xs"
-		>
+		<DemoWindow windowRef={ref} inView={isInView} className="w-full max-w-md">
 			<section
 				aria-label={t({ message: "Agents" })}
-				// biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable region must be reachable for keyboard scrolling.
-				tabIndex={0}
-				className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin] [scrollbar-color:rgb(245_245_245/0.12)_transparent] focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-neutral-100/40"
+				className="grid grid-cols-2 gap-1 p-2.5"
 			>
 				{AGENTS.map((agent, index) => (
 					<m.div
 						key={agent.id}
-						className={`flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 hover:bg-neutral-100/[0.06] ${index === 0 ? "bg-neutral-100/[0.08] text-neutral-100/90" : "text-neutral-100/70"}`}
+						className={`flex min-h-9 items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-foreground/[0.06] ${index === 0 ? "bg-cobalt/10 text-foreground" : "text-foreground/80"}`}
 						initial={{ opacity: 0, x: -10 }}
 						animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
-						transition={{ duration: 0.3, delay: 0.1 + index * 0.08 }}
+						transition={{ duration: 0.3, delay: 0.1 + index * 0.045 }}
 					>
 						<AgentLogo agent={agent.id} />
 						<span>{agent.name}</span>

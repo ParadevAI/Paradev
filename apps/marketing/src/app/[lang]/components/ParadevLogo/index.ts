@@ -1,0 +1,1 @@
+export { ParadevLogo } from "./ParadevLogo";

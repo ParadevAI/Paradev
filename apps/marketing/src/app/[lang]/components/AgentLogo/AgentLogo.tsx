@@ -15,7 +15,9 @@ const LOGO_SRC = {
 	fx: "/app-icons/fx.svg",
 	agy: "/app-icons/agy.svg",
 	kiro: "/app-icons/kiro.svg",
-	pi: "/app-icons/pi-white.svg",
+	pi: "/app-icons/pi.svg",
+	copilot: "/app-icons/copilot.svg",
+	amp: "/app-icons/amp.svg",
 } as const;
 
 export type AgentId = keyof typeof LOGO_SRC;
@@ -30,16 +32,28 @@ const OPTICAL_SCALE: Partial<Record<AgentId, string>> = {
 interface AgentLogoProps {
 	agent: AgentId;
 	dimmed?: boolean;
+	size?: 16 | 24;
 }
 
-export function AgentLogo({ agent, dimmed }: AgentLogoProps) {
+const WHITE_ICONS = new Set<AgentId>([
+	"codex",
+	"devin",
+	"fx",
+	"grok",
+	"hermes",
+	"kimi",
+	"muse",
+	"opencode",
+]);
+
+export function AgentLogo({ agent, dimmed, size = 16 }: AgentLogoProps) {
 	return (
 		<Image
 			src={LOGO_SRC[agent]}
 			alt=""
-			width={16}
-			height={16}
-			className={`size-4 shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${dimmed ? "opacity-60 brightness-150 grayscale" : ""}`}
+			width={size}
+			height={size}
+			className={`${size === 24 ? "size-6" : "size-4"} shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${WHITE_ICONS.has(agent) ? "invert" : ""} ${dimmed ? "opacity-65 grayscale" : ""}`}
 		/>
 	);
 }

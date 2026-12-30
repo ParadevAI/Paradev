@@ -66,7 +66,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 	}
 
 	return (
-		<main>
+		<main className="paper">
 			<ArticleJsonLd
 				title={post.title}
 				description={post.description}

@@ -31,12 +31,12 @@ export default async function PressPage() {
 	const lang = await initServerI18n();
 	const localePrefix = lang === "en" ? "" : `/${lang}`;
 	return (
-		<main className="mx-auto w-full max-w-4xl px-6 py-12 sm:px-8 sm:py-20">
+		<main className="paper mx-auto w-full max-w-4xl px-6 py-12 sm:px-8 sm:py-20">
 			<header>
 				<p className="font-mono text-brand text-xs uppercase tracking-wider">
 					<Trans>Press</Trans>
 				</p>
-				<h1 className="mt-4 font-medium text-4xl text-foreground tracking-tight sm:text-5xl">
+				<h1 className="display-heading mt-4">
 					<Trans>{productName} in the press</Trans>
 				</h1>
 				<p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">

@@ -82,7 +82,7 @@ export function ContactForm() {
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, name: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 
@@ -101,7 +101,7 @@ export function ContactForm() {
 						onChange={(e) =>
 							setFormState((s) => ({ ...s, email: e.target.value }))
 						}
-						className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+						className="site-field"
 					/>
 				</div>
 			</div>
@@ -120,7 +120,7 @@ export function ContactForm() {
 					onChange={(e) =>
 						setFormState((s) => ({ ...s, topic: e.target.value }))
 					}
-					className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors"
+					className="site-field"
 				/>
 			</div>
 
@@ -139,7 +139,7 @@ export function ContactForm() {
 					onChange={(e) =>
 						setFormState((s) => ({ ...s, message: e.target.value }))
 					}
-					className="w-full px-3.5 py-2.5 text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground/25 transition-colors resize-none"
+					className="site-field"
 				/>
 			</div>
 
@@ -165,7 +165,7 @@ export function ContactForm() {
 			<button
 				type="submit"
 				disabled={status === "submitting"}
-				className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors disabled:opacity-50"
+				className="site-button"
 			>
 				{status === "submitting" ? (
 					<>

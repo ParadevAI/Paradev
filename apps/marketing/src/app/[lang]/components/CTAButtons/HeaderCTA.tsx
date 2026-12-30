@@ -22,7 +22,7 @@ export function HeaderCTA({ isLoggedIn, dashboardUrl }: HeaderCTAProps) {
 	const dashboardLink = isLoggedIn && (
 		<a
 			href={dashboardUrl}
-			className="px-4 py-2 font-mono text-xs uppercase tracking-wider text-center whitespace-nowrap border border-border text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+			className="px-1 py-2 text-sm font-medium text-center whitespace-nowrap text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
 		>
 			<Trans>Dashboard</Trans>
 		</a>

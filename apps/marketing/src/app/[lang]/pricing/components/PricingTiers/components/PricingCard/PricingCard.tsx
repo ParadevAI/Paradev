@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+
 import { cn } from "@superset/ui/utils";
 import { Check } from "lucide-react";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
@@ -39,12 +39,16 @@ export function PricingCard({
 	);
 
 	const name = typeof tier.name === "string" ? tier.name : t(tier.name);
+	const ctaClass = cn(
+		"site-button w-full",
+		tier.cta.variant !== "default" && "site-button-secondary",
+	);
 	const ctaLabel = i18n._({ ...tier.cta.label, values: { plan: name } });
 
 	return (
 		<div
 			className={cn(
-				"row-span-4 grid grid-rows-subgrid gap-6 rounded-lg border p-6 md:p-8 xl:p-6",
+				"row-span-4 grid grid-rows-subgrid gap-6 rounded-2xl border p-6 md:p-8 xl:p-6",
 				wide && "md:col-span-2 lg:col-span-4 xl:col-span-1",
 				tier.highlight
 					? "border-foreground/30 bg-accent/20"
@@ -97,37 +101,46 @@ export function PricingCard({
 					wide && "md:max-w-xs xl:max-w-none",
 				)}
 			>
-				<Button asChild variant={tier.cta.variant} size="lg" className="w-full">
-					{tier.cta.external ? (
-						<a href={tier.cta.href} target="_blank" rel="noopener noreferrer">
-							{ctaLabel}
-						</a>
-					) : tier.cta.event === "download_clicked" ? (
-						<DownloadLink source="pricing" properties={{ tier: tier.id }}>
-							{ctaLabel}
-						</DownloadLink>
-					) : (
-						<TrackedLink
-							href={
-								tier.price.kind === "seat"
-									? checkoutHref(
-											env.NEXT_PUBLIC_WEB_URL,
-											tier.id,
-											isYearly && Boolean(set?.hasYearlyDiscount),
-										)
-									: tier.cta.href
-							}
-							event={tier.cta.event}
-							properties={{
-								source: "pricing",
-								tier: tier.id,
-								yearly: isYearly,
-							}}
-						>
-							{ctaLabel}
-						</TrackedLink>
-					)}
-				</Button>
+				{tier.cta.external ? (
+					<a
+						className={ctaClass}
+						href={tier.cta.href}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{ctaLabel}
+					</a>
+				) : tier.cta.event === "download_clicked" ? (
+					<DownloadLink
+						className={ctaClass}
+						source="pricing"
+						properties={{ tier: tier.id }}
+					>
+						{ctaLabel}
+					</DownloadLink>
+				) : (
+					<TrackedLink
+						className={ctaClass}
+						href={
+							tier.price.kind === "seat"
+								? checkoutHref(
+										env.NEXT_PUBLIC_WEB_URL,
+										tier.id,
+										isYearly && Boolean(set?.hasYearlyDiscount),
+									)
+								: tier.cta.href
+						}
+						event={tier.cta.event}
+						properties={{
+							source: "pricing",
+							tier: tier.id,
+							yearly: isYearly,
+						}}
+					>
+						{ctaLabel}
+					</TrackedLink>
+				)}
+
 				<CtaNote note={tier.ctaNote} />
 			</div>
 

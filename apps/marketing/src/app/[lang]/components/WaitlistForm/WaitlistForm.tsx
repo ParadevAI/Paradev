@@ -81,7 +81,7 @@ export function WaitlistForm({ heading, description }: WaitlistFormProps) {
 					placeholder="you@example.com"
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
-					className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+					className="site-field"
 				/>
 				<input
 					type="text"
@@ -94,7 +94,7 @@ export function WaitlistForm({ heading, description }: WaitlistFormProps) {
 				<button
 					type="submit"
 					disabled={isSubmitting}
-					className="w-full rounded-lg bg-foreground py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+					className="site-button w-full"
 				>
 					{isSubmitting ? (
 						<Trans>Sending…</Trans>

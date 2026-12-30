@@ -100,7 +100,7 @@ export const mdxComponents = {
 		return (
 			<code
 				{...props}
-				className="bg-white/5 px-1.5 py-0.5 rounded text-[0.875em] text-white/90 font-mono"
+				className="bg-muted px-1.5 py-0.5 rounded text-[0.875em] text-foreground font-mono"
 			>
 				{children}
 			</code>

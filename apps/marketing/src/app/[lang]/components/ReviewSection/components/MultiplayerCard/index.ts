@@ -1,0 +1,1 @@
+export { MultiplayerCard } from "./MultiplayerCard";

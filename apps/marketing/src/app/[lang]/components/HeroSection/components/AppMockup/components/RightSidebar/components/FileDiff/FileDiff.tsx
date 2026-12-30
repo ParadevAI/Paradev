@@ -1,5 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import { LuChevronDown, LuFile } from "react-icons/lu";
+import { LuChevronDown, LuChevronRight, LuFile } from "react-icons/lu";
 import type { FileDiffData } from "../../../../types";
 import { DiffLine } from "./components/DiffLine";
 
@@ -8,21 +8,22 @@ interface FileDiffProps {
 }
 
 export function FileDiff({ diff }: FileDiffProps) {
+	const Chevron = diff.rows.length ? LuChevronDown : LuChevronRight;
 	return (
-		<div className="shrink-0 overflow-hidden rounded-lg bg-black/[0.32]">
-			<div className="flex h-8 items-center gap-1.5 bg-neutral-100/[0.04] pr-2.5 pl-2 font-mono text-[12px] leading-4">
-				<LuChevronDown className="size-4 shrink-0 text-neutral-100/40" />
-				<LuFile className="size-4 shrink-0 text-neutral-100/55" />
-				<span className="min-w-0 flex-1 truncate text-neutral-100/90">
+		<div className="shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-foreground/10">
+			<div className="flex h-8 items-center gap-1.5 bg-foreground/[0.04] pr-2.5 pl-2 font-mono text-[12px] leading-4">
+				<Chevron className="size-4 shrink-0 text-foreground/60" />
+				<LuFile className="size-4 shrink-0 text-muted-foreground" />
+				<span className="min-w-0 flex-1 truncate text-foreground">
 					{diff.path}
 				</span>
-				<span className="text-neutral-100/55">M</span>
-				<span className="text-[#58da98]">+{diff.add}</span>
+				<span className="text-muted-foreground">M</span>
+				<span className="text-emerald-700">+{diff.add}</span>
 				{diff.del !== undefined && (
-					<span className="text-[#ff6557]">−{diff.del}</span>
+					<span className="text-red-700">−{diff.del}</span>
 				)}
-				<span className="flex items-center gap-1.5 pl-1.5 font-sans text-[13px] leading-5 text-neutral-100/55">
-					<span className="size-3.5 rounded shadow-[inset_0_0_0_1.5px_rgb(245_245_245/0.32)]" />
+				<span className="flex items-center gap-1.5 pl-1.5 font-sans text-[13px] leading-5 text-muted-foreground">
+					<span className="size-3.5 rounded ring-1 ring-foreground/25" />
 					<Trans>Viewed</Trans>
 				</span>
 			</div>
@@ -32,7 +33,7 @@ export function FileDiff({ diff }: FileDiffProps) {
 					return (
 						<div
 							key={key}
-							className="flex h-6 items-center gap-2.5 bg-neutral-100/[0.03] pl-3 text-neutral-100/40"
+							className="flex h-6 items-center gap-2.5 bg-foreground/[0.03] pl-3 text-foreground/60"
 						>
 							<LuChevronDown className="size-4" />
 							<Plural

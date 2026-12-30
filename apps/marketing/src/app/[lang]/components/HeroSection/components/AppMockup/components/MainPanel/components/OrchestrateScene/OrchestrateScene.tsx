@@ -12,18 +12,18 @@ import { Code } from "./components/Code";
 
 export function OrchestrateScene() {
 	"use no memo";
-	const chevron = <LuChevronRight className="size-4 text-neutral-100/40" />;
+	const chevron = <LuChevronRight className="size-4 text-foreground/60" />;
 
 	return (
 		<div className="flex h-full flex-col gap-4 px-10 pt-5 pb-5">
 			<div className="flex min-h-0 flex-1 flex-col gap-7 overflow-hidden">
 				<div className="flex flex-col items-end gap-1.5">
 					<div className="flex gap-1.5 text-[12px] leading-4">
-						<span className="text-neutral-100/70">
+						<span className="text-foreground/80">
 							<Trans>You</Trans>
 						</span>
 					</div>
-					<div className="max-w-[440px] rounded-[10px] bg-neutral-100/[0.04] px-3 py-2 text-neutral-100/90">
+					<div className="max-w-[440px] rounded-[10px] bg-foreground/[0.04] px-3 py-2 text-foreground">
 						<Trans>
 							Move Settings into a modal so people don't leave their workspace.
 							Keep the search filtering, and make ⌘, open it from anywhere.
@@ -34,10 +34,10 @@ export function OrchestrateScene() {
 				<div className="flex flex-col gap-4">
 					<div className="flex items-center gap-2">
 						<AgentLogo agent="claude" />
-						<span className="text-neutral-100/90">Claude Code</span>
+						<span className="text-foreground">Claude Code</span>
 					</div>
 
-					<p className="pr-10 text-neutral-100/90">
+					<p className="pr-10 text-foreground">
 						<Trans>
 							Plan: extract <Code>SettingsPage</Code> into{" "}
 							<Code>SettingsDialog</Code>, route ⌘, through the global hotkey
