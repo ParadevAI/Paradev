@@ -12,6 +12,7 @@ export * from "./ingest";
 export * from "./leaderboard";
 export * from "./plugins";
 export * from "./profiles";
+export * from "./push-devices";
 export * from "./relations";
 export * from "./schema";
 export * from "./slack";
