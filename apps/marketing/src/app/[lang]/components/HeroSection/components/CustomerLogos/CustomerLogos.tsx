@@ -32,8 +32,8 @@ export function CustomerLogos() {
 								width={200}
 								height={client.height}
 								unoptimized
-								className="w-auto object-contain opacity-90 brightness-0"
-								style={{ height: client.height }}
+								className="object-contain opacity-90 brightness-0"
+								style={{ height: client.height, width: "auto" }}
 							/>
 						</li>
 					),
