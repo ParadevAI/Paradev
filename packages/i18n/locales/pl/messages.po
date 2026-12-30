@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {Zmieniono też w tym obszarze roboczym: # pli
 msgid "{own} of {total} calls"
 msgstr "{own} z {total} wywołań"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} może w Twoim imieniu odczytywać i zmieniać dane na Twoim koncie {pluginLabel}, także w przyszłych wersjach tej strony. To, co odczyta, może wysłać do innych witryn. Zezwalaj tylko stronom, którym ufasz."
 
