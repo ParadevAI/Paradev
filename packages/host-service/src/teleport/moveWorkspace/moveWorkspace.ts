@@ -2,10 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { MachineSize } from "@superset/shared/billing";
 import { environmentOpensRepository } from "@superset/shared/cloud-environments";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import {
-	keepMoveAlive,
-	WORKSPACE_MOVE_IN_FLIGHT,
-} from "@superset/shared/move-book";
+import { keepMoveAlive } from "@superset/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import type { ApiClient } from "../../types";
 import { carryOutChatMove } from "./utils/carryOutChatMove";
@@ -217,10 +214,7 @@ async function carryOut(
 			)
 			.then(
 				(latest) =>
-					latest?.id === workspaceMoveId &&
-					!(WORKSPACE_MOVE_IN_FLIGHT as readonly string[]).includes(
-						latest.status,
-					),
+					latest?.id === workspaceMoveId && latest.status === "failed",
 				(abandonError: unknown) => {
 					console.warn(
 						`[workspace-move] could not record that move ${workspaceMoveId} stopped`,

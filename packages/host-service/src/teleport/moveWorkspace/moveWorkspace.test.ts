@@ -10,6 +10,7 @@ function fakes(options: {
 	environmentRepository?: string;
 	destinationProject?: "found" | "none" | "old-host";
 	cloudCreateReplyIsLost?: boolean;
+	statusAfterLostReply?: string;
 	endsWhilePreparing?: boolean;
 }) {
 	const calls: Call[] = [];
@@ -46,7 +47,9 @@ function fakes(options: {
 			latest: {
 				query: record("latest", () => ({
 					id: "move-1",
-					status: options.cloudCreateReplyIsLost ? "moving" : "failed",
+					status: options.cloudCreateReplyIsLost
+						? (options.statusAfterLostReply ?? "moving")
+						: "failed",
 				})),
 			},
 		},
@@ -257,8 +260,15 @@ describe("beginWorkspaceMove", () => {
 		expect(reasons).toEqual(["fetch failed"]);
 	});
 
-	test("a failure that leaves the move going gives no reason to start the agents again", async () => {
-		const { deps, released, reasons } = fakes({ cloudCreateReplyIsLost: true });
+	test.each([
+		"moving",
+		"ready",
+		"partial",
+	])("a failure that leaves the move %s gives no reason to start the agents again", async (statusAfterLostReply) => {
+		const { deps, released, reasons } = fakes({
+			cloudCreateReplyIsLost: true,
+			statusAfterLostReply,
+		});
 		const { done } = await beginWorkspaceMove(deps, {
 			workspaceId: "ws-1",
 			name: "Feature",
