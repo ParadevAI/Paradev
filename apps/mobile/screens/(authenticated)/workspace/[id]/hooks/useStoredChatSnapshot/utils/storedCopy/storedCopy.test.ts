@@ -48,6 +48,34 @@ test("a stored chat is shown again from the device, and a fresh page replaces it
 	expect(withLoadedOlder(fresh, copy)).toBe(fresh);
 });
 
+test("a copy that lost a pending approval's link still tells how far it goes", async () => {
+	const { store } = openStore();
+	const fresh = await loadStoredFirstPage("c1", async () => ({
+		epoch: "e1",
+		events: [
+			{
+				seq: 6,
+				event: {
+					type: "item",
+					turnId: "t1",
+					item: {
+						id: "approval",
+						kind: "approval_request",
+						status: "pending",
+						link: { url: "https://auth.test/" },
+					},
+				} as DurableEvent,
+			},
+		],
+		nextBeforeSeq: null,
+	}));
+	storedCopyWriter(store)("c1", fresh);
+
+	const copy = readStoredCopy("c1", store);
+	expect(copy?.epoch).toBe("e1");
+	expect(copy?.snapshot.cursor).toEqual({ epoch: "e1", seq: 6 });
+});
+
 test("a chat the API no longer has leaves the device", async () => {
 	const { store, held } = openStore();
 	storedCopyWriter(store)("c1", await page());
