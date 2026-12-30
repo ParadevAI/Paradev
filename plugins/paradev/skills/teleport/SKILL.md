@@ -43,6 +43,7 @@ Tell the user these facts when you ask (step 2). Do not shorten them to "I will 
 - To the cloud: a repository that no cloud environment opens. The `paradev:environment` skill sets one up.
 - To a computer: a computer that is offline, or that does not have the repository as a project.
 - An account that does not have workspace moves yet. The command then fails with "Moving workspaces is not enabled for this account". Tell the user and stop.
+- A computer whose Paradev is too old. The command then fails with "Unknown command", or with the hint "Update Paradev on that computer". Tell the user to update Paradev there, and stop. Do not move the files or the chat in another way.
 
 ## 1. Find the workspace and the destination
 
@@ -58,6 +59,14 @@ paradev environments list --json            # cloud environments and their repos
 - To a computer, take its `id` from `hosts list`. Do not use an offline one.
 - If the user did not say where to move it, ask. Do not choose for them.
 
+Then look at what the move will push to GitHub. Do this for a move of the workspace, not for a move of one chat, which pushes nothing.
+
+```bash
+git status --short       # run it in the workspace that moves
+```
+
+Every file in that list goes to the new branch, untracked files included. Look for files that must not go to GitHub: keys, tokens, credentials, database dumps, exports of customer data. If you find one, name it when you ask (step 2), and let the user decide: move it anyway, or first remove it or add it to `.gitignore`. Do not delete a file or change `.gitignore` for the move without the user's answer.
+
 ## 2. Ask the user
 
 Ask before every move. Give the workspace name, the destination, and the facts from "What a move does" that apply. Then wait for the answer.
@@ -65,6 +74,7 @@ Ask before every move. Give the workspace name, the destination, and the facts f
 ```text
 Move "<workspace name>" to <the cloud | computer name>?
 - Its files, uncommitted changes included, are pushed to a new branch on GitHub.
+- <If you found files that must not go to GitHub:> These files go there too: <names>. Move them, or leave them out?
 - <If you run in a chat of this workspace and the work goes on:> This chat stops here, and I continue the task there. A message that you send here before it moves cancels the move.
 - <If you run in a chat of this workspace and the work does not go on:> This chat stops here and waits there. Send a message in it to start me again.
 - <To the cloud:> The cloud workspace bills until it is archived.
