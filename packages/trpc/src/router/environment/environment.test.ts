@@ -203,6 +203,22 @@ describe("environment.update scope", () => {
 	});
 });
 
+describe("environment.update name", () => {
+	test("a member who neither created nor administers a shared environment cannot rename it", async () => {
+		environment.name = "monorepo";
+		await expect(
+			caller.environment.update({ id: ENVIRONMENT_ID, name: "sandbox" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(written).toEqual([]);
+	});
+
+	test("that member can still save with the current name, which desktop 1.37.0 to 2.0.0 send with every save", async () => {
+		environment.name = "monorepo";
+		await caller.environment.update({ id: ENVIRONMENT_ID, name: "monorepo" });
+		expect(written).toEqual([{ name: "monorepo" }]);
+	});
+});
+
 describe("environment.restore", () => {
 	const restore = () =>
 		caller.environment.restore({
