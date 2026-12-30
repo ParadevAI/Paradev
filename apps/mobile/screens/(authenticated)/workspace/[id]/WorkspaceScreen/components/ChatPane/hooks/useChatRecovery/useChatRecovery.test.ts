@@ -1,4 +1,6 @@
 import { afterAll, afterEach, expect, test } from "bun:test";
+// React keeps the timers it loads with; loaded after registerDom, they die with this file's window.
+import "react-dom/client";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 
 registerDom();

@@ -56,11 +56,12 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 			setAnswered(answers);
 			if (answers) setConnection((count) => count + 1);
 		}
-		const liveness = useChatLiveness(
+		const liveness = useChatLiveness({
+			transport: getChatTransport(hostUrl),
 			hostUrl,
-			answers ? sessionId : null,
+			sessionId: answers ? sessionId : null,
 			connection,
-		);
+		});
 		const checking = !answers || liveness.checking;
 
 		const holdReplacement = useReplacementHold(hostUrl, host);
