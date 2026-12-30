@@ -38,13 +38,23 @@ export function ConnectedAccount({
 					</>
 				)}
 			</View>
-			<Button variant="secondary" disabled={removing} onPress={onChange}>
-				<Text>
+			<Button
+				variant="secondary"
+				className="h-auto min-h-11"
+				disabled={removing}
+				onPress={onChange}
+			>
+				<Text className="shrink text-center">
 					<Trans>Change account</Trans>
 				</Text>
 			</Button>
-			<Button variant="ghost" disabled={removing} onPress={onRemove}>
-				<Text className="text-destructive">
+			<Button
+				variant="ghost"
+				className="h-auto min-h-11"
+				disabled={removing}
+				onPress={onRemove}
+			>
+				<Text className="shrink text-center text-destructive">
 					<Trans>Remove</Trans>
 				</Text>
 			</Button>

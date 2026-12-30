@@ -208,6 +208,7 @@ export function AgentAccountSheet() {
 				)}
 				<Button
 					variant="ghost"
+					className="h-auto min-h-11"
 					disabled={saving}
 					onPress={() => {
 						setError(null);
@@ -215,7 +216,7 @@ export function AgentAccountSheet() {
 						setWithApiKey(!withApiKey);
 					}}
 				>
-					<Text>
+					<Text className="shrink text-center">
 						{!withApiKey
 							? t({ message: "Paste an API key instead" })
 							: agent.id === "claude"

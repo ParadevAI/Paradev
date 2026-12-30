@@ -90,7 +90,7 @@ export function ChatgptSignIn({
 					className="h-auto min-h-11 self-start px-0"
 					onPress={() => openUrl(CHATGPT_SECURITY_SETTINGS)}
 				>
-					<Text>
+					<Text className="shrink">
 						<Trans>Open ChatGPT settings</Trans>
 					</Text>
 				</Button>
