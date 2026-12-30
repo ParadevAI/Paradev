@@ -11,7 +11,7 @@ export function PricingHero() {
 				<span className="text-sm font-mono text-muted-foreground uppercase tracking-wider">
 					<Trans>Pricing</Trans>
 				</span>
-				<h1 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground mt-4">
+				<h1 className="display-heading mt-4">
 					<Trans>Simple pricing for every team</Trans>
 				</h1>
 				<p className="text-muted-foreground mt-3 max-w-lg">

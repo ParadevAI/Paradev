@@ -79,7 +79,7 @@ export function DockShowcase() {
 			>
 				<div
 					ref={shelfRef}
-					className="relative flex items-center gap-5 rounded-[1.75rem] bg-[linear-gradient(to_right,rgb(255_255_255/0.06),rgb(255_255_255/0.10)_55%,rgb(255_255_255/0.24))] px-6 py-5 backdrop-blur-xl motion-safe:group-data-[ready=true]:animate-[dock-shelf-in_0.8s_cubic-bezier(.16,1,.3,1)_both] md:gap-6 md:px-7 md:py-6"
+					className="relative flex items-center gap-5 rounded-[1.75rem] bg-muted ring-1 ring-border px-6 py-5 backdrop-blur-xl motion-safe:group-data-[ready=true]:animate-[dock-shelf-in_0.8s_cubic-bezier(.16,1,.3,1)_both] md:gap-6 md:px-7 md:py-6"
 				>
 					{NEIGHBOR_ICONS.map((src, index) => (
 						<span key={src} className={ICON_CLASS} style={delayFor(index)}>
@@ -93,7 +93,7 @@ export function DockShowcase() {
 						</span>
 					))}
 					<span
-						className={`${ICON_CLASS} mx-1 h-20 w-px self-center bg-white/20 sm:h-22 md:h-24`}
+						className={`${ICON_CLASS} mx-1 h-20 w-px self-center bg-ink/20 sm:h-22 md:h-24`}
 						style={delayFor(NEIGHBOR_ICONS.length)}
 					/>
 					<span
@@ -102,7 +102,7 @@ export function DockShowcase() {
 						style={delayFor(NEIGHBOR_ICONS.length + 1)}
 					>
 						<DockAppIcon />
-						<span className="absolute -bottom-2.5 size-1.5 rounded-full bg-white/85" />
+						<span className="absolute -bottom-2.5 size-1.5 rounded-full bg-ink/85" />
 					</span>
 					<EdgeGlare radius={420} strength={0.85} baseline={0.07} />
 				</div>

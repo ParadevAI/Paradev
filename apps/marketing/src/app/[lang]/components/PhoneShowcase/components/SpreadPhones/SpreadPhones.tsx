@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { PhoneFrame } from "../PhoneFrame";
 import { ReviewScreen } from "../ReviewScreen";
@@ -9,7 +9,6 @@ import { WorkspacesScreen } from "../WorkspacesScreen";
 
 export function SpreadPhones() {
 	const ref = useRef<HTMLDivElement>(null);
-	const reducedMotion = useReducedMotion();
 	const { scrollYProgress } = useScroll({
 		target: ref,
 		offset: ["start 95%", "start 30%"],
@@ -25,8 +24,8 @@ export function SpreadPhones() {
 		>
 			<div className="absolute left-1/2 flex w-[880px] origin-top -translate-x-1/2 items-start justify-center gap-7 [transform:scale(0.648)] sm:[transform:scale(min(1.08,calc(90cqw/880px)))]">
 				<m.div
-					className="relative z-0 shrink-0"
-					style={{ x: reducedMotion ? 0 : leftX }}
+					className="relative z-0 shrink-0 motion-reduce:transform-none!"
+					style={{ x: leftX }}
 				>
 					<PhoneFrame
 						edge="right"
@@ -39,8 +38,8 @@ export function SpreadPhones() {
 					<SessionScreen />
 				</PhoneFrame>
 				<m.div
-					className="relative z-0 shrink-0"
-					style={{ x: reducedMotion ? 0 : rightX }}
+					className="relative z-0 shrink-0 motion-reduce:transform-none!"
+					style={{ x: rightX }}
 				>
 					<PhoneFrame
 						edge="left"

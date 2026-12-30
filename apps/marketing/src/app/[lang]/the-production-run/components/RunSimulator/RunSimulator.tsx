@@ -6,6 +6,7 @@ import { useLingui } from "@lingui/react/macro";
 import { formatCompactNumber } from "@superset/i18n/format";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MeterBar } from "@/app/[lang]/components/MeterBar";
+import { RangeControl } from "@/app/[lang]/components/RangeControl";
 import { tierLabel, tierRgb } from "@/app/[lang]/components/TierBadge";
 import { TierIcon } from "@/app/[lang]/components/TierIcon";
 import {
@@ -97,26 +98,26 @@ export function RunSimulator() {
 						</span>
 					</div>
 
-					<input
-						type="range"
+					<RangeControl
 						min={0}
 						max={SLIDER_MONTHS}
 						step={0.25}
 						value={months}
-						aria-label={translate(msg({ message: "Months from August 2026" }))}
-						onChange={(event) => {
+						label={translate(msg({ message: "Months from August 2026" }))}
+						valueText={monthLabel(state.months, i18n.locale)}
+						onChange={(value) => {
 							stop();
-							setMonths(Number(event.target.value));
+							setMonths(value);
 						}}
-						className="w-full mt-3 accent-foreground cursor-pointer"
-						style={{ accentColor: `rgb(${rgb})` }}
+						className="mt-1"
+						accent={`rgb(${rgb})`}
 					/>
 
 					<div className="flex items-center gap-3 mt-3">
 						<button
 							type="button"
 							onClick={() => (playing ? stop() : setPlaying(true))}
-							className="border border-border px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-foreground hover:bg-foreground hover:text-background transition-colors"
+							className="site-button site-button-small site-button-secondary"
 						>
 							{playing ? "Pause" : months >= SLIDER_MONTHS ? "Replay" : "Play"}
 						</button>

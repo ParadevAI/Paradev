@@ -91,7 +91,7 @@ export default async function ComparePageRoute({ params }: PageProps) {
 				: introPath;
 
 	return (
-		<main>
+		<main className="paper">
 			{roundupItems.length > 1 && (
 				<ItemListJsonLd name={page.title} items={roundupItems} />
 			)}

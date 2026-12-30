@@ -216,7 +216,7 @@ export default async function ThemeDetailPage({ params }: PageProps) {
 	};
 
 	return (
-		<main className="min-h-screen">
+		<main className="paper min-h-screen">
 			<BreadcrumbJsonLd
 				items={[
 					{ name: "Marketplace", url: `${COMPANY.MARKETING_URL}/marketplace` },

@@ -57,10 +57,10 @@ export default async function MarketplacePage() {
 	const { t } = useLingui();
 
 	return (
-		<main className="min-h-screen">
+		<main className="paper min-h-screen">
 			<div className="mx-auto max-w-4xl px-6 py-10">
 				<div className="mb-8">
-					<h1 className="text-xl font-semibold text-foreground md:text-2xl">
+					<h1 className="display-heading mb-3">
 						<Trans>Marketplace</Trans>
 					</h1>
 					<p className="mt-1 text-sm text-muted-foreground">

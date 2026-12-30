@@ -46,11 +46,11 @@ export function LeftSidebar({ activeDemo }: LeftSidebarProps) {
 			<div className="flex min-h-0 flex-1">
 				<WindowRail active={scene.rail} />
 				<div className="flex min-w-0 flex-1 flex-col pb-1">
-					<div className="flex min-h-0 flex-1 flex-col gap-3 rounded-l-xl bg-[#121212] px-2 pt-1.5 pb-2 opacity-60">
+					<div className="flex min-h-0 flex-1 flex-col gap-3 rounded-l-xl bg-[#f7f7f5] px-2 pt-1.5 pb-2">
 						<div className="flex items-center gap-1">
-							<div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md bg-neutral-100/[0.06] pr-1 pl-2">
-								<LuSearch className="size-4 shrink-0 text-neutral-100/55" />
-								<span className="min-w-0 flex-1 truncate text-neutral-100/40">
+							<div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md bg-foreground/[0.06] pr-1 pl-2">
+								<LuSearch className="size-4 shrink-0 text-muted-foreground" />
+								<span className="min-w-0 flex-1 truncate text-foreground/60">
 									<Trans>Search</Trans>
 								</span>
 							</div>
@@ -61,7 +61,7 @@ export function LeftSidebar({ activeDemo }: LeftSidebarProps) {
 							{SESSION_GROUPS.map((group) => (
 								<div key={group.id} className="flex flex-col gap-0.5">
 									<div className="flex h-6 items-center gap-1.5 pr-1.5 pl-2 text-[12px] leading-4">
-										<span className="min-w-0 flex-1 truncate font-medium text-neutral-100/50">
+										<span className="min-w-0 flex-1 truncate font-medium text-foreground/65">
 											{typeof group.label === "string"
 												? group.label
 												: t(group.label)}
@@ -91,7 +91,7 @@ export function LeftSidebar({ activeDemo }: LeftSidebarProps) {
 						</div>
 
 						<div className="flex h-6 shrink-0 items-center gap-1.5 pr-1.5 pl-2 text-[12px] leading-4">
-							<span className="min-w-0 flex-1 truncate font-medium text-neutral-100/50">
+							<span className="min-w-0 flex-1 truncate font-medium text-foreground/65">
 								<Trans>Settled</Trans>
 							</span>
 						</div>

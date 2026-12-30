@@ -1,50 +1,61 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
+import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-import { FaGithub } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../../../DownloadButton";
 import { WaitlistModal } from "../../../WaitlistModal";
 
 export function CTASection() {
-	const { t } = useLingui();
+	const { i18n } = useLingui();
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
 
 	return (
 		<>
-			<section className="w-full py-14 [@media(max-height:800px)]:py-8">
-				<div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col items-center text-center">
-					<h2 className="text-3xl sm:text-5xl lg:text-7xl lg:[@media(max-height:800px)]:text-6xl font-light tracking-tight leading-[1.1] text-foreground mb-10 [@media(max-height:800px)]:mb-8">
-						<Trans comment="Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.">
-							Smash your backlog.
-						</Trans>
-					</h2>
-					<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-						<DownloadButton
-							source="footer"
-							onJoinWaitlist={() => setIsWaitlistOpen(true)}
-						/>
-						<button
-							type="button"
-							className="px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-normal bg-background border border-border text-foreground hover:bg-muted transition-colors flex items-center gap-2"
-							onClick={() => {
-								track("github_clicked", { source: "cta_section" });
-								window.open(
-									COMPANY.GITHUB_URL,
-									"_blank",
-									"noopener,noreferrer",
-								);
-							}}
-							aria-label={t({
-								message: "Star on GitHub",
-							})}
-						>
-							<Trans>Star on GitHub</Trans>
-							<FaGithub className="size-4" />
-						</button>
+			<section className="w-full bg-[#141414] text-paper [--background:#141414] [--card:#232323] [--foreground:#fbfbf9] [--brand:#87cae3]">
+				<div className="mx-auto grid max-w-[92rem] grid-cols-2 items-center justify-items-center gap-4 px-5 pt-16 pb-8 md:grid-cols-[1fr_1.6fr_1fr] md:gap-6 md:px-8 md:py-16">
+					<Image
+						alt=""
+						src="/vision/blocks/queue.webp"
+						width={432}
+						height={400}
+						unoptimized
+						className="h-auto w-full max-w-[22rem]"
+					/>
+					<div className="flex flex-col items-center gap-7 text-center max-md:-order-1 max-md:col-span-2 max-md:pb-4">
+						<h2 className="display-heading">
+							<Trans>Put your agents to work.</Trans>
+						</h2>
+						<div className="flex flex-wrap items-center justify-center gap-2">
+							<DownloadButton
+								source="footer"
+								onJoinWaitlist={() => setIsWaitlistOpen(true)}
+							/>
+							<Link
+								href={
+									i18n.locale === "en"
+										? "/enterprise"
+										: `/${i18n.locale}/enterprise`
+								}
+								className="site-button site-button-secondary"
+								onClick={() =>
+									track("contact_sales_clicked", { source: "footer" })
+								}
+							>
+								<Trans>Contact sales</Trans>
+							</Link>
+						</div>
 					</div>
+					<Image
+						alt=""
+						src="/vision/blocks/merged.webp"
+						width={432}
+						height={400}
+						unoptimized
+						className="h-auto w-full max-w-[22rem]"
+					/>
 				</div>
 			</section>
 			<WaitlistModal

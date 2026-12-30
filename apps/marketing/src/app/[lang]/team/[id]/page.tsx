@@ -92,7 +92,7 @@ export default async function TeamMemberPage({ params }: PageProps) {
 		.slice(0, 2);
 
 	return (
-		<main>
+		<main className="paper">
 			<PersonJsonLd person={person} url={url} />
 			<BreadcrumbJsonLd
 				items={[

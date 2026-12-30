@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# Datei geändert} other {# Dateien geändert}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# Datei} other {# Dateien}}"
 
@@ -1735,6 +1735,9 @@ msgstr "<0>F3</0> · du bist hier"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> werden empfohlen."
 
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Lass Claude Code und Codex parallel arbeiten.</0> Prüfe ihre Änderungen und verfolge die Kosten pro gemergtem Pull Request."
+
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs.</0> <1/>"
 
@@ -1982,6 +1985,9 @@ msgstr "Eine neu gebaute Chat-Oberfläche zum Steuern von Agenten: reichere Tool
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Ein Repository ist nicht mit dieser Organisation verbunden, oder die Repositories stammen aus verschiedenen GitHub-Installationen"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Ein Roboterarm setzt auf einem gewundenen Förderband einen Agenten zusammen."
 
 msgid "A routine can run at most once an hour."
 msgstr "Eine Routine kann höchstens einmal pro Stunde laufen."
@@ -3383,6 +3389,9 @@ msgstr "Bitte um Änderungen, erwähne Dateien mit @, führe /commands aus"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Frag, was deine Agenten gerade tun, oder sag einem, was er als Nächstes machen soll."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Bitte deinen Agenten, seine Ergebnisse zu veröffentlichen. Dein Team kann die Seite kommentieren und der Agent kann sie unter demselben Link überarbeiten."
+
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> gefragt"
 
@@ -4045,6 +4054,12 @@ msgstr "Öffentlich entwickeln"
 msgid "Build your own"
 msgstr "Bau dein eigenes"
 
+msgid "Build your software factory"
+msgstr "Bau deine Softwarefabrik"
+
+msgid "Building blocks for your factory"
+msgstr "Bausteine für deine Softwarefabrik"
+
 msgid "Building the last piece of software"
 msgstr "Wir bauen das letzte Stück Software"
 
@@ -4062,9 +4077,6 @@ msgstr "Ein Plugin gebaut? Reiche es hier ein."
 
 msgid "Built in Paradev"
 msgstr "In Paradev gebaut"
-
-msgid "Built to be driven by agents"
-msgstr "Dafür gebaut, von Agenten gesteuert zu werden"
 
 msgid "builtin"
 msgstr "integriert"
@@ -4707,6 +4719,9 @@ msgstr "Wähle einen Bereich."
 msgid "Choose agent"
 msgstr "Agent wählen"
 
+msgid "Choose an agent for each task"
+msgstr "Wähle für jede Aufgabe einen Agenten"
+
 msgid "Choose an existing repo folder"
 msgstr "Vorhandenen Repo-Ordner wählen"
 
@@ -5257,10 +5272,6 @@ msgstr "Codeblock"
 
 msgid "Code Block"
 msgstr "Code-Block"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Coding-Agenten"
 
 msgid "Collapse"
 msgstr "Einklappen"
@@ -8329,6 +8340,9 @@ msgstr "z. B. Meine Cloud-Reviews"
 msgid "Each attachment is at most {0} MB."
 msgstr "Jeder Anhang darf höchstens {0} MB groß sein."
 
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Jeder Block steht für einen gemergten PR. Die Schätzung nutzt die API-Preise für alle Sitzungen, auch für Arbeit, die nie gemergt wurde."
+
 msgid "Each in its own new tab"
 msgstr "Jeder in einem eigenen neuen Tab"
 
@@ -8919,6 +8933,9 @@ msgstr "Factory 2026"
 
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
+
+msgid "Factory score"
+msgstr "Fabrik-Score"
 
 msgid "Factory tier {tier}"
 msgstr "Fabrikstufe {tier}"
@@ -9624,9 +9641,6 @@ msgstr "Einpassen"
 msgid "Fix all failing checks"
 msgstr "Alle fehlgeschlagenen Prüfungen beheben"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Bugs beheben, sobald sie gemeldet werden"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Behebt die Warenkorbsumme für leere Warenkörbe. Fügt einen Test hinzu, der den TypeError reproduziert."
 
@@ -9931,6 +9945,9 @@ msgstr "Aus einer Vorlage"
 msgid "From GitHub"
 msgstr "Von GitHub"
 
+msgid "From issue to pull request"
+msgstr "Vom Issue zum Pull Request"
+
 msgid "from main agent"
 msgstr "vom Hauptagenten"
 
@@ -10186,11 +10203,17 @@ msgstr "GitHub-Benutzername…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Gib Claude Code, Codex oder jedem CLI-Agenten einen eigenen Workspace und Branch und prüfe dann jede Änderung an einem Ort."
 
+msgid "Give each task its own branch"
+msgstr "Ein eigener Branch für jede Aufgabe"
+
 msgid "Give it a name and say what it is for."
 msgstr "Gib ihm einen Namen und sag, wofür er da ist."
 
 msgid "Give me an example"
 msgstr "Gib mir ein Beispiel"
+
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Lass zwei Agenten dasselbe Issue in separaten Branches bearbeiten und vergleiche ihre Änderungen."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Gib deinem Schlüssel einen sprechenden Namen, damit du weißt, wo er genutzt wird."
@@ -10363,6 +10386,9 @@ msgstr "Hat nicht committete Änderungen und nicht gepushte Commits"
 
 msgid "Has unpushed commits"
 msgstr "Hat nicht gepushte Commits"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Lass einen Agenten eine Vorschau öffnen, die Korrektur testen und einen Screenshot machen."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Direkte Vergleiche"
@@ -12789,6 +12815,9 @@ msgstr "Zusammengeführt"
 msgid "Merged by {0}"
 msgstr "Zusammengeführt von {0}"
 
+msgid "Merged PRs"
+msgstr "Gemergte PRs"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Zusammengeführt, aber der PR-Status konnte nicht aktualisiert werden. Versuch es gleich noch einmal"
 
@@ -12922,9 +12951,6 @@ msgstr "Mobile App"
 
 msgid "Mobile App"
 msgstr "Mobile App"
-
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Mobil, Cloud oder deine eigene Flotte"
 
 msgid "Mode"
 msgstr "Modus"
@@ -15266,6 +15292,9 @@ msgstr "Arbeitsbereich öffnen"
 msgid "Open your app."
 msgstr "Öffne deine App."
 
+msgid "Open-source agent orchestration"
+msgstr "Open-Source-Plattform für Agentensteuerung"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI hat die Anmeldung nicht abgeschlossen. Starte erneut."
 
@@ -15359,9 +15388,6 @@ msgstr "Orca ist eine Marke des jeweiligen Inhabers. {0} ist nicht mit ihm verbu
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca-Worktrees sind einfache Git-Worktrees. {0} nutzt sie dort, wo sie liegen."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Parallele Agenten orchestrieren"
 
 msgid "Orchestrated"
 msgstr "Orchestriert"
@@ -16118,9 +16144,6 @@ msgstr "Beliebige auswählen"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Wähle eins in der Paradev-App. Es wird in deinem Konto gespeichert."
 
-msgid "Pick the best agent."
-msgstr "Wähle den besten Agenten."
-
 msgid "Pick the new project folder on {hostName}."
 msgstr "Wähle den neuen Projektordner auf {hostName}."
 
@@ -16837,6 +16860,9 @@ msgstr "Plane wiederkehrende Arbeit nach einem Zeitplan oder löse sie durch ein
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Arbeitsbereich in Ruhezustand versetzt"
+
+msgid "Put your agents to work."
+msgstr "Lass deine Agenten loslegen."
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18329,9 +18355,6 @@ msgstr "Review angefordert"
 msgid "Review required"
 msgstr "Review erforderlich"
 
-msgid "Review the result."
-msgstr "Reviewe das Ergebnis."
-
 msgid "Review these runs in All runs"
 msgstr "Diese Ausführungen unter „Alle Ausführungen“ prüfen"
 
@@ -18466,10 +18489,6 @@ msgstr "Agenten nach Zeitplan oder bei Ereignissen ausführen."
 msgid "Run agents side by side"
 msgstr "Führe Agenten nebeneinander aus"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Starte eine Armee aus"
-
 msgid "Run an army of coding agents"
 msgstr "Starte eine Armee aus Coding-Agents"
 
@@ -18533,6 +18552,9 @@ msgstr "Aufgaben in Arbeitsbereichen ausführen"
 msgid "Run terminal commands and interact with other applications."
 msgstr "Terminal-Befehle ausführen und mit anderen Anwendungen interagieren."
 
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Starte bei jedem neuen Pull Request Tests in einem Cloud-Arbeitsbereich."
+
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Den Agenten im Terminal „Workspace Setup“ ausführen, sobald das Setup fertig ist, statt daneben ein zweites Terminal zu starten"
 
@@ -18562,6 +18584,9 @@ msgstr "Agents vom Desktop, aus jedem Terminal oder vom Handy starten."
 
 msgid "Run your coding agents in the cloud."
 msgstr "Führe deine Coding-Agenten in der Cloud aus."
+
+msgid "Run your workflow from the CLI"
+msgstr "Starte deinen Workflow über die CLI"
 
 msgid "Run."
 msgstr "Ausführen."
@@ -18762,9 +18787,6 @@ msgstr "Wird gespeichert..."
 
 msgid "Saving…"
 msgstr "Wird gespeichert…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Auf Hunderte Agenten skalieren und das Qualitätsniveau halten"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Scanne den QR-Code, melde dich mit demselben Paradev-Konto an und wähle diese Organisation aus."
@@ -19151,9 +19173,6 @@ msgstr "Sieh dir die offenen Stellen an oder probier zuerst Paradev aus."
 
 msgid "See this gate on the scorecard"
 msgstr "Diese Schwelle im Scorecard ansehen"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Sieh, was sich geändert hat, gib Feedback und merge die Arbeit, wenn sie bereit ist."
 
 msgid "See what it can do"
 msgstr "Sieh, was es kann"
@@ -20295,10 +20314,6 @@ msgstr "Klein"
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Klein, Mittel oder Groß, bis zu 8 vCPU und 16 GB. Die Nutzung richtet sich nach dem Arbeitsspeicher."
 
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Räum deinen Backlog ab."
-
 msgid "Smoother onboarding"
 msgstr "Reibungsloseres Onboarding"
 
@@ -20649,6 +20664,9 @@ msgstr "Neuen Arbeitsbereich aus {branch} starten"
 msgid "Start a session"
 msgstr "Sitzung starten"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Starte einen Testlauf in einem Cloud-Workspace. Klapp den Laptop zu und prüfe nach deiner Rückkehr den Diff."
+
 msgid "Start again"
 msgstr "Neu beginnen"
 
@@ -20705,9 +20723,6 @@ msgstr "Startskript"
 
 msgid "Start voice mode"
 msgstr "Sprachmodus starten"
-
-msgid "Start with the work."
-msgstr "Fang mit der Arbeit an."
 
 msgid "Start work from anywhere"
 msgstr "Von überall mit der Arbeit beginnen"
@@ -21629,9 +21644,6 @@ msgstr "Die Automatisierung und ihr Ausführungsverlauf werden entfernt. Das kan
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Der Eigentümer der Automatisierung kann in dieser Organisation keine Cloud-Arbeitsbereiche mehr verwenden. Bitte ihn, seinen Zugriff zu prüfen, oder führe die Automatisierung auf einem Gerät aus."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Der beste Agent wird wechseln.<0/>Dein Workflow nicht."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Die Maschine lief mit {actual} vCPU statt {wanted} wieder an. Starte sie neu, um es erneut zu versuchen."
@@ -22922,6 +22934,9 @@ msgstr "Verlauf"
 msgid "Triage issues and failing CI"
 msgstr "Issues und fehlschlagende CI sichten"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Sortiere jeden Morgen Issues, erstelle einen wöchentlichen Changelog-Entwurf oder lass einen Agenten einen PR prüfen, wenn jemand dein Review anfordert."
+
 msgid "Triage mail and draft replies"
 msgstr "E-Mails sichten und Antworten entwerfen"
 
@@ -22979,6 +22994,9 @@ msgstr "Versuche es erneut oder starte den Host-Dienst über das Paradev-Menü i
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Versuche es erneut. Wenn das Problem bleibt, lade Paradev neu."
 
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Verdopple in dieser Beispielwoche die Zahl der gemergten PRs. Bei gleichen Modellausgaben halbieren sich die Kosten pro Merge."
+
 msgid "Try early access features and previews."
 msgstr "Probiere Funktionen und Vorschauen im Early Access aus."
 
@@ -22996,6 +23014,9 @@ msgstr "Tufte"
 
 msgid "Tunnel established"
 msgstr "Tunnel aufgebaut"
+
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Vom Sentry-Alarm zum PR-Entwurf"
 
 msgid "Turn Fast mode on or off"
 msgstr "Schnellmodus ein- oder ausschalten"
@@ -23655,12 +23676,6 @@ msgstr "Nutze Paradev mit Pro auf deinem Smartphone."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Nutze die Agenten-Abos und API-Schlüssel, die du schon hast. Modellaufrufe gehen direkt an deinen Anbieter."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Nutze den besten Agenten. Ohne Lock-in."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Nutze die besten Agenten, sobald sie erscheinen. Deine Artefakte, Branches und Plugins funktionieren mit allen."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Nutze die Desktop-App, um parallele Coding-Agenten laufen zu lassen."
 
@@ -24127,6 +24142,9 @@ msgstr "Wöchentlich um {time}"
 msgid "Weekly limit reached"
 msgstr "Wochenlimit erreicht"
 
+msgid "Weekly model cost"
+msgstr "Modellkosten pro Woche"
+
 msgid "Weekly Opus limit reached"
 msgstr "Wochenlimit für Opus erreicht"
 
@@ -24172,6 +24190,9 @@ msgstr "Was mitkommt"
 
 msgid "What did you see on the page?"
 msgstr "Was hast du auf der Seite gesehen?"
+
+msgid "What did your agents ship?"
+msgstr "Was haben deine Agenten geliefert?"
 
 msgid "What do you want to do?"
 msgstr "Was möchtest du tun?"
@@ -24415,6 +24436,9 @@ msgstr "Workflow-Lauf abgeschlossen…"
 
 msgid "Workflow Tutorials"
 msgstr "Workflow-Tutorials"
+
+msgid "Workflows"
+msgstr "Workflows"
 
 msgid "Working"
 msgstr "Arbeitet"

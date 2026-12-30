@@ -2,15 +2,14 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
+import { Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FaApple, FaGithub, FaGooglePlay } from "react-icons/fa";
-import { EdgeGlare } from "@/app/[lang]/components/EdgeGlare";
+import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../DownloadButton";
 import { WaitlistModal } from "../WaitlistModal";
-import { ProductDemo } from "./components/ProductDemo";
-import { RiseHeadline } from "./components/RiseHeadline";
+import { FactoryScene } from "./components/FactoryScene";
 
 export function HeroSection() {
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
@@ -29,120 +28,91 @@ export function HeroSection() {
 	const { t, i18n } = useLingui();
 
 	return (
-		<div>
-			<div className="relative flex flex-col items-center pt-24 sm:pt-32 lg:pt-40 pb-16 sm:pb-24 overflow-hidden">
-				<div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
-					<div className="flex flex-col items-center text-center">
+		<>
+			<section className="pt-14 md:pt-[4.75rem]">
+				<div className="mx-auto grid max-w-7xl items-start gap-x-14 gap-y-5 px-5 sm:px-8 lg:grid-cols-[1fr_32%] lg:gap-y-6">
+					<p className="col-span-full flex items-center gap-2.5 text-sm text-muted-foreground tracking-[-0.01em]">
+						<span
+							aria-hidden
+							className="grid size-[17px] shrink-0 grid-cols-2 gap-px"
+						>
+							<span className="rounded-[2px] bg-sun" />
+							<span className="rounded-[1px] bg-cobalt [mask:conic-gradient(black_0_0)_0_0/43%_43%_space]" />
+							<span className="rounded-[2px] bg-[#fd8831]" />
+							<span className="rounded-[2px] bg-[#6ac956]" />
+						</span>
+						<Trans>Open-source agent orchestration</Trans>
+					</p>
+					<h1 className="text-balance text-[clamp(min(10.5vw,3rem),4.8vw,4rem)] max-w-[15ch] leading-[1.015] font-normal tracking-[-0.05em] [overflow-wrap:anywhere]">
+						<Trans>Build your software factory</Trans>
+					</h1>
+					<p
+						id="hero-subheadline"
+						className="max-w-xl text-pretty text-lg leading-[1.55] text-muted-foreground tracking-[-0.012em] lg:pt-2"
+					>
+						<Trans>
+							<span className="text-foreground">
+								Run Claude Code and Codex in parallel.
+							</span>{" "}
+							Review their changes and track how much you spend per merged pull
+							request.
+						</Trans>
+					</p>
+					<div className="col-span-full flex flex-wrap items-center gap-2 sm:mt-2">
+						<DownloadButton
+							source="hero"
+							onJoinWaitlist={() => setIsWaitlistOpen(true)}
+						/>
+						<Link
+							href={
+								deviceStore === "app_store"
+									? COMPANY.APP_STORE_URL
+									: deviceStore === "google_play"
+										? COMPANY.PLAY_STORE_URL
+										: i18n.locale === "en"
+											? "/mobile"
+											: `/${i18n.locale}/mobile`
+							}
+							onClick={() =>
+								deviceStore
+									? track("mobile_store_clicked", {
+											store: deviceStore,
+											source: "hero",
+										})
+									: track("mobile_page_clicked", { source: "hero" })
+							}
+							aria-label={t({
+								message: "Paradev for iPhone, iPad, and Android",
+							})}
+							className="site-button site-button-secondary aspect-square px-0 min-[500px]:hidden"
+						>
+							{deviceStore === "google_play" ? (
+								<FaGooglePlay aria-hidden className="size-4" />
+							) : deviceStore === "app_store" ? (
+								<FaApple aria-hidden className="size-5" />
+							) : (
+								<Smartphone aria-hidden className="size-4" />
+							)}
+						</Link>
 						<Link
 							href={
 								i18n.locale === "en"
-									? "/blog/superset-is-now-paradev"
-									: `/${i18n.locale}/blog/superset-is-now-paradev`
+									? "/enterprise"
+									: `/${i18n.locale}/enterprise`
 							}
-							className="group relative mb-6 sm:mb-8 inline-flex max-w-full items-center gap-2 border border-border/80 bg-foreground/[0.025] px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground"
+							onClick={() => track("contact_sales_clicked", { source: "hero" })}
+							className="site-button site-button-secondary max-sm:px-3"
 						>
-							<span>
-								<Trans>
-									Superset is now Paradev. Also, we raised an $11.5M seed
-								</Trans>
-							</span>
-							<span
-								aria-hidden="true"
-								className="shrink-0 text-muted-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
-							>
-								→
-							</span>
-							<EdgeGlare className="-inset-px rounded-[inherit]" />
+							<Trans>Contact sales</Trans>
 						</Link>
-						<div className="space-y-4 sm:space-y-6">
-							<h1 className="text-[min(2.25rem,8.6vw)] sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tight leading-[1.1] [word-spacing:0.15em] whitespace-pre-line text-foreground relative max-w-6xl mx-auto">
-								<RiseHeadline
-									lead={t({
-										message: "Run an Army of",
-										comment:
-											"Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.",
-									})}
-									emphasis={t({
-										message: "Coding Agents",
-										comment:
-											"Homepage headline, line 2 of 2, after “Run an Army of”.",
-									})}
-								/>
-							</h1>
-							<p
-								id="hero-subheadline"
-								className="text-base sm:text-xl text-muted-foreground max-w-4xl mx-auto"
-							>
-								<Trans>
-									The open-source workspace for Claude Code, Codex, and any
-									agent. Locally or in the cloud.
-								</Trans>
-							</p>
-						</div>
-
-						<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-6 sm:mt-8">
-							<DownloadButton
-								source="hero"
-								onJoinWaitlist={() => setIsWaitlistOpen(true)}
-							/>
-							<Link
-								href={
-									deviceStore === "app_store"
-										? COMPANY.APP_STORE_URL
-										: deviceStore === "google_play"
-											? COMPANY.PLAY_STORE_URL
-											: i18n.locale === "en"
-												? "/mobile"
-												: `/${i18n.locale}/mobile`
-								}
-								onClick={() =>
-									deviceStore
-										? track("mobile_store_clicked", {
-												store: deviceStore,
-												source: "hero",
-											})
-										: track("mobile_page_clicked", { source: "hero" })
-								}
-								aria-label={t({
-									message: "Paradev for iPhone, iPad, and Android",
-								})}
-								className="flex size-11 shrink-0 items-center justify-center border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:size-12"
-							>
-								{deviceStore === "google_play" ? (
-									<FaGooglePlay aria-hidden="true" className="size-4" />
-								) : (
-									<FaApple aria-hidden="true" className="size-5" />
-								)}
-							</Link>
-							<button
-								type="button"
-								className="flex size-11 shrink-0 items-center justify-center border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:size-12"
-								onClick={() => {
-									track("github_clicked", { source: "hero" });
-									window.open(
-										COMPANY.GITHUB_URL,
-										"_blank",
-										"noopener,noreferrer",
-									);
-								}}
-								aria-label={t({
-									message: "View on GitHub",
-								})}
-							>
-								<FaGithub aria-hidden="true" className="size-5" />
-							</button>
-						</div>
-					</div>
-
-					<div className="relative w-full mt-20 sm:mt-32 lg:mt-40">
-						<ProductDemo />
 					</div>
 				</div>
-			</div>
+				<FactoryScene />
+			</section>
 			<WaitlistModal
 				isOpen={isWaitlistOpen}
 				onClose={() => setIsWaitlistOpen(false)}
 			/>
-		</div>
+		</>
 	);
 }

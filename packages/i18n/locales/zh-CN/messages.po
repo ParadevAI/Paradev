@@ -168,7 +168,7 @@ msgstr "{0, plural, one {#项失败} other {#项失败}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {#个文件} other {#个文件}}"
 
@@ -1735,6 +1735,9 @@ msgstr "<0>F3</0> · 你在这里"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推荐使用<0>Nerd Fonts</0>。"
 
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>并行运行 Claude Code 和 Codex。</0>审查它们的改动，跟踪每个已合并 PR 的平均成本。"
+
 msgid "<0>vs</0> <1/>"
 msgstr "<0>对比</0> <1/>"
 
@@ -1982,6 +1985,9 @@ msgstr "重建的智能体驱动聊天界面：更丰富的工具输出、更顺
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "某个仓库未连接到此组织，或这些仓库来自不同的 GitHub 安装"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "机械臂正在蜿蜒的传送带上组装一个智能体。"
 
 msgid "A routine can run at most once an hour."
 msgstr "例行任务每小时最多运行一次。"
@@ -3383,6 +3389,9 @@ msgstr "说明要做的修改，用@提及文件，用/运行命令"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "问问智能体在做什么，或者告诉它下一步该做什么。"
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "让智能体发布调查结果。团队成员可以在页面上留言，智能体可以直接修改页面，链接保持不变。"
+
 msgid "Asked <0>{name}</0>"
 msgstr "已询问 <0>{name}</0>"
 
@@ -4045,6 +4054,12 @@ msgstr "公开构建"
 msgid "Build your own"
 msgstr "自己动手构建"
 
+msgid "Build your software factory"
+msgstr "打造你的软件工厂"
+
+msgid "Building blocks for your factory"
+msgstr "搭建软件工厂的基础模块"
+
 msgid "Building the last piece of software"
 msgstr "打造最后一款软件"
 
@@ -4062,9 +4077,6 @@ msgstr "做了插件？在这里提交。"
 
 msgid "Built in Paradev"
 msgstr "在 Paradev 中构建"
-
-msgid "Built to be driven by agents"
-msgstr "为智能体驱动而生"
 
 msgid "builtin"
 msgstr "内置"
@@ -4707,6 +4719,9 @@ msgstr "选择一个分区。"
 msgid "Choose agent"
 msgstr "选择智能体"
 
+msgid "Choose an agent for each task"
+msgstr "为每项任务选择智能体"
+
 msgid "Choose an existing repo folder"
 msgstr "选择已有的仓库文件夹"
 
@@ -5257,10 +5272,6 @@ msgstr "代码块"
 
 msgid "Code Block"
 msgstr "代码块"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
 
 msgid "Collapse"
 msgstr "折叠"
@@ -8329,6 +8340,9 @@ msgstr "例如：我的云端评审"
 msgid "Each attachment is at most {0} MB."
 msgstr "每个附件最大为{0} MB。"
 
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "每个色块代表一个已合并的 PR。估算按 API 价格计算所有会话的费用，包括最终未合并的工作。"
+
 msgid "Each in its own new tab"
 msgstr "每条各占一个新标签页"
 
@@ -8919,6 +8933,9 @@ msgstr "Factory 2026"
 
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
+
+msgid "Factory score"
+msgstr "工厂评分"
 
 msgid "Factory tier {tier}"
 msgstr "工厂等级{tier}"
@@ -9624,9 +9641,6 @@ msgstr "适应窗口"
 msgid "Fix all failing checks"
 msgstr "修复所有失败的检查"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "问题一提交就修复"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "修复空购物车的总价。新增一个复现该 TypeError 的测试。"
 
@@ -9931,6 +9945,9 @@ msgstr "从模板开始"
 msgid "From GitHub"
 msgstr "来自 GitHub"
 
+msgid "From issue to pull request"
+msgstr "从问题到拉取请求"
+
 msgid "from main agent"
 msgstr "来自主智能体"
 
@@ -10186,11 +10203,17 @@ msgstr "GitHub用户名…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "为 Claude Code、Codex 或任何 CLI 智能体分配独立的工作空间和分支，然后在一处审阅所有改动。"
 
+msgid "Give each task its own branch"
+msgstr "为每项任务分配独立分支"
+
 msgid "Give it a name and say what it is for."
 msgstr "给它起个名字，并说明它的用途。"
 
 msgid "Give me an example"
 msgstr "给我一个示例"
+
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "让两个智能体在不同分支上处理同一个问题，然后比较它们的改动。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "给密钥起一个描述性的名称，方便记住它用在哪里。"
@@ -10363,6 +10386,9 @@ msgstr "有未提交的改动和未推送的提交"
 
 msgid "Has unpushed commits"
 msgstr "有未推送的提交"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "让智能体打开预览，测试修复效果并截图。"
 
 msgid "Head-to-Head Comparisons"
 msgstr "一对一对比"
@@ -12789,6 +12815,9 @@ msgstr "已合并"
 msgid "Merged by {0}"
 msgstr "由{0}合并"
 
+msgid "Merged PRs"
+msgstr "已合并的 PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "已合并，但无法刷新PR状态。请稍后重试"
 
@@ -12922,9 +12951,6 @@ msgstr "移动应用"
 
 msgid "Mobile App"
 msgstr "移动应用"
-
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "移动端、云端，或使用你自己的机群"
 
 msgid "Mode"
 msgstr "模式"
@@ -15266,6 +15292,9 @@ msgstr "打开工作区"
 msgid "Open your app."
 msgstr "打开你的应用。"
 
+msgid "Open-source agent orchestration"
+msgstr "开源智能体编排"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI 未完成登录。请重新开始。"
 
@@ -15359,9 +15388,6 @@ msgstr "Orca 是其所有者的商标。{0} 与其无关联，也未获得其认
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca 的 worktree 就是普通的 Git worktree。{0} 会在原位置直接使用它们。"
-
-msgid "Orchestrate Parallel Agents"
-msgstr "编排并行智能体"
 
 msgid "Orchestrated"
 msgstr "编排"
@@ -16118,9 +16144,6 @@ msgstr "可多选"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 应用中选一个，它会保存到你的账号。"
 
-msgid "Pick the best agent."
-msgstr "挑选最合适的智能体。"
-
 msgid "Pick the new project folder on {hostName}."
 msgstr "在{hostName}上选择新的项目文件夹。"
 
@@ -16837,6 +16860,9 @@ msgstr "按计划或事件触发重复性工作。智能体会自行运行，结
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作区休眠"
+
+msgid "Put your agents to work."
+msgstr "让智能体开始工作。"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18329,9 +18355,6 @@ msgstr "已请求审查"
 msgid "Review required"
 msgstr "需要审查"
 
-msgid "Review the result."
-msgstr "审查结果。"
-
 msgid "Review these runs in All runs"
 msgstr "在“所有运行”中查看这些运行"
 
@@ -18466,10 +18489,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
-
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
 
@@ -18533,6 +18552,9 @@ msgstr "在工作区中运行任务"
 msgid "Run terminal commands and interact with other applications."
 msgstr "运行终端命令并与其他应用程序交互。"
 
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "每当有人发起拉取请求时，在云工作区中运行测试。"
+
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "设置完成后在“工作区设置”终端中运行智能体，而不是另外启动第二个终端"
 
@@ -18562,6 +18584,9 @@ msgstr "在桌面端、任意终端或手机上运行你的智能体。"
 
 msgid "Run your coding agents in the cloud."
 msgstr "在云端运行你的编程智能体。"
+
+msgid "Run your workflow from the CLI"
+msgstr "通过 CLI 运行工作流"
 
 msgid "Run."
 msgstr "运行。"
@@ -18762,9 +18787,6 @@ msgstr "正在保存..."
 
 msgid "Saving…"
 msgstr "正在保存…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "扩展到数百个智能体，质量标准不降"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "扫描二维码，然后使用同一个 Paradev 账号登录并选择此组织。"
@@ -19151,9 +19173,6 @@ msgstr "查看空缺职位，或先试用 Paradev。"
 
 msgid "See this gate on the scorecard"
 msgstr "在评分表中查看这道关卡"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "查看改动、给出反馈，就绪后合并成果。"
 
 msgid "See what it can do"
 msgstr "看看它能做什么"
@@ -20295,10 +20314,6 @@ msgstr "小型"
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "小型、中型或大型，最高 8 vCPU 和 16 GB。用量随内存增加。"
 
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "清空你的待办清单。"
-
 msgid "Smoother onboarding"
 msgstr "更顺畅的上手流程"
 
@@ -20649,6 +20664,9 @@ msgstr "从 {branch} 新建工作区"
 msgid "Start a session"
 msgstr "开始一个会话"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "在云工作区启动测试。合上笔记本电脑，回来后就能审查代码差异。"
+
 msgid "Start again"
 msgstr "重新开始"
 
@@ -20705,9 +20723,6 @@ msgstr "启动脚本"
 
 msgid "Start voice mode"
 msgstr "开始语音模式"
-
-msgid "Start with the work."
-msgstr "从工作本身开始。"
 
 msgid "Start work from anywhere"
 msgstr "随时随地开始工作"
@@ -21629,9 +21644,6 @@ msgstr "此自动化及其运行历史将被删除。此操作无法撤销。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最好的智能体会变。<0/>你的工作流不该变。"
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "机器以 {actual} vCPU 启动，而不是 {wanted} vCPU。请重启后重试。"
@@ -22922,6 +22934,9 @@ msgstr "趋势"
 msgid "Triage issues and failing CI"
 msgstr "分拣 issue 和失败的 CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "每天早上分拣问题，每周起草更新日志，或在收到审查请求时让智能体审查 PR。"
+
 msgid "Triage mail and draft replies"
 msgstr "分拣邮件并起草回复"
 
@@ -22979,6 +22994,9 @@ msgstr "请重试，或从 Paradev 托盘菜单重启主机服务。"
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "请重试。如果问题持续，请重新加载Paradev。"
 
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "试着把示例中这周合并的 PR 数量翻倍。模型总支出不变时，每次合并的平均成本就会减半。"
+
 msgid "Try early access features and previews."
 msgstr "试用抢先体验功能和预览版。"
 
@@ -22996,6 +23014,9 @@ msgstr "Tufte"
 
 msgid "Tunnel established"
 msgstr "隧道已建立"
+
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "将 Sentry 告警转为 PR 草稿"
 
 msgid "Turn Fast mode on or off"
 msgstr "开启或关闭快速模式"
@@ -23655,12 +23676,6 @@ msgstr "通过 Pro 在手机上使用 Paradev。"
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "使用你已有的智能体套餐和 API 密钥。模型调用直接发往你的服务商。"
 
-msgid "Use the best agent. Never get locked in."
-msgstr "用最好的智能体，永不被锁定。"
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "最好的智能体一发布就能用上。你的产出物、分支和插件在所有智能体之间通用。"
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "使用桌面应用开始并行运行编码智能体。"
 
@@ -24127,6 +24142,9 @@ msgstr "每周{time}"
 msgid "Weekly limit reached"
 msgstr "已达到每周上限"
 
+msgid "Weekly model cost"
+msgstr "每周模型费用"
+
 msgid "Weekly Opus limit reached"
 msgstr "已达到 Opus 每周上限"
 
@@ -24172,6 +24190,9 @@ msgstr "哪些可以带走"
 
 msgid "What did you see on the page?"
 msgstr "你在页面上看到了什么？"
+
+msgid "What did your agents ship?"
+msgstr "你的智能体交付了什么？"
 
 msgid "What do you want to do?"
 msgstr "你想做什么？"
@@ -24415,6 +24436,9 @@ msgstr "工作流运行完成…"
 
 msgid "Workflow Tutorials"
 msgstr "工作流教程"
+
+msgid "Workflows"
+msgstr "工作流"
 
 msgid "Working"
 msgstr "工作中"

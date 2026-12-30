@@ -58,13 +58,13 @@ export default async function AutomationsPage() {
 
 	return (
 		<div className="overflow-x-clip">
-			<main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-8 sm:py-20">
+			<main className="paper mx-auto w-full max-w-6xl px-6 py-12 sm:px-8 sm:py-20">
 				<section>
 					<div className="max-w-3xl">
 						<p className="font-mono text-brand text-xs uppercase tracking-wider">
 							<Trans>Paradev Automations</Trans>
 						</p>
-						<h1 className="mt-4 font-medium text-balance text-4xl text-foreground tracking-tight sm:text-5xl">
+						<h1 className="display-heading mt-4">
 							<Trans>Run agents on a schedule or when something happens.</Trans>
 						</h1>
 						<p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">

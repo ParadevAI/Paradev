@@ -1,132 +1,128 @@
 "use client";
 
-import { useLingui } from "@lingui/react/macro";
-import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { type ActiveDemo, AppMockup } from "../AppMockup";
-import { SelectorPill } from "./components/SelectorPill";
-import { SelectorTrack } from "./components/SelectorTrack";
+import { Trans, useLingui } from "@lingui/react/macro";
+import {
+	Carousel,
+	type CarouselApi,
+	CarouselContent,
+	CarouselItem,
+	CarouselNext,
+	CarouselPrevious,
+} from "@superset/ui/carousel";
+import { useInView } from "framer-motion";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { AppMockup } from "../AppMockup";
 import { DEMO_OPTIONS } from "./constants";
 
-// Scroll range (px) over which the demo docks and the selector opens
-const DOCK_START = 20;
-const DOCK_END = 280;
-// w-54 radio list + 24px gutter to the mockup
-const SELECTOR_WIDTH = 240;
-// The 16:10 mockup is this much shorter once docked beside the selector
-const DOCKED_HEIGHT_LOSS = (SELECTOR_WIDTH * 10) / 16;
-// Undocked hero state: larger than the container and pushed down
-const HERO_SCALE = 1.08;
-const HERO_Y = 56;
+const arrowStyle =
+	"static size-10 shrink-0 translate-y-0 border-foreground/15 bg-card shadow-xs transition-transform active:scale-95 pointer-coarse:size-11";
 
-export function ProductDemo() {
-	const [activeOption, setActiveOption] =
-		useState<ActiveDemo>("Cloud Workspaces");
+export function ProductDemo({ withIntro = false }: { withIntro?: boolean }) {
 	const { t } = useLingui();
+	const [api, setApi] = useState<CarouselApi>();
+	const [selected, setSelected] = useState(0);
+	const preview = useRef<HTMLDivElement>(null);
+	const visible = useInView(preview);
 
-	// Scroll-scrubbed progress, tied 1:1 to scroll so it never drifts
-	const { scrollY } = useScroll();
-	const progress = useTransform(scrollY, [DOCK_START, DOCK_END], [0, 1]);
-
-	// Docking must not change layout: Chrome counts shifts during scroll as CLS
-	const mockupAreaRef = useRef<HTMLDivElement>(null);
-	const mockupAreaWidth = useMotionValue(0);
 	useEffect(() => {
-		const el = mockupAreaRef.current;
-		if (!el) return;
-		const observer = new ResizeObserver(() => {
-			mockupAreaWidth.set(el.clientWidth);
-		});
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, [mockupAreaWidth]);
-
-	const selectorClip = useTransform(
-		progress,
-		(p) => `inset(0 ${(1 - p) * SELECTOR_WIDTH}px 0 0)`,
-	);
-	const selectorOpacity = useTransform(progress, [0.4, 1], [0, 1]);
-	const dockScale = useTransform(
-		[progress, mockupAreaWidth],
-		([p = 0, width = 0]: number[]) => {
-			if (width <= SELECTOR_WIDTH) return 1;
-			const docked = (width - SELECTOR_WIDTH) / width;
-			return 1 + p * (docked - 1);
-		},
-	);
-	const mockupScale = useTransform(progress, [0, 1], [HERO_SCALE, 1]);
-	const mockupY = useTransform(progress, [0, 1], [HERO_Y, 0]);
-
-	const options = DEMO_OPTIONS.map((option) => (
-		<SelectorPill
-			key={option.id}
-			label={t(option.label)}
-			active={activeOption === option.id}
-			onSelect={() => setActiveOption(option.id)}
-		/>
-	));
+		if (!api) return;
+		const select = () => setSelected(api.selectedScrollSnap());
+		select();
+		api.on("select", select).on("reInit", select);
+		return () => {
+			api.off("select", select).off("reInit", select);
+		};
+	}, [api]);
 
 	return (
-		<div className="relative w-full max-w-full flex flex-col gap-4 lg:flex-row lg:gap-0">
-			{/* Mobile/tablet: static horizontal strip */}
-			<SelectorTrack
-				orientation="horizontal"
-				activeKey={activeOption}
-				className="lg:hidden"
-			>
-				{options}
-			</SelectorTrack>
-
-			{/* Desktop: vertical radio column, opened by scroll */}
-			<m.div
-				className="hidden lg:flex absolute top-0 left-0 z-10 flex-col justify-center"
-				style={{
-					bottom: DOCKED_HEIGHT_LOSS,
-					clipPath: selectorClip,
-					opacity: selectorOpacity,
-				}}
-			>
-				<SelectorTrack
-					orientation="vertical"
-					activeKey={activeOption}
-					className="w-60 pr-6"
-				>
-					{options}
-				</SelectorTrack>
-			</m.div>
-
-			{/* Mockup: oversized, lower hero state that docks as you scroll */}
-			<div ref={mockupAreaRef} className="relative flex-1 min-w-0">
-				<m.div
-					className="max-lg:transform-none!"
-					style={{ scale: dockScale, transformOrigin: "100% 0%" }}
-				>
-					{/* The 8% oversize needs viewport gutter, so below 1440px the
-					    stylesheet cancels the transform. A media query in JS would only
-					    apply after hydration and make the mockup jump on load. */}
-					<m.div
-						className="relative max-[1440px]:transform-none!"
-						style={{
-							scale: mockupScale,
-							y: mockupY,
-							transformOrigin: "100% 100%",
-						}}
-					>
-						{/* Stage lighting: soft ember-tinted glow behind the top of the
-						    window, falling off to the page black at the edges */}
-						<div
-							className="pointer-events-none absolute -inset-x-[25%] -top-[30%] bottom-0"
-							style={{
-								background:
-									"radial-gradient(ellipse 36% 30% at 50% 22%, rgba(232,128,74,0.025), rgba(232,128,74,0.008) 55%, transparent 75%)",
-							}}
+		<Carousel
+			aria-label={t({ message: "How it works" })}
+			setApi={setApi}
+			opts={{
+				loop: true,
+				duration: 26,
+				breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+			}}
+			className="flex w-full flex-col items-center gap-6"
+		>
+			{withIntro && (
+				<div className="mx-auto grid max-w-3xl text-center">
+					<p className="mb-4 text-sm text-muted-foreground">
+						<Trans>How it works</Trans>
+					</p>
+					<div className="grid" aria-live="polite" aria-atomic="true">
+						{DEMO_OPTIONS.map((option, index) => (
+							<div
+								key={option.id}
+								aria-hidden={index !== selected}
+								className={`col-start-1 row-start-1 motion-safe:transition-[opacity,translate] motion-safe:duration-300 ${selected === index ? "" : "pointer-events-none opacity-0 motion-safe:translate-y-1.5"}`}
+							>
+								<h2 className="display-heading">{t(option.title)}</h2>
+								<p className="mx-auto mt-4 max-w-xl text-pretty leading-relaxed text-muted-foreground">
+									{t(option.description)}
+								</p>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+			<div className="flex w-full max-w-4xl items-center justify-center gap-2 sm:gap-4">
+				<CarouselPrevious className={arrowStyle} />
+				<div className="site-segments min-w-0 flex-1">
+					<div className="relative grid w-full auto-rows-fr grid-cols-2 sm:grid-cols-4">
+						<span
+							aria-hidden
+							className="pointer-events-none absolute h-1/2 w-1/2 rounded-[10px] bg-card shadow-[0_1px_2px_#1419120c,0_2px_5px_#14191210] ring-1 ring-foreground/5 motion-safe:transition-transform motion-safe:duration-300 sm:h-full sm:w-1/4 sm:translate-x-(--wide) max-sm:translate-x-(--narrow) max-sm:translate-y-(--row)"
+							style={
+								{
+									"--wide": `${selected * 100}%`,
+									"--narrow": `${(selected % 2) * 100}%`,
+									"--row": `${Math.floor(selected / 2) * 100}%`,
+								} as CSSProperties
+							}
 						/>
-						<div className="relative overflow-x-auto scrollbar-hide max-md:[mask-image:linear-gradient(to_right,black_88%,transparent)]">
-							<AppMockup activeDemo={activeOption} edgeGlare />
-						</div>
-					</m.div>
-				</m.div>
+						{DEMO_OPTIONS.map((option, index) => (
+							<button
+								type="button"
+								key={option.id}
+								aria-pressed={selected === index}
+								onClick={() => api?.scrollTo(index)}
+								className="site-segment min-w-0 text-balance px-1.5 leading-tight aria-pressed:bg-transparent aria-pressed:shadow-none sm:px-3 lg:py-2.5"
+							>
+								<option.icon
+									aria-hidden
+									className={`hidden size-4 shrink-0 md:block ${selected === index ? "text-pine" : ""}`}
+								/>
+								<span className="[overflow-wrap:anywhere]">
+									{t(option.label)}
+								</span>
+							</button>
+						))}
+					</div>
+				</div>
+				<CarouselNext className={arrowStyle} />
 			</div>
-		</div>
+			<div
+				ref={preview}
+				className="w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-foreground/5"
+			>
+				<CarouselContent className="cursor-grab touch-pan-y select-none active:cursor-grabbing">
+					{DEMO_OPTIONS.map((option, index) => (
+						<CarouselItem
+							key={option.id}
+							aria-hidden={index !== selected}
+							aria-label={t(option.label)}
+						>
+							<div className="pointer-events-none rounded-2xl bg-[#141414] bg-[url(/vision/blocks/pattern.png)] bg-cover bg-center p-2.5 sm:p-8 lg:p-[4.5%] [&>div]:shadow-[0_3px_6px_#181c1510,0_12px_28px_#181c1512]">
+								<AppMockup
+									activeDemo={option.id}
+									playing={visible && selected === index}
+								/>
+							</div>
+						</CarouselItem>
+					))}
+				</CarouselContent>
+			</div>
+		</Carousel>
 	);
 }

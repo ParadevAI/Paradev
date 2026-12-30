@@ -168,7 +168,7 @@ msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#個檔案已更改} other {#個檔案已更改}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {#個檔案} other {#個檔案}}"
 
@@ -1735,6 +1735,9 @@ msgstr "<0>F3</0> · 你在這裡"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推薦使用<0>Nerd Fonts</0>。"
 
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>並行執行 Claude Code 和 Codex。</0>審查變更，追蹤每個已合併 PR 的平均成本。"
+
 msgid "<0>vs</0> <1/>"
 msgstr "<0>對比</0> <1/>"
 
@@ -1982,6 +1985,9 @@ msgstr "重建的代理程式驅動聊天介面：更豐富的工具輸出、更
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "某個儲存庫未連結至此組織，或這些儲存庫來自不同的 GitHub 安裝"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "機械手臂正在蜿蜒的輸送帶上組裝一個代理程式。"
 
 msgid "A routine can run at most once an hour."
 msgstr "例行任務每小時最多執行一次。"
@@ -3383,6 +3389,9 @@ msgstr "說明要做的修改，用@提及檔案，用/執行命令"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "問問代理程式在做什麼，或告訴它下一步該做什麼。"
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "請代理程式發布調查結果。團隊成員可以在頁面上留言，代理程式能直接修訂內容，連結保持不變。"
+
 msgid "Asked <0>{name}</0>"
 msgstr "已詢問 <0>{name}</0>"
 
@@ -4045,6 +4054,12 @@ msgstr "公開建構"
 msgid "Build your own"
 msgstr "自己動手打造"
 
+msgid "Build your software factory"
+msgstr "打造你的軟體工廠"
+
+msgid "Building blocks for your factory"
+msgstr "打造軟體工廠的基礎模組"
+
 msgid "Building the last piece of software"
 msgstr "打造最後一款軟體"
 
@@ -4062,9 +4077,6 @@ msgstr "做了外掛？在這裡提交。"
 
 msgid "Built in Paradev"
 msgstr "在 Paradev 中建構"
-
-msgid "Built to be driven by agents"
-msgstr "為代理程式驅動而打造"
 
 msgid "builtin"
 msgstr "內建"
@@ -4707,6 +4719,9 @@ msgstr "選擇一個分區。"
 msgid "Choose agent"
 msgstr "選擇代理程式"
 
+msgid "Choose an agent for each task"
+msgstr "為每項任務選擇代理程式"
+
 msgid "Choose an existing repo folder"
 msgstr "選擇已有的儲存庫資料夾"
 
@@ -5257,10 +5272,6 @@ msgstr "程式碼塊"
 
 msgid "Code Block"
 msgstr "程式碼塊"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "程式代理程式大軍"
 
 msgid "Collapse"
 msgstr "摺疊"
@@ -8329,6 +8340,9 @@ msgstr "例如：我的雲端審閱"
 msgid "Each attachment is at most {0} MB."
 msgstr "每個附件最大為{0} MB。"
 
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "每個色塊代表一個已合併的 PR。估算依 API 價格計算所有工作階段的費用，包括最後未合併的工作。"
+
 msgid "Each in its own new tab"
 msgstr "每條各佔一個新分頁"
 
@@ -8919,6 +8933,9 @@ msgstr "Factory 2026"
 
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
+
+msgid "Factory score"
+msgstr "工廠評分"
 
 msgid "Factory tier {tier}"
 msgstr "工廠等級{tier}"
@@ -9624,9 +9641,6 @@ msgstr "符合視窗"
 msgid "Fix all failing checks"
 msgstr "修復所有失敗的檢查"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "問題一回報就修復"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "修正空購物車的總價。新增一個重現該 TypeError 的測試。"
 
@@ -9931,6 +9945,9 @@ msgstr "從模板開始"
 msgid "From GitHub"
 msgstr "來自 GitHub"
 
+msgid "From issue to pull request"
+msgstr "從問題到提取要求"
+
 msgid "from main agent"
 msgstr "來自主代理程式"
 
@@ -10186,11 +10203,17 @@ msgstr "GitHub使用者名稱…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "為 Claude Code、Codex 或任何 CLI 代理分配獨立的工作空間與分支，然後在同一處審閱所有變更。"
 
+msgid "Give each task its own branch"
+msgstr "每項任務都有獨立的分支"
+
 msgid "Give it a name and say what it is for."
 msgstr "給它取個名字，並說明它的用途。"
 
 msgid "Give me an example"
 msgstr "給我一個範例"
+
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "讓兩個代理程式在不同分支上處理同一個議題，再比較各自的變更。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
@@ -10363,6 +10386,9 @@ msgstr "有未提交的改動和未推送的提交"
 
 msgid "Has unpushed commits"
 msgstr "有未推送的提交"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "請代理程式開啟預覽、測試修正結果並擷取螢幕畫面。"
 
 msgid "Head-to-Head Comparisons"
 msgstr "一對一對比"
@@ -12789,6 +12815,9 @@ msgstr "已合併"
 msgid "Merged by {0}"
 msgstr "由{0}合併"
 
+msgid "Merged PRs"
+msgstr "已合併的 PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "已合併，但無法重新整理PR狀態。請稍後重試"
 
@@ -12922,9 +12951,6 @@ msgstr "行動應用程式"
 
 msgid "Mobile App"
 msgstr "行動應用程式"
-
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "行動端、雲端，或使用你自己的機群"
 
 msgid "Mode"
 msgstr "模式"
@@ -15266,6 +15292,9 @@ msgstr "開啟工作區"
 msgid "Open your app."
 msgstr "開啟你的應用程式。"
 
+msgid "Open-source agent orchestration"
+msgstr "開放原始碼的代理程式協作平台"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI 未完成登入。請重新開始。"
 
@@ -15359,9 +15388,6 @@ msgstr "Orca 是其擁有者的商標。{0} 與其無關聯，也未獲得其認
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca 的 worktree 就是普通的 Git worktree。{0} 會在原位置直接使用它們。"
-
-msgid "Orchestrate Parallel Agents"
-msgstr "編排並行代理程式"
 
 msgid "Orchestrated"
 msgstr "編排"
@@ -16118,9 +16144,6 @@ msgstr "可複選"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 應用程式中選一個，它會儲存到你的帳號。"
 
-msgid "Pick the best agent."
-msgstr "挑選最合適的代理程式。"
-
 msgid "Pick the new project folder on {hostName}."
 msgstr "在{hostName}上選擇新的專案資料夾。"
 
@@ -16837,6 +16860,9 @@ msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
+
+msgid "Put your agents to work."
+msgstr "把工作交給代理程式。"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18329,9 +18355,6 @@ msgstr "已請求審查"
 msgid "Review required"
 msgstr "需要審查"
 
-msgid "Review the result."
-msgstr "審查結果。"
-
 msgid "Review these runs in All runs"
 msgstr "在「所有執行」中檢視這些執行"
 
@@ -18466,10 +18489,6 @@ msgstr "依排程或在發生某件事時執行代理程式。"
 msgid "Run agents side by side"
 msgstr "並排執行代理程式"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "調動一支"
-
 msgid "Run an army of coding agents"
 msgstr "調動一支程式代理程式大軍"
 
@@ -18533,6 +18552,9 @@ msgstr "在工作區中執行任務"
 msgid "Run terminal commands and interact with other applications."
 msgstr "執行終端命令並與其他應用程式程式互動。"
 
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "每次有人建立提取要求時，在雲端工作區中執行測試。"
+
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "設定完成後在「工作區設定」終端中執行代理程式，而不是另外啟動第二個終端"
 
@@ -18562,6 +18584,9 @@ msgstr "在桌面、任何終端機或手機上執行你的 agent。"
 
 msgid "Run your coding agents in the cloud."
 msgstr "在雲端執行你的程式設計代理程式。"
+
+msgid "Run your workflow from the CLI"
+msgstr "透過 CLI 執行工作流程"
 
 msgid "Run."
 msgstr "執行。"
@@ -18762,9 +18787,6 @@ msgstr "正在儲存..."
 
 msgid "Saving…"
 msgstr "正在儲存…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "擴展到數百個代理程式，品質標準不變"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "掃描 QR 碼，然後使用同一個 Paradev 帳號登入並選取此組織。"
@@ -19151,9 +19173,6 @@ msgstr "查看空缺職位，或先試用 Paradev。"
 
 msgid "See this gate on the scorecard"
 msgstr "在評分表中檢視這道關卡"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "檢視改動、給出回饋，就緒後合併成果。"
 
 msgid "See what it can do"
 msgstr "看看它能做什麼"
@@ -20295,10 +20314,6 @@ msgstr "小型"
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "小型、中型或大型，最高 8 vCPU 和 16 GB。用量隨記憶體增加。"
 
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "清空你的待辦清單。"
-
 msgid "Smoother onboarding"
 msgstr "更順暢的上手流程"
 
@@ -20649,6 +20664,9 @@ msgstr "從 {branch} 建立新工作區"
 msgid "Start a session"
 msgstr "開始一個會話"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "在雲端工作區啟動測試。闔上筆電，回來後就能檢視程式碼差異。"
+
 msgid "Start again"
 msgstr "重新開始"
 
@@ -20705,9 +20723,6 @@ msgstr "啟動指令碼"
 
 msgid "Start voice mode"
 msgstr "開始語音模式"
-
-msgid "Start with the work."
-msgstr "從工作本身開始。"
 
 msgid "Start work from anywhere"
 msgstr "隨時隨地開始工作"
@@ -21629,9 +21644,6 @@ msgstr "此自動化及其執行歷史將被刪除。此操作無法復原。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "此自動化的擁有者已無法在此組織中使用雲端工作區。請對方檢查存取權限，或在裝置上執行此自動化。"
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最好的代理程式會變。<0/>你的工作流不該變。"
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "機器以 {actual} vCPU 啟動，而非 {wanted} vCPU。請重新啟動後再試一次。"
@@ -22922,6 +22934,9 @@ msgstr "趨勢"
 msgid "Triage issues and failing CI"
 msgstr "分類 issue 和失敗的 CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "每天早上分類問題、每週草擬更新日誌，或在收到審查要求時請代理程式審查 PR。"
+
 msgid "Triage mail and draft replies"
 msgstr "分類郵件並草擬回覆"
 
@@ -22979,6 +22994,9 @@ msgstr "請重試，或從 Paradev 系統匣選單重新啟動主機服務。"
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "請重試。如果問題持續，請重新載入Paradev。"
 
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "試著把範例中這週合併的 PR 數量加倍。模型總支出不變時，每次合併的平均成本就會減半。"
+
 msgid "Try early access features and previews."
 msgstr "試用搶先體驗功能和預覽版。"
 
@@ -22996,6 +23014,9 @@ msgstr "Tufte"
 
 msgid "Tunnel established"
 msgstr "通道已建立"
+
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "將 Sentry 警示轉為 PR 草稿"
 
 msgid "Turn Fast mode on or off"
 msgstr "開啟或關閉快速模式"
@@ -23655,12 +23676,6 @@ msgstr "透過 Pro 在手機上使用 Paradev。"
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "使用你已有的代理程式方案和 API 金鑰。模型呼叫直接送到你的服務商。"
 
-msgid "Use the best agent. Never get locked in."
-msgstr "使用最好的代理程式，永不被綁定。"
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "最好的代理程式一推出就能使用。你的產出物、分支與外掛在所有代理程式之間都能通用。"
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "使用桌面應用程式開始並行執行編碼代理程式。"
 
@@ -24127,6 +24142,9 @@ msgstr "每週{time}"
 msgid "Weekly limit reached"
 msgstr "已達到每週上限"
 
+msgid "Weekly model cost"
+msgstr "每週模型費用"
+
 msgid "Weekly Opus limit reached"
 msgstr "已達到 Opus 每週上限"
 
@@ -24172,6 +24190,9 @@ msgstr "哪些可以帶走"
 
 msgid "What did you see on the page?"
 msgstr "你在頁面上看到了什麼？"
+
+msgid "What did your agents ship?"
+msgstr "你的代理程式交付了什麼？"
 
 msgid "What do you want to do?"
 msgstr "你想做什麼？"
@@ -24415,6 +24436,9 @@ msgstr "工作流執行完成…"
 
 msgid "Workflow Tutorials"
 msgstr "工作流教程"
+
+msgid "Workflows"
+msgstr "工作流程"
 
 msgid "Working"
 msgstr "工作中"

@@ -35,7 +35,7 @@ export default async function ChangelogEntryPage({ params }: PageProps) {
 	const url = localeUrl(lang, `/changelog/${slug}`);
 
 	return (
-		<main>
+		<main className="paper">
 			<ArticleJsonLd
 				title={entry.title}
 				description={summarizeChangelogEntry(entry)}

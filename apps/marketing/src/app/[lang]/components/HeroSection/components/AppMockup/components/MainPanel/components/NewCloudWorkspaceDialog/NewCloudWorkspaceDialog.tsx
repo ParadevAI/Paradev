@@ -60,12 +60,12 @@ export function NewCloudWorkspaceDialog({
 
 	return (
 		<div className="flex w-[600px] flex-col gap-2.5 font-sans">
-			<div className="rounded-2xl border border-white/[0.08] bg-[#1c1c1c]/95 px-4 pt-3.5 pb-3 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-sm">
-				<div className="h-12 text-[13.5px] leading-relaxed text-foreground/95">
+			<div className="rounded-2xl border border-foreground/10 bg-white/95 px-4 pt-3.5 pb-3 shadow-[0_2px_4px_#18161e0a,0_12px_40px_-8px_#33456629] backdrop-blur-sm">
+				<div className="h-16 text-base leading-relaxed text-foreground/95">
 					{prompt.slice(0, typed)}
 					<span className="ml-px inline-block h-[15px] w-[1.5px] translate-y-[3px] bg-foreground/80 motion-safe:animate-pulse" />
 				</div>
-				<div className="flex items-center gap-3.5 text-[11px]">
+				<div className="flex items-center gap-3.5 text-[13px]">
 					<LuPlus className="size-4 text-muted-foreground/70" />
 					<span className="flex items-center gap-1.5 text-foreground/90">
 						<LuChevronsRight className="size-4 text-brand-light" />

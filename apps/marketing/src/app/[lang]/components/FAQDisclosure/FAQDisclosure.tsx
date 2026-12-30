@@ -21,16 +21,16 @@ export function FAQDisclosure({
 			className={`group scroll-mt-24 border-b border-border ${compact ? "last:border-b-0" : ""}`}
 		>
 			<summary
-				className={`flex w-full cursor-pointer list-none items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden ${compact ? "py-5" : "py-6"}`}
+				className={`flex w-full cursor-pointer list-none items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden ${compact ? "py-4" : "py-5"}`}
 			>
 				<span
-					className={`font-medium text-foreground pr-4 ${compact ? "text-sm sm:text-base" : "text-base sm:text-lg"}`}
+					className={`font-[430] tracking-[-0.02em] text-foreground pr-4 transition-colors group-hover:text-brand ${compact ? "text-sm sm:text-base" : "text-base sm:text-[1.0625rem]"}`}
 				>
 					{question}
 				</span>
 				<HiPlus
 					aria-hidden="true"
-					className={`shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-open:rotate-45 ${compact ? "size-4" : "size-5"}`}
+					className={`shrink-0 text-muted-foreground transition-[transform,color] duration-200 group-hover:text-brand motion-reduce:transition-none group-open:rotate-45 ${compact ? "size-4" : "size-5"}`}
 				/>
 			</summary>
 			<div

@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# gagal} other {# gagal}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file berubah} other {# file berubah}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# file} other {# file}}"
 
@@ -1735,6 +1735,9 @@ msgstr "<0>F3</0> · Anda di sini"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> disarankan."
 
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Jalankan Claude Code dan Codex secara paralel.</0> Tinjau perubahan dan pantau biaya per pull request yang digabungkan."
+
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
@@ -1982,6 +1985,9 @@ msgstr "Permukaan chat yang dibangun ulang untuk mengendalikan agen: output alat
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Sebuah repositori tidak terhubung ke organisasi ini, atau repositori berasal dari instalasi GitHub yang berbeda"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Lengan robot merakit agen di atas ban berjalan yang berkelok-kelok."
 
 msgid "A routine can run at most once an hour."
 msgstr "Rutinitas dapat berjalan paling banyak sekali per jam."
@@ -3383,6 +3389,9 @@ msgstr "Minta perubahan, @mention file, jalankan /command"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Tanyakan apa yang sedang dikerjakan agenmu, atau beri tahu salah satunya apa yang harus dilakukan berikutnya."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Minta agen menerbitkan temuannya. Tim dapat mengomentari halaman itu dan agen dapat merevisinya tanpa mengubah tautan."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Bertanya kepada <0>{name}</0>"
 
@@ -4045,6 +4054,12 @@ msgstr "Membangun secara terbuka"
 msgid "Build your own"
 msgstr "Buat milik Anda sendiri"
 
+msgid "Build your software factory"
+msgstr "Bangun pabrik perangkat lunak Anda"
+
+msgid "Building blocks for your factory"
+msgstr "Blok penyusun pabrik perangkat lunak Anda"
+
 msgid "Building the last piece of software"
 msgstr "Membangun perangkat lunak yang terakhir"
 
@@ -4062,9 +4077,6 @@ msgstr "Sudah membuat plugin? Kirimkan di sini."
 
 msgid "Built in Paradev"
 msgstr "Dibangun di Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Dibuat untuk dikendalikan oleh agen"
 
 msgid "builtin"
 msgstr "bawaan"
@@ -4707,6 +4719,9 @@ msgstr "Pilih sebuah bagian."
 msgid "Choose agent"
 msgstr "Pilih agen"
 
+msgid "Choose an agent for each task"
+msgstr "Pilih agen untuk setiap tugas"
+
 msgid "Choose an existing repo folder"
 msgstr "Pilih folder repo yang sudah ada"
 
@@ -5257,10 +5272,6 @@ msgstr "Blok kode"
 
 msgid "Code Block"
 msgstr "Blok Kode"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agen Coding"
 
 msgid "Collapse"
 msgstr "Ciutkan"
@@ -8329,6 +8340,9 @@ msgstr "mis. Review cloud saya"
 msgid "Each attachment is at most {0} MB."
 msgstr "Setiap lampiran maksimal {0} MB."
 
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Setiap blok mewakili satu PR yang digabungkan. Estimasi menggunakan tarif API untuk semua sesi, termasuk pekerjaan yang tidak pernah digabungkan."
+
 msgid "Each in its own new tab"
 msgstr "Masing-masing di tab barunya sendiri"
 
@@ -8919,6 +8933,9 @@ msgstr "Factory 2026"
 
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
+
+msgid "Factory score"
+msgstr "Skor pabrik"
 
 msgid "Factory tier {tier}"
 msgstr "Tingkat pabrik {tier}"
@@ -9624,9 +9641,6 @@ msgstr "Sesuaikan"
 msgid "Fix all failing checks"
 msgstr "Perbaiki semua check yang gagal"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Perbaiki bug begitu dilaporkan"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Memperbaiki total keranjang untuk keranjang kosong. Menambahkan tes yang mereproduksi TypeError."
 
@@ -9931,6 +9945,9 @@ msgstr "Dari templat"
 msgid "From GitHub"
 msgstr "Dari GitHub"
 
+msgid "From issue to pull request"
+msgstr "Dari isu ke pull request"
+
 msgid "from main agent"
 msgstr "dari agen utama"
 
@@ -10186,11 +10203,17 @@ msgstr "Username GitHub…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Beri Claude Code, Codex, atau agen CLI apa pun workspace dan branch sendiri, lalu tinjau setiap perubahan di satu tempat."
 
+msgid "Give each task its own branch"
+msgstr "Satu cabang untuk setiap tugas"
+
 msgid "Give it a name and say what it is for."
 msgstr "Beri nama dan jelaskan kegunaannya."
 
 msgid "Give me an example"
 msgstr "Beri contoh"
+
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Berikan tugas yang sama kepada dua agen di cabang terpisah, lalu bandingkan perubahan mereka."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Beri nama deskriptif agar Anda ingat kunci ini dipakai di mana."
@@ -10363,6 +10386,9 @@ msgstr "Ada perubahan yang belum di-commit dan commit yang belum di-push"
 
 msgid "Has unpushed commits"
 msgstr "Ada commit yang belum di-push"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Minta agen membuka pratinjau, menguji perbaikan, dan mengambil tangkapan layar."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Perbandingan Langsung"
@@ -12789,6 +12815,9 @@ msgstr "Di-merge"
 msgid "Merged by {0}"
 msgstr "Di-merge oleh {0}"
 
+msgid "Merged PRs"
+msgstr "PR yang digabungkan"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Sudah di-merge, tapi status PR tidak bisa disegarkan. Coba lagi sebentar lagi"
 
@@ -12922,9 +12951,6 @@ msgstr "Aplikasi mobile"
 
 msgid "Mobile App"
 msgstr "Aplikasi Mobile"
-
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Seluler, Cloud, atau armada Anda sendiri"
 
 msgid "Mode"
 msgstr "Mode"
@@ -15266,6 +15292,9 @@ msgstr "Buka workspace"
 msgid "Open your app."
 msgstr "Buka aplikasi Anda."
 
+msgid "Open-source agent orchestration"
+msgstr "Orkestrasi agen sumber terbuka"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI tidak menyelesaikan proses masuk. Mulai lagi."
 
@@ -15359,9 +15388,6 @@ msgstr "Orca adalah merek dagang pemiliknya. {0} tidak berafiliasi dengan atau d
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Worktree Orca adalah Git worktree biasa. {0} menggunakannya di lokasi aslinya."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Orkestrasi Agen Paralel"
 
 msgid "Orchestrated"
 msgstr "Terorkestrasi"
@@ -16118,9 +16144,6 @@ msgstr "Pilih berapa pun"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Pilih satu di aplikasi Paradev. Tersimpan di akun Anda."
 
-msgid "Pick the best agent."
-msgstr "Pilih agen terbaik."
-
 msgid "Pick the new project folder on {hostName}."
 msgstr "Pilih folder proyek yang baru di {hostName}."
 
@@ -16837,6 +16860,9 @@ msgstr "Jadwalkan pekerjaan berulang berdasarkan waktu atau picu lewat event. Ag
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Workspace ditidurkan"
+
+msgid "Put your agents to work."
+msgstr "Mulai jalankan agen Anda."
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18329,9 +18355,6 @@ msgstr "Review diminta"
 msgid "Review required"
 msgstr "Review diperlukan"
 
-msgid "Review the result."
-msgstr "Review hasilnya."
-
 msgid "Review these runs in All runs"
 msgstr "Tinjau run ini di Semua run"
 
@@ -18466,10 +18489,6 @@ msgstr "Jalankan agen sesuai jadwal atau saat sesuatu terjadi."
 msgid "Run agents side by side"
 msgstr "Jalankan agen berdampingan"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Jalankan Pasukan"
-
 msgid "Run an army of coding agents"
 msgstr "Jalankan pasukan agen coding"
 
@@ -18533,6 +18552,9 @@ msgstr "menjalankan tugas di workspace"
 msgid "Run terminal commands and interact with other applications."
 msgstr "Menjalankan perintah terminal dan berinteraksi dengan aplikasi lain."
 
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Jalankan pengujian di ruang kerja cloud setiap kali pull request dibuka."
+
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Jalankan agen di terminal Workspace Setup setelah setup selesai, bukan membuka terminal kedua di sampingnya"
 
@@ -18562,6 +18584,9 @@ msgstr "Jalankan agen Anda dari desktop, terminal mana pun, atau ponsel Anda."
 
 msgid "Run your coding agents in the cloud."
 msgstr "Jalankan agen coding Anda di cloud."
+
+msgid "Run your workflow from the CLI"
+msgstr "Jalankan alur kerja dari CLI"
 
 msgid "Run."
 msgstr "Jalankan."
@@ -18762,9 +18787,6 @@ msgstr "Menyimpan..."
 
 msgid "Saving…"
 msgstr "Menyimpan…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Skalakan hingga ratusan agen, pertahankan standar kualitas"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Pindai kode QR, lalu masuk dengan akun Paradev yang sama dan pilih organisasi ini."
@@ -19151,9 +19173,6 @@ msgstr "Lihat lowongan yang ada, atau coba Paradev dulu."
 
 msgid "See this gate on the scorecard"
 msgstr "Lihat gerbang ini di kartu skor"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Lihat apa yang berubah, beri masukan, dan merge pekerjaannya saat siap."
 
 msgid "See what it can do"
 msgstr "Lihat apa yang bisa dilakukannya"
@@ -20295,10 +20314,6 @@ msgstr "Kecil"
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Kecil, Sedang, atau Besar, hingga 8 vCPU dan 16 GB. Pemakaian sesuai memori."
 
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Tuntaskan backlog Anda."
-
 msgid "Smoother onboarding"
 msgstr "Onboarding yang lebih mulus"
 
@@ -20649,6 +20664,9 @@ msgstr "Mulai workspace baru dari {branch}"
 msgid "Start a session"
 msgstr "Mulai sesi"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Jalankan pengujian di ruang kerja cloud. Tutup laptop dan tinjau perbedaannya saat Anda kembali."
+
 msgid "Start again"
 msgstr "Mulai lagi"
 
@@ -20705,9 +20723,6 @@ msgstr "Skrip mulai"
 
 msgid "Start voice mode"
 msgstr "Mulai mode suara"
-
-msgid "Start with the work."
-msgstr "Mulai dari pekerjaannya."
 
 msgid "Start work from anywhere"
 msgstr "Mulai bekerja dari mana saja"
@@ -21629,9 +21644,6 @@ msgstr "Otomatisasi dan riwayat jalannya dihapus. Tindakan ini tidak dapat dibat
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Pemilik otomatisasi ini tidak bisa lagi menggunakan workspace cloud di organisasi ini. Minta mereka memeriksa aksesnya, atau jalankan otomatisasi di perangkat."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Agen terbaik akan berganti.<0/>Alur kerja Anda tidak perlu."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Mesin aktif kembali dengan {actual} vCPU, bukan {wanted}. Mulai ulang untuk mencoba lagi."
@@ -22922,6 +22934,9 @@ msgstr "Tren"
 msgid "Triage issues and failing CI"
 msgstr "Triase issue dan CI yang gagal"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Pilah isu setiap pagi, susun draf catatan perubahan mingguan, atau minta agen meninjau PR saat seseorang meminta tinjauan Anda."
+
 msgid "Triage mail and draft replies"
 msgstr "Triase email dan buat draf balasan"
 
@@ -22979,6 +22994,9 @@ msgstr "Coba lagi, atau mulai ulang layanan host dari menu Paradev di baki siste
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Coba lagi. Kalau masih bermasalah, muat ulang Paradev."
 
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Coba gandakan jumlah PR yang digabungkan pada minggu contoh ini. Dengan pengeluaran model yang sama, biaya per penggabungan turun separuh."
+
 msgid "Try early access features and previews."
 msgstr "Coba fitur akses awal dan pratinjau."
 
@@ -22996,6 +23014,9 @@ msgstr "Tufte"
 
 msgid "Tunnel established"
 msgstr "Tunnel tersambung"
+
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Ubah peringatan Sentry menjadi draf PR"
 
 msgid "Turn Fast mode on or off"
 msgstr "Aktifkan atau nonaktifkan mode cepat"
@@ -23655,12 +23676,6 @@ msgstr "Gunakan Paradev di ponsel dengan Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Panggilan model langsung ke penyedia Anda."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Gunakan agen terbaik. Tanpa pernah terkunci."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Gunakan agen terbaik begitu dirilis. Artefak, branch, dan plugin Anda berfungsi di semuanya."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Pakai aplikasi desktop untuk mulai menjalankan agen coding paralel."
 
@@ -24127,6 +24142,9 @@ msgstr "Mingguan pukul {time}"
 msgid "Weekly limit reached"
 msgstr "Batas mingguan tercapai"
 
+msgid "Weekly model cost"
+msgstr "Biaya model mingguan"
+
 msgid "Weekly Opus limit reached"
 msgstr "Batas mingguan Opus tercapai"
 
@@ -24172,6 +24190,9 @@ msgstr "Yang ikut pindah"
 
 msgid "What did you see on the page?"
 msgstr "Apa yang Anda lihat di halaman ini?"
+
+msgid "What did your agents ship?"
+msgstr "Apa yang sudah dirilis oleh agen Anda?"
 
 msgid "What do you want to do?"
 msgstr "Apa yang ingin Anda lakukan?"
@@ -24415,6 +24436,9 @@ msgstr "Run workflow selesai…"
 
 msgid "Workflow Tutorials"
 msgstr "Tutorial Alur Kerja"
+
+msgid "Workflows"
+msgstr "Alur kerja"
 
 msgid "Working"
 msgstr "Bekerja"
