@@ -101,6 +101,8 @@ export interface ChatSessionViewProps {
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
+	/** The host says no agent runs behind this chat, so its stored running work is over. */
+	agentGone?: boolean;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -156,6 +158,7 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		cloud,
 		hostReady,
+		agentGone = false,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -199,6 +202,10 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
+	const live =
+		chat.status === "ready" &&
+		chat.snapshot.session?.status !== "dead" &&
+		!agentGone;
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -258,7 +265,13 @@ export const ChatSessionView = forwardRef<
 		[chat.outbox, pendingPrompts, pendingIds],
 	);
 	const { groups, textRows, positions, replyEnds, openActivity } =
-		useChatTranscript(shown, outbox, workspaceId, chat.requestItemBodies);
+		useChatTranscript(
+			shown,
+			outbox,
+			workspaceId,
+			live && !showPlaceholder,
+			chat.requestItemBodies,
+		);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
@@ -276,7 +289,6 @@ export const ChatSessionView = forwardRef<
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
 	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
-	const live = chat.status === "ready" && session?.status !== "dead";
 	const backgroundTasks = live ? session?.backgroundTasks : undefined;
 	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
 	const settledTools = useMemo(

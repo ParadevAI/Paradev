@@ -32,7 +32,7 @@ export interface ChatPaneHandle {
 
 type ChatPaneProps = Omit<
 	ChatSessionViewProps,
-	"holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
+	"agentGone" | "holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
@@ -125,6 +125,9 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		return (
 			<ChatSessionView
 				{...view}
+				agentGone={
+					liveness.check?.live === false && liveness.check.session !== null
+				}
 				holdPendingPrompts={held}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined

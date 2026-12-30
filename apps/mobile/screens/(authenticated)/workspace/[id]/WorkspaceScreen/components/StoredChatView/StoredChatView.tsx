@@ -78,6 +78,7 @@ export function StoredChatView({
 		snapshot,
 		outbox,
 		workspaceId,
+		false,
 	);
 	useTranscriptCommitLog("stored", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);

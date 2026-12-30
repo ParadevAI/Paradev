@@ -1,4 +1,9 @@
-import { useWorkspaceChangeset } from "../../../../hooks/useWorkspaceChangeset";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import {
+	getWorkspaceChangesetQueryKey,
+	useWorkspaceChangeset,
+} from "../../../../hooks/useWorkspaceChangeset";
 import { useThrottledRefresh } from "./hooks/useThrottledRefresh";
 
 const REFRESH_MS = 3_000;
@@ -27,6 +32,16 @@ export function useLiveChanges({
 		running ? workspaceId : null,
 	);
 	useThrottledRefresh(running ? settledTools : 0, refetch, REFRESH_MS);
+
+	const queryClient = useQueryClient();
+	useEffect(() => {
+		if (!running) return;
+		return () => {
+			void queryClient.invalidateQueries({
+				queryKey: getWorkspaceChangesetQueryKey(workspaceId),
+			});
+		};
+	}, [running, workspaceId, queryClient]);
 
 	if (!running || files.length === 0) return null;
 	return { files: files.length, additions, deletions };

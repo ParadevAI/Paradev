@@ -48,6 +48,7 @@ interface ChatRowViewProps {
 function sameWorking(a?: WorkingState, b?: WorkingState): boolean {
 	return (
 		a?.startedAtMs === b?.startedAtMs &&
+		a?.live === b?.live &&
 		a?.phase === b?.phase &&
 		a?.inputRequested === b?.inputRequested
 	);

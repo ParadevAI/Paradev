@@ -22,6 +22,7 @@ const THOUGHT = {
 const WORKING = {
 	startedAtMs: STARTED_AT_MS,
 	phase: "working" as const,
+	live: true,
 	inputRequested: false,
 };
 

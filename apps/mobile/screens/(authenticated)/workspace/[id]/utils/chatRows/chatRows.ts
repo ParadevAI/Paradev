@@ -38,6 +38,8 @@ export type ChatRow =
 
 export interface WorkingState {
 	startedAtMs: number;
+	/** False for a stored or unconnected copy, whose turn can have ended since. */
+	live: boolean;
 	phase: "working" | "input" | "background";
 	/** The agent asked something but works on without the answer. */
 	inputRequested: boolean;
@@ -64,14 +66,20 @@ function endedStatus(turn: Turn, status: "failed" | "interrupted"): TurnStatus {
 	return status;
 }
 
+interface ChatRowsOptions {
+	awaitingBackground: boolean;
+	live: boolean;
+}
+
 function workingState(
 	group: TurnGroup,
 	turn: Turn,
-	awaitingBackground: boolean,
+	{ awaitingBackground, live }: ChatRowsOptions,
 ): WorkingState {
 	const input = pendingInput(group);
 	return {
 		startedAtMs: turn.startedAtMs,
+		live,
 		phase:
 			input === "waiting"
 				? "input"
@@ -82,8 +90,13 @@ function workingState(
 	};
 }
 
-/** Null when nothing measurable passed, or an older host did not say when the turn ended. */
+/**
+ * Null when nothing measurable passed, or an older host did not say when the
+ * turn ended. A crashed host ends its turns when it starts again, so that time
+ * is not when the work stopped.
+ */
 function turnDurationMs(turn: Turn): number | null {
+	if (turn.error?.kind === "host_stopped") return null;
 	if (turn.status === "running" || turn.completedAtMs === undefined)
 		return null;
 	const durationMs = turn.completedAtMs - turn.startedAtMs;
@@ -113,7 +126,7 @@ function repeatedTurnFailure(item: Item, turn: Turn | null): string | null {
 export function chatRows(
 	groups: readonly TurnGroup[],
 	outbox: readonly OutboxEntry[],
-	{ awaitingBackground = false }: { awaitingBackground?: boolean } = {},
+	options: ChatRowsOptions,
 ): ChatRow[] {
 	const rows: ChatRow[] = [];
 	const echoed = new Set<string>();
@@ -188,7 +201,7 @@ export function chatRows(
 		rows.push({
 			kind: "working",
 			key: `working:${last.turnId}`,
-			working: workingState(last, last.turn, awaitingBackground),
+			working: workingState(last, last.turn, options),
 		});
 	}
 

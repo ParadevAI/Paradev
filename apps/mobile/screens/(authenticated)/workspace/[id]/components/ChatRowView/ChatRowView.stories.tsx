@@ -69,6 +69,7 @@ const meta = {
 			working: {
 				startedAtMs: STARTED_AT_MS,
 				phase: "input",
+				live: true,
 				inputRequested: false,
 			},
 		},

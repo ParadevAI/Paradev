@@ -23,8 +23,7 @@ afterEach(() => {
 	jest.useRealTimers();
 });
 
-function render() {
-	const refresh = mock(async () => {});
+function render(refresh = mock(async () => {})) {
 	const view = renderHook(
 		(props: { refreshKey: number }) =>
 			useThrottledRefresh(props.refreshKey, refresh, 1_000),
@@ -48,6 +47,24 @@ test("a burst of changes refreshes at once and then once more after the interval
 	}
 	expect(refresh).toHaveBeenCalledTimes(1);
 	jest.advanceTimersByTime(100);
+	expect(refresh).toHaveBeenCalledTimes(2);
+});
+
+test("a refresh slower than the interval finishes before the next one starts", async () => {
+	const finish: Array<() => void> = [];
+	const { refresh, view } = render(
+		mock(() => new Promise<void>((resolve) => finish.push(resolve))),
+	);
+	view.rerender({ refreshKey: 1 });
+	jest.advanceTimersByTime(1);
+	view.rerender({ refreshKey: 2 });
+	view.rerender({ refreshKey: 3 });
+	jest.advanceTimersByTime(5_000);
+	expect(refresh).toHaveBeenCalledTimes(1);
+
+	finish[0]?.();
+	for (let tick = 0; tick < 5; tick++) await Promise.resolve();
+	jest.advanceTimersByTime(1);
 	expect(refresh).toHaveBeenCalledTimes(2);
 });
 

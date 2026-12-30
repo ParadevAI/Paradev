@@ -5,6 +5,7 @@ import { WorkingLine } from "./WorkingLine";
 const working = {
 	startedAtMs: STARTED_AT_MS,
 	phase: "working" as const,
+	live: true,
 	inputRequested: false,
 };
 
@@ -20,6 +21,11 @@ type Story = StoryObj<typeof meta>;
 
 /** The clock counts from the turn's start and the line pulses. */
 export const Working: Story = {};
+
+/** A stored or unconnected copy: the turn can have ended since, so nothing counts. */
+export const NotConnected: Story = {
+	args: { working: { ...working, live: false } },
+};
 
 /** The agent asked something but works on without the answer. */
 export const InputRequested: Story = {

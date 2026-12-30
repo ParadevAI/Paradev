@@ -6,8 +6,8 @@ import { useElapsedSeconds } from "./hooks/useElapsedSeconds";
 
 export function WorkingLine({ working }: { working: WorkingState }) {
 	const { t } = useLingui();
-	const { startedAtMs, phase, inputRequested } = working;
-	const seconds = useElapsedSeconds(startedAtMs, phase === "working");
+	const { startedAtMs, live, phase, inputRequested } = working;
+	const seconds = useElapsedSeconds(startedAtMs, live && phase === "working");
 	const requested = inputRequested ? t({ message: "Input requested" }) : null;
 
 	if (phase !== "working") {
@@ -25,8 +25,9 @@ export function WorkingLine({ working }: { working: WorkingState }) {
 		);
 	}
 
-	const clock =
-		seconds < 60
+	const clock = !live
+		? t({ message: "Working…" })
+		: seconds < 60
 			? t`Working for ${seconds}s`
 			: t`Working for ${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 	return (
