@@ -9,6 +9,9 @@ const MAINTAIN_SCROLL_AT_END = {
 	on: { dataChange: true, layout: true },
 };
 const HIDDEN = { opacity: 0 };
+// The library's default of 100 mounts up to three times the rows before the first paint.
+// Do not widen drawDistance after load instead: short rows then shrink at the end and shift the chat.
+const ESTIMATED_ROW_HEIGHT = 180;
 
 /** Opens at its end before it is seen, as desktop's MessageScroller does in a layout effect. */
 export const ConversationList: ConversationListComponent = ({
@@ -142,6 +145,7 @@ export const ConversationList: ConversationListComponent = ({
 		// Top-aligned short threads grow downward instead, so the tapped
 		// trigger stays put; long threads are unaffected.
 		<LegendList
+			estimatedItemSize={ESTIMATED_ROW_HEIGHT}
 			initialScrollAtEnd
 			keyboardShouldPersistTaps="handled"
 			// No `itemLayout` trigger on purpose: re-pinning when an item grows
