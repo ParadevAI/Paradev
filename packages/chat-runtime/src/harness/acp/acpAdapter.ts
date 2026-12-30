@@ -3184,7 +3184,10 @@ export class AcpAdapter implements HarnessAdapter {
 			parsed.data.sessionId,
 			parsed.data.toolCall?.toolCallId,
 		);
-		const approvalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const targetApprovalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const approvalId = this.pendingApprovals.has(targetApprovalId)
+			? `${targetApprovalId}:${this.mintId()}`
+			: targetApprovalId;
 		const item: ApprovalRequest = {
 			id: approvalId,
 			kind: "approval_request",

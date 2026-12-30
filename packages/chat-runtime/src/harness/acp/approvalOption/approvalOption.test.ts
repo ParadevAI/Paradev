@@ -24,6 +24,20 @@ describe("pickApprovalOption", () => {
 		).toBe("allow_once");
 	});
 
+	it("does not take a rule for every future session as the session option", () => {
+		const options = [
+			{ optionId: "once", label: "Yes", kind: "allow_once" as const },
+			{
+				optionId: "allow_all_future_session",
+				label: "Yes",
+				kind: "allow_always" as const,
+			},
+		];
+		expect(pickApprovalOption(options, "accept_for_session")?.optionId).toBe(
+			"once",
+		);
+	});
+
 	it("reads an option without a kind by its whole id", () => {
 		const options = ["do_not_allow", "allow_always", "deny", "allow"].map(
 			(optionId) => ({ optionId, label: "No, yes, allow, reject" }),
@@ -41,6 +55,7 @@ describe("kindFromLabel", () => {
 		["Always allow Bash(node:*) (save to project settings)", "allow_always"],
 		["Deny and tell the agent what to do instead", "reject_once"],
 		["Don't allow", undefined],
+		["Allow and don't ask again", undefined],
 	])("reads %p as %p", (label, kind) => {
 		expect(kindFromLabel(label)).toBe(kind as ReturnType<typeof kindFromLabel>);
 	});

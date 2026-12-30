@@ -3362,6 +3362,29 @@ describe("AcpAdapter", () => {
 		});
 	});
 
+	it("answers both of two open requests for one tool call", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = [{ optionId: "allow", name: "Yes", kind: "allow_once" }];
+		const toolCall = { toolCallId: "tc-1", title: "Run tests" };
+		agent.requestPermissionWith({ toolCall, options }, 9502);
+		agent.requestPermissionWith({ toolCall, options }, 9503);
+		await flush();
+
+		const pending = itemsOf(events).filter(
+			(item) => item.kind === "approval_request",
+		);
+		expect(pending.map((item) => item.targetItemId)).toEqual(["tc-1", "tc-1"]);
+		for (const { id } of pending)
+			adapter.respondToApproval(id, { type: "accept" });
+		await flush();
+		expect(agent.responseTo(9502)?.result).toEqual(selected("allow"));
+		expect(agent.responseTo(9503)?.result).toEqual(selected("allow"));
+
+		await adapter.dispose();
+	});
+
 	it("does not allow a permission request on a form decision", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter } = startAdapter(agent);

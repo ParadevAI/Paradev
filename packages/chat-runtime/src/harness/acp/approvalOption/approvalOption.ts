@@ -14,9 +14,12 @@ const APPROVAL_OPTION_KINDS = new Set<string>([
 	"reject_always",
 ] satisfies ApprovalOptionKind[]);
 
+const SESSION_ID =
+	/^(allow|accept|approve)[-_]?(permissions[-_]?)?(for[-_]?)?session$/i;
+
 const WHOLE_ID_KINDS: [RegExp, ApprovalOptionKind][] = [
 	[/^(allow|accept|approve|proceed|yes)([-_]?once)?$/i, "allow_once"],
-	[/^(allow|accept|approve)[-_]?(for[-_]?)?session$/i, "allow_always"],
+	[SESSION_ID, "allow_always"],
 	[/^(reject|deny|decline|no)([-_]?once)?$/i, "reject_once"],
 ];
 
@@ -28,10 +31,11 @@ export function isApprovalOptionKind(
 
 export function kindFromLabel(label: string): ApprovalOptionKind | undefined {
 	if (/^(deny|reject|no)\b/i.test(label)) return "reject_once";
+	if (/^allow( once)?$/i.test(label)) return "allow_once";
 	if (!/^(always )?allow\b/i.test(label)) return undefined;
 	return /\b(always|session|all|forever)\b/i.test(label)
 		? "allow_always"
-		: "allow_once";
+		: undefined;
 }
 
 function kindOf(option: ApprovalOption): ApprovalOptionKind | undefined {
@@ -51,7 +55,7 @@ export function pickApprovalOption(
 	if (decision === "accept") return once;
 	// `allow_always` also covers rules an agent saves to disk; only the id tells them apart.
 	return (
-		ofKind("allow_always").find(({ optionId }) => /session$/i.test(optionId)) ??
+		ofKind("allow_always").find(({ optionId }) => SESSION_ID.test(optionId)) ??
 		once
 	);
 }
