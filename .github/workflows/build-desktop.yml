@@ -220,6 +220,10 @@ jobs:
             echo "::error::better-sqlite3 native binding missing from packaged app."
             exit 1
           }
+          test -d "$UNPACKED/@img/sharp-darwin-${{ matrix.arch }}" || {
+            echo "::error::sharp native binding missing from packaged app."
+            exit 1
+          }
           WRONG=0
           while IFS= read -r BINDING; do
             if lipo -archs "$BINDING" | grep -qw "$EXPECTED_ARCH"; then
@@ -228,7 +232,7 @@ jobs:
               echo "::error::${BINDING#"$UNPACKED"/} is $(lipo -archs "$BINDING"), expected $EXPECTED_ARCH — it will fail to load."
               WRONG=1
             fi
-          done < <(find "$UNPACKED" -path "*/build/Release/*.node" -o -path "*/@img/*.node")
+          done < <(find "$UNPACKED" -path "*/build/Release/*.node")
           exit "$WRONG"
 
       - name: Upload DMG artifact

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 
@@ -21,17 +21,41 @@ export type CompactImage = {
 	mimeType: `image/${ImageFormat}`;
 };
 
+const COPIES_DIR_PREFIX = "paradev-images-";
+const COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 let copiesDir: Promise<string> | undefined;
+
+/** Codex reads a copy when the turn starts, so an old one is not needed again. */
+async function removeOld(dir: string, prefix = ""): Promise<void> {
+	const names = await readdir(dir);
+	await Promise.allSettled(
+		names
+			.filter((name) => name.startsWith(prefix))
+			.map(async (name) => {
+				const path = join(dir, name);
+				const { mtimeMs } = await stat(path);
+				if (Date.now() - mtimeMs < COPY_MAX_AGE_MS) return;
+				await rm(path, { recursive: true, force: true });
+			}),
+	);
+}
+
+async function createCopiesDir(): Promise<string> {
+	await removeOld(tmpdir(), COPIES_DIR_PREFIX).catch(() => {});
+	return mkdtemp(join(tmpdir(), COPIES_DIR_PREFIX));
+}
 
 async function writeCopy(
 	original: string,
 	bytes: Buffer,
 	format: ImageFormat,
 ): Promise<CompactImage> {
-	copiesDir ??= mkdtemp(join(tmpdir(), "paradev-images-"));
+	copiesDir ??= createCopiesDir();
 	const dir = await copiesDir;
 	// The system can empty its temporary folder while this process runs.
 	await mkdir(dir, { recursive: true, mode: 0o700 });
+	await removeOld(dir);
 	const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
 	const name = basename(original, extname(original));
 	const copy = join(dir, `${name}-${hash}.${EXTENSIONS[format]}`);

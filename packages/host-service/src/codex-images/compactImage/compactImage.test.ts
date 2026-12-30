@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+	mkdtemp,
+	readFile,
+	rm,
+	stat,
+	utimes,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -74,6 +81,21 @@ describe("compactImage", () => {
 			width: 2000,
 			height: 400,
 		});
+	});
+
+	it("removes copies that are a day old", async () => {
+		const path = await image("old.png", { width: 600, height: 400 });
+		const old = await compactImage(path);
+		if (!old) throw new Error("Expected a smaller image");
+		const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+		await utimes(old.path, twoDaysAgo, twoDaysAgo);
+
+		const next = await compactImage(
+			await image("new.png", { width: 600, height: 400 }),
+		);
+
+		await expect(stat(old.path)).rejects.toThrow();
+		expect((await stat(next?.path ?? "")).size).toBeGreaterThan(0);
 	});
 
 	it("rejects a file that is not an image", async () => {
