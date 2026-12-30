@@ -6457,6 +6457,15 @@ msgstr "Depolar yüklenemedi."
 msgid "Could not load teams."
 msgstr "Takımlar yüklenemedi."
 
+msgid "Could not load the changes."
+msgstr "Değişiklikler yüklenemedi."
+
+msgid "Could not load the pull requests."
+msgstr "Pull request'ler yüklenemedi."
+
+msgid "Could not load the sessions"
+msgstr "Oturumlar yüklenemedi"
+
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
 
@@ -6546,6 +6555,9 @@ msgstr "Bulut çalışma alanı kaydedilemedi"
 
 msgid "Could not record environment"
 msgstr "Ortam kaydedilemedi"
+
+msgid "Could not refresh this pull request."
+msgstr "Bu pull request yenilenemedi."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} yeniden yüklenemedi"

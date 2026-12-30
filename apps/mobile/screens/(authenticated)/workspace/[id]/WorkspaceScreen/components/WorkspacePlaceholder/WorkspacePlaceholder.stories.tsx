@@ -58,6 +58,23 @@ export const NoSessions: Story = {
 	},
 };
 
+export const SessionsFailed: Story = {
+	args: {
+		icon: TriangleAlert,
+		title: "Could not load the sessions",
+		body: undefined,
+		action: (
+			<Pressable
+				accessibilityRole="button"
+				className="bg-secondary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
+				onPress={action("try again")}
+			>
+				<Text className="font-medium text-[15px]">Try again</Text>
+			</Pressable>
+		),
+	},
+};
+
 export const HostNeedsUpdate: Story = {
 	args: {
 		icon: TriangleAlert,

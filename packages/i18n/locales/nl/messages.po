@@ -6457,6 +6457,15 @@ msgstr "Repository's konden niet worden geladen."
 msgid "Could not load teams."
 msgstr "Teams konden niet worden geladen."
 
+msgid "Could not load the changes."
+msgstr "Kan de wijzigingen niet laden."
+
+msgid "Could not load the pull requests."
+msgstr "Kan de pull requests niet laden."
+
+msgid "Could not load the sessions"
+msgstr "Kan de sessies niet laden"
+
 msgid "Could not load this diff"
 msgstr "Kan deze diff niet laden"
 
@@ -6546,6 +6555,9 @@ msgstr "Kan cloudwerkruimte niet vastleggen"
 
 msgid "Could not record environment"
 msgstr "Omgeving kon niet worden opgeslagen"
+
+msgid "Could not refresh this pull request."
+msgstr "Kan deze pull request niet vernieuwen."
 
 msgid "Could not reinstall {name}"
 msgstr "Kan {name} niet opnieuw installeren"

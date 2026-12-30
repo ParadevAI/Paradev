@@ -6457,6 +6457,15 @@ msgstr "Không tải được kho mã."
 msgid "Could not load teams."
 msgstr "Không thể tải danh sách nhóm."
 
+msgid "Could not load the changes."
+msgstr "Không thể tải các thay đổi."
+
+msgid "Could not load the pull requests."
+msgstr "Không thể tải các pull request."
+
+msgid "Could not load the sessions"
+msgstr "Không thể tải các phiên"
+
 msgid "Could not load this diff"
 msgstr "Không thể tải diff này"
 
@@ -6546,6 +6555,9 @@ msgstr "Không thể ghi nhận workspace trên cloud"
 
 msgid "Could not record environment"
 msgstr "Không thể lưu environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Không thể làm mới pull request này."
 
 msgid "Could not reinstall {name}"
 msgstr "Không thể cài lại {name}"

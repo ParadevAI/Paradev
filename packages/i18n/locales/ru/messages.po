@@ -6457,6 +6457,15 @@ msgstr "Не удалось загрузить репозитории."
 msgid "Could not load teams."
 msgstr "Не удалось загрузить команды."
 
+msgid "Could not load the changes."
+msgstr "Не удалось загрузить изменения."
+
+msgid "Could not load the pull requests."
+msgstr "Не удалось загрузить пул-реквесты."
+
+msgid "Could not load the sessions"
+msgstr "Не удалось загрузить сессии"
+
 msgid "Could not load this diff"
 msgstr "Не удалось загрузить этот diff"
 
@@ -6546,6 +6555,9 @@ msgstr "Не удалось записать облачную рабочую о�
 
 msgid "Could not record environment"
 msgstr "Не удалось сохранить окружение"
+
+msgid "Could not refresh this pull request."
+msgstr "Не удалось обновить этот пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не удалось переустановить {name}"

@@ -6457,6 +6457,15 @@ msgstr "Nie udało się wczytać repozytoriów."
 msgid "Could not load teams."
 msgstr "Nie udało się wczytać zespołów."
 
+msgid "Could not load the changes."
+msgstr "Nie udało się wczytać zmian."
+
+msgid "Could not load the pull requests."
+msgstr "Nie udało się wczytać pull requestów."
+
+msgid "Could not load the sessions"
+msgstr "Nie udało się wczytać sesji"
+
 msgid "Could not load this diff"
 msgstr "Nie udało się wczytać tych różnic"
 
@@ -6546,6 +6555,9 @@ msgstr "Nie udało się zapisać obszaru roboczego w chmurze"
 
 msgid "Could not record environment"
 msgstr "Nie udało się zapisać środowiska"
+
+msgid "Could not refresh this pull request."
+msgstr "Nie udało się odświeżyć tego pull requesta."
 
 msgid "Could not reinstall {name}"
 msgstr "Nie udało się ponownie zainstalować {name}"
