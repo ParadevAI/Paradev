@@ -29,10 +29,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithCards: Story = {};
+export const WithCards: Story = {
+	play: async ({ canvasElement }) => {
+		const lane = within(canvasElement).getByRole("list", {
+			name: "Needs attention",
+		});
+		await expect(within(lane).getAllByRole("listitem")).toHaveLength(2);
+		await expect(
+			within(lane).getByRole("button", { name: /Needs input/ }),
+		).toBeVisible();
+	},
+};
 
 export const Empty: Story = {
 	args: { column: "review", workspaces: [] },
+};
+
+export const EmptyWithoutRoom: Story = {
+	args: { column: "finished", workspaces: [] },
+	decorators: [
+		(Story) => (
+			<div className="flex w-11">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const lane = canvas.getByTitle("Finished · unread");
+		const count = canvas.getByText("0").getBoundingClientRect();
+		await expect(count.right).toBeLessThanOrEqual(
+			lane.getBoundingClientRect().right,
+		);
+	},
 };
 
 export const Overflowing: Story = {

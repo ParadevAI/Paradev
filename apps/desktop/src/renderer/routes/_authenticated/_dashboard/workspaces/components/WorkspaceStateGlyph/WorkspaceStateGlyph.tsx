@@ -53,8 +53,9 @@ export function WorkspaceStateGlyph({ workspace }: WorkspaceStateGlyphProps) {
 	return (
 		<Tooltip delayDuration={300}>
 			<TooltipTrigger asChild>
-				<span className="flex size-4 shrink-0 items-center justify-center">
+				<span className="relative flex size-4 shrink-0 items-center justify-center">
 					{glyph}
+					<span className="sr-only">{label}</span>
 				</span>
 			</TooltipTrigger>
 			<TooltipContent side="top">{label}</TooltipContent>

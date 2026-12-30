@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
+import { expectNoPageScroll } from "renderer/lib/storybook/layoutChecks";
 import { useWorkspacesFilterStore as store } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
 import { expect, within } from "storybook/test";
 import {
@@ -22,7 +23,7 @@ import { WorkspacesBoard } from "./WorkspacesBoard";
 
 const meta = {
 	component: WorkspacesBoard,
-	args: { workspaces: liveWorkspaces, isReady: true },
+	args: { workspaces: liveWorkspaces, isReady: true, statusFilters: [] },
 	beforeEach: () => {
 		const restoreTime = freezeTime(NOW);
 		const resetFilters = () => store.setState(store.getInitialState());
@@ -72,6 +73,7 @@ export const EveryColumn: Story = {
 				mergedWorkspace,
 			].map((workspace) => workspace.name),
 		);
+		expectNoPageScroll();
 	},
 };
 
@@ -81,8 +83,26 @@ export const EmptyColumns: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("In review")).toBeVisible();
 		await expect(canvas.queryByText("Merged")).toBeNull();
+		const lastLane = canvas.getByText("In review").getBoundingClientRect();
+		await expect(lastLane.right).toBeLessThanOrEqual(
+			canvasElement.getBoundingClientRect().right,
+		);
+		await expect(
+			canvas.getByText("Search projects").getBoundingClientRect().width,
+		).toBeGreaterThan(200);
+	},
+};
+
+export const FilteredByStatus: Story = {
+	args: {
+		workspaces: [needsPermissionWorkspace, finishedWorkspace],
+		statusFilters: ["attention", "finished"],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Needs attention")).toBeVisible();
+		await expect(canvas.queryByText("Working")).toBeNull();
 	},
 };
 

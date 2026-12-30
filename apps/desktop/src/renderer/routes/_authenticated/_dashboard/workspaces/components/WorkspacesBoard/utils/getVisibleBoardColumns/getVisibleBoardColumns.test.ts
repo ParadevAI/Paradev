@@ -17,4 +17,11 @@ describe("getVisibleBoardColumns", () => {
 			getVisibleBoardColumns((column) => (column === "merged" ? 1 : 0)),
 		).toContain("merged");
 	});
+
+	test("shows only the columns of the status filter, in board order", () => {
+		expect(getVisibleBoardColumns(() => 0, ["finished", "attention"])).toEqual([
+			"attention",
+			"finished",
+		]);
+	});
 });

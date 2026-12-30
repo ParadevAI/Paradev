@@ -35,10 +35,10 @@ export function WorkspaceDiffStats({
 				}),
 			})}
 		>
-			<span className="text-emerald-600/80 dark:text-emerald-400/70">
+			<span className="text-emerald-700 dark:text-emerald-400/70">
 				+{formatCount(workspace.diffStats.additions)}
 			</span>
-			<span className="text-red-600/80 dark:text-red-400/70">
+			<span className="text-red-700 dark:text-red-400/90">
 				−{formatCount(workspace.diffStats.deletions)}
 			</span>
 		</span>
