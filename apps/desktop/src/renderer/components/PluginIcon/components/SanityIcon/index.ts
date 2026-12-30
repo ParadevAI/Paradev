@@ -1,0 +1,1 @@
+export { SanityIcon } from "./SanityIcon";

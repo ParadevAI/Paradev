@@ -2240,6 +2240,44 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"sanity": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "sanity",
+		"version": "1.0.0",
+		"description": "Work with Sanity: query, edit and publish content, and manage schemas, Studios, datasets, releases, workflows and media.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"sanity",
+			"cms",
+			"content",
+			"groq",
+			"schema",
+			"studio"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Sanity",
+					"category": "Developer tools",
+					"icon": "sanity"
+				},
+				"connector": {
+					"slug": "sanity_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.sanity.io"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

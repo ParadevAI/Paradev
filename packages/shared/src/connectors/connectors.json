@@ -2524,6 +2524,39 @@
 				}
 			]
 		},
+		"sanity_mcp": {
+			"displayName": "Sanity",
+			"icon": "sanity",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.sanity.io",
+					"scopes": ["global"],
+					"identity": {
+						"mcp": "https://mcp.sanity.io",
+						"tool": "whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"paradev_admin_mcp": {
 			"displayName": "Paradev admin",
 			"icon": "superset",

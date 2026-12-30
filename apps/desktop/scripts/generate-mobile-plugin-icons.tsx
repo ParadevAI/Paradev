@@ -34,6 +34,7 @@ import { NetlifyIcon } from "../src/renderer/components/PluginIcon/components/Ne
 import { PeecIcon } from "../src/renderer/components/PluginIcon/components/PeecIcon";
 import { RailwayIcon } from "../src/renderer/components/PluginIcon/components/RailwayIcon";
 import { ResendIcon } from "../src/renderer/components/PluginIcon/components/ResendIcon";
+import { SanityIcon } from "../src/renderer/components/PluginIcon/components/SanityIcon";
 import { SazabiIcon } from "../src/renderer/components/PluginIcon/components/SazabiIcon";
 import { SuperhumanIcon } from "../src/renderer/components/PluginIcon/components/SuperhumanIcon";
 import { TavilyIcon } from "../src/renderer/components/PluginIcon/components/TavilyIcon";
@@ -65,6 +66,7 @@ const GLYPHS: Record<string, { icon: IconType; color?: string }> = {
 	prisma: { icon: SiPrisma },
 	railway: { icon: RailwayIcon },
 	resend: { icon: ResendIcon },
+	sanity: { icon: SanityIcon },
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },

@@ -473,6 +473,19 @@ function parseJsonText(text: string): unknown {
 	}
 }
 
+function jsonObjectAfterProse(text: string): Record<string, unknown> | null {
+	const afterFirstBlankLine = text.match(/\r?\n[ \t]*\r?\n([\s\S]*)$/)?.[1];
+	if (!afterFirstBlankLine) return null;
+	try {
+		const value: unknown = JSON.parse(afterFirstBlankLine);
+		return value && typeof value === "object" && !Array.isArray(value)
+			? (value as Record<string, unknown>)
+			: null;
+	} catch {
+		return null;
+	}
+}
+
 async function mcpIdentity(
 	slug: string,
 	probe: { mcp: string; tool: string; arguments: Record<string, unknown> },
@@ -572,6 +585,8 @@ async function mcpIdentity(
 		try {
 			return parseJsonText(firstText) as Record<string, unknown>;
 		} catch {
+			const trailingObject = jsonObjectAfterProse(firstText);
+			if (trailingObject) return trailingObject;
 			throw new Error(
 				`Connector "${slug}" identity tool returned text that is not JSON: ${firstText.slice(0, 400)}`,
 			);
