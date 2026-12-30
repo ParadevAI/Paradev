@@ -7,7 +7,7 @@ const MARKER_ROOM = 40;
 
 /** A plain slice keeps the whole original string in memory. */
 function detached(text: string): string {
-	return Buffer.from(text).toString();
+	return new TextDecoder().decode(new TextEncoder().encode(text));
 }
 
 function cutText(text: string, limit: number): string {
