@@ -2676,6 +2676,9 @@ msgstr "エージェント設定"
 msgid "Agent settings"
 msgstr "エージェント設定"
 
+msgid "Agent unavailable"
+msgstr "エージェント利用不可"
+
 msgid "Agent usage"
 msgstr "エージェントの使用量"
 
@@ -5338,6 +5341,9 @@ msgstr "クラウドサンドボックス"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "クラウドの設定が完了していないため、プロンプトは送信されませんでした。プロンプトは入力欄に残っています。"
+
+msgid "Cloud timeout"
+msgstr "クラウド応答タイムアウト"
 
 msgid "Cloud usage"
 msgstr "クラウド使用量"
@@ -8151,6 +8157,12 @@ msgstr "開発者"
 msgid "Development build"
 msgstr "開発ビルド"
 
+msgid "Device offline"
+msgstr "デバイスがオフライン"
+
+msgid "Device timeout"
+msgstr "デバイス応答タイムアウト"
+
 msgid "Device: {selectedLabel}"
 msgstr "デバイス: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "環境が見つかりません"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境構築、不安定なテスト、認証情報の受け渡し。2025年に無人実行を潰していた退屈な失敗要因は、モデルの進歩ではなくエンジニアリングでほぼ取り除かれます。"
+
+msgid "Environment unavailable"
+msgstr "環境利用不可"
 
 msgid "Environment Variables"
 msgstr "環境変数"
@@ -14317,6 +14332,9 @@ msgstr "一致するアイコンはありません。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "チャットとして開けるエージェントがインストールされていません"
+
+msgid "No instructions"
+msgstr "指示なし"
 
 msgid "No Internet Connection"
 msgstr "インターネット接続がありません"

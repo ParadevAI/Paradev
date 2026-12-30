@@ -2676,6 +2676,9 @@ msgstr "代理程式設定"
 msgid "Agent settings"
 msgstr "代理程式設定"
 
+msgid "Agent unavailable"
+msgstr "代理程式無法使用"
+
 msgid "Agent usage"
 msgstr "代理程式用量"
 
@@ -5338,6 +5341,9 @@ msgstr "雲端沙箱"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
+
+msgid "Cloud timeout"
+msgstr "雲端回應逾時"
 
 msgid "Cloud usage"
 msgstr "雲端用量"
@@ -8151,6 +8157,12 @@ msgstr "開發者"
 msgid "Development build"
 msgstr "開發版本"
 
+msgid "Device offline"
+msgstr "裝置離線"
+
+msgid "Device timeout"
+msgstr "裝置回應逾時"
+
 msgid "Device: {selectedLabel}"
 msgstr "裝置：{selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "找不到環境"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境搭建、不穩定的測試、憑證串聯，這些在2025年讓無人值守執行折戟的無聊失敗模式，大多是被工程手段消除的，而不是被模型消除的。"
+
+msgid "Environment unavailable"
+msgstr "環境無法使用"
 
 msgid "Environment Variables"
 msgstr "環境變數"
@@ -14317,6 +14332,9 @@ msgstr "沒有符合的圖示。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "沒有已安裝的代理程式可以聊天形式開啟"
+
+msgid "No instructions"
+msgstr "未設定指示"
 
 msgid "No Internet Connection"
 msgstr "無網路連線"

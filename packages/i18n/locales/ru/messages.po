@@ -2676,6 +2676,9 @@ msgstr "настройки агента"
 msgid "Agent settings"
 msgstr "Настройки агентов"
 
+msgid "Agent unavailable"
+msgstr "Агент недоступен"
+
 msgid "Agent usage"
 msgstr "Использование агентов"
 
@@ -5338,6 +5341,9 @@ msgstr "Облачные песочницы"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Настройка облака не завершена, поэтому промпт не отправлен. Он остался в поле ввода."
+
+msgid "Cloud timeout"
+msgstr "Тайм-аут облака"
 
 msgid "Cloud usage"
 msgstr "Использование облака"
@@ -8151,6 +8157,12 @@ msgstr "Разработчики"
 msgid "Development build"
 msgstr "Сборка для разработки"
 
+msgid "Device offline"
+msgstr "Устройство не в сети"
+
+msgid "Device timeout"
+msgstr "Тайм-аут устройства"
+
 msgid "Device: {selectedLabel}"
 msgstr "Устройство: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Окружение не найдено"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Настройка окружения, нестабильные тесты и возня с учётными данными — скучные режимы отказа, которые убивали автономные прогоны в 2025-м, — по большей части решены инженерно, а не моделью."
+
+msgid "Environment unavailable"
+msgstr "Среда недоступна"
 
 msgid "Environment Variables"
 msgstr "Переменные окружения"
@@ -14317,6 +14332,9 @@ msgstr "Нет подходящих значков."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Ни один установленный агент нельзя открыть как чат"
+
+msgid "No instructions"
+msgstr "Нет инструкций"
 
 msgid "No Internet Connection"
 msgstr "Нет подключения к интернету"

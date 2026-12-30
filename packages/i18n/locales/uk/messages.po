@@ -2670,6 +2670,9 @@ msgstr "налаштування агента"
 msgid "Agent settings"
 msgstr "Налаштування агентів"
 
+msgid "Agent unavailable"
+msgstr "Агент недоступний"
+
 msgid "Agent usage"
 msgstr "Використання агентів"
 
@@ -5332,6 +5335,9 @@ msgstr "Хмарні пісочниці"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
+
+msgid "Cloud timeout"
+msgstr "Час очікування хмари вичерпано"
 
 msgid "Cloud usage"
 msgstr "Використання хмари"
@@ -8145,6 +8151,12 @@ msgstr "Розробники"
 msgid "Development build"
 msgstr "Збірка для розробки"
 
+msgid "Device offline"
+msgstr "Пристрій не в мережі"
+
+msgid "Device timeout"
+msgstr "Час очікування пристрою вичерпано"
+
 msgid "Device: {selectedLabel}"
 msgstr "Пристрій: {selectedLabel}"
 
@@ -8989,6 +9001,9 @@ msgstr "Середовище не знайдено"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Налаштування середовища, нестабільні тести та морока з обліковими даними, нудні причини збоїв, що зривали автономні запуски у 2025-му, здебільшого усунено інженерними засобами, а не моделлю."
+
+msgid "Environment unavailable"
+msgstr "Середовище недоступне"
 
 msgid "Environment Variables"
 msgstr "Змінні середовища"
@@ -14311,6 +14326,9 @@ msgstr "Немає відповідних значків."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Жодного встановленого агента не можна відкрити як чат"
+
+msgid "No instructions"
+msgstr "Немає інструкцій"
 
 msgid "No Internet Connection"
 msgstr "Немає підключення до інтернету"

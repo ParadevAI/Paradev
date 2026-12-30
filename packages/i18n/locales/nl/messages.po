@@ -2676,6 +2676,9 @@ msgstr "agentinstellingen"
 msgid "Agent settings"
 msgstr "Agentinstellingen"
 
+msgid "Agent unavailable"
+msgstr "Agent niet beschikbaar"
+
 msgid "Agent usage"
 msgstr "Agentgebruik"
 
@@ -5338,6 +5341,9 @@ msgstr "Cloudsandboxen"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "De cloudconfiguratie is niet voltooid, dus je prompt is niet verstuurd. Hij staat nog in het invoerveld."
+
+msgid "Cloud timeout"
+msgstr "Time-out van cloud"
 
 msgid "Cloud usage"
 msgstr "Cloudgebruik"
@@ -8151,6 +8157,12 @@ msgstr "Ontwikkelaars"
 msgid "Development build"
 msgstr "Ontwikkelbuild"
 
+msgid "Device offline"
+msgstr "Apparaat offline"
+
+msgid "Device timeout"
+msgstr "Time-out van apparaat"
+
 msgid "Device: {selectedLabel}"
 msgstr "Apparaat: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Omgeving niet gevonden"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Omgevingsopzet, flaky tests en credential-geknutsel — de saaie faalvormen die onbewaakte runs in 2025 om zeep hielpen — zijn grotendeels weggewerkt met engineering in plaats van met modellen."
+
+msgid "Environment unavailable"
+msgstr "Omgeving niet beschikbaar"
 
 msgid "Environment Variables"
 msgstr "Omgevingsvariabelen"
@@ -14317,6 +14332,9 @@ msgstr "Geen pictogrammen gevonden."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Geen geïnstalleerde agent kan als chat worden geopend"
+
+msgid "No instructions"
+msgstr "Geen instructies"
 
 msgid "No Internet Connection"
 msgstr "Geen internetverbinding"

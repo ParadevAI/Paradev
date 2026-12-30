@@ -2676,6 +2676,9 @@ msgstr "ajan ayarları"
 msgid "Agent settings"
 msgstr "Ajan ayarları"
 
+msgid "Agent unavailable"
+msgstr "Ajan kullanılamıyor"
+
 msgid "Agent usage"
 msgstr "Ajan kullanımı"
 
@@ -5338,6 +5341,9 @@ msgstr "Bulut sandbox'ları"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
+
+msgid "Cloud timeout"
+msgstr "Bulut zaman aşımı"
 
 msgid "Cloud usage"
 msgstr "Bulut kullanımı"
@@ -8151,6 +8157,12 @@ msgstr "Geliştiriciler"
 msgid "Development build"
 msgstr "Geliştirme derlemesi"
 
+msgid "Device offline"
+msgstr "Cihaz çevrimdışı"
+
+msgid "Device timeout"
+msgstr "Cihaz zaman aşımı"
+
 msgid "Device: {selectedLabel}"
 msgstr "Cihaz: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Ortam bulunamadı"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Ortam kurulumu, kararsız testler ve kimlik bilgisi tesisatı, yani 2025'te gözetimsiz çalıştırmaları öldüren sıkıcı hata biçimleri, modelleyerek değil mühendislikle büyük ölçüde ortadan kaldırılır."
+
+msgid "Environment unavailable"
+msgstr "Ortam kullanılamıyor"
 
 msgid "Environment Variables"
 msgstr "Ortam değişkenleri"
@@ -14317,6 +14332,9 @@ msgstr "Eşleşen simge yok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Yüklü hiçbir ajan sohbet olarak açılamıyor"
+
+msgid "No instructions"
+msgstr "Talimat yok"
 
 msgid "No Internet Connection"
 msgstr "İnternet bağlantısı yok"

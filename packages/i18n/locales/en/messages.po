@@ -2676,6 +2676,9 @@ msgstr "agent settings"
 msgid "Agent settings"
 msgstr "Agent settings"
 
+msgid "Agent unavailable"
+msgstr "Agent unavailable"
+
 msgid "Agent usage"
 msgstr "Agent usage"
 
@@ -5338,6 +5341,9 @@ msgstr "Cloud sandboxes"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+
+msgid "Cloud timeout"
+msgstr "Cloud timeout"
 
 msgid "Cloud usage"
 msgstr "Cloud usage"
@@ -8151,6 +8157,12 @@ msgstr "Developers"
 msgid "Development build"
 msgstr "Development build"
 
+msgid "Device offline"
+msgstr "Device offline"
+
+msgid "Device timeout"
+msgstr "Device timeout"
+
 msgid "Device: {selectedLabel}"
 msgstr "Device: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Environment not found"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
+
+msgid "Environment unavailable"
+msgstr "Environment unavailable"
 
 msgid "Environment Variables"
 msgstr "Environment Variables"
@@ -14317,6 +14332,9 @@ msgstr "No icons match."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "No installed agent can be opened as a chat"
+
+msgid "No instructions"
+msgstr "No instructions"
 
 msgid "No Internet Connection"
 msgstr "No Internet Connection"

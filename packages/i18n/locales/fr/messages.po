@@ -2676,6 +2676,9 @@ msgstr "paramètres de l'agent"
 msgid "Agent settings"
 msgstr "Paramètres des agents"
 
+msgid "Agent unavailable"
+msgstr "Agent indisponible"
+
 msgid "Agent usage"
 msgstr "Utilisation des agents"
 
@@ -5338,6 +5341,9 @@ msgstr "Bacs à sable cloud"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configuration cloud n'est pas terminée, votre prompt n'a donc pas été envoyé. Il est toujours dans la zone de saisie."
+
+msgid "Cloud timeout"
+msgstr "Délai dépassé côté cloud"
 
 msgid "Cloud usage"
 msgstr "Utilisation du cloud"
@@ -8151,6 +8157,12 @@ msgstr "Développeurs"
 msgid "Development build"
 msgstr "Version de développement"
 
+msgid "Device offline"
+msgstr "Appareil hors ligne"
+
+msgid "Device timeout"
+msgstr "Délai dépassé côté appareil"
+
 msgid "Device: {selectedLabel}"
 msgstr "Appareil : {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Environnement introuvable"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "La préparation des environnements, les tests instables et la plomberie des identifiants — les modes d'échec ennuyeux qui tuaient les exécutions sans surveillance en 2025 — sont surtout réglés par l'ingénierie, pas par les modèles."
+
+msgid "Environment unavailable"
+msgstr "Environnement indisponible"
 
 msgid "Environment Variables"
 msgstr "Variables d'environnement"
@@ -14317,6 +14332,9 @@ msgstr "Aucune icône ne correspond."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Aucun agent installé ne peut être ouvert en chat"
+
+msgid "No instructions"
+msgstr "Aucune instruction"
 
 msgid "No Internet Connection"
 msgstr "Aucune connexion internet"

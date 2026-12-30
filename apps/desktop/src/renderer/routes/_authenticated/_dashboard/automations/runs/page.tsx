@@ -362,7 +362,7 @@ function AutomationRunsPage() {
 												<Trans>Started</Trans>
 											</TableHead>
 											<TableHead
-												className={cn(DATA_TABLE_HEAD_CELL, "w-[20%]")}
+												className={cn(DATA_TABLE_HEAD_CELL, "w-[24%]")}
 											>
 												<Trans>Status</Trans>
 											</TableHead>

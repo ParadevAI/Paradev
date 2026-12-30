@@ -2676,6 +2676,9 @@ msgstr "ustawienia agenta"
 msgid "Agent settings"
 msgstr "Ustawienia agentów"
 
+msgid "Agent unavailable"
+msgstr "Agent niedostępny"
+
 msgid "Agent usage"
 msgstr "Zużycie agentów"
 
@@ -5338,6 +5341,9 @@ msgstr "Piaskownice w chmurze"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Konfiguracja chmury nie jest ukończona, więc prompt nie został wysłany. Nadal jest w polu wpisywania."
+
+msgid "Cloud timeout"
+msgstr "Limit czasu chmury"
 
 msgid "Cloud usage"
 msgstr "Użycie chmury"
@@ -8151,6 +8157,12 @@ msgstr "Programiści"
 msgid "Development build"
 msgstr "Kompilacja deweloperska"
 
+msgid "Device offline"
+msgstr "Urządzenie offline"
+
+msgid "Device timeout"
+msgstr "Limit czasu urządzenia"
+
 msgid "Device: {selectedLabel}"
 msgstr "Urządzenie: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Nie znaleziono środowiska"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Konfiguracja środowiska, niestabilne testy i hydraulika poświadczeń — nudne tryby awarii, które zabijały uruchomienia bez nadzoru w 2025 — zostają w większości rozwiązane inżyniersko, a nie modelowo."
+
+msgid "Environment unavailable"
+msgstr "Środowisko niedostępne"
 
 msgid "Environment Variables"
 msgstr "Zmienne środowiskowe"
@@ -14317,6 +14332,9 @@ msgstr "Brak pasujących ikon."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Żaden zainstalowany agent nie może zostać otwarty jako czat"
+
+msgid "No instructions"
+msgstr "Brak instrukcji"
 
 msgid "No Internet Connection"
 msgstr "Brak połączenia z internetem"

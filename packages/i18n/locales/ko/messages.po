@@ -2676,6 +2676,9 @@ msgstr "에이전트 설정"
 msgid "Agent settings"
 msgstr "에이전트 설정"
 
+msgid "Agent unavailable"
+msgstr "에이전트 사용 불가"
+
 msgid "Agent usage"
 msgstr "에이전트 사용량"
 
@@ -5338,6 +5341,9 @@ msgstr "클라우드 샌드박스"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
+
+msgid "Cloud timeout"
+msgstr "클라우드 응답 시간 초과"
 
 msgid "Cloud usage"
 msgstr "클라우드 사용량"
@@ -8151,6 +8157,12 @@ msgstr "개발자"
 msgid "Development build"
 msgstr "개발 빌드"
 
+msgid "Device offline"
+msgstr "기기 오프라인"
+
+msgid "Device timeout"
+msgstr "기기 응답 시간 초과"
+
 msgid "Device: {selectedLabel}"
 msgstr "기기: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "환경을 찾을 수 없습니다"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "환경 설정, 불안정한 테스트, 자격 증명 연결처럼 2025년에 무인 실행을 망가뜨렸던 지루한 실패 유형은 대부분 모델링이 아니라 엔지니어링으로 해결됩니다."
+
+msgid "Environment unavailable"
+msgstr "환경 사용 불가"
 
 msgid "Environment Variables"
 msgstr "환경 변수"
@@ -14317,6 +14332,9 @@ msgstr "일치하는 아이콘이 없습니다."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "채팅으로 열 수 있는 설치된 에이전트가 없습니다"
+
+msgid "No instructions"
+msgstr "지침 없음"
 
 msgid "No Internet Connection"
 msgstr "인터넷 연결 없음"

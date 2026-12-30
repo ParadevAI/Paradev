@@ -2676,6 +2676,9 @@ msgstr "pengaturan agen"
 msgid "Agent settings"
 msgstr "Pengaturan agen"
 
+msgid "Agent unavailable"
+msgstr "Agen tidak tersedia"
+
 msgid "Agent usage"
 msgstr "Penggunaan agen"
 
@@ -5338,6 +5341,9 @@ msgstr "Sandbox cloud"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Pengaturan cloud belum selesai, jadi prompt Anda tidak dikirim. Prompt masih ada di kolom penulisan."
+
+msgid "Cloud timeout"
+msgstr "Waktu respons cloud habis"
 
 msgid "Cloud usage"
 msgstr "Penggunaan cloud"
@@ -8151,6 +8157,12 @@ msgstr "Developer"
 msgid "Development build"
 msgstr "Build pengembangan"
 
+msgid "Device offline"
+msgstr "Perangkat luring"
+
+msgid "Device timeout"
+msgstr "Waktu respons perangkat habis"
+
 msgid "Device: {selectedLabel}"
 msgstr "Perangkat: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Environment tidak ditemukan"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Penyiapan environment, tes flaky, dan urusan kredensial — mode kegagalan membosankan yang mematikan run tanpa pengawasan pada 2025 — sebagian besar diselesaikan lewat rekayasa, bukan lewat model."
+
+msgid "Environment unavailable"
+msgstr "Lingkungan tidak tersedia"
 
 msgid "Environment Variables"
 msgstr "Variabel Environment"
@@ -14317,6 +14332,9 @@ msgstr "Tidak ada ikon yang cocok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Tidak ada agen terpasang yang bisa dibuka sebagai chat"
+
+msgid "No instructions"
+msgstr "Tanpa instruksi"
 
 msgid "No Internet Connection"
 msgstr "Tidak Ada Koneksi Internet"

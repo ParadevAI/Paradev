@@ -2676,6 +2676,9 @@ msgstr "impostazioni dell'agente"
 msgid "Agent settings"
 msgstr "Impostazioni agenti"
 
+msgid "Agent unavailable"
+msgstr "Agente non disponibile"
+
 msgid "Agent usage"
 msgstr "Utilizzo degli agenti"
 
@@ -5338,6 +5341,9 @@ msgstr "Sandbox nel cloud"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configurazione cloud non è completa, quindi il prompt non è stato inviato. È ancora nel campo di scrittura."
+
+msgid "Cloud timeout"
+msgstr "Timeout del cloud"
 
 msgid "Cloud usage"
 msgstr "Utilizzo del cloud"
@@ -8151,6 +8157,12 @@ msgstr "Sviluppatori"
 msgid "Development build"
 msgstr "Build di sviluppo"
 
+msgid "Device offline"
+msgstr "Dispositivo offline"
+
+msgid "Device timeout"
+msgstr "Timeout del dispositivo"
+
 msgid "Device: {selectedLabel}"
 msgstr "Dispositivo: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Ambiente non trovato"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "La preparazione dell'ambiente, i test instabili e la gestione delle credenziali, le noiose cause di fallimento che uccidevano le esecuzioni non presidiate nel 2025, vengono per lo più risolte con l'ingegneria più che con i modelli."
+
+msgid "Environment unavailable"
+msgstr "Ambiente non disponibile"
 
 msgid "Environment Variables"
 msgstr "Variabili d'ambiente"
@@ -14317,6 +14332,9 @@ msgstr "Nessuna icona corrisponde."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Nessun agente installato può essere aperto come chat"
+
+msgid "No instructions"
+msgstr "Nessuna istruzione"
 
 msgid "No Internet Connection"
 msgstr "Nessuna connessione a internet"

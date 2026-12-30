@@ -2676,6 +2676,9 @@ msgstr "智能体设置"
 msgid "Agent settings"
 msgstr "智能体设置"
 
+msgid "Agent unavailable"
+msgstr "智能体不可用"
+
 msgid "Agent usage"
 msgstr "智能体用量"
 
@@ -5338,6 +5341,9 @@ msgstr "云端沙箱"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "云端设置尚未完成，因此未发送你的提示词。提示词仍在输入框中。"
+
+msgid "Cloud timeout"
+msgstr "云端响应超时"
 
 msgid "Cloud usage"
 msgstr "云端用量"
@@ -8151,6 +8157,12 @@ msgstr "开发者"
 msgid "Development build"
 msgstr "开发版本"
 
+msgid "Device offline"
+msgstr "设备离线"
+
+msgid "Device timeout"
+msgstr "设备响应超时"
+
 msgid "Device: {selectedLabel}"
 msgstr "设备：{selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "未找到环境"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "环境搭建、不稳定的测试、凭据串联，这些在2025年让无人值守运行折戟的无聊失败模式，大多是被工程手段消除的，而不是被模型消除的。"
+
+msgid "Environment unavailable"
+msgstr "环境不可用"
 
 msgid "Environment Variables"
 msgstr "环境变量"
@@ -14317,6 +14332,9 @@ msgstr "没有匹配的图标。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "没有已安装的智能体可以作为聊天打开"
+
+msgid "No instructions"
+msgstr "未设置指令"
 
 msgid "No Internet Connection"
 msgstr "无网络连接"

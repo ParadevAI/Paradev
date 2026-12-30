@@ -2676,6 +2676,9 @@ msgstr "nastavení agenta"
 msgid "Agent settings"
 msgstr "Nastavení agentů"
 
+msgid "Agent unavailable"
+msgstr "Agent není dostupný"
+
 msgid "Agent usage"
 msgstr "Využití agentů"
 
@@ -5338,6 +5341,9 @@ msgstr "Cloudové sandboxy"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Nastavení cloudu není dokončené, proto se prompt neodeslal. Je stále v poli pro psaní."
+
+msgid "Cloud timeout"
+msgstr "Časový limit cloudu vypršel"
 
 msgid "Cloud usage"
 msgstr "Využití cloudu"
@@ -8151,6 +8157,12 @@ msgstr "Vývojáři"
 msgid "Development build"
 msgstr "Vývojové sestavení"
 
+msgid "Device offline"
+msgstr "Zařízení offline"
+
+msgid "Device timeout"
+msgstr "Časový limit zařízení vypršel"
+
 msgid "Device: {selectedLabel}"
 msgstr "Zařízení: {selectedLabel}"
 
@@ -8995,6 +9007,9 @@ msgstr "Prostředí nebylo nalezeno"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Příprava prostředí, nestabilní testy a rozvody přihlašovacích údajů — nudné příčiny selhání, které v roce 2025 zabíjely běhy bez dozoru — se většinou vyřeší inženýrsky, ne modelem."
+
+msgid "Environment unavailable"
+msgstr "Prostředí není dostupné"
 
 msgid "Environment Variables"
 msgstr "Proměnné prostředí"
@@ -14317,6 +14332,9 @@ msgstr "Žádné ikony neodpovídají."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Žádného nainstalovaného agenta nelze otevřít jako chat"
+
+msgid "No instructions"
+msgstr "Chybí pokyny"
 
 msgid "No Internet Connection"
 msgstr "Bez připojení k internetu"
