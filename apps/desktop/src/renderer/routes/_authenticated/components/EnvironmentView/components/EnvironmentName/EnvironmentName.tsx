@@ -15,23 +15,34 @@ export function EnvironmentName({
 	disabled,
 	onRename,
 }: EnvironmentNameProps) {
+	const [savedName, setSavedName] = useState(name);
 	const [draft, setDraft] = useState(name);
+	const [saving, setSaving] = useState(false);
+
+	if (savedName !== name) {
+		setSavedName(name);
+		setDraft(name);
+	}
 
 	const commit = () => {
+		if (saving || draft === name) return;
 		const next = draft.trim();
 		if (!next || next === name) {
 			setDraft(name);
 			return;
 		}
 		setDraft(next);
-		onRename(next).catch(() => setDraft(name));
+		setSaving(true);
+		onRename(next)
+			.catch(() => setDraft(name))
+			.finally(() => setSaving(false));
 	};
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.nativeEvent.isComposing) return;
 		if (event.key === "Enter") {
 			event.preventDefault();
-			event.currentTarget.blur();
+			commit();
 		} else if (event.key === "Escape" && draft !== name) {
 			event.preventDefault();
 			event.stopPropagation();
@@ -41,13 +52,14 @@ export function EnvironmentName({
 
 	return (
 		<Input
-			className="h-10 w-full px-3"
+			className="h-10 w-full px-3 disabled:cursor-not-allowed disabled:opacity-50"
 			disabled={disabled}
 			id={id}
 			maxLength={ENVIRONMENT_NAME_MAX_LENGTH}
 			onBlur={commit}
 			onChange={(event) => setDraft(event.target.value)}
 			onKeyDown={handleKeyDown}
+			readOnly={saving}
 			value={draft}
 			variant="ghost"
 		/>

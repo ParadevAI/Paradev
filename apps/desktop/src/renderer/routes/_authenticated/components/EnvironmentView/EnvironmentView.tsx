@@ -51,12 +51,14 @@ export function EnvironmentView({
 	const canChange = useCanChangeEnvironment(environment.data);
 	const [confirmingArchive, setConfirmingArchive] = useState(false);
 
-	const update = cloudTrpc.environment.update.useMutation({
+	const updateOptions = {
 		onSuccess: async () => {
 			await utils.environment.invalidate();
 		},
-		onError: (error) => toast.error(errorMessage(error)),
-	});
+		onError: (error: unknown) => toast.error(errorMessage(error)),
+	};
+	const update = cloudTrpc.environment.update.useMutation(updateOptions);
+	const rename = cloudTrpc.environment.update.useMutation(updateOptions);
 	const archive = cloudTrpc.environment.archive.useMutation({
 		onSuccess: async () => {
 			await Promise.all([
@@ -126,11 +128,10 @@ export function EnvironmentView({
 					label={<Trans>Name</Trans>}
 				>
 					<EnvironmentName
-						disabled={update.isPending || !canChange}
+						disabled={!canChange}
 						id="environment-view-name"
-						key={row.name}
 						name={row.name}
-						onRename={(name) => update.mutateAsync({ id: row.id, name })}
+						onRename={(name) => rename.mutateAsync({ id: row.id, name })}
 					/>
 				</EnvironmentPropertyRow>
 				<EnvironmentPropertyRow
