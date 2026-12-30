@@ -36,6 +36,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
+import { NotificationsSection } from "./components/NotificationsSection";
 import { SettingsSection } from "./components/SettingsSection";
 import { UserAvatar } from "./components/UserAvatar";
 import { usePlanName } from "./hooks/usePlanName";
@@ -418,6 +419,8 @@ export function SettingsScreen() {
 						isLast
 					/>
 				</SettingsSection>
+
+				<NotificationsSection />
 
 				<SettingsSection label={t({ message: "Support" })}>
 					<ListRow

@@ -30,6 +30,7 @@ import {
 	startLeaderboardPublisher,
 } from "./runtime/leaderboard-publisher";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
+import { startSandboxAgentAttentionReporter } from "./runtime/sandbox-agent-attention";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
 import {
@@ -127,6 +128,7 @@ async function main(): Promise<void> {
 		injectWebSocket,
 		api,
 		db,
+		eventBus,
 		launchSandboxAgent,
 		resumeCrashedAgents,
 		readLinkedPullRequests,
@@ -230,6 +232,12 @@ async function main(): Promise<void> {
 				workspaceId: sandboxWorkspaceId,
 				hostSecret: env.HOST_SERVICE_SECRET,
 				store: terminalAgentStore,
+			});
+			startSandboxAgentAttentionReporter({
+				apiUrl: env.SUPERSET_API_URL,
+				workspaceId: sandboxWorkspaceId,
+				hostSecret: env.HOST_SERVICE_SECRET,
+				eventBus,
 			});
 			startSandboxBoxPressureReporter({
 				apiUrl: env.SUPERSET_API_URL,

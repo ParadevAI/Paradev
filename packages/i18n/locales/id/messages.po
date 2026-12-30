@@ -821,6 +821,15 @@ msgstr "{actual} sejauh ini · ~{projected} diperkirakan"
 msgid "{addedCount} added"
 msgstr "{addedCount} ditambahkan"
 
+msgid "{agent} failed"
+msgstr "{agent} gagal"
+
+msgid "{agent} finished"
+msgstr "{agent} selesai"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} memerlukan jawaban atau persetujuanmu"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} sedang memantau"
 
@@ -2632,6 +2641,9 @@ msgstr "Agen sedang bekerja"
 msgid "Agent not found"
 msgstr "Agen tidak ditemukan"
 
+msgid "Agent notifications"
+msgstr "Notifikasi agen"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Pemilih agen (Claude, Codex, Cursor…) yang dipakai tiap alur pembuatan sesi"
 
@@ -2959,6 +2971,9 @@ msgstr "Izinkan akses mikrofon untuk memakai dikte"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Izinkan workspace cloud saya menjangkau host ini"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Izinkan notifikasi di pengaturan ponselmu."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Izinkan akses jarak jauh ke perangkat ini melalui relay"
@@ -10426,6 +10441,9 @@ msgstr "Dapatkan plugin lain"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Dapatkan pemberitahuan saat Paradev tersedia di Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Dapatkan notifikasi saat agen membutuhkanmu?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Dapatkan Paradev di Mac Anda"
 
@@ -14935,6 +14953,9 @@ msgstr "Suara notifikasi"
 msgid "Notifications"
 msgstr "Notifikasi"
 
+msgid "Notifications are off for Paradev"
+msgstr "Notifikasi Paradev nonaktif"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion belum dikonfigurasi untuk environment ini."
 
@@ -16186,6 +16207,9 @@ msgstr "Otomatisasi Paradev menjalankan agen dari prompt sesuai jadwal atau even
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev hanya bisa memasang {name} di Mac. Pasang sendiri, lalu klik Periksa lagi."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev dapat mengirim notifikasi saat agen di workspace cloud selesai, gagal, atau memerlukan jawabanmu."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "Selanjutnya"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Saat pemicu aktif, Mac yang Anda pilih membuka workspace baru dan agen mulai mengerjakan prompt Anda. Run dari peristiwa menyertakan peristiwanya, jadi agen tahu apa yang perlu dilihat. Balas di run untuk melanjutkan."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Saat agen di workspace cloud yang kamu buat atau sematkan selesai, gagal, atau memerlukan jawabanmu"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Admin Anda menonaktifkan aplikasi ini. Minta admin untuk mengaktifkannya
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agen Anda bisa membuka halaman apa pun dan menjelajahinya dengan perintah superset browser. Agen memakai panel yang sedang Anda lihat, jadi Anda melihat setiap langkah."
+
+msgid "Your agent failed"
+msgstr "Agenmu gagal"
+
+msgid "Your agent finished"
+msgstr "Agenmu selesai"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Agenmu memerlukan jawaban atau persetujuanmu"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Agen Anda menerbitkan desain dan laporan untuk ditinjau tim Anda. Saat seseorang berkomentar, agen langsung mengerjakan masukannya."

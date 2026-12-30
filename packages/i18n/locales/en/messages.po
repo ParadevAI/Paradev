@@ -821,6 +821,15 @@ msgstr "{actual} so far · ~{projected} projected"
 msgid "{addedCount} added"
 msgstr "{addedCount} added"
 
+msgid "{agent} failed"
+msgstr "{agent} failed"
+
+msgid "{agent} finished"
+msgstr "{agent} finished"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} needs your answer or approval"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} is watching"
 
@@ -2632,6 +2641,9 @@ msgstr "Agent is working"
 msgid "Agent not found"
 msgstr "Agent not found"
 
+msgid "Agent notifications"
+msgstr "Agent notifications"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 
@@ -2959,6 +2971,9 @@ msgstr "Allow microphone access to use dictation"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Allow my cloud workspaces to reach this host"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Allow notifications in your phone's settings."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Allow remote access to this device via relay"
@@ -10426,6 +10441,9 @@ msgstr "Get more plugins"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Get notified when Paradev is available on Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Get notified when your agent needs you?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Get Paradev on your Mac"
 
@@ -14935,6 +14953,9 @@ msgstr "Notification sounds"
 msgid "Notifications"
 msgstr "Notifications"
 
+msgid "Notifications are off for Paradev"
+msgstr "Notifications are off for Paradev"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion is not configured for this environment."
 
@@ -16186,6 +16207,9 @@ msgstr "Paradev automations run an agent from a prompt on a schedule or an event
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "What's next"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Your admin disabled this app. Ask them to enable it."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
+
+msgid "Your agent failed"
+msgstr "Your agent failed"
+
+msgid "Your agent finished"
+msgstr "Your agent finished"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Your agent needs your answer or approval"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."

@@ -251,6 +251,12 @@ export const FEATURE_FLAGS = {
 	 */
 	MOBILE_LIVE_ACTIVITY: "mobile-live-activity",
 	/**
+	 * Push notifications from cloud workspaces on the phone. Gates the Settings
+	 * row and registration in the app, and each send on the API. Off, unloaded
+	 * or offline all mean no push.
+	 */
+	MOBILE_PUSH_NOTIFICATIONS: "mobile-push-notifications",
+	/**
 	 * Legacy gate for the CLI mode / Chat mode fork menus, replaced by the account's
 	 * Chat experimental setting. Read only by released desktop builds 2.0.2 and 2.0.3;
 	 * remove it once no live build reads it.

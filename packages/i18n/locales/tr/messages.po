@@ -821,6 +821,15 @@ msgstr "şu ana kadar {actual} · ~{projected} öngörülüyor"
 msgid "{addedCount} added"
 msgstr "{addedCount} eklendi"
 
+msgid "{agent} failed"
+msgstr "{agent} başarısız oldu"
+
+msgid "{agent} finished"
+msgstr "{agent} bitirdi"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} yanıtınızı veya onayınızı bekliyor"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} izliyor"
 
@@ -2632,6 +2641,9 @@ msgstr "Ajan çalışıyor"
 msgid "Agent not found"
 msgstr "Ajan bulunamadı"
 
+msgid "Agent notifications"
+msgstr "Ajan bildirimleri"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Her oturum oluşturma akışının kullandığı ajan seçici (Claude, Codex, Cursor…)"
 
@@ -2959,6 +2971,9 @@ msgstr "Sesle yazmak için mikrofon erişimine izin verin"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Bulut çalışma alanlarımın bu host'a erişmesine izin ver"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Telefonunuzun ayarlarından bildirimlere izin verin."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Bu cihaza röle üzerinden uzaktan erişime izin ver"
@@ -10426,6 +10441,9 @@ msgstr "Daha fazla eklenti al"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Paradev, Windows'ta kullanılabilir olduğunda haberdar olun."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Ajanınızın size ihtiyacı olduğunda bildirim alınsın mı?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Paradev'i Mac'inize alın"
 
@@ -14935,6 +14953,9 @@ msgstr "Bildirim sesleri"
 msgid "Notifications"
 msgstr "Bildirimler"
 
+msgid "Notifications are off for Paradev"
+msgstr "Paradev bildirimleri kapalı"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion bu ortam için yapılandırılmamış."
 
@@ -16186,6 +16207,9 @@ msgstr "Paradev otomasyonları, bir zamanlamaya ya da Slack, Linear veya webhook
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun, ardından Yeniden denetle'ye tıklayın."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev, bir bulut çalışma alanındaki ajan bitirdiğinde, başarısız olduğunda veya yanıtınızı beklediğinde bildirim gönderebilir."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "Sırada ne var"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Bir tetikleyici çalıştığında seçtiğiniz Mac yeni bir çalışma alanı açar ve ajan isteminize başlar. Olaylardan gelen çalıştırmalar olayı içerir, böylece ajan neye bakacağını bilir. Devam etmek için çalıştırmaya yanıt verin."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Oluşturduğunuz veya sabitlediğiniz bir bulut çalışma alanındaki ajan bitirdiğinde, başarısız olduğunda veya yanıtınızı beklediğinde"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Yöneticiniz bu uygulamayı devre dışı bıraktı. Yeniden etkinleşti
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Ajanınız superset browser komutlarıyla herhangi bir sayfayı açıp içinde ilerleyebilir. İzlediğiniz bölmeyi kullandığı için her adımı görürsünüz."
+
+msgid "Your agent failed"
+msgstr "Ajanınız başarısız oldu"
+
+msgid "Your agent finished"
+msgstr "Ajanınız bitirdi"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Ajanınız yanıtınızı veya onayınızı bekliyor"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Ajanınız ekibinizin incelemesi için tasarımlar ve raporlar yayınlar. Biri yorum yaptığında ajan geri bildirim üzerinde çalışmaya başlar."

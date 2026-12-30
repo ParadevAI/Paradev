@@ -821,6 +821,15 @@ msgstr "現時点で{actual} · 予測は約{projected}"
 msgid "{addedCount} added"
 msgstr "{addedCount} 件追加済み"
 
+msgid "{agent} failed"
+msgstr "{agent} が失敗しました"
+
+msgid "{agent} finished"
+msgstr "{agent} が完了しました"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} が回答または承認を待っています"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} が監視中"
 
@@ -2632,6 +2641,9 @@ msgstr "エージェントが作業中です"
 msgid "Agent not found"
 msgstr "エージェントが見つかりません"
 
+msgid "Agent notifications"
+msgstr "エージェントの通知"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "すべてのセッション作成フローで使うエージェントピッカー(Claude、Codex、Cursor…)"
 
@@ -2959,6 +2971,9 @@ msgstr "音声入力を使うにはマイクへのアクセスを許可してく
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "クラウドワークスペースからこのホストへのアクセスを許可"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "スマートフォンの設定で通知を許可してください。"
 
 msgid "Allow remote access to this device via relay"
 msgstr "リレー経由でこのデバイスへのリモートアクセスを許可"
@@ -10426,6 +10441,9 @@ msgstr "プラグインをさらに入手"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "ParadevがWindowsで使えるようになったらお知らせします。"
 
+msgid "Get notified when your agent needs you?"
+msgstr "エージェントが対応を必要とするときに通知を受け取りますか？"
+
 msgid "Get Paradev on your Mac"
 msgstr "MacでParadevを使う"
 
@@ -14935,6 +14953,9 @@ msgstr "通知サウンド"
 msgid "Notifications"
 msgstr "通知"
 
+msgid "Notifications are off for Paradev"
+msgstr "Paradev の通知はオフです"
+
 msgid "Notion is not configured for this environment."
 msgstr "この環境ではNotionが設定されていません。"
 
@@ -16186,6 +16207,9 @@ msgstr "Paradevのオートメーションは、スケジュールやイベン�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev が {name} をインストールできるのは Mac だけです。自分でインストールしてから、再確認をクリックしてください。"
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "クラウドワークスペースのエージェントが完了したとき、失敗したとき、または回答が必要なときに、Paradev から通知を送信できます。"
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "今後の予定"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "トリガーが発火すると、選んだMacが新しいワークスペースを開き、エージェントがプロンプトに取りかかります。イベントによる実行にはそのイベントが含まれるので、エージェントは何を見ればよいか分かります。続けるには実行に返信します。"
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "自分が作成またはピン留めしたクラウドワークスペースのエージェントが完了したとき、失敗したとき、または回答が必要なとき"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "管理者がこのアプリを無効にしました。管理者に有効
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "エージェントは superset browser コマンドで任意のページを開いて操作できます。あなたが見ているペインを使うので、すべての手順が見えます。"
+
+msgid "Your agent failed"
+msgstr "エージェントが失敗しました"
+
+msgid "Your agent finished"
+msgstr "エージェントが完了しました"
+
+msgid "Your agent needs your answer or approval"
+msgstr "エージェントが回答または承認を待っています"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "エージェントがデザインやレポートを公開し、チームがレビューします。誰かがコメントすると、エージェントがすぐにフィードバックへの対応を始めます。"

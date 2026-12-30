@@ -821,6 +821,15 @@ msgstr "{actual} đến hiện tại · dự kiến ~{projected}"
 msgid "{addedCount} added"
 msgstr "Đã thêm {addedCount}"
 
+msgid "{agent} failed"
+msgstr "{agent} đã thất bại"
+
+msgid "{agent} finished"
+msgstr "{agent} đã xong"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} cần bạn trả lời hoặc phê duyệt"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} đang theo dõi"
 
@@ -2632,6 +2641,9 @@ msgstr "Agent đang làm việc"
 msgid "Agent not found"
 msgstr "Không tìm thấy agent"
 
+msgid "Agent notifications"
+msgstr "Thông báo của agent"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Bộ chọn agent (Claude, Codex, Cursor…) dùng trong mọi luồng tạo phiên"
 
@@ -2959,6 +2971,9 @@ msgstr "Cho phép truy cập micro để dùng đọc chính tả"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Cho phép workspace cloud của tôi truy cập host này"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Hãy cho phép thông báo trong phần cài đặt của điện thoại."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Cho phép truy cập từ xa vào thiết bị này qua relay"
@@ -10426,6 +10441,9 @@ msgstr "Lấy thêm plugin"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Nhận thông báo khi Paradev có trên Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Nhận thông báo khi agent cần bạn?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Cài Paradev trên máy Mac"
 
@@ -14935,6 +14953,9 @@ msgstr "Âm báo thông báo"
 msgid "Notifications"
 msgstr "Thông báo"
 
+msgid "Notifications are off for Paradev"
+msgstr "Thông báo của Paradev đang tắt"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion chưa được cấu hình cho môi trường này."
 
@@ -16186,6 +16207,9 @@ msgstr "Tự động hóa Paradev chạy agent từ một prompt theo lịch ho�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev chỉ cài được {name} trên máy Mac. Hãy tự cài đặt rồi nhấn Kiểm tra lại."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev có thể gửi thông báo khi agent trong workspace cloud hoàn thành, thất bại hoặc cần bạn trả lời."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "Tiếp theo"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Khi trigger kích hoạt, chiếc Mac bạn chọn mở một workspace mới và agent bắt đầu với prompt của bạn. Lượt chạy do sự kiện có kèm sự kiện đó, nên agent biết cần xem gì. Trả lời trong lượt chạy để tiếp tục."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Khi agent trong workspace cloud bạn đã tạo hoặc ghim hoàn thành, thất bại hoặc cần bạn trả lời"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Quản trị viên đã tắt ứng dụng này. Hãy yêu cầu họ b�
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent của bạn có thể mở bất kỳ trang nào và thao tác trên đó bằng lệnh superset browser. Nó dùng ngăn bạn đang xem, nên bạn thấy từng bước."
+
+msgid "Your agent failed"
+msgstr "Agent của bạn đã thất bại"
+
+msgid "Your agent finished"
+msgstr "Agent của bạn đã xong"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Agent của bạn cần bạn trả lời hoặc phê duyệt"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Agent của bạn xuất bản thiết kế và báo cáo để nhóm xem lại. Khi có người bình luận, agent bắt tay xử lý phản hồi ngay."

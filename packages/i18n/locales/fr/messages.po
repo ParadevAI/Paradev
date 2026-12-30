@@ -821,6 +821,15 @@ msgstr "{actual} à ce jour · ~{projected} projetées"
 msgid "{addedCount} added"
 msgstr "{addedCount} ajouté(s)"
 
+msgid "{agent} failed"
+msgstr "{agent} a échoué"
+
+msgid "{agent} finished"
+msgstr "{agent} a terminé"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} attend votre réponse ou votre approbation"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} surveille"
 
@@ -2632,6 +2641,9 @@ msgstr "L’agent travaille"
 msgid "Agent not found"
 msgstr "Agent introuvable"
 
+msgid "Agent notifications"
+msgstr "Notifications des agents"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Sélecteur d'agent (Claude, Codex, Cursor…) utilisé par tous les flux de création de session"
 
@@ -2959,6 +2971,9 @@ msgstr "Autorisez l'accès au microphone pour utiliser la dictée"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Autoriser mes espaces de travail cloud à accéder à cet hôte"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Autorisez les notifications dans les réglages de votre téléphone."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Autoriser l'accès distant à cet appareil via le relais"
@@ -10426,6 +10441,9 @@ msgstr "Obtenir plus de plugins"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Soyez averti quand Paradev sera disponible sur Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Être averti quand votre agent a besoin de vous ?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Obtenir Paradev sur votre Mac"
 
@@ -14935,6 +14953,9 @@ msgstr "Sons de notification"
 msgid "Notifications"
 msgstr "Notifications"
 
+msgid "Notifications are off for Paradev"
+msgstr "Les notifications sont désactivées pour Paradev"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion n'est pas configuré pour cet environnement."
 
@@ -16186,6 +16207,9 @@ msgstr "Automatisations Paradev : un agent lancé via un prompt, par planning ou
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev ne peut installer {name} que sur un Mac. Installez-le vous-même, puis cliquez sur Vérifier à nouveau."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev peut envoyer une notification quand un agent dans un espace de travail cloud termine, échoue ou attend votre réponse."
 
 msgid "Paradev CLI"
 msgstr "CLI Paradev"
@@ -25070,6 +25094,9 @@ msgstr "La suite"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Quand un déclencheur se produit, le Mac choisi ouvre un nouvel espace de travail et l'agent démarre sur votre prompt. Les exécutions déclenchées par un événement incluent cet événement, l'agent sait donc quoi regarder. Répondez dans l'exécution pour continuer."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Quand un agent dans un espace de travail cloud que vous avez créé ou épinglé termine, échoue ou attend votre réponse"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Si désactivé, rien d'autre ne peut accéder aux fichiers et aux outils de cet appareil. Vous pouvez toujours vous connecter à des sandbox distants depuis ici. <0>En savoir plus<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Votre administrateur a désactivé cette application. Demandez-lui de la
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Votre agent peut ouvrir n'importe quelle page et la parcourir avec les commandes superset browser. Il utilise le volet que vous regardez, donc vous voyez chaque étape."
+
+msgid "Your agent failed"
+msgstr "Votre agent a échoué"
+
+msgid "Your agent finished"
+msgstr "Votre agent a terminé"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Votre agent attend votre réponse ou votre approbation"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Votre agent publie des maquettes et des rapports que votre équipe relit. Dès qu'une personne commente, l'agent se met à traiter les retours."

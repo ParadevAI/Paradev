@@ -16,6 +16,7 @@ import { isTombstoned } from "../workspaces/archive-state.ts";
 import { destroysInFlight } from "../workspaces/destroys-in-flight.ts";
 import type { GitWatcher } from "./git-watcher.ts";
 import type {
+	AgentLifecycleMessage,
 	ClientMessage,
 	DistributiveOmit,
 	ServerMessage,
@@ -72,6 +73,10 @@ export type TerminalLifecycleEvent = DistributiveOmit<
 >;
 
 type TerminalLifecycleListener = (message: TerminalLifecycleEvent) => void;
+
+export type AgentLifecycleEvent = Omit<AgentLifecycleMessage, "type">;
+
+type AgentLifecycleListener = (message: AgentLifecycleEvent) => void;
 
 function sendMessage(socket: WsSocket, message: ServerMessage): void {
 	if (socket.readyState !== 1) return;
@@ -137,6 +142,7 @@ export class EventBus {
 		new Set<WorkspaceChangedListener>();
 	private readonly terminalLifecycleListeners =
 		new Set<TerminalLifecycleListener>();
+	private readonly agentLifecycleListeners = new Set<AgentLifecycleListener>();
 	private readonly db: HostDb;
 	private readonly workspaceRecovery?: Promise<void>;
 	private readonly recentHardDeletions = new Set<string>();
@@ -305,10 +311,22 @@ export class EventBus {
 	 * side; we broadcast indiscriminately here to match the existing
 	 * `git:changed` pattern.
 	 */
-	broadcastAgentLifecycle(
-		message: Omit<Extract<ServerMessage, { type: "agent:lifecycle" }>, "type">,
-	): void {
+	broadcastAgentLifecycle(message: AgentLifecycleEvent): void {
+		for (const listener of this.agentLifecycleListeners) {
+			try {
+				listener(message);
+			} catch (error) {
+				console.error("[event-bus] agent-lifecycle listener failed", {
+					error,
+				});
+			}
+		}
 		this.broadcast({ type: "agent:lifecycle", ...message });
+	}
+
+	onAgentLifecycle(listener: AgentLifecycleListener): () => void {
+		this.agentLifecycleListeners.add(listener);
+		return () => this.agentLifecycleListeners.delete(listener);
 	}
 
 	/**
