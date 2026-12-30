@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import { type CreatePaneInput, createWorkspaceStore } from "@superset/panes";
-import { WORKSPACE_SETUP_TERMINAL_TITLE } from "@superset/shared/project-config";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { CHAT_SESSIONS_LIMIT } from "../../constants";
 import type { ListedChatSession } from "../chatConversations";
@@ -144,26 +143,6 @@ describe("agentTabSync", () => {
 			},
 		});
 		expect(selectedSession(stores)).toBe("newest");
-	});
-
-	it("moves off the setup tab to the agent even after the setup terminal has ended", async () => {
-		const stores = workspace();
-		const state = createAgentTabSync();
-		await sync(state, stores, {
-			chats: [],
-			terminals: [
-				{ terminalId: "setup", customTitle: WORKSPACE_SETUP_TERMINAL_TITLE },
-			],
-		});
-		await sync(state, stores, {
-			chats: [],
-			terminals: [{ terminalId: "agent", createdAt: 2 }],
-		});
-		const { tabs, activeTabId } = stores.main.getState();
-		const active = tabs.find((tab) => tab.id === activeTabId);
-		expect(active && Object.values(active.panes)[0]?.data).toEqual({
-			terminalId: "agent",
-		});
 	});
 
 	it("keeps the user's tab once the host has listed a chat", async () => {

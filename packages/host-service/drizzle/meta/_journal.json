@@ -295,6 +295,13 @@
       "when": 1797633890795,
       "tag": "0041_workspace_archive_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1798641062720,
+      "tag": "0042_terminal_session_role",
+      "breakpoints": true
     }
   ]
 }

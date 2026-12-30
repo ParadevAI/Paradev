@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Server } from "@superset/pty-daemon";
 import type { SessionMeta } from "@superset/pty-daemon/protocol";
 import { eq } from "drizzle-orm";
-import { projects, workspaces } from "../../src/db/schema";
+import { hostAgentConfigs, projects, workspaces } from "../../src/db/schema";
 import { getProjectConfigPath } from "../../src/runtime/setup/config";
 import { disposeDaemonClient } from "../../src/terminal/daemon-client-singleton";
 import {
@@ -34,10 +35,7 @@ describe("setup scripts integration", () => {
 		}
 	});
 
-	// The ungated typing path adds deliberate delay (quiescence wait + echo
-	// verification) before the command and its Enter land — give the test
-	// headroom beyond bun's 5s default.
-	test("v2 settings config is the same config used by workspace setup terminals", async () => {
+	async function startScenario() {
 		const scenario = await createProjectScenario({
 			hostOptions: { apiOverrides: cloudFlows.workspaceCreateOk() },
 		});
@@ -80,6 +78,90 @@ describe("setup scripts integration", () => {
 			HOME: daemonRoot,
 			SHELL: "/bin/sh",
 		});
+		return { scenario, spawned, writes };
+	}
+
+	test("a renamed setup terminal is still listed as setup, also after a host restart", async () => {
+		const { scenario } = await startScenario();
+		await scenario.host.trpc.config.updateConfig.mutate({
+			projectId: scenario.projectId,
+			setup: ["echo setup"],
+			teardown: [],
+			run: [],
+		});
+		const { workspace, terminals } =
+			await scenario.host.trpc.workspaces.create.mutate({
+				projectId: scenario.projectId,
+				name: "renamed setup",
+				branch: "renamed-setup",
+			});
+		const terminalId = terminals[0]?.terminalId ?? "";
+		await scenario.host.trpc.terminal.rename.mutate({
+			workspaceId: workspace.id,
+			terminalId,
+			title: "db",
+		});
+		const listed = async () =>
+			(
+				await scenario.host.trpc.terminal.list.query({
+					workspaceId: workspace.id,
+				})
+			).sessions.map(({ terminalId, title, role }) => ({
+				terminalId,
+				title,
+				role,
+			}));
+
+		const renamedSetup = [{ terminalId, title: "db", role: "setup" as const }];
+		expect(await listed()).toEqual(renamedSetup);
+		__resetSessionsForTesting();
+		expect(await listed()).toEqual(renamedSetup);
+	});
+
+	test("a setup terminal that goes on to run the agent is not listed as setup", async () => {
+		const { scenario } = await startScenario();
+		await scenario.host.trpc.config.updateConfig.mutate({
+			projectId: scenario.projectId,
+			setup: ["echo setup"],
+			teardown: [],
+			run: [],
+		});
+		const agentId = randomUUID();
+		scenario.host.db
+			.insert(hostAgentConfigs)
+			.values({
+				id: agentId,
+				presetId: "custom",
+				label: "Test agent",
+				command: "echo",
+				promptTransport: "argv",
+				displayOrder: 0,
+			})
+			.run();
+		const { workspace, terminals } =
+			await scenario.host.trpc.workspaces.create.mutate({
+				projectId: scenario.projectId,
+				name: "chained agent",
+				branch: "chained-agent",
+				waitForSetupBeforeAgents: true,
+				agents: [{ agent: agentId, prompt: "test prompt" }],
+			});
+
+		const { sessions } = await scenario.host.trpc.terminal.list.query({
+			workspaceId: workspace.id,
+		});
+		expect(
+			sessions.map(({ terminalId, role }) => ({ terminalId, role })),
+		).toEqual([
+			{ terminalId: terminals[0]?.terminalId ?? "", role: undefined },
+		]);
+	});
+
+	// The ungated typing path adds deliberate delay (quiescence wait + echo
+	// verification) before the command and its Enter land — give the test
+	// headroom beyond bun's 5s default.
+	test("v2 settings config is the same config used by workspace setup terminals", async () => {
+		const { scenario, spawned, writes } = await startScenario();
 
 		const emptyConfig = await scenario.host.trpc.config.getConfigContent.query({
 			projectId: scenario.projectId,

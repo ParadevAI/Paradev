@@ -4,5 +4,4 @@ export {
 	type ReconcileAgentTabsInput,
 	type ReconcileAgentTabsResult,
 	reconcileAgentTabs,
-	setupTerminalIds,
 } from "./reconcileAgentTabs";

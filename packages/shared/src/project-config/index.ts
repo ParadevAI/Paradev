@@ -3,7 +3,6 @@ export {
 	PROJECT_CONFIG_DIR,
 	PROJECT_CONFIG_FILE,
 	PROJECT_LOCAL_CONFIG_FILE,
-	WORKSPACE_SETUP_TERMINAL_TITLE,
 } from "./constants";
 export {
 	environmentMcpAllowlist,

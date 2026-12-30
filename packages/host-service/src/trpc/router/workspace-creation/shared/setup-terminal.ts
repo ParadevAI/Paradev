@@ -1,4 +1,3 @@
-import { WORKSPACE_SETUP_TERMINAL_TITLE } from "@superset/shared/project-config";
 import { eq } from "drizzle-orm";
 import { projects, workspaces } from "../../../../db/schema";
 import {
@@ -8,10 +7,7 @@ import {
 } from "../../../../runtime/setup/config";
 import { trackConfigResolved } from "../../../../runtime/setup/track-config-resolved";
 import { isRemoteUser } from "../../../../terminal/remote-user";
-import {
-	createTerminalSessionInternal,
-	renameTerminalSession,
-} from "../../../../terminal/terminal";
+import { createTerminalSessionInternal } from "../../../../terminal/terminal";
 import type { HostServiceContext } from "../../../../types";
 import type { TerminalDescriptor } from "./types";
 
@@ -93,6 +89,7 @@ export async function startSetupTerminalIfPresent(
 		eventBus: args.ctx.eventBus,
 		createdByRemoteUser: isRemoteUser(args.ctx.isLocalCaller),
 		initialCommand,
+		role: args.chainCommand ? undefined : "setup",
 		...(resolved.cwd && { cwd: resolved.cwd }),
 	});
 	if ("error" in result) {
@@ -103,22 +100,11 @@ export async function startSetupTerminalIfPresent(
 		};
 	}
 
-	// Named so every desktop can tell it from an agent started next to it,
-	// such as an automation's, and open the workspace on the agent. A chained
-	// agent runs in this terminal, so it keeps the title the agent gives it.
-	if (!args.chainCommand) {
-		renameTerminalSession({
-			terminalId,
-			customTitle: WORKSPACE_SETUP_TERMINAL_TITLE,
-			db: args.ctx.db,
-		});
-	}
-
 	return {
 		terminal: {
 			id: terminalId,
 			role: "setup",
-			label: WORKSPACE_SETUP_TERMINAL_TITLE,
+			label: "Workspace Setup",
 		},
 		warning: null,
 		chained: Boolean(args.chainCommand),
