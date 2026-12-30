@@ -1,0 +1,79 @@
+---
+title: "CLI reference: workspace moves"
+---
+
+Workspace moves are behind the `workspace-moves` flag. When they ship to
+everyone, put these commands in `content/docs/cli/cli-reference.mdx` after
+`paradev workspaces delete`, and the two rows in the workspaces table of
+`content/docs/mcp-server.mdx`.
+
+<Command
+	name="paradev workspaces move [id]"
+	args={[
+		{ name: "id", description: "Workspace ID. Defaults to the workspace the command runs in." },
+	]}
+	options={[
+		{ flag: "--to <cloud|id>", description: "Where it goes: `cloud`, or the ID of another of your computers." },
+		{ flag: "--environment <id>", description: "Environment the new cloud workspace starts from. Required when several open the workspace's repository." },
+		{ flag: "--machine-size <size>", description: "Machine size of the new cloud workspace." },
+		{ flag: "--name <name>", description: "Name of the new workspace. Defaults to this workspace's name." },
+		{ flag: "--host <id>", description: "Computer the workspace is on. Defaults to this machine." },
+		{ flag: "--local", description: "The workspace is on this machine." },
+		{ flag: "--continue", description: "Agents that are in a turn when the move starts go on with their work, at the destination or on the computer when their chat does not move. Without it, the moved chats wait for your next message." },
+		{ flag: "--continue-with <note>", description: "What is left to do, as a note for the agents that go on. Implies `--continue`." },
+		{ flag: "--yes", description: "Move without asking. Required without a terminal." },
+	]}
+	output={`{ workspaceMoveId: string; workspaceId: string; destination: { kind: "cloud"; environmentId: string } | { kind: "computer"; hostId: string }; continues: boolean }`}
+>
+Move a workspace from a computer to the cloud or to another of your computers.
+Its files, uncommitted and untracked ones included, are pushed to a new
+`superset/teleport-…` branch on its GitHub remote. A new workspace starts from
+that branch at the destination, and each Claude chat continues there with its
+history. Agents that are working in those chats get two minutes to end their
+turn, and the move stops the ones that do not. A new message in a chat in that
+time cancels the move, and so do subagents that are still at work after it.
+With `--continue` the agents that were in a turn go on with their work at the
+destination, or on the computer, with the reason, when their chat does not
+move; `--continue-with` gives them a note about what is left. `continues: false`
+in the result means that Paradev on the computer is too old to do that.
+Terminals and chats of other agents stay on the computer, and so does the
+workspace itself.
+
+The command returns when the move is recorded, and the computer carries it out.
+Without a terminal it needs `--yes`: an agent must ask you before it passes the
+flag. A cloud workspace does not move with this command. Workspace moves are
+not yet available to every account.
+
+```bash
+paradev workspaces move --to cloud --continue-with "Run the tests, then open the PR." --yes
+paradev workspaces move ws_a --host host_laptop --to host_desktop --yes
+```
+</Command>
+
+<Command
+	name="paradev workspaces move-status [id]"
+	args={[
+		{ name: "id", description: "ID of the workspace that moved, or of the one it moved into. Defaults to the workspace the command runs in." },
+	]}
+	options={[
+		{ flag: "--wait", description: "Block until the move ends." },
+		{ flag: "--timeout <seconds>", description: "With `--wait`: seconds before giving up. Default 600." },
+	]}
+	output={`{ workspaceMoveId: string; status: "pending" | "moving" | "ready" | "partial" | "failed"; error: string | null; fromWorkspaceId: string; toWorkspaceId: string | null; toHostId: string | null; branch: string | null; chats: { total: number; ready: number; failed: number }; createdAt: number }`}
+>
+Show where your newest move out of or into a workspace stands. `partial` means
+that some chats did not move and stay where they were. `failed` means that the
+workspace stays where it was, and `error` says why. `toHostId` is `null` for a
+move to the cloud.
+
+```bash
+paradev workspaces move-status ws_a --wait
+```
+</Command>
+
+## MCP tools
+
+| Tool | Description |
+| --- | --- |
+| `workspaces_move` | Move a workspace from a computer to the cloud or to another of your computers, with its Claude chats. The agent asks you first, then passes `confirm: true` |
+| `workspaces_move_status` | Show where a workspace move stands, or wait for it to end |

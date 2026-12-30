@@ -109,7 +109,7 @@ If you run in a chat of the moved workspace, end your turn when the command retu
 
 If the command's reply is lost, for example on a timeout, do not run it again at once. Read `paradev workspaces move-status` first: the move can be in progress, and a second move makes a second workspace.
 
-With `--continue` or `--continue-with` (MCP: `continue: true`, `continueWith`), the result has `continues`. If it is `false`, Paradev on the computer is too old to continue agents: the move still runs, and the chats wait at the destination. Tell the user before you end your turn.
+With `--continue` or `--continue-with` (MCP: `continue: true`, `continueWith`), the result has `continues`. If it is `false`, Paradev on the computer is too old to continue agents: the move still runs, and the chats wait at the destination. Tell the user before you end your turn. `continues` is about the computer that the workspace leaves. A destination computer with an older Paradev does not start the agents: the chats wait there for the user's message.
 
 ## 5. What comes next
 
