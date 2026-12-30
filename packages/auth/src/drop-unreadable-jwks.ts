@@ -4,29 +4,15 @@ import { db } from "@superset/db/client";
 import { jwkss } from "@superset/db/schema";
 import { inArray, sql } from "drizzle-orm";
 import {
-	assertWorkspaceBranch,
-	neonBranchSchema,
-	unreadableJwkIds,
+	dropUnreadableJwks,
+	type SigningKeyDatabase,
 } from "./lib/unreadable-jwks";
 import { auth } from "./server";
 
-// A workspace's Neon branch inherits keys that its own BETTER_AUTH_SECRET cannot
-// decrypt. Better Auth makes a new key when none is left.
-async function dropUnreadableJwks(): Promise<void> {
-	if (process.env.NODE_ENV !== "development") {
-		throw new Error(
-			"drop-unreadable-jwks is local-dev only; run with NODE_ENV=development",
-		);
-	}
-	const branchId = process.env.NEON_BRANCH_ID;
-	const projectId = process.env.NEON_PROJECT_ID;
-	if (!branchId || !projectId) {
-		throw new Error("NEON_BRANCH_ID and NEON_PROJECT_ID are required");
-	}
-
-	const connected = await db.execute<{ branch_id: string | null }>(
-		sql`select current_setting('neon.branch_id', true) as branch_id`,
-	);
+async function fetchNeonBranch(
+	branchId: string,
+	projectId: string,
+): Promise<unknown> {
 	const { stdout } = await promisify(execFile)("neonctl", [
 		"branches",
 		"get",
@@ -36,22 +22,39 @@ async function dropUnreadableJwks(): Promise<void> {
 		"--output",
 		"json",
 	]);
-	const branch = neonBranchSchema.parse(JSON.parse(stdout));
-	assertWorkspaceBranch(connected.rows[0]?.branch_id ?? null, branch);
+	return JSON.parse(stdout);
+}
 
-	const keys = await db
-		.select({ id: jwkss.id, privateKey: jwkss.privateKey })
-		.from(jwkss);
+const database: SigningKeyDatabase = {
+	connectedBranchId: async () => {
+		const { rows } = await db.execute<{ branch_id: string | null }>(
+			sql`select current_setting('neon.branch_id', true) as branch_id`,
+		);
+		return rows[0]?.branch_id ?? null;
+	},
+	signingKeys: () =>
+		db.select({ id: jwkss.id, privateKey: jwkss.privateKey }).from(jwkss),
+	deleteSigningKeys: async (ids) => {
+		await db.delete(jwkss).where(inArray(jwkss.id, ids));
+	},
+};
+
+// A workspace's Neon branch inherits keys that its own BETTER_AUTH_SECRET cannot
+// decrypt. Better Auth makes a new key when none is left.
+async function main(): Promise<void> {
 	const { secretConfig } = await auth.$context;
-	const ids = await unreadableJwkIds(keys, secretConfig);
-	if (ids.length > 0) await db.delete(jwkss).where(inArray(jwkss.id, ids));
-
+	const { branch, removed, total } = await dropUnreadableJwks({
+		env: process.env,
+		fetchNeonBranch,
+		database,
+		secret: secretConfig,
+	});
 	console.log(
-		`Removed ${ids.length} of ${keys.length} signing key(s) from Neon branch ${branch.name} (${branch.id})`,
+		`Removed ${removed} of ${total} signing key(s) from Neon branch ${branch.name} (${branch.id})`,
 	);
 }
 
-dropUnreadableJwks()
+main()
 	.then(() => process.exit(0))
 	.catch((error) => {
 		console.error("drop-unreadable-jwks failed:", error);

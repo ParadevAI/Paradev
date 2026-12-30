@@ -1,77 +1,106 @@
 import { describe, expect, test } from "bun:test";
 import { symmetricEncrypt } from "better-auth/crypto";
-import {
-	assertWorkspaceBranch,
-	neonBranchSchema,
-	unreadableJwkIds,
-} from "./unreadable-jwks";
+import { dropUnreadableJwks } from "./unreadable-jwks";
+
+const SECRET = "workspace-secret";
 
 const encryptedWith = async (secret: string) =>
 	JSON.stringify(
 		await symmetricEncrypt({ key: secret, data: '{"kty":"RSA"}' }),
 	);
 
-describe("unreadableJwkIds", () => {
-	test("selects only the keys another secret encrypted", async () => {
-		const keys = [
-			{ id: "inherited", privateKey: await encryptedWith("parent-secret") },
-			{ id: "own", privateKey: await encryptedWith("workspace-secret") },
-		];
+const inherited = {
+	id: "inherited",
+	privateKey: await encryptedWith("parent-secret"),
+};
+const own = { id: "own", privateKey: await encryptedWith(SECRET) };
 
-		expect(await unreadableJwkIds(keys, "workspace-secret")).toEqual([
-			"inherited",
-		]);
+const workspaceEnv = {
+	NODE_ENV: "development",
+	NEON_BRANCH_ID: "br-workspace",
+	NEON_PROJECT_ID: "project",
+};
+
+const workspaceBranch = {
+	id: "br-workspace",
+	name: "workspace",
+	default: false,
+	protected: false,
+	parent_id: "br-production",
+};
+
+function setup({
+	env = {},
+	branch = {},
+	connectedBranchId = "br-workspace",
+	keys = [inherited, own],
+}: {
+	env?: Partial<Record<keyof typeof workspaceEnv, string | undefined>>;
+	branch?: Record<string, unknown>;
+	connectedBranchId?: string | null;
+	keys?: { id: string; privateKey: string }[];
+} = {}) {
+	const deletes: string[][] = [];
+	const run = () =>
+		dropUnreadableJwks({
+			env: { ...workspaceEnv, ...env },
+			fetchNeonBranch: async () => ({ ...workspaceBranch, ...branch }),
+			database: {
+				connectedBranchId: async () => connectedBranchId,
+				signingKeys: async () => keys,
+				deleteSigningKeys: async (ids) => {
+					deletes.push(ids);
+				},
+			},
+			secret: SECRET,
+		});
+	return { run, deletes };
+}
+
+describe("dropUnreadableJwks", () => {
+	test("removes only the keys another secret encrypted", async () => {
+		const { run, deletes } = setup();
+
+		expect(await run()).toMatchObject({ removed: 1, total: 2 });
+		expect(deletes).toEqual([["inherited"]]);
+	});
+
+	test("deletes nothing when every key is readable", async () => {
+		const { run, deletes } = setup({ keys: [own] });
+
+		expect(await run()).toMatchObject({ removed: 0, total: 1 });
+		expect(deletes).toEqual([]);
 	});
 
 	test.each([
 		["not JSON", "not-json"],
 		["not encrypted", JSON.stringify({ kty: "RSA" })],
-	])("selects a key that is %s", async (_case, privateKey) => {
-		expect(
-			await unreadableJwkIds([{ id: "corrupt", privateKey }], "secret"),
-		).toEqual(["corrupt"]);
-	});
-});
+	])("removes a key that is %s", async (_case, privateKey) => {
+		const { run, deletes } = setup({ keys: [{ id: "corrupt", privateKey }] });
 
-describe("neonBranchSchema", () => {
-	test.each([
-		"default",
-		"protected",
-	])("refuses a branch when Neon does not report %s", (field) => {
-		const { [field]: _omitted, ...branch }: Record<string, unknown> = {
-			id: "br-workspace",
-			name: "workspace",
-			default: false,
-			protected: false,
-			parent_id: "br-production",
-		};
-
-		expect(neonBranchSchema.safeParse(branch).success).toBe(false);
-	});
-});
-
-describe("assertWorkspaceBranch", () => {
-	const workspace = {
-		id: "br-workspace",
-		name: "workspace",
-		default: false,
-		protected: false,
-		parent_id: "br-production",
-	};
-
-	test("accepts the workspace's own branch", () => {
-		expect(() =>
-			assertWorkspaceBranch("br-workspace", workspace),
-		).not.toThrow();
+		await run();
+		expect(deletes).toEqual([["corrupt"]]);
 	});
 
 	test.each([
-		["a database on another branch", "br-production", workspace],
-		["a database that is not on Neon", null, workspace],
-		["the default branch", "br-workspace", { ...workspace, default: true }],
-		["a protected branch", "br-workspace", { ...workspace, protected: true }],
-		["a root branch", "br-workspace", { ...workspace, parent_id: null }],
-	])("refuses %s", (_case, connectedBranchId, branch) => {
-		expect(() => assertWorkspaceBranch(connectedBranchId, branch)).toThrow();
+		["NODE_ENV is production", { env: { NODE_ENV: "production" } }],
+		["NODE_ENV is not set", { env: { NODE_ENV: undefined } }],
+		["NEON_BRANCH_ID is not set", { env: { NEON_BRANCH_ID: undefined } }],
+		["NEON_PROJECT_ID is not set", { env: { NEON_PROJECT_ID: undefined } }],
+		[
+			"the database is on another branch",
+			{ connectedBranchId: "br-production" },
+		],
+		["the database is not on Neon", { connectedBranchId: null }],
+		["the branch is the default", { branch: { default: true } }],
+		["the branch is protected", { branch: { protected: true } }],
+		["the branch is a root", { branch: { parent_id: null } }],
+		["Neon does not report default", { branch: { default: undefined } }],
+		["Neon does not report protected", { branch: { protected: undefined } }],
+	])("refuses and deletes nothing when %s", async (_case, options) => {
+		const { run, deletes } = setup(options);
+
+		await expect(run()).rejects.toThrow();
+		expect(deletes).toEqual([]);
 	});
 });

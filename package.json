@@ -62,7 +62,7 @@
 		"db:push": "bun run --cwd packages/db push",
 		"db:migrate": "bun run --cwd packages/db migrate",
 		"db:seed-dev": "NODE_ENV=development bun run packages/auth/src/seed-dev.ts",
-		"db:drop-unreadable-jwks": "NODE_ENV=development bun run packages/auth/src/drop-unreadable-jwks.ts",
+		"db:drop-unreadable-jwks": "bun run packages/auth/src/drop-unreadable-jwks.ts",
 		"db:seed-cloud-auth-token": "bun run packages/auth/src/seed-cloud-auth-token.ts",
 		"db:seed-cloud-mobile-token": "bun run packages/auth/src/seed-cloud-mobile-token.ts",
 		"db:seed-local-mobile-token": "bun run packages/auth/src/seed-local-mobile-token.ts",

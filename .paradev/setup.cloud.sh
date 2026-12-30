@@ -88,9 +88,11 @@ cloud_setup_main() {
 
   if already_set_up && renew_cloud_branch_lease; then
     echo "This workspace already has its database and .env"
-    [ -n "$admin_dir" ] || return 0
-    step_setup_admin_checkout "$admin_dir" || step_failed "Set up admin checkout"
-    print_summary "Cloud setup (admin checkout)"
+    step_drop_unreadable_jwks || step_failed "Remove inherited signing keys"
+    if [ -n "$admin_dir" ]; then
+      step_setup_admin_checkout "$admin_dir" || step_failed "Set up admin checkout"
+    fi
+    print_summary "Cloud setup (existing workspace)"
     return
   fi
 

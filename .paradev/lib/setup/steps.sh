@@ -865,7 +865,7 @@ step_validate_env() {
 step_drop_unreadable_jwks() {
   echo "🔑 Removing signing keys this workspace cannot decrypt..."
 
-  if ! ( set -a; . ./.env; set +a; bun run db:drop-unreadable-jwks ); then
+  if ! ( set -a; . ./.env; set +a; NODE_ENV=development bun run db:drop-unreadable-jwks ); then
     error "Could not remove the inherited signing keys; sessions on the local API will return 500"
     return 1
   fi
