@@ -11,6 +11,7 @@ import type { ToolContext } from "../../context";
 import { ToolError } from "../../errors";
 import { resolveAgentSurface } from "../../lib/agent-surface";
 import { defineOperation } from "../../operation";
+import { launchModeInput, requireLaunchMode } from "../agents/inputs";
 import { HOST_HINT, requireCloudUnlessHost } from "./require-cloud";
 
 const agentLaunchInput = z.object({
@@ -35,6 +36,7 @@ const agentLaunchInput = z.object({
 		.describe(
 			"Reasoning effort for this launch. Supported values depend on the agent; omit to use its default.",
 		),
+	mode: launchModeInput,
 	attachmentIds: z
 		.array(z.string().uuid())
 		.optional()
@@ -237,6 +239,13 @@ async function createOnHost(input: Input, hostId: string, ctx: ToolContext) {
 	const agents = input.agents?.length
 		? await withAgentSurfaces(ctx, input.agents)
 		: undefined;
+	for (const { agent, mode, surface } of agents ?? []) {
+		if (mode) {
+			await requireLaunchMode("host", mode, () =>
+				host.agents.modes.query({ agent, surface }),
+			);
+		}
+	}
 	if (input.session) {
 		return withLaunchResults(
 			await host.workspaces.createSession.mutate({
@@ -309,6 +318,14 @@ async function createInCloud(input: Input, ctx: ToolContext) {
 		.catch(rethrowWithHostHint);
 	const environment = selectEnvironment(environments, input.environment);
 	const baseBranch = input.baseBranch ?? input.branch;
+	if (launch?.mode) {
+		await requireLaunchMode("api", launch.mode, () =>
+			ctx.api.cloudWorkspace.agentModes.query({
+				organizationId: ctx.organizationId,
+				agent: launch.agent,
+			}),
+		);
+	}
 
 	return ctx.api.cloudWorkspace.create
 		.mutate({
@@ -323,6 +340,7 @@ async function createInCloud(input: Input, ctx: ToolContext) {
 						prompt: launch.prompt,
 						...(launch.model ? { model: launch.model } : {}),
 						...(launch.effort ? { effort: launch.effort } : {}),
+						...(launch.mode ? { mode: launch.mode } : {}),
 					}
 				: {}),
 			...(input.attachmentFileIds?.length

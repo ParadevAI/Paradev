@@ -136,6 +136,41 @@ export const sessionsRouter = router({
 			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
 			return { ...result, steered };
 		}),
+	setMode: protectedProcedure
+		.input(sessionInput.extend({ mode: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			const { chat } = requireChatSession(
+				ctx,
+				input.workspaceId,
+				input.sessionId,
+			);
+			const live = chat.live.get(input.sessionId);
+			if (!live || live.state.status === "dead")
+				throw new TRPCError({
+					code: "CONFLICT",
+					message:
+						"This chat session is stopped. Resume it before changing its mode.",
+				});
+			const modes = live.state.availableModes ?? [];
+			if (modes.length === 0)
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message:
+						"This chat session has reported no modes. It may still be starting, or its agent has none.",
+				});
+			if (!modes.some((mode) => mode.id === input.mode))
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: `Unknown mode "${input.mode}" for this chat session. Choose one of: ${modes.map((mode) => mode.id).join(", ")}.`,
+				});
+			// `commands.setMode` would also save the mode as the start mode of the user's next chats.
+			if (!(await live.setMode(input.mode)))
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message: `The agent did not take mode "${input.mode}".`,
+				});
+			return { sessionId: input.sessionId, modeId: input.mode };
+		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
 		const { chat } = requireChatSession(
 			ctx,

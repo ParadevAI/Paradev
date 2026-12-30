@@ -6,6 +6,7 @@ import { resolveAgentSurface } from "../../lib/agent-surface";
 import { buildHandoffPromptFromTerminal } from "../../lib/terminal-handoff";
 import { defineOperation } from "../../operation";
 import { hostIdInput } from "../shared-inputs";
+import { launchModeInput, requireLaunchMode } from "./inputs";
 
 export const agentsCreate = defineOperation({
 	name: "agents_create",
@@ -77,6 +78,7 @@ export const agentsCreate = defineOperation({
 			.describe(
 				"Reasoning effort for this launch. Supported values depend on the agent; omit to use its default.",
 			),
+		mode: launchModeInput,
 		attachmentIds: z
 			.array(z.string().uuid())
 			.optional()
@@ -88,6 +90,16 @@ export const agentsCreate = defineOperation({
 		assertLaunchRequest(input);
 
 		const host = await ctx.workspaceHost(input.workspaceId, input.hostId);
+		const surface = await resolveAgentSurface(ctx.api);
+		if (input.mode) {
+			const opensTerminal = input.resumeSessionId || input.forkSessionId;
+			await requireLaunchMode("host", input.mode, () =>
+				host.agents.modes.query({
+					agent: input.agent,
+					surface: opensTerminal ? "terminal" : surface,
+				}),
+			);
+		}
 		const prompt = input.fromTerminal
 			? await buildHandoffPromptFromTerminal(host, {
 					workspaceId: input.workspaceId,
@@ -100,11 +112,12 @@ export const agentsCreate = defineOperation({
 			workspaceId: input.workspaceId,
 			agent: input.agent,
 			prompt,
-			surface: await resolveAgentSurface(ctx.api),
+			surface,
 			resumeSessionId: input.resumeSessionId,
 			forkSessionId: input.forkSessionId,
 			model: input.model,
 			effort: input.effort,
+			mode: input.mode,
 			attachmentIds: input.attachmentIds?.length
 				? input.attachmentIds
 				: undefined,

@@ -66,6 +66,7 @@ import {
 import { createChatSession } from "../sessions/create-chat-session";
 import { toTerminalSessionError } from "../terminal/errors";
 import { seedWorkspaceAgentTrust } from "../workspace-creation/shared/seed-agent-trust";
+import { agentLaunchModes, liveSessionModes } from "./launch-modes";
 
 /**
  * Build a shell command string that runs the resolved agent config with the
@@ -248,7 +249,10 @@ export function validateAgentModeSelection(
 	if (!support) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
-			message: `${label} does not support a launch mode override. Omit mode to use the agent default.`,
+			message:
+				surface !== "chat" && acpStartModes(presetId)
+					? `${label} does not support a launch mode override in a terminal. Start it as a chat to choose a mode, or omit mode.`
+					: `${label} does not support a launch mode override. Omit mode to use the agent default.`,
 		});
 	}
 
@@ -376,7 +380,7 @@ export function validateAgentLaunchOptions(
 	if (!chat)
 		validateAgentEffortSelection(launchPresetId, config.label, input.effort);
 	validateAgentModeSelection(
-		launchPresetId,
+		chat ? chatLaunchPresetId(config) : launchPresetId,
 		config.label,
 		input.mode,
 		input.surface,
@@ -928,6 +932,30 @@ export const agentsRouter = router({
 			}
 			return discoverAgentModels(ctx.db, input);
 		}),
+	modes: protectedProcedure
+		.input(
+			z.object({
+				agent: z.string().min(1).optional(),
+				surface: z.enum(["chat", "terminal"]).default("chat"),
+			}),
+		)
+		.query(({ ctx, input }) =>
+			agentLaunchModes(
+				ctx.db,
+				input.surface === "chat" ? (ctx.runtime.chat?.() ?? null) : null,
+				input,
+			),
+		),
+	sessionModes: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string().uuid(),
+				sessionId: z.string().min(1),
+			}),
+		)
+		.query(({ ctx, input }) =>
+			liveSessionModes(ctx.runtime.chat?.() ?? null, input),
+		),
 	run: protectedProcedure
 		.input(
 			z.object({

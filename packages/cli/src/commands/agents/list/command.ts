@@ -4,17 +4,35 @@ import { command } from "../../../lib/command";
 import { requireHostTarget } from "../../../lib/host-target";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
+interface ListedAgent {
+	modes?: { id: string }[];
+	defaultModeId?: string | null;
+}
+
+function modesCell({ modes = [], defaultModeId }: ListedAgent): string {
+	return modes
+		.map(({ id }) => (id === defaultModeId ? `${id} (default)` : id))
+		.join(", ");
+}
+
 export default command({
-	description: "List configured agents on a host, excluding retired presets",
+	description:
+		"List configured agents and the permission modes they offer, excluding retired presets",
 	options: {
-		host: string().desc("Target host machineId (required unless --local)"),
+		host: string().desc(
+			"Target host machineId, or `cloud` for the agents of a new cloud workspace (required unless --local)",
+		),
 		local: boolean().desc("Target this machine (required unless --host)"),
 	},
 	display: (data) =>
 		table(
-			(data ?? []) as Record<string, unknown>[],
-			["label", "presetId", "command", "id"],
-			["LABEL", "PRESET", "COMMAND", "ID"],
+			((data ?? []) as ListedAgent[]).map((agent) => ({
+				...agent,
+				modes: modesCell(agent),
+			})),
+			["label", "presetId", "command", "id", "modes"],
+			["LABEL", "PRESET", "COMMAND", "ID", "MODES"],
+			[60, 60, 60, 60, 100],
 		),
 	run: async ({ ctx, options }) => {
 		const flags = {
@@ -24,7 +42,7 @@ export default command({
 		const hostId = requireHostTarget(flags);
 		return runOperation(
 			agentsList,
-			{ hostId },
+			{ hostId: hostId === "cloud" ? undefined : hostId },
 			createCliToolContext(ctx, flags),
 		);
 	},

@@ -19,6 +19,7 @@ export interface CloudCreateOptions {
 	prompt?: string;
 	model?: string;
 	effort?: string;
+	mode?: string;
 	environment?: string;
 	machineSize?: MachineSize;
 	project?: string;
@@ -75,6 +76,7 @@ export async function createCloudWorkspace(args: {
 		["--prompt", options.prompt],
 		["--model", options.model],
 		["--effort", options.effort],
+		["--mode", options.mode],
 		[
 			"--attachment",
 			options.attachment?.length ? options.attachment : undefined,
@@ -122,6 +124,7 @@ export async function createCloudWorkspace(args: {
 								prompt: options.prompt,
 								model: options.model,
 								effort: options.effort,
+								mode: options.mode,
 							},
 						]
 					: undefined,

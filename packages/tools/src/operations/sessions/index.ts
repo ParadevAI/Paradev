@@ -7,6 +7,7 @@ import { sessionsRead } from "./read";
 import { sessionsResume } from "./resume";
 import { sessionsSearch } from "./search";
 import { sessionsSend } from "./send";
+import { sessionsSetMode } from "./set-mode";
 
 export const SESSIONS_OPERATIONS: AnyOperation[] = [
 	sessionsCreate,
@@ -17,4 +18,5 @@ export const SESSIONS_OPERATIONS: AnyOperation[] = [
 	sessionsResume,
 	sessionsClose,
 	sessionsSearch,
+	sessionsSetMode,
 ];
