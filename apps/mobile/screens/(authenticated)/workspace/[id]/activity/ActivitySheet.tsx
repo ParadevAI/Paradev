@@ -5,6 +5,7 @@ import { ScrollView, View } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
 import { ChatRowView } from "../components/ChatRowView";
 import { useChatActivityStore } from "../stores/chatActivityStore";
+import { ActivityItemBodies } from "./components/ActivityItemBodies";
 
 const noop = () => {};
 const respondNoop = async () => {};
@@ -31,21 +32,23 @@ export function ActivitySheet() {
 				contentContainerClassName="gap-3 px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
 			>
-				{rows.map((row) => (
-					<View key={row.key}>
-						<ChatRowView
-							harness={undefined}
-							onDiscardPrompt={noop}
-							onLongPressMessage={noop}
-							onOpenActivity={noop}
-							onRespond={respondNoop}
-							onRetryPrompt={noop}
-							isLastReply={false}
-							row={row}
-							text={row.kind === "item" ? (texts[row.item.id] ?? "") : ""}
-						/>
-					</View>
-				))}
+				<ActivityItemBodies>
+					{rows.map((row) => (
+						<View key={row.key}>
+							<ChatRowView
+								harness={undefined}
+								onDiscardPrompt={noop}
+								onLongPressMessage={noop}
+								onOpenActivity={noop}
+								onRespond={respondNoop}
+								onRetryPrompt={noop}
+								isLastReply={false}
+								row={row}
+								text={row.kind === "item" ? (texts[row.item.id] ?? "") : ""}
+							/>
+						</View>
+					))}
+				</ActivityItemBodies>
 			</ScrollView>
 		</>
 	);

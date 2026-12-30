@@ -12,12 +12,24 @@ import {
 	Trash2,
 	Wrench,
 } from "lucide-react-native";
+import { useMemo } from "react";
 import { View } from "react-native";
 import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
-import { Text } from "@/components/ui/text";
-import { isRawMcpTitle, toolCallTitle } from "../../../../utils/toolCallTitle";
+import { isRawMcpTitle } from "../../../../utils/toolCallTitle";
+import { Diffstat } from "../../../Diffstat";
 import { ToolStatusLabel } from "../ToolStatusLabel";
 import { hasPluginIcon, PluginIcon } from "./components/PluginIcon";
+import { RunningTime } from "./components/RunningTime";
+import { TextContent } from "./components/TextContent";
+import { ToolCallTitle } from "./components/ToolCallTitle";
+import { ToolContentList } from "./components/ToolContentList";
+import { diffText } from "./utils/diffText";
+import { fileChangeOf } from "./utils/fileChange";
+import {
+	effectiveToolKind,
+	toolCallCommand,
+	unwrapShellCommand,
+} from "./utils/shellIntent";
 
 const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 	read: FileText,
@@ -31,63 +43,50 @@ const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 	other: Wrench,
 };
 
-const PREVIEW_LINES = 40;
-
-function preview(text: string): string {
-	const lines = text.split("\n");
-	return lines.length > PREVIEW_LINES
-		? `${lines.slice(0, PREVIEW_LINES).join("\n")}\n…`
-		: text;
-}
-
 export function ToolCallItem({ item }: { item: ToolCall }) {
 	useItemBody(item);
-	const details = item.content.map((content, index) => {
-		const key = `${content.type}:${index}`;
-		if (content.type === "terminal") {
-			return (
-				<Text className="font-mono text-muted-foreground text-xs" key={key}>
-					{`$ ${content.command}\n${preview(content.output)}`}
-				</Text>
-			);
-		}
-		if (content.type === "diff") {
-			return (
-				<Text className="font-mono text-muted-foreground text-xs" key={key}>
-					{`${content.path}\n${preview(content.newText)}`}
-				</Text>
-			);
-		}
-		return (
-			<Text className="font-mono text-muted-foreground text-xs" key={key}>
-				{preview(content.text)}
-			</Text>
-		);
-	});
+	const diff = item.content.find((content) => content.type === "diff");
+	const stats = useMemo(
+		() => (diff && fileChangeOf(item) ? diffText(diff).stats : null),
+		[diff, item],
+	);
+	const command =
+		item.toolKind === "execute" &&
+		!item.content.some((content) => content.type === "terminal")
+			? toolCallCommand(item)
+			: null;
 
 	const server = isRawMcpTitle(item) ? item.mcpServer : undefined;
 	const branded = server && hasPluginIcon(server.name) ? server : undefined;
 
 	return (
 		<ToolCallRow
-			description={server && !branded ? server.name : undefined}
-			icon={ICON_BY_KIND[item.toolKind] ?? Wrench}
+			description={
+				stats ? (
+					<Diffstat {...stats} className="text-xs" />
+				) : server && !branded ? (
+					server.name
+				) : undefined
+			}
+			icon={ICON_BY_KIND[effectiveToolKind(item)] ?? Wrench}
 			leading={branded ? <PluginIcon pluginName={branded.name} /> : undefined}
 			isPending={item.status === "running"}
-			title={
-				<>
-					<Text
-						className="min-w-0 shrink font-mono text-foreground text-xs"
-						numberOfLines={1}
-					>
-						{toolCallTitle(item)}
-					</Text>
+			statusNode={
+				item.status === "running" ? (
+					<RunningTime startedAtMs={item.startedAtMs} />
+				) : (
 					<ToolStatusLabel status={item.status} />
-				</>
+				)
 			}
+			title={<ToolCallTitle item={item} />}
 		>
-			{details.length > 0 ? (
-				<View className="gap-2 py-1 pl-3">{details}</View>
+			{command || item.content.length > 0 ? (
+				<View className="gap-2 py-1 pl-3">
+					{command ? (
+						<TextContent text={`$ ${unwrapShellCommand(command)}`} />
+					) : null}
+					<ToolContentList items={item.content} />
+				</View>
 			) : null}
 		</ToolCallRow>
 	);

@@ -256,6 +256,7 @@ export const ChatSessionView = forwardRef<
 		shown,
 		outbox,
 		workspaceId,
+		chat.requestItemBodies,
 	);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
