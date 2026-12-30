@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { dialog, Menu } from "electron";
-import { menuEmitter } from "main/lib/menu-events";
+import { menuEmitter, type NewWindowEvent } from "main/lib/menu-events";
 import { getOrg, setOrg } from "main/lib/window-registry/window-registry";
 import { getImageMimeType } from "shared/file-types";
 import { z } from "zod";
@@ -50,13 +50,20 @@ export const createWindowRouter = () => {
 		}),
 
 		/** Open a new platform window on the same org as the calling window. */
-		openNew: publicProcedure.mutation(({ ctx }) => {
-			// Resolve the caller's org here (deterministic) rather than letting the
-			// menu handler infer it from focus, which can shift before the handler runs.
-			const orgId = ctx.senderWindow ? getOrg(ctx.senderWindow.id) : null;
-			menuEmitter.emit("new-window", { orgId });
-			return { success: true };
-		}),
+		openNew: publicProcedure
+			.input(
+				z.object({ source: z.enum(["command_palette", "organization_menu"]) }),
+			)
+			.mutation(({ ctx, input }) => {
+				// Resolve the caller's org here (deterministic) rather than letting the
+				// menu handler infer it from focus, which can shift before the handler runs.
+				const orgId = ctx.senderWindow ? getOrg(ctx.senderWindow.id) : null;
+				menuEmitter.emit("new-window", {
+					source: input.source,
+					orgId,
+				} satisfies NewWindowEvent);
+				return { success: true };
+			}),
 
 		/** The organization this window currently shows (per-window). */
 		getActiveOrg: publicProcedure.query(({ ctx }) => {
