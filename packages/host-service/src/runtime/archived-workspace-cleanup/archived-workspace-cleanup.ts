@@ -178,13 +178,6 @@ export async function prepareArchivedWorkspaceForDelete(
 
 const runningHosts = new WeakSet<HostServiceContext>();
 
-// A failed delete restores its row, which stops the archive again, and every
-// stop runs this cleanup. Without a pause between tries that loops nonstop.
-const failedDeletes = new WeakMap<
-	HostServiceContext,
-	Map<string, { archivedAt: number; failedAt: number }>
->();
-
 /**
  * Deletes user-archived workspaces archived longer ago than the host's
  * retention setting. Keeps the branch and saves uncommitted changes to
@@ -209,19 +202,11 @@ export async function runArchivedWorkspaceCleanup(
 		const configured =
 			stored == null ? null : storedValueToRetentionHours(stored);
 		let deleted = 0;
-		const failed = failedDeletes.get(ctx) ?? new Map();
-		failedDeletes.set(ctx, failed);
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			listArchiveDefaults(ctx.db),
 			now,
 			configured,
 		)) {
-			const last = failed.get(id);
-			if (
-				last?.archivedAt === archivedAt &&
-				now - last.failedAt < ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS
-			)
-				continue;
 			if (!(await prepare(ctx, id))) continue;
 			try {
 				await destroy(ctx, {
@@ -233,10 +218,8 @@ export async function runArchivedWorkspaceCleanup(
 					retentionUnchanged: () => readStoredRetention(ctx.db) === stored,
 					keepUnsavedWork: true,
 				});
-				failed.delete(id);
 				deleted++;
 			} catch (err) {
-				failed.set(id, { archivedAt, failedAt: now });
 				console.warn(
 					"[archived-workspace-cleanup] kept an archived workspace",
 					{ workspaceId: id, err },

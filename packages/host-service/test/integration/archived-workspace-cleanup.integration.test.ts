@@ -288,35 +288,6 @@ describe("runArchivedWorkspaceCleanup", () => {
 		expect(count).toBe(0);
 	});
 
-	test("a delete that fails waits an hour, unless the workspace is archived again", async () => {
-		const id = seedArchived("stuck", NOW - 5 * DAY_MS, "user");
-		const ctx = { db: scenario.host.db } as unknown as HostServiceContext;
-		let tries = 0;
-		const cleanup = (now: number) =>
-			runArchivedWorkspaceCleanup(ctx, {
-				now,
-				prepare: async () => true,
-				destroy: async () => {
-					tries++;
-					throw new Error("Operation not permitted");
-				},
-			});
-		await cleanup(NOW);
-		await cleanup(NOW + 1);
-		await cleanup(NOW + HOUR_MS - 1);
-		expect(tries).toBe(1);
-		await cleanup(NOW + HOUR_MS);
-		expect(tries).toBe(2);
-
-		scenario.host.db
-			.update(workspaces)
-			.set({ archivedAt: NOW - 5 * DAY_MS + 1 })
-			.where(eq(workspaces.id, id))
-			.run();
-		await cleanup(NOW + HOUR_MS + 1);
-		expect(tries).toBe(3);
-	});
-
 	test("a delete that keeps failing does not loop through the archive stop", async () => {
 		const { host } = scenario;
 		const id = seedArchived("looping", Date.now() - 5 * DAY_MS, "user");
