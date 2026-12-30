@@ -1225,6 +1225,12 @@ msgstr "{limit, plural, one {Seu próximo plano permite # membro.} other {Seu pr
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Seu plano permite # membro.} other {Seu plano permite # membros.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Seu plano inclui # ambiente. Arquive-o para liberar espaço.} other {Seu plano inclui # ambientes. Arquive um para liberar espaço.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Seu plano inclui # ambiente. Os {used} que você tem continuam funcionando, mas não é possível adicionar mais.} other {Seu plano inclui # ambientes. Os {used} que você tem continuam funcionando, mas não é possível adicionar mais.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# linha} other {# linhas}}"
 
@@ -1513,9 +1519,6 @@ msgstr "{pullRequests} · para {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# mensagem aguardando na fila} other {# mensagens aguardando na fila}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Limite de # ambiente atingido} other {Limite de # ambientes atingido}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% lido"
@@ -15157,6 +15160,9 @@ msgstr "Só um proprietário da organização pode mudar o plano."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Só um proprietário da organização pode mudar o plano. Peça ao seu para fazer o upgrade."
 
+msgid "Only an owner can change the plan."
+msgstr "Só um proprietário pode mudar o plano."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Somente um proprietário ou administrador pode vincular esta organização."
 
@@ -24268,6 +24274,9 @@ msgstr "Fazer upgrade"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Atualize uma dependência e conserte o que quebrar…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Faça upgrade para ter máquinas maiores"
+
 msgid "Upgrade to {planName}"
 msgstr "Fazer upgrade para {planName}"
 
@@ -24276,9 +24285,6 @@ msgstr "Fazer upgrade para o Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Faça upgrade para o Pro em {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Fazer upgrade para Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Faça upgrade da sua organização, conecte o GitHub e escolha Nuvem na tela de nova área de trabalho."

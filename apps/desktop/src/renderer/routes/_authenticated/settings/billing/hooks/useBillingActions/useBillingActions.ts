@@ -48,6 +48,12 @@ export function useBillingActions() {
 	);
 	const [isConfirming, setIsConfirming] = useState(false);
 
+	const refreshPlan = () =>
+		Promise.all([
+			utils.billing.invalidate(),
+			utils.cloudWorkspace.machineSizes.invalidate(),
+		]);
+
 	const usesAutumn = async () => {
 		const known =
 			activePlan ??
@@ -121,7 +127,7 @@ export function useBillingActions() {
 			setPendingChange(null);
 		} finally {
 			setIsConfirming(false);
-			await utils.billing.activePlan.invalidate();
+			await refreshPlan();
 		}
 	};
 
@@ -182,7 +188,7 @@ export function useBillingActions() {
 			);
 		} finally {
 			setIsUpgrading(false);
-			await utils.billing.activePlan.invalidate();
+			await refreshPlan();
 		}
 	};
 
@@ -206,7 +212,7 @@ export function useBillingActions() {
 			);
 		} finally {
 			setIsCanceling(false);
-			await utils.billing.activePlan.invalidate();
+			await refreshPlan();
 		}
 	};
 
@@ -236,7 +242,7 @@ export function useBillingActions() {
 			toast.success(t({ message: "Plan restored" }));
 		} finally {
 			setIsRestoring(false);
-			await utils.billing.activePlan.invalidate();
+			await refreshPlan();
 		}
 	};
 

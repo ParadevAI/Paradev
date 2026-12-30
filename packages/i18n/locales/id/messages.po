@@ -1225,6 +1225,12 @@ msgstr "{limit, plural, other {Paket Anda berikutnya mengizinkan # anggota.}}"
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, other {Paket Anda mengizinkan # anggota.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, other {Paket Anda mencakup # lingkungan. Arsipkan satu untuk memberi ruang.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, other {Paket Anda mencakup # lingkungan. {used} lingkungan yang Anda miliki tetap berfungsi, tetapi Anda tidak bisa menambah lagi.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# baris}}"
 
@@ -1513,9 +1519,6 @@ msgstr "{pullRequests} · ke {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# pesan menunggu dalam antrean} other {# pesan menunggu dalam antrean}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Batas # environment tercapai} other {Batas # environment tercapai}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% dibaca"
@@ -15157,6 +15160,9 @@ msgstr "Hanya pemilik organisasi yang bisa mengubah paket."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Hanya pemilik organisasi yang bisa mengubah paket. Minta pemilik Anda untuk upgrade."
 
+msgid "Only an owner can change the plan."
+msgstr "Hanya pemilik yang bisa mengubah paket."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Hanya pemilik atau admin yang dapat menghubungkan organisasi ini."
 
@@ -24268,6 +24274,9 @@ msgstr "Upgrade"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Upgrade satu dependensi dan perbaiki yang rusak…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Upgrade untuk mesin yang lebih besar"
+
 msgid "Upgrade to {planName}"
 msgstr "Upgrade ke {planName}"
 
@@ -24276,9 +24285,6 @@ msgstr "Upgrade ke Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Tingkatkan ke Pro di {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Upgrade ke Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Upgrade organisasi Anda, hubungkan GitHub, dan pilih Cloud di layar workspace baru."

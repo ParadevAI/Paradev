@@ -94,6 +94,21 @@ const config: StorybookConfig = {
 				name: "desktop-workspace-stand-ins",
 				enforce: "pre",
 				resolveId(source, importer) {
+					if (source === "renderer/hooks/useUpgradeAction") {
+						return path.resolve(
+							import.meta.dirname,
+							"../../desktop/src/renderer/lib/storybook/StoryUpgradeAction/index.ts",
+						);
+					}
+					if (
+						source.endsWith("/useOrganizationRole") &&
+						!importer?.includes("/StoryOrganizationRole/")
+					) {
+						return path.resolve(
+							import.meta.dirname,
+							"../../desktop/src/renderer/lib/storybook/StoryOrganizationRole/index.ts",
+						);
+					}
 					if (source === "renderer/lib/host-event-bus") {
 						return path.resolve(
 							import.meta.dirname,

@@ -1,13 +1,19 @@
 import { Trans } from "@lingui/react/macro";
-import type { MachineSize } from "@superset/shared/billing";
+import { MACHINE_SIZES, type MachineSize } from "@superset/shared/billing";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
+	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { useNavigate } from "@tanstack/react-router";
+import { useUpgradeAction } from "renderer/hooks/useUpgradeAction";
 import { useMachineSizeOptions } from "renderer/routes/_authenticated/hooks/useMachineSizeOptions";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
+
+const UPGRADE = "upgrade";
 
 interface EnvironmentMachineSizeProps {
 	id: string;
@@ -25,14 +31,26 @@ export function EnvironmentMachineSize({
 	disabled,
 	onChange,
 }: EnvironmentMachineSizeProps) {
-	const { options, defaultSize } = useMachineSizeOptions();
+	const { options, defaultSize, isLoaded } = useMachineSizeOptions();
+	const setSearchQuery = useSetSettingsSearchQuery();
+	const navigate = useNavigate();
+	const upgrade = useUpgradeAction();
+	const canGoBigger =
+		isLoaded &&
+		upgrade?.kind === "upgrade" &&
+		upgrade.inApp &&
+		options.length < MACHINE_SIZES.length;
 	const machineSize = saved ?? defaultSize;
 	const isOffered = options.some((option) => option.size === machineSize);
 
 	return (
 		<Select
 			disabled={disabled}
-			onValueChange={(next) => onChange(next as MachineSize)}
+			onValueChange={(next) => {
+				if (next !== UPGRADE) return onChange(next as MachineSize);
+				setSearchQuery("");
+				void navigate({ to: "/settings/billing/plans" });
+			}}
 			value={machineSize}
 		>
 			<SelectTrigger className={className} id={id}>
@@ -50,6 +68,14 @@ export function EnvironmentMachineSize({
 						<span className="text-muted-foreground">{option.spec}</span>
 					</SelectItem>
 				))}
+				{canGoBigger && (
+					<>
+						<SelectSeparator />
+						<SelectItem value={UPGRADE}>
+							<Trans>Upgrade for bigger machines</Trans>
+						</SelectItem>
+					</>
+				)}
 			</SelectContent>
 		</Select>
 	);

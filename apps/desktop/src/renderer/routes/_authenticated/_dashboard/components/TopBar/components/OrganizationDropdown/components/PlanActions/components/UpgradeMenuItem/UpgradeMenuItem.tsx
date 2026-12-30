@@ -4,6 +4,7 @@ import { COMPANY } from "@superset/shared/constants";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { Link } from "@tanstack/react-router";
 import { HiOutlineArrowUpCircle, HiOutlineEnvelope } from "react-icons/hi2";
+import { upgradeActionFor } from "renderer/hooks/useUpgradeAction";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 interface UpgradeMenuItemProps {
@@ -18,14 +19,15 @@ export function UpgradeMenuItem({
 	catalog,
 }: UpgradeMenuItemProps) {
 	const openUrl = electronTrpc.external.openUrl.useMutation();
-	const current = catalog?.findIndex((family) => family.family === tier) ?? -1;
-	const planName =
-		tier === "free"
-			? catalog?.[0]?.name
-			: current >= 0
-				? catalog?.[current + 1]?.name
-				: undefined;
-	if (tier === "enterprise" || (current >= 0 && !planName)) {
+	const action = upgradeActionFor({
+		tier,
+		provider,
+		catalog,
+		isOwner: true,
+		isPlanEnding: false,
+	});
+	const planName = action.kind === "upgrade" ? action.planName : null;
+	if (action.kind === "contact") {
 		return (
 			<DropdownMenuItem
 				onSelect={() => openUrl.mutate(`mailto:${COMPANY.SALES_EMAIL}`)}
@@ -46,7 +48,7 @@ export function UpgradeMenuItem({
 			)}
 		</>
 	);
-	if (provider !== "autumn" || !catalog?.length) {
+	if (action.kind === "upgrade" && !action.inApp) {
 		return (
 			<DropdownMenuItem
 				onSelect={() => openUrl.mutate(`${COMPANY.MARKETING_URL}/pricing`)}

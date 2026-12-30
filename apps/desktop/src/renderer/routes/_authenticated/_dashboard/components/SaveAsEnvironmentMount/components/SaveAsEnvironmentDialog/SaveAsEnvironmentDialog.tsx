@@ -21,6 +21,7 @@ import { toast } from "@superset/ui/sonner";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { EnvironmentLimitNotice } from "renderer/routes/_authenticated/components/EnvironmentLimitNotice";
 import {
 	EnvironmentPropertyRow,
 	PROPERTY_ROW_CONTROL,
@@ -46,6 +47,13 @@ export function SaveAsEnvironmentDialog({
 		{ cloudWorkspaceId },
 		{ enabled: open },
 	);
+	const usage = cloudTrpc.billing.environmentUsage.useQuery(undefined, {
+		enabled: open,
+		staleTime: 0,
+	});
+	const limit = usage.data?.limit ?? null;
+	const used = usage.data?.used ?? 0;
+	const atLimit = limit !== null && used >= limit;
 	const promote = cloudTrpc.environment.promote.useMutation();
 	const [nameDraft, setName] = useState<string | null>(null);
 	const [scopeDraft, setScope] = useState<EnvironmentScope | null>(null);
@@ -58,6 +66,7 @@ export function SaveAsEnvironmentDialog({
 			promote
 				.mutateAsync({ cloudWorkspaceId, name: name.trim(), scope })
 				.then(async (created) => {
+					void utils.billing.environmentUsage.invalidate();
 					await utils.environment.list.invalidate();
 					return created;
 				}),
@@ -153,12 +162,21 @@ export function SaveAsEnvironmentDialog({
 						</Trans>
 					</p>
 				</div>
+				{atLimit && (
+					<div className="px-5 pb-5">
+						<EnvironmentLimitNotice
+							limit={limit}
+							onLeave={() => onOpenChange(false)}
+							used={used}
+						/>
+					</div>
+				)}
 				<DialogFooter className="border-t border-border/70 bg-muted/20 px-5 py-3">
 					<Button onClick={() => onOpenChange(false)} size="sm" variant="ghost">
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button
-						disabled={!preview.isSuccess || name.trim().length === 0}
+						disabled={atLimit || !preview.isSuccess || name.trim().length === 0}
 						onClick={onSave}
 						size="sm"
 					>

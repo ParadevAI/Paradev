@@ -3,7 +3,7 @@ import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
 	HiOutlineArchiveBox,
@@ -14,7 +14,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ArchiveEnvironmentDialog } from "renderer/routes/_authenticated/components/ArchiveEnvironmentDialog";
 import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
-import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
+import { EnvironmentLimitNotice } from "renderer/routes/_authenticated/components/EnvironmentLimitNotice";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
@@ -32,7 +32,6 @@ export function EnvironmentsSettings({
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
 	const navigate = useNavigate();
-	const setSearchQuery = useSetSettingsSearchQuery();
 	const [isCreating, setIsCreating] = useState(false);
 	const [archiving, setArchiving] = useState<{
 		id: string;
@@ -58,9 +57,9 @@ export function EnvironmentsSettings({
 	);
 
 	const { data: usage } = cloudTrpc.billing.environmentUsage.useQuery();
-	const atLimit = usage?.limit != null && usage.used >= usage.limit;
 	const used = usage?.used ?? 0;
-	const limit = usage?.limit ?? 0;
+	const limit = usage?.limit ?? null;
+	const atLimit = limit !== null && used >= limit;
 
 	const archive = cloudTrpc.environment.archive.useMutation({
 		onSuccess: async () => {
@@ -89,25 +88,12 @@ export function EnvironmentsSettings({
 					</p>
 				</div>
 				<div className="flex min-w-0 items-center gap-3">
-					{usage?.limit === 0 ? (
+					{limit !== null && limit > 0 && (
 						<span className="text-xs text-muted-foreground">
-							<Trans>Your plan does not include cloud environments.</Trans>{" "}
-							<Link
-								to="/settings/billing"
-								onClick={() => setSearchQuery("")}
-								className="font-medium text-foreground underline underline-offset-4"
-							>
-								<Trans>Upgrade</Trans>
-							</Link>
+							<Trans>
+								{used} of {limit} environments
+							</Trans>
 						</span>
-					) : (
-						usage?.limit != null && (
-							<span className="text-xs text-muted-foreground">
-								<Trans>
-									{used} of {limit} environments
-								</Trans>
-							</span>
-						)
 					)}
 					<Button
 						onClick={() => setIsCreating(true)}
@@ -119,6 +105,12 @@ export function EnvironmentsSettings({
 					</Button>
 				</div>
 			</div>
+
+			{atLimit && (
+				<div className="mb-6">
+					<EnvironmentLimitNotice limit={limit} used={used} />
+				</div>
+			)}
 
 			{isError ? (
 				<div className="text-center py-12 text-sm text-destructive">

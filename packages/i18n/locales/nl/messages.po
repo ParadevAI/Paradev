@@ -1225,6 +1225,12 @@ msgstr "{limit, plural, one {Je volgende abonnement staat # lid toe.} other {Je 
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Je abonnement staat # lid toe.} other {Je abonnement staat # leden toe.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Je abonnement bevat # omgeving. Archiveer deze om ruimte te maken.} other {Je abonnement bevat # omgevingen. Archiveer er een om ruimte te maken.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Je abonnement bevat # omgeving. De {used} die je hebt blijven werken, maar je kunt er geen toevoegen.} other {Je abonnement bevat # omgevingen. De {used} die je hebt blijven werken, maar je kunt er geen toevoegen.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# regel} other {# regels}}"
 
@@ -1513,9 +1519,6 @@ msgstr "{pullRequests} · naar {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# bericht wacht in de wachtrij} other {# berichten wachten in de wachtrij}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Limiet van # omgeving bereikt} other {Limiet van # omgevingen bereikt}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% gelezen"
@@ -15157,6 +15160,9 @@ msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen."
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Alleen een eigenaar van de organisatie kan het plan wijzigen. Vraag de jouwe om te upgraden."
 
+msgid "Only an owner can change the plan."
+msgstr "Alleen een eigenaar kan het abonnement wijzigen."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Alleen een eigenaar of beheerder kan deze organisatie koppelen."
 
@@ -24268,6 +24274,9 @@ msgstr "Upgraden"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Werk een dependency bij en fix wat er stukgaat…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Upgrade voor grotere machines"
+
 msgid "Upgrade to {planName}"
 msgstr "Upgraden naar {planName}"
 
@@ -24276,9 +24285,6 @@ msgstr "Upgraden naar Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Upgrade naar Pro op {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Upgraden naar Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Upgrade je organisatie, koppel GitHub en kies Cloud in het scherm voor een nieuwe werkruimte."

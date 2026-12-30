@@ -6,6 +6,7 @@ import {
 	StoryCloudTrpcProvider,
 } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
+import { withUpgradeAction } from "renderer/lib/storybook/StoryUpgradeAction";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { expect, waitFor, within } from "storybook/test";
 import { EnvironmentsSettings } from "./EnvironmentsSettings";
@@ -171,13 +172,47 @@ export const LoadFailed: Story = {
 };
 
 export const AtPlanLimit: Story = {
-	parameters: { cloud: cloudAnswers({ usage: { used: 2, limit: 2 } }) },
+	parameters: { cloud: cloudAnswers({ usage: { used: 5, limit: 5 } }) },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByText("2 of 2 environments");
+		await canvas.findByText("5 of 5 environments");
 		await expect(
 			canvas.getByRole("button", { name: "New environment" }),
 		).toBeDisabled();
+		await expect(
+			canvas.getByRole("link", { name: "Upgrade to Team" }),
+		).toHaveAttribute("href", "/settings/billing/plans");
+	},
+};
+
+export const OverPlanLimit: Story = {
+	parameters: {
+		cloud: cloudAnswers({
+			environments: LONG_ENVIRONMENTS.slice(1, 11),
+			usage: { used: 10, limit: 5 },
+		}),
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("10 of 5 environments");
+		await expect(
+			canvas.getByText(/The 10 you have keep working/),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "New environment" }),
+		).toBeDisabled();
+	},
+};
+
+export const AtPlanLimitNotTheOwner: Story = {
+	parameters: { cloud: cloudAnswers({ usage: { used: 5, limit: 5 } }) },
+	decorators: [withUpgradeAction({ kind: "ask-owner" })],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText(/Only an owner can change the plan/);
+		await expect(
+			canvas.queryByRole("link", { name: /Upgrade/ }),
+		).not.toBeInTheDocument();
 	},
 };
 
@@ -185,9 +220,13 @@ export const PlanWithoutEnvironments: Story = {
 	parameters: {
 		cloud: cloudAnswers({ environments: [], usage: { used: 0, limit: 0 } }),
 	},
+	decorators: [
+		withUpgradeAction({ kind: "upgrade", planName: "Pro", inApp: true }),
+	],
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByRole("link", { name: "Upgrade" });
+		await canvas.findByText("Your plan does not include cloud environments.");
+		await expect(canvas.queryByText("0 of 0 environments")).toBeNull();
 		await expect(
 			canvas.getByRole("button", { name: "New environment" }),
 		).toBeDisabled();
@@ -224,7 +263,7 @@ export const NarrowWithPlanNotice: Story = {
 	],
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByRole("link", { name: "Upgrade" });
+		await canvas.findByRole("link", { name: "Upgrade to Team" });
 		const heading = canvas.getByRole("heading", { name: "Environments" });
 		await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
 		expectSoundLayout(canvasElement.firstElementChild ?? canvasElement);

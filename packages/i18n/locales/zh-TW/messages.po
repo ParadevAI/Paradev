@@ -1225,6 +1225,12 @@ msgstr "{limit, plural, other {你的下一個方案最多允許 # 位成員。}
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, other {你的方案最多允許 # 位成員。}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, other {你的方案包含 # 個環境。封存一個即可騰出名額。}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, other {你的方案包含 # 個環境。 現有的 {used} 個仍可使用，但無法再新增。}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1513,9 +1519,6 @@ msgstr "{pullRequests} · 目標 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {佇列中有 # 則訊息等待} other {佇列中有 # 則訊息等待}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, other {已達 # 個環境的上限}}"
 
 msgid "{readPercent}% read"
 msgstr "已讀{readPercent}%"
@@ -15157,6 +15160,9 @@ msgstr "只有組織擁有者才能變更方案。"
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "只有組織擁有者才能變更方案，請聯絡擁有者升級。"
 
+msgid "Only an owner can change the plan."
+msgstr "只有擁有者才能變更方案。"
+
 msgid "Only an owner or admin can link this organization."
 msgstr "只有擁有者或管理員可以連結此組織。"
 
@@ -24268,6 +24274,9 @@ msgstr "升級"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "升級一個相依性，並修好被它弄壞的地方…"
 
+msgid "Upgrade for bigger machines"
+msgstr "升級以使用更大的機器"
+
 msgid "Upgrade to {planName}"
 msgstr "升級到 {planName}"
 
@@ -24276,9 +24285,6 @@ msgstr "升級至 Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "在 {upgradeHost} 升級至 Pro"
-
-msgid "Upgrade to Team"
-msgstr "升級到 Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "升級你的組織，連結 GitHub，然後在新增工作區畫面中選擇「雲端」。"

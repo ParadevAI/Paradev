@@ -1219,6 +1219,12 @@ msgstr "{limit, plural, one {Ваш наступний тариф дозволя
 msgid "{limit, plural, one {Your plan allows # member.} other {Your plan allows # members.}}"
 msgstr "{limit, plural, one {Ваш тариф дозволяє до # учасника.} few {Ваш тариф дозволяє до # учасників.} many {Ваш тариф дозволяє до # учасників.} other {Ваш тариф дозволяє до # учасника.}}"
 
+msgid "{limit, plural, one {Your plan includes # environment. Archive it to make room.} other {Your plan includes # environments. Archive one to make room.}}"
+msgstr "{limit, plural, one {Ваш тариф передбачає # середовище. Архівуйте одне середовище, щоб звільнити місце.} few {Ваш тариф передбачає # середовища. Архівуйте одне, щоб звільнити місце.} many {Ваш тариф передбачає # середовищ. Архівуйте одне, щоб звільнити місце.} other {Ваш тариф передбачає # середовища. Архівуйте одне, щоб звільнити місце.}}"
+
+msgid "{limit, plural, one {Your plan includes # environment. The {used} you have keep working, but you can't add more.} other {Your plan includes # environments. The {used} you have keep working, but you can't add more.}}"
+msgstr "{limit, plural, one {Ваш тариф передбачає # середовище. Уже створені ({used}) працюють далі, але додати нові не можна.} few {Ваш тариф передбачає # середовища. Уже створені ({used}) працюють далі, але додати нові не можна.} many {Ваш тариф передбачає # середовищ. Уже створені ({used}) працюють далі, але додати нові не можна.} other {Ваш тариф передбачає # середовища. Уже створені ({used}) працюють далі, але додати нові не можна.}}"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
 
@@ -1507,9 +1513,6 @@ msgstr "{pullRequests} · у {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# повідомлення чекає в черзі} few {# повідомлення чекають у черзі} many {# повідомлень чекають у черзі} other {# повідомлення чекає в черзі}}"
-
-msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
-msgstr "{reachedLimit, plural, one {Досягнуто ліміту в # середовище} few {Досягнуто ліміту в # середовища} many {Досягнуто ліміту в # середовищ} other {Досягнуто ліміту в # середовища}}"
 
 msgid "{readPercent}% read"
 msgstr "прочитано {readPercent}%"
@@ -15151,6 +15154,9 @@ msgstr "Змінити тариф може лише власник органі�
 msgid "Only an organization owner can change the plan. Ask yours to upgrade."
 msgstr "Змінити тариф може лише власник організації. Попросіть свого власника перейти на вищий тариф."
 
+msgid "Only an owner can change the plan."
+msgstr "Змінити тариф може лише власник."
+
 msgid "Only an owner or admin can link this organization."
 msgstr "Прив’язати цю організацію може лише власник або адміністратор."
 
@@ -24262,6 +24268,9 @@ msgstr "Покращити тариф"
 msgid "Upgrade a dependency and fix what breaks…"
 msgstr "Онови залежність і виправ те, що зламається…"
 
+msgid "Upgrade for bigger machines"
+msgstr "Перейти на тариф із потужнішими машинами"
+
 msgid "Upgrade to {planName}"
 msgstr "Перейти на {planName}"
 
@@ -24270,9 +24279,6 @@ msgstr "Перейти на Pro"
 
 msgid "Upgrade to Pro at {upgradeHost}"
 msgstr "Перейдіть на Pro на {upgradeHost}"
-
-msgid "Upgrade to Team"
-msgstr "Перейти на Team"
 
 msgid "Upgrade your organization, connect GitHub, and pick Cloud in the new-workspace screen."
 msgstr "Перейдіть на вищий план для організації, підключіть GitHub і виберіть «Хмара» на екрані нового робочого простору."
