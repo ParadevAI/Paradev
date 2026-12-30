@@ -240,12 +240,12 @@ test("older pages with a call that still ran are read again, not kept", async ()
 	expect(reread.nextBeforeSeq).toBe(2);
 });
 
-const turn = (seq: number, version = seq) => ({
+const turn = (seq: number, version = seq, status = "completed") => ({
 	seq,
 	version,
 	event: {
 		type: "turn",
-		turn: { id: `t${seq}`, status: "completed", startedAtMs: seq },
+		turn: { id: `t${seq}`, status, startedAtMs: seq },
 	} as DurableEvent,
 });
 
@@ -297,4 +297,28 @@ test("older pages with an approval that still waited are read again, not kept", 
 	const reread = await keptWith("pending");
 	expect(ids(reread)).toEqual(["c2", "c3"]);
 	expect(reread.nextBeforeSeq).toBe(2);
+});
+
+test("older pages of a turn that still ran are read again, so a plan does not keep its old progress", async () => {
+	const plan = {
+		seq: 2,
+		version: 4,
+		event: {
+			type: "item",
+			turnId: "t1",
+			item: {
+				id: "plan",
+				kind: "plan",
+				startedAtMs: 2,
+				entries: [{ text: "Build", status: "in_progress" }],
+			},
+		} as DurableEvent,
+	};
+	const kept = await chatOf([turn(1, 1, "running"), plan, call(3, 3)]);
+	const reread = withLoadedOlder(
+		await chatOf([turn(1, 9), call(3, 3), call(5, 5)], 3),
+		kept,
+	);
+	expect(ids(reread)).toEqual(["c3", "c5"]);
+	expect(reread.nextBeforeSeq).toBe(3);
 });

@@ -88,10 +88,17 @@ function eventKey(event: DurableEvent): string {
 	return event.type === "turn" ? `turn:${event.turn.id}` : event.type;
 }
 
-/** Nothing about it changes any more, so a page kept from before still shows it right. */
-function isSettled({ event }: StoredEnvelope): boolean {
+/**
+ * Nothing about it changes any more, so a page kept from before still shows it
+ * right. A turn updates its items in place while it runs, as with a plan.
+ */
+function isSettled(
+	{ event }: StoredEnvelope,
+	{ turns }: SessionSnapshot,
+): boolean {
 	if (event.type === "turn") return (event.turn as Turn).status !== "running";
 	if (event.type !== "item") return true;
+	if (turns.get(event.turnId)?.status === "running") return false;
 	if (event.item.kind === "approval_request")
 		return (event.item as ApprovalRequest).status !== "pending";
 	return (
@@ -138,7 +145,7 @@ export function withLoadedOlder(
 		cut !== null &&
 		(kept.nextBeforeSeq === null || kept.nextBeforeSeq <= cut) &&
 		kept.envelopes.some(({ cursor }) => cursor.seq >= cut) &&
-		older.every(isSettled);
+		older.every((envelope) => isSettled(envelope, kept.snapshot));
 	return storedChat(
 		fresh.chatSessionId,
 		fresh.epoch,
