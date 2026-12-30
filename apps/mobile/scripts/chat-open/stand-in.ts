@@ -10,7 +10,7 @@
  *   with the seeded chats, behind a scripted agent. Asleep, it answers 410 as
  *   the gate does.
  * - Control: POST /__stand-in {"awake":false}, with any of the faults in
- *   DEFAULTS. Each POST sets the ones it leaves out back to their default.
+ *   DEFAULTS, or "newEpoch":true to start the chats' journals again. Each POST sets the ones it leaves out back to their default.
  *
  *   bun scripts/chat-open/stand-in.ts
  */
@@ -92,7 +92,8 @@ const harnesses: HarnessRegistry = new Map([
 	],
 ]);
 
-function startRuntime(): ChatRuntime {
+/** A new epoch makes every cursor a client kept invalid, so its stream resets. */
+function startRuntime(newEpoch: boolean): ChatRuntime {
 	const started = createChatRuntime({
 		dataDir: DATA_DIR,
 		openDatabase: createBunChatDb,
@@ -110,19 +111,19 @@ function startRuntime(): ChatRuntime {
 				lastSeq: events.length + 1,
 			},
 			events,
-			replace: true,
+			replace: newEpoch,
 		});
 	}
 	return started;
 }
 
-let runtime = startRuntime();
+let runtime = startRuntime(true);
 let router = createChatRouter(runtime, { resolveCwd: () => DATA_DIR });
 
-async function sleepBox() {
+async function sleepBox(newEpoch: boolean) {
 	awakeSince = null;
 	await runtime.dispose();
-	runtime = startRuntime();
+	runtime = startRuntime(newEpoch);
 	router = createChatRouter(runtime, { resolveCwd: () => DATA_DIR });
 }
 
@@ -265,11 +266,16 @@ serve({
 	async fetch(request) {
 		const url = new URL(request.url);
 		if (url.pathname === "/__stand-in" && request.method === "POST") {
-			const { awake, ...faults } = (await request.json()) as {
+			const {
+				awake,
+				newEpoch = false,
+				...faults
+			} = (await request.json()) as {
 				awake?: boolean;
+				newEpoch?: boolean;
 			} & Partial<typeof DEFAULTS>;
 			settings = { ...DEFAULTS, ...faults };
-			await sleepBox();
+			await sleepBox(newEpoch);
 			if (awake) wakeWithAgents();
 			return Response.json({ awake: awakeSince !== null, ...settings });
 		}
