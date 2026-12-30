@@ -1,1 +1,5 @@
-export { loadOlderIntoCache, withCachedOlder } from "./storedChatCache";
+export {
+	loadNewestIntoCache,
+	loadOlderIntoCache,
+	withCachedOlder,
+} from "./storedChatCache";

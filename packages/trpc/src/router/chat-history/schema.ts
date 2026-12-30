@@ -69,9 +69,13 @@ export const chatsOfWorkspaceInputSchema = z.object({
 	workspaceId: z.string().uuid(),
 });
 
+/** Leaves out tool call bodies and marks each call `bodyOmitted`. */
+const outlineSchema = z.boolean().default(false);
+
 export const newestChatOfWorkspaceInputSchema = z.object({
 	workspaceId: z.string().uuid(),
 	limit: z.number().int().min(1).max(1000).default(500),
+	outline: outlineSchema,
 });
 
 export const chatEventsInputSchema = z.object({
@@ -83,4 +87,5 @@ export const chatEventsInputSchema = z.object({
 	latest: z.boolean().default(false),
 	/** With `latest`, the seq a newer page started at. */
 	beforeSeq: z.number().int().positive().max(2_147_483_647).optional(),
+	outline: outlineSchema,
 });

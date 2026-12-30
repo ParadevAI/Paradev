@@ -1,1 +1,6 @@
-export { readStoredCopy, storedCopyWriter } from "./storedCopy";
+export {
+	isStoredCopy,
+	overStoredCopy,
+	readStoredCopy,
+	storedCopyWriter,
+} from "./storedCopy";

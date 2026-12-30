@@ -8,6 +8,7 @@ import {
 	STORED_MAX_EVENTS,
 	type StoredChat,
 	type StoredEventsPage,
+	withKeptBodies,
 	withLoadedOlder,
 	withOlderPage,
 } from "./loadStoredChat";
@@ -156,4 +157,52 @@ test("is null when the copy has an epoch but no events", async () => {
 			nextBeforeSeq: null,
 		})),
 	).toBeNull();
+});
+
+/** A chat of one tool call, read with its body or outlined. */
+async function toolChat(call: {
+	status: string;
+	completedAtMs?: number;
+	outlined?: boolean;
+}) {
+	const { outlined, ...state } = call;
+	const item = {
+		id: "c1",
+		kind: "tool_call",
+		title: "ls",
+		toolKind: "execute",
+		toolName: "Bash",
+		startedAtMs: 1,
+		...state,
+		...(outlined
+			? { content: [], bodyOmitted: true }
+			: { content: [{ type: "text", text: "a.ts" }] }),
+	};
+	const event = { type: "item", turnId: "t1", item } as DurableEvent;
+	return (await loadStoredFirstPage("s1", async () => ({
+		epoch: "e1",
+		events: [{ seq: 1, event }],
+		nextBeforeSeq: null,
+	}))) as StoredChat;
+}
+
+const omits = (chat: StoredChat) =>
+	chat.snapshot.items.get("c1")?.item.bodyOmitted === true;
+
+test("an outlined reread keeps the body of a finished tool call", async () => {
+	const done = { status: "completed", completedAtMs: 5 };
+	const kept = await toolChat(done);
+	const fresh = await toolChat({ ...done, outlined: true });
+	expect(omits(fresh)).toBe(true);
+	expect(omits(withKeptBodies(fresh, kept))).toBe(false);
+});
+
+test("an outlined reread drops the body of a call that finished since", async () => {
+	const kept = await toolChat({ status: "running" });
+	const fresh = await toolChat({
+		status: "completed",
+		completedAtMs: 5,
+		outlined: true,
+	});
+	expect(withKeptBodies(fresh, kept)).toEqual(fresh);
 });
