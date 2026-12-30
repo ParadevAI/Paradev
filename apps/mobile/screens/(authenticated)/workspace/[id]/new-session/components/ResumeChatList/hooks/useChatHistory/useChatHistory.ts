@@ -5,7 +5,6 @@ import {
 	isAgentNotFound,
 } from "@superset/chat/protocol";
 import { rawErrorMessage } from "@superset/i18n/errors";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import {
 	skipToken,
 	type UseQueryResult,
@@ -13,6 +12,7 @@ import {
 	useQuery,
 } from "@tanstack/react-query";
 import { useState } from "react";
+import { isChatNotServed } from "@/lib/chat/notServed";
 import { type HistoryAgent, historyEntries } from "../../utils/historyEntries";
 
 const SAVED_LIMIT = 200;
@@ -21,8 +21,13 @@ const DISCOVERY_STALE_MS = 60_000;
 const NO_AGENTS: readonly HistoryAgent[] = [];
 
 function unsupportedWhenAbsent(error: unknown): DiscoverSessionsResult {
-	if (isMissingProcedureError(error) || isAgentNotFound(rawErrorMessage(error)))
+	if (isChatNotServed(error) || isAgentNotFound(rawErrorMessage(error)))
 		return { supported: false, sessions: [] };
+	throw error;
+}
+
+function emptyWhenNotServed(error: unknown): [] {
+	if (isChatNotServed(error)) return [];
 	throw error;
 }
 
@@ -64,7 +69,10 @@ export function useChatHistory({
 	const saved = useQuery({
 		queryKey: chatHistoryQueryKey(hostUrl, workspaceId),
 		queryFn: transport
-			? () => transport.listSessions({ workspaceId, limit: SAVED_LIMIT })
+			? () =>
+					transport
+						.listSessions({ workspaceId, limit: SAVED_LIMIT })
+						.catch(emptyWhenNotServed)
 			: skipToken,
 		networkMode: "always",
 	});

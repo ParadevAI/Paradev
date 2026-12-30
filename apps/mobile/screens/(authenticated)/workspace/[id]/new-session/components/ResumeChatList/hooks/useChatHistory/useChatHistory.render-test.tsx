@@ -5,6 +5,7 @@ import {
 	type DiscoverSessionsResult,
 } from "@superset/chat/protocol";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
 import { createElement, type ReactNode } from "react";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 
@@ -55,16 +56,18 @@ function render({
 	presets,
 	discover,
 	chat = "on",
+	listSessions = async () => [SAVED],
 }: {
 	/** Null when the host's agent list failed to load. */
 	presets: string[] | null;
 	discover: (input: DiscoverSessionsInput) => DiscoverSessionsResult;
 	chat?: "on" | "off" | "loading" | "failed";
+	listSessions?: () => Promise<(typeof SAVED)[]>;
 }) {
 	const asked: string[] = [];
 	const refetched: string[] = [];
 	const transport = {
-		listSessions: async () => [SAVED],
+		listSessions,
 		discoverSessions: async (input: DiscoverSessionsInput) => {
 			asked.push([input.agentConfigId, input.cursor].filter(Boolean).join(":"));
 			return discover(input);
@@ -115,7 +118,9 @@ test("only an agent whose history failed is named, and only it is asked again", 
 			if (agentConfigId === "agy")
 				throw new Error(`${agentNotFoundMessage("agy")} Install agy`);
 			if (agentConfigId === "opencode")
-				throw new Error('No procedure found on path "discoverSessions"');
+				throw new TRPCClientError(
+					'No procedure found on path "discoverSessions"',
+				);
 			if (codexWorks) return page(["native-codex"]);
 			throw new Error("Not logged in");
 		},
@@ -190,4 +195,18 @@ test("a chat setting that is not known yet, or failed, is not an empty history",
 	expect(failed.result.current.isError).toBe(true);
 	act(() => failed.result.current.retry());
 	expect(failed.refetched).toEqual(["settings"]);
+});
+
+test("a host that does not serve chat has no history, and offers no retry", async () => {
+	const notServed = () => {
+		throw new TRPCClientError('No procedure found on path "listSessions"');
+	};
+	const { result, ids } = render({
+		presets: ["claude"],
+		discover: notServed,
+		listSessions: async () => notServed(),
+	});
+	await waitFor(() => expect(result.current.isLoading).toBe(false));
+	expect(ids()).toEqual([]);
+	expect(result.current.isError).toBe(false);
 });
