@@ -296,8 +296,9 @@ export async function readCodexProfileKind(
  * `selection: null`. It is listed even without an `auth.json` so the
  * add-account poller has a baseline to compare a fresh `codex login` against.
  */
-export async function discoverCodexHomes(): Promise<CodexHome[]> {
-	const home = homedir();
+export async function discoverCodexHomes(
+	home = homedir(),
+): Promise<CodexHome[]> {
 	const defaultHome = resolveAmbientCodexHome(home);
 	const defaultKind = (await readCodexProfileKind(defaultHome)) ?? {
 		credentialKind: "subscription" as const,

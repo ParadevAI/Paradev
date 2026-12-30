@@ -5,14 +5,12 @@ import {
 	accountOrderEntry,
 	agentAccountName,
 	cloudRouterAccount,
-	dedupeLocalAccounts,
 	listAgentAccounts,
-	loginToSelect,
 	routerAccountId,
 	sessionAgentAccount,
 } from "./agentAccounts";
 
-const mergeRouterAccounts = (
+const rowsOf = (
 	agent: "claude" | "codex",
 	routerAccounts: RouterAccount[],
 	localAccounts: UsageAccount[],
@@ -45,7 +43,7 @@ const local = { accountKey: "/home/.claude", isDefault: true } as UsageAccount;
 
 describe("listAgentAccounts", () => {
 	test("puts router accounts first in try order and marks the account launches use", () => {
-		const rows = mergeRouterAccounts(
+		const rows = rowsOf(
 			"claude",
 			[
 				router({ id: "b", priority: 2 }),
@@ -61,12 +59,12 @@ describe("listAgentAccounts", () => {
 	});
 
 	test("keeps local accounts as they are without router accounts", () => {
-		expect(mergeRouterAccounts("claude", [], [local], false)).toEqual([local]);
+		expect(rowsOf("claude", [], [local], false)).toEqual([local]);
 	});
 
 	test("the local login stays the default when the person chose it or no router account works", () => {
 		const defaults = (status: RouterAccount["status"], localDefault: boolean) =>
-			mergeRouterAccounts(
+			rowsOf(
 				"claude",
 				[router({ isDefault: true, status })],
 				[local],
@@ -77,12 +75,6 @@ describe("listAgentAccounts", () => {
 		expect(defaults("ok", false)).toEqual([true, false]);
 	});
 
-	const weekly = (usedPercent: number) => ({
-		id: "seven_day",
-		label: "Weekly",
-		usedPercent,
-		resetsAt: null,
-	});
 	const login = (over: Partial<UsageAccount>): UsageAccount => ({
 		agent: "claude",
 		credentialKind: "subscription",
@@ -92,7 +84,7 @@ describe("listAgentAccounts", () => {
 		plan: "max",
 		status: "ok",
 		statusDetail: null,
-		windows: [{ ...weekly(18), id: "five_hour" }, weekly(63)],
+		windows: [],
 		creditsBalance: null,
 		extraUsage: null,
 		selection: "/home/.claude-work",
@@ -103,7 +95,7 @@ describe("listAgentAccounts", () => {
 
 	test("a host-only setup token stays selectable alongside a matching managed account", () => {
 		const profile = login({ localSetupToken: true, isDefault: true });
-		const rows = mergeRouterAccounts(
+		const rows = rowsOf(
 			"claude",
 			[router({ email: profile.email, isDefault: true })],
 			[profile],
@@ -115,88 +107,22 @@ describe("listAgentAccounts", () => {
 		]);
 	});
 
-	test("an account in both lists is one router row with the local login's reading", () => {
-		const rows = mergeRouterAccounts(
-			"claude",
-			[
-				router({
-					id: "cloud",
-					email: "Kiet@Work.example",
-					plan: null,
-					quota: [weekly(61)],
-				}),
-			],
-			[login({})],
-			false,
-		);
-		expect(rows).toHaveLength(1);
-		expect(routerAccountId(rows[0] as UsageAccount)).toBe("cloud");
-		expect(rows[0]).toMatchObject({
-			plan: "max",
-			isDefault: true,
-			windows: login({}).windows,
-			fetchedAt: login({}).fetchedAt,
-		});
-	});
-
-	test("a merged row is the default when the person chose the local login", () => {
-		const rows = mergeRouterAccounts(
-			"claude",
-			[router({ id: "cloud", email: "kiet@work.example" })],
-			[login({})],
-			true,
-		);
-		expect(rows.map((row) => row.isDefault)).toEqual([true]);
-	});
-
-	test("rows stay apart when the match is not certain", () => {
-		const count = (account: RouterAccount, logins: UsageAccount[]) =>
-			mergeRouterAccounts("claude", [account], logins, false).length;
-		const cloud = router({ email: "kiet@work.example" });
-		expect(count(router({ email: null }), [login({})])).toBe(2);
-		expect(count(cloud, [login({ email: null })])).toBe(2);
-		expect(count(cloud, [login({ status: "token_expired" })])).toBe(2);
-		expect(count(router({ ...cloud, status: "expired" }), [login({})])).toBe(2);
-		expect(
-			count(cloud, [login({}), login({ accountKey: "/home/.claude-team" })]),
-		).toBe(3);
-		expect(count(router({ ...cloud, plan: "team" }), [login({})])).toBe(2);
-	});
-
-	test("one email with a personal plan and a workspace seat merges with the login on the router account's plan", () => {
-		const team = login({
-			accountKey: "/home/.claude-team",
-			selection: "/home/.claude-team",
-			plan: "team",
-			isDefault: false,
-		});
-		const rows = mergeRouterAccounts(
-			"claude",
-			[router({ id: "cloud", email: "kiet@work.example", plan: "team" })],
-			[login({}), team],
-			false,
-		);
-		expect(rows).toHaveLength(2);
-		expect(rows[0]?.login).toBe(team);
-	});
-
-	test("a merged row selects its login only while the agent runs on local logins", () => {
-		const [merged, routerOnly] = mergeRouterAccounts(
-			"claude",
-			[
-				router({ id: "cloud", email: "kiet@work.example" }),
-				router({ id: "spare", priority: 2 }),
-			],
-			[login({})],
-			false,
-		);
-		const own = login({ accountKey: "/home/.claude-own" });
-		expect(merged && loginToSelect(merged, true)?.selection).toBe(
-			"/home/.claude-work",
-		);
-		expect(merged && loginToSelect(merged, false)).toBeNull();
-		expect(routerOnly && loginToSelect(routerOnly, true)).toBeNull();
-		expect(loginToSelect(own, false)).toBe(own);
+	test("a managed account and a local login of the same subscription are two rows, and only the one launches use is the default", () => {
+		const rows = (localDefault: boolean) =>
+			rowsOf(
+				"claude",
+				[router({ email: "kiet@work.example", isDefault: true })],
+				[login({})],
+				localDefault,
+			).map((row) => [row.accountKey, row.isDefault]);
+		expect(rows(false)).toEqual([
+			["router:a", true],
+			["/home/.claude-work", false],
+		]);
+		expect(rows(true)).toEqual([
+			["router:a", false],
+			["/home/.claude-work", true],
+		]);
 	});
 });
 
@@ -223,44 +149,6 @@ function account(
 		...overrides,
 	};
 }
-test("repeated sign-ins count once and preserve the selected default", () => {
-	const first = account("first");
-	const selected = account("selected", { isDefault: true });
-	expect(dedupeLocalAccounts([first, selected, account("third")])).toEqual([
-		selected,
-	]);
-	expect(dedupeLocalAccounts([selected, first])).toEqual([selected]);
-});
-test("prefer readable quota without replacing the selected default", () => {
-	const expired = account("expired", { status: "token_expired" });
-	const live = account("live");
-	expect(dedupeLocalAccounts([expired, live])).toEqual([live]);
-	const selected = { ...expired, isDefault: true };
-	expect(dedupeLocalAccounts([selected, live])).toEqual([selected]);
-});
-test("keep separate organizations, unknown identities, API profiles and signed-out profiles", () => {
-	const accounts = [
-		account("a"),
-		account("b", { quotaIdentity: "user-other-org" }),
-		account("c", { quotaIdentity: undefined }),
-		account("d", { quotaIdentity: undefined }),
-		account("api", { credentialKind: "api_key" }),
-		account("signed-out", { status: "signed_out" }),
-		account("codex", { agent: "codex" }),
-	];
-	expect(dedupeLocalAccounts(accounts)).toEqual(accounts);
-});
-
-test("readable quota wins when both duplicates are default", () => {
-	const live = account("live", { isDefault: true });
-	const expired = account("expired", {
-		isDefault: true,
-		status: "token_expired",
-	});
-	expect(dedupeLocalAccounts([live, expired])).toEqual([live]);
-	expect(dedupeLocalAccounts([expired, live])).toEqual([live]);
-});
-
 describe("the account launches use", () => {
 	test("a cloud workspace uses the default router account in try order, whatever the local choice", () => {
 		const accounts = [
@@ -314,83 +202,31 @@ describe("sessionAgentAccount", () => {
 		).toBeUndefined();
 	});
 
-	test("a session whose login is part of a router row is on that row", () => {
+	test("a session whose login is not listed is on the router row with its email", () => {
 		expect(sessionAgentAccount([routerRow], session)).toBe(routerRow);
-	});
-
-	test("a session is on the router row its login merged into, not an earlier one with the same email", () => {
-		const rows = listAgentAccounts({
-			agent: "claude",
-			routerAccounts: [
-				router({
-					id: "old",
-					email: "kiet@work.example",
-					status: "expired",
-					priority: 1,
-				}),
-				router({ id: "cloud", email: "kiet@work.example", priority: 2 }),
-			],
-			localAccounts: [local],
-			localDefault: false,
-		});
-		expect(
-			routerAccountId(sessionAgentAccount(rows, session) as UsageAccount),
-		).toBe("cloud");
 	});
 });
 
 describe("the person's account order", () => {
-	test("two managed accounts cannot claim the same local login and position", () => {
+	test("a local login stays ahead of the managed account of the same subscription", () => {
 		const login = account("work");
 		const options = {
 			agent: "claude" as const,
-			routerAccounts: [
-				router({ id: "a", email: login.email, plan: "max" }),
-				router({ id: "c", priority: 2 }),
-				router({ id: "b", email: login.email, plan: "team", priority: 3 }),
-			],
 			localAccounts: [login],
-			localDefault: false,
-		};
-		const order = listAgentAccounts(options).flatMap(accountOrderEntry);
-		expect(
-			listAgentAccounts({ ...options, order }).map((row) => row.accountKey),
-		).toEqual(["router:a", "router:c", "router:b", "work"]);
-	});
-
-	test("a merged account keeps its place when only its local login is available", () => {
-		const login = account("work", { selection: null });
-		const other = account("personal", { email: "other@example.com" });
-		const managed = router({ email: login.email });
-		const options = {
-			agent: "claude" as const,
-			localAccounts: [other, login],
-			localDefault: false,
-		};
-		const order = listAgentAccounts({
-			...options,
-			routerAccounts: [managed],
-		}).flatMap(accountOrderEntry);
-		expect(order).toEqual([
-			{ agent: "claude", key: "router:a", localKey: "local:" },
-			{ agent: "claude", key: "local:personal" },
-		]);
-		expect(
-			listAgentAccounts({ ...options, routerAccounts: [], order }),
-		).toEqual([login, other]);
-	});
-
-	test("a local login keeps its place when it merges with a router account", () => {
-		const login = account("work");
-		const other = account("personal", { email: "other@example.com" });
-		const rows = listAgentAccounts({
-			agent: "claude",
-			localAccounts: [other, login],
 			routerAccounts: [router({ email: login.email })],
 			localDefault: true,
-			order: [login, other].flatMap(accountOrderEntry),
-		});
-		expect(rows.map((row) => row.accountKey)).toEqual(["router:a", "personal"]);
+		};
+		const [managed, local] = listAgentAccounts(options);
+		const order = [local, managed].flatMap((row) =>
+			row ? accountOrderEntry(row) : [],
+		);
+		expect(order).toEqual([
+			{ agent: "claude", key: "local:work" },
+			{ agent: "claude", key: "router:a" },
+		]);
+		expect(
+			listAgentAccounts({ ...options, order }).map((row) => row.accountKey),
+		).toEqual(["work", "router:a"]);
 	});
 
 	test("before the person orders an agent, the account launches use comes first", () => {

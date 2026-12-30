@@ -10,8 +10,6 @@ import {
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
-	type AgentAccount,
-	dedupeLocalAccounts,
 	inAccountOrder,
 	listAgentAccounts,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
@@ -24,7 +22,7 @@ export function useAgentAccounts(hostUrl: string | null) {
 	const display = routerQuery.data ?? snapshot.data;
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
-	const localAccounts = dedupeLocalAccounts(quotaQuery.data ?? []);
+	const localAccounts = quotaQuery.data ?? [];
 	const order = display?.accountOrder ?? [];
 	const rowsFor = (agent: AccountAgent, source: typeof display) =>
 		listAgentAccounts({
@@ -48,17 +46,6 @@ export function useAgentAccounts(hostUrl: string | null) {
 		order,
 	);
 
-	const settingsRow = (account: AgentAccount) =>
-		routerQuery.isSuccess ? account : (account.login ?? account);
-	const orderedAccountKey = (key?: string) => {
-		if (!key) return key;
-		const row = ordered.find(
-			(account) =>
-				account.accountKey === key || account.login?.accountKey === key,
-		);
-		return row ? settingsRow(row).accountKey : key;
-	};
-
 	const refresh = () => {
 		setIsRefreshing(true);
 		// A failed refresh keeps the last good data; the next poll retries.
@@ -77,8 +64,7 @@ export function useAgentAccounts(hostUrl: string | null) {
 		loadFailed: routerQuery.isError || quotaQuery.isError,
 		localAccounts,
 		accounts,
-		orderedAccounts: ordered.map(settingsRow),
-		orderedAccountKey,
+		orderedAccounts: ordered,
 		accountsFor: (agent: AccountAgent) =>
 			rowsFor(agent, routerQuery.isSuccess ? routerQuery.data : undefined),
 		refresh,

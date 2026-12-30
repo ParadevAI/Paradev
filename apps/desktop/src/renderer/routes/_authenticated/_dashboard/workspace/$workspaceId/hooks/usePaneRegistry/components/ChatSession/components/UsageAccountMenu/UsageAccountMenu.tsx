@@ -26,7 +26,6 @@ import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentA
 import {
 	type AgentAccount,
 	agentAccountName,
-	loginToSelect,
 	routedRouterAccount,
 	routerAccountId,
 	sessionAgentAccount,
@@ -81,9 +80,7 @@ export function UsageAccountMenu({
 }) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
-	const { accountsFor, quotaQuery, routerQuery } = useAgentAccounts(
-		hostUrl ?? null,
-	);
+	const { accountsFor, routerQuery } = useAgentAccounts(hostUrl ?? null);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
 	const accounts = accountsFor(agent);
 	const localDefault =
@@ -97,26 +94,29 @@ export function UsageAccountMenu({
 		(account) =>
 			routedId !== undefined && routerAccountId(account) === routedId,
 	);
-	const current =
-		routed ?? sessionAgentAccount(accounts, sessionAccount, quotaQuery.data);
+	const current = routed ?? sessionAgentAccount(accounts, sessionAccount);
 	const rowName = (account: UsageAccount) =>
 		agentAccountName(account) ?? QUOTA_AGENT_LABELS[agent];
 	const name = routed
 		? rowName(routed)
 		: (sessionAccount?.email ?? (current ? agentAccountName(current) : null));
+	const originLabel = (account: UsageAccount) => {
+		const shared = accounts.some(
+			(other) => other !== account && rowName(other) === rowName(account),
+		);
+		if (routerAccountId(account) !== null)
+			return shared ? t({ message: "Managed" }) : undefined;
+		return shared || !account.email ? account.sourceLabel : undefined;
+	};
 	const openAccountSettings = () =>
 		void router?.navigate({
 			to: "/settings/agents",
 			search: workspaceId ? { workspaceId } : {},
 		});
 	const makeDefault = async (account: AgentAccount) => {
-		const login = loginToSelect(account, localDefault);
 		const id = routerAccountId(account);
-		if (login || id === null) {
-			await setDefault.mutateAsync({
-				agent,
-				selection: (login ?? account).selection,
-			});
+		if (id === null) {
+			await setDefault.mutateAsync({ agent, selection: account.selection });
 			return;
 		}
 		if (!hostUrl) throw new Error("No host connection.");
@@ -176,9 +176,7 @@ export function UsageAccountMenu({
 										? t({ message: "Signed out" })
 										: [
 												account.plan,
-												routerAccountId(account) !== null || account.email
-													? undefined
-													: account.sourceLabel,
+												originLabel(account),
 												window
 													? t({
 															message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,

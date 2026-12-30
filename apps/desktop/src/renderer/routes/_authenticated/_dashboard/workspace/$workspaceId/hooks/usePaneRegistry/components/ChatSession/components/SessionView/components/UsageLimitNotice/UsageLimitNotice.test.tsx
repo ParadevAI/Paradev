@@ -264,18 +264,20 @@ test("a chat routed through a router account shows that account as current, and 
 	).toBeNull();
 });
 
-test("the session's login stays current when the host lists it under another profile of the same account", async () => {
-	const session = { ...account(null, false), quotaIdentity: "same" };
-	const alias = {
-		...account("/profiles/alias", true),
-		email: "running@example.com",
-		quotaIdentity: "same",
-	};
-	const view = openMenu([session, alias], [], ["claude"]);
-	const row = await view.findByRole("menuitem", {
-		name: /running@example.com/,
+test("a managed account and a local login with one email are two rows that say which is which", async () => {
+	const view = openMenu(
+		[account(null, true)],
+		[{ ...routerAccount, email: "running@example.com" }],
+		["claude"],
+	);
+	const local = await view.findByRole("menuitem", {
+		name: /running@example.com.*System/,
 	});
-	expect(row.getAttribute("aria-disabled")).toBe("true");
+	const managed = view.getByRole("menuitem", {
+		name: /running@example.com.*Managed/,
+	});
+	expect(local.getAttribute("aria-disabled")).toBe("true");
+	expect(managed.getAttribute("aria-disabled")).toBeNull();
 });
 
 test("a router row shows its name without the credential hint, and a reading over the limit as 100%", async () => {

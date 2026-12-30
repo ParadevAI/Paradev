@@ -43,7 +43,7 @@ export function UsageRingsMenu({
 		if (!choices.length) return [];
 		const unavailable =
 			selectedAccounts[agent]?.filter(
-				(id) => !choices.some((choice) => choice.ids.includes(id)),
+				(id) => !choices.some((choice) => choice.id === id),
 			) ?? [];
 		return [{ agent, choices, unavailable }];
 	});

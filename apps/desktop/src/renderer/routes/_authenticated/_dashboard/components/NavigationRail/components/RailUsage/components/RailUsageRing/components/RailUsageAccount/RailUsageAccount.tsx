@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { LuChevronRight } from "react-icons/lu";
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { isModelScopedWindow } from "renderer/routes/_authenticated/utils/isModelScopedWindow";
 import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 
@@ -21,6 +22,8 @@ export function RailUsageAccount({
 	onOpen: () => void;
 }) {
 	const isDefault = showDefault && "isDefault" in account && account.isDefault;
+	const isManaged =
+		showDefault && "isDefault" in account && routerAccountId(account) !== null;
 	const windows = [
 		...account.windows.filter((window) => !isModelScopedWindow(window)),
 		...account.windows.filter(isModelScopedWindow),
@@ -32,7 +35,7 @@ export function RailUsageAccount({
 			onClick={onOpen}
 			className="group/account block w-full rounded-md px-2 py-2 text-left outline-none hover:bg-accent/50 focus-visible:bg-accent/50"
 		>
-			{(name || account.plan || isDefault) && (
+			{(name || account.plan || isDefault || isManaged) && (
 				<div className="mb-1.5 flex items-center gap-1.5">
 					{name && (
 						<span className="truncate text-[12px] font-medium">{name}</span>
@@ -45,6 +48,11 @@ export function RailUsageAccount({
 						</span>
 					)}
 					<span className="ml-auto flex items-center gap-1">
+						{isManaged && (
+							<span className={`${TAG_CLASS} bg-muted text-muted-foreground`}>
+								<Trans>Managed</Trans>
+							</span>
+						)}
 						{account.plan && (
 							<span className={`${TAG_CLASS} bg-muted text-muted-foreground`}>
 								{account.plan}

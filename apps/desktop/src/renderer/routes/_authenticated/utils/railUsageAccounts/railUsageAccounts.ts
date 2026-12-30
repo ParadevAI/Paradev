@@ -50,12 +50,18 @@ export function ringWindows(
 		}));
 }
 
-function selectionId(account: UsageAccount) {
+function rowId(account: UsageAccount) {
 	const source =
 		account.email && !routerAccountId(account)
 			? JSON.stringify([account.accountKey, account.email.toLowerCase()])
 			: account.accountKey;
-	return buildContentKey(account.agent, account.quotaIdentity ?? source);
+	return buildContentKey(account.agent, source);
+}
+
+function selectionId(account: UsageAccount) {
+	return account.quotaIdentity
+		? buildContentKey(account.agent, account.quotaIdentity)
+		: rowId(account);
 }
 
 export function railUsageAccounts(
@@ -63,6 +69,7 @@ export function railUsageAccounts(
 	agent: UsageAccount["agent"],
 	selection?: readonly string[],
 ) {
+	const taken = new Set<string>();
 	const choices = accounts.flatMap((account) => {
 		if (
 			account.agent !== agent ||
@@ -72,22 +79,15 @@ export function railUsageAccounts(
 			return [];
 		const rings = ringWindows(account);
 		if (!rings.length) return [];
-		const id = selectionId(account);
-		const login = account.login;
-		const uniqueLogin =
-			login &&
-			!accounts.some((other) => other !== account && other.login === login);
-		const ids = uniqueLogin ? [id, selectionId(login)] : [id];
-		return { account, rings, ids };
+		const shared = selectionId(account);
+		const id = taken.has(shared) ? rowId(account) : shared;
+		taken.add(id);
+		return { account, rings, id };
 	});
 	const primary =
 		choices.find(({ account }) => account.isDefault) ?? choices[0];
-	return choices.map((choice) => {
-		const saved = choice.ids.find((id) => selection?.includes(id));
-		return {
-			...choice,
-			id: saved ?? choice.ids[0],
-			selected: selection ? saved !== undefined : choice === primary,
-		};
-	});
+	return choices.map((choice) => ({
+		...choice,
+		selected: selection ? selection.includes(choice.id) : choice === primary,
+	}));
 }
