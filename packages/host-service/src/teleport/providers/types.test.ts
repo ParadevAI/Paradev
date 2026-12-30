@@ -23,9 +23,17 @@ describe("parseBundleManifest", () => {
 		expect(
 			parseBundleManifest({
 				...base,
-				continuation: { cut: true, note: "Run the tests", other: 1 },
+				continuation: {
+					cut: true,
+					chatOnly: true,
+					note: "Run the tests",
+					other: 1,
+				},
 			}),
-		).toEqual({ ...base, continuation: { cut: true, note: "Run the tests" } });
+		).toEqual({
+			...base,
+			continuation: { cut: true, chatOnly: true, note: "Run the tests" },
+		});
 		expect(
 			parseBundleManifest({ ...base, continuation: { cut: "yes", note: 3 } }),
 		).toEqual({ ...base, continuation: {} });

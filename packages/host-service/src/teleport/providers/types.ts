@@ -20,6 +20,8 @@ export type ChatContinuation = {
 	cut?: true;
 	/** What is left to do, as the agent that asked for the move wrote it. */
 	note?: string;
+	/** Only the chat moved, into a workspace that existed: the files it worked on did not come. */
+	chatOnly?: true;
 };
 
 export const MAX_CONTINUATION_NOTE_LENGTH = 20_000;
@@ -28,9 +30,10 @@ const MAX_SELECTION_LENGTH = 200;
 
 function continuationOf(value: unknown): ChatContinuation | undefined {
 	if (typeof value !== "object" || value === null) return undefined;
-	const { cut, note } = value as Record<string, unknown>;
+	const { cut, note, chatOnly } = value as Record<string, unknown>;
 	return {
 		...(cut === true ? { cut: true as const } : {}),
+		...(chatOnly === true ? { chatOnly: true as const } : {}),
 		...(typeof note === "string" && note.trim()
 			? { note: note.slice(0, MAX_CONTINUATION_NOTE_LENGTH) }
 			: {}),

@@ -13,12 +13,15 @@ import type { RelayHostClient } from "./utils/createRelayHostClient";
 
 export type MoveDestination =
 	| { kind: "cloud"; environmentId: string; machineSize?: MachineSize }
-	| { kind: "computer"; hostId: string };
+	| { kind: "computer"; hostId: string }
+	/** A workspace that exists, on this computer or another: chats move into it, and no work is pushed. */
+	| { kind: "workspace"; hostId: string; workspaceId: string };
 
 /** What `teleport.prepareWorkspace` answers. */
 export type PreparedWorkspace = {
 	branch: string;
 	chats: { chatSessionId: string }[];
+	skipped: { reason: string }[];
 };
 
 type DestinationHost = Pick<
@@ -33,6 +36,12 @@ type Target =
 			hostId: string;
 			host: DestinationHost;
 			projectId: string;
+	  }
+	| {
+			kind: "workspace";
+			workspaceId: string;
+			host: DestinationHost;
+			branch: string;
 	  };
 
 export type WorkspaceMoveDeps = {
@@ -78,14 +87,19 @@ export async function beginWorkspaceMove(
 	input: { workspaceId: string; name: string; destination: MoveDestination },
 ): Promise<{ workspaceMoveId: string; done: Promise<void> }> {
 	const { destination } = input;
-	const repository = await deps.repositoryOf(input.workspaceId);
-	const target = await resolveTarget(deps, destination, repository);
+	const target =
+		destination.kind === "workspace"
+			? await existingWorkspace(deps, destination)
+			: await resolveTarget(
+					deps,
+					destination,
+					await deps.repositoryOf(input.workspaceId),
+				);
 	const { workspaceMoveId } = await deps.api.workspaceMove.begin.mutate({
 		fromWorkspaceId: input.workspaceId,
 		fromHostId: deps.fromHostId,
-		...(destination.kind === "computer"
-			? { toHostId: destination.hostId }
-			: {}),
+		...(destination.kind === "cloud" ? {} : { toHostId: destination.hostId }),
+		...(destination.kind === "workspace" ? { chatsOnly: true } : {}),
 	});
 	const done = carryOut(deps, { ...input, workspaceMoveId, target });
 	done.catch((error: unknown) =>
@@ -94,9 +108,30 @@ export async function beginWorkspaceMove(
 	return { workspaceMoveId, done };
 }
 
+async function existingWorkspace(
+	deps: WorkspaceMoveDeps,
+	destination: Extract<MoveDestination, { kind: "workspace" }>,
+): Promise<Target> {
+	const host = await deps.destinationHost(destination.hostId);
+	const workspace = await host.workspace.get
+		.query({ id: destination.workspaceId })
+		.catch((error: unknown) => {
+			if (codeOf(error) === "NOT_FOUND") {
+				throw cannotMove("That workspace is not on that device");
+			}
+			throw error;
+		});
+	return {
+		kind: "workspace",
+		workspaceId: destination.workspaceId,
+		host,
+		branch: workspace.branch,
+	};
+}
+
 async function resolveTarget(
 	deps: WorkspaceMoveDeps,
-	destination: MoveDestination,
+	destination: Exclude<MoveDestination, { kind: "workspace" }>,
 	repository: string,
 ): Promise<Target> {
 	if (destination.kind === "cloud") {
@@ -168,6 +203,22 @@ async function carryOut(
 					refused: created.skippedChats.map((chat) => chat.chatSessionId),
 					chatMoves: [],
 					host: null,
+				};
+			}
+			if (target.kind === "workspace") {
+				if (chatSessionIds.length === 0) {
+					throw new Error(whyNoChat(prepared.skipped[0]?.reason));
+				}
+				const attached = await api.workspaceMove.attach.mutate({
+					workspaceMoveId,
+					toWorkspaceId: target.workspaceId,
+					branch: target.branch,
+					chatSessionIds,
+				});
+				return {
+					refused: attached.skipped.map((chat) => chat.chatSessionId),
+					chatMoves: attached.moves.map((move) => move.moveId),
+					host: target.host,
 				};
 			}
 			const { host, projectId } = target;
@@ -266,6 +317,15 @@ async function waitForWorkspace(
 		await new Promise((resolve) => setTimeout(resolve, pollMs));
 	}
 	throw new Error("Timed out waiting for the device to create the workspace");
+}
+
+function whyNoChat(reason: string | undefined): string {
+	if (reason === "unsupported_agent") return "Only Claude chats move";
+	if (reason === "not_started") {
+		return "The chat's agent has not started a session, so there is nothing to move";
+	}
+	if (reason === "moved_away") return "The chat already moved away";
+	return "The chat could not be made ready to move";
 }
 
 function abandonReason(error: unknown): string {

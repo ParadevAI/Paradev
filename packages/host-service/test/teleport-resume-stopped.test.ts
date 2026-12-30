@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
 	chmodSync,
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	realpathSync,
@@ -75,6 +76,7 @@ class StoppableHarness extends FakeHarness {
 }
 
 type Host = {
+	db: HostDb;
 	runtime: ChatRuntime;
 	harnesses: StoppableHarness[];
 	caller: ReturnType<typeof teleportRouter.createCaller>;
@@ -108,6 +110,7 @@ const pushesToRemote = join(scratch, "ssh.sh");
 const bundles = new Map<string, Buffer>();
 const uploaded = new Map<string, { sha256: string; byteLength: number }>();
 const hosts: Host[] = [];
+const otherRepos: GitFixture[] = [];
 let server: ReturnType<typeof Bun.serve>;
 let previousHome: string | undefined;
 
@@ -143,6 +146,7 @@ afterAll(async () => {
 		await host.runtime.dispose();
 		host.repo.dispose();
 	}
+	for (const repo of otherRepos) repo.dispose();
 	rmSync(scratch, { recursive: true, force: true });
 	if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
 	else process.env.SUPERSET_HOME_DIR = previousHome;
@@ -255,6 +259,7 @@ async function createHost(
 		},
 	} as unknown as HostServiceContext;
 	const host: Host = {
+		db,
 		runtime,
 		harnesses,
 		caller: teleportRouter.createCaller(ctx),
@@ -305,12 +310,41 @@ async function startTurn(host: Host, chat: Chat): Promise<void> {
 	await waitFor(() => statusOf(host, chat.chatSessionId) === "running");
 }
 
+/** A second workspace on the host, of another project. */
+async function addWorkspace(host: Host): Promise<{
+	workspaceId: string;
+	repo: GitFixture;
+}> {
+	const repo = await createGitFixture();
+	otherRepos.push(repo);
+	const workspaceId = randomUUID();
+	host.db
+		.insert(schema.projects)
+		.values({ id: "other-project", repoPath: repo.repoPath })
+		.run();
+	host.db
+		.insert(schema.workspaces)
+		.values({
+			id: workspaceId,
+			projectId: "other-project",
+			worktreePath: repo.repoPath,
+			branch: "main",
+			name: "other",
+		})
+		.run();
+	return { workspaceId, repo };
+}
+
 /** What the control plane does at the destination with a prepared chat. */
-async function land(destination: Host, chat: Chat): Promise<void> {
+async function bring(
+	destination: Host,
+	chat: Chat,
+	workspaceId = destination.workspaceId,
+): Promise<void> {
 	const bundle = uploaded.get(chat.chatSessionId);
 	if (!bundle) throw new Error("The chat was not uploaded");
 	await destination.caller.importChat({
-		workspaceId: destination.workspaceId,
+		workspaceId,
 		chatSessionId: chat.chatSessionId,
 		session: {
 			harness: "claude-acp",
@@ -322,10 +356,11 @@ async function land(destination: Host, chat: Chat): Promise<void> {
 		events: [],
 		bundle: { url: bundleUrl(chat.chatSessionId), ...bundle },
 	});
-	await destination.caller.continueChat({
-		workspaceId: destination.workspaceId,
-		...chat,
-	});
+	await destination.caller.continueChat({ workspaceId, ...chat });
+}
+
+async function land(destination: Host, chat: Chat): Promise<void> {
+	await bring(destination, chat);
 	await waitFor(
 		() =>
 			destination.runtime.live.get(chat.chatSessionId)?.state.status === "idle",
@@ -604,6 +639,77 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(textOf(promptsOf(source)[1])).toContain(
 			"The reason: The cloud refused the workspace.",
 		);
+	});
+
+	test("one chat moves into a workspace of another project on the same host: nothing is pushed, the other chat goes on, and the agent learns where it is", async () => {
+		const source = await createHost([NEVER_ENDS]);
+		const moves = await startChat(source);
+		const stays = await startChat(source);
+		await startTurn(source, moves);
+		await startTurn(source, stays);
+		const other = await addWorkspace(source);
+		const branches = () =>
+			execFileSync("git", ["-C", remote, "branch", "--list"], {
+				encoding: "utf8",
+			});
+		const before = branches();
+
+		const prepared = await source.caller.prepareWorkspace({
+			workspaceId: source.workspaceId,
+			chatSessionIds: [moves.chatSessionId],
+			stopIfBusy: true,
+			resumeStopped: true,
+			turnGraceMs: 0,
+		});
+		await bring(source, moves, other.workspaceId);
+
+		expect(prepared.chats.map((chat) => chat.chatSessionId)).toEqual([
+			moves.chatSessionId,
+		]);
+		expect(branches()).toBe(before);
+		expect(statusOf(source, stays.chatSessionId)).toBe("running");
+		const scopeOf = (chat: Chat) =>
+			source.runtime.commands.getSession({ sessionId: chat.chatSessionId })
+				.session?.scopeId;
+		expect(scopeOf(moves)).toBe(other.workspaceId);
+		expect(scopeOf(stays)).toBe(source.workspaceId);
+		expect(
+			existsSync(
+				claudeSessionPath(
+					{ CLAUDE_CONFIG_DIR: claudeDir },
+					other.repo.repoPath,
+					moves.harnessSessionId,
+				),
+			),
+		).toBe(true);
+		await waitFor(() => source.harnesses.length === 3);
+		await waitFor(() => source.harnesses[2]?.prompted.length === 1);
+		expect(textOf(source.harnesses[2]?.prompted[0])).toContain(
+			"did not come with you",
+		);
+
+		// The control plane then tells the source to close its copy, which on one host is the chat that moved.
+		await expect(
+			source.caller.markMoved({
+				workspaceId: source.workspaceId,
+				chatSessionId: moves.chatSessionId,
+				destination: "computer",
+			}),
+		).rejects.toThrow("not in this workspace");
+		expect(source.runtime.live.get(moves.chatSessionId)).not.toBeNull();
+	});
+
+	test("a chat that is not open in the workspace cannot move alone", async () => {
+		const source = await createHost([NEVER_ENDS]);
+		await startChat(source);
+
+		await expect(
+			source.caller.prepareWorkspace({
+				workspaceId: source.workspaceId,
+				chatSessionIds: [randomUUID()],
+				stopIfBusy: true,
+			}),
+		).rejects.toThrow("not open in this workspace");
 	});
 
 	test("an agent that cannot take the message still starts at the destination", async () => {
