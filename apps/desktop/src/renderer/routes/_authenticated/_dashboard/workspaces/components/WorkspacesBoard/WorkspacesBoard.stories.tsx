@@ -74,6 +74,9 @@ export const EveryColumn: Story = {
 			].map((workspace) => workspace.name),
 		);
 		expectNoPageScroll();
+		await expect(
+			within(canvasElement).getAllByText(idleWorkspace.projectName ?? ""),
+		).not.toHaveLength(0);
 	},
 };
 
@@ -91,6 +94,15 @@ export const EmptyColumns: Story = {
 		await expect(
 			canvas.getByText("Search projects").getBoundingClientRect().width,
 		).toBeGreaterThan(200);
+	},
+};
+
+export const OneProject: Story = {
+	args: { workspaces: [idleWorkspace, needsPermissionWorkspace] },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).queryByText(idleWorkspace.projectName ?? ""),
+		).toBeNull();
 	},
 };
 

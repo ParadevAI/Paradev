@@ -39,6 +39,9 @@ export const WithCards: Story = {
 		await expect(
 			within(lane).getByRole("button", { name: /Sandbox stopped responding/ }),
 		).toBeVisible();
+		await expect(
+			within(lane).queryByRole("button", { name: /Needs input/ }),
+		).toBeNull();
 	},
 };
 
