@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { cloudWorkspaces, environments } from "@superset/db/schema";
 import { stub } from "../../../test/stub";
+import { tableRow } from "../../../test/table-row";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";
 import * as sandbox from "../../lib/sandbox";
@@ -70,6 +71,7 @@ stub(access, {
 		status: "awake",
 		baseBranch: "main",
 		branch: "main",
+		provider: "vercel",
 		providerSandboxId: "ws-a",
 		workspaceDrive,
 	}),
@@ -108,6 +110,7 @@ const caller = createCallerFactory(
 
 beforeEach(() => {
 	environment = {
+		...tableRow(environments, "null"),
 		id: ENVIRONMENT_ID,
 		organizationId: ORGANIZATION_ID,
 		scope: "organization",
@@ -197,6 +200,22 @@ describe("environment.update scope", () => {
 			caller.environment.update({ id: ENVIRONMENT_ID, scope: "personal" }),
 		).rejects.toMatchObject({ code: "FORBIDDEN" });
 		expect(written).toEqual([]);
+	});
+});
+
+describe("environment.update name", () => {
+	test("a member who neither created nor administers a shared environment cannot rename it", async () => {
+		environment.name = "monorepo";
+		await expect(
+			caller.environment.update({ id: ENVIRONMENT_ID, name: "sandbox" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(written).toEqual([]);
+	});
+
+	test("that member can still save with the current name, which desktop 1.37.0 to 2.0.0 send with every save", async () => {
+		environment.name = "monorepo";
+		await caller.environment.update({ id: ENVIRONMENT_ID, name: "monorepo" });
+		expect(written).toEqual([{ name: "monorepo" }]);
 	});
 });
 
@@ -340,7 +359,7 @@ describe("environment.promote of a running workspace", () => {
 	stub(currentBundle, { currentBundleSha: async () => "sha" });
 	stub(dbWs, {
 		transaction: async (run: (tx: unknown) => Promise<unknown>) => {
-			const rows = () => [{ id: ENVIRONMENT_ID }];
+			const rows = () => [environment];
 			const tx = {
 				select: () => query(selected.shift() ?? []),
 				update: () => ({
@@ -507,7 +526,7 @@ describe("environment.create", () => {
 				insert: () => ({
 					values: (values: Record<string, unknown>) => {
 						inserted.push(values);
-						return { returning: async () => [{ id: ENVIRONMENT_ID }] };
+						return { returning: async () => [environment] };
 					},
 				}),
 			}),

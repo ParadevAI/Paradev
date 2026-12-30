@@ -1,1 +1,1 @@
-export { TASK_CHIP, TaskStatusMenu } from "./TaskStatusMenu";
+export { TaskStatusMenu } from "./TaskStatusMenu";

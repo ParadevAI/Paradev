@@ -29,6 +29,7 @@ import type {
 	BackgroundSubagentInput,
 	CancelTurnInput,
 	CloseSessionInput,
+	ControlGoalInput,
 	Cursor,
 	DiscoverSessionsResult,
 	DurableEvent,
@@ -52,6 +53,7 @@ import {
 	backgroundSubagentInputSchema,
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
+	controlGoalInputSchema,
 	createSessionInputSchema,
 	discoverSessionsInputSchema,
 	forkSessionInputSchema,
@@ -341,6 +343,7 @@ export type ChatCommands = {
 	respondToUsageLimit(input: RespondToUsageLimitInput): void;
 	cancelTurn(input: CancelTurnInput): void;
 	stopBackgroundTask(input: StopBackgroundTaskInput): Promise<boolean>;
+	controlGoal(input: ControlGoalInput): Promise<boolean>;
 	steerSubagent(input: SteerSubagentInput): Promise<boolean>;
 	backgroundSubagent(input: BackgroundSubagentInput): Promise<boolean>;
 	respondToApproval(input: RespondToApprovalInput): void;
@@ -1271,6 +1274,13 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				options.live
 					.require(parsed.sessionId)
 					.stopBackgroundTask(parsed.taskId),
+			);
+		},
+
+		controlGoal(input) {
+			const parsed: ControlGoalInput = controlGoalInputSchema.parse(input);
+			return options.dedupe.run(`controlGoal:${parsed.commandId}`, () =>
+				options.live.require(parsed.sessionId).controlGoal(parsed.action),
 			);
 		},
 

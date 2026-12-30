@@ -1,6 +1,7 @@
 import type {
 	BackgroundTask,
 	Envelope,
+	SessionGoal,
 	SessionStatus,
 } from "@superset/chat/protocol";
 import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
@@ -53,6 +54,11 @@ type BoundChat = {
 	/** How the last turn ended when it did not complete. */
 	endedTurn?: "stopped" | "failed";
 };
+
+/** An agent that can pause its goal starts each further turn for it; Claude waits for a prompt. */
+function startsNextTurnItself(goal: SessionGoal | undefined): boolean {
+	return goal?.status === "active" && goal.actions.includes("pause");
+}
 
 function sameTasks(
 	next: BackgroundTask[],
@@ -192,7 +198,11 @@ export function createChatAgentBridge(
 		bindingsChanged(chat.workspaceId);
 	};
 
-	const onStatus = (chat: BoundChat, status: SessionStatus) => {
+	const onStatus = (
+		chat: BoundChat,
+		status: SessionStatus,
+		goal: SessionGoal | undefined,
+	) => {
 		if (status !== "starting" && status !== "dead") chat.established = true;
 		const settled = LIFECYCLE_BY_STATUS[status];
 		const eventType =
@@ -208,6 +218,7 @@ export function createChatAgentBridge(
 			recordQuietStop(chat);
 			return;
 		}
+		if (eventType === "Stop" && startsNextTurnItself(goal)) return;
 		record(chat, eventType);
 	};
 
@@ -360,7 +371,7 @@ export function createChatAgentBridge(
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
-			onStatus(chat, event.session.status);
+			onStatus(chat, event.session.status, event.session.goal);
 		},
 
 		closedMidTurn(closed) {

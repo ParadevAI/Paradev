@@ -30,6 +30,7 @@ export type WorkspaceRowData = Pick<
 	| "hostType"
 	| "hostName"
 	| "hostIsOnline"
+	| "sandbox"
 >;
 
 interface WorkspaceRowLayoutProps
@@ -77,8 +78,10 @@ export function WorkspaceRowLayout({
 	// This device cannot be offline from its own point of view, whatever presence says.
 	const offline =
 		workspace.hostType === "remote-device" && !workspace.hostIsOnline;
+	const asleepLabel =
+		workspace.sandbox?.status === "asleep" ? t(workspace.sandbox.label) : null;
 	const whereLabel = isCloud
-		? t({ message: "Cloud workspace" })
+		? (asleepLabel ?? t({ message: "Cloud workspace" }))
 		: offline
 			? t({ message: `${workspace.hostName}: device offline` })
 			: workspace.hostName;
@@ -146,7 +149,10 @@ export function WorkspaceRowLayout({
 						)}
 					>
 						{isCloud ? (
-							<CloudGlyph className="size-3.5" />
+							<CloudGlyph
+								className="size-3.5"
+								state={asleepLabel ? "asleep" : "on"}
+							/>
 						) : offline ? (
 							<LuMonitorOff className="size-3.5" />
 						) : (

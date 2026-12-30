@@ -115,9 +115,11 @@ export function QuestionPage({
 						)}
 					>
 						<PencilLine className="size-[18px] shrink-0 p-0.5 text-muted-foreground" />
+						<span className="sr-only">
+							{textField.description ?? textField.title ?? t`Other`}
+						</span>
 						<input
 							aria-invalid={invalid || undefined}
-							aria-label={textField.description ?? textField.title ?? t`Other`}
 							className="h-6 min-w-0 flex-1 truncate bg-transparent outline-none placeholder:text-muted-foreground"
 							inputMode={
 								field.input === "integer"

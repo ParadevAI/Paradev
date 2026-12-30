@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { ApiError } from "@superset/chats-sync";
 import { TRPCClientError } from "@trpc/client";
-import { toApiError } from "./chatsApi";
+import { createChatsApi, toApiError } from "./chatsApi";
 
 describe("toApiError", () => {
 	test("an error the API answered with becomes an ApiError with its status", () => {
@@ -20,4 +20,18 @@ describe("toApiError", () => {
 		expect(toApiError(wrapped)).toBe(offline);
 		expect(toApiError(offline)).toBe(offline);
 	});
+});
+
+test("a message in a thread names the thread; one in the chat does not", async () => {
+	const mutate = mock(async (_input: { threadId?: string }) => ({}));
+	const client = { chats: { sendMessage: { mutate } } };
+	const api = createChatsApi(client as never, "org-1");
+	const body = { text: "Hi", clientId: "c1" };
+	await api.inThread("thread-1").sendMessage("group-1", body);
+	await api.sendMessage("group-1", body);
+	expect(mutate.mock.calls.map(([input]) => input.threadId)).toEqual([
+		"thread-1",
+		undefined,
+	]);
+	expect(mutate.mock.calls[1]?.[0]).not.toHaveProperty("threadId");
 });

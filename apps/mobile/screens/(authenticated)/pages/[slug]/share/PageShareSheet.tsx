@@ -1,8 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Alert } from "react-native";
+import { errorCopy } from "@/lib/errors";
 import {
 	granteeKey,
 	ShareAccessSheet,
+	shareLoadOf,
 	useShareDirectory,
 } from "@/screens/(authenticated)/components/ShareAccess";
 import { usePageQuery } from "../../hooks/usePages";
@@ -29,6 +32,15 @@ export function PageShareSheet() {
 	const roles = usePageShareRoles();
 	const general = usePageGeneralAccess(slug);
 
+	const changeSharedVersion = (version: number | null) => {
+		setSharedVersion.mutateAsync(version).catch((error: unknown) => {
+			Alert.alert(
+				t({ message: "Could not change the shared version" }),
+				errorCopy(error),
+			);
+		});
+	};
+
 	const owner = access.data?.owner;
 	const canManage =
 		access.data?.canEdit ??
@@ -40,7 +52,7 @@ export function PageShareSheet() {
 		<ShareAccessSheet
 			linkUrl={page.data?.url ?? null}
 			owner={owner ? { ...owner, userId: owner.id } : null}
-			loaded={access.isSuccess}
+			load={shareLoadOf([page, access, sharing])}
 			currentUserId={share.currentUserId}
 			grantees={sharing.data?.grantees ?? []}
 			canManage={canManage}
@@ -55,7 +67,7 @@ export function PageShareSheet() {
 					latestVersion={page.data?.latestVersion ?? null}
 					versions={versions.data ?? []}
 					canManage={canManage}
-					onChange={(version) => setSharedVersion.mutate(version)}
+					onChange={changeSharedVersion}
 				/>
 			}
 			onInvite={() =>

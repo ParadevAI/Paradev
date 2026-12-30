@@ -95,6 +95,35 @@ describe("an asleep pin in an org with no cloud usage left", () => {
 	});
 });
 
+describe("an asleep pin in an org that is starting too many boxes at once", () => {
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({
+			id: "ws_1",
+			organizationId: "org_1",
+			status: "asleep",
+			machineSize: null,
+		}),
+	});
+	stub(plan, { resolveMachineSize: async () => ({ vcpus: 4 }) });
+	stub(meter, { assertMayBoot: async () => {} });
+	stub(wake, {
+		wakeCloudWorkspace: async () => {
+			throw userError({
+				code: "TOO_MANY_REQUESTS",
+				message: "Too many cloud workspaces are starting at once.",
+				i18nKey: "serverError.cloudWorkspace.tooManyStartsAtOnce",
+			});
+		},
+	});
+
+	test("fails retryably as cloud_not_ready, so the run is tried once more", async () => {
+		const failure = await reachablePin("ws_1").catch((err) => err);
+
+		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
+		expect(failure.retryable).toBe(true);
+	});
+});
+
 describe("a sandbox that does not answer", () => {
 	test("is reported as a cloud workspace that was not ready", async () => {
 		const failure = await sandboxAnswer(

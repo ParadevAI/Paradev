@@ -39,7 +39,7 @@ export function storyWorkspace(
 		pendingTransaction: null,
 		isMine: true,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 		...overrides,
 	};
 }

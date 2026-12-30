@@ -19,13 +19,15 @@ import {
 	type TextRow,
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
+import {
+	OLDER_PAGES_KEEP_POSITION,
+	useLoadOlderOnStart,
+} from "../../../hooks/useLoadOlderOnStart";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
-import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
 const ignore = () => {};
 const noOlder = async () => false;
-const OLDER_PAGES_KEEP_POSITION = { data: true, size: true };
 
 export function StoredChatView({
 	workspaceId,

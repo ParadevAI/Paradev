@@ -375,6 +375,33 @@ same_repository() {
 	a="${a%/}"; a="${a%.git}"; b="${b%/}"; b="${b%.git}"
 	[ -n "$a" ] && [ "$a" = "$b" ]
 }
+# A killed git leaves index.lock behind. A live git has its lock open and
+# removes it itself, so remove only a lock that no process has open.
+release_index_lock() {
+	local lock="$1/.git/index.lock" unheld=0 i
+	[ -e "$lock" ] || return 1
+	for i in $(seq 1 100); do
+		[ -e "$lock" ] || return 0
+		if [ -n "$(find -L /proc/[0-9]*/fd -maxdepth 1 -samefile "$lock" -print -quit 2>/dev/null)" ]; then
+			unheld=0
+		elif [ "$((unheld += 1))" -ge 2 ]; then
+			# Seen twice: git closes its lock a moment before it renames it.
+			rm -f "$lock"; stamp "checkout.lock.removed"; return 0
+		fi
+		sleep 0.1
+	done
+	return 1
+}
+# host-service cancels status reads during the checkout, and that kills a
+# git that holds the lock.
+checkout_fetched() {
+	local ws="$1" branch="$2" try
+	for try in 1 2 3; do
+		as_user git -C "$ws" checkout -q -B "$branch" FETCH_HEAD && return 0
+		release_index_lock "$ws" || return 1
+	done
+	return 1
+}
 checkout_one() {
 	local url="$1" branch="$2" path="$3" base="$4"
 	[ -n "$base" ] || base="$branch"
@@ -384,7 +411,7 @@ checkout_one() {
 	local baked
 	baked="$(as_user git -C "$ws" remote get-url origin 2>/dev/null || true)"
 	if same_repository "$baked" "$url" && [ -d "$ws/.git" ]; then
-		if as_user git -C "$ws" fetch -q --depth 1 origin "$base" && as_user git -C "$ws" checkout -q -B "$branch" FETCH_HEAD; then
+		if as_user git -C "$ws" fetch -q --depth 1 origin "$base" && checkout_fetched "$ws" "$branch"; then
 			touch "$marker"; stamp "checkout.fetched ${path} ${branch} from ${base}"; return 0
 		fi
 		# A clone a previous session interrupted leaves a repository that can

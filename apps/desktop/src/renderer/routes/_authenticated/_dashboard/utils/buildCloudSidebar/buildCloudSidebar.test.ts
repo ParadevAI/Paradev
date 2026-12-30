@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildCloudSidebar, isCloudWorkspaceRead } from "./buildCloudSidebar";
+import { buildCloudSidebar } from "./buildCloudSidebar";
 
 describe("buildCloudSidebar", () => {
 	test("shows the boxes you created and hides everyone else's", () => {
@@ -161,29 +161,5 @@ describe("buildCloudSidebar", () => {
 		expect(layout.ungrouped.map((workspace) => workspace.id)).toEqual([
 			"presence",
 		]);
-	});
-});
-
-describe("isCloudWorkspaceRead", () => {
-	test("a box whose agent never notified is read", () => {
-		expect(isCloudWorkspaceRead({ agentStatusAt: null }, undefined)).toBe(true);
-	});
-
-	test("a notification after the last read is unread", () => {
-		expect(
-			isCloudWorkspaceRead(
-				{ agentStatusAt: new Date("2026-09-25T11:50:00Z") },
-				new Date("2026-09-25T11:00:00Z").getTime(),
-			),
-		).toBe(false);
-	});
-
-	test("reading after the notification makes it read", () => {
-		expect(
-			isCloudWorkspaceRead(
-				{ agentStatusAt: new Date("2026-09-25T11:50:00Z") },
-				new Date("2026-09-25T11:55:00Z").getTime(),
-			),
-		).toBe(true);
 	});
 });

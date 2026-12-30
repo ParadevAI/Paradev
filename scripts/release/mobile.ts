@@ -3,8 +3,6 @@
 //
 //   release mobile [--platform ios|android] [--ref <commit>] [--yes]
 //       Runs the EAS release.yml workflow at one commit of main.
-//   release mobile review --whats-new <text> [--build <number>] [--dry-run]
-//       Runs the "Submit iOS for App Review" GitHub workflow.
 
 import { join } from "node:path";
 import { $ } from "bun";
@@ -12,23 +10,14 @@ import { fail, info, repoRoot, success, warn } from "./lib.ts";
 
 const EAS_CLI = "eas-cli@28.2.0";
 const MOBILE_DIR = "apps/mobile";
-const REVIEW_WORKFLOW = "submit-ios-review.yml";
 const PLATFORMS = ["all", "ios", "android"] as const;
 
 type Platform = (typeof PLATFORMS)[number];
 
-export type MobileOptions =
-	| { command: "release"; platform: Platform; ref?: string; yes: boolean }
-	| {
-			command: "review";
-			whatsNew?: string;
-			build?: string;
-			dryRun: boolean;
-	  };
+export type MobileOptions = { platform: Platform; ref?: string; yes: boolean };
 
 const USAGE = `Usage:
-  release mobile [--platform ios|android] [--ref <commit>] [--yes]
-  release mobile review --whats-new <text> [--build <number>] [--dry-run]`;
+  release mobile [--platform ios|android] [--ref <commit>] [--yes]`;
 
 export function parseMobileArgs(argv: string[]): MobileOptions {
 	const args = [...argv];
@@ -39,24 +28,7 @@ export function parseMobileArgs(argv: string[]): MobileOptions {
 		return next;
 	};
 
-	if (args[0] === "review") {
-		args.shift();
-		const options: MobileOptions = { command: "review", dryRun: false };
-		while (args.length > 0) {
-			const arg = args.shift();
-			if (arg === "--whats-new") options.whatsNew = value(arg);
-			else if (arg === "--build") options.build = value(arg);
-			else if (arg === "--dry-run") options.dryRun = true;
-			else throw new Error(`Unknown option: ${arg}\n${USAGE}`);
-		}
-		return options;
-	}
-
-	const options: MobileOptions = {
-		command: "release",
-		platform: "all",
-		yes: false,
-	};
+	const options: MobileOptions = { platform: "all", yes: false };
 	while (args.length > 0) {
 		const arg = args.shift();
 		if (arg === "--platform") {
@@ -83,10 +55,7 @@ export function mobileVersion(appConfig: string): string {
 	return version;
 }
 
-async function release(
-	root: string,
-	options: Extract<MobileOptions, { command: "release" }>,
-): Promise<void> {
+async function release(root: string, options: MobileOptions): Promise<void> {
 	await $`git fetch origin main`.cwd(root).quiet();
 	const ref = options.ref ?? "origin/main";
 	const resolved = await $`git rev-parse --verify --quiet ${`${ref}^{commit}`}`
@@ -121,29 +90,7 @@ async function release(
 		join(root, MOBILE_DIR),
 	);
 	success(
-		"Started. When the iOS build has processed: bun run release mobile review --whats-new <text>",
-	);
-}
-
-async function review(
-	root: string,
-	options: Extract<MobileOptions, { command: "review" }>,
-): Promise<void> {
-	const whatsNew =
-		options.whatsNew ??
-		(process.stdin.isTTY ? prompt("What's New in this version:") : null);
-	if (!whatsNew) fail("Pass --whats-new <text>.");
-
-	const fields = [
-		"-f",
-		`whats_new=${whatsNew}`,
-		"-f",
-		`dry_run=${options.dryRun}`,
-		...(options.build ? ["-f", `build=${options.build}`] : []),
-	];
-	await $`gh workflow run ${REVIEW_WORKFLOW} --ref main ${fields}`.cwd(root);
-	success(
-		`Started ${options.dryRun ? "a dry run of " : ""}Submit iOS for App Review. It waits for approval on the mobile-release environment: gh run list --workflow=${REVIEW_WORKFLOW}`,
+		"Started. When the iOS build has processed, submit it for review in App Store Connect (apps/mobile/RELEASE.md).",
 	);
 }
 
@@ -154,7 +101,5 @@ export async function runMobile(argv: string[]): Promise<void> {
 	} catch (error) {
 		fail((error as Error).message);
 	}
-	const root = await repoRoot();
-	if (options.command === "review") await review(root, options);
-	else await release(root, options);
+	await release(await repoRoot(), options);
 }

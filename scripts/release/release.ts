@@ -22,8 +22,6 @@ Commands:
       Patch the CLI and host-service on the current desktop minor line.
   mobile [--platform ios|android] [--ref <commit>] [--yes]
       Builds iOS and Android on EAS; iOS to TestFlight, Android to Play production.
-  mobile review --whats-new <text> [--build <number>] [--dry-run]
-      Sends the uploaded iOS build to App Review.
   check
       Verify versions are unified (exit 1 on drift).
 

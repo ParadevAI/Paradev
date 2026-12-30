@@ -19,13 +19,21 @@ const ReplyParams = Type.Object({
 });
 
 const POSTED =
-	"Posted: that's your reply, and people in the chat can see it now. You're done: end the turn without more text (it isn't shown to anyone).";
+	"Posted: that's your reply, and people in the chat can see it now.";
+const END = "end the turn without more text (it isn't shown to anyone).";
+
+const postedText = (openEvents: string[]) =>
+	openEvents.length === 0
+		? `${POSTED} You're done: ${END}`
+		: `${POSTED} These events of this turn still have no report: ${openEvents.join(", ")}. Call \`report_event\` once for each, then ${END}`;
 
 /**
  * The `reply` tool: the only way a Dev says something in the chat as its answer to a message. Its final text isn't
  * posted, so not calling it is staying quiet. The Dev's own tool, in its chat sessions only: subagents can't post.
  */
-export function replyExtension(chat: Pick<ChatActions, "reply">) {
+export function replyExtension(
+	chat: Pick<ChatActions, "reply" | "openEvents">,
+) {
 	return (pi: ExtensionAPI) => {
 		pi.registerTool({
 			name: "reply",
@@ -43,8 +51,10 @@ export function replyExtension(chat: Pick<ChatActions, "reply">) {
 						"The reply is empty: to stay quiet, don't call reply",
 					);
 				await chat.reply(text, params.replyTo?.trim() || undefined, toolCallId);
+				// The reply is posted: an error here would make the model post it again.
+				const open = await chat.openEvents?.().catch(() => []);
 				return {
-					content: [{ type: "text" as const, text: POSTED }],
+					content: [{ type: "text" as const, text: postedText(open ?? []) }],
 					details: undefined,
 				};
 			},

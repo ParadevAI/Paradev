@@ -1,57 +1,58 @@
 import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
 import { LuArchive, LuInfo } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
+import { cloudRowDisplayState } from "renderer/routes/_authenticated/_dashboard/utils/cloudRowDisplayState";
 
 interface CloudWorkspaceStatusProps {
 	workspace: Pick<
 		CloudWorkspaceRow,
-		"status" | "agentStatus" | "agentStatusAt"
+		"status" | "failureReason" | "agentStatus" | "agentStatusAt"
 	>;
-	isRead: boolean;
+	seenAt: number | undefined;
 	now?: Date;
 }
 
 export function CloudWorkspaceStatus({
 	workspace,
-	isRead,
+	seenAt,
 	now,
 }: CloudWorkspaceStatusProps) {
 	const { t } = useLingui();
 	const { formatAge } = useFormat();
+	const { sandbox, agentStatus } = cloudRowDisplayState(workspace, { seenAt });
 
-	if (workspace.status === "provisioning") {
+	if (sandbox?.status === "provisioning") {
 		return (
 			<span
 				role="img"
-				aria-label={t({ message: "Creating the sandbox" })}
+				aria-label={t(sandbox.label)}
 				className="flex text-muted-foreground"
 			>
 				<WaveSpinner />
 			</span>
 		);
 	}
-	if (isArchivedCloudWorkspaceStatus(workspace.status)) {
+	if (sandbox?.status === "archived") {
 		return (
 			<LuArchive
 				role="img"
-				aria-label={t({ message: "Archived" })}
+				aria-label={t(sandbox.label)}
 				className="size-3.5 text-muted-foreground"
 			/>
 		);
 	}
-	if (workspace.status === "failed") {
+	if (sandbox?.status === "failed") {
 		return (
 			<LuInfo
 				role="img"
-				aria-label={t({ message: "Sandbox stopped responding" })}
+				aria-label={t(sandbox.label)}
 				className="size-3.5 text-red-400"
 			/>
 		);
 	}
-	switch (workspace.agentStatus) {
+	switch (agentStatus) {
 		case "permission":
 			return (
 				<span
@@ -82,15 +83,13 @@ export function CloudWorkspaceStatus({
 				</span>
 			);
 		case "review":
-			if (!isRead) {
-				return (
-					<span
-						role="img"
-						aria-label={t({ message: "Agent finished" })}
-						className="size-1.5 rounded-full bg-success"
-					/>
-				);
-			}
+			return (
+				<span
+					role="img"
+					aria-label={t({ message: "Agent finished" })}
+					className="size-1.5 rounded-full bg-success"
+				/>
+			);
 	}
 	if (!workspace.agentStatusAt) return null;
 	return (

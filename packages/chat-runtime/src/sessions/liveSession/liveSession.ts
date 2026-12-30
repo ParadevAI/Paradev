@@ -11,6 +11,7 @@ import {
 	type DiscoverSessionsResult,
 	type DurableEvent,
 	type Envelope,
+	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
 	type SessionState,
@@ -717,6 +718,8 @@ export class LiveSession {
 				queuePausedByShutdown: false,
 			});
 		}
+		if (this.sessionState.goal?.status === "active")
+			void this.controlGoal("pause").catch(() => false);
 		this.options.adapter.cancelTurn();
 	}
 
@@ -762,6 +765,10 @@ export class LiveSession {
 			this.options.adapter.stopBackgroundTask?.(taskId) ??
 			Promise.resolve(false)
 		);
+	}
+
+	controlGoal(action: GoalAction): Promise<boolean> {
+		return this.options.adapter.controlGoal?.(action) ?? Promise.resolve(false);
 	}
 
 	steerSubagent(taskId: string, content: UserContent[]): Promise<boolean> {

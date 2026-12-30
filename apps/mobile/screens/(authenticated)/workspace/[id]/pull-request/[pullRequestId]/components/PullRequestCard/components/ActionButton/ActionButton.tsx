@@ -1,10 +1,12 @@
 import { ActivityIndicator, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import {
 	type ActionId,
 	actionEmphasis,
 } from "../../../../utils/pullRequestState";
+import { spinnerColor } from "./utils/spinnerColor";
 
 /**
  * Colour comes from what the action is, not where it sits in the stack: green
@@ -22,6 +24,7 @@ export function ActionButton({
 	busy?: boolean;
 	onPress: () => void;
 }) {
+	const theme = useTheme();
 	const emphasis = actionEmphasis(action);
 	const surface =
 		emphasis === "merge"
@@ -52,7 +55,9 @@ export function ActionButton({
 			onPress={onPress}
 		>
 			{busy ? (
-				<ActivityIndicator color={emphasis === "merge" ? "#fff" : "#111"} />
+				<ActivityIndicator
+					color={spinnerColor(emphasis, theme.secondaryForeground)}
+				/>
 			) : (
 				<Text className={cn("font-medium text-[15px]", ink)} numberOfLines={1}>
 					{label}

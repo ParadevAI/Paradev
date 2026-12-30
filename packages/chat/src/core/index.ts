@@ -4,6 +4,7 @@ export * from "./coalesce";
 export * from "./composerAnswer/composerAnswer";
 export * from "./config/sessionSelections";
 export * from "./continuePrompt/continuePrompt";
+export * from "./goalCommand/goalCommand";
 export * from "./harness/harness";
 export * from "./markdown/chatImagePath";
 export * from "./markdown/fenceState";

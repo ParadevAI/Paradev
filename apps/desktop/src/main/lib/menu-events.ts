@@ -13,6 +13,18 @@ export interface OpenSettingsEvent {
 	section?: SettingsSection;
 }
 
+export type NewWindowSource =
+	| "menu"
+	| "shortcut"
+	| "command_palette"
+	| "organization_menu"
+	| "desktop_entry";
+
+export interface NewWindowEvent {
+	source: NewWindowSource;
+	orgId?: string | null;
+}
+
 const SUBSCRIBERS_PER_WINDOW = 5;
 const WINDOW_CEILING = 20;
 

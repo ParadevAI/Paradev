@@ -109,3 +109,25 @@ export const ToolFailed: Story = {
 		],
 	},
 };
+
+/** A tool row whose subject is wider than the screen. */
+export const LongToolSubject: Story = {
+	args: {
+		entries: [
+			{
+				id: "1",
+				role: "user",
+				text: "What did the relay agent say?",
+				final: true,
+			},
+			{
+				id: "2",
+				role: "tool",
+				name: "read_session",
+				subject:
+					"Fix the relay reconnect loop when the host sleeps on a metered network",
+				status: "done",
+			},
+		],
+	},
+};

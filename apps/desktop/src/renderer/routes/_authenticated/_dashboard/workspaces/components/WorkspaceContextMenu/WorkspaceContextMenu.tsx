@@ -96,6 +96,7 @@ export function WorkspaceContextMenu({
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
 	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
+	const hasSidebarItem = !workspace.isInSidebar || canRemoveFromSidebar;
 
 	// Opening the row is looking at it: the finished-unread mark clears the
 	// same way it does from the sidebar. Written once the navigation has
@@ -107,12 +108,6 @@ export function WorkspaceContextMenu({
 		notifications.clearManualUnread(workspace.id);
 		for (const terminal of workspace.seenMarks.terminals) {
 			notifications.markTerminalSeen(terminal.terminalId, terminal.lastEventAt);
-		}
-		if (workspace.seenMarks.reportedAt !== null) {
-			notifications.markWorkspaceSeen(
-				workspace.id,
-				workspace.seenMarks.reportedAt,
-			);
 		}
 	}, [workspace.id, workspace.seenMarks]);
 
@@ -306,7 +301,8 @@ export function WorkspaceContextMenu({
 							<LuLink className="size-4" />
 							<Trans>Copy link</Trans>
 						</ContextMenuItem>
-						{workspace.sandboxStatus === null ? (
+						{workspace.sandbox === null ||
+						workspace.sandbox.status === "asleep" ? (
 							<ContextMenuItem onSelect={handleSaveAsEnvironment}>
 								<LuBox className="size-4" />
 								<Trans>Save as environment</Trans>
@@ -317,23 +313,25 @@ export function WorkspaceContextMenu({
 				{isArchived ? null : (
 					<>
 						<ContextMenuSeparator />
-						{workspace.isInSidebar ? (
-							canRemoveFromSidebar ? (
-								<ContextMenuItem
-									onSelect={removeFromSidebar}
-									disabled={isCurrentRoute}
-								>
-									<LuPanelLeftClose className="size-4" />
-									<Trans>Hide from Sidebar</Trans>
-								</ContextMenuItem>
-							) : null
-						) : (
-							<ContextMenuItem onSelect={addToSidebar}>
-								<LuPanelLeftOpen className="size-4" />
-								<Trans>Show on Sidebar</Trans>
-							</ContextMenuItem>
-						)}
-						<ContextMenuSeparator />
+						{hasSidebarItem ? (
+							<>
+								{workspace.isInSidebar ? (
+									<ContextMenuItem
+										onSelect={removeFromSidebar}
+										disabled={isCurrentRoute}
+									>
+										<LuPanelLeftClose className="size-4" />
+										<Trans>Hide from Sidebar</Trans>
+									</ContextMenuItem>
+								) : (
+									<ContextMenuItem onSelect={addToSidebar}>
+										<LuPanelLeftOpen className="size-4" />
+										<Trans>Show on Sidebar</Trans>
+									</ContextMenuItem>
+								)}
+								<ContextMenuSeparator />
+							</>
+						) : null}
 						<ContextMenuItem onSelect={archive}>
 							<LuArchive className="size-4" />
 							<Trans>Archive</Trans>

@@ -41,3 +41,9 @@ export const ACTIVITY: TaskActivity[] = [
 		at: "2026-10-10T10:30:00.000Z",
 	},
 ];
+
+export const LABELS = [
+	{ id: "l-bookings", name: "bookings", color: "#4F8DF7" },
+	{ id: "l-travel", name: "travel", color: "#2F9E6E" },
+	{ id: "l-urgent", name: "urgent", color: "#E5484D" },
+];

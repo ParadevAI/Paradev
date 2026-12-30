@@ -36,6 +36,7 @@ import {
 } from "@superset/dev-runtime/subagents";
 import type { SubagentFolders } from "@superset/dev-runtime/subagentTools";
 import { and, asc, count, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { inPlace, type Place } from "../threads/place";
 import { recordUsage, spentTodaySql } from "./box-api";
 import type { BoxClaims } from "./box-auth";
 import { devBoxClient } from "./box-exec";
@@ -69,9 +70,8 @@ const STALE_HELPER_MS =
 	60_000;
 
 /** The Dev's turn that starts or messages a helper, in the session it runs in. */
-export interface HelperParent {
+export interface HelperParent extends Place {
 	agentId: string;
-	groupId: string;
 	sessionId: string;
 	turnId: string;
 	userId: string | null;
@@ -114,8 +114,8 @@ function helperLog(deps: TurnDeps, sessionId: string): SessionLogClient {
 	return fn.sessionLog(sessionId);
 }
 
-/** The Dev's helper sessions, in a chat when it is given. */
-export const helperSessionsOf = (agentId: string, groupId?: string) =>
+/** The Dev's helper sessions, in one place when it is given. */
+export const helperSessionsOf = (agentId: string, place?: Place) =>
 	db
 		.select({ id: chatsSessions.id })
 		.from(chatsSessions)
@@ -123,7 +123,7 @@ export const helperSessionsOf = (agentId: string, groupId?: string) =>
 			and(
 				eq(chatsSessions.agentId, agentId),
 				eq(chatsSessions.kind, "helper"),
-				groupId ? eq(chatsSessions.groupId, groupId) : undefined,
+				place ? inPlace(chatsSessions, place) : undefined,
 			),
 		);
 
@@ -196,6 +196,7 @@ export async function startHelper(
 			id,
 			agentId: parent.agentId,
 			groupId: parent.groupId,
+			threadId: parent.threadId,
 			kind: "helper",
 			parentSessionId: parent.sessionId,
 		});
@@ -249,7 +250,7 @@ export async function messageHelper(
 							eq(chatsHelpers.sessionId, input.id),
 							inArray(
 								chatsHelpers.sessionId,
-								helperSessionsOf(parent.agentId, parent.groupId),
+								helperSessionsOf(parent.agentId, parent),
 							),
 						),
 					)
@@ -312,6 +313,7 @@ function helperRun(
 	return {
 		agentId: parent.agentId,
 		groupId: parent.groupId,
+		threadId: parent.threadId,
 		sessionId: helper.id,
 		type: helper.type,
 		turnId: runId,
@@ -414,7 +416,7 @@ const STOPPED = "its run stopped";
 const AT_LIMIT =
 	"it reached its limit of steps or time. `send_message` to it lets it go on with everything it did";
 
-type LostHelper = HelperRow & { agentId: string; groupId: string };
+type LostHelper = HelperRow & { agentId: string } & Place;
 
 /** Marks lost the Dev's helpers that stayed running with no run to take them, or whose run died. */
 async function markLostHelpers(
@@ -443,7 +445,11 @@ async function markLostHelpers(
 		.returning();
 	if (lost.length === 0) return [];
 	const sessions = await tx
-		.select({ id: chatsSessions.id, groupId: chatsSessions.groupId })
+		.select({
+			id: chatsSessions.id,
+			groupId: chatsSessions.groupId,
+			threadId: chatsSessions.threadId,
+		})
 		.from(chatsSessions)
 		.where(
 			inArray(
@@ -451,13 +457,15 @@ async function markLostHelpers(
 				lost.map((helper) => helper.sessionId),
 			),
 		);
-	return lost.map((helper) => ({
-		...helper,
-		agentId,
-		groupId:
-			sessions.find((session) => session.id === helper.sessionId)?.groupId ??
-			"",
-	}));
+	return lost.map((helper) => {
+		const session = sessions.find((row) => row.id === helper.sessionId);
+		return {
+			...helper,
+			agentId,
+			groupId: session?.groupId ?? "",
+			threadId: session?.threadId ?? null,
+		};
+	});
 }
 
 /** How a helper's last run ended, from its closed row and the result in its log. */
@@ -502,39 +510,38 @@ export function agentRunOf(
 	};
 }
 
-/** The person whose turn started a job, who is charged for its notice turn. */
-async function userOfTurn(turnId: string | null): Promise<string | null> {
-	if (!turnId) return null;
-	const [turn] = await db
-		.select({ userId: chatsTurns.userId })
-		.from(chatsTurns)
-		.where(eq(chatsTurns.id, turnId));
-	return turn?.userId ?? null;
+/** Whose turn started a job, who is charged for its notice turn, and the thread the turn was in. */
+async function startOfJob(
+	turnId: string | null,
+): Promise<{ userId: string | null; threadId: string | null }> {
+	const [turn] = turnId
+		? await db
+				.select({ userId: chatsTurns.userId, threadId: chatsTurns.threadId })
+				.from(chatsTurns)
+				.where(eq(chatsTurns.id, turnId))
+		: [];
+	return turn ?? { userId: null, threadId: null };
 }
 
 /**
- * A notice turn in the chat of the work's session, with Claude Code's `<task-notification>`; `userId` is charged for it.
+ * A notice turn in the place of the work's session, with Claude Code's `<task-notification>`; `userId` is charged for it.
  * One that could not be stored throws, so its step sends it again. One that did not start has told the chat already.
  */
 async function noticeTurn(
 	deps: TurnDeps,
-	work: { id: string; agentId: string; groupId: string; userId: string | null },
+	work: { id: string; agentId: string; userId: string | null } & Place,
 	text: string,
 	runtime?: ReturnType<typeof runtimeForTurn>,
 ): Promise<void> {
-	await enqueueNoticeTurn(
-		deps,
-		{ agentId: work.agentId, groupId: work.groupId, userId: work.userId },
-		text,
-		runtime,
-		null,
-	).catch((error: unknown) => {
-		if (!(error instanceof TurnNotStarted)) throw error;
-		console.error(
-			`[chats] work ${work.id} of ${work.agentId}: no notice:`,
-			error,
-		);
-	});
+	await enqueueNoticeTurn(deps, work, text, runtime, null).catch(
+		(error: unknown) => {
+			if (!(error instanceof TurnNotStarted)) throw error;
+			console.error(
+				`[chats] work ${work.id} of ${work.agentId}: no notice:`,
+				error,
+			);
+		},
+	);
 }
 
 /** A notice turn for a job, charged to the person whose turn started it. */
@@ -546,7 +553,7 @@ export async function sendTaskNotice(
 ): Promise<void> {
 	await noticeTurn(
 		deps,
-		{ ...job, userId: await userOfTurn(job.turnId) },
+		{ ...job, ...(await startOfJob(job.turnId)) },
 		text,
 		runtime,
 	);
@@ -635,6 +642,7 @@ export async function runHelperStep(
 	const claims: BoxClaims = {
 		agentId: run.agentId,
 		groupId: run.groupId,
+		threadId: run.threadId ?? null,
 		userId: run.userId,
 		turnId: run.parentTurnId,
 	};
@@ -850,7 +858,10 @@ export async function endHelper(
 	if (box) await scheduleIdleStop(deps, run.agentId);
 	const [[session], unread] = await Promise.all([
 		db
-			.select({ parentSessionId: chatsSessions.parentSessionId })
+			.select({
+				parentSessionId: chatsSessions.parentSessionId,
+				threadId: chatsSessions.threadId,
+			})
 			.from(chatsSessions)
 			.where(eq(chatsSessions.id, run.sessionId)),
 		takeHelperMessages(log),
@@ -861,6 +872,7 @@ export async function endHelper(
 			id: run.sessionId,
 			agentId: run.agentId,
 			groupId: run.groupId,
+			threadId: session?.threadId ?? null,
 			userId: closed.userId,
 		},
 		noticeText(

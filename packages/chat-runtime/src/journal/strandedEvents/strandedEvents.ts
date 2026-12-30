@@ -75,6 +75,7 @@ export function strandedEvents(
 				status: "idle",
 				backgroundTasks: [],
 				awaitingBackground: false,
+				goal: undefined,
 			},
 		});
 	}

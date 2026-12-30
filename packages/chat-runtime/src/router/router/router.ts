@@ -2,6 +2,7 @@ import {
 	backgroundSubagentInputSchema,
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
+	controlGoalInputSchema,
 	createSessionInputSchema,
 	cursorSchema,
 	discoverSessionsInputSchema,
@@ -170,6 +171,12 @@ export function createChatRouter(
 			.input(stopBackgroundTaskInputSchema)
 			.mutation(({ input }) =>
 				guarded(() => runtime.commands.stopBackgroundTask(input)),
+			),
+
+		controlGoal: t.procedure
+			.input(controlGoalInputSchema)
+			.mutation(({ input }) =>
+				guarded(() => runtime.commands.controlGoal(input)),
 			),
 
 		steerSubagent: t.procedure

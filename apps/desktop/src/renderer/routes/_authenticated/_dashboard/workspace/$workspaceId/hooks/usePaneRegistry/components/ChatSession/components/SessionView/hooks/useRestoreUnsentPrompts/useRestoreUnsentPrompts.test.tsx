@@ -65,6 +65,7 @@ test("stopped-session replacement preserves unsent text without flushing on tran
 		resumeQueue: async () => {},
 		cancelTurn: async () => {},
 		stopBackgroundTask: async () => false,
+		controlGoal: async () => false,
 		steerSubagent: async () => "unsupported",
 		backgroundSubagent: async () => "unsupported",
 		respondToApproval: async () => {},

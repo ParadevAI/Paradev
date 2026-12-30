@@ -3,14 +3,14 @@ import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
 import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { and, eq, isNull, lt, or, type SQL, sql } from "drizzle-orm";
-import { controlTags, logControl } from "../../lib/control-log";
-import { nudge } from "../../lib/realtime";
+import { controlTags } from "../../lib/control-log";
 import { stopSandbox } from "../../lib/sandbox";
 import { settleWorkspaceNow } from "./meter";
 import { nextSandboxNameFor } from "./provision";
 import { ARCHIVE_GRACE_SECONDS, reapWorkspaceFiles } from "./reap";
 import { recordBootEnd } from "./sandbox-sleep";
 import { anyOf, teardownBox } from "./teardown";
+import { failCloudWorkspace } from "./transition";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -173,26 +173,26 @@ export async function retireWorkspace(
 		console.error(`[cloud-workspace] ${row.id} final settle failed`, error),
 	);
 	const failAs = WAIT[row.status].failAs;
-	const [retired] = await db
-		.update(cloudWorkspaces)
-		.set({
-			...(failAs && {
-				status: "failed" as const,
-				failureReason: failAs,
-				failedAt: new Date(now),
-				sandboxUrl: null,
-			}),
-			providerSandboxId: nextSandboxNameFor(row.id),
-			workspaceDrive: null,
-		})
-		.where(due)
-		.returning({ id: cloudWorkspaces.id });
+	const retire = {
+		providerSandboxId: nextSandboxNameFor(row.id),
+		workspaceDrive: null,
+	};
+	const retired = failAs
+		? await failCloudWorkspace({
+				scope,
+				where: due,
+				set: { ...retire, sandboxUrl: null },
+				reason: failAs,
+			})
+		: (
+				await db
+					.update(cloudWorkspaces)
+					.set(retire)
+					.where(due)
+					.returning({ id: cloudWorkspaces.id })
+			).length > 0;
 	if (!retired) return false;
 	if (row.status === "archived") await reapWorkspaceFiles(row.id);
-	if (failAs) {
-		logControl("workspace.failed", scope, { "failure.reason": failAs }, "warn");
-		nudge(row.organizationId, "cloud_workspaces");
-	}
 	return (
 		(await teardownBox(row.providerSandboxId, row.workspaceDrive)) || "left"
 	);

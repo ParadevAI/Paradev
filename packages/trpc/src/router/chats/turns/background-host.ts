@@ -1,5 +1,5 @@
 import { db, dbWs } from "@superset/db/client";
-import { chatsAgents, chatsJobs } from "@superset/db/schema";
+import { chatsAgents, chatsJobs, chatsTurns } from "@superset/db/schema";
 import type {
 	BackgroundHost,
 	TaskKind,
@@ -7,7 +7,8 @@ import type {
 	TaskStatus,
 } from "@superset/dev-runtime/background";
 import { BOX_DIRS } from "@superset/dev-runtime/boxClient";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
+import type { Place } from "../threads/place";
 import { boxClientIfUp } from "./box-exec";
 import type { TurnDeps } from "./engine";
 
@@ -49,9 +50,8 @@ export function taskRecord(row: JobRow): TaskRecord {
 }
 
 /** The step that runs the tools: the Dev, its chat, the turn and the session. */
-export interface BackgroundScope {
+export interface BackgroundScope extends Place {
 	agentId: string;
-	groupId: string;
 	turnId: string;
 	sessionId: string;
 }
@@ -76,9 +76,17 @@ export function backgroundHost(
 	deps: TurnDeps,
 	scope: BackgroundScope,
 ): BackgroundHost {
+	// A job is in its turn's place; one whose turn is gone is in the main conversation.
+	const inThread = db
+		.select({ threadId: chatsTurns.threadId })
+		.from(chatsTurns)
+		.where(eq(chatsTurns.id, chatsJobs.turnId));
 	const inChat = and(
 		eq(chatsJobs.agentId, scope.agentId),
 		eq(chatsJobs.groupId, scope.groupId),
+		scope.threadId === null
+			? sql`(${inThread}) is null`
+			: sql`(${inThread}) = ${scope.threadId}`,
 	);
 	const find = async (ref: string) => {
 		if (!UUID.test(ref)) return undefined;

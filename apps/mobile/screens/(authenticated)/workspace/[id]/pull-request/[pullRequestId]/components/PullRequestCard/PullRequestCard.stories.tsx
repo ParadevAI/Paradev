@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
 import { Text } from "@/components/ui/text";
+import type { ActionId } from "../../utils/pullRequestState";
 import { SCENARIOS, type ScenarioName } from "../fixtures";
 import { PullRequestCard } from "./PullRequestCard";
 
@@ -10,11 +11,11 @@ import { PullRequestCard } from "./PullRequestCard";
  * component with its own stories, so what you see here is only what the card
  * draws.
  */
-function Scenario({ name, busy }: { name: ScenarioName; busy?: boolean }) {
+function Scenario({ name, busy }: { name: ScenarioName; busy?: ActionId }) {
 	const scenario = SCENARIOS[name];
 	return (
 		<PullRequestCard
-			busyAction={busy ? "merge" : null}
+			busyAction={busy ?? null}
 			capabilities={scenario.capabilities}
 			checks={scenario.checks}
 			mergeability={scenario.mergeability}
@@ -33,7 +34,7 @@ const meta = {
 	parameters: { fullBleed: true },
 	argTypes: { name: { control: "select", options: Object.keys(SCENARIOS) } },
 	render: ({ name, busy }) => <Scenario busy={busy} name={name} />,
-} satisfies Meta<{ name: ScenarioName; busy?: boolean }>;
+} satisfies Meta<{ name: ScenarioName; busy?: ActionId }>;
 
 export default meta;
 
@@ -91,7 +92,7 @@ export const WaitingForReview: Story = {
 	args: { name: "openWaitingForReview" },
 };
 export const ReadyWithoutChecks: Story = { args: { name: "openReadyNoCi" } };
-export const Merging: Story = { args: { name: "merging", busy: true } };
+export const Merging: Story = { args: { name: "merging", busy: "merge" } };
 export const Merged: Story = { args: { name: "merged" } };
 export const Closed: Story = { args: { name: "closed" } };
 export const QueuedToMerge: Story = { args: { name: "queued" } };
@@ -100,3 +101,31 @@ export const MergeabilityStillComputing: Story = {
 	args: { name: "mergeabilityPending" },
 };
 export const MoreReviewersThanFit: Story = { args: { name: "manyReviewers" } };
+
+export const ChangesRequested: Story = {
+	args: { name: "openChangesRequested" },
+};
+export const UnresolvedConversations: Story = {
+	args: { name: "openUnresolvedConversations" },
+};
+export const CheckNeedsAction: Story = {
+	args: { name: "openCheckNeedsAction" },
+};
+export const ChecksSkipped: Story = { args: { name: "openChecksSkipped" } };
+export const ReviewDismissed: Story = {
+	args: { name: "openReviewDismissed" },
+};
+/** The viewer has no merge right, so the card has no button. */
+export const ReadyWithoutMergeRight: Story = {
+	args: { name: "openReadyCannotMerge" },
+};
+export const ClosedWithoutReopen: Story = {
+	args: { name: "closedCannotReopen" },
+};
+export const MarkingReady: Story = {
+	args: { name: "draftReadyForReview", busy: "mark-ready" },
+};
+/** The failure is on its way to an agent. */
+export const AskingAgentToFixChecks: Story = {
+	args: { name: "openOneCheckFailed", busy: "ask-fix-checks" },
+};

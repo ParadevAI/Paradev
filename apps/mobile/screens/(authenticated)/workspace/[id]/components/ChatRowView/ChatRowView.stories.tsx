@@ -142,6 +142,21 @@ export const ReasoningDone: Story = {
 	args: { row: itemRow(REASONING_DONE), text: REASONING_TEXT },
 };
 
+/** The thought has started and no text has arrived. */
+export const ReasoningStarted: Story = {
+	args: {
+		row: itemRow({ ...REASONING_DONE, completedAtMs: undefined, text: "" }),
+	},
+};
+
+/** A finished thought that rounds to 0 seconds still reads "Thinking...". */
+export const ReasoningUnderHalfASecond: Story = {
+	args: {
+		row: itemRow({ ...REASONING_DONE, completedAtMs: STARTED_AT_MS + 400 }),
+		text: REASONING_TEXT,
+	},
+};
+
 export const ToolCall: Story = { args: { row: itemRow(READ_ROUTER) } };
 
 export const ToolRun: Story = {

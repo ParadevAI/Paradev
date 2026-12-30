@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
+import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
+	type HostReadStatus,
+	hostReadStatus,
+} from "../../utils/hostReadStatus";
+import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
 
 const HISTORY_REFETCH_MS = 60_000;
 
@@ -35,14 +36,12 @@ export function getWorkspacePullRequestsQueryKey(workspaceId: string | null) {
  * first. The host is the thing that watches the branch, so this needs no
  * cloud GitHub integration and no branch reconstruction.
  */
-export function useWorkspacePullRequests(
-	workspaceId: string | null,
-): WorkspacePullRequest[] {
-	const { host } = useWorkspaceHost(workspaceId);
-	const hostUrl =
-		host?.isOnline === true
-			? hostServiceUrl(host.organizationId, host.machineId)
-			: null;
+export function useWorkspacePullRequestHistory(workspaceId: string | null): {
+	pullRequests: WorkspacePullRequest[];
+	status: HostReadStatus;
+	refetch: () => Promise<unknown>;
+} {
+	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(workspaceId);
 
 	const query = useQuery({
 		queryKey: getWorkspacePullRequestsQueryKey(workspaceId),
@@ -61,7 +60,7 @@ export function useWorkspacePullRequests(
 		},
 	});
 
-	return useMemo(
+	const pullRequests = useMemo(
 		() =>
 			(query.data ?? []).map(
 				(entry): WorkspacePullRequest => ({
@@ -81,6 +80,23 @@ export function useWorkspacePullRequests(
 			),
 		[query.data],
 	);
+	return {
+		pullRequests,
+		status: hostReadStatus({
+			hostUrl,
+			isResolving,
+			hasData: query.data !== undefined,
+			hasFailed: query.errorUpdatedAt > 0,
+		}),
+		refetch: hostUrl === null ? retryHost : query.refetch,
+	};
+}
+
+/** The rows alone, for surfaces that show nothing until there is a pull request. */
+export function useWorkspacePullRequests(
+	workspaceId: string | null,
+): WorkspacePullRequest[] {
+	return useWorkspacePullRequestHistory(workspaceId).pullRequests;
 }
 
 /**

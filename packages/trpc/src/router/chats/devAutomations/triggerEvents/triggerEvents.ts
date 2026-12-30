@@ -61,6 +61,8 @@ export interface TriggerEventRow {
 	note: string | null;
 	link: string | null;
 	messageId: string | null;
+	/** The thread it went to; null in the main chat. */
+	threadId: string | null;
 	taskId: string | null;
 }
 
@@ -218,6 +220,7 @@ const turnColumns = {
 	superseded: chatsTurns.superseded,
 	startedAt: chatsTurns.startedAt,
 	endedAt: chatsTurns.endedAt,
+	threadId: chatsTurns.threadId,
 };
 
 async function runRows(
@@ -239,6 +242,7 @@ async function runRows(
 			turn: turnColumns,
 			message: {
 				id: chatsMessages.id,
+				threadId: chatsMessages.threadId,
 				event: chatsMessages.event,
 				status: chatsMessages.eventStatus,
 				note: chatsMessages.eventNote,
@@ -292,6 +296,7 @@ async function runRows(
 				...outcomeOf(message, run),
 				link: message?.event?.url ?? event?.url ?? null,
 				messageId: message?.id ?? null,
+				threadId: message?.threadId ?? turn?.threadId ?? null,
 				taskId: null,
 				run: {
 					status: run.status,
@@ -420,6 +425,7 @@ async function commentRows(ids: string[]): Promise<TriggerEventDetailRow[]> {
 				? `${env.NEXT_PUBLIC_WEB_URL}/tasks/${row.task.slug}`
 				: null,
 			messageId: null,
+			threadId: turn.threadId,
 			taskId: row.task?.id ?? null,
 			run: {
 				status: run.status,

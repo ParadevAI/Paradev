@@ -4,7 +4,6 @@ import { useZoomFactor } from "renderer/hooks/useZoomFactor";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { COLLAPSED_WORKSPACE_SIDEBAR_WIDTH } from "renderer/stores/workspace-sidebar-state";
 import { NavigationControls } from "../NavigationControls";
-import { OfflineBadge } from "../OfflineBadge";
 import { PortsDropdown } from "../PortsDropdown";
 import { SidebarToggle } from "../SidebarToggle";
 import {
@@ -47,7 +46,6 @@ export function WindowChrome({ className }: { className?: string }) {
 					<SidebarToggle />
 					<NavigationControls />
 					<PortsDropdown align="start" />
-					<OfflineBadge />
 				</ZoomStable>
 			</div>
 		</div>

@@ -18,8 +18,11 @@ export function stateCacheText(state: ChatState): string {
 				{ ...o, loading: false },
 			]),
 		);
+	// Threads are read anew at each start: a kept one would show work that ended long ago as running.
+	const { threads, threadMessages, olderThreads, threadEvents, ...chats } =
+		state;
 	const kept: ChatState = {
-		...state,
+		...chats,
 		messages: state.messages.filter((m) => !isLocalId(m.id)),
 		tasks: state.tasks.filter((t) => !isLocalId(t.id)),
 		apps: state.apps.filter((a) => !isLocalId(a.id)),
