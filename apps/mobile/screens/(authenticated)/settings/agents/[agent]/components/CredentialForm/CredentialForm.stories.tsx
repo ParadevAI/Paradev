@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
+import { API_KEY_PROVIDERS } from "@superset/shared/agent-credentials";
 import { View } from "react-native";
 import { action } from "storybook/actions";
-import { SIGN_IN_AGENTS } from "@/screens/(authenticated)/utils/signInAgents";
 import { CredentialForm } from "./CredentialForm";
-
-const [claude] = SIGN_IN_AGENTS;
 
 const meta = {
 	title: "settings/CredentialForm",
@@ -19,7 +17,7 @@ const meta = {
 	],
 	args: {
 		kind: "api_key",
-		apiKey: claude?.apiKey ?? { placeholder: "", keysUrl: "" },
+		apiKey: API_KEY_PROVIDERS.claude,
 		saving: false,
 		error: null,
 		onSubmit: () => action("submit")(),

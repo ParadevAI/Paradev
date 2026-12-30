@@ -1,27 +1,18 @@
+import {
+	API_KEY_PROVIDERS,
+	type ApiKeyProvider,
+} from "@superset/shared/agent-credentials";
+
 export interface SignInAgent {
 	id: "claude" | "codex";
 	label: string;
-	apiKey: { placeholder: string; keysUrl: string };
+	apiKey: ApiKeyProvider;
 }
 
 /** The agents `agentCredential.set` can place in a cloud workspace. */
 export const SIGN_IN_AGENTS: readonly SignInAgent[] = [
-	{
-		id: "claude",
-		label: "Claude Code",
-		apiKey: {
-			placeholder: "sk-ant-…",
-			keysUrl: "https://console.anthropic.com/settings/keys",
-		},
-	},
-	{
-		id: "codex",
-		label: "Codex",
-		apiKey: {
-			placeholder: "sk-proj-…",
-			keysUrl: "https://platform.openai.com/api-keys",
-		},
-	},
+	{ id: "claude", label: "Claude Code", apiKey: API_KEY_PROVIDERS.claude },
+	{ id: "codex", label: "Codex", apiKey: API_KEY_PROVIDERS.codex },
 ];
 
 export function signInAgent(id: string | undefined): SignInAgent | undefined {

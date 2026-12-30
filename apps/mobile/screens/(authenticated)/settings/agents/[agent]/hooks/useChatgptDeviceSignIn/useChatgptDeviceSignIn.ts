@@ -1,19 +1,8 @@
-import { useLingui } from "@lingui/react/macro";
-import { TRPCClientError } from "@trpc/client";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "@superset/i18n";
+import { CHATGPT_DEVICE_CODE_LIFETIME_MS } from "@superset/shared/agent-credentials";
+import { waitForApproval } from "@superset/shared/wait-for-approval";
 import { useEffect, useRef, useState } from "react";
-import { errorCopy, isTransportError } from "@/lib/errors";
-import { apiClient } from "@/lib/trpc/client";
-import { waitForApproval } from "./utils/waitForApproval";
-
-const CODE_LIFETIME_MS = 15 * 60 * 1000;
-
-/** Our server or OpenAI was out of reach for one check; the code is still good. */
-function isMissedCheck(error: unknown): boolean {
-	return (
-		isTransportError(error) ||
-		(error instanceof TRPCClientError && error.data?.code === "BAD_GATEWAY")
-	);
-}
 
 export interface DeviceCode {
 	userCode: string;
@@ -22,11 +11,21 @@ export interface DeviceCode {
 
 /** Codex's ChatGPT sign-in: the person approves a code, and the API stores the session. */
 export function useChatgptDeviceSignIn({
+	requestCode,
+	isApproved,
+	isMissedCheck,
+	describeError,
 	onConnected,
 }: {
+	requestCode: () => Promise<
+		DeviceCode & { handle: string; intervalSeconds: number }
+	>;
+	isApproved: (handle: string) => Promise<boolean>;
+	/** The check did not reach the provider; the code is still good. */
+	isMissedCheck: (error: unknown) => boolean;
+	describeError: (error: unknown) => string;
 	onConnected: () => void;
 }) {
-	const { t } = useLingui();
 	const [code, setCode] = useState<DeviceCode | null>(null);
 	const [starting, setStarting] = useState(false);
 	const [failure, setFailure] = useState<string | null>(null);
@@ -48,29 +47,28 @@ export function useChatgptDeviceSignIn({
 		setStarting(true);
 		try {
 			const { handle, intervalSeconds, userCode, verificationUrl } =
-				await apiClient.agentCredential.startChatgptSignIn.mutate();
+				await requestCode();
 			if (signal.aborted) return;
 			setCode({ userCode, verificationUrl });
 			setStarting(false);
 			const outcome = await waitForApproval({
-				poll: () =>
-					apiClient.agentCredential.pollChatgptSignIn.mutate({ handle }),
+				isApproved: () => isApproved(handle),
 				isRetryable: isMissedCheck,
 				intervalMs: intervalSeconds * 1000,
-				lifetimeMs: CODE_LIFETIME_MS,
+				lifetimeMs: CHATGPT_DEVICE_CODE_LIFETIME_MS,
 				signal,
 			});
-			if (outcome === "connected") {
+			if (outcome === "approved") {
 				onConnected();
 				return;
 			}
 			setCode(null);
-			setFailure(t({ message: "The code expired. Start again." }));
+			setFailure(i18n._(msg({ message: "The code expired. Start again." })));
 		} catch (cause) {
 			if (signal.aborted) return;
 			setCode(null);
 			setStarting(false);
-			setFailure(errorCopy(cause));
+			setFailure(describeError(cause));
 		}
 	};
 

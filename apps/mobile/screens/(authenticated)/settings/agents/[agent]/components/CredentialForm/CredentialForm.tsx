@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SETUP_TOKEN_COMMAND } from "@superset/shared/agent-credentials";
 import * as Clipboard from "expo-clipboard";
 import { Copy } from "lucide-react-native";
 import { useState } from "react";
@@ -9,8 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { openUrl } from "@/lib/open-url";
 import type { SignInAgent } from "@/screens/(authenticated)/utils/signInAgents";
-
-const SETUP_TOKEN_COMMAND = "claude setup-token";
 
 export type CredentialKind = "subscription" | "api_key";
 

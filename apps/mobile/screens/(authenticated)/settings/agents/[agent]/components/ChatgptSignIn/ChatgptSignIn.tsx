@@ -1,12 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { CHATGPT_SECURITY_SETTINGS } from "@superset/shared/agent-credentials";
 import { ArrowUpRight } from "lucide-react-native";
 import { ActivityIndicator, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { openUrl } from "@/lib/open-url";
-
-const CHATGPT_SECURITY_SETTINGS = "https://chatgpt.com/settings/security";
 
 export function ChatgptSignIn({
 	userCode,

@@ -14,19 +14,18 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { openUrl } from "@/lib/open-url";
 import { apiClient } from "@/lib/trpc/client";
 import { useAgentCredentials } from "@/screens/(authenticated)/hooks/useAgentCredentials";
+import { applySignIn } from "@/screens/(authenticated)/utils/applySignIn";
 import { signInAgent } from "@/screens/(authenticated)/utils/signInAgents";
 import { credentialSummary } from "../utils/credentialSummary";
 import { ChatgptSignIn } from "./components/ChatgptSignIn";
 import { ConnectedAccount } from "./components/ConnectedAccount";
-import {
-	CredentialForm,
-	type CredentialKind,
-} from "./components/CredentialForm";
+import { CredentialForm } from "./components/CredentialForm";
 import { RestartWorkspaces } from "./components/RestartWorkspaces";
+import { WorkspaceUpdate } from "./components/WorkspaceUpdate";
+import { useAccountSignIn } from "./hooks/useAccountSignIn";
 import { useChatgptDeviceSignIn } from "./hooks/useChatgptDeviceSignIn";
 import { useRunningCloudWorkspaces } from "./hooks/useRunningCloudWorkspaces";
-import { applySignIn } from "./utils/applySignIn";
-import { keepsRunningAgents } from "./utils/keepsRunningAgents";
+import { isMissedCheck } from "./utils/isMissedCheck";
 
 /** `workspace` is the cloud workspace whose signed-out agent opened the sheet. */
 export function AgentAccountSheet() {
@@ -42,71 +41,45 @@ export function AgentAccountSheet() {
 	const current = credentials.data?.find((row) => row.agent === agentId);
 	const running = useRunningCloudWorkspaces();
 
-	const [signingIn, setSigningIn] = useState(false);
-	const [withApiKey, setWithApiKey] = useState(false);
-	const [saving, setSaving] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [offersRestart, setOffersRestart] = useState(false);
 	const [restartedIds, setRestartedIds] = useState<ReadonlySet<string>>(
 		new Set(),
 	);
 
-	const apply = useMutation({
-		mutationFn: applySignIn,
-		networkMode: "always",
+	const signIn = useAccountSignIn({
+		agentId,
+		workspaceId,
+		current,
+		saveCredential: (kind, value) =>
+			apiClient.agentCredential.set.mutate({ agent: agentId, kind, value }),
+		reread: credentials.reread,
+		applySignIn,
+		describeError: errorCopy,
+		onApplied: () => router.back(),
 	});
-	// Passed per call, so a sheet that was closed meanwhile does not go back again.
-	const applyAndClose = (id: string) =>
-		apply.mutate(id, { onSuccess: () => router.back() });
-
-	const signedIn = async () => {
-		const { data } = await credentials.refetch();
-		if (workspaceId) {
-			applyAndClose(workspaceId);
-			return;
-		}
-		const saved = data?.find((row) => row.agent === agentId);
-		setSigningIn(false);
-		setWithApiKey(false);
-		setOffersRestart(
-			!!current && !!saved && !keepsRunningAgents(current, saved),
-		);
-	};
 
 	const chatgpt = useChatgptDeviceSignIn({
+		requestCode: () => apiClient.agentCredential.startChatgptSignIn.mutate(),
+		isApproved: async (handle) => {
+			const { status } =
+				await apiClient.agentCredential.pollChatgptSignIn.mutate({ handle });
+			return status === "connected";
+		},
+		isMissedCheck,
+		describeError: errorCopy,
 		onConnected: () => {
+			// Only iOS can close it, and it rejects when the person already did.
 			void Promise.resolve(WebBrowser.dismissBrowser()).catch(() => {});
-			void signedIn();
+			void signIn.signedIn();
 		},
 	});
-
-	// Not a mutation: React Query would keep the secret in its cache as variables.
-	const save = async (kind: CredentialKind, value: string) => {
-		if (!agent) return;
-		setSigningIn(true);
-		setSaving(true);
-		setError(null);
-		try {
-			await apiClient.agentCredential.set.mutate({
-				agent: agent.id,
-				kind,
-				value,
-			});
-			await signedIn();
-		} catch (cause) {
-			setError(errorCopy(cause));
-		} finally {
-			setSaving(false);
-		}
-	};
 
 	const remove = useMutation({
 		mutationFn: (id: string) =>
 			apiClient.agentCredential.remove.mutate({ agent: id }),
 		networkMode: "always",
 		onSuccess: () => {
-			setOffersRestart(false);
-			return credentials.refetch();
+			signIn.withdrawRestart();
+			return credentials.reread();
 		},
 		onError: (cause) =>
 			Alert.alert(
@@ -178,7 +151,7 @@ export function AgentAccountSheet() {
 	};
 
 	const signInForm = () => {
-		const kind = withApiKey
+		const kind = signIn.withApiKey
 			? "api_key"
 			: agent.id === "claude"
 				? "subscription"
@@ -190,9 +163,9 @@ export function AgentAccountSheet() {
 						key={kind}
 						kind={kind}
 						apiKey={agent.apiKey}
-						saving={saving}
-						error={error}
-						onSubmit={(value) => void save(kind, value)}
+						saving={signIn.saving}
+						error={signIn.error}
+						onSubmit={(value) => void signIn.save(kind, value)}
 					/>
 				) : (
 					<ChatgptSignIn
@@ -200,7 +173,7 @@ export function AgentAccountSheet() {
 						starting={chatgpt.starting}
 						failure={chatgpt.failure}
 						onStart={() => {
-							setSigningIn(true);
+							signIn.startSignIn();
 							void chatgpt.start();
 						}}
 						onOpenSignInPage={openSignInPage}
@@ -209,15 +182,14 @@ export function AgentAccountSheet() {
 				<Button
 					variant="ghost"
 					className="h-auto min-h-11"
-					disabled={saving}
+					disabled={signIn.saving}
 					onPress={() => {
-						setError(null);
 						chatgpt.cancel();
-						setWithApiKey(!withApiKey);
+						signIn.switchMethod();
 					}}
 				>
 					<Text className="shrink text-center">
-						{!withApiKey
+						{!signIn.withApiKey
 							? t({ message: "Paste an API key instead" })
 							: agent.id === "claude"
 								? t({ message: "Paste a setup token" })
@@ -229,30 +201,12 @@ export function AgentAccountSheet() {
 	};
 
 	const body = () => {
-		if (workspaceId && !apply.isIdle) {
-			return apply.isError ? (
-				<>
-					<Text accessibilityLiveRegion="polite">
-						<Trans>
-							You are signed in, but the workspace did not get the new sign-in.
-						</Trans>
-					</Text>
-					<Button onPress={() => applyAndClose(workspaceId)}>
-						<Text>
-							<Trans>Try again</Trans>
-						</Text>
-					</Button>
-				</>
-			) : (
-				<View
-					className="flex-row items-center justify-center gap-2 py-8"
-					accessibilityLiveRegion="polite"
-				>
-					<ActivityIndicator size="small" />
-					<Text variant="muted">
-						<Trans>Updating the workspace…</Trans>
-					</Text>
-				</View>
+		if (signIn.applyStatus !== "idle") {
+			return (
+				<WorkspaceUpdate
+					failed={signIn.applyStatus === "error"}
+					onRetry={signIn.apply}
+				/>
 			);
 		}
 		if (!credentials.data) {
@@ -275,17 +229,17 @@ export function AgentAccountSheet() {
 				<ActivityIndicator className="py-8" />
 			);
 		}
-		if (current && !signingIn && !workspaceId) {
+		if (current && !signIn.signingIn && !workspaceId) {
 			return (
 				<>
 					<ConnectedAccount
 						manual={isManualSignIn(current)}
 						summary={credentialSummary(current)}
 						removing={remove.isPending}
-						onChange={() => setSigningIn(true)}
+						onChange={signIn.startSignIn}
 						onRemove={confirmRemove}
 					/>
-					{offersRestart && running.length > 0 ? (
+					{signIn.offersRestart && running.length > 0 ? (
 						<RestartWorkspaces
 							workspaces={running}
 							restartingId={

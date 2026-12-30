@@ -1,7 +1,8 @@
 import type { RouterOutputs } from "@superset/trpc";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth/client";
 import { apiClient } from "@/lib/trpc/client";
+import { refetchOrReset } from "./utils/refetchOrReset";
 
 export type AgentCredential = RouterOutputs["agentCredential"]["list"][number];
 
@@ -11,10 +12,17 @@ export function useAgentCredentials({
 }: {
 	enabled?: boolean;
 } = {}) {
+	const queryClient = useQueryClient();
 	const userId = useSession().data?.user.id;
-	return useQuery({
-		queryKey: ["cloud", "agentCredential", "list", userId],
+	const queryKey = ["cloud", "agentCredential", "list", userId];
+	const query = useQuery({
+		queryKey,
 		queryFn: () => apiClient.agentCredential.list.query(),
 		enabled: enabled && !!userId,
 	});
+	return {
+		...query,
+		/** The accounts after a change; undefined when they could not be read. */
+		reread: () => refetchOrReset<AgentCredential[]>(queryClient, queryKey),
+	};
 }

@@ -1,6 +1,7 @@
 import { presetForAnyHarness } from "@superset/chat/core";
 import type { ChatSession } from "@superset/chat/react";
 import { useRouter } from "expo-router";
+import { applySignIn } from "@/screens/(authenticated)/utils/applySignIn";
 import { signInAgent } from "@/screens/(authenticated)/utils/signInAgents";
 import type { useChatRecovery } from "../../../../hooks/useChatRecovery";
 import { latestTurn } from "../../../../hooks/useChatRecovery/utils/turnRecovery";
@@ -51,9 +52,22 @@ export function ChatRecovery({
 		if (!failure) return null;
 		// An agent the API has no sign-in for is signed in from a terminal, as on a host.
 		const inTerminal = !agent && cloudSignIn?.by === "viewer";
+		// Saved elsewhere, such as in Settings, so the workspace may not have it yet.
+		const savedElsewhere =
+			cloudSignIn?.by === "viewer" && cloudSignIn.state !== "needed";
+		const { onContinue } = failure;
 		return (
 			<TurnFailureNotice
 				{...failure}
+				onContinue={
+					onContinue &&
+					(() =>
+						onContinue(
+							savedElsewhere
+								? { prepare: () => applySignIn(workspaceId) }
+								: undefined,
+						))
+				}
 				label={providerLabel}
 				cloudSignIn={inTerminal ? undefined : cloudSignIn}
 				onSignIn={

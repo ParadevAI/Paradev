@@ -16,13 +16,12 @@ export function useCloudSignIn({
 	failedAtMs: number;
 }): CloudSignIn | undefined {
 	const userId = useSession().data?.user.id;
-	const { workspaces, isReady } = useCloudWorkspaces();
+	const { workspaces } = useCloudWorkspaces();
 	const row = workspaces.find((workspace) => workspace.id === workspaceId);
 	const own = !!row && row.createdByUserId === userId;
 	const credentials = useAgentCredentials({ enabled: own });
 	if (!workspaceId) return undefined;
-	if (!row) return isReady ? { by: "creator", name: null } : { by: "unknown" };
-	if (own && credentials.isPending) return { by: "unknown" };
+	if (!row || (own && credentials.isPending)) return { by: "unknown" };
 	return cloudSignInFor({
 		userId,
 		creator: {

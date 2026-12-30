@@ -1,3 +1,4 @@
+import { rawErrorMessage } from "@superset/i18n/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
@@ -13,5 +14,10 @@ export async function applySignIn(workspaceId: string): Promise<void> {
 	// The workspace prefers a desktop-added account until it reads that it expired.
 	await getHostServiceClientByUrl(hostUrl)
 		.agentRouter.accounts.query()
-		.catch(() => {});
+		.catch((error: unknown) =>
+			console.warn(
+				"[agent-accounts] The workspace did not re-read its accounts:",
+				rawErrorMessage(error),
+			),
+		);
 }
