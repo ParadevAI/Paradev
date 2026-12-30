@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { type BlogPost, formatBlogDate } from "@/lib/blog-utils";
 import { AuthorAvatar } from "../AuthorAvatar";
 
@@ -14,7 +14,7 @@ export function BlogCard({
 	const formattedDate = formatBlogDate(post.date);
 
 	return (
-		<Link href={post.url} className="block group h-full">
+		<LocaleLink href={post.url} className="block group h-full">
 			<article className="flex flex-col h-full border border-border bg-background p-6 transition-all hover:bg-muted/50 hover:border-foreground/20">
 				<div className="flex items-center gap-3 mb-3">
 					<span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
@@ -47,6 +47,6 @@ export function BlogCard({
 					</span>
 				</div>
 			</article>
-		</Link>
+		</LocaleLink>
 	);
 }

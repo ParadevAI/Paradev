@@ -1,9 +1,6 @@
 /// <reference types="bun" />
 import { afterEach, expect, setSystemTime, spyOn, test } from "bun:test";
-import {
-	logIntakeApiKey,
-	sandboxHostSecret,
-} from "@superset/shared/sandbox/gate";
+import { sandboxHostSecret } from "@superset/shared/sandbox/gate";
 import intake from "./index";
 
 const SECRET = "a-shared-secret-that-is-at-least-thirty-two-bytes";
@@ -55,22 +52,14 @@ const credential = async (workspaceId = "ws-1") =>
 
 async function post(
 	body: string,
-	{
-		path = "/v1/logs",
-		as,
-		bearer,
-	}: { path?: string; as?: string | null; bearer?: string } = {},
+	{ path = "/v1/logs", as }: { path?: string; as?: string | null } = {},
 ) {
 	const sender = as === undefined ? await credential() : as;
 	return intake.fetch(
 		new Request(`https://logs.test${path}`, {
 			method: "POST",
 			body,
-			headers: bearer
-				? { authorization: `Bearer ${bearer}` }
-				: sender
-					? { "x-superset-sandbox-credential": sender }
-					: {},
+			headers: sender ? { "x-superset-sandbox-credential": sender } : {},
 		}) as never,
 		ENV as never,
 	);
@@ -144,17 +133,6 @@ test("a box cannot name another tenant at any level of its batch", async () => {
 	expect(workspaceIds(forwarded)).toEqual([
 		{ key: "cloud_workspace.id", value: { stringValue: "ws-1" } },
 	]);
-});
-
-test("the API's own lines pass as written, and only with its key", async () => {
-	const sent = serve(200);
-	allowed = false;
-
-	expect((await post(BATCH, { bearer: "not-the-key" })).status).toBe(401);
-	expect(sent).toHaveLength(0);
-	const key = await logIntakeApiKey(SECRET);
-	expect((await post(BATCH, { bearer: key })).status).toBe(200);
-	expect(sent[0]?.body).toBe(BATCH);
 });
 
 test("a sender without a box's credential is refused and forwarded nowhere", async () => {

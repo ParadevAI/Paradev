@@ -1,0 +1,1 @@
+export { filterWorkspaces } from "./workspaceSearch";

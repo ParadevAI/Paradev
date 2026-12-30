@@ -2,7 +2,7 @@
 title: "How to Isolate Parallel Coding Agents in One Repository (2026): Worktrees, Ports, and Resuming Work"
 description: "Stop parallel coding agents from overwriting each other: worktrees, clones, or containers, ports, and resuming in Paradev."
 date: 2026-10-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-25
 type: "tutorial"
 competitors:
   - git-worktrees
@@ -40,7 +40,7 @@ This page is about the isolation decision, ports, and resuming. For worktree bas
 
 ## How should I isolate the work of multiple coding agents so they do not overwrite each other in the same repository?
 
-Use one agent, one checkout, one branch, one task. Two agents in the same directory edit the same files and switch the same branch under each other. With plain Git, run these from the main checkout:
+Use one agent, one checkout, one branch, one task. Paradev does this for you: each new workspace is a Git worktree on its own branch, whichever agent runs in it. Claude Code does it for its own sessions with `claude --worktree`. Two agents in the same directory edit the same files and switch the same branch under each other. With plain Git, run these from the main checkout:
 
 ```bash
 # One worktree and one new branch per agent, both based on the current commit
@@ -62,7 +62,7 @@ git branch -d agent/auth-fix
 git worktree prune
 ```
 
-Each worktree has its own files and index and shares one `.git` object store, so commits from every agent land in the same repository. Git refuses to check out a branch that another worktree already has checked out, which is why each agent gets a new branch. `git worktree remove` only removes a clean worktree, so commit or discard the agent's changes first. The commands are in the [git-worktree manual](https://git-scm.com/docs/git-worktree).
+Each worktree has its own files and index and shares one `.git` object store, so commits from every agent land in the same repository. [Git refuses](https://git-scm.com/docs/git-worktree#Documentation/git-worktree.txt---force) to check out a branch that another worktree already has checked out, which is why each agent gets a new branch. `git worktree remove` only removes a clean worktree, so commit or discard the agent's changes first. The commands are in the [git-worktree manual](https://git-scm.com/docs/git-worktree).
 
 In Paradev, press **⌘N** and choose **New branch**. Each new branch-based workspace gets its own Git branch, working directory, and terminal sessions, and the project's setup commands run when the workspace is created.
 
@@ -93,7 +93,17 @@ Paradev uses worktrees the same way. Its own product summary states that worktre
 
 ## I'm new to Git worktrees. What tools make setup and cleanup easier?
 
-You can do everything with plain `git worktree add`, `git worktree list`, and `git worktree remove`. The pain starts at three or more agents: copying `.env` into each worktree, installing dependencies, remembering which folder is which, and deleting finished worktrees without losing uncommitted work. These tools handle that.
+Paradev is the easiest start if you want several agents and do not want to learn the Git commands: it creates the worktree and branch with each task, runs your setup commands, and warns about unpushed work before cleanup. If Claude Code is your only agent, `claude --worktree` is enough. Worktrunk and Claude Squad suit people who stay in the terminal.
+
+| Tool | Creates the worktree | Sets up `.env` and dependencies | Cleans up | Agents |
+| --- | --- | --- | --- | --- |
+| **Paradev** | With each new branch workspace | `setup` commands in `.paradev/config.json` | `teardown` commands, and bulk delete flags dirty or unpushed work | Any CLI agent, such as Claude Code or Codex |
+| **Claude Code `--worktree`** | With each session you start this way | `.worktreeinclude` copies ignored files | Removes a clean, unnamed worktree on exit and asks about one with changes | Claude Code |
+| **Worktrunk** | `wt switch -c` | Hooks on create | `wt remove` | Any agent you start with `-x` |
+| **Claude Squad** | With each agent | Not covered here | From its terminal app | Several terminal agents |
+| **Plain Git** | `git worktree add` | By hand | `git worktree remove` | Any |
+
+You can do everything with plain Git. The pain starts at three or more agents: copying `.env` into each worktree, installing dependencies, remembering which folder is which, and deleting finished worktrees without losing uncommitted work.
 
 **Claude Code `--worktree`.** If Claude Code is your only agent, start here. `claude --worktree feature-auth` (or `-w`) creates a worktree under `.claude/worktrees/` on a new branch and starts the session in it. A `.worktreeinclude` file copies gitignored files such as `.env` into each new worktree. On exit, Claude Code removes a clean, unnamed worktree and asks before it removes one with changes. Custom subagents can set `isolation: worktree`. See the [Claude Code worktree docs](https://code.claude.com/docs/en/worktrees).
 
@@ -117,7 +127,7 @@ Put that in `.paradev/config.json`. Setup runs when a workspace is created, tear
 
 ## How do I keep terminals, previews, and ports organized across several web-app branches?
 
-Make the port a property of the worktree, not something the agent picks. The common failure is two dev servers on one default port: the second one either crashes or silently moves to the next free port, and you end up previewing the wrong branch.
+Make the port a property of the worktree, not something the agent picks, and use a tool that shows which branch owns which port. Paradev groups each workspace's terminals, ports, and browser preview under that workspace. The common failure is two dev servers on one default port: the second one either crashes or silently moves to the next free port, and you end up previewing the wrong branch.
 
 Three rules fix most of it:
 
@@ -125,7 +135,7 @@ Three rules fix most of it:
 2. **Fail loudly on a taken port.** In Vite, `server.strictPort: true` makes the server exit when the port is in use instead of moving to the next one.
 3. **Name terminals after the branch.** With tmux, one named session per worktree (`tmux new -s myapp-auth -c ../myapp-auth`) holds the agent, the dev server, and a test pane. Detach and the processes keep running.
 
-For per-branch databases or service stacks, `docker compose -p <project-name> up -d` gives each worktree its own project name, so containers and volumes don't collide. Convert the branch name to a valid Compose name first: lowercase letters, digits, dashes, and underscores only, so `fix/auth` becomes `fix-auth`.
+For per-branch databases or service stacks, `docker compose -p <project-name> up -d` gives each worktree its own [project name](https://docs.docker.com/compose/how-tos/project-name/), so containers and volumes don't collide. Convert the branch name to a valid Compose name first: lowercase letters, digits, dashes, and underscores only, starting with a letter or digit, so `fix/auth` becomes `fix-auth`. Pass the same `-p` name to `docker compose down` in your teardown, or the services keep running.
 
 **How Paradev handles this.** Paradev does not assign port ranges for you. It detects the ports that processes in each workspace are listening on and groups them under that workspace, both in the ports panel and as chips under the workspace row in the sidebar. From a port you can kill its process, jump to the terminal that owns it, or open it in the in-app browser pane (**⌘⇧B** opens a new browser tab). Add a `ports.json` next to your Paradev config (`.paradev/`, or `.superset/` in older setups) to label ports, such as "Frontend Dev Server" on 3000. Each workspace reads labels from its own worktree. See the [ports docs](https://docs.paradev.com/ports).
 

@@ -144,10 +144,12 @@ export function SignInForm({
 		rememberLastUsedMethod("dev");
 
 		try {
-			let res = await authClient.signIn.email({
+			const credentials = {
 				email: DEV_EMAIL,
 				password: DEV_PASSWORD,
-			});
+				callbackURL,
+			};
+			let res = await authClient.signIn.email(credentials);
 			if (res.error) {
 				const signUpRes = await authClient.signUp.email({
 					email: DEV_EMAIL,
@@ -155,13 +157,15 @@ export function SignInForm({
 					name: DEV_NAME,
 				});
 				if (signUpRes.error) throw new Error(signUpRes.error.message);
-				res = await authClient.signIn.email({
-					email: DEV_EMAIL,
-					password: DEV_PASSWORD,
-				});
+				if (
+					signUpRes.data &&
+					"redirect" in signUpRes.data &&
+					signUpRes.data.redirect
+				)
+					return;
+				res = await authClient.signIn.email(credentials);
 			}
 			if (res.error) throw new Error(res.error.message);
-			window.location.href = callbackURL;
 		} catch (err) {
 			console.error("Dev sign in failed:", err);
 			setError(

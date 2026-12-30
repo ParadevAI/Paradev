@@ -1,5 +1,6 @@
 import { usePluginPermissionFailuresOf } from "../../../../../../providers/PluginPermissionFailuresProvider";
-import { PluginConnectCard } from "../../../../../PluginConnectCard";
+import { usePluginAccess } from "../../../../../../providers/TranscriptPluginsProvider";
+import { PluginConnectPrompt } from "../../../../../PluginConnectPrompt";
 import { RailStep } from "../../../RailStep";
 
 export function PluginPermissionCards({
@@ -10,11 +11,21 @@ export function PluginPermissionCards({
 	latest: boolean;
 }) {
 	const failures = usePluginPermissionFailuresOf(itemId);
-	return failures?.map((failure) => (
+	const access = usePluginAccess();
+	if (access === "pending") return null;
+	const visible =
+		access === "owner"
+			? Array.from(
+					new Map(
+						failures?.filter((f) => !f.recovered).map((f) => [f.server, f]),
+					).values(),
+				)
+			: failures;
+	return visible?.map((failure) => (
 		<RailStep
 			key={`${failure.server}|${failure.connectionId}|${failure.grantedAt}`}
 		>
-			<PluginConnectCard
+			<PluginConnectPrompt
 				call={{ server: failure.server, request: null, permission: failure }}
 				fallback={null}
 				latest={latest}

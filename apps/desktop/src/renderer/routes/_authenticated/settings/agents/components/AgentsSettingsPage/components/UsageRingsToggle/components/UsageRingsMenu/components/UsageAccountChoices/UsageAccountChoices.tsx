@@ -1,10 +1,13 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Checkbox } from "@superset/ui/checkbox";
 import { Label } from "@superset/ui/label";
 import { useId, useState } from "react";
 import { LuChevronDown, LuChevronRight } from "react-icons/lu";
 import { usePresetIcon } from "renderer/assets/app-icons/preset-icons";
-import { agentAccountName } from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
+	agentAccountName,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import type { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 
@@ -23,6 +26,7 @@ export function UsageAccountChoices({
 	hidden: boolean;
 	onChange: (visible: boolean, ids?: string[]) => void;
 }) {
+	const { t } = useLingui();
 	const icon = usePresetIcon(agent);
 	const label = QUOTA_AGENT_LABELS[agent];
 	const id = useId();
@@ -87,7 +91,13 @@ export function UsageAccountChoices({
 					{choices.map(({ account, id, selected }, index) => {
 						const name = names[index];
 						const duplicate = names.indexOf(name) !== names.lastIndexOf(name);
-						const detail = account.plan ?? account.label ?? account.sourceLabel;
+						const origin =
+							routerAccountId(account) === null
+								? account.sourceLabel
+								: t({ message: "Managed" });
+						const detail = [account.plan ?? account.label, origin]
+							.filter((part) => part && part !== name)
+							.join(" · ");
 						return (
 							<Label
 								key={id}
@@ -95,9 +105,9 @@ export function UsageAccountChoices({
 							>
 								<span className="min-w-0 flex-1 truncate">{name}</span>
 								{duplicate &&
-									detail !== name &&
+									detail &&
 									!(hideEmails && detail.includes("@")) && (
-										<span className="max-w-1/3 truncate text-[11px] text-muted-foreground">
+										<span className="max-w-1/2 truncate text-[11px] text-muted-foreground">
 											{detail}
 										</span>
 									)}

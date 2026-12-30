@@ -8,6 +8,7 @@ export const RUNTIME_PACKAGES = [
 	"better-sqlite3",
 	"node-pty",
 	"@parcel/watcher",
+	"sharp",
 	"@xterm/headless",
 	...Object.values(ACP_HARNESSES).flatMap((harness) =>
 		harness.adapter ? [harness.adapter] : [],

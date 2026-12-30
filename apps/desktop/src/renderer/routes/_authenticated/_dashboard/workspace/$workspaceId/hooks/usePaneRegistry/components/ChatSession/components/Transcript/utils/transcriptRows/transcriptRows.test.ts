@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	collapseWorkLog,
+	continuePrompt,
 	deriveTimeline,
 	emptySnapshot,
 	type OutboxEntry,
@@ -828,4 +829,34 @@ test("a stop replayed from Claude Code history is a stopped row where it happene
 		status: "interrupted",
 		userStop: "tool_use",
 	});
+});
+
+test("a replayed interruption before a resume does not add a user stop divider", () => {
+	const stop: UserMessage = {
+		id: "stop",
+		kind: "user_message",
+		startedAtMs: 1,
+		content: [
+			{ type: "text", text: "[Request interrupted by user for tool use]" },
+		],
+	};
+	const resume = { ...prompt, content: continuePrompt("after_update") };
+	const rows = transcriptRows(
+		[
+			{
+				turnId: "old",
+				turn: null,
+				entries: collapseWorkLog([stop], "claude-acp"),
+			},
+			{
+				turnId: "new",
+				turn: null,
+				entries: collapseWorkLog([resume], "claude-acp"),
+			},
+		],
+		[],
+		new Set(),
+		find,
+	);
+	expect(rows).toMatchObject([{ kind: "item", item: resume }]);
 });

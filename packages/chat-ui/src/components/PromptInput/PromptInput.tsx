@@ -46,6 +46,7 @@ export function PromptInput({
 	mentionProviders,
 	commands,
 	dictation,
+	dictationSendTarget,
 	status = "ready",
 	toolbar,
 	toolbarEnd,
@@ -72,9 +73,8 @@ export function PromptInput({
 		namespace: "prompt-input",
 		nodes: COMPOSER_NODES,
 		theme: COMPOSER_THEME,
-		onError: (error: Error) => {
-			throw error;
-		},
+		// Lexical restores the last good state only if this returns.
+		onError: (error: Error) => reportError(error),
 	}));
 
 	return (
@@ -88,6 +88,7 @@ export function PromptInput({
 						mentionProviders={mentionProviders}
 						commands={commands}
 						dictation={dictation}
+						dictationSendTarget={dictationSendTarget}
 						status={status}
 						toolbar={toolbar}
 						toolbarEnd={toolbarEnd}

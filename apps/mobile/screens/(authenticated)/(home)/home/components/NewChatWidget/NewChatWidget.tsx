@@ -10,7 +10,9 @@ import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
+import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
+import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
 import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
@@ -33,7 +35,9 @@ import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/us
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
+import { useScreenShown } from "./hooks/useScreenShown";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
+import { sendReadiness } from "./utils/sendReadiness";
 
 /** The built-in preset a cloud workspace launches, in the shape a host config has. */
 function cloudAgentConfig(
@@ -97,12 +101,18 @@ export function NewChatWidget({
 		selectedTarget,
 		isResolving: targetsResolving,
 	} = useNewChatTargets(workspaces);
-	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const { environment: selectedEnvironment } = useCloudCreateSelection(
-		isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
-	);
+	const { environment: selectedEnvironment, environmentsQuery } =
+		useCloudCreateSelection(
+			isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
+		);
+	const readiness = sendReadiness({
+		hasTarget: selectedTarget !== null,
+		targetsResolving,
+		environments: isCloudTarget ? environmentsQuery : null,
+	});
+	const isWaitingToSend = readiness === "waiting";
 
 	const { data: branchData } = useQuery({
 		queryKey: [
@@ -183,14 +193,16 @@ export function NewChatWidget({
 
 	// Only a request made after mount counts: the store keeps the last nonce,
 	// and a remount that read it as "positive" would focus without anyone
-	// asking.
+	// asking. A request made under another screen waits for this one to show:
+	// the native composer cannot take focus while the screen is off the stack.
 	const focusNonce = useComposerFocusStore((state) => state.focusNonce);
 	const seenFocusNonce = useRef(focusNonce);
+	const shown = useScreenShown();
 	useEffect(() => {
-		if (focusNonce === seenFocusNonce.current) return;
+		if (!shown || focusNonce === seenFocusNonce.current) return;
 		seenFocusNonce.current = focusNonce;
 		composerRef.current?.focus();
-	}, [focusNonce]);
+	}, [focusNonce, shown]);
 
 	// A send now begins with an await — the attachment uploads — so the
 	// mutation's own `isPending` no longer covers the whole of it. Without a
@@ -219,8 +231,9 @@ export function NewChatWidget({
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
-		if (awaitingTarget) {
+		if (readiness !== "ready") {
 			heldMessage.current = message;
+			if (readiness === "environmentsFailed") void environmentsQuery.refetch();
 			return;
 		}
 		try {
@@ -243,10 +256,14 @@ export function NewChatWidget({
 		}
 	});
 	useEffect(() => {
-		if (!awaitingTarget) void sendHeldMessage();
-	}, [awaitingTarget]);
+		if (!isWaitingToSend) void sendHeldMessage();
+	}, [isWaitingToSend]);
 
-	const send = async (message: PromptInputMessage) => {
+	const send = async (held: PromptInputMessage) => {
+		const message = {
+			...held,
+			attachments: await waitForPrepared(HOME_DRAFT_KEY, held.attachments),
+		};
 		posthog.capture("chat_message_sent", {
 			has_attachments: message.attachments.length > 0,
 			attachment_count: message.attachments.length,
@@ -262,6 +279,13 @@ export function NewChatWidget({
 				place && !place.isOnline
 					? t({ message: "Host is not online" })
 					: t({ message: "No project available" }),
+			);
+			return;
+		}
+		if (readiness === "environmentsFailed") {
+			Alert.alert(
+				t({ message: "Could not load environments" }),
+				errorCopy(environmentsQuery.error),
 			);
 			return;
 		}
@@ -363,9 +387,11 @@ export function NewChatWidget({
 				name: item.name,
 				// Dropped the moment the id lands, so a settled tray draws no
 				// rings — only what is still in flight is marked.
-				progress: uploads[item.id]?.fileId
-					? undefined
-					: uploads[item.id]?.progress,
+				progress: item.preparing
+					? 0
+					: uploads[item.id]?.fileId
+						? undefined
+						: uploads[item.id]?.progress,
 				failed: uploads[item.id]?.error !== undefined,
 			}))}
 			headerChips={headerChips}

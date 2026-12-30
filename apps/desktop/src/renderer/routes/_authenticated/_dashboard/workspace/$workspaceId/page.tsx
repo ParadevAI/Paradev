@@ -13,7 +13,7 @@ import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
-import { PLATFORM, useHotkey, useHotkeyOverridesStore } from "renderer/hotkeys";
+import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
@@ -22,6 +22,13 @@ import { RoundedClip } from "renderer/routes/_authenticated/_dashboard/component
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WindowChrome } from "renderer/routes/_authenticated/_dashboard/components/WindowChrome";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
+import {
+	type PaneArea,
+	WorkspaceSplitLayout,
+} from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSplitLayout";
+import { useCloseRightPaneAreaWhenEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useCloseRightPaneAreaWhenEmpty";
+import { useOpenNewTabWhenRightPaneOpensEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewTabWhenRightPaneOpensEmpty";
+import { useRightSidebarHotkeys } from "renderer/routes/_authenticated/_dashboard/hooks/useRightSidebarHotkeys";
 import {
 	titleBarTabBarProps,
 	useTitleBarMainSlot,
@@ -46,6 +53,7 @@ import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants"
 import {
 	createRightPane,
 	getRightPaneOptions,
+	NEW_TAB_PANE,
 	type RightPaneKind,
 } from "./components/RightPaneNewTab";
 import {
@@ -59,13 +67,8 @@ import { WorkspaceMoveBanner } from "./components/WorkspaceMoveBanner";
 import { WorkspaceOpenInButton } from "./components/WorkspaceOpenInButton";
 import { WorkspaceRunButton } from "./components/WorkspaceRunButton";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar";
-import {
-	type PaneArea,
-	WorkspaceSplitLayout,
-} from "./components/WorkspaceSplitLayout";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
-import { useCloseRightPaneAreaWhenEmpty } from "./hooks/useCloseRightPaneAreaWhenEmpty";
 import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink";
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
 import { useConsumeSubagentLink } from "./hooks/useConsumeSubagentLink";
@@ -76,7 +79,6 @@ import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
 import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
-import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
 import { usePaneRegistry } from "./hooks/usePaneRegistry";
 import { renderBrowserTabIcon } from "./hooks/usePaneRegistry/components/BrowserPane";
@@ -85,7 +87,6 @@ import { usePresetExecution } from "./hooks/usePresetExecution";
 import { usePullRequestPaneIntentOpener } from "./hooks/usePullRequestPaneIntentOpener";
 import { useReconcileAgentTabs } from "./hooks/useReconcileAgentTabs";
 import { useRestoreExpandedPaneArea } from "./hooks/useRestoreExpandedPaneArea";
-import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
@@ -303,6 +304,7 @@ function WorkspaceContent() {
 	});
 	useOpenNewTabWhenRightPaneOpensEmpty({
 		store: rightStore,
+		newTab: NEW_TAB_PANE,
 		isOpen: sidebarOpen,
 		enabled: isRightPaneAreaEnabled && isRightLayoutReady,
 	});
@@ -608,6 +610,7 @@ function WorkspaceContent() {
 		matchedPresets,
 		executePreset,
 		addTerminalTab,
+		openNewChat,
 		openChangesPane: openChanges,
 		paneRegistry,
 		launcher,
@@ -616,8 +619,13 @@ function WorkspaceContent() {
 		isMobilePaneEnabled,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
+	const focusCenterPane = useCallback(() => {
+		const state = store.getState();
+		const paneId = state.getActiveTab()?.activePaneId;
+		if (paneId) state.focusPane(paneId);
+	}, [store]);
 	useRightSidebarHotkeys({
-		centerStore: store,
+		focusCenter: focusCenterPane,
 		rightStore,
 		enabled: isRightPaneAreaEnabled,
 		isOpen: sidebarOpen,
@@ -626,17 +634,6 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
-	useHotkey("NEW_CHAT", () => {
-		if (
-			PLATFORM === "mac" &&
-			!useHotkeyOverridesStore.getState().overrides.NEW_CHAT &&
-			document.activeElement?.closest("[data-terminal-pane]")
-		) {
-			void addTerminalTab();
-			return;
-		}
-		addChatTab();
-	});
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});

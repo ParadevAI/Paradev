@@ -44,7 +44,9 @@ export type CreateNewAgentSession = (
 	input: CreateNewAgentSessionInput,
 ) => Promise<{ terminalId: string } | null>;
 
-type OpenNewChat = () => Promise<{ terminalId: string } | null>;
+export type OpenNewChat = (
+	placement?: CreateNewAgentSessionInput["placement"],
+) => Promise<{ terminalId: string } | null>;
 
 export type OpenAgentChat = (
 	input: Omit<CreateNewAgentSessionInput, "forkSessionId" | "prompt"> & {
@@ -123,26 +125,31 @@ export function useAgentSessionLauncher({
 		[resolveAcpChatEnabled, openChatPane],
 	);
 
-	const openNewChat = useCallback<OpenNewChat>(async () => {
-		const configs = await queryClient
-			.ensureQueryData(v2AgentConfigsQueryOptions(hostUrl))
-			.catch(() => agentConfigs ?? []);
-		const chatPresetIds = configs
-			.map((config) => config.presetId)
-			.filter((presetId) => acpHarnessForPreset(presetId));
-		const presetId = await firstHostChatPreset(
-			[...new Set([readLastChatAgent(), "claude", ...chatPresetIds])].filter(
-				(candidate): candidate is string =>
-					!!candidate && chatPresetIds.includes(candidate),
-			),
-			askHostChatSupport,
-		);
-		if (!presetId) {
-			toast.error(t({ message: "No installed agent can be opened as a chat" }));
-			return null;
-		}
-		return openChatPane({ configId: "", presetId, placement: "new-tab" });
-	}, [queryClient, hostUrl, agentConfigs, openChatPane, askHostChatSupport, t]);
+	const openNewChat = useCallback<OpenNewChat>(
+		async (placement = "new-tab") => {
+			const configs = await queryClient
+				.ensureQueryData(v2AgentConfigsQueryOptions(hostUrl))
+				.catch(() => agentConfigs ?? []);
+			const chatPresetIds = configs
+				.map((config) => config.presetId)
+				.filter((presetId) => acpHarnessForPreset(presetId));
+			const presetId = await firstHostChatPreset(
+				[...new Set([readLastChatAgent(), "claude", ...chatPresetIds])].filter(
+					(candidate): candidate is string =>
+						!!candidate && chatPresetIds.includes(candidate),
+				),
+				askHostChatSupport,
+			);
+			if (!presetId) {
+				toast.error(
+					t({ message: "No installed agent can be opened as a chat" }),
+				);
+				return null;
+			}
+			return openChatPane({ configId: "", presetId, placement });
+		},
+		[queryClient, hostUrl, agentConfigs, openChatPane, askHostChatSupport, t],
+	);
 
 	const createNewAgentSession = useCallback<CreateNewAgentSession>(
 		async (input) => {

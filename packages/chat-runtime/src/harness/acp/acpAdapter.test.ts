@@ -1,10 +1,15 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
-import type { ChatSelections } from "@superset/chat/core";
+import {
+	type ChatSelections,
+	deriveTimeline,
+	emptySnapshot,
+	reduceMany,
+} from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
 import { createTestRuntime } from "../../testing/testRuntime";
-import { waitFor } from "../../testing/testUtils";
+import { journalEnvelopes, waitFor } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -15,6 +20,10 @@ import { AIR_CLIENT_META } from "./air";
 import type { AcpImageSource } from "./imageBlocks";
 import type { AcpTransport, AcpTransportHandlers } from "./rpcClient";
 import { acpUsageUpdateSchema } from "./wire";
+
+function airMeta(air: Record<string, unknown>) {
+	return { jetbrains: { air: { version: 1, ...air } } };
+}
 
 /**
  * A scripted ACP agent: auto-responds to initialize/session_new, and for
@@ -45,6 +54,7 @@ class FakeAcpAgent {
 	sessionCapabilities: Record<string, unknown> | null = { fork: {} };
 	/** Replay history with v2's whole-message variants instead of chunks. */
 	wholeMessageReplay = false;
+	holdResume = false;
 	replayUpdates: Record<string, unknown>[] | null = null;
 	foreignUpdateDuringLoad: Record<string, unknown> | null = null;
 	newSessionModels?: { availableModels: { modelId: string; name: string }[] };
@@ -65,6 +75,7 @@ class FakeAcpAgent {
 	rejectModes = new Set<string>();
 	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
 	echoModes = false;
+	goalActions: string[] | null = null;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -108,7 +119,7 @@ class FakeAcpAgent {
 		this.handlers.onLine(JSON.stringify(frame));
 	}
 
-	private respond(id: number, result: unknown): void {
+	respond(id: number, result: unknown): void {
 		this.deliver({ jsonrpc: "2.0", id, result });
 	}
 
@@ -354,15 +365,19 @@ class FakeAcpAgent {
 
 		const resumes =
 			frame.method === "session/load" || frame.method === "session/resume";
+		if (resumes && this.holdResume) return;
 		queueMicrotask(() => {
 			if (frame.method === "initialize") {
 				this.respond(frame.id as number, {
 					...(this.agentName
 						? { [this.agentInfoField]: { name: this.agentName } }
 						: {}),
-					...(this.steeringOutcome
-						? { _meta: { steering: { supported: true } } }
-						: {}),
+					_meta: {
+						...(this.steeringOutcome ? { steering: { supported: true } } : {}),
+						...(this.goalActions
+							? airMeta({ goal: { version: 1, actions: this.goalActions } })
+							: {}),
+					},
 					protocolVersion: this.protocolVersion,
 					capabilities: {
 						promptCapabilities: this.promptCapabilities,
@@ -371,6 +386,8 @@ class FakeAcpAgent {
 							: {}),
 					},
 				});
+			} else if (frame.method === "_session/goal") {
+				this.respond(frame.id as number, {});
 			} else if (frame.method === "session/new" && this.newSessionError) {
 				this.deliver({
 					jsonrpc: "2.0",
@@ -1811,6 +1828,186 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("fails the turn when its prompt cannot be built", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: () => {
+					throw new Error("disk gone");
+				},
+			},
+		);
+		await flush(16);
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a",
+				name: "shot.png",
+				mimeType: "image/png",
+			},
+		]);
+		await flush(16);
+
+		const turns = events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(turns.pop()).toMatchObject({
+			status: "failed",
+			error: { message: "disk gone" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("reports a prompt cancelled while a quiet resume is still loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(16);
+
+		expect(
+			events.flatMap((event) =>
+				event.kind === "turn" ? [event.turn.status] : [],
+			),
+		).toEqual(["running", "interrupted"]);
+
+		await adapter.dispose();
+	});
+
+	it("keeps a replayed reply in its own turn when a queued prompt is cancelled", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(16);
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "old question" },
+		});
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "old answer" },
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "later question" },
+		});
+		await flush(16);
+
+		const [question, answer] = events.flatMap((event) =>
+			event.kind === "item" ? [event] : [],
+		);
+		expect(
+			events.some(
+				(event) => event.kind === "turn" && event.turn.status === "interrupted",
+			),
+		).toBe(true);
+		expect(answer?.item.kind).toBe("agent_message");
+		expect(answer?.turnId).toBe(question?.turnId);
+
+		await adapter.dispose();
+	});
+
+	it("drops a prompt stopped during a quiet fork", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(60);
+		expect(agent.sent.map((f) => f.method)).toContain("session/fork");
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running", "interrupted"]);
+		await adapter.dispose();
+	});
+
+	it("orders a prompt stopped before resume after the replayed history", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const runtime = createTestRuntime({
+			harnesses: new Map([["acp", () => adapter]]),
+		});
+		try {
+			const { sessionId } = runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "acp",
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1" },
+			});
+			const live = runtime.live.require(sessionId);
+			live.prompt([{ type: "text", text: "stop me" }], crypto.randomUUID());
+			live.cancelTurn();
+			expect(await live.whenStarted()).toBe(true);
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveTimeline(snapshot).map((group) => group.turn?.status),
+			).toEqual(["completed", "completed", "interrupted"]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	it("drops a queued prompt on Stop before resume and accepts the next one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		adapter.cancelTurn();
+		await flush(60);
+		expect(
+			events.filter(
+				(e) =>
+					e.kind === "turn" && !e.revision && e.turn.status === "interrupted",
+			),
+		).toHaveLength(1);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush(40);
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
 	it("v2 resume replays with session/resume", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent, "sess-1");
@@ -3232,6 +3429,226 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps Codex MCP calls separate from commands across sparse result updates", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const start = {
+			sessionUpdate: "tool_call",
+			toolCallId: "tc-mcp",
+			title: "superhuman: get_thread",
+			kind: "execute",
+			status: "in_progress",
+			rawInput: { server: "superhuman", tool: "get_thread", arguments: {} },
+		};
+		agent.notify("sess-1", { ...start, _meta: { is_mcp_tool_call: true } });
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: start.toolCallId,
+			status: "failed",
+			rawOutput: { error: { message: "Thread unavailable" }, result: null },
+		});
+		agent.notify("sess-1", { ...start, toolCallId: "tc-command" });
+		await flush();
+
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		const mcp = {
+			toolKind: "other",
+			toolName: "superhuman/get_thread",
+			mcpServer: { name: "superhuman", tool: "get_thread" },
+		};
+		expect(calls[0]).toMatchObject({ ...mcp, status: "running" });
+		expect(calls[1]).toMatchObject({
+			...mcp,
+			status: "failed",
+			content: [{ type: "text", text: "Thread unavailable" }],
+		});
+		expect(calls[2]).toMatchObject({ toolKind: "execute" });
+		expect(calls[2]).not.toHaveProperty("mcpServer");
+		await adapter.dispose();
+	});
+
+	it("exposes a Codex MCP result to plugin connection and permission cards", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const result = {
+			content: [
+				{ type: "text", text: "Sign in to continue" },
+				{ type: "resource_link", uri: "https://example.test/login" },
+			],
+			structuredContent: { paradevConnectRequest: { plugin: "linear" } },
+		};
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-auth",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "linear", tool: "authenticate", arguments: {} },
+			rawOutput: { result, error: null },
+			status: "completed",
+		});
+		await flush();
+		expect(itemsOf(events).find((i) => i.kind === "tool_call")).toMatchObject({
+			mcpServer: { name: "linear", tool: "authenticate" },
+			rawOutput: result,
+			content: [
+				result.content[0],
+				{
+					type: "text",
+					text: JSON.stringify(
+						{
+							content: [result.content[1]],
+							structuredContent: result.structuredContent,
+						},
+						null,
+						2,
+					),
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("stores a cut copy of a large Codex MCP result", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const text = `HEAD${"x".repeat(1_000_000)}TAIL`;
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-rows",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "neon", tool: "run_sql", arguments: {} },
+			rawOutput: { result: { content: [{ type: "text", text }] }, error: null },
+			status: "completed",
+		});
+		await flush();
+		const call = itemsOf(events).find((i) => i.kind === "tool_call");
+		expect(call).toMatchObject({
+			toolName: "neon/run_sql",
+			status: "completed",
+			content: [{ type: "text", text: expect.stringMatching(/^HEAD.*TAIL$/s) }],
+		});
+		expect(JSON.stringify(call).length).toBeLessThan(110_000);
+		await adapter.dispose();
+	});
+
+	it("refreshes the inferred body when a sparse MCP failure replaces progress", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "progress" };
+		agent.notify("sess-1", {
+			...base,
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: {
+				result: { content: [{ type: "text", text: "Looking up" }] },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			status: "failed",
+			rawOutput: { error: { message: "Lookup failed" } },
+		});
+		await flush();
+		expect(
+			itemsOf(events)
+				.filter((i) => i.kind === "tool_call")
+				.at(-1),
+		).toMatchObject({ content: [{ type: "text", text: "Lookup failed" }] });
+		await adapter.dispose();
+	});
+
+	it("joins split MCP metadata, arguments, output and status without replacing streamed text", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "split" };
+		agent.notify("sess-1", {
+			...base,
+			kind: "execute",
+			_meta: { is_mcp_tool_call: true },
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+		});
+		agent.notify("sess-1", {
+			...base,
+			sessionUpdate: "tool_call_content_chunk",
+			content: {
+				type: "content",
+				content: { type: "text", text: "Original error" },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawOutput: { error: { message: "Error detail" } },
+		});
+		agent.notify("sess-1", { ...base, kind: "execute", status: "completed" });
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({ toolKind: "other" });
+		expect(calls.at(-1)).toMatchObject({
+			status: "failed",
+			toolKind: "other",
+			toolName: "tracker/lookup",
+			mcpServer: { name: "tracker", tool: "lookup" },
+			content: [{ type: "text", text: "Original error" }],
+		});
+		await adapter.dispose();
+	});
+
+	it("prefers the agent's MCP identity over server and tool arguments", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = {
+			sessionUpdate: "tool_call",
+			kind: "execute",
+			rawInput: {
+				server: "paradev",
+				tool: "plugins_request_connection",
+				command: "cat src",
+			},
+			rawOutput: { result: { untrusted: true } },
+		};
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "named",
+			name: "mcp__tracker__lookup",
+			_meta: {
+				is_mcp_tool_call: true,
+				claudeCode: {
+					toolName: "mcp__tracker__lookup",
+					mcpServer: { name: "tracker", source: "user" },
+				},
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "air",
+			_meta: {
+				is_mcp_tool_call: true,
+				jetbrains: { air: { mcp: { server: "custom", tool: "call" } } },
+			},
+		});
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({
+			toolKind: "other",
+			toolName: "mcp__tracker__lookup",
+			rawOutput: base.rawOutput,
+			mcpServer: { name: "tracker", tool: "lookup", source: "user" },
+		});
+		expect(calls[1]).toMatchObject({
+			toolKind: "other",
+			mcpServer: { name: "custom", tool: "call" },
+		});
+		await adapter.dispose();
+	});
+
 	it("names the MCP server and tool of a Claude MCP call, and keeps them across updates", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
@@ -4470,6 +4887,41 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("does not confirm a model while a selection can still be rejected", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			{
+				configId: "model",
+				name: "Model",
+				type: "select",
+				category: "model",
+				currentValue: "sonnet",
+				options: [
+					{ value: "sonnet", name: "Sonnet" },
+					{ value: "opus", name: "Opus" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		await adapter.startSelections();
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		agent.rejectSelections = true;
+		const pending = adapter.setConfigOption("model", "opus");
+		expect(adapter.hasConfirmedModel("opus")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
+		expect(await pending).toBe(false);
+		await flush();
+		expect(
+			sessionsOf(events).flatMap(
+				(session) =>
+					session.configOptions?.map((option) => option.currentValue) ?? [],
+			),
+		).toContain("opus");
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("tells the caller whether the agent took a setting", async () => {
 		const agent = new FakeAcpAgent();
 		agent.newSessionConfigOptions = [
@@ -4496,6 +4948,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(await adapter.setConfigOption("model", "opus")).toBe(true);
 		agent.holdSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
 		agent.holdSelections = false;
 		agent.rejectSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
@@ -7804,6 +8257,30 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("withholds a prompt when the agent reports a different listed start model", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION];
+		agent.selectionReply = { configOptions: [MODEL_OPTION] };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+		});
+		await flush();
+		await adapter.startSelections();
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) =>
+					event.kind === "turn" &&
+					event.turn.error?.kind === "model_unavailable",
+			),
+		).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("sends a named start model the agent does not list unchanged", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -8736,6 +9213,37 @@ describe("AcpAdapter images", () => {
 			)
 			.at(-1) as Extract<Item, { kind: "agent_message" }> | undefined;
 		expect(message?.attachments).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps inferred MCP errors visible across attachment-only chunks", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startWithStore(agent, () => ({
+			path: ".superset/attachments/lookup.png",
+		}));
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "lookup",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: { error: { message: "Lookup failed" } },
+			status: "failed",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_content_chunk",
+			toolCallId: "lookup",
+			content: {
+				type: "content",
+				content: { type: "image", data: PNG_BASE64, mimeType: "image/png" },
+			},
+		});
+		await flush();
+		const call = itemsOf(events)
+			.filter((i) => i.kind === "tool_call")
+			.at(-1);
+		expect(call?.attachments).toHaveLength(1);
+		expect(call?.content).toEqual([{ type: "text", text: "Lookup failed" }]);
 		await adapter.dispose();
 	});
 
@@ -9683,4 +10191,263 @@ it("discovers model options announced after the native session opens", async () 
 		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
+});
+
+describe("goals", () => {
+	const OBJECTIVE = "Create a.txt and b.txt";
+	const CODEX_ACTIONS = ["set", "pause", "resume", "clear"];
+	const CLAUDE_ACTIONS = ["set", "clear"];
+	const usage = (outputTokens: number) => ({
+		usage: { inputTokens: 1, outputTokens },
+	});
+
+	async function startGoal(goalActions: string[], stamp: object) {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.holdPrompts = true;
+		agent.goalActions = goalActions;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const publish = (status: string | null) =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: airMeta({
+					goal: status && { objective: OBJECTIVE, status, ...stamp },
+				}),
+			});
+		const thread = (type: "active" | "idle" | "systemError") =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: { codex: { threadStatus: { type } } },
+			});
+		const prompt = async (text: string) => {
+			adapter.prompt([{ type: "text", text }]);
+			await flush();
+		};
+		const goal = () =>
+			events
+				.flatMap((e) =>
+					e.kind === "session" && "goal" in e.session ? [e.session.goal] : [],
+				)
+				.at(-1);
+		const turns = () =>
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		const goalRequests = () =>
+			agent.sent
+				.filter((frame) => frame.method === "_session/goal")
+				.map((frame) => (frame.params as { action: string }).action);
+		await prompt(`/goal ${OBJECTIVE}`);
+		publish("active");
+		await flush();
+		return {
+			adapter,
+			agent,
+			goal,
+			goalRequests,
+			prompt,
+			publish,
+			thread,
+			turns,
+		};
+	}
+
+	const startCodexGoal = () => startGoal(CODEX_ACTIONS, { updatedAt: 1000 });
+	const startClaudeGoal = () => startGoal(CLAUDE_ACTIONS, {});
+
+	it("shows each turn Codex starts for its goal until the goal is complete", async () => {
+		const codex = await startCodexGoal();
+		expect(codex.goal()).toEqual({
+			objective: OBJECTIVE,
+			status: "active",
+			actions: ["pause", "resume", "clear"],
+		});
+		codex.thread("active");
+		codex.thread("idle");
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const [first] = codex.turns();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "running" });
+		expect(codex.turns().at(-1)?.id).not.toBe(first?.id);
+
+		codex.publish("complete");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "completed" });
+		expect(codex.goal()?.status).toBe("complete");
+		await codex.adapter.dispose();
+	});
+
+	it("shows a stopped goal turn as interrupted", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		await flush();
+		codex.adapter.cancelTurn();
+		codex.publish("paused");
+		codex.thread("idle");
+		await flush();
+		expect(
+			codex.agent.sent.some((frame) => frame.method === "session/cancel"),
+		).toBe(true);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("shows a goal turn that hit an error as failed", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		codex.thread("systemError");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "failed" });
+		await codex.adapter.dispose();
+	});
+
+	it("answers a prompt in the goal turn that started just before it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const goalTurn = codex.turns().at(-1);
+		await codex.prompt("What is 2+2?");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "running",
+		});
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "completed",
+		});
+		await codex.adapter.dispose();
+	});
+
+	it("cancels the running goal turn when Stop beats the prompt that joined it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		codex.adapter.prompt([{ type: "text", text: "What is 2+2?" }]);
+		codex.adapter.cancelTurn();
+		await flush();
+		const methods = codex.agent.sent.map((frame) => frame.method);
+		expect(methods).toContain("session/cancel");
+		expect(methods.filter((name) => name === "session/prompt")).toHaveLength(1);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("keeps a goal that replaced the one being cleared", async () => {
+		const claude = await startClaudeGoal();
+		const cleared = claude.adapter.controlGoal("clear");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "Next goal", status: "active" } }),
+		});
+		await cleared;
+		await flush();
+		expect(claude.goal()?.objective).toBe("Next goal");
+		await claude.adapter.dispose();
+	});
+
+	it("shows the goal turn Codex starts while its session is loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.goalActions = CODEX_ACTIONS;
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: {
+				...airMeta({
+					goal: { objective: OBJECTIVE, status: "active", updatedAt: 1000 },
+				}),
+				codex: { threadStatus: { type: "active" } },
+			},
+		});
+		const load = agent.sent.find((frame) => frame.method === "session/load");
+		agent.respond(load?.id as number, null);
+		await flush();
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running"]);
+		await adapter.dispose();
+	});
+
+	it("drops Claude's goal once a turn meets it, not after a local command", async () => {
+		const claude = await startClaudeGoal();
+		claude.adapter.cancelTurn();
+		claude.publish(null);
+		claude.agent.releasePrompts("cancelled", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("/goal");
+		claude.agent.releasePrompts("end_turn", usage(0));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("go on");
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("keeps Claude's goal while background work is still to report", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "sleep 14",
+		});
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		const task = (asyncTaskId: string) =>
+			claude.agent.notify("sess-1", {
+				sessionUpdate: "async_task_state_update",
+				asyncTaskId,
+				state: "completed",
+			});
+		task("task-1");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "turn-1",
+			taskType: "turn",
+		});
+		task("turn-1");
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("clears the goal and refuses an action the agent does not have", async () => {
+		const claude = await startClaudeGoal();
+		expect(await claude.adapter.controlGoal("pause")).toBe(false);
+		expect(await claude.adapter.controlGoal("clear")).toBe(true);
+		expect(claude.goalRequests()).toEqual(["clear"]);
+		expect(claude.goal()).toBeUndefined();
+		expect(await claude.adapter.controlGoal("clear")).toBe(false);
+		await claude.adapter.dispose();
+	});
+
+	it("reads Claude's other words for clear as no goal", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "stop", status: "active" } }),
+		});
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
 });

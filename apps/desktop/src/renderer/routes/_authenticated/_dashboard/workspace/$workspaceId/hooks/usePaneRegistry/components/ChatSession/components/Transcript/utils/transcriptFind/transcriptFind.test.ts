@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
+import {
+	CONTINUE_PROMPT,
+	emptySnapshot,
+	type SessionSnapshot,
+} from "@superset/chat/core";
 import type {
 	AgentMessage,
 	Item,
@@ -98,6 +102,11 @@ const rows: TranscriptRow[] = [
 	},
 	itemRow(plan),
 	itemRow(notice),
+	itemRow({
+		...user,
+		id: "resume",
+		content: [{ type: "text", text: CONTINUE_PROMPT }],
+	}),
 ];
 
 describe("findSegments", () => {
@@ -122,6 +131,17 @@ describe("findSegments", () => {
 				itemId: "plan-1",
 				text: "Read login.ts\nWrite the fix",
 			},
+		]);
+	});
+
+	test("keeps a manually typed continuation sentence searchable", () => {
+		const typed = {
+			...user,
+			clientId: "typed",
+			content: [{ type: "text" as const, text: CONTINUE_PROMPT }],
+		};
+		expect(findSegments([itemRow(typed)], snapshot, undefined)).toMatchObject([
+			{ text: CONTINUE_PROMPT },
 		]);
 	});
 

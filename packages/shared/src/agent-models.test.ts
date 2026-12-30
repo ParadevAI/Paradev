@@ -698,23 +698,10 @@ describe("Claude Opus 5.6 and Sonnet 5.6", () => {
 		);
 	});
 
-	it("replaces the 5.5 models in the cloud chat catalog", () => {
+	it("offers the 5.6 models in the cloud chat catalog", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
 		expect(ids).toContain("anthropic/claude-opus-5-6");
 		expect(ids).toContain("anthropic/claude-sonnet-5-6");
-		expect(ids).not.toContain("anthropic/claude-opus-5-5");
-		expect(ids).not.toContain("anthropic/claude-sonnet-5-5");
-	});
-
-	it.each([
-		"claude",
-		"opencode",
-		"omp",
-	])("no longer offers the 5.5 models for %s", (preset) => {
-		const ids = getAgentModelSupport(preset)?.models.map((m) => m.id) ?? [];
-		expect(ids.filter((id) => /claude-(opus|sonnet)-5-5$/.test(id))).toEqual(
-			[],
-		);
 	});
 });
 

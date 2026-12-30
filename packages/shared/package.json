@@ -56,10 +56,6 @@
 			"types": "./src/html-preview.ts",
 			"default": "./src/html-preview.ts"
 		},
-		"./posthog-privacy": {
-			"types": "./src/posthog-privacy.ts",
-			"default": "./src/posthog-privacy.ts"
-		},
 		"./page-zoom": {
 			"types": "./src/page-zoom.ts",
 			"default": "./src/page-zoom.ts"
@@ -536,6 +532,10 @@
 			"types": "./src/rotating-log.ts",
 			"default": "./src/rotating-log.ts"
 		},
+		"./host-appearance": {
+			"types": "./src/host-appearance.ts",
+			"default": "./src/host-appearance.ts"
+		},
 		"./host-routing": {
 			"types": "./src/host-routing.ts",
 			"default": "./src/host-routing.ts"
@@ -567,6 +567,10 @@
 		"./session-jwt": {
 			"types": "./src/session-jwt/index.ts",
 			"default": "./src/session-jwt/index.ts"
+		},
+		"./standalone-runtime": {
+			"types": "./src/standalone-runtime.ts",
+			"default": "./src/standalone-runtime.ts"
 		},
 		"./install-update-lock": {
 			"types": "./src/install-update-lock.ts",

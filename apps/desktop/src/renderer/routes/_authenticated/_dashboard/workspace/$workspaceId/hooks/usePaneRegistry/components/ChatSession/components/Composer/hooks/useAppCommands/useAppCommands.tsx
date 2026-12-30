@@ -4,6 +4,7 @@ import { isSpeedOption, SPEED_FAST, SPEED_OFF } from "@superset/chat/core";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
+	SessionGoal,
 } from "@superset/chat/protocol";
 import type {
 	ComposerActionContext,
@@ -21,6 +22,7 @@ import {
 	APP_COMMANDS,
 	type AppCommand,
 	type AppCommandContext,
+	type GoalControl,
 } from "../../utils/appCommands";
 import { splitInvocation } from "../../utils/commandArgs";
 import { resolveCollisions } from "../../utils/commandCollisions";
@@ -53,6 +55,8 @@ export type UseAppCommandsOptions = {
 	onOpenFind?: () => void;
 	openStatus?: () => void;
 	openMcp?: (composer: ComposerActionContext) => void;
+	goal?: SessionGoal;
+	onControlGoal?: (control: GoalControl) => void;
 	/** Writing to a subagent: only commands about the message itself apply. */
 	toSubagent: boolean;
 };
@@ -74,6 +78,8 @@ export function useAppCommands({
 	onOpenFind,
 	openStatus,
 	openMcp,
+	goal,
+	onControlGoal,
 	toSubagent,
 }: UseAppCommandsOptions): {
 	commands: PromptInputCommand[];
@@ -121,8 +127,22 @@ export function useAppCommands({
 			if ("modeId" in change) onSetMode?.(change.modeId);
 			else onSetConfigOption?.(change.configId, change.value);
 		};
+		const goalControls = (["pause", "clear"] as const).filter((control) =>
+			goal?.actions.includes(control),
+		);
 		return {
 			...mcp,
+			...(onControlGoal &&
+			availableCommands.some((command) => command.name === "goal")
+				? {
+						goal: Object.fromEntries(
+							goalControls.map((control) => [
+								control,
+								() => onControlGoal(control),
+							]),
+						),
+					}
+				: {}),
 			...(onNewChat ? { newChat: onNewChat } : {}),
 			...(openModelPicker
 				? { openModelPicker: leaveComposer(openModelPicker) }
@@ -199,9 +219,11 @@ export function useAppCommands({
 		configOptions,
 		createAutomation,
 		currentModeId,
+		goal,
 		inputRef,
 		modeBeforePlan,
 		modes,
+		onControlGoal,
 		onFork,
 		onNewChat,
 		onOpenFind,
@@ -298,7 +320,8 @@ export function useAppCommands({
 				({ command, aliases }) =>
 					command.name === invocation.name || aliases.includes(invocation.name),
 			);
-			if (!entry) return "not-app";
+			if (!entry || entry.command.sentToAgent?.(context, invocation.args))
+				return "not-app";
 			if (withAttachments) {
 				const name = entry.command.name;
 				toast.error(t({ message: `/${name} doesn't take attachments` }));
@@ -312,7 +335,7 @@ export function useAppCommands({
 			};
 			return run(entry.command, invocation.args, composer) ? "ran" : "kept";
 		},
-		[inputRef, resolved, run, t],
+		[context, inputRef, resolved, run, t],
 	);
 
 	return {

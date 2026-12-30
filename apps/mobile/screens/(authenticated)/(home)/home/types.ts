@@ -38,12 +38,6 @@ export type HomeListItem =
 			attention?: TerminalAttention | null;
 	  }
 	| {
-			kind: "placeEmpty";
-			placeId: string;
-			/** Null while the place has not answered yet. */
-			label: string | null;
-	  }
-	| {
 			kind: "projectHeader";
 			/** A machine id, or "cloud" for a Cloud repository's section. */
 			machineId: string;

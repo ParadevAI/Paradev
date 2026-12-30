@@ -12,7 +12,7 @@ import {
 	simulateError,
 	simulateUpdateReady,
 } from "./auto-updater";
-import { menuEmitter } from "./menu-events";
+import { menuEmitter, type NewWindowEvent } from "./menu-events";
 import { confirmAndQuitCompletely } from "./quit-completely";
 
 export function createApplicationMenu() {
@@ -36,8 +36,10 @@ export function createApplicationMenu() {
 						}),
 					),
 					accelerator: newWindowAccelerator,
-					click: () => {
-						menuEmitter.emit("new-window");
+					click: (_item, _window, event) => {
+						menuEmitter.emit("new-window", {
+							source: event.triggeredByAccelerator ? "shortcut" : "menu",
+						} satisfies NewWindowEvent);
 					},
 				},
 				{ type: "separator" },

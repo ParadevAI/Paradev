@@ -218,10 +218,10 @@ export function CommentsSection({
 				onOpenChange={setCommentsOpen}
 				className="min-w-0"
 			>
-				<div className="flex min-w-0 items-center">
+				<div className="flex min-w-0 flex-wrap items-center">
 					<CollapsibleTrigger
 						className={cn(
-							"flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left",
+							"flex min-w-0 flex-auto items-center gap-1.5 px-2 py-1.5 text-left",
 							"cursor-pointer transition-colors hover:bg-accent/30",
 						)}
 					>
@@ -239,7 +239,7 @@ export function CommentsSection({
 						</span>
 					</CollapsibleTrigger>
 					{conversationComments.length > 0 && (
-						<div className="mr-1.5 flex items-center gap-1">
+						<div className="mr-1.5 ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
 							<button
 								type="button"
 								className="flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground"
@@ -282,10 +282,10 @@ export function CommentsSection({
 				onOpenChange={setReviewOpen}
 				className="min-w-0"
 			>
-				<div className="flex min-w-0 items-center">
+				<div className="flex min-w-0 flex-wrap items-center">
 					<CollapsibleTrigger
 						className={cn(
-							"flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left",
+							"flex min-w-0 flex-auto items-center gap-1.5 px-2 py-1.5 text-left",
 							"cursor-pointer transition-colors hover:bg-accent/30",
 						)}
 					>
@@ -303,7 +303,7 @@ export function CommentsSection({
 						</span>
 					</CollapsibleTrigger>
 					{openReviewComments.length > 0 && (
-						<div className="mr-1.5 flex items-center gap-1">
+						<div className="mr-1.5 ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
 							{resolvableThreadIds.length > 0 && (
 								<button
 									type="button"

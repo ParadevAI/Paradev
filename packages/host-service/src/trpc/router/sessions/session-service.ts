@@ -19,6 +19,7 @@ export const createChatSessionSchema = z
 		agent: z.string().min(1),
 		prompt: z.string().default(""),
 		model: z.string().min(1).optional(),
+		pinnedModel: z.string().min(1).optional(),
 		effort: z.string().min(1).optional(),
 		mode: z.string().min(1).optional(),
 		resumeSessionId: z.string().min(1).optional(),
@@ -177,7 +178,7 @@ export async function createChatSessionInWorkspace(
 		agent: input.agent,
 		prompt: input.prompt,
 		surface: "chat",
-		model: input.model,
+		model: input.model ?? input.pinnedModel,
 		attachmentIds: input.attachmentIds,
 	});
 	const target =
@@ -199,7 +200,18 @@ export async function createChatSessionInWorkspace(
 	const continued = input.continueSessionId
 		? await continueChat(ctx, input, target, launch.terminalId)
 		: null;
-	if (continued) {
+	const live = continued && chat.live.get(continued.sessionId);
+	// A queued prompt could be sent after someone changes the model.
+	if (
+		continued &&
+		(!input.pinnedModel ||
+			(live &&
+				live.state.status === "idle" &&
+				!live.busy &&
+				!live.state.usageLimit &&
+				!live.queuedCount &&
+				live.hasConfirmedModel(input.pinnedModel)))
+	) {
 		if (input.prompt.trim())
 			chat.commands.prompt({
 				commandId,
@@ -214,7 +226,7 @@ export async function createChatSessionInWorkspace(
 	return createChatSession(
 		chat,
 		target,
-		{ ...input, commandId },
+		{ ...input, model: input.model ?? input.pinnedModel, commandId },
 		workspace.worktreePath,
 		launch.terminalId,
 		launch.sessionId,
@@ -256,6 +268,8 @@ async function continueChat(
 	const session = conversationChat(chat, named);
 	const { sessionId } = session;
 	if (isStopped(chat, sessionId)) {
+		// Restarting also resumes queued work with the journal's original selections.
+		if (input.pinnedModel) return null;
 		const sameConfig =
 			(session.agentConfigId ?? null) === (target.agentConfigId ?? null);
 		return session.closedAt || !sameConfig

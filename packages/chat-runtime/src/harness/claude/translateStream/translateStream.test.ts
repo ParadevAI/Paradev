@@ -466,3 +466,33 @@ describe("ClaudeTranslator usage limit", () => {
 		expect(limitOf(translateWith(null, result))).toEqual([]);
 	});
 });
+
+test("Claude retains a plugin identity when the turn is interrupted", () => {
+	const translator = new ClaudeTranslator({
+		cwd: CWD,
+		now: () => 1,
+		mintId: () => "turn",
+	});
+	const started = translator.translate({
+		type: "assistant",
+		message: {
+			id: "message",
+			content: [
+				{
+					type: "tool_use",
+					name: "mcp__tracker__lookup",
+					id: "call",
+					input: {},
+				},
+			],
+		},
+	});
+	const mcpServer = { name: "tracker", tool: "lookup" };
+	expect(itemsOfKind(started, "tool_call")[0]).toMatchObject({
+		mcpServer,
+		status: "running",
+	});
+	expect(
+		itemsOfKind(translator.interrupt("stop"), "tool_call")[0],
+	).toMatchObject({ mcpServer, status: "canceled" });
+});

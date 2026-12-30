@@ -3,6 +3,7 @@ import type {
 	Decision,
 	Delta,
 	DiscoverSessionsResult,
+	GoalAction,
 	Item,
 	SessionConfigOption,
 	SessionState,
@@ -13,7 +14,7 @@ import type {
 export type AdapterEvent =
 	| { kind: "item"; item: Item; turnId: string }
 	| { kind: "delta"; delta: Delta }
-	| { kind: "turn"; turn: Turn }
+	| { kind: "turn"; turn: Turn; revision?: true }
 	| { kind: "session"; session: Partial<SessionState> };
 
 export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
@@ -65,6 +66,7 @@ export interface HarnessAdapter {
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;
+	hasConfirmedModel?(modelId: string): boolean;
 	canSteer?(): boolean;
 	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
 	steer?(content: UserContent[]): Promise<boolean>;
@@ -78,6 +80,7 @@ export interface HarnessAdapter {
 	/** Whether a new session of this agent can start as a `fork` of this one. */
 	canFork?(cut?: ForkCut): boolean;
 	stopBackgroundTask?(taskId: string): Promise<boolean>;
+	controlGoal?(action: GoalAction): Promise<boolean>;
 	steerSubagent?(taskId: string, content: UserContent[]): Promise<boolean>;
 	backgroundSubagent?(taskId: string): Promise<boolean>;
 	/**

@@ -5,7 +5,7 @@ import { env } from "@/env";
 
 const STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
-const basePayloadSchema = z.object({
+export const basePayloadSchema = z.object({
 	organizationId: z.string().min(1),
 	userId: z.string().min(1),
 	timestamp: z.number(),

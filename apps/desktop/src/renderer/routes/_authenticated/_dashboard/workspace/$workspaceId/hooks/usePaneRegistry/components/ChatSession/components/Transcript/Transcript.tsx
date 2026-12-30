@@ -65,6 +65,7 @@ import {
 	type TranscriptRow,
 	transcriptRows,
 } from "./utils/transcriptRows";
+import "./Transcript.css";
 
 const findPageLinks = pageLinkFinder(env.NEXT_PUBLIC_WEB_URL);
 const REMEMBER_SIZE_CLASSNAME = "[contain-intrinsic-size:auto_240px]";
@@ -233,8 +234,8 @@ export function Transcript({
 	}, [approvals, snapshot.items]);
 
 	const { childrenByParent } = useNestedItems();
-	const permissionFailures = usePluginPermissionFailures(snapshot.items);
-	const { rows, inlineReplyKeys } = useMemo(
+	const permissionFailures = usePluginPermissionFailures(snapshot);
+	const rows = useMemo(
 		() =>
 			replyFooters(
 				transcriptRows(
@@ -367,6 +368,7 @@ export function Transcript({
 		});
 	}, [firstPendingApprovalId]);
 
+	const latestFooter = rows.findLastIndex((row) => row.kind === "reply_footer");
 	const contentChildren = rows
 		.slice(transcriptWindow.startIndex)
 		.map((row, offset) => {
@@ -377,6 +379,10 @@ export function Transcript({
 					canForkToWorktree={canForkToWorktree}
 					className={cn(
 						REMEMBER_SIZE_CLASSNAME,
+						row.groupStart && "chat-turn-start",
+						row.kind === "reply_footer" &&
+							index !== latestFooter &&
+							"chat-previous-footer",
 						!recent && OFFSCREEN_CLASSNAME,
 						row.kind === "changed_files" ? "px-4" : "px-4 pb-1",
 						proseTopPadding(row, rows[index - 1]),
@@ -385,7 +391,6 @@ export function Transcript({
 					childrenByParent={childrenByParent}
 					isEntryCollapsed={isEntryCollapsed}
 					key={row.key}
-					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
 					onFork={onFork}
 					onRespond={onRespond}
@@ -426,9 +431,10 @@ export function Transcript({
 					query={find.query}
 				/>
 				<MessageScroller.Viewport
+					data-chat-viewport=""
 					aria-label={t({ message: "Messages" })}
 					className={cn(
-						"ph-no-capture min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
+						"ph-mask min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
 						CHAT_SCROLLER_GUTTER_CLASSNAME,
 					)}
 					onCopy={copySourceText}

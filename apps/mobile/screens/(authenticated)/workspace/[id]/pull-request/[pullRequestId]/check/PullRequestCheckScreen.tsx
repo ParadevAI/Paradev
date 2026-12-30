@@ -1,6 +1,8 @@
+import { useLingui } from "@lingui/react/macro";
 import { useLocalSearchParams } from "expo-router";
 import { Linking, View } from "react-native";
 import { CheckDetailSheet } from "../components/CheckDetailSheet";
+import { PullRequestSheetState } from "../components/PullRequestSheetState";
 import { usePullRequestRoute } from "../usePullRequestRoute";
 
 /**
@@ -8,9 +10,18 @@ import { usePullRequestRoute } from "../usePullRequestRoute";
  * fetches, and a name survives that where a position does not.
  */
 export function PullRequestCheckScreen() {
+	const { t } = useLingui();
 	const { name } = useLocalSearchParams<{ name: string }>();
-	const { detail } = usePullRequestRoute();
-	const check = detail?.checks.find((item) => item.name === name);
+	const { detail, view, refetch } = usePullRequestRoute();
+	if (!detail)
+		return (
+			<PullRequestSheetState
+				onRetry={refetch}
+				title={t({ message: "Details" })}
+				view={view}
+			/>
+		);
+	const check = detail.checks.find((item) => item.name === name);
 	if (!check) return <View className="bg-background flex-1" />;
 	return (
 		<CheckDetailSheet

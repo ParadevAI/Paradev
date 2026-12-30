@@ -4,7 +4,9 @@ const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
 reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, render } = await import("@testing-library/react");
-const { QueryClient } = await import("@tanstack/react-query");
+const { QueryClient, QueryClientProvider } = await import(
+	"@tanstack/react-query"
+);
 const { workspaceTrpc } = await import("@superset/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
@@ -28,28 +30,30 @@ describe("AttachmentRail", () => {
 					client={workspaceTrpc.createClient({ links: [] })}
 					queryClient={new QueryClient()}
 				>
-					<ChatPaneActionsProvider workspaceId="ws">
-						<AttachmentRail
-							images={[
-								{
-									owner: "c1",
-									image: {
-										type: "image",
-										path: ".superset/attachments/a-1.png",
-										mimeType: "image/png",
+					<QueryClientProvider client={new QueryClient()}>
+						<ChatPaneActionsProvider workspaceId="ws">
+							<AttachmentRail
+								images={[
+									{
+										owner: "c1",
+										image: {
+											type: "image",
+											path: ".superset/attachments/a-1.png",
+											mimeType: "image/png",
+										},
 									},
-								},
-								{
-									owner: "c1",
-									image: {
-										type: "image",
-										path: ".superset/attachments/b-2.png",
-										mimeType: "image/png",
+									{
+										owner: "c1",
+										image: {
+											type: "image",
+											path: ".superset/attachments/b-2.png",
+											mimeType: "image/png",
+										},
 									},
-								},
-							]}
-						/>
-					</ChatPaneActionsProvider>
+								]}
+							/>
+						</ChatPaneActionsProvider>
+					</QueryClientProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
 		);
@@ -72,14 +76,16 @@ describe("AttachmentRail", () => {
 					client={workspaceTrpc.createClient({ links: [] })}
 					queryClient={new QueryClient()}
 				>
-					<ChatPaneActionsProvider workspaceId="ws">
-						<AttachmentRail
-							images={[
-								{ owner: "c1", image },
-								{ owner: "c2", image: { ...image } },
-							]}
-						/>
-					</ChatPaneActionsProvider>
+					<QueryClientProvider client={new QueryClient()}>
+						<ChatPaneActionsProvider workspaceId="ws">
+							<AttachmentRail
+								images={[
+									{ owner: "c1", image },
+									{ owner: "c2", image: { ...image } },
+								]}
+							/>
+						</ChatPaneActionsProvider>
+					</QueryClientProvider>
 				</workspaceTrpc.Provider>
 			</electronTrpc.Provider>,
 		);

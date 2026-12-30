@@ -1,1 +1,0 @@
-export { TriggerEvents } from "./TriggerEvents";

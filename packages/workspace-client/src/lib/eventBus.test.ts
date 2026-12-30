@@ -100,6 +100,30 @@ afterEach(() => {
 });
 
 describe("eventBus", () => {
+	it("checks watched workspaces on connect and reconnect and routes only confirmed deletions", async () => {
+		const host = makeHostServer();
+		const bus = getEventBus(host.hostUrl, () => "tok");
+		const seen: string[] = [];
+		cleanups.push(
+			bus.on("workspace:deletion-committed", "ws-1", (id) => seen.push(id)),
+		);
+		cleanups.push(() => host.server.stop(true));
+		await waitFor(() => host.commands.length > 0);
+		bus.reconnect();
+		await waitFor(() => host.commands.length > 1);
+		expect(host.commands).toEqual(
+			Array(2).fill({ type: "workspace:check-deletion", workspaceId: "ws-1" }),
+		);
+		host.push({
+			type: "workspace:changed",
+			eventType: "deleted",
+			workspaceId: "ws-1",
+		});
+		host.push({ type: "workspace:deletion-committed", workspaceId: "ws-2" });
+		host.push({ type: "workspace:deletion-committed", workspaceId: "ws-1" });
+		await waitFor(() => seen.length > 0);
+		expect(seen).toEqual(["ws-1"]);
+	});
 	it("routes events to listeners by type and workspaceId (exact and wildcard)", async () => {
 		const host = makeHostServer();
 		const bus = getEventBus(host.hostUrl, () => "tok");

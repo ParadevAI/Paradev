@@ -60,6 +60,7 @@ import {
 	removeVibeManagedHooks,
 } from "./agent-wrappers";
 import { createArtifactGuardScript } from "./artifact-guard-hook";
+import { createCodexImageScript } from "./codex-image-hook";
 import { resolveDisabledSkillIds } from "./disabled-skills";
 import { createManagedSkills } from "./managed-skills";
 import { createNotifyScript } from "./notify-hook";
@@ -71,6 +72,7 @@ const BOOTSTRAP_SETUP: readonly LabeledAction[] = [
 	["cleanup-global-opencode-plugin", cleanupGlobalOpenCodePlugin],
 	["notify-script", createNotifyScript],
 	["artifact-guard-script", createArtifactGuardScript],
+	["codex-image-script", createCodexImageScript],
 ];
 
 interface AgentSetupDefinition {

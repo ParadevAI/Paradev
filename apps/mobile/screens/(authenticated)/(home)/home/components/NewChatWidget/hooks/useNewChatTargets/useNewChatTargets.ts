@@ -11,6 +11,7 @@ import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { hostServiceUrl } from "@/lib/host-service/client";
+import { type QueryAnswer, queryAnswer } from "@/lib/query";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
 import {
 	NO_PROJECT_KEY,
@@ -19,6 +20,7 @@ import {
 import { cloudProjects } from "./utils/cloudProjects";
 import { pickDefaultPlace } from "./utils/pickDefaultPlace";
 import { pickDefaultTarget } from "./utils/pickDefaultTarget";
+import { targetsAnswer } from "./utils/targetsAnswer";
 
 /** Sentinel host id for "create this in a cloud sandbox" (desktop's CLOUD_HOST_ID). */
 export const CLOUD_TARGET_ID = "cloud";
@@ -63,6 +65,11 @@ export function useNewChatTargets(
 	selectedTarget: NewChatTarget | null;
 	/** The place or its projects have not answered yet. */
 	isResolving: boolean;
+	/** Whether the machines, and the place's projects, could be read. */
+	placesAnswer: QueryAnswer;
+	targetsAnswer: QueryAnswer;
+	retryPlaces: () => void;
+	retryTargets: () => void;
 } {
 	const { t } = useLingui();
 	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
@@ -186,19 +193,23 @@ export function useNewChatTargets(
 		);
 	}, [place, projectByPlace, targets, recent]);
 
-	const listPending =
-		place?.kind === "cloud"
-			? environmentsQuery.isPending
-			: host?.isOnline === true && projectsQuery.isPending;
+	const listQuery = place?.kind === "cloud" ? environmentsQuery : projectsQuery;
+	const answer = targetsAnswer({
+		placesKnown,
+		presencePending,
+		place,
+		list: listQuery,
+	});
 
 	return {
 		places,
 		place,
 		targets,
 		selectedTarget,
-		isResolving:
-			!placesKnown ||
-			listPending ||
-			(presencePending && (place === null || !place.isOnline)),
+		isResolving: answer === "loading",
+		placesAnswer: queryAnswer([hostsQuery]),
+		targetsAnswer: answer,
+		retryPlaces: () => void hostsQuery.refetch(),
+		retryTargets: () => void listQuery.refetch(),
 	};
 }

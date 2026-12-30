@@ -11,8 +11,8 @@ import {
 	navigationMenuTriggerStyle,
 } from "@superset/ui/navigation-menu";
 import { cn } from "@superset/ui/utils";
-import Link from "next/link";
 import { useState } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	PRODUCT_FEATURED,
 	PRODUCT_SECTIONS,
@@ -80,7 +80,7 @@ export function DesktopNav() {
 				{TOP_LEVEL_LINKS.map((link) => (
 					<NavigationMenuItem key={link.href}>
 						<NavigationMenuLink asChild className={triggerClass}>
-							<Link href={link.href}>{link.label}</Link>
+							<LocaleLink href={link.href}>{link.label}</LocaleLink>
 						</NavigationMenuLink>
 					</NavigationMenuItem>
 				))}

@@ -18,6 +18,9 @@ export const textElementSchema = z.looseObject({
 });
 export type TextElement = z.infer<typeof textElementSchema>;
 
+const continuationKindSchema = z.enum(["resume", "after_update"]);
+export type ContinuationKind = z.infer<typeof continuationKindSchema>;
+
 export const userContentSchema = z.discriminatedUnion("type", [
 	z.looseObject({
 		type: z.literal("text"),
@@ -25,6 +28,7 @@ export const userContentSchema = z.discriminatedUnion("type", [
 		elements: z.array(textElementSchema).optional(),
 		/** Reaches the agent, but is not kept on the transcript's user message. */
 		hidden: z.boolean().optional(),
+		continuation: continuationKindSchema.optional().catch(undefined),
 	}),
 	z
 		.looseObject({

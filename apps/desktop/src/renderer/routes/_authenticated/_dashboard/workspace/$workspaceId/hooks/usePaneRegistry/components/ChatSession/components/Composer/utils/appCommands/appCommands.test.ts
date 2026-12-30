@@ -95,4 +95,19 @@ describe("APP_COMMANDS", () => {
 		expect(command("fast").run(context, "on", COMPOSER)).toBe("done");
 		expect(explainUnavailable).toHaveBeenCalledTimes(1);
 	});
+
+	test("controls a running goal itself and leaves the rest of /goal to the agent", () => {
+		const clear = mock(NOOP);
+		const context: AppCommandContext = { goal: { clear } };
+		const goal = command("goal");
+		expect(availableNames({ goal: {} })).toContain("goal");
+		expect(goal.sentToAgent?.(context, "fix the tests")).toBe(true);
+		expect(goal.sentToAgent?.(context, "")).toBe(true);
+		expect(goal.sentToAgent?.(context, "pause")).toBe(true);
+		expect(goal.sentToAgent?.({ goal: {} }, "clear")).toBe(true);
+		expect(goal.sentToAgent?.(context, "Clear")).toBe(false);
+		expect(goal.sentToAgent?.(context, "stop")).toBe(false);
+		goal.run(context, "Clear", COMPOSER);
+		expect(clear).toHaveBeenCalledTimes(1);
+	});
 });

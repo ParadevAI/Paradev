@@ -620,7 +620,6 @@ export function TerminalPane({
 	return (
 		<div
 			role="application"
-			data-terminal-pane=""
 			className="relative flex h-full w-full flex-col p-2"
 			onDragEnter={handleDragEnter}
 			onDragOver={handleDragOver}
@@ -639,7 +638,7 @@ export function TerminalPane({
 				/>
 				<div
 					ref={containerRef}
-					className="ph-no-capture h-full w-full"
+					className="h-full w-full"
 					style={{ backgroundColor: appearance.background }}
 				/>
 				<ScrollToBottomButton terminal={terminal} />

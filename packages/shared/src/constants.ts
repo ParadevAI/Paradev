@@ -14,6 +14,7 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 ];
 
 // Auth
+export const ACCOUNT_SUSPENDED = "ACCOUNT_SUSPENDED";
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
@@ -256,6 +257,12 @@ export const FEATURE_FLAGS = {
 	 */
 	AGENT_SURFACE_FORK: "agent-surface-fork",
 	MOBILE_PANE: "mobile-pane",
+	/**
+	 * Mobile: a workspace screen shows a menu button in place of Back, and a
+	 * drawer of pinned and recent workspaces with a Home row. Off, unloaded or
+	 * offline keeps the Back button.
+	 */
+	MOBILE_WORKSPACE_DRAWER: "mobile-workspace-drawer",
 	/**
 	 * Shows the `pdev` agent: in the agent catalog, agent pickers
 	 * and, with the Chat setting on, as a chat harness (`pdev acp`). Off, unloaded or

@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";
 import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
 import { ArchivedWorkspacesList } from "./components/ArchivedWorkspacesList";
 import { WorkspacesBoard } from "./components/WorkspacesBoard";
@@ -10,6 +11,7 @@ import {
 } from "./components/WorkspacesHeader/components/V2WorkspacesViewsBar";
 import { WorkspacesList } from "./components/WorkspacesList";
 import { useAccessibleWorkspaces } from "./hooks/useAccessibleWorkspaces";
+import { useWorkspaceResults } from "./hooks/useWorkspaceResults";
 import {
 	BUILT_IN_VIEW_ALL,
 	BUILT_IN_VIEW_ARCHIVED,
@@ -18,6 +20,7 @@ import {
 	type V2WorkspacesGroupBy,
 	type V2WorkspacesOrderBy,
 	WHERE_FILTER_ANYWHERE,
+	WHERE_FILTER_CLOUD,
 	type WorkspacesViewMode,
 } from "./stores/workspacesFilterStore";
 import { deriveBoardColumn } from "./utils/deriveBoardColumn";
@@ -77,10 +80,9 @@ export const Route = createFileRoute("/_authenticated/_dashboard/workspaces/")({
 	}),
 });
 
-const NO_FILTERS: string[] = [];
-
 function WorkspacesPage() {
 	const search = Route.useSearch();
+	const openNewWorkspace = useOpenNewWorkspace();
 	const navigate = useNavigate({ from: Route.fullPath });
 
 	const searchQuery = useWorkspacesFilterStore((state) => state.searchQuery);
@@ -183,58 +185,63 @@ function WorkspacesPage() {
 		retryArchivedCloud,
 	} = useAccessibleWorkspaces({
 		searchQuery: deferredSearchQuery,
-		whereFilter: isArchivedView ? WHERE_FILTER_ANYWHERE : whereFilter,
-		projectFilters: isArchivedView ? NO_FILTERS : projectFilters,
-		creatorFilters: isArchivedView ? NO_FILTERS : creatorFilters,
-		includeArchived: isArchivedView,
+		whereFilter,
+		projectFilters,
+		creatorFilters,
+		archivedOnly: isArchivedView,
+		liveState: isArchivedView ? "status" : "full",
 	});
 
-	// No cloud in this org: the Cloud tab is hidden, so land on All but keep
-	// whatever filters the link carried (the host source already reads an
-	// unavailable cloud place as Anywhere).
-	const setActiveViewId = useWorkspacesFilterStore(
-		(state) => state.setActiveViewId,
-	);
 	useEffect(() => {
-		if (activeViewId === BUILT_IN_VIEW_CLOUD && isReady && !cloudEnabled) {
-			setActiveViewId(BUILT_IN_VIEW_ALL);
+		// When the Cloud tab is hidden, keep the link's other filters on All.
+		if (!isReady || cloudEnabled) return;
+		if (
+			activeViewId === BUILT_IN_VIEW_CLOUD ||
+			whereFilter === WHERE_FILTER_CLOUD
+		) {
+			useWorkspacesFilterStore.setState({
+				...(activeViewId === BUILT_IN_VIEW_CLOUD && {
+					activeViewId: BUILT_IN_VIEW_ALL,
+				}),
+				...(whereFilter === WHERE_FILTER_CLOUD && {
+					whereFilter: WHERE_FILTER_ANYWHERE,
+				}),
+			});
 		}
-	}, [activeViewId, isReady, cloudEnabled, setActiveViewId]);
+	}, [activeViewId, isReady, cloudEnabled, whereFilter]);
 
 	// Status buckets are derived per row, so they filter here rather than in
 	// the hook, which only knows about sources and identities.
 	const byStatus = useMemo(() => {
-		if (isArchivedView) {
-			return all.filter((workspace) => workspace.archiveReason === "user");
-		}
-		return statusFilters.length === 0
+		return isArchivedView || statusFilters.length === 0
 			? all
 			: all.filter((workspace) =>
 					statusFilters.includes(deriveBoardColumn(workspace)),
 				);
 	}, [all, statusFilters, isArchivedView]);
 
-	// Re-rendering hundreds of rows takes hundreds of ms; deferring keeps
-	// filter menus and checkboxes painting instantly while the list catches
-	// up at background priority. Rows, isReady and the list kind are one
-	// snapshot: a sync isReady=true against still-empty deferred rows would
-	// flash the empty state, and a sync list kind would render the previous
-	// view's rows in the new view's list.
-	const snapshot = useMemo(
-		() => ({ workspaces: byStatus, isReady, isArchivedView }),
-		[byStatus, isReady, isArchivedView],
+	const shown = useWorkspaceResults(
+		byStatus,
+		isReady,
+		isArchivedView,
+		statusFilters,
+		projectFilters,
 	);
-	const shown = useDeferredValue(snapshot);
+
+	const filterOptions = {
+		hostOptions,
+		projectOptions,
+		creatorOptions,
+		hostsById,
+		projectsById,
+		cloudEnabled,
+	};
 
 	return (
 		<div className="flex h-full w-full flex-1 flex-col overflow-hidden">
 			<WorkspacesHeader
-				hostOptions={hostOptions}
-				projectOptions={projectOptions}
-				creatorOptions={creatorOptions}
-				hostsById={hostsById}
-				projectsById={projectsById}
-				cloudEnabled={cloudEnabled}
+				onCreate={() => openNewWorkspace()}
+				{...filterOptions}
 			/>
 			<div
 				role="tabpanel"
@@ -245,14 +252,18 @@ function WorkspacesPage() {
 				{shown.isArchivedView ? (
 					<ArchivedWorkspacesList
 						archivedWorkspaces={shown.workspaces}
+						searchQuery={deferredSearchQuery}
 						isReady={shown.isReady}
 						cloudArchivesFailed={archivedCloudFailed}
 						onRetryCloudArchives={retryArchivedCloud}
+						filterOptions={filterOptions}
 					/>
 				) : viewMode === "board" ? (
 					<WorkspacesBoard
 						workspaces={shown.workspaces}
 						isReady={shown.isReady}
+						statusFilters={shown.statusFilters}
+						showProject={shown.projectFilters.length !== 1}
 					/>
 				) : (
 					<WorkspacesList

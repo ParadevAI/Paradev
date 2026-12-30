@@ -38,12 +38,12 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
 import { authClient } from "renderer/lib/auth-client";
-import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
+import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -79,7 +79,10 @@ import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";
 import { SessionModeProvider } from "../Transcript/providers/SessionModeProvider";
-import { TranscriptPluginsProvider } from "../Transcript/providers/TranscriptPluginsProvider";
+import {
+	TranscriptPluginsProvider,
+	workspacePluginAccess,
+} from "../Transcript/providers/TranscriptPluginsProvider";
 import type { AccountSwitch, SwitchAccount } from "../UsageAccountMenu";
 import {
 	type DrawerExit,
@@ -102,6 +105,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
+import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -385,7 +389,12 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
-	const workspaceEnvironment = useWorkspaceEnvironment(workspaceId);
+	const {
+		environment: workspaceEnvironment,
+		workspace,
+		config: environmentConfig,
+		policyAvailable,
+	} = useWorkspaceEnvironmentDetails(workspaceId);
 	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
@@ -462,6 +471,7 @@ export function SessionView({
 	);
 	const {
 		cancelTurn,
+		controlGoal,
 		loadOlder,
 		respondToApproval,
 		sendPrompt,
@@ -540,8 +550,9 @@ export function SessionView({
 		[sendPrompt],
 	);
 	const softSteer = useChatSendMode() === "steer";
+	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
 	const onSend = useMainSend({
-		approvals: session.history === "loaded" ? approvals : NO_APPROVALS,
+		approvals: sendApprovals,
 		holdPrompt,
 		loaded,
 		onAnswerFailed,
@@ -576,6 +587,16 @@ export function SessionView({
 					toast.error(t({ message: "Couldn't stop the background task" }));
 				}),
 		[stopBackgroundTask, t],
+	);
+	const onControlGoal = useCallback(
+		(control: "pause" | "clear") => {
+			void controlGoal(control)
+				.catch(() => false)
+				.then((done) => {
+					if (!done) toast.error(t({ message: "Couldn't update the goal" }));
+				});
+		},
+		[controlGoal, t],
 	);
 	const subagent = useSubagentTarget({
 		client,
@@ -622,7 +643,7 @@ export function SessionView({
 	);
 
 	const onBackgroundSubagent = useMoveToBackground(client);
-	const plugins = usePluginMentionOptions();
+	const plugins = usePluginMentionOptions({ allMarketplaces: true });
 	const childrenByParent = useChildrenByParent(shownSnapshot);
 	const nestedItems = useMemo(
 		() => ({
@@ -696,7 +717,24 @@ export function SessionView({
 
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
-	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const limited = limit !== undefined;
+	const onResumeGoal = useCallback(async () => {
+		try {
+			// A prompt sent while the limit stands waits in the paused queue.
+			if (limited) await respondToUsageLimit("dismiss");
+			sendPrompt([{ type: "text", text: "/goal resume" }]);
+		} catch {
+			toast.error(t({ message: "Couldn't update the goal" }));
+		}
+	}, [limited, respondToUsageLimit, sendPrompt, t]);
+	const target = useWorkspaceHostTarget(workspaceId);
+	const hostUrl = target.status === "ready" ? target.url : null;
+	const pluginAccess = workspacePluginAccess(
+		target,
+		workspace?.createdByUserId,
+		authSession?.user.id,
+		policyAvailable,
+	);
 	const sending = outbox.some((entry) => entry.state === "inflight");
 	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
 		const preset = harness ? presetForAnyHarness(harness) : undefined;
@@ -799,6 +837,10 @@ export function SessionView({
 			onRespond={usageLimit.respond}
 		/>
 	);
+	const goal =
+		focusedSubagentId || sessionState?.status === "dead"
+			? undefined
+			: sessionState?.goal;
 	const setupRunningNotice = shownSetupNotice === "running" && (
 		<SetupRunningNotice />
 	);
@@ -848,7 +890,17 @@ export function SessionView({
 				>
 					<div className="@container relative flex min-h-0 flex-1">
 						<SessionModeProvider value={sessionState?.modeId}>
-							<TranscriptPluginsProvider value={plugins}>
+							<TranscriptPluginsProvider
+								value={plugins}
+								items={shownSnapshot.items}
+								codexEmail={
+									sessionAccount?.agent === "codex"
+										? sessionAccount.email
+										: undefined
+								}
+								access={pluginAccess}
+								environmentConfig={environmentConfig}
+							>
 								<NestedItemsProvider value={nestedItems}>
 									{focusedSubagentId ? (
 										<SubagentView
@@ -957,7 +1009,19 @@ export function SessionView({
 					modes={sessionState?.availableModes}
 					currentModeId={sessionState?.modeId}
 					onSetMode={onSetMode}
+					goal={goal}
+					onControlGoal={onControlGoal}
+					onResumeGoal={onResumeGoal}
 					draftKey={subagent.draftKey}
+					dictationSendTarget={dictationSendTarget({
+						draftKey: subagent.draftKey,
+						session: sessionState,
+						loaded,
+						held: !!holdPrompt,
+						steer: softSteer,
+						runningTurnId: subagent.target ? null : runningTurnId,
+						approvals: subagent.target ? NO_APPROVALS : sendApprovals,
+					})}
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}

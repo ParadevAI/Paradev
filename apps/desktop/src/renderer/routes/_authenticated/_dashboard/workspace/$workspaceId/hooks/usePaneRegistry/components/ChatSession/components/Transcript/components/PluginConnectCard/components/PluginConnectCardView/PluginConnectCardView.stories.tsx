@@ -106,6 +106,28 @@ export const TurnedOff: Story = {
 	},
 };
 
+export const TurningOn: Story = {
+	args: {
+		request: DISABLED,
+		displayName: "Sentry",
+		step: "turn_on",
+		phase: "waiting",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", {
+				name: i18n._(msg({ message: "Turning on" })),
+			}),
+		).toBeDisabled();
+		await expect(
+			canvas.queryByRole("button", {
+				name: i18n._(msg({ message: "Reopen" })),
+			}),
+		).toBeNull();
+	},
+};
+
 export const ExpiredAccounts: Story = {
 	args: { request: EXPIRED_ACCOUNTS, displayName: "Gmail" },
 };
@@ -156,6 +178,14 @@ export const PermissionReconnected: Story = {
 		displayName: "Autumn",
 		phase: "connected",
 		canContinue: true,
+	},
+	play: async ({ args, canvasElement }) => {
+		const button = within(canvasElement).getByRole("button", {
+			name: i18n._(msg({ message: "Continue" })),
+		});
+		await expectReachableByTab(button, 3);
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onContinue).toHaveBeenCalledOnce();
 	},
 };
 

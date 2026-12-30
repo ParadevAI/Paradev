@@ -20,6 +20,7 @@ import {
 	sql,
 } from "drizzle-orm";
 import { z } from "zod";
+import { inPlace, type Place } from "../../threads/place";
 import { sharedFiles, toUser } from "../../views";
 import { BoxRequestError } from "../box-auth";
 import { textWithFile } from "../dev-files";
@@ -334,7 +335,11 @@ async function messageInScope(groups: string[], given: string) {
 	const range = full || SHORT_ID.test(id) ? messageIdRange(id) : null;
 	if (!range) throw NOT_HERE();
 	const found = await db
-		.select({ id: chatsMessages.id, groupId: chatsMessages.groupId })
+		.select({
+			id: chatsMessages.id,
+			groupId: chatsMessages.groupId,
+			threadId: chatsMessages.threadId,
+		})
 		.from(chatsMessages)
 		.where(
 			and(
@@ -354,12 +359,7 @@ async function messageInScope(groups: string[], given: string) {
 	return message;
 }
 
-function aroundRows(
-	groupId: string,
-	id: string,
-	count: number,
-	older: boolean,
-) {
+function aroundRows(place: Place, id: string, count: number, older: boolean) {
 	if (count === 0) return Promise.resolve([]);
 	const anchor = sql`(select c.created_at, c.id from ${chatsMessages} c where c.id = ${id})`;
 	const order = older
@@ -371,7 +371,7 @@ function aroundRows(
 	return db
 		.select()
 		.from(chatsMessages)
-		.where(and(eq(chatsMessages.groupId, groupId), side))
+		.where(and(inPlace(chatsMessages, place), side))
 		.orderBy(...order)
 		.limit(count);
 }
@@ -387,9 +387,9 @@ export async function readChatAround(
 	const groups = await searchScope(dev);
 	const target = await messageInScope(groups, input.messageId);
 	const [older, [self], newer] = await Promise.all([
-		aroundRows(target.groupId, target.id, clampAround(input.before), true),
+		aroundRows(target, target.id, clampAround(input.before), true),
 		db.select().from(chatsMessages).where(eq(chatsMessages.id, target.id)),
-		aroundRows(target.groupId, target.id, clampAround(input.after), false),
+		aroundRows(target, target.id, clampAround(input.after), false),
 	]);
 	if (!self) throw NOT_HERE();
 	const rows = [...older.reverse(), self, ...newer];

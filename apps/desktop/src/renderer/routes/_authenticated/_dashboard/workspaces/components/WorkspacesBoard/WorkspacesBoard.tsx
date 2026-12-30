@@ -7,15 +7,23 @@ import {
 	deriveBoardColumn,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 import { compareWorkspacesBy } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/sortWorkspaces";
+import { WorkspacesEmptyState } from "../WorkspacesEmptyState";
 import { WorkspacesBoardColumn } from "./components/WorkspacesBoardColumn";
 import { getVisibleBoardColumns } from "./utils/getVisibleBoardColumns";
 
 interface WorkspacesBoardProps {
 	workspaces: AccessibleV2Workspace[];
 	isReady: boolean;
+	statusFilters: readonly BoardColumnKey[];
+	showProject: boolean;
 }
 
-export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
+export function WorkspacesBoard({
+	workspaces,
+	isReady,
+	statusFilters,
+	showProject,
+}: WorkspacesBoardProps) {
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 
 	const byColumn = useMemo(() => {
@@ -33,27 +41,23 @@ export function WorkspacesBoard({ workspaces, isReady }: WorkspacesBoardProps) {
 		return map;
 	}, [workspaces, orderBy]);
 
-	const isEmpty = workspaces.length === 0;
-	if (isEmpty && !isReady) {
-		// Cache-first rule: only a settled source may claim emptiness.
-		return null;
-	}
+	if (workspaces.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
 	const visibleColumns = getVisibleBoardColumns(
 		(column) => byColumn.get(column)?.length ?? 0,
+		statusFilters,
 	);
 
 	return (
-		<div className="flex-1 overflow-x-auto overflow-y-hidden">
-			<div className="flex h-full min-w-max gap-3 px-6 py-4">
-				{visibleColumns.map((column) => (
-					<WorkspacesBoardColumn
-						key={column}
-						column={column}
-						workspaces={byColumn.get(column) ?? []}
-					/>
-				))}
-			</div>
+		<div className="flex flex-1 gap-3 overflow-x-auto overflow-y-hidden px-6 py-4">
+			{visibleColumns.map((column) => (
+				<WorkspacesBoardColumn
+					key={column}
+					column={column}
+					workspaces={byColumn.get(column) ?? []}
+					showProject={showProject}
+				/>
+			))}
 		</div>
 	);
 }

@@ -44,6 +44,7 @@ const host = () =>
 	backgroundHost(deps, {
 		agentId: DEV,
 		groupId: GROUP,
+		threadId: null,
 		turnId,
 		sessionId,
 	});
@@ -181,7 +182,13 @@ test("an agent is found by its name, listed with its type beside the commands, a
 		description: "the rent",
 		runId: crypto.randomUUID(),
 	});
-	const scope = { agentId: DEV, groupId: GROUP, turnId, sessionId };
+	const scope = {
+		agentId: DEV,
+		groupId: GROUP,
+		threadId: null,
+		turnId,
+		sessionId,
+	};
 	const background = withHelpers(
 		backgroundHost(deps, scope),
 		helperTasks(deps, scope),

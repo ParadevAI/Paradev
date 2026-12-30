@@ -20,7 +20,7 @@ Yes, [Paradev for iPhone and iPad](/install#iphone-and-ipad) is on the App Store
 Only for workspaces hosted on that computer. Enable Remote Access and keep the host awake and online. [Cloud workspaces](/cloud-workspaces) work on iPhone, iPad, and Android without keeping your own computer connected.
 
 **Does it work with GitLab or self-hosted remotes?**
-GitHub is fully supported via the `gh` CLI. Repos with other remotes work locally, but cross-machine project identity is currently tied to GitHub, so the same project can show up twice across devices.
+GitHub is fully supported via the `gh` CLI. Repos with other remotes work locally, but cross-machine project identity is currently tied to GitHub, so the same project can show up twice across devices. A GitHub remote that uses an SSH host alias, such as `git@github-work:owner/repo.git`, counts as GitHub.
 
 **I was looking for the Paradev hiring platform.**
 That's a different company (joinsuperset.com). This Paradev is a desktop app for running AI coding agents.
@@ -34,7 +34,15 @@ GitHub and Google sign-ins create **separate accounts**, even with the same emai
 Pro features (remote access, automations, and more) live in the current v2 interface. If your app looks like the older UI, enable it under **Settings → Experimental**.
 
 **Does Paradev bill my model usage?**
-No. Paradev never proxies model calls. Agents use your own subscriptions and API keys, and your provider bills you directly.
+No. Agents use your own subscriptions and API keys, and your provider bills you directly.
+
+<a id="model-calls" />
+
+**Do my model calls go through Paradev?**
+It depends on the account you use, which you choose under **Settings → Agents**:
+- **Local**: the agent calls your provider straight from your machine.
+- **Managed** (Claude Code, Codex, and Antigravity): on your machine, the agent's calls go through Paradev's router, which signs them in with your account. The router doesn't store your prompts or the replies.
+- **Cloud workspaces**: the agent calls your provider from the cloud machine, and Paradev adds your sign-in to the request on its way out.
 
 **How do I manage billing or cancel my subscription?**
 Open **Settings → Billing**. From there you can cancel or restore your plan, switch between monthly and yearly billing, and open the billing portal to update your payment method or download invoices.

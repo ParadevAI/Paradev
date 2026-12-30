@@ -1,6 +1,6 @@
 {
 	"name": "@superset/host-service",
-	"version": "2.0.24",
+	"version": "2.2.0",
 	"private": true,
 	"type": "module",
 	"exports": {
@@ -120,12 +120,13 @@
 		"drizzle-orm": "0.45.2",
 		"entities": "7.0.1",
 		"expo-device-hub": "0.18.0",
-		"hono": "4.13.24",
+		"hono": "4.13.27",
 		"mime-types": "3.0.2",
 		"node-pty": "1.2.0-beta.14",
 		"partysocket": "1.3.0",
 		"pi-acp": "0.0.34",
 		"semver": "7.8.6",
+		"sharp": "0.35.5",
 		"shell-quote": "1.11.0",
 		"simple-git": "4.0.2",
 		"superjson": "2.2.6",

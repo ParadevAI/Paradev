@@ -19,14 +19,21 @@ import { authClient, useSession } from "@/lib/auth/client";
 import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
-import { useOrgMembers } from "@/screens/(authenticated)/hooks/useOrgMembers";
+import {
+	type OrgMember,
+	useOrgMembersQuery,
+} from "@/screens/(authenticated)/hooks/useOrgMembers";
+import { shareLoadOf } from "../../utils/shareLoadOf";
+
+const NO_MEMBERS: OrgMember[] = [];
 
 /** Who the share sheet can find in the active organization, and whether new people can be invited. */
 export function useShareDirectory() {
 	const { t } = useLingui();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
-	const members = useOrgMembers();
+	const membersQuery = useOrgMembersQuery();
+	const members = membersQuery.data ?? NO_MEMBERS;
 	const { activeOrganization } = useOrganizations();
 	const { isResolved, canUpgrade, upgradeHost, upgrade } = useUpgrade();
 	const teams = useQuery({
@@ -119,6 +126,7 @@ export function useShareDirectory() {
 	return {
 		currentUserId: session?.user.id,
 		directory,
+		directoryLoad: shareLoadOf([membersQuery, teams]),
 		organizationName,
 		organizationLogo: activeOrganization?.logo ?? null,
 		inviteNew,

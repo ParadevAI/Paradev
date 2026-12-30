@@ -29,7 +29,7 @@ test("copies the table as Markdown and confirms", async () => {
 	const view = render(<TableCopyActions table={table} />);
 
 	await act(async () => {
-		fireEvent.click(view.getByRole("button", { name: "Copy as Markdown" }));
+		fireEvent.click(view.getByRole("button", { name: "Copy table" }));
 		await new Promise((done) => setTimeout(done, 0));
 	});
 	expect(written).toEqual(["| A |\n| --- |\n| 1 |"]);
@@ -51,7 +51,7 @@ test("says so when the clipboard refuses the write", async () => {
 	const view = render(<TableCopyActions table={table} />);
 
 	await act(async () => {
-		fireEvent.click(view.getByRole("button", { name: "Copy as Markdown" }));
+		fireEvent.click(view.getByRole("button", { name: "Copy table" }));
 		await new Promise((done) => setTimeout(done, 0));
 	});
 	expect(view.getByText("Copy failed")).toBeTruthy();

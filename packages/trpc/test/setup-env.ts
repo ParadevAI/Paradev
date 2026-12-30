@@ -1,6 +1,9 @@
 import "../../../scripts/test-preload.ts";
 
 process.env.SKIP_ENV_VALIDATION = "1";
+// A developer's .env names a real Redis, and dotenv keeps a value that is set.
+process.env.KV_REST_API_URL = "";
+process.env.KV_REST_API_TOKEN = "";
 process.env.BILLING_PROVIDER = "stripe";
 // Importing a module that constructs a client throws without these. None
 // connects until it is used.
@@ -25,6 +28,7 @@ process.env.R2_PRIVATE_BUCKET ??= "private-placeholder";
 process.env.R2_PUBLIC_BUCKET ??= "public-placeholder";
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
 process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;
+process.env.BETTER_AUTH_SECRET ??= "test-better-auth-secret-placeholder-0000";
 process.env.SANDBOX_GATE_SECRET ??= "test-sandbox-gate-secret-placeholder-0000";
 process.env.AGENT_WORKER_SECRET ??=
 	"test-agent-worker-secret-placeholder-00000";

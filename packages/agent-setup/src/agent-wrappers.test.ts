@@ -112,6 +112,7 @@ const {
 } = await import("./agent-wrappers");
 const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
 	await import("./agent-wrappers-common");
+const { getCodexImageHookArgs } = await import("./codex-image-hook");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
@@ -883,6 +884,7 @@ exit 0
 			`${[
 				"-c",
 				`projects={"${workspacePath}"={trust_level="trusted"}}`,
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",
@@ -921,6 +923,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",
@@ -970,6 +973,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-approvals-and-sandbox",
@@ -995,6 +999,7 @@ exit 0
 
 		expect(readFileSync(argsFile, "utf-8")).toBe(
 			`${[
+				...getCodexImageHookArgs(),
 				"--enable",
 				"hooks",
 				"--dangerously-bypass-hook-trust",

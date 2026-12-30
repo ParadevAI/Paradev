@@ -1,0 +1,38 @@
+---
+title: Google Calendar
+seoTitle: Google Calendar Plugin
+description: "Find events, check free time, schedule meetings, and answer invitations in Google Calendar with tools hosted by Paradev."
+---
+
+Find events, check free time, schedule meetings, and answer invitations.
+
+## Skills
+
+This plugin adds no skills. The agent uses the tools directly.
+
+## MCP Server
+
+Paradev hosts the tools for this plugin itself. Calls go from the Paradev API to the Google Calendar API with your credentials.
+
+**Access** shows what a tool does: Read changes nothing, Write creates or changes data, and Destructive deletes, removes, or sends something.
+
+| Tool | Access | What it does |
+|:-----|:-------|:-------------|
+| `list_calendars` | Read | Lists the calendars you can see, with their access role and time zone |
+| `list_events` | Read | Lists events in a time range, with recurring events expanded. Defaults to upcoming events |
+| `get_event` | Read | Gets one event with its attendees and their responses, Meet link, recurrence, and notes |
+| `find_free_time` | Read | Finds windows when up to 50 calendars are all free. Ignores working hours. Lists any calendar it cannot read, and does not count that calendar's events |
+| `create_event` | Write | Creates an event, with a Google Meet link if you ask for one |
+| `update_event` | Write | Changes the given fields of one event, one occurrence, or a whole series |
+| `delete_event` | Destructive | Deletes an event |
+| `respond_to_event` | Write | Accepts, declines, or tentatively accepts an invitation, and notifies the organizer |
+
+Google emails all attendees when the agent creates, changes, or deletes an event. To prevent this, tell the agent not to send updates.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 (Sign in with Google) | Sign in to your Google account. The Google Calendar and [Gmail](/plugins/available/gmail) plugins share one connection, so Google asks for access to both: reading calendars, managing events, and full Gmail access. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

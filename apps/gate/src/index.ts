@@ -12,6 +12,7 @@ import {
 	SANDBOX_PROVISIONING_STATUS,
 	SANDBOX_STOPPED_STATUS,
 } from "@superset/shared/sandbox/reach";
+import { workerAccessAllowed } from "@superset/shared/verify-jwt";
 import { assertEnv, type SandboxGateEnv } from "./env";
 
 /**
@@ -265,6 +266,14 @@ export default {
 			}
 			if (current instanceof Response) return current;
 			return answerWith(await forward(current.target));
+		}
+		try {
+			if (
+				!(await workerAccessAllowed(env.NEXT_PUBLIC_API_URL, "Sandbox", ticket))
+			)
+				return answer(401);
+		} catch {
+			return answer(503);
 		}
 		const first = await forward(claims.target);
 		const { response } = first;

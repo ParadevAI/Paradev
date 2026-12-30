@@ -101,3 +101,20 @@ export const Results: Story = {
 		</View>
 	),
 };
+
+export const Creating: Story = {
+	args: { creating: true, placeName: "Cloud" },
+};
+
+/** The place takes up to 40% of the row; the name takes the rest. */
+export const LongNames: Story = {
+	args: {
+		workspace: workspace(
+			"ws_long",
+			"Move the relay reconnect logic into the host-service client",
+			"kiet/relay-reconnect",
+		),
+		placeName: "build-server-04.eu-central.internal.example.com",
+		projectName: "customer-onboarding-service",
+	},
+};

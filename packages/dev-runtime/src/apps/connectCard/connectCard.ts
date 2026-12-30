@@ -45,28 +45,40 @@ const SETUP: Record<
 	rejected: { state: "isn't connected", verb: "connect" },
 };
 
-export function cardShownText(request: PluginConnectRequest) {
+/** Who sets up a Dev's apps, as its texts say it: its owner, or for a group's Dev the member whose access it uses. */
+export const YOUR_OWNER = "your owner";
+export const LENDING_MEMBER = "the member whose account it is";
+
+const startOf = (who: string) => who.charAt(0).toUpperCase() + who.slice(1);
+
+export function cardShownText(request: PluginConnectRequest, who = YOUR_OWNER) {
 	const app = request.connectorLabel;
 	const { state, verb } = SETUP[request.reason];
-	return `${app} ${state}. Your owner now has a card in the chat to ${verb} it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
+	return `${app} ${state}. ${startOf(who)} now has a card in the chat to ${verb} it, and their answer starts a new turn here. End this turn now: don't reply, and don't call ${app}'s tools again.`;
 }
 
-export function cardOpenText(request: PluginConnectRequest) {
+export function cardOpenText(request: PluginConnectRequest, who = YOUR_OWNER) {
 	const app = request.connectorLabel;
 	const { state, verb } = SETUP[request.reason];
-	return `${app} ${state}. Your owner still has the card from earlier in the chat to ${verb} it, and their answer starts a new turn here. Don't call ${app}'s tools again in this turn. Answer the new message: do what you can without ${app}, and say that you need your owner to ${verb} ${app} with that card first.`;
+	return `${app} ${state}. ${startOf(who)} still has the card from earlier in the chat to ${verb} it, and their answer starts a new turn here. Don't call ${app}'s tools again in this turn. Answer the new message: do what you can without ${app}, and say that you need ${who} to ${verb} ${app} with that card first.`;
 }
 
-export function nobodyToConnectText(request: PluginConnectRequest) {
+export function nobodyToConnectText(
+	request: PluginConnectRequest,
+	who = YOUR_OWNER,
+) {
 	const app = request.connectorLabel;
 	const { state, verb } = SETUP[request.reason];
-	return `${app} ${state}, and nobody is waiting on this turn to ${verb} it. Don't call ${app}'s tools again in this turn. If the work needs ${app}, tell the chat that your owner has to ${verb} it in Plugins.`;
+	return `${app} ${state}, and nobody is waiting on this turn to ${verb} it. Don't call ${app}'s tools again in this turn. If the work needs ${app}, tell the chat that ${who} has to ${verb} it in Plugins.`;
 }
 
-export function helperConnectText(request: PluginConnectRequest) {
+export function helperConnectText(
+	request: PluginConnectRequest,
+	who = "the Dev's owner",
+) {
 	const app = request.connectorLabel;
 	const { state, verb } = SETUP[request.reason];
-	return `${app} ${state}. A helper can't ask anyone to ${verb} it: don't call ${app}'s tools again, and say in your result that the Dev's owner has to ${verb} ${app}.`;
+	return `${app} ${state}. A helper can't ask anyone to ${verb} it: don't call ${app}'s tools again, and say in your result that ${who} has to ${verb} ${app}.`;
 }
 
 function noCardText(request: PluginConnectRequest, reason: string) {
@@ -85,6 +97,7 @@ const text = (t: string) => [{ type: "text" as const, text: t }];
 export function connectCardExtension(opts: {
 	connect: ShowConnectCard | undefined;
 	onAsked: () => void;
+	who?: string;
 }) {
 	const shown = new Map<string, Promise<ConnectCardState>>();
 	return (pi: ExtensionAPI) => {
@@ -93,7 +106,10 @@ export function connectCardExtension(opts: {
 			const request = connectRequestOf(event.structuredContent);
 			if (!request) return undefined;
 			if (!opts.connect)
-				return { content: text(nobodyToConnectText(request)), isError: true };
+				return {
+					content: text(nobodyToConnectText(request, opts.who)),
+					isError: true,
+				};
 			const key = `${request.marketplace ?? ""}/${request.plugin}/${request.connector ?? ""}`;
 			const card = shown.get(key) ?? opts.connect(request);
 			shown.set(key, card);
@@ -105,9 +121,15 @@ export function connectCardExtension(opts: {
 				return { content: text(noCardText(request, reason)), isError: true };
 			}
 			if (state === "open")
-				return { content: text(cardOpenText(request)), isError: false };
+				return {
+					content: text(cardOpenText(request, opts.who)),
+					isError: false,
+				};
 			opts.onAsked();
-			return { content: text(cardShownText(request)), isError: false };
+			return {
+				content: text(cardShownText(request, opts.who)),
+				isError: false,
+			};
 		});
 	};
 }

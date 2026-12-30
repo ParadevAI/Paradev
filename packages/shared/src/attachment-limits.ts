@@ -14,6 +14,15 @@ export const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
 
 export const MAX_CHAT_IMAGE_BYTES = 50 * 1024 * 1024;
 
+/**
+ * What a client fits an image inside before it attaches it. Claude models read
+ * at most 2576 px on the longer edge, and a request with more than 20 images
+ * is rejected when one is over 3000 px. The strictest platform refuses an
+ * image whose base64 is over 5 MB.
+ */
+export const MAX_AGENT_IMAGE_EDGE = 2576;
+export const MAX_AGENT_IMAGE_BYTES = Math.floor((5_000_000 * 3) / 4);
+
 /** Per send, matching what the desktop terminal composer accepts. */
 export const MAX_ATTACHMENTS = 10;
 

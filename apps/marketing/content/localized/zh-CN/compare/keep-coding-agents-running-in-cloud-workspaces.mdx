@@ -2,7 +2,7 @@
 title: "合上笔记本后让编码智能体继续运行的云端工作区（2026）"
 description: "哪些工具能在云端工作区中运行编码智能体，让它们在你合上笔记本后继续工作，又有哪些工具允许你使用自己的 Claude Code 和 Codex 订阅。对比 Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents。"
 date: 2026-12-07
-lastUpdated: 2026-12-24
+lastUpdated: 2026-12-25
 type: "roundup"
 competitors:
   - claude-code
@@ -56,6 +56,19 @@ Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Clou
 - **云端工作区会忽略密钥变量。** 即使你在环境中设置了 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、`OPENAI_API_KEY`、`GH_TOKEN` 和 `GITHUB_TOKEN`，云端工作区也会忽略它们。智能体使用你的登录凭据，GitHub 访问权限来自你已连接的 GitHub 账户。
 
 厂商自己的云端也使用你的订阅，但各自只用于自家的智能体。Claude Code 云端会话计入你 Claude 计划的用量限制，云端虚拟机不另外收费。Codex Cloud 的用量计入你常规的 Codex 用量限制，标准云端环境在发布时不另收虚拟机费用。如果你只用这两个智能体中的一个，那么它的厂商云端可能就够用了。如果两个都用，你要么维护两套云端和两套环境配置，要么使用一个由两个智能体共享的 Paradev 环境。
+
+## 如何用自己的 Claude 订阅让 Claude Code 在云端全天候运行？
+
+用 Claude 订阅而不是 API 计费在云端运行 Claude Code，有四种方式：Anthropic 自己的云端会话、它的云端定时任务、Paradev 云端工作区，以及你自己的服务器。如果需要一台从不休眠的机器，就用自己的服务器。如果工作在固定时间开始，就用定时任务或 Paradev 自动化。
+
+| 方式 | 是否使用你的 Claude 订阅 | 能否全天候运行 |
+|---|---|---|
+| **Claude Code 云端会话** | 是，计入你计划的用量限制 | Claude 工作时运行；几分钟没有活动后，虚拟机会暂停 |
+| **Claude Code 云端定时任务**（研究预览） | 是，每次运行计入你账户的限制 | 每次运行由时间表、API 调用或 GitHub 事件启动 |
+| **Paradev 云端工作区** | 是，使用你在 **设置 → 智能体** 中的登录凭据 | 智能体工作时运行；没有智能体在工作且无人查看约一小时后停止 |
+| **自己的服务器加 Paradev** | 是，你在服务器上登录 `claude` | 能，只要服务器开着就一直运行。参阅 [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) |
+
+无论用哪种方式，你计划的会话限制和每周限制都仍然有效，所以订阅并不等于无限使用。如果你自己的服务器上设置了 `ANTHROPIC_API_KEY`，Claude Code 会使用该密钥并按 API 计费，而不是使用你的订阅（[Anthropic 帮助中心](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)）。登录凭据也必须是你自己的：Anthropic 不允许产品代用户转售或中介 Claude 的使用（[法律与合规](https://code.claude.com/docs/en/legal-and-compliance)）。Anthropic 的相关信息于 2026 年 12 月 25 日核实。
 
 ## 如何启动 Paradev 云端工作区？
 

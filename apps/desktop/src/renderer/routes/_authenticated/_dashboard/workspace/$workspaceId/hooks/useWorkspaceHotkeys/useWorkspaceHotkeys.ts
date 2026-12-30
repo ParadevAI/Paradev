@@ -9,6 +9,8 @@ import {
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
+import { cycleActiveTab } from "renderer/routes/_authenticated/_dashboard/utils/cycleActiveTab";
+import { replaceNewTabPane } from "renderer/routes/_authenticated/_dashboard/utils/replaceNewTabPane";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import type { StoreApi } from "zustand";
 import {
@@ -24,9 +26,10 @@ import {
 	type PaneViewerData,
 	type TerminalPaneData,
 } from "../../types";
-import { cycleActiveTab } from "../../utils/cycleActiveTab";
-import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
+import { getPaneKey } from "../../utils/getPaneKey";
+import type { OpenNewChat } from "../useAgentSessionLauncher";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
+import { useTabShortcut } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 
 export function useWorkspaceHotkeys({
@@ -35,6 +38,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets,
 	executePreset,
 	addTerminalTab,
+	openNewChat,
 	openChangesPane,
 	paneRegistry,
 	launcher,
@@ -47,6 +51,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets: TerminalPresetRow[];
 	executePreset: (preset: TerminalPresetRow) => void | Promise<void>;
 	addTerminalTab: () => Promise<void>;
+	openNewChat: OpenNewChat;
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
@@ -76,11 +81,17 @@ export function useWorkspaceHotkeys({
 				mintTerminalId: launcher.mint,
 				browserUrl: defaultBrowserUrl,
 			}),
+			getPaneKey,
 		);
 		return true;
 	};
 
-	useHotkey("NEW_GROUP", async () => {
+	useTabShortcut("NEW_CHAT", (kind) => {
+		if (kind === "terminal") void addTerminalTab();
+		else void openNewChat();
+	});
+
+	useTabShortcut("NEW_GROUP", async () => {
 		if (replaceFocusedNewTab("terminal")) return;
 		await addTerminalTab();
 	});
@@ -214,10 +225,14 @@ export function useWorkspaceHotkeys({
 		});
 	});
 
-	useHotkey("SPLIT_RIGHT", () => {
+	useTabShortcut("SPLIT_RIGHT", (kind) => {
 		const state = store.getState();
 		const active = state.getActivePane();
 		if (!active) return;
+		if (kind === "chat") {
+			void openNewChat("split-pane");
+			return;
+		}
 		state.splitPane({
 			tabId: active.tabId,
 			paneId: active.pane.id,
