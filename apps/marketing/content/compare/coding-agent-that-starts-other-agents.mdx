@@ -92,11 +92,12 @@ SUPERSET_WORKER_DONE
 task: <task-id>
 summary: <one-line outcome>
 files: <comma-separated paths or none>
-checks: <commands and outcomes>
+checks: <each command run, its exit code, and what it proves>
+gaps: <what the checks do not cover, or none>
 handoff: <next-step context or none>
 ```
 
-A blocked worker ends with `SUPERSET_WORKER_BLOCKED`, a reason, and what it needs. The envelope is only text on the screen. When it is missing or malformed, the coordinator reads the full output. A worker's claim is not proof, so the coordinator checks the output behind it and runs risky checks itself.
+A blocked worker ends with `SUPERSET_WORKER_BLOCKED`, a reason, what it needs, and what it tried. A worker that cannot meet a check honestly stops there instead of loosening the check. The envelope is only text on the screen. When it is missing or malformed, the coordinator reads the full output. A worker's claim is not proof, so the coordinator checks the output behind it and runs risky checks itself.
 
 ### What about chat sessions, other machines, and MCP?
 
