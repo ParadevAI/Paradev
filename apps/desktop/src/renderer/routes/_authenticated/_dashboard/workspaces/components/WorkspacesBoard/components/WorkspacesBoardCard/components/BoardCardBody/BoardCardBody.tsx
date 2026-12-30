@@ -24,12 +24,12 @@ const FACT_CLASS =
 
 export function BoardCardBody({
 	workspace,
-	showProject = true,
+	showProject,
 	onOpen,
 	...triggerProps
 }: {
 	workspace: AccessibleV2Workspace;
-	showProject?: boolean;
+	showProject: boolean;
 	onOpen?: () => void;
 	// ContextMenuTrigger asChild merges its handlers/ref in here; they must
 	// reach the real <button> or right-click never opens the menu.
@@ -46,8 +46,7 @@ export function BoardCardBody({
 	const name = getWorkspaceDisplayName(workspace);
 	const nameTitle =
 		hasBranch && !showBranch
-			? `${name}
-${t({ message: `Branch: ${workspace.branch}` })}`
+			? `${name}\n${t({ message: `Branch: ${workspace.branch}` })}`
 			: name;
 	const timeLabel = formatCompactRelativeTime(
 		workspaceActivityAt(workspace),
@@ -67,7 +66,7 @@ ${t({ message: `Branch: ${workspace.branch}` })}`
 						projectName={workspace.projectName}
 						iconUrl={workspace.projectIconUrl}
 						size="sm"
-						className="size-4 rounded-sm"
+						className="size-4 rounded-sm text-[9px]"
 					/>
 				) : null}
 				{showProject ? (

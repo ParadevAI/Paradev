@@ -36,7 +36,7 @@ const workspace: AccessibleV2Workspace = {
 const meta = {
 	component: BoardCardBody,
 	beforeEach: () => freezeTime(new Date("2026-12-04T20:00:00Z")),
-	args: { workspace, onOpen: fn() },
+	args: { workspace, showProject: true, onOpen: fn() },
 	decorators: [
 		(Story) => (
 			<div className="w-[264px]">

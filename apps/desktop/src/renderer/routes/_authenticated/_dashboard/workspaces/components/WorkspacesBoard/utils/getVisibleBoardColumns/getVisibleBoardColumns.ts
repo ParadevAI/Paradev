@@ -6,7 +6,7 @@ import {
 /** Merged is the one column that only appears once a workspace is in it. */
 export function getVisibleBoardColumns(
 	workspaceCount: (column: BoardColumnKey) => number,
-	statusFilters: readonly BoardColumnKey[] = [],
+	statusFilters: readonly BoardColumnKey[],
 ): BoardColumnKey[] {
 	return LIVE_BOARD_COLUMNS.filter(
 		(column) =>

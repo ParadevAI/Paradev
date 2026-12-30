@@ -6,10 +6,17 @@ export function useWorkspaceResults<T>(
 	isReady: boolean,
 	isArchivedView: boolean,
 	statusFilters: readonly BoardColumnKey[],
+	projectFilters: readonly string[],
 ) {
 	const snapshot = useMemo(
-		() => ({ workspaces, isReady, isArchivedView, statusFilters }),
-		[workspaces, isReady, isArchivedView, statusFilters],
+		() => ({
+			workspaces,
+			isReady,
+			isArchivedView,
+			statusFilters,
+			projectFilters,
+		}),
+		[workspaces, isReady, isArchivedView, statusFilters, projectFilters],
 	);
 	// Defer live rows and readiness together to avoid a false empty state.
 	// Across archive transitions, Delete must target the current filter selection.

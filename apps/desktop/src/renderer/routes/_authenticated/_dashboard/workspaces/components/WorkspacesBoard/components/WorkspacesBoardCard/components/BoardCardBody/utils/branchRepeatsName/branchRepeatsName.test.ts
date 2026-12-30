@@ -31,3 +31,10 @@ test("a branch that says more than the name does not repeat it", () => {
 		branchRepeatsName({ name: "Rename hosts", branch: "kiet/rename-host" }),
 	).toBe(false);
 });
+
+test("a one-word branch repeats the name only when it is the whole name", () => {
+	expect(branchRepeatsName({ name: "Main", branch: "main" })).toBe(true);
+	expect(
+		branchRepeatsName({ name: "Main checkout cleanup", branch: "main" }),
+	).toBe(false);
+});

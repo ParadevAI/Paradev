@@ -23,7 +23,12 @@ import { WorkspacesBoard } from "./WorkspacesBoard";
 
 const meta = {
 	component: WorkspacesBoard,
-	args: { workspaces: liveWorkspaces, isReady: true, statusFilters: [] },
+	args: {
+		workspaces: liveWorkspaces,
+		isReady: true,
+		statusFilters: [],
+		showProject: true,
+	},
 	beforeEach: () => {
 		const restoreTime = freezeTime(NOW);
 		const resetFilters = () => store.setState(store.getInitialState());
@@ -75,8 +80,8 @@ export const EveryColumn: Story = {
 		);
 		expectNoPageScroll();
 		await expect(
-			within(canvasElement).getAllByText(idleWorkspace.projectName ?? ""),
-		).not.toHaveLength(0);
+			within(canvasElement).getAllByText(idleWorkspace.projectName ?? "")[0],
+		).toBeVisible();
 	},
 };
 
@@ -97,8 +102,11 @@ export const EmptyColumns: Story = {
 	},
 };
 
-export const OneProject: Story = {
-	args: { workspaces: [idleWorkspace, needsPermissionWorkspace] },
+export const FilteredToOneProject: Story = {
+	args: {
+		workspaces: [idleWorkspace, needsPermissionWorkspace],
+		showProject: false,
+	},
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).queryByText(idleWorkspace.projectName ?? ""),

@@ -9,7 +9,7 @@ test("bulk delete never gets the previous archive results under new filters", ()
 	const counts: number[] = [];
 	const { rerender } = renderHook(
 		(rows: string[]) => {
-			const shown = useWorkspaceResults(rows, true, true, []);
+			const shown = useWorkspaceResults(rows, true, true, [], []);
 			useLayoutEffect(() => {
 				counts.push(shown.workspaces.length);
 			});
@@ -32,6 +32,7 @@ test("switching tabs never shows live rows in Archived or archive controls on li
 				true,
 				isArchived,
 				[],
+				[],
 			);
 			useLayoutEffect(() => {
 				stale.push(
@@ -47,26 +48,32 @@ test("switching tabs never shows live rows in Archived or archive controls on li
 	expect(stale).not.toContain(true);
 });
 
-test("the status filter changes in the same render as the rows it produced", () => {
-	const working = { rows: ["a"], statusFilters: ["working" as const] };
-	const all = { rows: ["a", "b"], statusFilters: [] };
+test("the filters change in the same render as the rows they produced", () => {
+	const narrow = {
+		rows: ["a"],
+		statusFilters: ["working" as const],
+		projectFilters: ["desktop"],
+	};
+	const all = { rows: ["a", "b"], statusFilters: [], projectFilters: [] };
 	const mismatched: boolean[] = [];
 	const { rerender } = renderHook(
-		(input: typeof working | typeof all) => {
+		(input: typeof narrow | typeof all) => {
 			const shown = useWorkspaceResults(
 				input.rows,
 				true,
 				false,
 				input.statusFilters,
+				input.projectFilters,
 			);
 			useLayoutEffect(() => {
+				const hasAllRows = shown.workspaces === all.rows;
 				mismatched.push(
-					(shown.workspaces === all.rows) !==
-						(shown.statusFilters === all.statusFilters),
+					hasAllRows !== (shown.statusFilters === all.statusFilters) ||
+						hasAllRows !== (shown.projectFilters === all.projectFilters),
 				);
 			});
 		},
-		{ initialProps: working },
+		{ initialProps: narrow },
 	);
 	rerender(all);
 	expect(mismatched).not.toContain(true);

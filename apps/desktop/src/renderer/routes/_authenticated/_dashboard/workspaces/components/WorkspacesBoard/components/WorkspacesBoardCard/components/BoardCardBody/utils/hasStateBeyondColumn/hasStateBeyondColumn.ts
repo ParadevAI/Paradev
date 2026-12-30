@@ -1,16 +1,20 @@
-import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
+import { deriveBoardColumn } from "renderer/routes/_authenticated/_dashboard/workspaces/utils/deriveBoardColumn";
 
-/**
- * True for the states a board column holds but does not name: a sandbox
- * that is being created or that failed, and an agent that failed.
- */
-export function hasStateBeyondColumn(
-	workspace: Pick<AccessibleV2Workspace, "agentStatus" | "sandbox">,
-): boolean {
+type StateInputs = Parameters<typeof deriveBoardColumn>[0];
+
+export function hasStateBeyondColumn(workspace: StateInputs): boolean {
 	const sandboxStatus = workspace.sandbox?.status;
-	return (
-		sandboxStatus === "failed" ||
-		sandboxStatus === "provisioning" ||
-		workspace.agentStatus === "failed"
-	);
+	if (sandboxStatus === "failed" || sandboxStatus === "provisioning") {
+		return true;
+	}
+	switch (workspace.agentStatus) {
+		case "failed":
+			return true;
+		case "permission":
+			return deriveBoardColumn(workspace) !== "attention";
+		case "working":
+			return deriveBoardColumn(workspace) !== "working";
+		default:
+			return false;
+	}
 }

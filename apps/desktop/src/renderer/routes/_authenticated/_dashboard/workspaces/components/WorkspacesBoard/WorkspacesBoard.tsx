@@ -15,12 +15,14 @@ interface WorkspacesBoardProps {
 	workspaces: AccessibleV2Workspace[];
 	isReady: boolean;
 	statusFilters: readonly BoardColumnKey[];
+	showProject: boolean;
 }
 
 export function WorkspacesBoard({
 	workspaces,
 	isReady,
 	statusFilters,
+	showProject,
 }: WorkspacesBoardProps) {
 	const orderBy = useWorkspacesFilterStore((state) => state.orderBy);
 
@@ -38,16 +40,6 @@ export function WorkspacesBoard({
 		}
 		return map;
 	}, [workspaces, orderBy]);
-
-	const showProject = useMemo(
-		() =>
-			new Set(
-				workspaces
-					.filter((workspace) => workspace.archivedAt == null)
-					.map((workspace) => workspace.projectId),
-			).size > 1,
-		[workspaces],
-	);
 
 	if (workspaces.length === 0) return isReady ? <WorkspacesEmptyState /> : null;
 
