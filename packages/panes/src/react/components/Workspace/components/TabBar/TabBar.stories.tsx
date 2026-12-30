@@ -104,6 +104,13 @@ export const DragAcrossWindowEdge: Story = {
 
 		fireEvent.dragEnter(target, point);
 		await waitFor(() => expect(line()).toBeVisible());
+		fireEvent.dragOver(target, point);
+		window.dispatchEvent(new Event("blur"));
+		await nextFrames(2);
+		await expect(line()).toBeNull();
+
+		fireEvent.dragOver(target, point);
+		await waitFor(() => expect(line()).toBeVisible());
 		fireEvent.drop(target, point);
 		fireEvent.dragEnd(source, point);
 		await waitFor(() => expect(line()).toBeNull());

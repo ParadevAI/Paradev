@@ -219,9 +219,14 @@ export function TabBar<TData>({
 		};
 	}, [activeTabIndex, hasHorizontalOverflow, heldTabWidth]);
 
+	const dragInsideRef = useRef(false);
+	const markDragInside = () => {
+		dragInsideRef.current = true;
+	};
 	const insertIndexRef = useRef<number | null>(null);
 	const [insertLineLeft, setInsertLineLeft] = useState<number | null>(null);
 	const clearInsertLine = useCallback(() => {
+		dragInsideRef.current = false;
 		insertIndexRef.current = null;
 		setInsertLineLeft(null);
 	}, []);
@@ -265,6 +270,8 @@ export function TabBar<TData>({
 		() => ({
 			accept: [TAB_DRAG_TYPE, PANE_DRAG_TYPE],
 			hover: (_item: TabDragItem | PaneDragItem, monitor) => {
+				// The HTML5 backend can deliver a queued hover after dragleave or blur.
+				if (!dragInsideRef.current) return;
 				const track = tabsTrackRef.current;
 				const offset = monitor.getClientOffset();
 				if (!track || !offset) return;
@@ -391,6 +398,8 @@ export function TabBar<TData>({
 		<div
 			ref={setRootRef}
 			onMouseLeave={() => setTabWidthHold(null)}
+			onDragEnter={markDragInside}
+			onDragOver={markDragInside}
 			onDragLeave={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
 					clearInsertLine();
