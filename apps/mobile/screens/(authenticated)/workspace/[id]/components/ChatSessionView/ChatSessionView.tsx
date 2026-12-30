@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { SessionClient } from "@superset/chat/client";
 import {
 	composerApprovals,
 	promptSteer,
@@ -75,7 +76,6 @@ import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
-import { withSeedAttempts } from "./utils/withSeedAttempts";
 
 const BANNER_SPACE = 36;
 
@@ -91,6 +91,8 @@ export interface ChatSessionViewProps {
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
+	/** Set when the caller reads the session too, so that both share one request. */
+	readSession?: SessionClient["getSession"];
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -146,6 +148,7 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		cloud,
 		hostReady,
+		readSession,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -157,19 +160,16 @@ export const ChatSessionView = forwardRef<
 	const reportOpen = useChatOpenReport();
 	const client = useMemo(
 		() =>
-			withSeedAttempts(
-				createChatSessionClient({
-					sessionId,
-					host: { organizationId, machineId },
-					hostUrl,
-				}),
-				() => reportOpen({ seedAttempt: true }),
-			),
-		[sessionId, organizationId, machineId, hostUrl, reportOpen],
+			createChatSessionClient({
+				sessionId,
+				host: { organizationId, machineId },
+				hostUrl,
+			}),
+		[sessionId, organizationId, machineId, hostUrl],
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client, hostReady });
+	const chat = useChatSession({ client, hostReady, readSession });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -264,12 +264,14 @@ export const ChatSessionView = forwardRef<
 	const empty =
 		chat.history === "loaded" && (items === 0 || textRows.length === 0);
 	const streamOpen = chat.connection === "open";
+	const loadAttempts = chat.loadAttempts;
 	useEffect(() => {
 		reportOpen({
 			rowsSource,
 			empty,
 			items,
 			storedItems,
+			loadAttempts,
 			seedReady,
 			streamOpen,
 		});
@@ -279,6 +281,7 @@ export const ChatSessionView = forwardRef<
 		empty,
 		items,
 		storedItems,
+		loadAttempts,
 		seedReady,
 		streamOpen,
 	]);

@@ -7,13 +7,13 @@ import type {
 import { createSessionClient } from "@superset/chat/client";
 import { useChatSession } from "@superset/chat/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
+import type { ChatSessionViewProps } from "../../../../../components/ChatSessionView";
 import { useChatLiveness } from "./useChatLiveness";
 
 registerDom();
 afterAll(unregisterDom);
-const { act, cleanup, renderHook, waitFor } = await import(
+const { act, cleanup, render, waitFor } = await import(
 	"@testing-library/react"
 );
 afterEach(cleanup);
@@ -71,24 +71,35 @@ function openChat(
 		streamBaseUrl: HOST_URL,
 		createSocket: host.createSocket,
 	});
-	return renderHook(
-		(props: { connection: number }) => {
-			const liveness = useChatLiveness({
-				transport: host.transport,
-				hostUrl: HOST_URL,
-				sessionId,
-				connection: props.connection,
-			});
-			const chat = useChatSession({ client, readSession: liveness.read });
-			return { chat, liveness };
-		},
-		{
-			initialProps: { connection: 0 },
-			wrapper: ({ children }: { children: ReactNode }) => (
-				<QueryClientProvider client={queries}>{children}</QueryClientProvider>
-			),
-		},
+	const shown = {} as {
+		chat: ReturnType<typeof useChatSession>;
+		liveness: ReturnType<typeof useChatLiveness>;
+	};
+	function View({ readSession }: Pick<ChatSessionViewProps, "readSession">) {
+		shown.chat = useChatSession({ client, hostReady: true, readSession });
+		return null;
+	}
+	// The view is a child, as in ChatPane, so its load starts before the pane's check.
+	function Pane({ connection }: { connection: number }) {
+		shown.liveness = useChatLiveness({
+			transport: host.transport,
+			hostUrl: HOST_URL,
+			sessionId,
+			connection,
+		});
+		return <View readSession={shown.liveness.read} />;
+	}
+	const pane = (connection: number) => (
+		<QueryClientProvider client={queries}>
+			<Pane connection={connection} />
+		</QueryClientProvider>
 	);
+	const { rerender, unmount } = render(pane(0));
+	return {
+		shown,
+		unmount,
+		reconnect: (connection: number) => rerender(pane(connection)),
+	};
 }
 
 test("a chat open asks for the session once, and a wake asks again", async () => {
@@ -99,8 +110,8 @@ test("a chat open asks for the session once, and a wake asks again", async () =>
 		host.requests.length = 0;
 		const view = openChat(host, sessionId, queries);
 		await waitFor(() => {
-			expect(view.result.current.chat.connection).toBe("open");
-			expect(view.result.current.liveness.checking).toBe(false);
+			expect(view.shown.chat.connection).toBe("open");
+			expect(view.shown.liveness.checking).toBe(false);
 		});
 		return view;
 	};
@@ -117,11 +128,9 @@ test("a chat open asks for the session once, and a wake asks again", async () =>
 	expect([...host.requests].sort()).toEqual(["getSession", "stream"]);
 
 	host.requests.length = 0;
-	again.rerender({ connection: 1 });
-	expect(again.result.current.liveness.checking).toBe(true);
-	await waitFor(() =>
-		expect(again.result.current.liveness.checking).toBe(false),
-	);
+	again.reconnect(1);
+	expect(again.shown.liveness.checking).toBe(true);
+	await waitFor(() => expect(again.shown.liveness.checking).toBe(false));
 	expect(host.requests).toEqual(["getSession"]);
 	again.unmount();
 	queries.clear();

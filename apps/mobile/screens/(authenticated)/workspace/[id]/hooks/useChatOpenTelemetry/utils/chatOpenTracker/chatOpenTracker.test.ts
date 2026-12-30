@@ -51,16 +51,16 @@ test("an open sends one event, once it shows its rows and takes a prompt", () =>
 		1_100,
 	);
 	tracker.report(pressed, { rowsDrawn: true }, 1_300);
-	tracker.report(pressed, { seedAttempt: true }, 1_350);
+	tracker.report(pressed, { loadAttempts: 1 }, 1_350);
 	tracker.screen(
 		pressed,
 		{ ...cloudChat, cloudStatus: "awake", boxAnswered: true },
 		7_000,
 	);
-	tracker.report(pressed, { seedAttempt: true }, 7_000);
+	tracker.report(pressed, { loadAttempts: 2 }, 7_000);
 	tracker.report(
 		pressed,
-		{ rowsSource: "live", items: 12, seedReady: true },
+		{ rowsSource: "live", items: 12, loadAttempts: 2, seedReady: true },
 		7_400,
 	);
 	tracker.report(pressed, { streamOpen: true, promptsHeld: true }, 7_600);

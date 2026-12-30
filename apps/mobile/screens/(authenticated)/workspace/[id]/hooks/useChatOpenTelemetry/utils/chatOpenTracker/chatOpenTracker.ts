@@ -12,7 +12,7 @@ export interface ChatOpenProgress {
 	empty?: boolean;
 	items?: number;
 	storedItems?: number | null;
-	seedAttempt?: true;
+	loadAttempts?: number;
 	seedReady?: boolean;
 	streamOpen?: boolean;
 	promptsHeld?: boolean;
@@ -52,8 +52,7 @@ interface ChatOpen {
 	cloudStatusAtOpen: string | null;
 	created: boolean;
 	replaced: boolean;
-	seedAttempts: number;
-	progress: Omit<ChatOpenProgress, "seedAttempt">;
+	progress: ChatOpenProgress;
 	reached: Partial<Record<Milestone, number>>;
 	sent: boolean;
 }
@@ -66,7 +65,6 @@ function newOpen(clock: LoadClock): ChatOpen {
 		cloudStatusAtOpen: null,
 		created: false,
 		replaced: false,
-		seedAttempts: 0,
 		progress: {},
 		reached: {},
 		sent: false,
@@ -120,7 +118,7 @@ function eventOf(open: ChatOpen, leftBy: LeftBy | null, now: number) {
 		chat_stopped: progress.stopped === true,
 		auto_resumed: progress.resumed === true,
 		session_replaced: open.replaced,
-		seed_attempts: open.seedAttempts,
+		seed_attempts: progress.loadAttempts ?? 0,
 		item_count: progress.items ?? null,
 		stored_item_count: progress.storedItems ?? null,
 	};
@@ -187,14 +185,9 @@ export function createChatOpenTracker(send: (event: ChatOpenEvent) => void) {
 			open.cloudStatusAtOpen ??= next.cloudStatus;
 			advance(open, now);
 		},
-		report(
-			clock: LoadClock,
-			{ seedAttempt, ...progress }: ChatOpenProgress,
-			now: number,
-		) {
+		report(clock: LoadClock, progress: ChatOpenProgress, now: number) {
 			const open = openOf(clock, now);
 			if (!open || open.sent) return;
-			if (seedAttempt) open.seedAttempts += 1;
 			const rowsSource = open.progress.rowsSource ?? progress.rowsSource;
 			open.progress = { ...open.progress, ...progress, rowsSource };
 			advance(open, now);
