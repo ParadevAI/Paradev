@@ -30,7 +30,7 @@ function cacheOf(initial: StoredChat) {
 }
 
 /** A chat of events 1..`count`, paged back from the newest, two events a page. */
-function pages(count: number) {
+function pages(count: number, epoch = "e1") {
 	return async (beforeSeq: number | undefined): Promise<StoredEventsPage> => {
 		const top = beforeSeq ?? count + 1;
 		const from = Math.max(1, top - 2);
@@ -50,7 +50,7 @@ function pages(count: number) {
 				} as DurableEvent,
 			});
 		}
-		return { epoch: "e1", events, nextBeforeSeq: from > 1 ? from : null };
+		return { epoch, events, nextBeforeSeq: from > 1 ? from : null };
 	};
 }
 
@@ -117,6 +117,16 @@ test("loading older reports true when there is nothing older", async () => {
 	const { client } = cache;
 
 	expect(await loadOlderIntoCache(client, KEY, () => pages(2))).toBe(true);
+});
+
+test("scrolling up a chat that started again shows its newest page and nothing of the old one", async () => {
+	const { client, chat } = cacheOf(await newestPage(10));
+
+	expect(await loadOlderIntoCache(client, KEY, () => pages(4, "e2"))).toBe(
+		true,
+	);
+	expect(chat().epoch).toBe("e2");
+	expect(ids(chat())).toEqual(["m3", "m4"]);
 });
 
 test("bodies of a chat that started again since are refused", async () => {

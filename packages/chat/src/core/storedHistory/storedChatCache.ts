@@ -1,6 +1,8 @@
 import {
 	type FetchStoredPage,
 	fetchOlderStoredPage,
+	hasStartedAgain,
+	loadStoredFirstPage,
 	type StoredChat,
 	type StoredItemBody,
 	withLoadedOlder,
@@ -33,6 +35,7 @@ export function withCachedOlder(
 
 /**
  * Puts the page before the cached chat in front of whatever the cache holds when it arrives.
+ * A chat that started again since is replaced by its newest page.
  * False when no page landed, also after one more try on a refetch that moved the chat.
  */
 export async function loadOlderIntoCache(
@@ -43,11 +46,16 @@ export async function loadOlderIntoCache(
 	for (let attempt = 0; attempt < 2; attempt += 1) {
 		const current = cachedChat(client, key);
 		if (!current) return false;
-		const older = await fetchOlderStoredPage(
-			current,
-			pagesOf(current.chatSessionId),
-		);
+		const fetchPage = pagesOf(current.chatSessionId);
+		const older = await fetchOlderStoredPage(current, fetchPage);
 		if (!older) return true;
+		if (hasStartedAgain(older)) {
+			const fresh = await loadStoredFirstPage(current.chatSessionId, fetchPage);
+			client.setQueryData(key, (latest) =>
+				latest?.epoch === older.epoch ? fresh : latest,
+			);
+			return true;
+		}
 		let landed = false;
 		client.setQueryData(key, (latest) => {
 			if (!latest) return latest;

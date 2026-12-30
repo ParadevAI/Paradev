@@ -204,6 +204,11 @@ export async function fetchOlderStoredPage(
 	return { epoch: stored.epoch, beforeSeq: stored.nextBeforeSeq, page };
 }
 
+/** The chat started again since `older` was asked for, so its page is of another chat. */
+export function hasStartedAgain(older: OlderStoredPage): boolean {
+	return older.page.epoch !== older.epoch;
+}
+
 /** `latest` with `older` in front, or `latest` unchanged when it no longer starts where `older` ends. */
 export function withOlderPage(
 	latest: StoredChat,
@@ -211,6 +216,7 @@ export function withOlderPage(
 ): StoredChat {
 	if (
 		!older ||
+		hasStartedAgain(older) ||
 		latest.epoch !== older.epoch ||
 		latest.nextBeforeSeq !== older.beforeSeq
 	) {
@@ -235,10 +241,15 @@ export async function loadStoredChat(
 ): Promise<StoredChat | null> {
 	let stored = await loadStoredFirstPage(chatSessionId, fetchPage, firstPage);
 	while (stored?.hasOlder) {
-		stored = withOlderPage(
+		const older = await fetchOlderStoredPage(
 			stored,
-			await fetchOlderStoredPage(stored, fetchPage, STORED_EAGER_PAGE),
+			fetchPage,
+			STORED_EAGER_PAGE,
 		);
+		stored =
+			older && hasStartedAgain(older)
+				? await loadStoredFirstPage(chatSessionId, fetchPage, firstPage)
+				: withOlderPage(stored, older);
 	}
 	return stored;
 }
