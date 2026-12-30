@@ -233,9 +233,9 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		label: "Gemini",
 		description:
 			"Google's open-source terminal agent for coding, problem-solving, and task work.",
-		command: "gemini --approval-mode=auto_edit",
-		promptCommand: "gemini --approval-mode=auto_edit",
-		resumeCommand: "gemini --approval-mode=auto_edit --resume",
+		command: "gemini --approval-mode=yolo",
+		promptCommand: "gemini --approval-mode=yolo",
+		resumeCommand: "gemini --approval-mode=yolo --resume",
 		nonInteractiveCommand: "gemini --skip-trust -p",
 	}),
 	createBuiltinTerminalAgent({
