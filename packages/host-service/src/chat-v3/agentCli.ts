@@ -73,6 +73,7 @@ const cache = new Map<string, { at: number; version: string | null }>();
 async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
+	verify?: { args: string[]; match: RegExp },
 	signal?: AbortSignal,
 ): Promise<string | null> {
 	const hit = cache.get(command);
@@ -85,6 +86,16 @@ async function probeVersion(
 			signal,
 		});
 		version = parseAgentVersion(stdout) ?? parseAgentVersion(stderr);
+		if (version && verify) {
+			const probe = await execFileAsync(command, verify.args, {
+				env,
+				timeout: VERSION_TIMEOUT_MS,
+				signal,
+			});
+			if (!verify.match.test(`${probe.stdout}\n${probe.stderr}`)) {
+				return null;
+			}
+		}
 	} catch {
 		version = null;
 	}
@@ -123,6 +134,7 @@ export async function resolveAgentCli(options: {
 	minVersion: string;
 	install?: string;
 	upgrade?: string;
+	verify?: { args: string[]; match: RegExp };
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
 }): Promise<AgentCli> {
@@ -130,7 +142,12 @@ export async function resolveAgentCli(options: {
 	const env = await options.env();
 	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
-	const found = await probeVersion(command, env, options.signal);
+	const found = await probeVersion(
+		command,
+		env,
+		options.verify,
+		options.signal,
+	);
 	if (
 		!found ||
 		(options.minVersion !== UNGATED_VERSION &&

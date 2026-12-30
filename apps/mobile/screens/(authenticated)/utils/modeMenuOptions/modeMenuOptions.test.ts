@@ -18,6 +18,27 @@ test("a picker offers desktop's three modes for Claude", () => {
 	).toEqual(["Ask for approval", "Approve for me", "Full access"]);
 });
 
+test("a picker offers desktop's three modes for fx", () => {
+	expect(
+		modeMenuOptions(
+			[
+				{ id: "ask", label: "Ask" },
+				{ id: "auto", label: "Auto" },
+				{ id: "full-access", label: "Full access" },
+			],
+			translate,
+		).map((mode) => ({
+			label: mode.label,
+			icon: mode.icon,
+			unrestricted: mode.unrestricted,
+		})),
+	).toEqual([
+		{ label: "Ask for approval", icon: "pause", unrestricted: false },
+		{ label: "Approve for me", icon: "play", unrestricted: false },
+		{ label: "Full access", icon: "play-forward", unrestricted: true },
+	]);
+});
+
 test("a mode we do not know keeps the agent's name", () => {
 	expect(modeMenuOptions([{ id: "yolo", label: "Yolo" }], translate)).toEqual([
 		{

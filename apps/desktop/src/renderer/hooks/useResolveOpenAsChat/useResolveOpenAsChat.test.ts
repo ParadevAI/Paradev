@@ -3,7 +3,7 @@ import { BUILTIN_AGENT_IDS } from "@superset/shared/agent-catalog";
 import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
 import { agentLaunchPreset, opensInChat } from "./useResolveOpenAsChat";
 
-const CHAT_PRESETS = ["claude", "codex", "opencode", "pi", "pdev", "agy"];
+const CHAT_PRESETS = ["claude", "codex", "opencode", "pi", "pdev", "agy", "fx"];
 
 function chatSetting(enabled: boolean) {
 	let reads = 0;

@@ -6,6 +6,7 @@ describe("terminalFallbackMode", () => {
 		expect(terminalFallbackMode("codex", undefined)).toBeUndefined();
 		expect(terminalFallbackMode("codex", "agent-full-access")).toBeUndefined();
 		expect(terminalFallbackMode("claude", "bypassPermissions")).toBeUndefined();
+		expect(terminalFallbackMode("fx", "full-access")).toBeUndefined();
 	});
 
 	it("refuses a narrower mode instead of widening it", () => {
@@ -13,6 +14,7 @@ describe("terminalFallbackMode", () => {
 			'codex chat mode "read-only" has no terminal equivalent',
 		);
 		expect(() => terminalFallbackMode("claude", "plan")).toThrow();
+		expect(() => terminalFallbackMode("fx", "ask")).toThrow();
 	});
 
 	it("refuses a default mode that is not full access", () => {
