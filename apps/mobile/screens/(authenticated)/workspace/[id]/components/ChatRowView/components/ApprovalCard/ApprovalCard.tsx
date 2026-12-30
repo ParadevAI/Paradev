@@ -1,74 +1,90 @@
-import { Trans } from "@lingui/react/macro";
-import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
-import { ShieldQuestion } from "lucide-react-native";
+import { Trans, useLingui } from "@lingui/react/macro";
+import type {
+	ApprovalRequest,
+	Decision,
+	Item,
+	ToolCall,
+} from "@superset/chat/protocol";
+import { useItemBody } from "@superset/chat/react";
+import {
+	ExternalLink,
+	ShieldQuestion,
+	SquareTerminal,
+} from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { modeMenuOption } from "@/screens/(authenticated)/utils/modeMenuOptions";
+import { ApprovalActions } from "./components/ApprovalActions";
+import { ApprovalOutcome } from "./components/ApprovalOutcome";
+import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
+import { CommandBox } from "./components/CommandBox";
 import { QuestionForm } from "./components/QuestionForm";
+import { approvalCommand } from "./utils/approvalCommand";
+import { dangerousDeletion } from "./utils/dangerousDeletion";
 import { detailText } from "./utils/detailText";
 
 const DETAIL_CHARS = 600;
-
-function choices(
-	approval: ApprovalRequest,
-): { key: string; label: string | null; decision: Decision; deny: boolean }[] {
-	const options = approval.options ?? [];
-	if (options.length === 0) {
-		return [
-			{
-				key: "decline",
-				label: null,
-				decision: { type: "decline" },
-				deny: true,
-			},
-			{ key: "accept", label: null, decision: { type: "accept" }, deny: false },
-		];
-	}
-	return options
-		.map((option) => ({
-			key: option.optionId,
-			label: option.label,
-			decision: { type: "option" as const, optionId: option.optionId },
-			deny: option.kind?.startsWith("reject") ?? false,
-		}))
-		.sort((a, b) => Number(b.deny) - Number(a.deny));
-}
 
 export function ApprovalCard({
 	sessionId,
 	approval,
 	asker,
+	target,
+	modeId,
 	onRespond,
 }: {
 	sessionId?: string | undefined;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
+	/** The tool call that waits for this approval. */
+	target?: Item | undefined;
+	modeId?: string | undefined;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 }) {
+	const { i18n } = useLingui();
 	const [sending, setSending] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 
-	const detail = useMemo(
-		() =>
-			approval.status === "pending" && !approval.form
-				? detailText(approval.detail, expanded ? undefined : DETAIL_CHARS + 1)
-				: "",
-		[approval.status, approval.form, approval.detail, expanded],
-	);
+	const pending = approval.status === "pending";
+	// A reopened chat holds the target without its input, so without its command.
+	useItemBody(pending && target ? target : approval);
 
-	if (approval.status !== "pending") {
+	const link = approval.link?.url;
+	const execute =
+		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
+	const command =
+		link === undefined ? approvalCommand(approval, target) : undefined;
+
+	const detail = useMemo(() => {
+		if (!pending || approval.form) return "";
+		const shown = approval.detail?.filter(
+			(entry) =>
+				entry.type !== "terminal" ||
+				entry.command !== command ||
+				entry.output ||
+				entry.exitCode != null,
+		);
+		return detailText(shown, expanded ? undefined : DETAIL_CHARS + 1);
+	}, [pending, approval.form, approval.detail, command, expanded]);
+
+	const icon =
+		link !== undefined
+			? ExternalLink
+			: execute
+				? SquareTerminal
+				: ShieldQuestion;
+
+	if (!pending) {
+		const outcome = <ApprovalOutcome approval={approval} icon={icon} />;
+		if (!asker) return outcome;
 		return (
-			<View className="flex-row items-center gap-1.5">
-				<Icon as={ShieldQuestion} className="text-muted-foreground size-3" />
-				<Text
-					className="text-muted-foreground min-w-0 flex-1 text-xs"
-					numberOfLines={1}
-				>
-					{approval.title}
-				</Text>
+			<View className="gap-1">
+				<AskerLabel name={asker} />
+				{outcome}
 			</View>
 		);
 	}
@@ -85,9 +101,19 @@ export function ApprovalCard({
 		);
 	}
 
+	const unrestricted =
+		link === undefined &&
+		modeId !== undefined &&
+		modeMenuOption({ id: modeId, label: modeId }, (message) => i18n._(message))
+			.unrestricted;
+	const deletion = command
+		? dangerousDeletion(command, approval.reason)
+		: undefined;
+	const showTitle =
+		!command ||
+		(approval.title.trim() !== command.trim() &&
+			approval.title !== approval.reason);
 	const long = detail.length > DETAIL_CHARS;
-	const link = approval.link?.url;
-	const openable = link ? /^https?:\/\//i.test(link) : false;
 	const respond = (decision: Decision) => {
 		if (!onRespond) return;
 		setSending(true);
@@ -105,11 +131,44 @@ export function ApprovalCard({
 		<View className="w-full gap-3 rounded-xl border border-white/10 bg-[#1C1C1C] p-3">
 			{asker ? <AskerLabel name={asker} /> : null}
 			<View className="flex-row items-center gap-2">
-				<Icon as={ShieldQuestion} className="text-muted-foreground size-4" />
+				<Icon as={icon} className="text-muted-foreground size-4" />
 				<Text className="text-foreground min-w-0 flex-1 text-[14px] font-medium">
-					{approval.title}
+					{link !== undefined ? (
+						<Trans>Open this link?</Trans>
+					) : command ? (
+						<Trans>Run this command?</Trans>
+					) : (
+						<Trans>Allow this action?</Trans>
+					)}
 				</Text>
 			</View>
+			{showTitle ? (
+				<Text
+					className={cn(
+						"text-muted-foreground text-[13px]",
+						execute && !command && "font-mono text-xs",
+					)}
+					selectable
+				>
+					{approval.title}
+				</Text>
+			) : null}
+			{command ? <CommandBox command={command} deletion={deletion} /> : null}
+			{link !== undefined ? (
+				<View className="rounded-lg bg-black/40 px-3 py-2">
+					<Text className="text-foreground font-mono text-xs" selectable>
+						{link}
+					</Text>
+				</View>
+			) : null}
+			{approval.reason || unrestricted ? (
+				<ApprovalReason
+					command={Boolean(command)}
+					deletion={Boolean(deletion)}
+					reason={approval.reason}
+					unrestricted={unrestricted}
+				/>
+			) : null}
 			{detail ? (
 				<View className="gap-1.5 rounded-lg bg-black/40 px-3 py-2">
 					<Text className="text-muted-foreground font-mono text-xs" selectable>
@@ -130,41 +189,13 @@ export function ApprovalCard({
 				</View>
 			) : null}
 			{onRespond ? (
-				<View className="flex-row flex-wrap justify-end gap-2">
-					{choices(approval).map((choice) => (
-						<Pressable
-							accessibilityRole="button"
-							className={cn(
-								"rounded-md px-3 py-1.5 active:opacity-70",
-								choice.deny ? "bg-white/10" : "bg-white",
-								sending && "opacity-50",
-							)}
-							disabled={sending || (Boolean(link) && !choice.deny && !openable)}
-							key={choice.key}
-							onPress={() => respond(choice.decision)}
-						>
-							<Text
-								className={cn(
-									"text-[13px] font-medium",
-									choice.deny ? "text-foreground" : "text-black",
-								)}
-							>
-								{choice.label ??
-									(link ? (
-										choice.deny ? (
-											<Trans>Decline</Trans>
-										) : (
-											<Trans>Open link</Trans>
-										)
-									) : choice.deny ? (
-										<Trans>Deny</Trans>
-									) : (
-										<Trans>Allow</Trans>
-									))}
-							</Text>
-						</Pressable>
-					))}
-				</View>
+				<ApprovalActions
+					approval={approval}
+					command={Boolean(command)}
+					linkOpenable={link !== undefined && /^https?:\/\//i.test(link)}
+					onDecide={respond}
+					sending={sending}
+				/>
 			) : null}
 		</View>
 	);

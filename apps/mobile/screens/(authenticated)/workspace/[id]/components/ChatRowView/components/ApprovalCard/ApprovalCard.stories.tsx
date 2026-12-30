@@ -1,8 +1,30 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
-import { MIGRATION_APPROVAL } from "../../fixtures";
+import { MIGRATION_APPROVAL, toolCall } from "../../fixtures";
 import { ApprovalCard } from "./ApprovalCard";
+
+const MIGRATE_COMMAND = "bun run --cwd packages/db db:migrate";
+
+const CLEAN_COMMAND = [
+	"git fetch origin main",
+	"git rebase origin/main",
+	"bun install --frozen-lockfile",
+	"bun run typecheck --filter=@superset/mobile",
+	"bun run lint --filter=@superset/mobile",
+	"bun test apps/mobile/screens",
+	"rm -rf $WORK/$dir/node_modules",
+	"git push --force-with-lease origin HEAD",
+].join(" && ");
+
+const shellCall = (command: string) =>
+	toolCall("tool-migrate", {
+		title: command,
+		toolKind: "execute",
+		status: "running",
+		completedAtMs: undefined,
+		rawInput: { command },
+	});
 
 const LONG_DIFF = Array.from(
 	{ length: 30 },
@@ -32,11 +54,56 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** No options from the agent: Deny and Allow. */
-export const Default: Story = {};
+/** No options from the agent: Deny, Allow for session and Run once. */
+export const Default: Story = {
+	args: { target: shellCall(MIGRATE_COMMAND) },
+};
+
+export const WithReason: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: MIGRATE_COMMAND,
+			reason: "The command writes to a database outside the workspace.",
+		},
+		target: shellCall(MIGRATE_COMMAND),
+	},
+};
+
+/** The deletion is marked in the command, which scrolls. */
+export const DangerousDeletion: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: CLEAN_COMMAND,
+			detail: undefined,
+			reason:
+				"Dangerous rm operation on possibly-empty variable path: $WORK/$dir/node_modules in `rm -rf $WORK/$dir/node_modules` (rewrite it as a literal path)",
+			options: [
+				{ optionId: "yes", label: "Yes", kind: "allow_once" },
+				{ optionId: "no", label: "No", kind: "reject_once" },
+			],
+		},
+		modeId: "bypassPermissions",
+		target: shellCall(CLEAN_COMMAND),
+	},
+};
+
+/** Not a command, so the mode note also says why the agent asks. */
+export const FullAccessMode: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: "Edit /etc/hosts",
+			detail: undefined,
+		},
+		modeId: "full-access",
+	},
+};
 
 export const WithOptions: Story = {
 	args: {
+		target: shellCall(MIGRATE_COMMAND),
 		approval: {
 			...MIGRATION_APPROVAL,
 			options: [
@@ -54,17 +121,34 @@ export const WithOptions: Story = {
 
 /** Asked from a subagent. */
 export const FromSubagent: Story = {
-	args: { asker: "Review the migration" },
+	args: {
+		asker: "Review the migration",
+		target: shellCall(MIGRATE_COMMAND),
+	},
 };
 
-/** Allowing opens the link first. */
+/** Shows the address; allowing opens it first. */
 export const OpenLink: Story = {
 	args: {
 		approval: {
 			...MIGRATION_APPROVAL,
 			title: "Sign in to Linear",
 			detail: undefined,
-			link: { url: "https://linear.app/oauth/authorize" },
+			link: {
+				url: "https://linear.app/oauth/authorize?client_id=paradev&scope=read,write&redirect_uri=https%3A%2F%2Fapp.paradev.com%2Fcallback",
+			},
+		},
+	},
+};
+
+/** Only a web address can be opened. */
+export const UnopenableLink: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: "Open the local report",
+			detail: undefined,
+			link: { url: "file:///workspace/report.html" },
 		},
 	},
 };
@@ -88,16 +172,37 @@ export const LongDetail: Story = {
 };
 
 /** A read-only view draws the request without buttons. */
-export const ReadOnly: Story = { args: { onRespond: undefined } };
+export const ReadOnly: Story = {
+	args: { onRespond: undefined, target: shellCall(MIGRATE_COMMAND) },
+};
 
-/** Answered or stale: one muted line. */
-export const Answered: Story = {
+export const Allowed: Story = {
 	args: {
 		approval: {
 			...MIGRATION_APPROVAL,
 			status: "answered",
 			decision: { type: "accept" },
 		},
+		target: shellCall(MIGRATE_COMMAND),
+	},
+};
+
+export const Denied: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			status: "answered",
+			decision: { type: "decline" },
+		},
+		target: shellCall(MIGRATE_COMMAND),
+	},
+};
+
+/** The agent stopped waiting before anyone answered. */
+export const Expired: Story = {
+	args: {
+		approval: { ...MIGRATION_APPROVAL, status: "stale" },
+		target: shellCall(MIGRATE_COMMAND),
 	},
 };
 
@@ -122,6 +227,7 @@ export const Deletion: Story = {
 /** The title and the choices wrap onto more lines. */
 export const LongTitleAndOptions: Story = {
 	args: {
+		target: shellCall(MIGRATE_COMMAND),
 		approval: {
 			...MIGRATION_APPROVAL,
 			title:
