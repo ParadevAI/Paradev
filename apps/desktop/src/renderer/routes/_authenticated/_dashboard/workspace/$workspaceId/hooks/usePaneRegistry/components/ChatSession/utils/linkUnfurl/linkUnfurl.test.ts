@@ -123,6 +123,10 @@ describe("unfurlLink", () => {
 			"https://app.amplitude.com/analytics/example-org/chart/abc12345",
 			{ icon: { kind: "plugin", name: "amplitude" } },
 		],
+		[
+			"https://mixpanel.com/project/1234567/view/7654321/app/boards",
+			{ icon: { kind: "plugin", name: "mixpanel" } },
+		],
 		["https://www.apollographql.com/docs", null],
 		[
 			"https://railway.com/project/00000000-0000-4000-8000-000000000001",

@@ -830,6 +830,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "mixpanel",
+		version: "1.0.0",
+		description: "Query analytics, boards, and experiments",
+		interface: { displayName: "Mixpanel", category: "Data & APIs" },
+		mcpServers: {
+			mixpanel: { type: "http", url: "https://mcp.mixpanel.com/mcp" },
+		},
+	},
+	{
 		name: "chrome-devtools",
 		version: "1.0.0",
 		description: "Inspect and debug pages with Chrome DevTools",
