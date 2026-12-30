@@ -192,15 +192,19 @@ export function WorkspaceDrawer({
 						<DrawerPanel activeWorkspaceId={workspaceId} />
 					</Animated.View>
 				) : null}
-				<Animated.View
-					accessibilityElementsHidden={open}
-					importantForAccessibility={open ? "no-hide-descendants" : "auto"}
-					style={[styles.content, contentStyle]}
-				>
-					<DrawerRoutesContext.Provider value={offeredRoutes}>
-						{children}
-					</DrawerRoutesContext.Provider>
+				<Animated.View style={[styles.content, contentStyle]}>
+					<View
+						accessibilityElementsHidden={open}
+						importantForAccessibility={open ? "no-hide-descendants" : "auto"}
+						className="flex-1"
+					>
+						<DrawerRoutesContext.Provider value={offeredRoutes}>
+							{children}
+						</DrawerRoutesContext.Provider>
+					</View>
 					<Animated.View
+						accessibilityElementsHidden={!open}
+						importantForAccessibility={open ? "auto" : "no-hide-descendants"}
 						animatedProps={scrimProps}
 						style={[
 							StyleSheet.absoluteFill,

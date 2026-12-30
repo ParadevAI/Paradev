@@ -5,7 +5,9 @@ import type { UseScreenShown } from "./useScreenShown.types";
 export const useScreenShown: UseScreenShown = () => {
 	const navigation =
 		useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
-	const [shown, setShown] = useState(() => navigation.isFocused());
+	// Not `isFocused()`: a sheet that closes over this screen sends no appear
+	// event, so a mount under one would never turn true.
+	const [shown, setShown] = useState(true);
 
 	useEffect(() => {
 		const removeStart = navigation.addListener("transitionStart", () =>

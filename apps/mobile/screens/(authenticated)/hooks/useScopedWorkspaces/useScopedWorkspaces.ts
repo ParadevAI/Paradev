@@ -34,6 +34,7 @@ import {
 	placeStatus,
 } from "@/screens/(authenticated)/(home)/utils/placeStatus";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
+import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 
 export interface ScopedWorkspaceDetail {
@@ -88,7 +89,9 @@ export function useScopedWorkspaces(options?: {
 		useArchivedCloudWorkspaces({ enabled: archived });
 	const { byHost: projectsByHost } = useHostsProjects(scopeHosts);
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
-	const { presenceStatus } = useOrgHosts();
+	const { query: hostsQuery, presenceStatus } = useOrgHosts();
+	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
+	const { isLoadingOrganizations, activeOrganizationId } = useOrganizations();
 	const cloudRepos = useCloudRepos();
 	const hostsById = useMemo(
 		() => new Map(scopeHosts.map((host) => [host.machineId, host])),
@@ -207,11 +210,18 @@ export function useScopedWorkspaces(options?: {
 		],
 	);
 
-	const isReady = cloudScope
-		? archived
-			? archivedReady
-			: cloudReady
-		: hostsReady && (!cloudInMulti || cloudReady);
+	// With no active organization the hosts query stays pending, and that is an answer.
+	const isReady =
+		hasHydrated &&
+		!isLoadingOrganizations &&
+		(!activeOrganizationId || !hostsQuery.isPending) &&
+		(cloudScope
+			? archived
+				? archivedReady
+				: cloudReady
+			: presenceStatus !== "pending" &&
+				hostsReady &&
+				(!cloudInMulti || cloudReady));
 
 	return {
 		workspaces,

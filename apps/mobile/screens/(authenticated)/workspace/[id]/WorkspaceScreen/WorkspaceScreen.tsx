@@ -92,7 +92,6 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
-import { useWorkspaceDrawerOffered } from "@/screens/(authenticated)/components/WorkspaceDrawer";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
@@ -277,7 +276,6 @@ export function WorkspaceScreen() {
 	);
 	const insets = useSafeAreaInsets();
 	const queryClient = useQueryClient();
-	const drawerOffered = useWorkspaceDrawerOffered();
 
 	const setLastWorkspaceId = useLastWorkspaceStore(
 		(state) => state.setWorkspaceId,
@@ -1749,7 +1747,7 @@ export function WorkspaceScreen() {
 						}),
 					}}
 				/>
-				{drawerOffered ? <WorkspaceDrawerButton /> : null}
+				<WorkspaceDrawerButton />
 				{createFailed && pendingCreate.failure ? (
 					<WorkspaceCreateFailedState
 						subtitle={subtitle}
@@ -1799,7 +1797,7 @@ export function WorkspaceScreen() {
 				}}
 			/>
 
-			{drawerOffered ? <WorkspaceDrawerButton /> : null}
+			<WorkspaceDrawerButton />
 			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
 			{workspace || cloud ? (
 				<WorkspaceHeaderToolbar
