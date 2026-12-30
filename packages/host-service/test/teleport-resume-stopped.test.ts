@@ -540,9 +540,10 @@ describe("a move of a workspace whose agent is in a turn", () => {
 					},
 				},
 				workspaceMove: {
-					begin: { mutate: async () => ({ workspaceMoveId: randomUUID() }) },
+					begin: { mutate: async () => ({ workspaceMoveId: "move" }) },
 					heartbeat: { mutate: async () => ({}) },
 					abandon: { mutate: async () => ({}) },
+					latest: { query: async () => ({ id: "move", status: "failed" }) },
 				},
 				cloudWorkspace: {
 					create: {

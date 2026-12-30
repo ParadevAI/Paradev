@@ -462,6 +462,7 @@ export const teleportRouter = router({
 						await chatSync.syncSession(session.sessionId);
 					} catch (error) {
 						if (errorCode(error) !== "CONFLICT") throw error;
+						inTurn.delete(session.sessionId);
 						skipped.push({
 							chatSessionId: session.sessionId,
 							title: session.title,
@@ -673,7 +674,7 @@ export const teleportRouter = router({
 						releaseChats: async (chatSessionIds, reason) => {
 							if (chatSessionIds.length === 0) return;
 							await teleport.releaseChats({ chatSessionIds });
-							if (!input.resumeStopped) return;
+							if (!input.resumeStopped || reason === null) return;
 							continueWhereStopped(
 								requireChatRuntime(ctx),
 								chatSessionIds.filter((sessionId) =>

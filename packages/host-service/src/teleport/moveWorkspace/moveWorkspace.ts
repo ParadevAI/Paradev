@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { MachineSize } from "@superset/shared/billing";
 import { environmentOpensRepository } from "@superset/shared/cloud-environments";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import {
+	keepMoveAlive,
+	WORKSPACE_MOVE_IN_FLIGHT,
+} from "@superset/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import type { ApiClient } from "../../types";
 import { carryOutChatMove } from "./utils/carryOutChatMove";
@@ -39,8 +42,14 @@ export type WorkspaceMoveDeps = {
 	/** The GitHub repository the workspace's work is pushed to, as `owner/name`. */
 	repositoryOf: (workspaceId: string) => Promise<string>;
 	prepare: (workspaceId: string) => Promise<PreparedWorkspace>;
-	/** The move did not take these chats; `reason` says why when it is known. */
-	releaseChats: (chatSessionIds: string[], reason?: string) => Promise<void>;
+	/**
+	 * The move did not take these chats. `reason` is null when the move may
+	 * still be going at the destination, so their agents must not start here.
+	 */
+	releaseChats: (
+		chatSessionIds: string[],
+		reason: string | null,
+	) => Promise<void>;
 	destinationHost: (hostId: string) => Promise<DestinationHost>;
 	heartbeatMs?: number;
 	createPollMs?: number;
@@ -136,8 +145,12 @@ async function carryOut(
 		work: async (signal) => {
 			const prepared = await deps.prepare(input.workspaceId);
 			const chatSessionIds = prepared.chats.map((chat) => chat.chatSessionId);
+			if (signal.aborted) {
+				// The move ended while this host prepared, and the handler below ran before these chats were known.
+				await deps.releaseChats(chatSessionIds, abandonReason(signal.reason));
+				signal.throwIfAborted();
+			}
 			leaving.push(...chatSessionIds);
-			signal.throwIfAborted();
 			if (target.kind === "cloud") {
 				const created = await api.cloudWorkspace.create.mutate({
 					organizationId,
@@ -192,15 +205,27 @@ async function carryOut(
 			};
 		},
 	}).catch(async (error: unknown) => {
-		await api.workspaceMove.abandon
-			.mutate({ workspaceMoveId, error: abandonReason(error) })
-			.catch((abandonError: unknown) =>
-				console.warn(
-					`[workspace-move] could not record that move ${workspaceMoveId} stopped`,
-					abandonError,
-				),
+		const reason = abandonReason(error);
+		const ended = await api.workspaceMove.abandon
+			.mutate({ workspaceMoveId, error: reason })
+			.then(() =>
+				api.workspaceMove.latest.query({ workspaceId: input.workspaceId }),
+			)
+			.then(
+				(latest) =>
+					latest?.id === workspaceMoveId &&
+					!(WORKSPACE_MOVE_IN_FLIGHT as readonly string[]).includes(
+						latest.status,
+					),
+				(abandonError: unknown) => {
+					console.warn(
+						`[workspace-move] could not record that move ${workspaceMoveId} stopped`,
+						abandonError,
+					);
+					return false;
+				},
 			);
-		await deps.releaseChats(leaving, abandonReason(error));
+		await deps.releaseChats(leaving, ended ? reason : null);
 		throw error;
 	});
 	await deps.releaseChats(
