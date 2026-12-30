@@ -617,6 +617,9 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The user picked Full access, which the agent runs as one of `fullAccessOverModeIds`. */
 	private fullAccessPicked = false;
 	private agentModeIds: readonly string[] = [];
+	/** The mode before the mode requests that have no answer yet. A rejected request goes back to it. */
+	private settledModeId: string | undefined;
+	private modeRequests = 0;
 	private replanning = false;
 	/** The mode a replan left, while the session stays in the plan mode it entered. */
 	private replannedFrom: string | null = null;
@@ -985,6 +988,8 @@ export class AcpAdapter implements HarnessAdapter {
 		this.pickMode(modeId);
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
+		if (this.modeRequests === 0) this.settledModeId = previous;
+		this.modeRequests += 1;
 		if (this.fullAccessPicked && previous !== PLAN_MODE_ID)
 			this.grantPendingPermissions();
 		const pending =
@@ -992,17 +997,27 @@ export class AcpAdapter implements HarnessAdapter {
 				? this.replan(previous)
 				: this.requestMode(this.agentModeId(modeId));
 		this.trackSelection(pending);
-		void pending.catch((error: Error) => {
-			if (error instanceof AcpTimeoutError) {
-				this.emitNotice("error", unconfirmedSelectionMessage(error));
-				return;
-			}
-			if (previous && this.modeId === modeId) {
-				this.pickMode(previous);
-				this.emitSession({ modeId: previous });
-			}
-			this.emitNotice("error", error.message);
-		});
+		void pending
+			.then(
+				() => {
+					this.settledModeId = modeId;
+				},
+				(error: Error) => {
+					if (error instanceof AcpTimeoutError) {
+						this.emitNotice("error", unconfirmedSelectionMessage(error));
+						return;
+					}
+					const settled = this.settledModeId;
+					if (settled && this.modeId === modeId) {
+						this.pickMode(settled);
+						this.emitSession({ modeId: settled });
+					}
+					this.emitNotice("error", error.message);
+				},
+			)
+			.finally(() => {
+				this.modeRequests -= 1;
+			});
 		return pending.then(
 			() => true,
 			() => false,
@@ -1219,6 +1234,7 @@ export class AcpAdapter implements HarnessAdapter {
 						? { ...option, currentValue: reported?.currentValue }
 						: option,
 				);
+				if (previousModeId) this.pickMode(previousModeId);
 				this.emitSession({
 					configOptions: this.configOptions,
 					...(previousModeId ? { modeId: previousModeId } : {}),

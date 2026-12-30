@@ -4314,6 +4314,56 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("goes back to the last mode the agent took when it rejects two mode changes in a row", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+		await adapter.setMode("default");
+
+		agent.rejectSelections = true;
+		await Promise.all([
+			adapter.setMode("bypassPermissions"),
+			adapter.setMode("auto"),
+		]);
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("default");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
+	it("keeps Full access when the agent rejects a change of its mode option", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		await adapter.setConfigOption("mode", "default");
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
 	const v2Permission = {
 		title: "Allow Bash: sleep 6?",
 		description: "sleep 6",
