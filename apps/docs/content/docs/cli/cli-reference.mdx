@@ -1323,7 +1323,7 @@ Create an environment for cloud workspaces to start from.
 		{ flag: "--clear-config", description: "Remove the environment's config." },
 	]}
 >
-Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run.
+Rename an environment, change who can use it, or set the config.toml its builds and cloud workspaces run. For an environment that the organization can use, only its creator or an organization admin can make these changes.
 </Command>
 
 <Command name="paradev environments config get <environment> [key]">
@@ -2755,6 +2755,7 @@ Use [`automations logs`](#paradev-automations-logs-id) for run history.
 		{ flag: "--host <hostId>", description: "Host the automation dispatches to, or `cloud` for `--cloud` (default: this machine)." },
 		{ flag: "--cloud", description: "Run in the cloud: each run starts a cloud workspace from `--environment`, or reuses the one `--workspace` names." },
 		{ flag: "--agent <agent>", description: "Host agent presetId, instance UUID, or 'superset' for built-in chat. Default: claude." },
+		{ flag: "--model <id>", description: "Model for the selected agent. Supported values depend on the agent; omit to use its default." },
 		{ flag: "--continue-session", description: "Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs." },
 		{ flag: "--tag <tag>", description: "Workspace tag applied to each run's created workspace. Repeatable. Default: automation." },
 		{ flag: "--group <name>", description: "Group the automation is listed under in the automations table. Default: none." },
@@ -2775,6 +2776,9 @@ into the matching sidebar folders. By default automations are tagged
 `automation`, so their runs collect in an **automation** folder per project;
 pass `--tag` to file runs elsewhere. Tags file the runs; `--group` files the
 automation itself in the automations table.
+
+With both `--model` and `--continue-session`, a run continues only a live, idle
+chat that uses that model. Otherwise it starts a new session.
 
 ```bash
 paradev automations create \
@@ -2819,7 +2823,9 @@ paradev automations trigger-options --group slack
 		{ flag: "--project <projectId>", description: "New v2 project ID." },
 		{ flag: "--workspace <workspaceId>", description: "New v2 workspace ID." },
 		{ flag: "--session", description: "Switch to session mode: clears the project and any workspace pin; each run creates a project-less session workspace. Mutually exclusive with --project/--workspace." },
-		{ flag: "--agent <agent>", description: "New host agent presetId, instance UUID, or 'superset'." },
+		{ flag: "--agent <agent>", description: "New host agent presetId, instance UUID, or 'superset'. Changing the agent clears the model unless you also pass --model." },
+		{ flag: "--model <id>", description: "Model for the selected agent. Supported values depend on the agent." },
+		{ flag: "--clear-model", description: "Use the agent's default model. Mutually exclusive with --model." },
 		{ flag: "--continue-session / --no-continue-session", description: "Continue the agent session the previous run left, or start a new one each run. With no pinned workspace, the next run's workspace is kept for the runs after it." },
 		{ flag: "--mcp-scope <a,b,c>", description: "Comma-separated MCP scope strings." },
 		{ flag: "--tag <tag>", description: "Replace the tag set applied to each run's created workspace. Repeatable." },
@@ -2830,7 +2836,7 @@ paradev automations trigger-options --group slack
 	]}
 	output="Automation"
 >
-Update an automation (name, schedule, triggers, agent, host). All flags
+Update an automation (name, schedule, triggers, agent, model, host). All flags
 optional. Omitting a flag preserves the existing value: `undefined` means
 "no change", not "clear". Use [`automations prompt get`](#paradev-automations-prompt-get-id)
 or [`automations prompt set`](#paradev-automations-prompt-set-id) to read or

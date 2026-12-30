@@ -40,7 +40,7 @@ If a previous audit branch already covered today's findings, stop.
 
 - **Weekly instead of nightly**: `FREQ=WEEKLY;BYDAY=MO;BYHOUR=3;BYMINUTE=0` for lower-churn repos
 - **Rotate the sweep**: separate automations for deps (Monday), dead code (Wednesday), TODO triage (Friday); one prompt per automation
-- **Test it now**: use **Run now** on the detail page instead of waiting for 3 AM
+- **Test it now**: use **Run** on the detail page instead of waiting for 3 AM
 
 ```bash
 paradev automations create --name "Nightly audit" \

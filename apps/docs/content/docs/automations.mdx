@@ -35,14 +35,15 @@ Click **Automations → New automation** and fill in:
 - **Title**: how the automation appears in the list
 - **Prompt**: the instructions the agent receives. Supports markdown, `@file/path` mentions (scoped to the selected project), `:emoji:` shortcodes, and `/` slash commands.
 - **Device**: which host runs the session. Defaults to this device. Pick **Cloud** to run each session in a new [cloud workspace](/cloud-workspaces) at the [machine size](/cloud-workspaces#machine-sizes) you choose, or in an existing cloud workspace.
-- **Workspace**: **New workspace** (each run makes its own), **Same workspace** (the first run makes one and later runs reuse it), or a workspace you pick. With a shared workspace, **Session mode** chooses **Start fresh** (a new agent conversation each run) or **Continue** (the agent picks up where the last run left off).
+- **Workspace**: **New workspace** (each run makes its own), **Same workspace** (the first run makes one and later runs reuse it), or a workspace you pick. With a shared workspace, **Session mode** chooses **Start fresh** (a new agent conversation each run) or **Continue** (the agent picks up where the last run left off). If you also pick a model, only a live, idle chat on that model can continue. Otherwise the run starts a new conversation.
 - **Project**: the v2 project the session runs against, or **No project** for a session per run.
 - **Trigger**: an event from a connected integration, a webhook, or a schedule. See [Triggers](#triggers).
 - **Agent**: Claude, Codex, Amp, or anything else you've set up under **Settings → Terminal → Agent settings**.
+- **Model**: the model each run starts with. **Default model** follows the agent's own default, so later changes to that default apply to the automation too.
 
 ## Triggers
 
-Triggers decide when an automation runs. They live in the **Triggers** card on the automation's detail page: **Add Trigger** opens a searchable menu of providers and events, and each trigger reads as a sentence you fill in, like "Review requested from **Me** in **acme/web** by **Anyone**". One automation can have up to 25 triggers and can mix events and schedules. Edits are drafts until you press **Save**.
+Triggers decide when an automation runs. They live in the **Triggers** card on the automation's detail page: **Add Trigger** opens a searchable menu of providers and events, and each trigger reads as a sentence you fill in, like "Review requested from **Me** in **acme/web** by **Anyone**". One automation can have up to 25 triggers and can mix events and schedules. Edits are drafts until you press **Save**. If you leave the page with unsaved edits, Paradev asks you to save or discard them.
 
 ### Event triggers
 
@@ -119,7 +120,7 @@ Give the agent the test command and any failing test names. Use **Run now** to c
 
 ## Runs
 
-Each time an automation fires, a **run** is recorded on the detail page's **Run History** tab with a status:
+Each time an automation fires, a **run** is recorded with a status. Click **Run History** on the detail page to see them:
 
 - **created**: the workspace was created on the target device (a run's success state)
 - **creating**: the handoff is in flight
@@ -132,10 +133,11 @@ In "new workspace" mode, each run that starts gets a fresh workspace from the pr
 
 ## Pause, Run Now, Archive
 
-From the automation's detail page (**Settings** tab):
+From the automation's detail page:
 
 - **Pause**: flip the Active switch. Runs are kept, and each schedule row on a paused automation still shows when it *would* next run, so schedule edits are previewable.
-- **Run now**: dispatches immediately. The run appears under **Run History** within seconds.
+- **Run**: dispatches immediately. The run appears under **Run History** within seconds. With unsaved edits, Paradev asks you to save them first.
+- **Prompt history**: in the ⋯ menu. Preview an earlier version of the prompt and restore it.
 - **Archive**: in the ⋯ overflow menu. The automation stops firing and moves to the **Archived** tab; its run history is kept. Click **Undo** in the notification, or **Restore** on the Archived tab, to bring it back. A restored automation comes back paused, except through Undo, which also resumes it.
 - **Delete permanently**: only for an archived automation, from its ⋯ menu on the **Archived** tab or its detail page. This removes the automation and its run history and can't be undone.
 
@@ -149,7 +151,7 @@ You can also drag a row onto another group's section to move it there, or onto *
 
 To remove a group, right-click its header and choose **Delete group…**; its automations move to **No group** and are not deleted.
 
-A group only organizes the list. It does not change where runs go: the workspace tags under **Settings** do that.
+A group only organizes the list. It does not change where runs go: the automation's workspace tags do that.
 
 ## Select Several
 
@@ -185,6 +187,10 @@ To start one automation from the list, hover a row you own and click **Run now**
 ```bash
 paradev automations list
 paradev automations create --name "Nightly audit" --rrule "FREQ=DAILY;BYHOUR=3;BYMINUTE=0" --project <projectId> --prompt-file prompt.md --agent claude
+
+# Pin a model, or go back to the agent's default
+paradev automations update <id> --model <modelId>
+paradev automations update <id> --clear-model
 
 # Omit --project and --workspace for session mode (a session workspace per run)
 paradev automations create --name "Scratch triage" --rrule "FREQ=DAILY;BYHOUR=8;BYMINUTE=0" --prompt "…"
