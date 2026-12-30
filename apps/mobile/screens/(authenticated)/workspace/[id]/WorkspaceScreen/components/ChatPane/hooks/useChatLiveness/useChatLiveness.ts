@@ -1,6 +1,6 @@
+import type { ChatTransport } from "@superset/chat/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { getChatTransport } from "@/lib/chat";
 
 export interface ChatLiveness {
 	live: boolean;
@@ -18,13 +18,20 @@ const FAILED_RECHECK_MS = 2_000;
 
 /**
  * The box's answer for one chat, as desktop's useChatSessionLiveness asks it; `check` is undefined while unanswered.
+ * This is the only `getSession` of an open: useChatSession reads its state from the outline and the stream.
  * `connection` changes when the box comes back from a wake, so an answer from before it is not used, as desktop keys its check on the connection.
  */
-export function useChatLiveness(
-	hostUrl: string | null,
-	sessionId: string | null,
-	connection: number,
-): {
+export function useChatLiveness({
+	transport,
+	hostUrl,
+	sessionId,
+	connection,
+}: {
+	transport: Pick<ChatTransport, "getSession">;
+	hostUrl: string;
+	sessionId: string | null;
+	connection: number;
+}): {
 	check: ChatLiveness | undefined;
 	checking: boolean;
 	checkedAt: number;
@@ -33,9 +40,9 @@ export function useChatLiveness(
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey: [LIVENESS_KEY, hostUrl, sessionId, connection],
-		enabled: hostUrl !== null && sessionId !== null,
+		enabled: sessionId !== null,
 		queryFn: () =>
-			getChatTransport(hostUrl as string).getSession({
+			transport.getSession({
 				sessionId: sessionId as string,
 			}),
 		staleTime: 5_000,
