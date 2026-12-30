@@ -56,6 +56,13 @@ const nodePtyLeftovers = [
 ];
 const parcelWatcherLeftovers = ["src/**/*", "build/Release/obj.target/**/*"];
 
+/** Electron on Linux loads the system GLib, which conflicts with the one in native sharp. */
+const usesWasmSharp =
+	(process.env.TARGET_PLATFORM || process.platform) === "linux";
+const unusedSharpBinaries = usesWasmSharp
+	? ["sharp-linux*/**/*", "sharp-libvips-*/**/*"]
+	: ["sharp-wasm32/**/*"];
+
 const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 	{
 		specifier: "better-sqlite3",
@@ -96,6 +103,27 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 		],
 		asarUnpackGlobs: ["**/node_modules/@parcel/watcher*/**/*"],
 	},
+	{
+		specifier: "sharp",
+		materialize: [
+			"sharp",
+			"@img/colour",
+			...(usesWasmSharp
+				? ["@img/sharp-wasm32", "@emnapi/runtime", "tslib"]
+				: []),
+		],
+		packagedCopies: [
+			copyWholeModule("sharp"),
+			copyWholeModule("@img", unusedSharpBinaries),
+			...(usesWasmSharp
+				? [copyWholeModule("@emnapi/runtime"), copyWholeModule("tslib")]
+				: []),
+		],
+		asarUnpackGlobs: [
+			"**/node_modules/sharp/**/*",
+			"**/node_modules/@img/**/*",
+		],
+	},
 ];
 
 /** The device hub runs as its own process from app.asar.unpacked, so it and
@@ -115,6 +143,7 @@ const packagedSupportModules = [
 	copyWholeModule("is-extglob"),
 	copyWholeModule("picomatch"),
 	copyWholeModule("node-addon-api"),
+	copyWholeModule("semver"),
 ];
 
 export const mainExternalizedDependencies = [
@@ -128,13 +157,15 @@ export const packagedNodeModuleCopies = [
 ];
 
 /** The same leftovers for the copy electron-builder makes of every package in `dependencies`. */
-export const packagedNodeModuleExclusions = externalizedRuntimeModules.flatMap(
-	(module) =>
+export const packagedNodeModuleExclusions = [
+	...externalizedRuntimeModules.flatMap((module) =>
 		excluding(
 			module.buildLeftovers ?? [],
 			`**/node_modules/${module.specifier}/`,
 		),
-);
+	),
+	...excluding(unusedSharpBinaries, "**/node_modules/@img/"),
+];
 
 export const packagedAsarUnpackGlobs = [
 	...externalizedRuntimeModules.flatMap((module) => module.asarUnpackGlobs),
@@ -152,4 +183,5 @@ export const requiredMaterializedNodeModules = [
 	"is-extglob",
 	"picomatch",
 	"node-addon-api",
+	"semver",
 ];

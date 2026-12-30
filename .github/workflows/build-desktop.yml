@@ -220,6 +220,10 @@ jobs:
             echo "::error::better-sqlite3 native binding missing from packaged app."
             exit 1
           }
+          test -d "$UNPACKED/@img/sharp-darwin-${{ matrix.arch }}" || {
+            echo "::error::sharp native binding missing from packaged app."
+            exit 1
+          }
           WRONG=0
           while IFS= read -r BINDING; do
             if lipo -archs "$BINDING" | grep -qw "$EXPECTED_ARCH"; then

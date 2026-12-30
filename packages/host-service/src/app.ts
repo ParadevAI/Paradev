@@ -27,6 +27,7 @@ import {
 	createChatV3Mount,
 	registerChatV3Routes,
 } from "./chat-v3";
+import { registerCodexImageHook } from "./codex-images";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
@@ -120,6 +121,8 @@ export interface CreateAppOptions {
 		allowedOrigins: string | string[];
 		/** Loopback surface for driving desktop browser panes; desktop-only. */
 		browserBridge?: BrowserBridgeConfig;
+		/** Set where sharp cannot run in this process: Codex gets images at full size. */
+		keepOriginalImages?: boolean;
 	};
 	providers: {
 		auth: ApiAuthProvider;
@@ -369,6 +372,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
+	if (!config.keepOriginalImages) {
+		registerCodexImageHook(app, {
+			isCodexTerminal: (terminalId) =>
+				terminalAgentStore.getChatOrTerminalAgent(terminalId)?.agentId ===
+				"codex",
+		});
+	}
+
 	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
@@ -392,6 +403,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		api,
 		dbPath: config.dbPath,
+		keepOriginalImages: config.keepOriginalImages,
 		agents: createChatAgentBridge(chatAgentContext),
 		onSessionChanged: ({ scopeId, occurredAt }) =>
 			eventBus.broadcastChatSessionsChanged({
