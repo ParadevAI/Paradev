@@ -58,7 +58,7 @@ export function BoardCardBody({
 			{...triggerProps}
 			type="button"
 			onClick={onOpen}
-			className="w-full cursor-pointer rounded-lg bg-card px-3.5 py-3 text-left shadow-xs transition-colors hover:bg-accent/30"
+			className="w-full cursor-pointer rounded-lg bg-card px-3.5 py-3 text-left shadow-xs transition-colors hover:bg-accent"
 		>
 			<div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
 				{showProject && workspace.projectName && workspace.projectIconUrl ? (
