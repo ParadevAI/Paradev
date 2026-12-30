@@ -3,13 +3,14 @@ import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef } from "react";
 import type { ScrollViewInstance, ViewInstance } from "react-native";
-import { ActivityIndicator, ScrollView, Share, View } from "react-native";
+import { ScrollView, Share, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
 import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { HostReadState } from "../components/HostReadState";
 import type { ChangesetSource } from "../hooks/useWorkspaceChangeset";
 import { FileCode } from "./components/FileCode";
 import { FileImage } from "./components/FileImage";
@@ -29,6 +30,7 @@ export function FileViewerScreen() {
 	}>();
 	const {
 		status,
+		retry,
 		file,
 		foundPath: path,
 	} = useWorkspaceFile({
@@ -113,18 +115,12 @@ export function FileViewerScreen() {
 				contentInsetAdjustmentBehavior="automatic"
 				contentContainerStyle={{ paddingBottom: 48 }}
 			>
-				{status === "unreachable" ? (
-					<FileNotice>
-						<Trans>Could not reach the workspace host</Trans>
-					</FileNotice>
-				) : status === "failed" ? (
-					<FileNotice>
-						<Trans>Could not load this file.</Trans>
-					</FileNotice>
-				) : !file ? (
-					<View className="items-center py-20">
-						<ActivityIndicator />
-					</View>
+				{status !== "ready" || !file ? (
+					<HostReadState
+						message={t({ message: "Could not load this file." })}
+						onRetry={retry}
+						status={status === "failed" ? "failed" : "pending"}
+					/>
 				) : file.kind === "missing" ? (
 					<FileNotice>{t({ message: `Path not found: ${path}` })}</FileNotice>
 				) : file.kind === "folder" ? (
