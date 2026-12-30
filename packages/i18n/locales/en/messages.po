@@ -521,10 +521,6 @@ msgstr "{0} is not a repository the GitHub App is installed on"
 msgid "{0} is not running."
 msgstr "{0} is not running."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} is offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -4404,8 +4400,14 @@ msgstr "Can you standardize the tooltips across the app?"
 msgid "can’t check"
 msgstr "can’t check"
 
+msgid "Can’t check"
+msgstr "Can’t check"
+
 msgid "Can’t check {hostName}"
 msgstr "Can’t check {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Can’t check this workspace’s host"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Can't collapse the current workspace's section"

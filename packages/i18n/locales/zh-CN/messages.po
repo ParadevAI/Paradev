@@ -521,10 +521,6 @@ msgstr "{0} 不是已安装 GitHub App 的仓库"
 msgid "{0} is not running."
 msgstr "{0} 未运行。"
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}已离线"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}使用的是免费版。{appName} Mobile面向使用专业版的组织开放。"
@@ -4404,8 +4400,14 @@ msgstr "能把整个应用的tooltip样式统一一下吗？"
 msgid "can’t check"
 msgstr "无法检查"
 
+msgid "Can’t check"
+msgstr "无法检查"
+
 msgid "Can’t check {hostName}"
 msgstr "无法检查{hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "无法检查此工作区的主机"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "无法折叠当前工作区所在的分组"

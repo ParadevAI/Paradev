@@ -521,10 +521,6 @@ msgstr "{0}은(는) GitHub App이 설치된 리포지토리가 아닙니다"
 msgid "{0} is not running."
 msgstr "{0}이(가) 실행 중이 아닙니다."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}이(가) 오프라인입니다"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}은(는) Free 플랜을 사용 중입니다. {appName} Mobile은 Pro 플랜 조직에서 사용할 수 있습니다."
@@ -4404,8 +4400,14 @@ msgstr "앱 전반의 툴팁을 표준화해 줄 수 있나요?"
 msgid "can’t check"
 msgstr "확인할 수 없음"
 
+msgid "Can’t check"
+msgstr "확인할 수 없음"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName}을(를) 확인할 수 없습니다"
+
+msgid "Can’t check this workspace’s host"
+msgstr "이 워크스페이스의 호스트를 확인할 수 없습니다"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "현재 워크스페이스의 섹션은 접을 수 없습니다"

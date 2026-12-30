@@ -521,10 +521,6 @@ msgstr "{0} nie jest repozytorium, w którym zainstalowano aplikację GitHub App
 msgid "{0} is not running."
 msgstr "{0} nie jest uruchomione."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} jest offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} korzysta z planu darmowego. {appName} Mobile jest dostępny dla organizacji w planie Pro."
@@ -4404,8 +4400,14 @@ msgstr "Czy możesz ujednolicić tooltipy w całej aplikacji?"
 msgid "can’t check"
 msgstr "nie można sprawdzić"
 
+msgid "Can’t check"
+msgstr "Nie można sprawdzić"
+
 msgid "Can’t check {hostName}"
 msgstr "Nie można sprawdzić {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Nie można sprawdzić hosta tego obszaru roboczego"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Nie można zwinąć sekcji bieżącego obszaru roboczego"

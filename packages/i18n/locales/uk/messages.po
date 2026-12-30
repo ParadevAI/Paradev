@@ -515,10 +515,6 @@ msgstr "GitHub App не встановлено в репозиторії {0}"
 msgid "{0} is not running."
 msgstr "{0} не запущено."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} не в мережі"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} на тарифі Free. {appName} Mobile доступний організаціям на тарифі Pro."
@@ -4398,8 +4394,14 @@ msgstr "Можеш уніфікувати підказки в усьому за�
 msgid "can’t check"
 msgstr "не вдається перевірити"
 
+msgid "Can’t check"
+msgstr "Не вдається перевірити"
+
 msgid "Can’t check {hostName}"
 msgstr "Не вдається перевірити {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Не вдається перевірити хост цього робочого простору"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Не можна згорнути розділ поточного робочого простору"

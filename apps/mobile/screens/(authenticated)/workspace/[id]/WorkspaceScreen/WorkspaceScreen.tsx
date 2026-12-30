@@ -34,6 +34,7 @@ import {
 	Plus,
 	SquareTerminal,
 	TriangleAlert,
+	WifiOff,
 } from "lucide-react-native";
 import {
 	useCallback,
@@ -56,6 +57,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-input";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
@@ -205,6 +207,7 @@ import {
 } from "./utils/pendingLaunch";
 import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
+import { refreshHost } from "./utils/refreshHost";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -297,6 +300,7 @@ export function WorkspaceScreen() {
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
+		hostUnchecked,
 	} = useWorkspaceHost(id ?? null, { refresh: true, wake: true });
 	const { isResolved, canManagePlan, openBillingSettings } = useUpgrade();
 	const refusedForPlan = cloud !== null && sandboxRefusal !== null;
@@ -1215,9 +1219,7 @@ export function WorkspaceScreen() {
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true);
-		await queryClient
-			.refetchQueries({ queryKey: ["host-service", "workspaces", "list"] })
-			.catch(() => {});
+		await refreshHost(queryClient);
 		invalidateTerminals();
 		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
 		setRefreshing(false);
@@ -2054,6 +2056,32 @@ export function WorkspaceScreen() {
 								(cloud && terminalsFailed && rows.length === 0)) &&
 								host) ? (
 							<WorkspaceWaitState quiet={chatPath} />
+						) : hostUnchecked ? (
+							<WorkspacePlaceholder
+								action={
+									<Button
+										disabled={refreshing}
+										onPress={onRefresh}
+										variant="secondary"
+									>
+										<Text>
+											{refreshing
+												? t({ message: "Checking…" })
+												: t({ message: "Try again" })}
+										</Text>
+									</Button>
+								}
+								body={t({
+									message:
+										"We couldn’t reach this host. Check your connection and try again.",
+								})}
+								icon={WifiOff}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "Can’t check this workspace’s host",
+								})}
+							/>
 						) : !host ? (
 							<WorkspacePlaceholder
 								body={t({
