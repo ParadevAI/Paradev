@@ -17,6 +17,7 @@ import {
 	NAMED_KEYS,
 	serializeBinding,
 } from "../../utils/binding";
+import { resolveBinding } from "../../utils/resolveBinding";
 import {
 	canonicalizeChord,
 	isIgnorableKey,
@@ -167,7 +168,7 @@ function getHotkeyConflict(
 	const target = canonicalizeChord(candidateDispatch);
 	for (const id of Object.keys(HOTKEYS) as HotkeyId[]) {
 		if (id === excludeId) continue;
-		const effective = id in overrides ? overrides[id] : HOTKEYS[id].key;
+		const effective = resolveBinding(id, overrides, layoutMap);
 		if (!effective) continue;
 		const otherDispatch = bindingToDispatchChord(effective, layoutMap);
 		if (otherDispatch && canonicalizeChord(otherDispatch) === target) return id;
