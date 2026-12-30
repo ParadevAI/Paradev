@@ -17,6 +17,10 @@ import {
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
+import {
+	logChatTiming,
+	useStateChangeLog,
+} from "../../../hooks/useChatTimingLog";
 import { resumeChat } from "../../../utils/resumeChat";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useChatRecovery } from "./hooks/useChatRecovery";
@@ -66,14 +70,17 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const holdReplacement = useReplacementHold(hostUrl, host);
 		const resume = useCallback(
 			async (chat: { harness: string; harnessSessionId: string }) => {
+				if (__DEV__) logChatTiming("resume started", null);
 				const next = await resumeChat({
 					transport: getChatTransport(hostUrl),
 					workspaceId,
 					chat: { sessionId, ...chat },
 					commandId: randomUUID(),
 				});
+				if (__DEV__) logChatTiming("resume created", null);
 				if (next === sessionId) return;
 				await holdReplacement(next);
+				if (__DEV__) logChatTiming("resume replacement ready", null);
 				onReplaced(next);
 			},
 			[hostUrl, workspaceId, sessionId, holdReplacement, onReplaced],
@@ -94,6 +101,12 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		});
 		const held = recovery.holding || sessionGone.holding;
 		const stopped = recovery.stopped;
+		useStateChangeLog(
+			"hold",
+			__DEV__
+				? `answers=${answers} checking=${liveness.checking} live=${liveness.check?.live ?? "-"} recovery=${recovery.holding} gone=${sessionGone.holding} stopped=${stopped !== null}`
+				: "",
+		);
 		const harness = liveness.check?.session?.harness;
 		const agentConfigId = liveness.check?.session?.agentConfigId ?? undefined;
 

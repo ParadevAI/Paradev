@@ -1727,6 +1727,12 @@ export function WorkspaceScreen() {
 		"active",
 		__DEV__ ? `id=${short(activeTerminalId)} mode=${mode}` : "",
 	);
+	useStateChangeLog(
+		"box",
+		__DEV__
+			? `status=${cloud?.status ?? "-"} waking=${sandboxWaking} wakeFailed=${sandboxWakeFailed} unreachable=${sandboxUnreachable} listReady=${terminalsReady} listFailed=${terminalsFailed} settling=${wakeSettling}`
+			: "",
+	);
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
 	// and none of the chrome that assumes a workspace exists (sessions menu,

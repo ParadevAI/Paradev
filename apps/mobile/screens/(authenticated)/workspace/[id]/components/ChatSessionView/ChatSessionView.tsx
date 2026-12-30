@@ -43,6 +43,7 @@ import {
 	getChatTransport,
 } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
+import { timedWait } from "@/lib/chat/utils/timedWait";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
@@ -72,8 +73,10 @@ import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
+import { rowsSource } from "./utils/rowsSource";
 
 const BANNER_SPACE = 36;
+const SEED_WAIT = __DEV__ ? timedWait("seed") : undefined;
 
 export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
@@ -161,7 +164,7 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client, hostReady });
+	const chat = useChatSession({ client, hostReady, wait: SEED_WAIT });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -244,9 +247,14 @@ export const ChatSessionView = forwardRef<
 		outbox,
 		workspaceId,
 	);
-	useTranscriptCommitLog("live", textRows.length);
-	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
-	const logListTiming = useListTimingLog("live");
+	const source = rowsSource({
+		placeholder: showPlaceholder,
+		hostItems: chat.snapshot.items.size,
+		status: chat.status,
+	});
+	useTranscriptCommitLog(source, textRows.length);
+	const logRowsDrawn = useRowsDrawnLog(source, textRows.length);
+	const logListTiming = useListTimingLog(source);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);

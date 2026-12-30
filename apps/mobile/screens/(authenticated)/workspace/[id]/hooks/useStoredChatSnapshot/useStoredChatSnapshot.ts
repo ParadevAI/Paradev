@@ -14,7 +14,7 @@ import { TRPCClientError } from "@trpc/client";
 import { useCallback, useContext, useState } from "react";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
-import { historyReadTiming } from "@/lib/trpc/utils/timedFetch";
+import { readTiming } from "@/lib/trpc/utils/timedFetch";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
@@ -28,7 +28,7 @@ const STALE_MS = 60_000;
 
 type NewestPage = StoredEventsPage & { chatSessionId: string };
 
-if (__DEV__) historyReadTiming.log = (label) => logChatTiming(label, null);
+if (__DEV__) readTiming.log = (label) => logChatTiming(label, null);
 
 function timedDecode<T extends { events: readonly unknown[] } | null>(
 	name: string,

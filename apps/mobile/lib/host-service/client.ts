@@ -9,6 +9,7 @@ import { getJwt } from "../auth/client";
 import { deadlineFetch, transportRetryLink } from "../errors";
 import { getRelayUrl } from "../host/client";
 import { sandboxBearer, sandboxHostUrlFor } from "../sandbox-access";
+import { timedFetch } from "../trpc/utils/timedFetch";
 
 export type HostServiceClient = TRPCClient<AppRouter>;
 
@@ -29,6 +30,8 @@ export type HostProjectRow = RouterOutputs["project"]["list"][number];
 // iOS's URLSession default. The relay sends a response in one piece, so on iOS
 // this is already the cap on every host request.
 const HOST_REQUEST_DEADLINE_MS = 60_000;
+
+const hostFetch = deadlineFetch(HOST_REQUEST_DEADLINE_MS);
 
 const clientCache = new Map<string, HostServiceClient>();
 
@@ -56,7 +59,7 @@ export function getHostServiceClientByUrl(hostUrl: string): HostServiceClient {
 			transportRetryLink(),
 			httpLink({
 				url: `${hostUrl}/trpc`,
-				fetch: deadlineFetch(HOST_REQUEST_DEADLINE_MS),
+				fetch: __DEV__ ? timedFetch(hostFetch, /./) : hostFetch,
 				transformer: superjson,
 				headers: async (): Promise<Record<string, string>> => {
 					const bearer = await sandboxBearer(hostUrl, getJwt);

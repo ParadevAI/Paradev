@@ -18,6 +18,8 @@ import {
 	sandboxBearer,
 	sandboxSocketToken,
 } from "../sandbox-access";
+import { timedFetch } from "../trpc/utils/timedFetch";
+import { timedWait } from "./utils/timedWait";
 
 // Hermes has no crypto.randomUUID, and the chat outbox mints prompt ids with it.
 const scope = globalThis as { crypto?: { randomUUID?: () => string } };
@@ -40,6 +42,7 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 			transportRetryLink(),
 			httpLink({
 				url: `${hostUrl}/chat-v3/trpc`,
+				...(__DEV__ ? { fetch: timedFetch(fetch, /./) } : {}),
 				headers: async (): Promise<Record<string, string>> => {
 					const bearer = await sandboxBearer(hostUrl, getJwt);
 					return bearer ? { Authorization: `Bearer ${bearer}` } : {};
@@ -118,5 +121,6 @@ export function createChatSessionClient(options: {
 		createSocket: (url) =>
 			createDeferredSocket(options.host, options.hostUrl, url),
 		mintId: randomUUID,
+		...(__DEV__ ? { wait: timedWait("stream") } : {}),
 	});
 }

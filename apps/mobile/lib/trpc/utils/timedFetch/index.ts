@@ -1,1 +1,1 @@
-export { historyReadTiming, timedFetch } from "./timedFetch";
+export { readTiming, timedFetch } from "./timedFetch";
