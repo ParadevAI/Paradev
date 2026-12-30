@@ -76,6 +76,7 @@ afterEach(() => {
 test.each([
 	"origin",
 	"github",
+	"team/repo",
 ])("a branch only on %s is listed by its short name and works as the base", async (remoteName) => {
 	const { repo, git } = await cloneSource(remoteName);
 	await git.raw(["switch", "-c", "feature"]);

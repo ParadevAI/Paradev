@@ -191,17 +191,17 @@ async function findBaseRemote(
 	branch: string,
 	preferredRemote?: string,
 ): Promise<string> {
-	const refs = await git
-		.raw(["for-each-ref", "--format=%(refname)", `refs/remotes/*/${branch}`])
-		.catch(() => "");
-	const remotes = refs
-		.split("\n")
-		.filter(Boolean)
-		.map((ref) => ref.slice("refs/remotes/".length, -(branch.length + 1)));
-	const known = [preferredRemote, "origin"].find(
-		(remote) => remote && remotes.includes(remote),
+	// Remote names can contain slashes, so a ref cannot be split into remote and branch.
+	const remotes = await git.raw(["remote"]).catch(() => "");
+	const candidates = [preferredRemote, "origin", ...remotes.split("\n")].filter(
+		(remote): remote is string => Boolean(remote),
 	);
-	return known ?? remotes[0] ?? "origin";
+	const refOf = (remote: string) => `refs/remotes/${remote}/${branch}`;
+	const refs = await git
+		.raw(["for-each-ref", "--format=%(refname)", ...candidates.map(refOf)])
+		.catch(() => "");
+	const found = new Set(refs.split("\n"));
+	return candidates.find((remote) => found.has(refOf(remote))) ?? "origin";
 }
 
 /**
