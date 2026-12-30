@@ -6348,6 +6348,9 @@ msgstr "Nepodařilo se změnit, kdo tento plugin dostane"
 msgid "Could not change who has access"
 msgstr "Nepodařilo se změnit, kdo má přístup"
 
+msgid "Could not check who has access"
+msgstr "Nepodařilo se ověřit, kdo má přístup"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste to znovu."
 
@@ -6359,6 +6362,9 @@ msgstr "Relaci se nepodařilo zavřít"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nepodařilo se připojit {plugin}. Zkuste to znovu."
+
+msgid "Could not connect GitHub"
+msgstr "Nepodařilo se připojit GitHub"
 
 msgid "Could not copy the link"
 msgstr "Odkaz se nepodařilo zkopírovat"
@@ -6392,6 +6398,9 @@ msgstr "Tuto stránku se nepodařilo smazat"
 
 msgid "Could not disable plugin"
 msgstr "Plugin se nepodařilo zakázat"
+
+msgid "Could not disconnect GitHub"
+msgstr "Nepodařilo se odpojit GitHub"
 
 msgid "Could not download {names}."
 msgstr "Nepodařilo se stáhnout {names}."

@@ -6348,6 +6348,9 @@ msgstr "Tidak dapat mengubah siapa yang mendapat plugin ini"
 msgid "Could not change who has access"
 msgstr "Tidak bisa mengubah siapa yang punya akses"
 
+msgid "Could not check who has access"
+msgstr "Tidak bisa memeriksa siapa yang punya akses"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Tidak dapat memeriksa paket Anda. Periksa koneksi Anda dan coba lagi."
 
@@ -6359,6 +6362,9 @@ msgstr "Tidak dapat menutup sesi"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Tidak dapat menghubungkan {plugin}. Coba lagi."
+
+msgid "Could not connect GitHub"
+msgstr "Tidak dapat menghubungkan GitHub"
 
 msgid "Could not copy the link"
 msgstr "Tidak bisa menyalin tautan"
@@ -6392,6 +6398,9 @@ msgstr "Tidak bisa menghapus halaman ini"
 
 msgid "Could not disable plugin"
 msgstr "Tidak dapat menonaktifkan plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Tidak dapat memutuskan GitHub"
 
 msgid "Could not download {names}."
 msgstr "Tidak dapat mengunduh {names}."

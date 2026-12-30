@@ -11,11 +11,14 @@ import { Lock, UserPlus, Users } from "lucide-react-native";
 import { ScrollView } from "react-native";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { ShareLoadNotice } from "../../../components/ShareLoadNotice";
 import { ValueMenu } from "../../../components/ValueMenu";
+import type { ShareLoad } from "../../../types";
 import { SuggestionRow } from "../SuggestionRow";
 
 export function InviteSuggestions({
 	items,
+	load,
 	searching,
 	organizationName,
 	roles,
@@ -26,6 +29,8 @@ export function InviteSuggestions({
 	onInvalidPress,
 }: {
 	items: SuggestionItem[];
+	/** Until the members and teams are known, no search result is an answer. */
+	load: ShareLoad;
 	searching: boolean;
 	organizationName: string;
 	roles: ShareRoleOption[];
@@ -67,7 +72,13 @@ export function InviteSuggestions({
 			keyboardShouldPersistTaps="handled"
 			keyboardDismissMode="on-drag"
 		>
-			{items.map((item, index) => {
+			{load.state === "ready" ? null : (
+				<ShareLoadNotice
+					load={load}
+					failedMessage={t({ message: "Could not load members." })}
+				/>
+			)}
+			{(load.state === "ready" ? items : []).map((item, index) => {
 				const key = `${item.kind}-${index}`;
 				switch (item.kind) {
 					case "section":

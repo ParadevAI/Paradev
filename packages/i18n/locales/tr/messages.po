@@ -6348,6 +6348,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check who has access"
+msgstr "Kimlerin erişimi olduğu kontrol edilemedi"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
@@ -6359,6 +6362,9 @@ msgstr "Oturum kapatılamadı"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} bağlanamadı. Yeniden deneyin."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub bağlanamadı"
 
 msgid "Could not copy the link"
 msgstr "Bağlantı kopyalanamadı"
@@ -6392,6 +6398,9 @@ msgstr "Bu sayfa silinemedi"
 
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub bağlantısı kesilemedi"
 
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
