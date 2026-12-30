@@ -44,6 +44,12 @@ function kindOf(option: ApprovalOption): ApprovalOptionKind | undefined {
 	);
 }
 
+function soleOption(
+	options: readonly ApprovalOption[],
+): ApprovalOption | undefined {
+	return options.length === 1 ? options[0] : undefined;
+}
+
 export function pickApprovalOption(
 	options: readonly ApprovalOption[],
 	decision: BareDecision,
@@ -51,11 +57,15 @@ export function pickApprovalOption(
 	const ofKind = (kind: ApprovalOptionKind) =>
 		options.filter((option) => kindOf(option) === kind);
 	if (decision === "decline") return ofKind("reject_once")[0];
-	const [once] = ofKind("allow_once");
+	// Some agents mark every choice `allow_once`, so the first of several is a guess.
+	const once = soleOption(ofKind("allow_once"));
 	if (decision === "accept") return once;
 	// `allow_always` also covers rules an agent saves to disk; only the id tells them apart.
 	return (
-		ofKind("allow_always").find(({ optionId }) => SESSION_ID.test(optionId)) ??
-		once
+		soleOption(
+			ofKind("allow_always").filter(({ optionId }) =>
+				SESSION_ID.test(optionId),
+			),
+		) ?? once
 	);
 }

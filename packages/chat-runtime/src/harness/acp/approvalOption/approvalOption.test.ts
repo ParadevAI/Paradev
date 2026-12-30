@@ -46,6 +46,19 @@ describe("pickApprovalOption", () => {
 		expect(pickApprovalOption(options, "decline")?.optionId).toBe("deny");
 		expect(pickApprovalOption(options.slice(0, 2), "accept")).toBeUndefined();
 	});
+
+	it("does not guess between several one-time options for a grant", () => {
+		const options = ["Yes, and always allow", "Yes", "No"].map(
+			(label, index) => ({
+				optionId: `choice-${index}`,
+				label,
+				kind: "allow_once" as const,
+			}),
+		);
+		expect(pickApprovalOption(options, "accept")).toBeUndefined();
+		expect(pickApprovalOption(options, "accept_for_session")).toBeUndefined();
+		expect(pickApprovalOption(options, "decline")).toBeUndefined();
+	});
 });
 
 describe("kindFromLabel", () => {
