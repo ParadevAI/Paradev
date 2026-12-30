@@ -32,6 +32,35 @@ import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
 import { useTabShortcut } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 
+export function splitRight(
+	state: WorkspaceStore<PaneViewerData>,
+	kind: "chat" | "terminal",
+	openNewChat: OpenNewChat,
+	launcher: Pick<TerminalLauncher, "mint">,
+) {
+	const active = state.getActivePane();
+	if (!active) return;
+	const split = (newPane: CreatePaneInput<PaneViewerData>) => {
+		state.splitPane({
+			tabId: active.tabId,
+			paneId: active.pane.id,
+			position: "right",
+			newPane,
+		});
+	};
+	if (kind === "chat") {
+		void openNewChat(split);
+		return;
+	}
+	split({
+		kind: "terminal",
+		data: {
+			terminalId: launcher.mint(),
+			createOnAttach: true,
+		} as TerminalPaneData,
+	});
+}
+
 export function useWorkspaceHotkeys({
 	store,
 	viewer,
@@ -226,25 +255,7 @@ export function useWorkspaceHotkeys({
 	});
 
 	useTabShortcut("SPLIT_RIGHT", (kind) => {
-		const state = store.getState();
-		const active = state.getActivePane();
-		if (!active) return;
-		if (kind === "chat") {
-			void openNewChat("split-pane");
-			return;
-		}
-		state.splitPane({
-			tabId: active.tabId,
-			paneId: active.pane.id,
-			position: "right",
-			newPane: {
-				kind: "terminal",
-				data: {
-					terminalId: launcher.mint(),
-					createOnAttach: true,
-				} as TerminalPaneData,
-			},
-		});
+		splitRight(getCloseTarget().store.getState(), kind, openNewChat, launcher);
 	});
 
 	useHotkey("SPLIT_DOWN", () => {

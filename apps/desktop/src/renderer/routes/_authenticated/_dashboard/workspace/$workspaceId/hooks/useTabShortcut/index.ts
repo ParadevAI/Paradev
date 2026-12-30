@@ -1,1 +1,1 @@
-export { useTabShortcut } from "./useTabShortcut";
+export { splitRightPaneKind, useTabShortcut } from "./useTabShortcut";

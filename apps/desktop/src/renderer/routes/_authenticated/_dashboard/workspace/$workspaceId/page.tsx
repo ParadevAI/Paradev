@@ -492,6 +492,7 @@ function WorkspaceContent() {
 	});
 	const defaultContextMenuActions = useDefaultContextMenuActions({
 		paneRegistry,
+		openNewChat,
 		launcher,
 		viewer: viewerTarget,
 	});

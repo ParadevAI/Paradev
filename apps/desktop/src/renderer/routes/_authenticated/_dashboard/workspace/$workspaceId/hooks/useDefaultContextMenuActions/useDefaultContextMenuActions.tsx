@@ -26,17 +26,21 @@ import type {
 	PaneViewerData,
 	TerminalPaneData,
 } from "../../types";
+import type { OpenNewChat } from "../useAgentSessionLauncher";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
+import { splitRightPaneKind } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 import { splitWithViewer } from "./utils/splitWithViewer";
 
 export function useDefaultContextMenuActions({
 	paneRegistry,
+	openNewChat,
 	launcher,
 	viewer,
 }: {
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
+	openNewChat: OpenNewChat;
 	viewer: PaneTarget;
 }): ContextMenuActionConfig<PaneViewerData>[] {
 	const { t } = useLingui();
@@ -81,6 +85,10 @@ export function useDefaultContextMenuActions({
 				shortcut:
 					splitRightShortcut !== "Unassigned" ? splitRightShortcut : undefined,
 				onSelect: (ctx) => {
+					if (splitRightPaneKind(ctx.pane.kind) === "chat") {
+						void openNewChat((pane) => ctx.actions.split("right", pane));
+						return;
+					}
 					ctx.actions.split("right", {
 						kind: "terminal",
 						data: {
@@ -198,6 +206,7 @@ export function useDefaultContextMenuActions({
 			equalizePaneSplitsShortcut,
 			closePaneShortcut,
 			paneRegistry,
+			openNewChat,
 			launcher,
 			defaultBrowserUrl,
 			t,

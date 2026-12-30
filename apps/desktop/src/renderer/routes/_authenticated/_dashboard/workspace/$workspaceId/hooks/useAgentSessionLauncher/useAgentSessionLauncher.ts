@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset } from "@superset/chat/core";
 import { errorMessage } from "@superset/i18n/errors";
-import type { WorkspaceStore } from "@superset/panes";
+import type { CreatePaneInput, WorkspaceStore } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
 import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,12 +44,18 @@ export type CreateNewAgentSession = (
 	input: CreateNewAgentSessionInput,
 ) => Promise<{ terminalId: string } | null>;
 
+type PlaceChatPane = (pane: CreatePaneInput<PaneViewerData>) => void;
+
 export type OpenNewChat = (
-	placement?: CreateNewAgentSessionInput["placement"],
+	placement?: PlaceChatPane | "new-tab",
 ) => Promise<{ terminalId: string } | null>;
 
 export type OpenAgentChat = (
-	input: Omit<CreateNewAgentSessionInput, "forkSessionId" | "prompt"> & {
+	input: Omit<
+		CreateNewAgentSessionInput,
+		"forkSessionId" | "prompt" | "placement"
+	> & {
+		placement: CreateNewAgentSessionInput["placement"] | PlaceChatPane;
 		prompt?: string;
 		presetId?: string;
 	},
@@ -109,7 +115,9 @@ export function useAgentSessionLauncher({
 					...(input.modeId ? { chatModeId: input.modeId } : {}),
 				} satisfies ChatPaneData,
 			};
-			if (input.placement === "split-pane" && state.activeTabId) {
+			if (typeof input.placement === "function") {
+				input.placement(pane);
+			} else if (input.placement === "split-pane" && state.activeTabId) {
 				state.addPane({ tabId: state.activeTabId, pane });
 			} else {
 				state.addTab({ panes: [pane] });

@@ -40,13 +40,26 @@ export function shortcutPaneKind(
 	return id === "NEW_CHAT" ? "chat" : "terminal";
 }
 
+export function splitRightPaneKind(pane: string) {
+	return shortcutPaneKind(
+		"SPLIT_RIGHT",
+		PLATFORM,
+		isDefaultBinding("SPLIT_RIGHT"),
+		pane,
+	);
+}
+
+function isDefaultBinding(id: Shortcut) {
+	return bindingsEqual(getBinding(id), HOTKEYS[id].key);
+}
+
 export function useTabShortcut(
 	id: Shortcut,
 	open: (kind: "chat" | "terminal") => void,
 ) {
 	useHotkey(id, () => {
 		const pane = focusedPane();
-		const isDefault = bindingsEqual(getBinding(id), HOTKEYS[id].key);
+		const isDefault = isDefaultBinding(id);
 		const kind = shortcutPaneKind(id, PLATFORM, isDefault, pane);
 		if (id !== "SPLIT_RIGHT" && isTabShortcutStudyActive(Date.now())) {
 			track(TAB_SHORTCUT_EVENT, {
