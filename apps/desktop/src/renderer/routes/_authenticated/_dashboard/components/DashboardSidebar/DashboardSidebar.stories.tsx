@@ -106,12 +106,74 @@ function laneHeader(canvasElement: HTMLElement, label: string) {
 
 const top = (element: HTMLElement) => element.getBoundingClientRect().top;
 
-export const DraggingSessionsAboveProjectsPutsItUnderPinned: Story = {
+type LaneKey = "pinned" | "workspaces" | "sessions";
+
+function laneBox(canvasElement: HTMLElement, lane: LaneKey): DOMRect {
+	const element = canvasElement.querySelector(`[data-sidebar-lane="${lane}"]`);
+	if (!element) throw new Error(`The ${lane} lane is not on the page.`);
+	return element.getBoundingClientRect();
+}
+
+/** A pointer position inside a lane: 0 is its top edge and 1 its bottom edge. */
+function pointInLane(canvasElement: HTMLElement, lane: LaneKey, part: number) {
+	const box = laneBox(canvasElement, lane);
+	return box.top + box.height * part;
+}
+
+const dropLine = (canvasElement: HTMLElement) =>
+	canvasElement.querySelector<HTMLElement>("[data-lane-drop-line]");
+
+const headerTops = (canvasElement: HTMLElement) =>
+	LANES.map((label) => {
+		const header = canvasElement.querySelector(`[aria-label="${label}"]`);
+		return header ? Math.round(header.getBoundingClientRect().top) : null;
+	});
+
+const pressEscape = () =>
+	fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+
+export const DroppingALaneOnTheTopHalfOfAnotherPutsItBeforeThatLane: Story = {
+	play: async ({ canvasElement }) => {
+		await dragWithMouse(laneHeader(canvasElement, "Pinned"), {
+			ghostText: "Pinned",
+			travel: (_ghostTop, pointerY) =>
+				pointInLane(canvasElement, "sessions", 0.25) - pointerY,
+			beforeDrop: async () => {
+				const line = dropLine(canvasElement)?.getBoundingClientRect();
+				await expect(line?.top).toBeGreaterThanOrEqual(
+					laneBox(canvasElement, "workspaces").bottom,
+				);
+				await expect(line?.bottom).toBeLessThanOrEqual(
+					laneBox(canvasElement, "sessions").top,
+				);
+			},
+		});
+		await waitFor(() =>
+			expect(laneOrder(canvasElement, LANES)).toEqual([
+				"Projects",
+				"Pinned",
+				"Sessions",
+			]),
+		);
+		await expect(dropLine(canvasElement)).not.toBeInTheDocument();
+	},
+};
+
+export const DroppingALaneOnTheBottomHalfOfAnotherPutsItAfterThatLane: Story = {
 	play: async ({ canvasElement }) => {
 		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
 			ghostText: "Sessions",
-			travel: (ghostTop) =>
-				top(laneHeader(canvasElement, "Projects")) - 4 - ghostTop,
+			travel: (_ghostTop, pointerY) =>
+				pointInLane(canvasElement, "pinned", 0.75) - pointerY,
+			beforeDrop: async () => {
+				const line = dropLine(canvasElement)?.getBoundingClientRect();
+				await expect(line?.top).toBeGreaterThanOrEqual(
+					laneBox(canvasElement, "pinned").bottom,
+				);
+				await expect(line?.bottom).toBeLessThanOrEqual(
+					laneBox(canvasElement, "workspaces").top,
+				);
+			},
 		});
 		await waitFor(() =>
 			expect(laneOrder(canvasElement, LANES)).toEqual([
@@ -123,20 +185,22 @@ export const DraggingSessionsAboveProjectsPutsItUnderPinned: Story = {
 	},
 };
 
-export const DraggingSessionsAbovePinnedPutsItFirst: Story = {
+export const NudgingALaneOntoTheNearHalfOfItsNeighbourChangesNothing: Story = {
 	play: async ({ canvasElement }) => {
-		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
-			ghostText: "Sessions",
-			travel: (ghostTop) =>
-				top(laneHeader(canvasElement, "Pinned")) - 12 - ghostTop,
+		await dragWithMouse(laneHeader(canvasElement, "Projects"), {
+			ghostText: "Projects",
+			travel: (_ghostTop, pointerY) =>
+				pointInLane(canvasElement, "pinned", 0.75) - pointerY,
+			beforeDrop: async () => {
+				await expect(dropLine(canvasElement)).not.toBeInTheDocument();
+			},
 		});
 		await waitFor(() =>
-			expect(laneOrder(canvasElement, LANES)).toEqual([
-				"Sessions",
-				"Pinned",
-				"Projects",
-			]),
+			expect(
+				within(canvasElement).getByRole("button", { name: "Projects" }),
+			).toBeVisible(),
 		);
+		await expect(laneOrder(canvasElement, LANES)).toEqual(LANES);
 	},
 };
 
@@ -151,6 +215,51 @@ export const PickingUpALaneAndReleasingItChangesNothing: Story = {
 			expect(canvas.getByText("Fix tax rounding on refunds")).toBeVisible(),
 		);
 		await waitFor(() => expect(laneOrder(canvasElement, LANES)).toEqual(LANES));
+	},
+};
+
+export const EscapeDuringALaneDragKeepsTheOrder: Story = {
+	play: async ({ canvasElement }) => {
+		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
+			ghostText: "Sessions",
+			travel: (_ghostTop, pointerY) =>
+				pointInLane(canvasElement, "pinned", 0.25) - pointerY,
+			beforeDrop: async () => {
+				await expect(dropLine(canvasElement)).toBeVisible();
+				pressEscape();
+				await waitFor(() =>
+					expect(dropLine(canvasElement)).not.toBeInTheDocument(),
+				);
+			},
+		});
+		await waitFor(() =>
+			expect(
+				within(canvasElement).getByRole("button", { name: "Sessions" }),
+			).toBeVisible(),
+		);
+		await expect(laneOrder(canvasElement, LANES)).toEqual(LANES);
+	},
+};
+
+export const NoLaneFoldsOrMovesDuringALaneDrag: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const before = headerTops(canvasElement);
+		await dragWithMouse(laneHeader(canvasElement, "Projects"), {
+			ghostText: "Projects",
+			travel: (_ghostTop, pointerY) =>
+				pointInLane(canvasElement, "sessions", 0.75) - pointerY,
+			beforeDrop: async () => {
+				await expect(headerTops(canvasElement)).toEqual(before);
+				await expect(
+					canvas.getByText("Fix tax rounding on refunds"),
+				).toBeVisible();
+				await expect(
+					canvas.getByText("Summarize the Tuesday incident"),
+				).toBeVisible();
+				pressEscape();
+			},
+		});
 	},
 };
 

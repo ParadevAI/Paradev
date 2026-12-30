@@ -13,7 +13,7 @@ import {
 	useDashboardSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarPinnedWorkspace } from "../../types";
-import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 import { PinDropTarget } from "../PinDropTarget";
@@ -116,7 +116,7 @@ export function DashboardSidebarPinnedSection({
 			/>
 			{/* Renders regardless of collapse so the first pin can always land. */}
 			{showsDropZone && <PinDropTarget />}
-			<DashboardSidebarLaneBody isCollapsed={isSectionCollapsed}>
+			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
 				<SortableContext
 					items={pinnedItems}
 					strategy={verticalListSortingStrategy}
@@ -149,7 +149,7 @@ export function DashboardSidebarPinnedSection({
 						{renderPageRows(false)}
 					</div>
 				)}
-			</DashboardSidebarLaneBody>
+			</DashboardSidebarCollapsible>
 		</div>
 	);
 }

@@ -1,5 +1,6 @@
 export {
 	dropZoneId,
+	laneDropOf,
 	laneId,
 	PINNED_CONTAINER,
 	parseId,

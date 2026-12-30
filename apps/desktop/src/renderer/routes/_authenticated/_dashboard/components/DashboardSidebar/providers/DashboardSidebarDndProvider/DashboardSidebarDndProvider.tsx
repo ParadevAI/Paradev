@@ -18,6 +18,9 @@ import type {
 	DashboardSidebarProjectChild,
 } from "../../types";
 import { useDashboardSidebarHoverActions } from "../DashboardSidebarHoverProvider";
+import { ghostAtPointer } from "./utils/ghostAtPointer";
+
+const LANE_GHOST_MODIFIERS = [ghostAtPointer];
 
 interface DashboardSidebarDndProviderProps {
 	/** Projects in their current display order. */
@@ -137,7 +140,12 @@ export function DashboardSidebarDndProvider({
 				{children}
 
 				{createPortal(
-					<DragOverlay dropAnimation={null}>
+					<DragOverlay
+						dropAnimation={null}
+						modifiers={
+							activeItem?.type === "lane" ? LANE_GHOST_MODIFIERS : undefined
+						}
+					>
 						{/* Transparent on purpose (all branches): the sidebar surface
 						    comes from window vibrancy, so any opaque bg renders as a
 						    solid slab. Sortable siblings make room, so the row floats

@@ -1,19 +1,13 @@
-import {
-	SortableContext,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import { Fragment, type ReactNode } from "react";
 import {
 	type SidebarLaneKey,
 	useSidebarLaneOrderStore,
 } from "renderer/stores/sidebar-lane-order";
 import { usePinnedPages } from "../../hooks/usePinnedPages";
-import { laneId } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarPinnedWorkspace } from "../../types";
 import { DashboardSidebarPinnedSection } from "../DashboardSidebarPinnedSection";
 import { SortableSidebarLane } from "../SortableSidebarLane";
 import { PinnedFloatingDropZone } from "./components/PinnedFloatingDropZone";
-import { useLaneDragAlignment } from "./hooks/useLaneDragAlignment";
 import { usePinnedLaneLayout } from "./hooks/usePinnedLaneLayout";
 
 interface DashboardSidebarLaneListProps {
@@ -44,7 +38,6 @@ export function DashboardSidebarLaneList({
 	const order = useSidebarLaneOrderStore((state) => state.order);
 	const { pinnedPages, setFavorite } = usePinnedPages();
 	const pinnedLayout = usePinnedLaneLayout(pinnedPages.length > 0);
-	const listRef = useLaneDragAlignment();
 	const lanes: Record<SidebarLaneKey, ReactNode> = {
 		pinned: (
 			<DashboardSidebarPinnedSection
@@ -85,23 +78,19 @@ export function DashboardSidebarLaneList({
 			{/* Pinned pages keep the lane mounted with no pinned workspace, so
 			    the first workspace pin still needs the floating target. */}
 			{pinnedLayout.isFloatingDropZone && <PinnedFloatingDropZone />}
-			<SortableContext
-				items={mountedLanes.map(laneId)}
-				strategy={verticalListSortingStrategy}
-			>
-				<div ref={listRef} className="mt-3 first:mt-0">
-					{mountedLanes.map((lane, index) => (
-						<SortableSidebarLane
-							key={lane}
-							lane={lane}
-							isLast={index === mountedLanes.length - 1}
-							isDragDisabled={isDragDisabled}
-						>
-							{lanes[lane]}
-						</SortableSidebarLane>
-					))}
-				</div>
-			</SortableContext>
+			<div className="mt-3 first:mt-0">
+				{mountedLanes.map((lane, index) => (
+					<SortableSidebarLane
+						key={lane}
+						lane={lane}
+						isFirst={index === 0}
+						isLast={index === mountedLanes.length - 1}
+						isDragDisabled={isDragDisabled}
+					>
+						{lanes[lane]}
+					</SortableSidebarLane>
+				))}
+			</div>
 		</>
 	);
 }
