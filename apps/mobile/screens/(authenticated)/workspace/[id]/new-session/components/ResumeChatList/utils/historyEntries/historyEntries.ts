@@ -1,5 +1,5 @@
 import type { ChatTransport } from "@superset/chat/client";
-import { presetForAcpHarness } from "@superset/chat/core";
+import { presetForAnyHarness } from "@superset/chat/core";
 import type { DiscoveredSession } from "@superset/chat/protocol";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 
@@ -58,9 +58,9 @@ export function historyEntries(
 			| "updatedAt"
 		>,
 	) => {
-		const presetId = presetForAcpHarness(chat.harness);
+		const presetId = presetForAnyHarness(chat.harness) ?? chat.harness;
 		const key = entryKey(chat.harness, chat.harnessSessionId);
-		if (!presetId || running.has(key)) return;
+		if (running.has(key)) return;
 		const known = entries.get(key);
 		if (known) {
 			known.title ??= chat.title;
@@ -122,5 +122,5 @@ export function searchHistory(
 }
 
 function entryKey(harness: string, harnessSessionId: string): string {
-	return `${harness}:${harnessSessionId}`;
+	return `${presetForAnyHarness(harness) ?? harness}:${harnessSessionId}`;
 }

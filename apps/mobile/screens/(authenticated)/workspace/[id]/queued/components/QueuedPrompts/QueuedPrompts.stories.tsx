@@ -56,6 +56,7 @@ const meta = {
 		actionable: true,
 		onSteer: action("send now"),
 		onRemove: action("delete"),
+		onEditingChange: action("editing"),
 		onUpdate: async (item, text) => {
 			action("save")(item.id, text);
 			return true;

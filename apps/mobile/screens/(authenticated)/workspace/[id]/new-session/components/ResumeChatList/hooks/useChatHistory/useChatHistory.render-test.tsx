@@ -54,12 +54,12 @@ const page = (
 function render({
 	presets,
 	discover,
-	agentHistory = true,
+	chat = "on",
 }: {
 	/** Null when the host's agent list failed to load. */
 	presets: string[] | null;
 	discover: (input: DiscoverSessionsInput) => DiscoverSessionsResult;
-	agentHistory?: boolean;
+	chat?: "on" | "off" | "loading" | "failed";
 }) {
 	const asked: string[] = [];
 	const refetched: string[] = [];
@@ -76,6 +76,15 @@ function render({
 		isError: presets === null,
 		refetch: () => refetched.push("agents"),
 	} as Parameters<typeof useChatHistory>[0]["agentsQuery"];
+	const settingsQuery = {
+		data:
+			chat === "on" || chat === "off"
+				? { experimentalChat: chat === "on" }
+				: undefined,
+		isPending: chat === "loading",
+		isError: chat === "failed",
+		refetch: () => refetched.push("settings"),
+	} as Parameters<typeof useChatHistory>[0]["settingsQuery"];
 	const client = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -86,7 +95,7 @@ function render({
 				workspaceId: "workspace-1",
 				transport,
 				agentsQuery,
-				agentHistory,
+				settingsQuery,
 			}),
 		{
 			wrapper: ({ children }: { children: ReactNode }) =>
@@ -152,13 +161,33 @@ test("a double tap on Load more asks once, and the last page ends it", async () 
 	expect(asked).toEqual(["claude", "claude:page-2"]);
 });
 
-test("without agent history no agent is started", async () => {
+test("with chat off no agent is started", async () => {
 	const { result, asked, ids } = render({
 		presets: ["claude"],
 		discover: () => page(["native-1"]),
-		agentHistory: false,
+		chat: "off",
 	});
 	await waitFor(() => expect(result.current.isLoading).toBe(false));
 	expect(ids()).toEqual(["native-saved"]);
 	expect(asked).toEqual([]);
+});
+
+test("a chat setting that is not known yet, or failed, is not an empty history", async () => {
+	const loading = render({
+		presets: ["claude"],
+		discover: () => page([]),
+		chat: "loading",
+	});
+	await waitFor(() => expect(loading.ids()).toEqual(["native-saved"]));
+	expect(loading.result.current.isLoading).toBe(true);
+
+	const failed = render({
+		presets: ["claude"],
+		discover: () => page([]),
+		chat: "failed",
+	});
+	await waitFor(() => expect(failed.result.current.isLoading).toBe(false));
+	expect(failed.result.current.isError).toBe(true);
+	act(() => failed.result.current.retry());
+	expect(failed.refetched).toEqual(["settings"]);
 });

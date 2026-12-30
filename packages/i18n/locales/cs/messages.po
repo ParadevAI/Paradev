@@ -5032,6 +5032,9 @@ msgstr "Vymazat seznam"
 msgid "Clear notice preview"
 msgstr "Vymazat náhled oznámení"
 
+msgid "Clear queued messages?"
+msgstr "Vymazat zprávy ve frontě?"
+
 msgid "Clear search"
 msgstr "Zrušit hledání"
 
@@ -6467,8 +6470,8 @@ msgstr "Fakturaci se nepodařilo načíst."
 msgid "Could not load branches"
 msgstr "Nepodařilo se načíst větve"
 
-msgid "Could not load chats"
-msgstr "Nepodařilo se načíst chaty"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Nepodařilo se načíst chaty z: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
@@ -22313,6 +22316,9 @@ msgstr "Agent použije své skills a nástroje. Issue skončí v Linearu."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agent, který stránku sleduje, čte každý komentář. Aktualizuje stránku a odpoví ve vlákně."
+
+msgid "The agent will not get them."
+msgstr "Agent je nedostane."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Aplikace je ve verzi {appVersion}, ale připojená ke službě hostitele spuštěné něčím jiným, pravděpodobně starší CLI nebo jiným sestavením Paradev. Restart ji nahradí kopií této aplikace."

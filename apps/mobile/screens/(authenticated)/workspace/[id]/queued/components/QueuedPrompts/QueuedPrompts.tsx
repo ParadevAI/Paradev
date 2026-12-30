@@ -15,7 +15,8 @@ interface QueuedPromptsProps {
 	onSteer: (itemId: string) => void;
 	onRemove: (itemId: string) => void;
 	onUpdate: (prompt: UserMessage, text: string) => Promise<boolean>;
-	onClear: () => void;
+	onEditingChange: (prompt: UserMessage, isEditing: boolean) => void;
+	onClear?: () => void;
 	onResume: () => void;
 }
 
@@ -29,6 +30,7 @@ export function QueuedPrompts({
 	onSteer,
 	onRemove,
 	onUpdate,
+	onEditingChange,
 	onClear,
 	onResume,
 }: QueuedPromptsProps) {
@@ -64,13 +66,14 @@ export function QueuedPrompts({
 				<QueuedPromptRow
 					actionable={actionable}
 					key={prompt.id}
+					onEditingChange={onEditingChange}
 					onRemove={onRemove}
 					onSteer={onSteer}
 					onUpdate={onUpdate}
 					prompt={prompt}
 				/>
 			))}
-			{actionable && prompts.length > 0 ? (
+			{actionable && onClear && prompts.length > 0 ? (
 				<Button
 					className="mt-2 self-center"
 					onPress={onClear}

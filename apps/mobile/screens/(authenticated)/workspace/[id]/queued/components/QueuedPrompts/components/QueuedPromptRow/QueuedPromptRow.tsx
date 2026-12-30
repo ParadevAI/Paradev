@@ -16,6 +16,7 @@ interface QueuedPromptRowProps {
 	onRemove: (itemId: string) => void;
 	/** Resolves to whether the host took the new text. */
 	onUpdate: (prompt: UserMessage, text: string) => Promise<boolean>;
+	onEditingChange: (prompt: UserMessage, isEditing: boolean) => void;
 }
 
 export function QueuedPromptRow({
@@ -24,6 +25,7 @@ export function QueuedPromptRow({
 	onSteer,
 	onRemove,
 	onUpdate,
+	onEditingChange,
 }: QueuedPromptRowProps) {
 	const { t } = useLingui();
 	const [draft, setDraft] = useState<string | null>(null);
@@ -31,6 +33,14 @@ export function QueuedPromptRow({
 
 	const { text, label, fileCount: count, lines } = describePrompt(prompt);
 
+	const startEdit = () => {
+		setDraft(text);
+		onEditingChange(prompt, true);
+	};
+	const endEdit = () => {
+		setDraft(null);
+		onEditingChange(prompt, false);
+	};
 	const save = async () => {
 		if (draft === null || saving) return;
 		if (draft.trim() !== text) {
@@ -39,10 +49,10 @@ export function QueuedPromptRow({
 			setSaving(false);
 			if (!saved) return;
 		}
-		setDraft(null);
+		endEdit();
 	};
 
-	if (draft !== null && actionable) {
+	if (draft !== null) {
 		return (
 			<View className="gap-2 py-2.5">
 				<Textarea
@@ -54,18 +64,13 @@ export function QueuedPromptRow({
 					value={draft}
 				/>
 				<View className="flex-row justify-end gap-2">
-					<Button
-						disabled={saving}
-						onPress={() => setDraft(null)}
-						size="sm"
-						variant="ghost"
-					>
+					<Button disabled={saving} onPress={endEdit} size="sm" variant="ghost">
 						<Text>
 							<Trans>Cancel</Trans>
 						</Text>
 					</Button>
 					<Button
-						disabled={saving || draft.trim() === ""}
+						disabled={saving || !actionable || draft.trim() === ""}
 						onPress={() => void save()}
 						size="sm"
 					>
@@ -106,7 +111,7 @@ export function QueuedPromptRow({
 							accessibilityRole="button"
 							className="size-8 items-center justify-center active:opacity-60"
 							hitSlop={4}
-							onPress={() => setDraft(text)}
+							onPress={startEdit}
 						>
 							<Icon as={Pencil} className="text-muted-foreground size-4" />
 						</Pressable>

@@ -56,6 +56,7 @@ function edit(
 	const view = render(
 		<QueuedPromptRow
 			actionable
+			onEditingChange={noop}
 			onRemove={noop}
 			onSteer={noop}
 			onUpdate={onUpdate}

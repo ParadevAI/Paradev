@@ -5032,6 +5032,9 @@ msgstr "Liste leeren"
 msgid "Clear notice preview"
 msgstr "Hinweisvorschau löschen"
 
+msgid "Clear queued messages?"
+msgstr "Nachrichten in der Warteschlange entfernen?"
+
 msgid "Clear search"
 msgstr "Suche zurücksetzen"
 
@@ -6467,8 +6470,8 @@ msgstr "Abrechnung konnte nicht geladen werden."
 msgid "Could not load branches"
 msgstr "Branches konnten nicht geladen werden"
 
-msgid "Could not load chats"
-msgstr "Chats konnten nicht geladen werden"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Chats von {failedAgents} konnten nicht geladen werden."
 
 msgid "Could not load environments"
 msgstr "Umgebungen konnten nicht geladen werden"
@@ -22313,6 +22316,9 @@ msgstr "Der Agent nutzt seine Skills und Tools. Das Issue landet in Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Der Agent, der die Seite beobachtet, liest jeden Kommentar. Er aktualisiert die Seite und antwortet im Thread."
+
+msgid "The agent will not get them."
+msgstr "Der Agent erhält sie nicht."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Die App ist auf {appVersion}, hängt aber an einem Host-Dienst, den etwas anderes gestartet hat, vermutlich eine ältere CLI oder ein anderer Paradev-Build. Ein Neustart ersetzt ihn durch die Kopie dieser App."

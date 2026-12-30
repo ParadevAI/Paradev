@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import {
 	Stack,
@@ -15,19 +15,20 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
+import { useSession } from "@/lib/auth/client";
 import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
-import { useAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { HostReadState } from "../../../components/HostReadState";
 import { useWorkspaceHostUrl } from "../../../hooks/useWorkspaceHostUrl";
 import { openDesktopChatTab } from "../../../utils/openDesktopChatTab";
 import { resumeChat } from "../../../utils/resumeChat";
 import { ChatHistoryRow } from "./components/ChatHistoryRow";
-import { useChatHistory } from "./hooks/useChatHistory";
+import { chatHistoryQueryKey, useChatHistory } from "./hooks/useChatHistory";
 import { type HistoryEntry, searchHistory } from "./utils/historyEntries";
 
 /** The workspace's past chats, searchable, with each agent's own history among them. */
@@ -38,6 +39,7 @@ export function ResumeChatList() {
 	const navigation = useNavigation();
 	const theme = useTheme();
 	const queryClient = useQueryClient();
+	const { data: session } = useSession();
 	const { host, cloud } = useWorkspaceHost(id);
 	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(id);
 	const transport = hostUrl ? getChatTransport(hostUrl) : null;
@@ -50,7 +52,7 @@ export function ResumeChatList() {
 		workspaceId: id,
 		transport,
 		agentsQuery,
-		agentHistory: useAcpChatEnabled(),
+		settingsQuery: useQuery(userSettingsQuery(session?.user.id)),
 	});
 	const [query, setQuery] = useState("");
 	const busy = useRef(false);
@@ -71,6 +73,9 @@ export function ResumeChatList() {
 				commandId: randomUUID(),
 			});
 			openDesktopChatTab(getHostServiceClientByUrl(hostUrl), id, sessionId);
+			void queryClient.invalidateQueries({
+				queryKey: chatHistoryQueryKey(hostUrl, id),
+			});
 			if (host) {
 				void queryClient.invalidateQueries({
 					queryKey: getHostTerminalsQueryKey(host.machineId),

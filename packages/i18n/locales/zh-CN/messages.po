@@ -5032,6 +5032,9 @@ msgstr "清空列表"
 msgid "Clear notice preview"
 msgstr "清除通知预览"
 
+msgid "Clear queued messages?"
+msgstr "清除排队中的消息？"
+
 msgid "Clear search"
 msgstr "清除搜索"
 
@@ -6467,8 +6470,8 @@ msgstr "无法加载账单。"
 msgid "Could not load branches"
 msgstr "无法加载分支"
 
-msgid "Could not load chats"
-msgstr "无法加载聊天"
+msgid "Could not load chats from {failedAgents}."
+msgstr "无法加载 {failedAgents} 的聊天。"
 
 msgid "Could not load environments"
 msgstr "无法加载环境"
@@ -22313,6 +22316,9 @@ msgstr "智能体使用其技能和工具，问题会出现在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "关注该页面的智能体会读取每条评论，更新页面并在讨论串中回复。"
+
+msgid "The agent will not get them."
+msgstr "智能体不会收到这些消息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "应用版本为 {appVersion}，但连接的是由其他程序（可能是旧版 CLI 或另一个 Paradev 版本）启动的主机服务。重启会将其替换为此应用自带的副本。"

@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
+import type { UserMessage } from "@superset/chat/protocol";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Alert, ScrollView } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
 import { useActiveChat } from "../stores/activeChatStore";
@@ -24,6 +25,12 @@ export function QueuedSheet() {
 		resumeQueue,
 	} = useActiveChat(session);
 
+	const [editing, setEditing] = useState<UserMessage[]>([]);
+	const leftWhileEdited = editing.filter(
+		(edited) => !queued.some((prompt) => prompt.id === edited.id),
+	);
+	const prompts = [...leftWhileEdited, ...queued];
+
 	const confirmClear = () =>
 		Alert.alert(
 			t({ message: "Clear queued messages?" }),
@@ -39,8 +46,8 @@ export function QueuedSheet() {
 		);
 
 	useEffect(() => {
-		if (queued.length === 0 && router.canGoBack()) router.back();
-	}, [queued.length, router]);
+		if (prompts.length === 0 && router.canGoBack()) router.back();
+	}, [prompts.length, router]);
 
 	return (
 		<>
@@ -61,19 +68,25 @@ export function QueuedSheet() {
 			>
 				<QueuedPrompts
 					actionable={queueControls}
-					onClear={confirmClear}
+					onClear={queued.length > 0 ? confirmClear : undefined}
+					onEditingChange={(prompt, isEditing) =>
+						setEditing((current) => [
+							...current.filter((edited) => edited.id !== prompt.id),
+							...(isEditing ? [prompt] : []),
+						])
+					}
 					onRemove={removeQueued}
 					onResume={resumeQueue}
 					onSteer={(itemId) => {
 						steerQueued(itemId);
-						router.back();
+						if (editing.length === 0) router.back();
 					}}
 					onUpdate={updateQueued}
 					paused={queuePaused}
 					pausedByShutdown={queuePausedByShutdown}
 					pausedByRecovery={queuePausedByRecovery}
 					pausedByLimit={queuePausedByLimit}
-					prompts={queued}
+					prompts={prompts}
 				/>
 			</ScrollView>
 		</>

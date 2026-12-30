@@ -5026,6 +5026,9 @@ msgstr "Очистити список"
 msgid "Clear notice preview"
 msgstr "Очистити попередній перегляд сповіщення"
 
+msgid "Clear queued messages?"
+msgstr "Очистити повідомлення в черзі?"
+
 msgid "Clear search"
 msgstr "Очистити пошук"
 
@@ -6461,8 +6464,8 @@ msgstr "Не вдалося завантажити дані про оплату.
 msgid "Could not load branches"
 msgstr "Не вдалося завантажити гілки"
 
-msgid "Could not load chats"
-msgstr "Не вдалося завантажити чати"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Не вдалося завантажити чати: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
@@ -22307,6 +22310,9 @@ msgstr "Агент використовує свої навички й інст�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Агент, який стежить за сторінкою, читає кожен коментар. Він оновлює сторінку й відповідає в треді."
+
+msgid "The agent will not get them."
+msgstr "Агент їх не отримає."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Застосунок має версію {appVersion}, але під'єднаний до служби хоста, яку запустило щось інше, імовірно старіший CLI або інша збірка Paradev. Перезапуск замінить її копією з цього застосунку."

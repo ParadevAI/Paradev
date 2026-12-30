@@ -1,1 +1,1 @@
-export { useChatHistory } from "./useChatHistory";
+export { chatHistoryQueryKey, useChatHistory } from "./useChatHistory";

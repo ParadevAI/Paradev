@@ -45,7 +45,10 @@ mockNative({
 		}),
 	},
 	"@/screens/(authenticated)/hooks/useAcpChatEnabled": {
-		useAcpChatEnabled: () => false,
+		userSettingsQuery: () => ({
+			queryKey: ["settings"],
+			queryFn: async () => ({ experimentalChat: false }),
+		}),
 	},
 	"@/screens/(authenticated)/(home)/home/hooks/useHostTerminals": {
 		getHostTerminalsQueryKey: () => [],
@@ -54,6 +57,7 @@ mockNative({
 	"@/screens/(authenticated)/workspace/[id]/utils/openDesktopChatTab": {
 		openDesktopChatTab: () => {},
 	},
+	"@/lib/auth/client": { useSession: () => ({ data: null }) },
 	"@/lib/chat": {
 		getChatTransport: () => ({
 			listSessions: async () => [
@@ -67,6 +71,7 @@ mockNative({
 					live: false,
 				},
 			],
+			getSession: async () => ({ live: false }),
 			closeSession: async () => {},
 			createSession: () =>
 				new Promise((resolve, reject) => {

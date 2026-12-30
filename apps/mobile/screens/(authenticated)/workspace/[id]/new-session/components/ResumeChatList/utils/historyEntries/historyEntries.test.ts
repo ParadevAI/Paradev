@@ -90,10 +90,18 @@ describe("historyEntries", () => {
 		]);
 	});
 
-	test("a chat on a harness that can no longer be driven is not offered", () => {
-		expect(historyEntries([saved({ harness: "claude-code" })], [], [])).toEqual(
-			[],
+	test("a chat saved on a harness from before ACP is offered once, on that harness", () => {
+		const entries = historyEntries(
+			[saved({ harness: "claude-code" })],
+			[discovered("native-1")],
+			[CLAUDE],
 		);
+		expect(entries).toHaveLength(1);
+		expect(entries[0]).toMatchObject({
+			harness: "claude-code",
+			sessionId: "saved-1",
+			agentLabel: "Claude (work)",
+		});
 	});
 });
 

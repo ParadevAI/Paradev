@@ -26,13 +26,20 @@ function unsupportedWhenAbsent(error: unknown): DiscoverSessionsResult {
 	throw error;
 }
 
+export function chatHistoryQueryKey(
+	hostUrl: string | null,
+	workspaceId: string,
+) {
+	return ["chat-v3", "history", hostUrl, workspaceId];
+}
+
 /** The workspace's finished chats: those saved on the host, and those each agent keeps in its own history. */
 export function useChatHistory({
 	hostUrl,
 	workspaceId,
 	transport,
 	agentsQuery,
-	agentHistory,
+	settingsQuery,
 }: {
 	hostUrl: string | null;
 	workspaceId: string;
@@ -42,15 +49,20 @@ export function useChatHistory({
 		UseQueryResult<readonly HistoryAgent[]>,
 		"data" | "isPending" | "isError"
 	> & { refetch: () => unknown };
-	/** Whether to ask each agent for its own history too. */
-	agentHistory: boolean;
+	/** With chat on, each agent is asked for its own history too. */
+	settingsQuery: Pick<
+		UseQueryResult<{ experimentalChat: boolean }>,
+		"data" | "isPending" | "isError"
+	> & { refetch: () => unknown };
 }) {
+	const agentHistory = settingsQuery.data?.experimentalChat === true;
+	const settingsFailed = settingsQuery.isError && !settingsQuery.data;
 	const agents = agentsQuery.data ?? NO_AGENTS;
 	const agentsFailed = agentHistory && agentsQuery.isError && !agentsQuery.data;
 	const [cursors, setCursors] = useState<Record<string, string[]>>({});
 
 	const saved = useQuery({
-		queryKey: ["chat-v3", "history", hostUrl, workspaceId],
+		queryKey: chatHistoryQueryKey(hostUrl, workspaceId),
 		queryFn: transport
 			? () => transport.listSessions({ workspaceId, limit: SAVED_LIMIT })
 			: skipToken,
@@ -118,11 +130,19 @@ export function useChatHistory({
 
 	return {
 		entries: historyEntries(saved.data ?? [], discovered, agents),
-		isLoading: saved.isPending || agentsQuery.isPending || pages.isFetching,
-		isError: saved.isError || agentsFailed || pages.failed.length > 0,
+		isLoading:
+			saved.isPending ||
+			settingsQuery.isPending ||
+			agentsQuery.isPending ||
+			pages.isFetching,
+		isError:
+			saved.isError ||
+			settingsFailed ||
+			agentsFailed ||
+			pages.failed.length > 0,
 		/** Empty when more than single agents failed. */
 		failedAgents:
-			saved.isError || agentsFailed
+			saved.isError || settingsFailed || agentsFailed
 				? []
 				: agents
 						.filter((agent) =>
@@ -134,6 +154,7 @@ export function useChatHistory({
 						.map((agent) => agent.label),
 		retry: () => {
 			if (saved.isError) void saved.refetch();
+			if (settingsFailed) void settingsQuery.refetch();
 			if (agentsFailed) void agentsQuery.refetch();
 			for (const page of pages.failed) void page.refetch();
 		},
