@@ -1,16 +1,10 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import {
-	countLines,
-	firstLine,
-	parsePastedText,
-	splitQuotedReplies,
-	userMessageText,
-} from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
 import { Trash2 } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { describePrompt } from "./utils/describePrompt";
 
 interface QueuedPromptsProps {
 	prompts: UserMessage[];
@@ -65,12 +59,7 @@ export function QueuedPrompts({
 				</View>
 			) : null}
 			{prompts.map((prompt) => {
-				const quoted = splitQuotedReplies(userMessageText(prompt));
-				const { text, pastes } = parsePastedText(quoted.text);
-				const label = (
-					text || firstLine(pastes[0] ?? quoted.quotes[0] ?? "")
-				).replace(/\n/g, " ");
-				const lines = pastes.reduce((sum, paste) => sum + countLines(paste), 0);
+				const { label, lines } = describePrompt(prompt);
 				return (
 					<View className="flex-row items-center gap-3 py-2.5" key={prompt.id}>
 						<Text

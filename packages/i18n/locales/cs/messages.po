@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {V tomto pracovním prostoru se změnil i # so
 msgid "{own} of {total} calls"
 msgstr "{own} z {total} volání"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# stránka} few {# stránky} many {# stránky} other {# stránek}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} může vaším jménem číst a měnit data ve vašem účtu {pluginLabel}, a to i v budoucích verzích této stránky. Co načte, může odeslat na jiné weby. Povolte jen stránky, kterým důvěřujete."
 
@@ -6345,6 +6348,9 @@ msgstr "Nepodařilo se změnit, kdo tento plugin dostane"
 msgid "Could not change who has access"
 msgstr "Nepodařilo se změnit, kdo má přístup"
 
+msgid "Could not check who has access"
+msgstr "Nepodařilo se ověřit, kdo má přístup"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste to znovu."
 
@@ -6356,6 +6362,9 @@ msgstr "Relaci se nepodařilo zavřít"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nepodařilo se připojit {plugin}. Zkuste to znovu."
+
+msgid "Could not connect GitHub"
+msgstr "Nepodařilo se připojit GitHub"
 
 msgid "Could not copy the link"
 msgstr "Odkaz se nepodařilo zkopírovat"
@@ -6389,6 +6398,9 @@ msgstr "Tuto stránku se nepodařilo smazat"
 
 msgid "Could not disable plugin"
 msgstr "Plugin se nepodařilo zakázat"
+
+msgid "Could not disconnect GitHub"
+msgstr "Nepodařilo se odpojit GitHub"
 
 msgid "Could not download {names}."
 msgstr "Nepodařilo se stáhnout {names}."
@@ -6442,9 +6454,6 @@ msgstr "Obrázek se nepodařilo načíst"
 msgid "Could not load invitations."
 msgstr "Pozvánky se nepodařilo načíst."
 
-msgid "Could not load members"
-msgstr "Nepodařilo se načíst členy"
-
 msgid "Could not load members."
 msgstr "Členy se nepodařilo načíst."
 
@@ -6468,6 +6477,15 @@ msgstr "Repozitáře se nepodařilo načíst."
 
 msgid "Could not load teams."
 msgstr "Týmy se nepodařilo načíst."
+
+msgid "Could not load the changes."
+msgstr "Změny se nepodařilo načíst."
+
+msgid "Could not load the pull requests."
+msgstr "Pull requesty se nepodařilo načíst."
+
+msgid "Could not load the sessions"
+msgstr "Relace se nepodařilo načíst"
 
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"
@@ -6561,6 +6579,9 @@ msgstr "Nepodařilo se zaznamenat cloudový pracovní prostor"
 
 msgid "Could not record environment"
 msgstr "Prostředí se nepodařilo uložit"
+
+msgid "Could not refresh this pull request."
+msgstr "Tento pull request se nepodařilo obnovit."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} se nepodařilo znovu nainstalovat"

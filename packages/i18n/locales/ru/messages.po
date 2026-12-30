@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {Также изменён в этой раб�
 msgid "{own} of {total} calls"
 msgstr "{own} из {total} вызовов"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} может от вашего имени читать и изменять данные в вашем аккаунте {pluginLabel}, в том числе в будущих версиях этой страницы. Прочитанное она может отправить на другие сайты. Разрешайте только страницам, которым доверяете."
 
@@ -6345,6 +6348,9 @@ msgstr "Не удалось изменить, кто получает этот �
 msgid "Could not change who has access"
 msgstr "Не удалось изменить, у кого есть доступ"
 
+msgid "Could not check who has access"
+msgstr "Не удалось проверить, у кого есть доступ"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не удалось проверить ваш тарифный план. Проверьте подключение и повторите попытку."
 
@@ -6356,6 +6362,9 @@ msgstr "Не удалось закрыть сессию"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Не удалось подключить {plugin}. Попробуйте ещё раз."
+
+msgid "Could not connect GitHub"
+msgstr "Не удалось подключить GitHub"
 
 msgid "Could not copy the link"
 msgstr "Не удалось скопировать ссылку"
@@ -6389,6 +6398,9 @@ msgstr "Не удалось удалить эту страницу"
 
 msgid "Could not disable plugin"
 msgstr "Не удалось отключить плагин"
+
+msgid "Could not disconnect GitHub"
+msgstr "Не удалось отключить GitHub"
 
 msgid "Could not download {names}."
 msgstr "Не удалось скачать: {names}."
@@ -6442,9 +6454,6 @@ msgstr "Не удалось загрузить изображение"
 msgid "Could not load invitations."
 msgstr "Не удалось загрузить приглашения."
 
-msgid "Could not load members"
-msgstr "Не удалось загрузить участников"
-
 msgid "Could not load members."
 msgstr "Не удалось загрузить участников."
 
@@ -6468,6 +6477,15 @@ msgstr "Не удалось загрузить репозитории."
 
 msgid "Could not load teams."
 msgstr "Не удалось загрузить команды."
+
+msgid "Could not load the changes."
+msgstr "Не удалось загрузить изменения."
+
+msgid "Could not load the pull requests."
+msgstr "Не удалось загрузить пул-реквесты."
+
+msgid "Could not load the sessions"
+msgstr "Не удалось загрузить сессии"
 
 msgid "Could not load this diff"
 msgstr "Не удалось загрузить этот diff"
@@ -6561,6 +6579,9 @@ msgstr "Не удалось записать облачную рабочую о�
 
 msgid "Could not record environment"
 msgstr "Не удалось сохранить окружение"
+
+msgid "Could not refresh this pull request."
+msgstr "Не удалось обновить этот пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не удалось переустановить {name}"

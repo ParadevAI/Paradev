@@ -7,7 +7,6 @@ export type OrgMember = RouterOutputs["organization"]["listMembers"][number];
 
 const NO_MEMBERS: OrgMember[] = [];
 
-/** Members of the active organization, each with their user profile. */
 export function useOrgMembersQuery() {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
@@ -20,6 +19,7 @@ export function useOrgMembersQuery() {
 	});
 }
 
+/** Members of the active organization, each with their user profile. */
 export function useOrgMembers(): OrgMember[] {
 	return useOrgMembersQuery().data ?? NO_MEMBERS;
 }

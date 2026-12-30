@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {Zmieniono też w tym obszarze roboczym: # pli
 msgid "{own} of {total} calls"
 msgstr "{own} z {total} wywołań"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# strona} few {# strony} many {# stron} other {# strony}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} może w Twoim imieniu odczytywać i zmieniać dane na Twoim koncie {pluginLabel}, także w przyszłych wersjach tej strony. To, co odczyta, może wysłać do innych witryn. Zezwalaj tylko stronom, którym ufasz."
 
@@ -6345,6 +6348,9 @@ msgstr "Nie udało się zmienić, kto dostaje tę wtyczkę"
 msgid "Could not change who has access"
 msgstr "Nie udało się zmienić, kto ma dostęp"
 
+msgid "Could not check who has access"
+msgstr "Nie udało się sprawdzić, kto ma dostęp"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Nie udało się sprawdzić Twojego planu. Sprawdź połączenie i spróbuj ponownie."
 
@@ -6356,6 +6362,9 @@ msgstr "Nie udało się zamknąć sesji"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Nie udało się połączyć {plugin}. Spróbuj ponownie."
+
+msgid "Could not connect GitHub"
+msgstr "Nie udało się połączyć GitHub"
 
 msgid "Could not copy the link"
 msgstr "Nie udało się skopiować linku"
@@ -6389,6 +6398,9 @@ msgstr "Nie udało się usunąć tej strony"
 
 msgid "Could not disable plugin"
 msgstr "Nie udało się wyłączyć wtyczki"
+
+msgid "Could not disconnect GitHub"
+msgstr "Nie udało się rozłączyć GitHub"
 
 msgid "Could not download {names}."
 msgstr "Nie udało się pobrać: {names}."
@@ -6442,9 +6454,6 @@ msgstr "Nie udało się załadować obrazu"
 msgid "Could not load invitations."
 msgstr "Nie udało się wczytać zaproszeń."
 
-msgid "Could not load members"
-msgstr "Nie udało się wczytać członków"
-
 msgid "Could not load members."
 msgstr "Nie udało się wczytać członków."
 
@@ -6468,6 +6477,15 @@ msgstr "Nie udało się wczytać repozytoriów."
 
 msgid "Could not load teams."
 msgstr "Nie udało się wczytać zespołów."
+
+msgid "Could not load the changes."
+msgstr "Nie udało się wczytać zmian."
+
+msgid "Could not load the pull requests."
+msgstr "Nie udało się wczytać pull requestów."
+
+msgid "Could not load the sessions"
+msgstr "Nie udało się wczytać sesji"
 
 msgid "Could not load this diff"
 msgstr "Nie udało się wczytać tych różnic"
@@ -6561,6 +6579,9 @@ msgstr "Nie udało się zapisać obszaru roboczego w chmurze"
 
 msgid "Could not record environment"
 msgstr "Nie udało się zapisać środowiska"
+
+msgid "Could not refresh this pull request."
+msgstr "Nie udało się odświeżyć tego pull requesta."
 
 msgid "Could not reinstall {name}"
 msgstr "Nie udało się ponownie zainstalować {name}"

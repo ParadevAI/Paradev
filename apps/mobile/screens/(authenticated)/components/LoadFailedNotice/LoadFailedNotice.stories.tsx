@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Workspaces: Story = {};
 
-export const Members: Story = { args: { message: "Could not load members" } };
+export const Members: Story = { args: { message: "Could not load members." } };
 
 export const Branches: Story = { args: { message: "Could not load branches" } };
 

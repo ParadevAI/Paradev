@@ -111,7 +111,7 @@ export function OrganizationSettingsScreen() {
 				) : null}
 				{membersAnswer === "failed" ? (
 					<LoadFailedNotice
-						message={t({ message: "Could not load members" })}
+						message={t({ message: "Could not load members." })}
 						onRetry={() => void membersQuery.refetch()}
 					/>
 				) : null}

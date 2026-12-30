@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {Também alterado nesta área de trabalho: # a
 msgid "{own} of {total} calls"
 msgstr "{own} de {total} chamadas"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# página} other {# páginas}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} pode ler e alterar dados da sua conta do {pluginLabel} em seu nome, inclusive em versões futuras desta página. Ela pode enviar o que ler para outros sites. Permita apenas páginas em que você confia."
 
@@ -6345,6 +6348,9 @@ msgstr "Não foi possível mudar quem recebe este plugin"
 msgid "Could not change who has access"
 msgstr "Não foi possível alterar quem tem acesso"
 
+msgid "Could not check who has access"
+msgstr "Não foi possível verificar quem tem acesso"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Não foi possível verificar seu plano. Verifique sua conexão e tente novamente."
 
@@ -6356,6 +6362,9 @@ msgstr "Não foi possível fechar a sessão"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Não foi possível conectar o {plugin}. Tente novamente."
+
+msgid "Could not connect GitHub"
+msgstr "Não foi possível conectar o GitHub"
 
 msgid "Could not copy the link"
 msgstr "Não foi possível copiar o link"
@@ -6389,6 +6398,9 @@ msgstr "Não foi possível excluir esta página"
 
 msgid "Could not disable plugin"
 msgstr "Não foi possível desativar o plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Não foi possível desconectar o GitHub"
 
 msgid "Could not download {names}."
 msgstr "Não foi possível baixar {names}."
@@ -6442,9 +6454,6 @@ msgstr "Não foi possível carregar a imagem"
 msgid "Could not load invitations."
 msgstr "Não foi possível carregar os convites."
 
-msgid "Could not load members"
-msgstr "Não foi possível carregar os membros"
-
 msgid "Could not load members."
 msgstr "Não foi possível carregar os membros."
 
@@ -6468,6 +6477,15 @@ msgstr "Não foi possível carregar os repositórios."
 
 msgid "Could not load teams."
 msgstr "Não foi possível carregar as equipes."
+
+msgid "Could not load the changes."
+msgstr "Não foi possível carregar as alterações."
+
+msgid "Could not load the pull requests."
+msgstr "Não foi possível carregar os pull requests."
+
+msgid "Could not load the sessions"
+msgstr "Não foi possível carregar as sessões"
 
 msgid "Could not load this diff"
 msgstr "Não foi possível carregar este diff"
@@ -6561,6 +6579,9 @@ msgstr "Não foi possível registrar a área de trabalho na nuvem"
 
 msgid "Could not record environment"
 msgstr "Não foi possível salvar o ambiente"
+
+msgid "Could not refresh this pull request."
+msgstr "Não foi possível atualizar este pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "Não foi possível reinstalar {name}"

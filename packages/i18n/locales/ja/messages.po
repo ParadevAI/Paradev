@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {このワークスペースで他にも変更
 msgid "{own} of {total} calls"
 msgstr "{total} 回中 {own} 回の呼び出し"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {#件のページ}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} は、あなたとして {pluginLabel} アカウントのデータを読み取り、変更できます。このページの今後のバージョンも含みます。読み取った内容を他のウェブサイトに送信できます。信頼できるページだけを許可してください。"
 
@@ -6345,6 +6348,9 @@ msgstr "このプラグインの対象を変更できませんでした"
 msgid "Could not change who has access"
 msgstr "アクセスできるユーザーを変更できませんでした"
 
+msgid "Could not check who has access"
+msgstr "アクセスできるユーザーを確認できませんでした"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "プランを確認できませんでした。接続を確認してもう一度お試しください。"
 
@@ -6356,6 +6362,9 @@ msgstr "セッションを閉じられませんでした"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} に接続できませんでした。もう一度お試しください。"
+
+msgid "Could not connect GitHub"
+msgstr "GitHub を接続できませんでした"
 
 msgid "Could not copy the link"
 msgstr "リンクをコピーできませんでした"
@@ -6389,6 +6398,9 @@ msgstr "このページを削除できませんでした"
 
 msgid "Could not disable plugin"
 msgstr "プラグインを無効にできませんでした"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub の接続を解除できませんでした"
 
 msgid "Could not download {names}."
 msgstr "{names} をダウンロードできませんでした。"
@@ -6442,9 +6454,6 @@ msgstr "画像を読み込めませんでした"
 msgid "Could not load invitations."
 msgstr "招待を読み込めませんでした。"
 
-msgid "Could not load members"
-msgstr "メンバーを読み込めませんでした"
-
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
 
@@ -6468,6 +6477,15 @@ msgstr "リポジトリを読み込めませんでした。"
 
 msgid "Could not load teams."
 msgstr "チームを読み込めませんでした。"
+
+msgid "Could not load the changes."
+msgstr "変更を読み込めませんでした。"
+
+msgid "Could not load the pull requests."
+msgstr "プルリクエストを読み込めませんでした。"
+
+msgid "Could not load the sessions"
+msgstr "セッションを読み込めませんでした"
 
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
@@ -6561,6 +6579,9 @@ msgstr "クラウドワークスペースを記録できませんでした"
 
 msgid "Could not record environment"
 msgstr "環境を保存できませんでした"
+
+msgid "Could not refresh this pull request."
+msgstr "このプルリクエストを更新できませんでした。"
 
 msgid "Could not reinstall {name}"
 msgstr "{name} を再インストールできませんでした"

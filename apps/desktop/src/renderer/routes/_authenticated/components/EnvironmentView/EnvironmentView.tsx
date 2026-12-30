@@ -27,6 +27,7 @@ import {
 import { EnvironmentConfig } from "./components/EnvironmentConfig";
 import { EnvironmentHistory } from "./components/EnvironmentHistory";
 import { EnvironmentMachineSize } from "./components/EnvironmentMachineSize";
+import { EnvironmentName } from "./components/EnvironmentName";
 import { EnvironmentProjectLinks } from "./components/EnvironmentProjectLinks";
 import { EnvironmentVariables } from "./components/EnvironmentVariables";
 
@@ -53,6 +54,13 @@ export function EnvironmentView({
 	const update = cloudTrpc.environment.update.useMutation({
 		onSuccess: async () => {
 			await utils.environment.invalidate();
+		},
+		onError: (error) => toast.error(errorMessage(error)),
+	});
+	const rename = cloudTrpc.environment.update.useMutation({
+		onSuccess: async () => {
+			await utils.environment.get.invalidate({ id: environmentId });
+			void utils.environment.list.invalidate();
 		},
 		onError: (error) => toast.error(errorMessage(error)),
 	});
@@ -120,6 +128,17 @@ export function EnvironmentView({
 			</div>
 
 			<div className="divide-y divide-border/70 overflow-hidden rounded-lg border border-border/70">
+				<EnvironmentPropertyRow
+					htmlFor="environment-view-name"
+					label={<Trans>Name</Trans>}
+				>
+					<EnvironmentName
+						disabled={!canChange}
+						id="environment-view-name"
+						name={row.name}
+						onRename={(name) => rename.mutateAsync({ id: row.id, name })}
+					/>
+				</EnvironmentPropertyRow>
 				<EnvironmentPropertyRow
 					htmlFor="environment-view-scope"
 					label={<Trans>Visible to</Trans>}
