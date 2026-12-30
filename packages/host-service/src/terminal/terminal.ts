@@ -214,11 +214,6 @@ export function parseThemeType(
 	return value === "dark" || value === "light" ? value : undefined;
 }
 
-/**
- * Build the host-service tRPC URL for the v2 agent hook. The agent shell
- * script POSTs to this; host-service fans out on the event bus so the
- * renderer (web or electron) can play the finish sound.
- */
 type TerminalClientMessage =
 	| { type: "input"; data: string }
 	| { type: "colors"; colors: TerminalColors; resetOverrides?: boolean }
