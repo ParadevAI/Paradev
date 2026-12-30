@@ -196,28 +196,39 @@ describe("executeBulkWorkspaceDeleteTargets", () => {
 		expect(control.maxActive()).toBe(3);
 	});
 
-	it("runs oneAtATime targets in line while the others start at once", async () => {
+	it("runs the targets of one line in turn while every other target starts at once", async () => {
 		const control = controlledDestroy();
 
 		const run = executeBulkWorkspaceDeleteTargets<string, string, Error>({
-			targets: ["relay-1", "local", "relay-2"],
-			oneAtATime: (workspace) => workspace.startsWith("relay"),
+			targets: ["hostA-1", "local", "hostA-2", "hostB-1", "hostB-2"],
+			lineOf: (workspace) =>
+				workspace.startsWith("host") ? workspace.slice(0, 5) : null,
 			shouldForce: () => false,
 			destroy: control.destroy,
 		});
 
 		await control.flush();
-		expect([...control.releases.keys()].sort()).toEqual(["local", "relay-1"]);
-		control.releases.get("relay-1")?.();
+		expect([...control.releases.keys()].sort()).toEqual([
+			"hostA-1",
+			"hostB-1",
+			"local",
+		]);
+		control.releases.get("hostA-1")?.();
 		await control.flush();
-		expect(control.releases.has("relay-2")).toBeTrue();
+		expect(control.releases.has("hostA-2")).toBeTrue();
+		expect(control.releases.has("hostB-2")).toBeFalse();
+		control.releases.get("hostB-1")?.();
+		await control.flush();
 		control.releases.get("local")?.();
-		control.releases.get("relay-2")?.();
+		control.releases.get("hostA-2")?.();
+		control.releases.get("hostB-2")?.();
 		const result = await run;
 		expect(result.successes.map(({ workspace }) => workspace)).toEqual([
-			"relay-1",
+			"hostA-1",
 			"local",
-			"relay-2",
+			"hostA-2",
+			"hostB-1",
+			"hostB-2",
 		]);
 	});
 

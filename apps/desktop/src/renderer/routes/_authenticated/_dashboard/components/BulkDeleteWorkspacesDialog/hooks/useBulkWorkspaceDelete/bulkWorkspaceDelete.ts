@@ -22,16 +22,17 @@ export async function executeBulkWorkspaceDeleteTargets<
 	Failure,
 >({
 	targets,
-	oneAtATime,
+	lineOf,
 	shouldForce,
 	shouldRetryWithForce,
 	destroy,
 	onSettled,
 }: {
 	targets: readonly Workspace[];
-	/** Targets that must not wait in a request together, e.g. behind a
-	 * relay whose request deadline is shorter than the host's queue. */
-	oneAtATime?: (workspace: Workspace) => boolean;
+	/** Targets of one line must not wait in a request together, e.g. on one
+	 * host behind a relay whose request deadline is shorter than that host's
+	 * queue. Null starts the target at once. */
+	lineOf?: (workspace: Workspace) => string | null;
 	shouldForce: (workspace: Workspace) => boolean;
 	/** Retry a failed unforced destroy once with force. Used for conflicts on
 	 * workspaces whose preview never completed — "Delete without checking" is
@@ -76,15 +77,17 @@ export async function executeBulkWorkspaceDeleteTargets<
 	};
 
 	const outcomes: Outcome[] = new Array(targets.length);
-	let previousInLine: Promise<void> = Promise.resolve();
+	const previousInLine = new Map<string, Promise<void>>();
 	await Promise.all(
 		targets.map((workspace, index) => {
 			const settle = async () => {
 				outcomes[index] = await destroyOne(workspace);
 			};
-			if (!oneAtATime?.(workspace)) return settle();
-			previousInLine = previousInLine.then(settle);
-			return previousInLine;
+			const line = lineOf?.(workspace) ?? null;
+			if (line === null) return settle();
+			const turn = (previousInLine.get(line) ?? Promise.resolve()).then(settle);
+			previousInLine.set(line, turn);
+			return turn;
 		}),
 	);
 
