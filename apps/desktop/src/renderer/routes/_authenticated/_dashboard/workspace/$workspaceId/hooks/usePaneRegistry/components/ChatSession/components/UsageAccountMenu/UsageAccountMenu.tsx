@@ -80,7 +80,9 @@ export function UsageAccountMenu({
 }) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
-	const { accountsFor, routerQuery } = useAgentAccounts(hostUrl ?? null);
+	const { accountsFor, quotaQuery, routerQuery } = useAgentAccounts(
+		hostUrl ?? null,
+	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
 	const accounts = accountsFor(agent);
 	const localDefault =
@@ -94,7 +96,8 @@ export function UsageAccountMenu({
 		(account) =>
 			routedId !== undefined && routerAccountId(account) === routedId,
 	);
-	const current = routed ?? sessionAgentAccount(accounts, sessionAccount);
+	const current =
+		routed ?? sessionAgentAccount(accounts, sessionAccount, quotaQuery.data);
 	const rowName = (account: UsageAccount) =>
 		agentAccountName(account) ?? QUOTA_AGENT_LABELS[agent];
 	const name = routed

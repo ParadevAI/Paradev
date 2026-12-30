@@ -264,6 +264,20 @@ test("a chat routed through a router account shows that account as current, and 
 	).toBeNull();
 });
 
+test("the session's login stays current when the host lists it under another profile of the same account", async () => {
+	const session = { ...account(null, false), quotaIdentity: "same" };
+	const alias = {
+		...account("/profiles/alias", true),
+		email: "running@example.com",
+		quotaIdentity: "same",
+	};
+	const view = openMenu([session, alias], [], ["claude"]);
+	const row = await view.findByRole("menuitem", {
+		name: /running@example.com/,
+	});
+	expect(row.getAttribute("aria-disabled")).toBe("true");
+});
+
 test("a managed account and a local login with one email are two rows that say which is which", async () => {
 	const view = openMenu(
 		[account(null, true)],

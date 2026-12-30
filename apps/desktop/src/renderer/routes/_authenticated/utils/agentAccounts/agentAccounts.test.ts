@@ -5,6 +5,7 @@ import {
 	accountOrderEntry,
 	agentAccountName,
 	cloudRouterAccount,
+	dedupeLocalAccounts,
 	listAgentAccounts,
 	routerAccountId,
 	sessionAgentAccount,
@@ -149,6 +150,44 @@ function account(
 		...overrides,
 	};
 }
+test("repeated sign-ins count once and preserve the selected default", () => {
+	const first = account("first");
+	const selected = account("selected", { isDefault: true });
+	expect(dedupeLocalAccounts([first, selected, account("third")])).toEqual([
+		selected,
+	]);
+	expect(dedupeLocalAccounts([selected, first])).toEqual([selected]);
+});
+test("prefer readable quota without replacing the selected default", () => {
+	const expired = account("expired", { status: "token_expired" });
+	const live = account("live");
+	expect(dedupeLocalAccounts([expired, live])).toEqual([live]);
+	const selected = { ...expired, isDefault: true };
+	expect(dedupeLocalAccounts([selected, live])).toEqual([selected]);
+});
+test("keep separate organizations, unknown identities, API profiles and signed-out profiles", () => {
+	const accounts = [
+		account("a"),
+		account("b", { quotaIdentity: "user-other-org" }),
+		account("c", { quotaIdentity: undefined }),
+		account("d", { quotaIdentity: undefined }),
+		account("api", { credentialKind: "api_key" }),
+		account("signed-out", { status: "signed_out" }),
+		account("codex", { agent: "codex" }),
+	];
+	expect(dedupeLocalAccounts(accounts)).toEqual(accounts);
+});
+
+test("readable quota wins when both duplicates are default", () => {
+	const live = account("live", { isDefault: true });
+	const expired = account("expired", {
+		isDefault: true,
+		status: "token_expired",
+	});
+	expect(dedupeLocalAccounts([live, expired])).toEqual([live]);
+	expect(dedupeLocalAccounts([expired, live])).toEqual([live]);
+});
+
 describe("the account launches use", () => {
 	test("a cloud workspace uses the default router account in try order, whatever the local choice", () => {
 		const accounts = [

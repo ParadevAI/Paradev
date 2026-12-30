@@ -151,22 +151,22 @@ describe("selectRailUsage", () => {
 		]);
 	});
 
-	it("pins one of two logins of the same account", () => {
-		const first = account({ accountKey: "first", quotaIdentity: "team" });
-		const second = account({
-			accountKey: "second",
-			quotaIdentity: "team",
-			isDefault: false,
-		});
-		const ids = railUsageAccounts([first, second], "claude").map(
-			({ id }) => id,
-		);
-		expect(new Set(ids).size).toBe(2);
-		expect(
-			selectRailUsage([first, second], null, {
-				selectedAccounts: { claude: ids.slice(1) },
-			}).map((entry) => entry.account.accountKey),
-		).toEqual(["second"]);
+	it("keeps a pin on its row when a managed account and a local login of one subscription change places", () => {
+		const managed = account({ accountKey: "router:work" });
+		const local = account({ accountKey: "work", quotaIdentity: "team" });
+		for (const pinned of [managed, local]) {
+			const ids = railUsageAccounts([pinned], "claude").map(({ id }) => id);
+			for (const accounts of [
+				[managed, local],
+				[local, managed],
+			]) {
+				expect(
+					selectRailUsage(accounts, null, {
+						selectedAccounts: { claude: ids },
+					}).map((entry) => entry.account.accountKey),
+				).toEqual([pinned.accountKey]);
+			}
+		}
 	});
 
 	it("does not substitute a different login when a pinned account is unavailable", () => {

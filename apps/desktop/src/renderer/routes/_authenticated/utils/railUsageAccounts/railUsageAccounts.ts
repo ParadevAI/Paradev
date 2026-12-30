@@ -50,18 +50,12 @@ export function ringWindows(
 		}));
 }
 
-function rowId(account: UsageAccount) {
+function selectionId(account: UsageAccount) {
 	const source =
 		account.email && !routerAccountId(account)
 			? JSON.stringify([account.accountKey, account.email.toLowerCase()])
 			: account.accountKey;
-	return buildContentKey(account.agent, source);
-}
-
-function selectionId(account: UsageAccount) {
-	return account.quotaIdentity
-		? buildContentKey(account.agent, account.quotaIdentity)
-		: rowId(account);
+	return buildContentKey(account.agent, account.quotaIdentity ?? source);
 }
 
 export function railUsageAccounts(
@@ -69,7 +63,6 @@ export function railUsageAccounts(
 	agent: UsageAccount["agent"],
 	selection?: readonly string[],
 ) {
-	const taken = new Set<string>();
 	const choices = accounts.flatMap((account) => {
 		if (
 			account.agent !== agent ||
@@ -79,10 +72,7 @@ export function railUsageAccounts(
 			return [];
 		const rings = ringWindows(account);
 		if (!rings.length) return [];
-		const shared = selectionId(account);
-		const id = taken.has(shared) ? rowId(account) : shared;
-		taken.add(id);
-		return { account, rings, id };
+		return { account, rings, id: selectionId(account) };
 	});
 	const primary =
 		choices.find(({ account }) => account.isDefault) ?? choices[0];

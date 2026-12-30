@@ -22,8 +22,7 @@ export function RailUsageAccount({
 	onOpen: () => void;
 }) {
 	const isDefault = showDefault && "isDefault" in account && account.isDefault;
-	const isManaged =
-		showDefault && "isDefault" in account && routerAccountId(account) !== null;
+	const isManaged = "isDefault" in account && routerAccountId(account) !== null;
 	const windows = [
 		...account.windows.filter((window) => !isModelScopedWindow(window)),
 		...account.windows.filter(isModelScopedWindow),

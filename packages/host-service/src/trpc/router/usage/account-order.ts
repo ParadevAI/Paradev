@@ -95,7 +95,7 @@ export function moveAccountToFront(
 /**
  * `next` with the router accounts it does not name kept at the end. A client
  * sends only the accounts it shows: not those of another organization, and
- * not those of an agent it hides. Only released desktops send `localKey`.
+ * not those of an agent it hides.
  */
 export function mergeAccountOrder(
 	previous: readonly OrderEntry[],

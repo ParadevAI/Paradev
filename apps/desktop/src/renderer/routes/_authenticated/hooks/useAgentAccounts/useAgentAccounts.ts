@@ -10,6 +10,7 @@ import {
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import {
+	dedupeLocalAccounts,
 	inAccountOrder,
 	listAgentAccounts,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
@@ -22,7 +23,7 @@ export function useAgentAccounts(hostUrl: string | null) {
 	const display = routerQuery.data ?? snapshot.data;
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
-	const localAccounts = quotaQuery.data ?? [];
+	const localAccounts = dedupeLocalAccounts(quotaQuery.data ?? []);
 	const order = display?.accountOrder ?? [];
 	const rowsFor = (agent: AccountAgent, source: typeof display) =>
 		listAgentAccounts({

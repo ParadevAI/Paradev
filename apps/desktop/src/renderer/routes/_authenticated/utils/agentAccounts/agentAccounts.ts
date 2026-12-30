@@ -85,9 +85,35 @@ export function agentAccountName(account: {
 	return account.email ?? (account.label || null);
 }
 
+/** One row per local account: repeated sign-ins of one account count once. */
+export function dedupeLocalAccounts(accounts: UsageAccount[]): UsageAccount[] {
+	const unique = new Map<string, UsageAccount>();
+	for (const account of accounts) {
+		const key = JSON.stringify([
+			account.agent,
+			account.credentialKind,
+			!account.localSetupToken &&
+			account.credentialKind === "subscription" &&
+			account.status !== "signed_out"
+				? (account.quotaIdentity ?? account.accountKey)
+				: account.accountKey,
+		]);
+		const previous = unique.get(key);
+		if (
+			!previous ||
+			(account.isDefault === previous.isDefault
+				? account.status === "ok" && previous.status !== "ok"
+				: account.isDefault)
+		) {
+			unique.set(key, account);
+		}
+	}
+	return [...unique.values()];
+}
+
 /**
  * The accounts of one agent, with one default: the account launches use, a local login when none works or the person chose it.
- * Every added account is its own row, also when a router account and a local login are the same subscription.
+ * A router account and a local login are two rows, also when they are the same subscription.
  */
 export function listAgentAccounts({
 	agent,
@@ -98,7 +124,7 @@ export function listAgentAccounts({
 }: {
 	agent: AccountAgent;
 	routerAccounts: readonly RouterAccount[];
-	/** Local accounts of this agent. */
+	/** Local accounts of this agent, deduped. */
 	localAccounts: UsageAccount[];
 	localDefault: boolean;
 	/** The saved order. Until it names this agent, the account launches use comes first. */
@@ -157,10 +183,14 @@ export interface SessionLogin {
 	email?: string;
 }
 
-/** The row for the login the host recorded for a session: the row of that login, else a router row with its email. */
+/**
+ * The row for the login the host recorded for a session: the row of that login, the row of the login dedupe kept for the
+ * same account, or a router row with its email. `logins` are the local logins before dedupe.
+ */
 export function sessionAgentAccount(
 	accounts: readonly AgentAccount[],
 	login: SessionLogin | null | undefined,
+	logins: readonly UsageAccount[] = [],
 ): AgentAccount | undefined {
 	if (!login) return undefined;
 	const email = login.email?.toLowerCase();
@@ -172,12 +202,20 @@ export function sessionAgentAccount(
 				!email ||
 				account.email?.toLowerCase() === email),
 	);
+	const localRows = candidates.filter(
+		(account) => routerAccountId(account) === null,
+	);
+	const quotaIdentity = logins.find(
+		(account) =>
+			account.agent === login.agent &&
+			account.credentialKind === login.credentialKind &&
+			account.selection === login.selection,
+	)?.quotaIdentity;
 	return (
-		candidates.find(
-			(account) =>
-				routerAccountId(account) === null &&
-				account.selection === login.selection,
-		) ??
+		localRows.find((account) => account.selection === login.selection) ??
+		(quotaIdentity
+			? localRows.find((account) => account.quotaIdentity === quotaIdentity)
+			: undefined) ??
 		(email && login.credentialKind === "subscription"
 			? candidates.find((account) => routerAccountId(account) !== null)
 			: undefined)

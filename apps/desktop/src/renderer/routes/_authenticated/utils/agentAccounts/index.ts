@@ -5,6 +5,7 @@ export {
 	accountOrderKey,
 	agentAccountName,
 	cloudRouterAccount,
+	dedupeLocalAccounts,
 	inAccountOrder,
 	isUsableRouterAccount,
 	listAgentAccounts,

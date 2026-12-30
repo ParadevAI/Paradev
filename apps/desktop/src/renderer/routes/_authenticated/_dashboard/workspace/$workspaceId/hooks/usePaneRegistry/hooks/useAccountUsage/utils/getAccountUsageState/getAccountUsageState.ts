@@ -20,6 +20,7 @@ export function getAccountUsageState({
 	supported: boolean;
 	identity: Identity | null | undefined;
 	accounts: UsageAccount[];
+	/** The local logins before dedupe. */
 	logins: readonly UsageAccount[];
 	loading: boolean;
 	failed: boolean;
@@ -29,7 +30,7 @@ export function getAccountUsageState({
 	const account =
 		identity && identity.source !== "environment"
 			? (sessionAgentAccount(readableLogins, identity) ??
-				sessionAgentAccount(accounts, identity))
+				sessionAgentAccount(accounts, identity, logins))
 			: undefined;
 	const windows =
 		account?.windows.filter(

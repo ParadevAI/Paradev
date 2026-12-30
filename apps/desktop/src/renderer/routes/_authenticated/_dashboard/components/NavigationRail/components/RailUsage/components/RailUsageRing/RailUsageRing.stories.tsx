@@ -193,6 +193,24 @@ export const ManagedAndLocalLogin: Story = {
 	},
 };
 
+/** With both accounts pinned, each has its own ring and no other accounts to list. */
+export const PinnedManagedAccount: Story = {
+	args: {
+		entry: {
+			account: { ...workAccount, accountKey: "router:work" },
+			name: "work@example.com",
+			rings: [fiveHour, weekly],
+			others: [],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole("button"));
+		const page = within(canvasElement.ownerDocument.body);
+		const tag = await page.findByText("Managed");
+		await waitFor(() => expect(tag).toBeVisible());
+	},
+};
+
 /** An account without an email shows the name the person typed. */
 export const AccountWithoutEmail: Story = {
 	args: {
