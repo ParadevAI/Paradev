@@ -1,1 +1,1 @@
-export { workspaceFileHost } from "./workspaceFileHost";
+export { type FileHost, workspaceFileHost } from "./workspaceFileHost";

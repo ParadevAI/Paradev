@@ -4,23 +4,11 @@ import {
 	getFileExtension,
 	RASTER_IMAGE_EXTENSIONS,
 } from "@superset/shared/media-files";
-import {
-	type FileLocator,
-	locateWorkspaceFile,
-} from "../../../../../utils/locateWorkspaceFile";
+import { locateWorkspaceFile } from "../../../../../utils/locateWorkspaceFile";
+import type { FileHost } from "../../../../../utils/workspaceFileHost";
 
 /** The code view draws every line at once. */
 const MAX_TEXT_BYTES = 256 * 1024;
-
-interface ReadResult {
-	content: string;
-	exceededLimit: boolean;
-}
-
-export interface FileHost extends FileLocator {
-	readText: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
-	readBase64: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
-}
 
 export type WorkspaceFile =
 	| { kind: "missing" }
@@ -36,7 +24,6 @@ function relativeTo(root: string, absolutePath: string): string {
 		: absolutePath;
 }
 
-/** Finds the file an agent named and reads it. */
 export async function readWorkspaceFile(
 	reference: string,
 	{ host, worktreePath }: { host: FileHost; worktreePath: string },

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { type FileHost, readWorkspaceFile } from "./readWorkspaceFile";
+import type { FileHost } from "../../../../../utils/workspaceFileHost";
+import { readWorkspaceFile } from "./readWorkspaceFile";
 
 const read =
 	(content: string, exceededLimit = false) =>

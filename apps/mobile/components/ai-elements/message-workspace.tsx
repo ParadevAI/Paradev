@@ -18,7 +18,6 @@ const MessageWorkspaceContext = createContext<MessageWorkspace | null>(null);
 
 export const MessageWorkspaceProvider = MessageWorkspaceContext.Provider;
 
-/** Null outside a workspace. */
 export function useMessageWorkspace(): MessageWorkspace | null {
 	return useContext(MessageWorkspaceContext);
 }

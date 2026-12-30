@@ -1,5 +1,1 @@
-export {
-	type FileHost,
-	readWorkspaceFile,
-	type WorkspaceFile,
-} from "./readWorkspaceFile";
+export { readWorkspaceFile, type WorkspaceFile } from "./readWorkspaceFile";

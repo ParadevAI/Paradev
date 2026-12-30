@@ -1,5 +1,15 @@
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
-import type { FileHost } from "../../file/hooks/useWorkspaceFile/utils/readWorkspaceFile";
+import type { FileLocator } from "../locateWorkspaceFile";
+
+interface ReadResult {
+	content: string;
+	exceededLimit: boolean;
+}
+
+export interface FileHost extends FileLocator {
+	readText: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
+	readBase64: (absolutePath: string, maxBytes: number) => Promise<ReadResult>;
+}
 
 export function workspaceFileHost(
 	hostUrl: string,
