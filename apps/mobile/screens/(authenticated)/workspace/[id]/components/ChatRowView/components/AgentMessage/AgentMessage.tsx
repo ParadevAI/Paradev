@@ -40,6 +40,7 @@ export function AgentMessage({
 		<MessageResponse
 			markdownStyle={AGENT_MARKDOWN_STYLE}
 			onLinkLongPress={onLinkLongPress}
+			selectable={!menuOnLongPress}
 			streaming={streaming}
 		>
 			{text}

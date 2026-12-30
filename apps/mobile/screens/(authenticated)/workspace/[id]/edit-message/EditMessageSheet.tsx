@@ -45,7 +45,6 @@ export function EditMessageSheet() {
 				/>
 			</HeaderToolbar>
 			<ScrollView
-				automaticallyAdjustKeyboardInsets
 				className="bg-background flex-1"
 				contentContainerClassName="gap-3 px-3 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
@@ -55,7 +54,7 @@ export function EditMessageSheet() {
 					ref={inputRef}
 					accessibilityLabel={t({ message: "Edit message" })}
 					autoFocus={autoFocus}
-					className="border-border text-foreground max-h-60 min-h-32 rounded-xl border px-3.5 py-3 text-[17px]"
+					className="border-border text-foreground max-h-48 min-h-32 rounded-xl border px-3.5 py-3 text-[17px]"
 					editable={!sending}
 					multiline
 					onChangeText={setText}

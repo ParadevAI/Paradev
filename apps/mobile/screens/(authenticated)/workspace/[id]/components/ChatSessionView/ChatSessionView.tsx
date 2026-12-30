@@ -710,6 +710,7 @@ export const ChatSessionView = forwardRef<
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						extraData={canEdit}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
