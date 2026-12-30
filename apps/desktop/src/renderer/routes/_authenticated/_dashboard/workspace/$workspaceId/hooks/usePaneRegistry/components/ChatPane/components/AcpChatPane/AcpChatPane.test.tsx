@@ -2,12 +2,7 @@ import { afterAll, afterEach, expect, test } from "bun:test";
 import type { UserContent } from "@superset/chat/protocol";
 import { nativeWebGlobals } from "~/test-setup";
 import { type ChatHost, startChatHost } from "./fixtures/chatHost";
-import {
-	CHAT_ID,
-	paneTree,
-	renewChatId,
-	WORKSPACE_ID,
-} from "./fixtures/renderPane";
+import { CHAT_ID, paneTree, WORKSPACE_ID } from "./fixtures/renderPane";
 
 const domEvents = {
 	Event: globalThis.Event,
@@ -22,13 +17,14 @@ afterAll(() => Object.assign(globalThis, domEvents));
 const { cleanup, fireEvent, render, waitFor } = await import(
 	"@testing-library/react"
 );
+const { clearSnapshots } = await import("@superset/chat/react");
 const { AcpChatPane } = await import("./AcpChatPane");
 
 let host: ChatHost;
 afterEach(() => {
 	cleanup();
 	host.stop();
-	renewChatId();
+	clearSnapshots();
 });
 
 const HELD: UserContent[] = [{ type: "text", text: "held prompt" }];

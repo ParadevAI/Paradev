@@ -30,7 +30,12 @@ import type {
 	UsageLimitAction,
 } from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
-import type { DeltaChannel, Envelope } from "../../protocol/envelope";
+import { isAfter, sameEpoch } from "../../protocol/cursor";
+import type {
+	DeltaChannel,
+	DurableEnvelope,
+	Envelope,
+} from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
 import type {
 	Decision,
@@ -69,18 +74,19 @@ const defaultWait: Wait = (callback, delayMs) => {
 };
 
 const SEED_TIMEOUT_MS = 10_000;
-const ASK_SESSION_AFTER_MS = 5_000;
-/** A replay resends full tool bodies and old versions, so past this size a full seed is the cheaper read. */
-export const MAX_REPLAY_CHARS = 200_000;
+/** The page the host itself sends a client that has no cursor. Behind by more, the outline is the smaller read. */
+export const MAX_MISSED_EVENTS = 200;
 const MAX_HISTORY_ATTEMPTS = 8;
 const MAX_BODIES_PER_REQUEST = 100;
 const MAX_BODY_ATTEMPTS = 3;
+
+class TimedOutError extends Error {}
 
 function timedWith(wait: Wait) {
 	return <T>(request: Promise<T>) =>
 		new Promise<T>((resolve, reject) => {
 			const cancelTimeout = wait(
-				() => reject(new Error("timed out")),
+				() => reject(new TimedOutError("timed out")),
 				SEED_TIMEOUT_MS,
 			);
 			request.then(
@@ -112,20 +118,22 @@ function withSessionRow(
 }
 
 type Seed =
-	| { kind: "outline"; snapshot: SessionSnapshot }
+	| { kind: "whole"; snapshot: SessionSnapshot }
 	| { kind: "page"; envelopes: Envelope[]; nextBefore: Cursor | null };
 
 type Timed = <T>(request: Promise<T>) => Promise<T>;
 
 const untimed: Timed = (request) => request;
 
+type WholeSeed = Extract<Seed, { kind: "whole" }>;
+
 async function fetchOutline(
 	client: SessionClient,
 	timed: Timed,
-): Promise<Extract<Seed, { kind: "outline" }> | null> {
+): Promise<WholeSeed | null> {
 	const outline = await timed(client.getOutline()).catch(() => null);
 	if (!outline?.ok) return null;
-	return { kind: "outline", snapshot: snapshotFromOutline(outline.outline) };
+	return { kind: "whole", snapshot: snapshotFromOutline(outline.outline) };
 }
 
 async function fetchPage(
@@ -154,7 +162,45 @@ async function fetchSeed(
 	);
 }
 
-/** Without its cursor, a transcript with a gap is painted on the next open but fetched whole again. */
+/**
+ * The cached transcript with every event up to the host's head, or null when
+ * it cannot be continued. It reads pages, not the stream: both leave out a
+ * subagent's own events, but only a page says how far back it reached.
+ */
+async function fetchMissed(
+	client: SessionClient,
+	cached: SessionSnapshot,
+	head: Cursor | null,
+	timed: Timed,
+): Promise<WholeSeed | null> {
+	const from = cached.cursor;
+	if (!from || !head || !sameEpoch(from, head)) return null;
+	let missing = head.seq - from.seq;
+	if (missing < 0 || missing > MAX_MISSED_EVENTS) return null;
+	let missed: DurableEnvelope[] = [];
+	let before: Cursor | undefined;
+	while (missing > 0) {
+		const page = await timed(client.getItems({ before, limit: missing })).catch(
+			() => null,
+		);
+		if (!page?.ok) return null;
+		if (page.envelopes.some(({ cursor }) => !sameEpoch(cursor, from))) {
+			return null;
+		}
+		missed = [...page.envelopes, ...missed];
+		if (!page.nextBefore) break;
+		before = page.nextBefore;
+		missing = before.seq - from.seq - 1;
+	}
+	const snapshot = reduceMany({ ...cached, liveStreams: new Map() }, missed);
+	const reached = snapshot.cursor ?? from;
+	return {
+		kind: "whole",
+		snapshot: { ...snapshot, cursor: isAfter(head, reached) ? head : reached },
+	};
+}
+
+/** The next open continues from the cursor, so a transcript with a gap is kept without one. */
 function cacheTranscript(
 	sessionId: string,
 	snapshot: SessionSnapshot,
@@ -169,7 +215,7 @@ export async function prefetchChatSession(
 ): Promise<boolean> {
 	const seed = await fetchSeed(client, pageSize).catch(() => null);
 	if (!seed) return false;
-	if (seed.kind === "outline") {
+	if (seed.kind === "whole") {
 		primeSnapshot(client.sessionId, seed.snapshot);
 	} else {
 		cacheTranscript(
@@ -181,72 +227,44 @@ export async function prefetchChatSession(
 	return true;
 }
 
-type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
+export type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
 
 type InitialLoad =
 	| { seed: Seed; answer: null }
 	| { seed: Seed | null; answer: SessionAnswer };
 
-/**
- * The outline carries the session's state and cursor, so the session is asked
- * only when the outline fails or is slow: its answer tells a slow outline from
- * a host that is gone, which rejects.
- */
+/** Rejects when the host does not answer for the session, however slow the outline is. */
 async function fetchInitialLoad({
 	client,
+	readSession,
+	cached,
 	pageSize,
-	wait,
-	askSessionAfterMs,
-	cancelled,
-	hostTurnedReady,
+	timed,
 }: {
 	client: SessionClient;
+	readSession: () => Promise<SessionAnswer>;
+	cached: SessionSnapshot | undefined;
 	pageSize: number | undefined;
-	wait: Wait;
-	askSessionAfterMs: number;
-	cancelled: () => boolean;
-	hostTurnedReady: () => boolean;
+	timed: Timed;
 }): Promise<InitialLoad> {
-	const timed = timedWith(wait);
-	let hostFailed: (cause: unknown) => void = () => {};
-	const hostGone = new Promise<never>((_, reject) => {
-		hostFailed = reject;
-	});
-	hostGone.catch(() => {});
-	let answered = false;
-	let asked: Promise<SessionAnswer> | null = null;
-	const askSession = () => {
-		if (!asked) {
-			asked = client.getSession();
-			asked.then(() => {
-				answered = true;
-			}, hostFailed);
-		}
-		return asked;
-	};
-	const cancelAsk = wait(() => {
-		if (!cancelled()) void askSession();
-	}, askSessionAfterMs);
-	const cancelDeadline = wait(() => {
-		if (!answered) hostFailed(new Error("timed out"));
-	}, SEED_TIMEOUT_MS);
-	try {
-		const outline = await Promise.race([fetchOutline(client, timed), hostGone]);
-		if (outline?.snapshot.cursor) return { seed: outline, answer: null };
-		if (!outline && hostTurnedReady()) throw new Error("host turned ready");
-		const [answer, seed] = await Promise.all([
-			Promise.race([askSession(), hostGone]),
-			outline ?? fetchPage(client, pageSize, timed),
-		]);
-		return { seed, answer };
-	} finally {
-		cancelAsk();
-		cancelDeadline();
+	const session = timed(readSession());
+	if (cached?.cursor) {
+		const answer = await session;
+		const seed = await fetchMissed(client, cached, answer.cursor, timed);
+		if (seed) return { seed, answer };
 	}
+	const outlined = fetchOutline(client, timed);
+	const outline = await Promise.race([outlined, session.then(() => outlined)]);
+	if (outline?.snapshot.cursor) return { seed: outline, answer: null };
+	const [answer, seed] = await Promise.all([
+		session,
+		outline ?? fetchPage(client, pageSize, timed),
+	]);
+	return { seed, answer };
 }
 
 function withCachedBodies(seed: Seed, cached: SessionSnapshot): Seed {
-	if (seed.kind !== "outline") return seed;
+	if (seed.kind !== "whole") return seed;
 	const bodies = [...cached.items.values()].filter(({ item }) => {
 		if (item.kind !== "tool_call" || hasOmittedBody(item)) return false;
 		const fresh = seed.snapshot.items.get(item.id)?.item;
@@ -258,7 +276,7 @@ function withCachedBodies(seed: Seed, cached: SessionSnapshot): Seed {
 	});
 	if (bodies.length === 0) return seed;
 	return {
-		kind: "outline",
+		kind: "whole",
 		snapshot: withItemBodies(seed.snapshot, bodies),
 	};
 }
@@ -280,6 +298,8 @@ export type UseChatSessionOptions = {
 	wait?: Wait;
 	/** Turning true cuts a waiting first-load retry short. */
 	hostReady?: boolean;
+	/** Set when the caller reads the session too, so that both share one request. */
+	readSession?: () => Promise<SessionAnswer>;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -337,14 +357,6 @@ function confirmEchoes(outbox: Outbox, batch: readonly Envelope[]): void {
 	}
 }
 
-function confirmSeeded(outbox: Outbox, snapshot: SessionSnapshot): void {
-	for (const { item } of snapshot.items.values()) {
-		if (item.kind !== "user_message") continue;
-		const clientId = (item as UserMessage).clientId;
-		if (clientId) outbox.confirm(clientId);
-	}
-}
-
 export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const client = options.client;
 	const sendEnabled = options.sendEnabled ?? true;
@@ -376,9 +388,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	schedulerRef.current = options.scheduler ?? defaultScheduler;
 	const waitRef = useRef(options.wait ?? defaultWait);
 	waitRef.current = options.wait ?? defaultWait;
-	const hostTurnedReadyRef = useRef<(() => void) | null>(null);
+	const readSessionRef = useRef(options.readSession);
+	readSessionRef.current = options.readSession;
+	const retryNowRef = useRef<(() => void) | null>(null);
 	useEffect(() => {
-		if (options.hostReady) hostTurnedReadyRef.current?.();
+		if (options.hostReady) retryNowRef.current?.();
 	}, [options.hostReady]);
 	const connectedRef = useRef<SessionClient | null>(null);
 
@@ -447,6 +461,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const bodyFlushRef = useRef(false);
 	const bodyAttemptsRef = useRef(new Map<string, number>());
 	const seedGenerationRef = useRef(0);
+	const seededRef = useRef(false);
 	const requestItemBodiesRef = useRef<(itemIds: readonly string[]) => void>(
 		() => {},
 	);
@@ -456,7 +471,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			for (const id of itemIds) {
 				if (requestedBodiesRef.current.has(id)) continue;
 				requestedBodiesRef.current.add(id);
-				bodyQueueRef.current.push(id);
+				if (seededRef.current) bodyQueueRef.current.push(id);
 			}
 			if (bodyFlushRef.current || bodyQueueRef.current.length === 0) return;
 			bodyFlushRef.current = true;
@@ -500,22 +515,14 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	);
 	requestItemBodiesRef.current = requestItemBodies;
 
-	const retryFailedBodies = useCallback(() => {
-		const failed = [...bodyAttemptsRef.current]
-			.filter(([, attempts]) => attempts >= MAX_BODY_ATTEMPTS)
-			.map(([id]) => id);
-		bodyAttemptsRef.current = new Map();
-		requestItemBodiesRef.current(failed);
-	}, []);
-
 	const applySeed = useCallback(
 		(seed: Seed, merge: boolean, arrived: readonly Envelope[] = []) => {
 			const requested = requestedBodiesRef.current;
 			requestedBodiesRef.current = new Set();
-			bodyQueueRef.current = [];
 			bodyAttemptsRef.current = new Map();
 			seedGenerationRef.current += 1;
-			if (seed.kind === "outline") {
+			seededRef.current = true;
+			if (seed.kind === "whole") {
 				nextBeforeRef.current = null;
 				setHasOlder(false);
 				const seeded = reduceMany(
@@ -616,7 +623,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		setHasOlder(false);
 		let loaded = false;
 		let missedEvents = false;
-		let resumeFrom = cached?.cursor ?? null;
 		nextBeforeRef.current = null;
 		pendingRef.current = [];
 
@@ -630,28 +636,26 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		let readyWhileLoading = false;
 		const retry = (attempt: number) => {
 			if (readyWhileLoading) {
-				load(0);
+				readyWhileLoading = false;
+				void seed(attempt + 1);
 				return;
 			}
 			retryAttempt = attempt;
-			cancelRetry = waitRef.current(() => {
-				retryAttempt = null;
-				cancelRetry = null;
-				if (!cancelled) load(attempt + 1);
-			}, backoffMs(attempt));
+			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
-		const hostTurnedReady = () => {
+		const retryNow = () => {
 			if (cancelled) return;
 			if (retryAttempt === null) {
 				readyWhileLoading = true;
 				return;
 			}
+			const attempt = retryAttempt;
 			retryAttempt = null;
 			cancelRetry?.();
 			cancelRetry = null;
-			load(0);
+			void seed(attempt + 1);
 		};
-		hostTurnedReadyRef.current = hostTurnedReady;
+		retryNowRef.current = retryNow;
 		let historyAttempts = 0;
 		let historyScheduled = false;
 		const scheduleHistory = () => {
@@ -691,39 +695,36 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		};
 		historyControlRef.current = historyControl;
 
-		const load = (attempt: number) => {
-			readyWhileLoading = false;
-			// Every second attempt is a full seed: a host whose stream does not open still loads over HTTP.
-			if (resumeFrom && attempt % 2 === 0) catchUp(resumeFrom, attempt);
-			else void seed(attempt);
-		};
+		const timed = timedWith(waitRef.current);
+		let sharedReadHangs = false;
 
 		const seed = async (attempt: number) => {
 			let initial: InitialLoad;
 			try {
 				initial = await fetchInitialLoad({
 					client,
+					readSession:
+						(sharedReadHangs ? null : readSessionRef.current) ??
+						client.getSession,
+					cached,
 					pageSize,
-					wait: waitRef.current,
-					askSessionAfterMs: attempt === 0 ? ASK_SESSION_AFTER_MS : 0,
-					cancelled: () => cancelled,
-					hostTurnedReady: () => readyWhileLoading,
+					timed,
 				});
-			} catch {
+			} catch (error) {
 				if (cancelled) return;
+				if (error instanceof TimedOutError) sharedReadHangs = true;
 				setConnection("closed");
 				retry(attempt);
 				return;
 			}
 			if (cancelled) return;
-			const { seed, answer } = initial;
+			const { seed: loadedSeed, answer } = initial;
 			let seeded: SessionSnapshot | null = null;
-			if (seed) {
+			if (loadedSeed) {
 				seeded = applySeed(
-					cached ? withCachedBodies(seed, cached) : seed,
+					cached ? withCachedBodies(loadedSeed, cached) : loadedSeed,
 					false,
 				);
-				if (seeded) confirmSeeded(outbox, seeded);
 			} else if (!answer?.session) {
 				forgetSnapshot(client.sessionId);
 				setSnapshot(emptySnapshot());
@@ -736,116 +737,36 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					withSessionRow(otherEpoch ? emptySnapshot() : prev, row),
 				);
 			}
-			loaded = seed !== null;
+			loaded = loadedSeed !== null;
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? answer?.cursor ?? null);
-			if (!seed && answer?.session) scheduleHistory();
-		};
-
-		const onEnvelope = (envelope: Envelope) => {
-			if (!isResetEnvelope(envelope)) enqueue(envelope);
-		};
-		const onReset = () => {
-			missedEvents = true;
-			void resync(true);
-		};
-		const onStatusChange = (next: StreamStatus) => {
-			if (cancelled) return;
-			connectedRef.current = next === "open" ? client : null;
-			setConnection(next);
+			if (!loadedSeed && answer?.session) scheduleHistory();
 		};
 		const subscribe = (since: Cursor | null) => {
 			stream = client.subscribe({
 				deltas,
 				since,
-				onEnvelope,
-				onReset,
-				onStatusChange,
-			});
-		};
-
-		let cancelDialTimeout: (() => void) | null = null;
-		const catchUp = (since: Cursor, attempt: number) => {
-			let phase: "dialing" | "answering" | "streaming" | "ended" = "dialing";
-			let openedAt = 0;
-			let replayedChars = 0;
-			const end = () => {
-				phase = "ended";
-				cancelDialTimeout?.();
-				cancelDialTimeout = null;
-				connectedRef.current = null;
-				stream?.close();
-				stream = null;
-			};
-			const dialFailed = () => {
-				if (cancelled || phase !== "dialing") return;
-				end();
-				setConnection("closed");
-				retry(attempt);
-			};
-			const seedInFull = () => {
-				end();
-				cancelFlushRef.current?.();
-				cancelFlushRef.current = null;
-				pendingRef.current = [];
-				resumeFrom = null;
-				loaded = false;
-				setStatus("loading");
-				setConnection("connecting");
-				load(0);
-			};
-			cancelDialTimeout = waitRef.current(dialFailed, SEED_TIMEOUT_MS);
-			stream = client.subscribe({
-				deltas,
-				since,
 				onEnvelope: (envelope) => {
-					if (phase === "ended" || isResetEnvelope(envelope)) return;
-					phase = "streaming";
-					if (isDurableEnvelope(envelope) && envelope.ts <= openedAt) {
-						replayedChars += JSON.stringify(envelope).length;
-						if (replayedChars > MAX_REPLAY_CHARS) {
-							seedInFull();
-							return;
-						}
-					}
-					onEnvelope(envelope);
+					if (!isResetEnvelope(envelope)) enqueue(envelope);
 				},
 				onReset: () => {
-					if (phase === "answering") seedInFull();
-					else onReset();
+					missedEvents = true;
+					void resync(true);
 				},
 				onStatusChange: (next) => {
-					if (cancelled || phase === "ended") return;
-					if (phase === "dialing" && next === "closed") {
-						dialFailed();
-						return;
-					}
-					if (phase === "dialing" && next === "open") {
-						phase = "answering";
-						openedAt = Date.now();
-						cancelDialTimeout?.();
-						cancelDialTimeout = null;
-						loaded = true;
-						// The deltas missed since the cursor are gone, so live text cannot continue.
-						setSnapshot((prev) => ({ ...prev, liveStreams: new Map() }));
-						retryFailedBodies();
-						setStatus("ready");
-					}
-					onStatusChange(next);
+					if (cancelled) return;
+					connectedRef.current = next === "open" ? client : null;
+					setConnection(next);
 				},
 			});
 		};
-
 		if (primed) {
-			const seeded = applySeed({ kind: "outline", snapshot: primed }, false);
+			const seeded = applySeed({ kind: "whole", snapshot: primed }, false);
 			loaded = true;
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? null);
 		} else {
-			if (cached && resumeFrom) {
-				applySeed({ kind: "outline", snapshot: cached }, false);
-			}
-			load(0);
+			void seed(0);
 		}
 
 		return () => {
@@ -861,28 +782,17 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				);
 			}
 			cancelled = true;
-			if (hostTurnedReadyRef.current === hostTurnedReady) {
-				hostTurnedReadyRef.current = null;
-			}
+			if (retryNowRef.current === retryNow) retryNowRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
 			seedGenerationRef.current += 1;
+			seededRef.current = false;
 			cancelRetry?.();
-			cancelDialTimeout?.();
 			cancelFlushRef.current?.();
 			cancelFlushRef.current = null;
 			pendingRef.current = [];
 			stream?.close();
 		};
-	}, [
-		client,
-		deltasKey,
-		pageSize,
-		enqueue,
-		resync,
-		applySeed,
-		outbox,
-		retryFailedBodies,
-	]);
+	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
 		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {

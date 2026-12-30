@@ -8,8 +8,6 @@ import { createSessionClient } from "@superset/chat/client";
 import { useChatSession } from "@superset/chat/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-// React keeps the timers it loads with; loaded after registerDom, they die with this file's window.
-import "react-dom/client";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 import { useChatLiveness } from "./useChatLiveness";
 
@@ -74,15 +72,16 @@ function openChat(
 		createSocket: host.createSocket,
 	});
 	return renderHook(
-		(props: { connection: number }) => ({
-			chat: useChatSession({ client }),
-			liveness: useChatLiveness({
+		(props: { connection: number }) => {
+			const liveness = useChatLiveness({
 				transport: host.transport,
 				hostUrl: HOST_URL,
 				sessionId,
 				connection: props.connection,
-			}),
-		}),
+			});
+			const chat = useChatSession({ client, readSession: liveness.read });
+			return { chat, liveness };
+		},
 		{
 			initialProps: { connection: 0 },
 			wrapper: ({ children }: { children: ReactNode }) => (

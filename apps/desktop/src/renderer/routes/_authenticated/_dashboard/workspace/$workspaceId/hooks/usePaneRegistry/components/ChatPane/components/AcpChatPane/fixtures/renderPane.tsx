@@ -21,10 +21,7 @@ import type { AcpChatPane } from "../AcpChatPane";
 const MACHINE_ID = "machine-1";
 export const WORKSPACE_ID = "workspace-1";
 /** Other suites mark chats reopened in a store the whole run shares, so this one is used only here. */
-export let CHAT_ID: string = crypto.randomUUID();
-export function renewChatId(): void {
-	CHAT_ID = crypto.randomUUID();
-}
+export const CHAT_ID = "acp-chat-pane-test-chat";
 
 function emptyCollections(): CollectionsContextType {
 	const collections = new Map<string, unknown>();
