@@ -69,6 +69,9 @@ const defaultWait: Wait = (callback, delayMs) => {
 };
 
 const SEED_TIMEOUT_MS = 10_000;
+const ASK_SESSION_AFTER_MS = 5_000;
+/** A replay resends full tool bodies and old versions, so past this size a full seed is the cheaper read. */
+export const MAX_REPLAY_CHARS = 200_000;
 const MAX_HISTORY_ATTEMPTS = 8;
 const MAX_BODIES_PER_REQUEST = 100;
 const MAX_BODY_ATTEMPTS = 3;
@@ -184,21 +187,62 @@ type InitialLoad =
 	| { seed: Seed; answer: null }
 	| { seed: Seed | null; answer: SessionAnswer };
 
-/** The outline carries the session's state and cursor, so the session itself is read only when it cannot. */
-async function fetchInitialLoad(
-	client: SessionClient,
-	pageSize: number | undefined,
-	timed: Timed,
-	hostTurnedReady: () => boolean,
-): Promise<InitialLoad> {
-	const outline = await fetchOutline(client, timed);
-	if (outline?.snapshot.cursor) return { seed: outline, answer: null };
-	if (!outline && hostTurnedReady()) throw new Error("host turned ready");
-	const [answer, seed] = await Promise.all([
-		timed(client.getSession()),
-		outline ?? fetchPage(client, pageSize, timed),
-	]);
-	return { seed, answer };
+/**
+ * The outline carries the session's state and cursor, so the session is asked
+ * only when the outline fails or is slow: its answer tells a slow outline from
+ * a host that is gone, which rejects.
+ */
+async function fetchInitialLoad({
+	client,
+	pageSize,
+	wait,
+	askSessionAfterMs,
+	cancelled,
+	hostTurnedReady,
+}: {
+	client: SessionClient;
+	pageSize: number | undefined;
+	wait: Wait;
+	askSessionAfterMs: number;
+	cancelled: () => boolean;
+	hostTurnedReady: () => boolean;
+}): Promise<InitialLoad> {
+	const timed = timedWith(wait);
+	let hostFailed: (cause: unknown) => void = () => {};
+	const hostGone = new Promise<never>((_, reject) => {
+		hostFailed = reject;
+	});
+	hostGone.catch(() => {});
+	let answered = false;
+	let asked: Promise<SessionAnswer> | null = null;
+	const askSession = () => {
+		if (!asked) {
+			asked = client.getSession();
+			asked.then(() => {
+				answered = true;
+			}, hostFailed);
+		}
+		return asked;
+	};
+	const cancelAsk = wait(() => {
+		if (!cancelled()) void askSession();
+	}, askSessionAfterMs);
+	const cancelDeadline = wait(() => {
+		if (!answered) hostFailed(new Error("timed out"));
+	}, SEED_TIMEOUT_MS);
+	try {
+		const outline = await Promise.race([fetchOutline(client, timed), hostGone]);
+		if (outline?.snapshot.cursor) return { seed: outline, answer: null };
+		if (!outline && hostTurnedReady()) throw new Error("host turned ready");
+		const [answer, seed] = await Promise.all([
+			Promise.race([askSession(), hostGone]),
+			outline ?? fetchPage(client, pageSize, timed),
+		]);
+		return { seed, answer };
+	} finally {
+		cancelAsk();
+		cancelDeadline();
+	}
 }
 
 function withCachedBodies(seed: Seed, cached: SessionSnapshot): Seed {
@@ -647,8 +691,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		};
 		historyControlRef.current = historyControl;
 
-		const timed = timedWith(waitRef.current);
-
 		const load = (attempt: number) => {
 			readyWhileLoading = false;
 			// Every second attempt is a full seed: a host whose stream does not open still loads over HTTP.
@@ -659,12 +701,14 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const seed = async (attempt: number) => {
 			let initial: InitialLoad;
 			try {
-				initial = await fetchInitialLoad(
+				initial = await fetchInitialLoad({
 					client,
 					pageSize,
-					timed,
-					() => readyWhileLoading,
-				);
+					wait: waitRef.current,
+					askSessionAfterMs: attempt === 0 ? ASK_SESSION_AFTER_MS : 0,
+					cancelled: () => cancelled,
+					hostTurnedReady: () => readyWhileLoading,
+				});
 			} catch {
 				if (cancelled) return;
 				setConnection("closed");
@@ -723,6 +767,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		let cancelDialTimeout: (() => void) | null = null;
 		const catchUp = (since: Cursor, attempt: number) => {
 			let phase: "dialing" | "answering" | "streaming" | "ended" = "dialing";
+			let openedAt = 0;
+			let replayedChars = 0;
 			const end = () => {
 				phase = "ended";
 				cancelDialTimeout?.();
@@ -737,6 +783,17 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				setConnection("closed");
 				retry(attempt);
 			};
+			const seedInFull = () => {
+				end();
+				cancelFlushRef.current?.();
+				cancelFlushRef.current = null;
+				pendingRef.current = [];
+				resumeFrom = null;
+				loaded = false;
+				setStatus("loading");
+				setConnection("connecting");
+				load(0);
+			};
 			cancelDialTimeout = waitRef.current(dialFailed, SEED_TIMEOUT_MS);
 			stream = client.subscribe({
 				deltas,
@@ -744,19 +801,18 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				onEnvelope: (envelope) => {
 					if (phase === "ended" || isResetEnvelope(envelope)) return;
 					phase = "streaming";
+					if (isDurableEnvelope(envelope) && envelope.ts <= openedAt) {
+						replayedChars += JSON.stringify(envelope).length;
+						if (replayedChars > MAX_REPLAY_CHARS) {
+							seedInFull();
+							return;
+						}
+					}
 					onEnvelope(envelope);
 				},
 				onReset: () => {
-					if (phase !== "answering") {
-						onReset();
-						return;
-					}
-					end();
-					resumeFrom = null;
-					loaded = false;
-					setStatus("loading");
-					setConnection("connecting");
-					load(0);
+					if (phase === "answering") seedInFull();
+					else onReset();
 				},
 				onStatusChange: (next) => {
 					if (cancelled || phase === "ended") return;
@@ -766,6 +822,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					}
 					if (phase === "dialing" && next === "open") {
 						phase = "answering";
+						openedAt = Date.now();
 						cancelDialTimeout?.();
 						cancelDialTimeout = null;
 						loaded = true;
