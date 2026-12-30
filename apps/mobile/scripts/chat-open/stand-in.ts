@@ -1,11 +1,11 @@
 /**
- * Stands in for a cloud box, for a dev API whose organization has no cloud
- * access. Its times are NOT a measurement of a real box.
+ * Stands in for a cloud box, for a dev API with or without cloud access. Its
+ * times are NOT a measurement of a real box.
  *
- * - API proxy (RELAY_PORT): passes each request to the dev API. When the API
- *   refuses `cloudWorkspace.list` or `cloudWorkspace.access`, it answers those
- *   two itself, and only for the seeded stand-in workspaces. The API's own
- *   check stays on and nothing real is reached.
+ * - API proxy (RELAY_PORT): passes each request to the dev API. For a signed-in
+ *   user it answers `cloudWorkspace.list` and `cloudWorkspace.access` itself,
+ *   and only for the seeded stand-in workspaces. The API never gets a seeded id
+ *   to wake, so nothing real is reached.
  * - Box (SANDBOX_GATE_DEV_PORT): the real chat runtime and router on a journal
  *   with the seeded chats, behind a scripted agent. Asleep, it answers 410 as
  *   the gate does.
@@ -182,8 +182,10 @@ function wake(): Promise<boolean> {
 	return waking;
 }
 
-const refusedByApi = (entry: unknown): boolean =>
-	JSON.stringify(entry ?? null).includes('"code":"FORBIDDEN"');
+const signedOut = (entry: unknown): boolean =>
+	JSON.stringify(entry ?? null).includes('"code":"UNAUTHORIZED"');
+const isStandInChat = (id: unknown): boolean =>
+	STAND_IN_CHATS.some((chat) => chat.workspaceId === id);
 const result = (value: unknown) => ({
 	result: { data: superjson.serialize(value) },
 });
@@ -254,10 +256,7 @@ async function standInFor(procedure: string, input: unknown, headers: Headers) {
 				? []
 				: listed(fields.organizationId, await userIdOf(headers)),
 		);
-	if (
-		procedure === "cloudWorkspace.access" &&
-		STAND_IN_CHATS.some((chat) => chat.workspaceId === fields.id)
-	) {
+	if (procedure === "cloudWorkspace.access" && isStandInChat(fields.id)) {
 		if (fields.wake) {
 			if (!(await wake())) return refusal("the wake failed");
 		} else {
@@ -289,6 +288,19 @@ function inputsOf(url: URL, body: string): unknown[] {
 	return entries.map((entry) => (entry as { json?: unknown } | null)?.json);
 }
 
+/** The body with an unknown id in place of each seeded one that `access` would wake. */
+function withoutSeededAccess(body: string, procedures: string[]): string {
+	if (!body || !procedures.includes("cloudWorkspace.access")) return body;
+	const parsed = JSON.parse(body);
+	const entries = procedures.length > 1 || parsed["0"] ? parsed : { 0: parsed };
+	for (const [index, procedure] of procedures.entries()) {
+		const fields = entries[index]?.json;
+		if (procedure === "cloudWorkspace.access" && isStandInChat(fields?.id))
+			fields.id = randomUUID();
+	}
+	return JSON.stringify(parsed);
+}
+
 serve({
 	hostname: "127.0.0.1",
 	port: PROXY_PORT,
@@ -312,6 +324,8 @@ serve({
 		if (!url.pathname.startsWith("/api/"))
 			return new Response(null, { status: 503 });
 		const body = await request.text();
+		const procedures =
+			url.pathname.match(/^\/api\/trpc\/(.+)$/)?.[1]?.split(",") ?? [];
 		const headers = new Headers(request.headers);
 		headers.delete("host");
 		headers.delete("content-length");
@@ -319,11 +333,9 @@ serve({
 		const response = await fetch(new URL(`${url.pathname}${url.search}`, API), {
 			method: request.method,
 			headers,
-			body: body || undefined,
+			body: withoutSeededAccess(body, procedures) || undefined,
 			redirect: "manual",
 		});
-		const procedures =
-			url.pathname.match(/^\/api\/trpc\/(.+)$/)?.[1]?.split(",") ?? [];
 		if (procedures.includes("cloudWorkspace.gateOrigin"))
 			await sleep(settings.gateMs);
 		if (
@@ -336,13 +348,13 @@ serve({
 		const inputs = inputsOf(url, body);
 		const answered = await Promise.all(
 			entries.map(async (entry, index) =>
-				refusedByApi(entry)
-					? ((await standInFor(
+				signedOut(entry)
+					? entry
+					: ((await standInFor(
 							procedures[index] ?? "",
 							inputs[index],
 							headers,
-						)) ?? entry)
-					: entry,
+						)) ?? entry),
 			),
 		);
 		const replaced = answered.some((entry, index) => entry !== entries[index]);
