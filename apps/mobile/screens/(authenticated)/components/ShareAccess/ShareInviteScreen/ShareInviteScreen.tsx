@@ -19,6 +19,7 @@ import {
 } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HeaderToolbar } from "@/lib/navigation";
+import type { ShareLoad } from "../types";
 import {
 	InviteSearchBar,
 	type InviteSearchBarHandle,
@@ -27,6 +28,7 @@ import { InviteSuggestions } from "./components/InviteSuggestions";
 
 interface ShareInviteScreenProps {
 	directory: ShareDirectory;
+	directoryLoad: ShareLoad;
 	grantees: ShareGrantee[];
 	ownerId: string | null;
 	organizationName: string;
@@ -40,6 +42,7 @@ interface ShareInviteScreenProps {
 
 export function ShareInviteScreen({
 	directory,
+	directoryLoad,
 	grantees,
 	ownerId,
 	organizationName,
@@ -161,6 +164,7 @@ export function ShareInviteScreen({
 
 			<InviteSuggestions
 				items={items}
+				load={directoryLoad}
 				searching={query !== ""}
 				organizationName={organizationName}
 				roles={roles}

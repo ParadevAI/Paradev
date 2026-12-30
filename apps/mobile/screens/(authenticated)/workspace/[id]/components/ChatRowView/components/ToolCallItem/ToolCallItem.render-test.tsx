@@ -1,18 +1,18 @@
-import { afterAll, afterEach, expect, mock, test } from "bun:test";
+import { afterAll, afterEach, expect, test } from "bun:test";
 import type { ToolCall } from "@superset/chat/protocol";
-import { createElement } from "react";
-import { mockNativeUi } from "@/lib/testing/mockNativeUi";
+import { mockNative } from "@/lib/testing/mockNative";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
-import { toolCall } from "../../fixtures";
 
 registerDom();
-mockNativeUi();
-mock.module("./components/PluginIcon", () => ({
-	hasPluginIcon: () => false,
-	PluginIcon: () => null,
-}));
 afterAll(unregisterDom);
+mockNative({
+	"@/screens/(authenticated)/workspace/[id]/components/ChatRowView/components/ToolCallItem/components/PluginIcon": {
+		hasPluginIcon: () => false,
+		PluginIcon: () => null,
+	},
+});
 const { cleanup, fireEvent, render } = await import("@testing-library/react");
+const { toolCall } = await import("../../fixtures");
 const { ToolCallItem } = await import("./ToolCallItem");
 
 afterEach(cleanup);
@@ -24,7 +24,7 @@ function header(status: ToolCall["status"]) {
 		status,
 		content: [{ type: "terminal", command: "rm -rf dist", output: "output" }],
 	});
-	return render(createElement(ToolCallItem, { item })).getByRole("button");
+	return render(<ToolCallItem item={item} />).getByRole("button");
 }
 
 test.each([

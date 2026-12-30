@@ -1,1 +1,5 @@
-export { type OrgMember, useOrgMembers } from "./useOrgMembers";
+export {
+	type OrgMember,
+	useOrgMembers,
+	useOrgMembersQuery,
+} from "./useOrgMembers";

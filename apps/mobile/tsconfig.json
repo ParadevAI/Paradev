@@ -30,7 +30,7 @@
 		"node_modules",
 		"**/*.test.ts",
 		"**/*.test.tsx",
-		"test-setup.ts",
-		"lib/testing/mockNativeUi"
+		"**/*.render-test.tsx",
+		"lib/testing/mockNative"
 	]
 }

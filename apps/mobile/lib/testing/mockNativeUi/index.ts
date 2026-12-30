@@ -1,1 +1,0 @@
-export { mockNativeUi } from "./mockNativeUi";

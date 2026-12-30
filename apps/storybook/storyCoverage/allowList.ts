@@ -126,6 +126,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders Stack.Screen. CheckDetail has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ChecksSheet`]:
 		"Renders Stack.Screen. ChecksList has stories.",
+	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/PullRequestSheetState`]:
+		"Renders Stack.Screen. HostReadState has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ReviewersSheet`]:
 		"Renders Stack.Screen. ReviewersList has stories.",
 };

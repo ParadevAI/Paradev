@@ -13,7 +13,9 @@ import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import type { GeneralAccess } from "../../../types";
+import { cn } from "@/lib/utils";
+import { ShareLoadNotice } from "../../../components/ShareLoadNotice";
+import type { GeneralAccess, ShareLoad } from "../../../types";
 import { granteeRefOf } from "../../../utils/granteeRefOf";
 import { GeneralAccessRow } from "../GeneralAccessRow";
 import { GranteeRow } from "../GranteeRow";
@@ -26,8 +28,8 @@ const PEOPLE_MAX_HEIGHT = 0.42;
 export interface ShareAccessContentProps {
 	linkUrl: string | null;
 	owner: SharePerson | null;
-	/** False until the owner and grantees have loaded. */
-	loaded: boolean;
+	/** Who has access: the owner, the grantees and general access. */
+	load: ShareLoad;
 	currentUserId: string | undefined;
 	grantees: ShareGrantee[];
 	canManage: boolean;
@@ -45,7 +47,7 @@ export interface ShareAccessContentProps {
 export function ShareAccessContent({
 	linkUrl,
 	owner,
-	loaded,
+	load,
 	currentUserId,
 	grantees,
 	canManage,
@@ -103,45 +105,57 @@ export function ShareAccessContent({
 				</Pressable>
 			) : null}
 
-			<ScrollView
-				style={{ maxHeight: Math.round(height * PEOPLE_MAX_HEIGHT) }}
-				nestedScrollEnabled
-			>
-				{owner ? (
-					<OwnerRow owner={owner} isYou={owner.userId === currentUserId} />
-				) : loaded ? (
-					<Text className="text-muted-foreground py-2 text-xs">
-						{t({ message: "The owner's account no longer exists." })}
-					</Text>
-				) : null}
-				{sortGrantees(grantees).map(row)}
-			</ScrollView>
-			{loaded && !canManage ? (
-				<Text className="text-muted-foreground mt-2 text-xs">
-					{readOnlyNote}
-				</Text>
-			) : null}
+			{load.state === "ready" ? (
+				<>
+					<ScrollView
+						style={{ maxHeight: Math.round(height * PEOPLE_MAX_HEIGHT) }}
+						nestedScrollEnabled
+					>
+						{owner ? (
+							<OwnerRow owner={owner} isYou={owner.userId === currentUserId} />
+						) : (
+							<Text className="text-muted-foreground py-2 text-xs">
+								{t({ message: "The owner's account no longer exists." })}
+							</Text>
+						)}
+						{sortGrantees(grantees).map(row)}
+					</ScrollView>
+					{!canManage ? (
+						<Text className="text-muted-foreground mt-2 text-xs">
+							{readOnlyNote}
+						</Text>
+					) : null}
 
-			<View className="border-border -mx-4 mt-4 border-t px-4 pt-4">
-				<Text className="text-muted-foreground mb-1 text-[15px]">
-					{t({ message: "General access" })}
-				</Text>
-				<GeneralAccessRow
-					general={general}
-					roles={roles}
-					canManage={canManage}
-					onOpenWho={() => onOpenGeneral("who")}
-					onOpenLevel={() => onOpenGeneral("level")}
+					<View className="border-border -mx-4 mt-4 border-t px-4 pt-4">
+						<Text className="text-muted-foreground mb-1 text-[15px]">
+							{t({ message: "General access" })}
+						</Text>
+						<GeneralAccessRow
+							general={general}
+							roles={roles}
+							canManage={canManage}
+							onOpenWho={() => onOpenGeneral("who")}
+							onOpenLevel={() => onOpenGeneral("level")}
+						/>
+					</View>
+
+					{extra ? <View className="mt-3">{extra}</View> : null}
+				</>
+			) : (
+				<ShareLoadNotice
+					load={load}
+					failedMessage={t({ message: "Could not check who has access" })}
 				/>
-			</View>
-
-			{extra ? <View className="mt-3">{extra}</View> : null}
+			)}
 
 			<Pressable
 				accessibilityRole="button"
 				disabled={!linkUrl}
 				onPress={() => void copyLink()}
-				className="bg-primary mt-5 h-12 flex-row items-center justify-center gap-2 rounded-xl active:opacity-80"
+				className={cn(
+					"bg-primary mt-5 h-12 flex-row items-center justify-center gap-2 rounded-xl active:opacity-80",
+					!linkUrl && "opacity-50",
+				)}
 			>
 				<Icon
 					as={copied ? Check : Link2}

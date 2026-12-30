@@ -1405,6 +1405,9 @@ msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} ot
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} 次呼叫"
 
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# 個頁面}}"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
 
@@ -6345,6 +6348,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check who has access"
+msgstr "無法檢查誰有存取權限"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
@@ -6356,6 +6362,9 @@ msgstr "無法關閉會話"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "無法連線 {plugin}。請重試。"
+
+msgid "Could not connect GitHub"
+msgstr "無法連接 GitHub"
 
 msgid "Could not copy the link"
 msgstr "無法複製連結"
@@ -6389,6 +6398,9 @@ msgstr "無法刪除這個頁面"
 
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
+
+msgid "Could not disconnect GitHub"
+msgstr "無法斷開 GitHub 連線"
 
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
@@ -6456,6 +6468,15 @@ msgstr "無法載入儲存庫。"
 
 msgid "Could not load teams."
 msgstr "無法載入團隊。"
+
+msgid "Could not load the changes."
+msgstr "無法載入變更。"
+
+msgid "Could not load the pull requests."
+msgstr "無法載入拉取請求。"
+
+msgid "Could not load the sessions"
+msgstr "無法載入會話"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
@@ -6546,6 +6567,9 @@ msgstr "無法記錄雲端工作區"
 
 msgid "Could not record environment"
 msgstr "無法儲存環境"
+
+msgid "Could not refresh this pull request."
+msgstr "無法重新整理此拉取請求。"
 
 msgid "Could not reinstall {name}"
 msgstr "無法重新安裝 {name}"
