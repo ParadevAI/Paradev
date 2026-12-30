@@ -1,12 +1,12 @@
+import {
+	ENVIRONMENT_SETUP_PROMPT,
+	withEnvironmentSetupSkill,
+} from "@superset/shared/environment-setup-prompt";
 import { cn } from "@superset/ui/utils";
 import { env } from "renderer/env.renderer";
 import { authClient } from "renderer/lib/auth-client";
 import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
-import {
-	ENVIRONMENT_SETUP_PROMPT,
-	withEnvironmentSetupSkill,
-} from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { setupNotice } from "../../utils/setupNotice";
 

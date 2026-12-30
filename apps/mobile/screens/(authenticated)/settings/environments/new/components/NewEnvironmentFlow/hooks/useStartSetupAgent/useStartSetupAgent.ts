@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { environmentSetupAgentPrompt } from "@superset/shared/environment-setup-prompt";
 import { env } from "@/lib/env";
 import {
 	DEFAULT_AGENT_ID,
@@ -6,7 +7,6 @@ import {
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
-import { environmentSetupAgentPrompt } from "../../../../utils/environmentSetupPrompt";
 
 /** Opens a workspace on the new environment, in place of this screen, with an agent that sets it up. */
 export function useStartSetupAgent() {

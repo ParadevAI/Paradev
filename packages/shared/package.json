@@ -136,6 +136,10 @@
 			"types": "./src/public-env.ts",
 			"default": "./src/public-env.ts"
 		},
+		"./environment-setup-prompt": {
+			"types": "./src/environment-setup-prompt.ts",
+			"default": "./src/environment-setup-prompt.ts"
+		},
 		"./environment-secrets": {
 			"types": "./src/environment-secrets.ts",
 			"default": "./src/environment-secrets.ts"

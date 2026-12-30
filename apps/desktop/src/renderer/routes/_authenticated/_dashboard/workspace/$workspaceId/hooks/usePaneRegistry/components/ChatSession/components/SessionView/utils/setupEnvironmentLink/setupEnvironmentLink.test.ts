@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { environmentSetupAgentPrompt } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
+import { environmentSetupAgentPrompt } from "@superset/shared/environment-setup-prompt";
 import { setupEnvironmentId } from "./setupEnvironmentLink";
 
 const WEB = "https://app.superset.sh";
