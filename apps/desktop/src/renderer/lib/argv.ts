@@ -39,7 +39,9 @@ function splitLeadingEnvAssignments(tokens: string[]): {
 export function joinCommandArgs(command: string, args: string[]): string {
 	const tokens = command.length === 0 ? args : [command, ...args];
 	if (tokens.length === 0) return "";
-	return tokens.map(quoteShellToken).join(" ");
+	// Called through an arrow: map's index argument would otherwise land in
+	// quoteShellToken's `quoting` parameter.
+	return tokens.map((token) => quoteShellToken(token)).join(" ");
 }
 
 /**
@@ -61,7 +63,7 @@ export function parseCommandString(input: string): {
 /** Format a bare argv array (no leading executable). */
 export function joinArgs(args: string[]): string {
 	if (args.length === 0) return "";
-	return args.map(quoteShellToken).join(" ");
+	return args.map((arg) => quoteShellToken(arg)).join(" ");
 }
 
 /**
