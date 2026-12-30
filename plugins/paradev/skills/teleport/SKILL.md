@@ -1,8 +1,8 @@
 ---
 name: teleport
-description: Move (teleport) a Paradev (formerly Superset) workspace and its Claude chats from a computer to the cloud or to another computer, after the user agrees. Use when the user asks to move, teleport, or hand off a workspace or this session to the cloud or another machine, or when work must continue after their computer sleeps or closes.
-argument-hint: where the workspace goes (cloud, or a computer)
-allowed-tools: Bash(superset workspaces move-status:*) Bash(paradev workspaces move-status:*) Bash(superset workspaces get:*) Bash(paradev workspaces get:*) Bash(superset workspaces list:*) Bash(paradev workspaces list:*) Bash(superset hosts list:*) Bash(paradev hosts list:*) Bash(superset environments list:*) Bash(paradev environments list:*)
+description: Move (teleport) a Paradev (formerly Superset) workspace and its Claude chats from a computer to the cloud or to another computer, or move one chat into a workspace of another project, after the user agrees. Use when the user asks to move, teleport, or hand off a workspace or this session to the cloud, another machine, or another project or workspace, or when work must continue after their computer sleeps or closes.
+argument-hint: where the workspace or the chat goes (cloud, a computer, or a workspace)
+allowed-tools: Bash(superset workspaces move-status:*) Bash(paradev workspaces move-status:*) Bash(superset workspaces get:*) Bash(paradev workspaces get:*) Bash(superset workspaces list:*) Bash(paradev workspaces list:*) Bash(superset hosts list:*) Bash(paradev hosts list:*) Bash(superset environments list:*) Bash(paradev environments list:*) Bash(superset sessions list:*) Bash(paradev sessions list:*)
 ---
 
 # Teleport a workspace
@@ -20,6 +20,7 @@ Use the Paradev MCP tools when they are in your tool list, else the CLI:
 | Cloud environments | `environments_list` | `environments list` |
 | Move | `workspaces_move` with `confirm: true` | `workspaces move --yes` |
 | Follow the move | `workspaces_move_status` | `workspaces move-status` |
+| Move one chat to another workspace | `sessions_move` with `confirm: true` | `sessions move --yes` |
 
 ## What a move does
 
@@ -155,3 +156,30 @@ If you do not run in a chat of the moved workspace (you run in a terminal, or yo
 - Report the new workspace and its link.
 - If the user wants an agent to continue there, start one with the `paradev:orchestrate` skill: `paradev agents create --workspace <toWorkspaceId> --agent claude --prompt "..."`, with `--host <toHostId>` for a computer.
 - Do not archive or delete the old workspace unless the user asks.
+
+## Move one chat to another workspace
+
+Use this when the user wants a conversation to continue in another project or another workspace, and the files must stay where they are. To move the files too, move the workspace (steps 1 to 7).
+
+What it does. Tell the user these facts when you ask:
+
+- One chat moves, with its history, into a workspace that exists. That workspace can be of another project, on the same computer or on another of the user's computers.
+- No files move, and nothing is pushed to GitHub. The other chats and the terminals of the workspace that the chat leaves go on.
+- The agent in the chat gets two minutes to end its turn, then the move stops it. A new message from the user in that time cancels the move. Subagents that are still at work make it fail.
+- The chat is closed in the workspace that it leaves, with a note that says where it went.
+
+What cannot move: a chat of an agent other than Claude, a chat in a cloud workspace, and a chat into a cloud workspace. The move does not make a workspace: if the user wants a new one, make it first with the `paradev:orchestrate` skill.
+
+```bash
+paradev sessions list --workspace <workspace-id> --local --json   # the chats of a workspace: id, title, status
+paradev workspaces list --local --json                            # workspaces to move into: id, name, projectName
+paradev sessions move --local --workspace <workspace-id> --session <session-id> --to-workspace <workspace-id> --continue-with "<what is left>" --yes
+paradev sessions move --local --workspace <workspace-id> --session <session-id> --to-workspace <workspace-id> --to-host <host-id> --yes
+```
+
+1. Find the chat and the workspace it goes to. Your own chat is in `sessions list` for `$SUPERSET_WORKSPACE_ID`. If you cannot tell which chat is yours, ask the user. If the user did not say which workspace it goes to, ask.
+2. Ask the user, as in step 2, with the facts above. Pass `--yes` (MCP: `confirm: true`) only after the answer.
+3. If the chat is yours, get to a safe point as in step 3, then run the command and end your turn as in step 4. `--continue` and `--continue-with` work as they do for a workspace.
+4. Follow the move with `paradev workspaces move-status <workspace-id>`, with the ID of the workspace that the chat left. A failed move leaves the chat where it was.
+
+When a message starts you again after your chat moved, you are in the other workspace. Its files are not the ones you worked on, and they can be of another project. Run `paradev workspaces get --local --json` and `git status` before you act. Do not continue with file paths from before the move unless you check that they are there. If the task needs changes from the workspace that you left, they must come through git: ask the user.
