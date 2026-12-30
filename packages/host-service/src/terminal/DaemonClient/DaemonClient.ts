@@ -109,7 +109,9 @@ export class DaemonClient {
 		this.socket = socket;
 		socket.on("data", (chunk) => this.onData(chunk));
 		socket.on("close", () => this.onClose());
-		socket.on("error", (err) => this.onClose(err));
+		socket.on("error", (err) =>
+			this.onClose(new DaemonUnavailableError(err.message)),
+		);
 		try {
 			await this.handshake();
 		} catch (err) {

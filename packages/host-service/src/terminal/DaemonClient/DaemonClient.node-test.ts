@@ -405,6 +405,25 @@ test("adoption flow: client A opens, drops, client B finds + subscribes-with-rep
 	await b.dispose();
 });
 
+test("a socket error during replay is typed DaemonUnavailableError", async () => {
+	const c = new DaemonClient({ socketPath: sockPath });
+	await c.connect();
+	c.subscribe(
+		"replay-socket-error",
+		{ replay: true },
+		{ onOutput() {}, onExit() {} },
+	);
+	const rejected = assert.rejects(
+		c.waitForReplay("replay-socket-error"),
+		DaemonUnavailableError,
+	);
+	(c as unknown as { socket: net.Socket }).socket.destroy(
+		new Error("write EPIPE"),
+	);
+	await rejected;
+	await c.dispose();
+});
+
 test("open rejects with DaemonUnavailableError when the daemon dies mid-request", async () => {
 	// Fake daemon: completes the handshake, then never answers `open` — the
 	// socket dying underneath the pending request must classify as
