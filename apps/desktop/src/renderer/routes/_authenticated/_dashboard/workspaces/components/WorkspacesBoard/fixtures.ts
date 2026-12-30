@@ -33,7 +33,7 @@ function pullRequest(
 	};
 }
 
-export function boardWorkspace(
+function boardWorkspace(
 	overrides: Pick<AccessibleV2Workspace, "id" | "name"> &
 		Partial<AccessibleV2Workspace>,
 ): AccessibleV2Workspace {
