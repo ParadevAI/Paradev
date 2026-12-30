@@ -1,4 +1,10 @@
-import type { DurableEvent, Item, ToolCall, Turn } from "../../protocol";
+import type {
+	ApprovalRequest,
+	DurableEvent,
+	Item,
+	ToolCall,
+	Turn,
+} from "../../protocol";
 import { normalizeStoredItem } from "../mcpTool/mcpTool";
 import { hasOmittedBody } from "../outline";
 import {
@@ -85,8 +91,10 @@ function eventKey(event: DurableEvent): string {
 /** Nothing about it changes any more, so a page kept from before still shows it right. */
 function isSettled({ event }: StoredEnvelope): boolean {
 	if (event.type === "turn") return (event.turn as Turn).status !== "running";
+	if (event.type !== "item") return true;
+	if (event.item.kind === "approval_request")
+		return (event.item as ApprovalRequest).status !== "pending";
 	return (
-		event.type !== "item" ||
 		event.item.kind !== "tool_call" ||
 		(event.item as ToolCall).status !== "running"
 	);
@@ -122,19 +130,21 @@ export function withLoadedOlder(
 			: envelope;
 	});
 	const cut = fresh.nextBeforeSeq;
-	const older =
-		cut !== null && kept.envelopes.some(({ cursor }) => cursor.seq >= cut)
-			? kept.envelopes.filter(({ cursor }) => cursor.seq < cut)
-			: [];
+	const older = kept.envelopes.filter(
+		({ cursor, event }) =>
+			cut !== null && cursor.seq < cut && !reread.has(eventKey(event)),
+	);
 	const joins =
-		older.length > 0 &&
-		older.every(
-			(envelope) => isSettled(envelope) || reread.has(eventKey(envelope.event)),
-		);
+		cut !== null &&
+		(kept.nextBeforeSeq === null || kept.nextBeforeSeq <= cut) &&
+		kept.envelopes.some(({ cursor }) => cursor.seq >= cut) &&
+		older.every(isSettled);
 	return storedChat(
 		fresh.chatSessionId,
 		fresh.epoch,
-		joins ? [...older, ...newest] : newest,
+		joins
+			? [...older, ...newest].sort((a, b) => a.cursor.seq - b.cursor.seq)
+			: newest,
 		joins ? kept.nextBeforeSeq : cut,
 	);
 }

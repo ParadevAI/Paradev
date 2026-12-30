@@ -239,3 +239,62 @@ test("older pages with a call that still ran are read again, not kept", async ()
 	expect(ids(reread)).toEqual(["c2", "c3"]);
 	expect(reread.nextBeforeSeq).toBe(2);
 });
+
+const turn = (seq: number, version = seq) => ({
+	seq,
+	version,
+	event: {
+		type: "turn",
+		turn: { id: `t${seq}`, status: "completed", startedAtMs: seq },
+	} as DurableEvent,
+});
+
+test("a reread holds a turn that began before it once, at its place", async () => {
+	const kept = await chatOf([turn(1), call(2, 2), turn(3), call(4, 4)]);
+	const page = () => chatOf([turn(1, 9), call(4, 4), call(5, 5)], 4);
+	const reread = withLoadedOlder(
+		await page(),
+		withLoadedOlder(await page(), kept),
+	);
+	expect(reread.envelopes.map(({ cursor }) => cursor.seq)).toEqual([
+		1, 2, 3, 4, 5,
+	]);
+	expect(reread.envelopes[0]?.version).toBe(9);
+	expect(reread.nextBeforeSeq).toBeNull();
+});
+
+test("a reread that goes further back than the copy starts where the reread does", async () => {
+	const kept = await chatOf([turn(1), call(4, 4)], 4);
+	const reread = withLoadedOlder(
+		await chatOf([turn(1), call(3, 3), call(4, 4)], 3),
+		kept,
+	);
+	expect(ids(reread)).toEqual(["c3", "c4"]);
+	expect(reread.nextBeforeSeq).toBe(3);
+});
+
+test("older pages with an approval that still waited are read again, not kept", async () => {
+	const approval = (status: string) => ({
+		seq: 1,
+		version: 1,
+		event: {
+			type: "item",
+			turnId: "t1",
+			item: {
+				id: "approval",
+				kind: "approval_request",
+				targetItemId: null,
+				title: "Sign in",
+				startedAtMs: 1,
+				status,
+			},
+		} as DurableEvent,
+	});
+	const page = () => chatOf([call(2, 2), call(3, 3)], 2);
+	const keptWith = async (status: string) =>
+		withLoadedOlder(await page(), await chatOf([approval(status), call(2, 2)]));
+	expect(ids(await keptWith("answered"))).toEqual(["approval", "c2", "c3"]);
+	const reread = await keptWith("pending");
+	expect(ids(reread)).toEqual(["c2", "c3"]);
+	expect(reread.nextBeforeSeq).toBe(2);
+});
