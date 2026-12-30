@@ -42,7 +42,7 @@ export function RunningTasks({
 				return (
 					<View
 						className={cn(
-							"flex-row items-center gap-3 py-2.5",
+							"flex-row flex-wrap items-center gap-3 py-2.5",
 							pending && "opacity-50",
 						)}
 						key={task.id}
@@ -54,7 +54,7 @@ export function RunningTasks({
 								subagent ? "text-sky-500" : "text-amber-500",
 							)}
 						/>
-						<View className="min-w-0 flex-1">
+						<View className="min-w-36 flex-1">
 							<View className="flex-row items-center gap-1.5">
 								<Text
 									className={cn(
@@ -88,7 +88,7 @@ export function RunningTasks({
 								accessibilityLabel={t({ message: `Stop ${name}` })}
 								accessibilityRole="button"
 								accessibilityState={{ disabled: pending }}
-								className="rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
+								className="ml-auto rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
 								disabled={pending}
 								hitSlop={6}
 								onPress={() => stop(task.id)}
