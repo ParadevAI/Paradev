@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
 import {
+	loadOlderIntoCache,
 	loadStoredFirstPage,
 	type StoredChat,
 	withLoadedOlder,
 } from "@superset/chat/core";
 import type { DurableEvent } from "@superset/chat/protocol";
+import { QueryClient } from "@tanstack/react-query";
 import { createChatStore } from "@/lib/chat-store";
 import { memoryCacheFiles } from "@/lib/testing/memoryCacheFiles";
 import { readStoredCopy, storedCopyWriter } from "./storedCopy";
@@ -101,8 +103,29 @@ test("a copy cut to the size cap loads its older messages from the API", async (
 	const copy = readStoredCopy("c1", store);
 	expect([...(copy?.snapshot.items.keys() ?? [])]).toEqual(["m5"]);
 	expect(copy?.snapshot.cursor).toEqual(fresh.snapshot.cursor);
-	expect(copy?.nextBeforeSeq).toBe(5);
 	expect(copy?.hasOlder).toBe(true);
+
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(["c1"], copy);
+	const asked: (number | undefined)[] = [];
+	const loaded = await loadOlderIntoCache(
+		queryClient,
+		["c1"],
+		() => async (beforeSeq) => {
+			asked.push(beforeSeq);
+			const { epoch, envelopes } = await page("hi", [4]);
+			const events = envelopes.map(({ cursor, version, event }) => ({
+				seq: cursor.seq,
+				version,
+				event,
+			}));
+			return { epoch, events, nextBeforeSeq: null };
+		},
+	);
+	expect(loaded).toBe(true);
+	expect(asked).toEqual([5]);
+	const shown = queryClient.getQueryData<StoredChat>(["c1"]);
+	expect([...(shown?.snapshot.items.keys() ?? [])]).toEqual(["m4", "m5"]);
 });
 
 test("a chat the API no longer has leaves the device", async () => {
