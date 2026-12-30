@@ -64,7 +64,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 			if (answers) setConnection((count) => count + 1);
 		}
 		const liveness = useChatLiveness({
-			transport: getChatTransport(hostUrl),
+			transport: hostUrl === null ? null : getChatTransport(hostUrl),
 			hostUrl,
 			sessionId: answers ? sessionId : null,
 			connection,
@@ -74,6 +74,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const holdReplacement = useReplacementHold(hostUrl, host);
 		const resume = useCallback(
 			async (chat: { harness: string; harnessSessionId: string }) => {
+				if (hostUrl === null) throw new Error("Chat is not connected");
 				reportOpen({ resumed: true });
 				const next = await resumeChat({
 					transport: getChatTransport(hostUrl),

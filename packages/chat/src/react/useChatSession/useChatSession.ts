@@ -89,6 +89,14 @@ const MAX_BODIES_PER_REQUEST = 100;
 
 class TimedOutError extends Error {}
 
+class NoHostError extends Error {
+	constructor() {
+		super("The chat has no host yet");
+	}
+}
+
+const refuseWithoutHost = () => Promise.reject(new NoHostError());
+
 function timedWith(wait: Wait) {
 	return <T>(request: Promise<T>) =>
 		new Promise<T>((resolve, reject) => {
@@ -339,8 +347,12 @@ export const DEFAULT_DELTAS: readonly DeltaChannel[] = [
 	"background",
 ];
 
-export type UseChatSessionOptions = {
-	client: SessionClient;
+/** `client` is null while the chat has no host yet: its saved transcript shows and nothing is asked. */
+type ChatSessionSource =
+	| { client: SessionClient; sessionId?: string }
+	| { client: null; sessionId: string };
+
+export type UseChatSessionOptions = ChatSessionSource & {
 	sendEnabled?: boolean;
 	snapshotWorktree?: boolean;
 	deltas?: readonly DeltaChannel[];
@@ -431,6 +443,8 @@ function confirmEchoes(outbox: Outbox, batch: readonly Envelope[]): void {
 
 export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const client = options.client;
+	const sessionId =
+		options.client === null ? options.sessionId : options.client.sessionId;
 	const sendEnabled = options.sendEnabled ?? true;
 	const sendEnabledRef = useRef(sendEnabled);
 	sendEnabledRef.current = sendEnabled;
@@ -440,7 +454,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const deltasKey = (options.deltas ?? DEFAULT_DELTAS).join(",");
 
 	const [snapshot, setSnapshot] = useState<SessionSnapshot>(
-		() => cachedSnapshot(client.sessionId) ?? emptySnapshot(),
+		() => cachedSnapshot(sessionId) ?? emptySnapshot(),
 	);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
@@ -489,6 +503,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					connectedRef.current === client &&
 					clientRef.current === client,
 				send: async (entry) => {
+					if (!client) throw new NoHostError();
 					await client.prompt({
 						commandId: entry.commandId,
 						clientId: entry.clientId,
@@ -536,6 +551,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				maxPerRequest: MAX_BODIES_PER_REQUEST,
 				wait: (callback, delayMs) => waitRef.current(callback, delayMs),
 				read: async (itemIds, signal) => {
+					if (!client) throw new NoHostError();
 					const answer = await client.getItemBodies([...itemIds]);
 					if (signal.aborted) return [];
 					if (!answer.ok) throw new Error("The host could not read the bodies");
@@ -609,6 +625,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	const resync = useCallback(
 		async (afterReset = false): Promise<boolean> => {
+			if (!client) return false;
 			if (resyncingRef.current) {
 				if (afterReset) resyncAgainRef.current = true;
 				return false;
@@ -662,13 +679,14 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		setLoadAttempts(0);
 		setConnection("connecting");
 		loadGenerationRef.current += 1;
-		const primed = takePrimedSnapshot(client.sessionId);
-		const cached = cachedSnapshot(client.sessionId);
+		const primed = client && takePrimedSnapshot(sessionId);
+		const cached = cachedSnapshot(sessionId);
 		setSnapshot(cached ?? emptySnapshot());
 		setHasOlder(false);
 		setLoaded(null);
 		nextBeforeRef.current = null;
 		pendingRef.current = [];
+		if (!client) return;
 
 		let cancelRetry: (() => void) | null = null;
 		const backoffMs = (attempt: number) =>
@@ -843,6 +861,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		};
 	}, [
 		client,
+		sessionId,
 		deltasKey,
 		pageSize,
 		enqueue,
@@ -854,11 +873,12 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	const sendPrompt = useCallback(
 		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
+			if (!client) throw new NoHostError();
 			const entry = outbox.enqueue(content, steer, clientId);
 			void outbox.flush();
 			return entry;
 		},
-		[outbox],
+		[client, outbox],
 	);
 
 	const retryPrompt = useCallback(
@@ -878,7 +898,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	const loadOlder = useCallback(async () => {
 		const before = nextBeforeRef.current;
-		if (!before) return true;
+		if (!client || !before) return true;
 		nextBeforeRef.current = null;
 		const page = await client.getItems({ before, limit: pageSize });
 		if (clientRef.current !== client) return true;
@@ -900,45 +920,55 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, pageSize]);
 
 	const removeQueuedPrompt = useCallback(
-		(itemId: string) => client.removeQueuedPrompt(itemId),
+		(itemId: string) =>
+			client ? client.removeQueuedPrompt(itemId) : refuseWithoutHost(),
 		[client],
 	);
 	const steerQueuedPrompt = useCallback(
-		(itemId: string) => client.steerQueuedPrompt(itemId),
+		(itemId: string) =>
+			client ? client.steerQueuedPrompt(itemId) : refuseWithoutHost(),
 		[client],
 	);
 	const updateQueuedPrompt = useCallback(
 		(itemId: string, content: UserContent[]) =>
-			client.updateQueuedPrompt(itemId, content),
+			client ? client.updateQueuedPrompt(itemId, content) : refuseWithoutHost(),
 		[client],
 	);
 
-	const resumeQueue = useCallback(() => client.resumeQueue(), [client]);
+	const resumeQueue = useCallback(
+		() => (client ? client.resumeQueue() : refuseWithoutHost()),
+		[client],
+	);
 	const respondToUsageLimit = useCallback(
-		(action: UsageLimitAction) => client.respondToUsageLimit(action),
+		(action: UsageLimitAction) =>
+			client ? client.respondToUsageLimit(action) : refuseWithoutHost(),
 		[client],
 	);
 
 	const cancelTurn = useCallback(
 		(turnId: string, options?: { pauseQueue?: boolean }) =>
-			client.cancelTurn(turnId, options),
+			client ? client.cancelTurn(turnId, options) : refuseWithoutHost(),
 		[client],
 	);
 	const stopBackgroundTask = useCallback(
-		(taskId: string) => client.stopBackgroundTask(taskId),
+		(taskId: string) =>
+			client ? client.stopBackgroundTask(taskId) : refuseWithoutHost(),
 		[client],
 	);
 	const controlGoal = useCallback(
-		(action: ControlGoalInput["action"]) => client.controlGoal(action),
+		(action: ControlGoalInput["action"]) =>
+			client ? client.controlGoal(action) : refuseWithoutHost(),
 		[client],
 	);
 	const respondToApproval = useCallback(
 		(approvalId: string, decision: Decision) =>
-			client.respondToApproval(approvalId, decision),
+			client
+				? client.respondToApproval(approvalId, decision)
+				: refuseWithoutHost(),
 		[client],
 	);
 	const setMode = useCallback(
-		(modeId: string) => client.setMode(modeId),
+		(modeId: string) => (client ? client.setMode(modeId) : refuseWithoutHost()),
 		[client],
 	);
 
@@ -948,7 +978,9 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	const setConfigOption = useCallback(
 		(configId: string, value: string, options?: { confirm?: boolean }) =>
-			client.setConfigOption(configId, value, options),
+			client
+				? client.setConfigOption(configId, value, options)
+				: refuseWithoutHost(),
 		[client],
 	);
 

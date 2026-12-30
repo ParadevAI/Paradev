@@ -172,7 +172,8 @@ let latest: ChatSession | null = null;
 let renders = 0;
 
 function Probe(props: {
-	client: SessionClient;
+	client: SessionClient | null;
+	sessionId?: string;
 	sendEnabled?: boolean;
 	snapshotWorktree?: boolean;
 	scheduler?: FrameScheduler;
@@ -184,6 +185,7 @@ function Probe(props: {
 	renders += 1;
 	latest = useChatSession({
 		client: props.client,
+		sessionId: props.sessionId ?? "",
 		sendEnabled: props.sendEnabled,
 		snapshotWorktree: props.snapshotWorktree,
 		deltas: [],
@@ -459,6 +461,57 @@ describe("useChatSession", () => {
 		client.close();
 		await stack.runtime.dispose();
 	});
+
+	test("without a host, shows the saved chat, asks nothing and starts no timer", async () => {
+		const stack = await openedOnce();
+		const saved = cachedSnapshot(stack.sessionId);
+		const manual = createManualWait();
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const probe = (from: SessionClient | null) => (
+			<Probe
+				client={from}
+				sessionId={stack.sessionId}
+				wait={manual.wait}
+				readSession={client.getSession}
+			/>
+		);
+		const view = render(probe(null));
+		await act(async () => {});
+		expect(saved?.items.size).toBeGreaterThan(0);
+		expect(session()).toMatchObject({
+			snapshot: saved,
+			status: "loading",
+			connection: "connecting",
+			history: "loaded",
+			loadAttempts: 0,
+		});
+		expect(host.reads).toEqual([]);
+		expect(stack.server.openConnections()).toEqual([]);
+		expect(manual.delays).toEqual([]);
+
+		view.rerender(probe(client));
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(host.reads).toEqual(["getSession"]);
+		expect(session().loadAttempts).toBe(1);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("without a host, refuses a prompt and a command", async () => {
+		const view = render(<Probe client={null} sessionId="no-host" />);
+		expect(() => session().sendPrompt([{ type: "text", text: "hi" }])).toThrow(
+			"no host",
+		);
+		await expect(session().setMode("plan")).rejects.toThrow("no host");
+		expect(session().outbox).toEqual([]);
+		view.unmount();
+	});
+
 	test("a ready flip leaves a first load in flight alone", async () => {
 		const stack = await startStack();
 		const host = heldUntilReleased(stack.transport);

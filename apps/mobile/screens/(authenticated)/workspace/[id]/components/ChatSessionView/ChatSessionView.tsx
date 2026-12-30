@@ -106,7 +106,7 @@ export interface ChatSessionViewProps {
 	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
-	/** Null while a cloud box has no address: its stored rows show and its requests wait. */
+	/** Null while a cloud box has no address: its stored rows show and nothing is asked. */
 	hostUrl: string | null;
 	onOpenSession: (sessionId: string) => void;
 	onNewChat?: () => void;
@@ -163,16 +163,18 @@ export const ChatSessionView = forwardRef<
 	const reportOpen = useChatOpenReport();
 	const client = useMemo(
 		() =>
-			createChatSessionClient({
-				sessionId,
-				host: { organizationId, machineId },
-				hostUrl,
-			}),
+			hostUrl === null
+				? null
+				: createChatSessionClient({
+						sessionId,
+						host: { organizationId, machineId },
+						hostUrl,
+					}),
 		[sessionId, organizationId, machineId, hostUrl],
 	);
-	useEffect(() => () => client.close(), [client]);
+	useEffect(() => () => client?.close(), [client]);
 
-	const chat = useChatSession({ client, hostReady, readSession });
+	const chat = useChatSession({ client, sessionId, hostReady, readSession });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -341,6 +343,7 @@ export const ChatSessionView = forwardRef<
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
+			if (hostUrl === null) return;
 			showActionSheet(
 				{
 					options: [

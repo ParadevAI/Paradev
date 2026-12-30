@@ -1,5 +1,5 @@
 import type { ChatTransport } from "@superset/chat/client";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
 export interface ChatLiveness {
@@ -27,7 +27,8 @@ export function useChatLiveness({
 	sessionId,
 	connection,
 }: {
-	transport: Pick<ChatTransport, "getSession">;
+	/** Null while the chat has no host to ask. */
+	transport: Pick<ChatTransport, "getSession"> | null;
 	hostUrl: string | null;
 	sessionId: string | null;
 	connection: number;
@@ -42,14 +43,20 @@ export function useChatLiveness({
 	const request = useMemo(
 		() => ({
 			queryKey: [LIVENESS_KEY, hostUrl, sessionId, connection],
-			queryFn: () => transport.getSession({ sessionId: sessionId as string }),
 			retry: false,
 		}),
-		[transport, hostUrl, sessionId, connection],
+		[hostUrl, sessionId, connection],
+	);
+	const ask = useMemo(
+		() =>
+			transport && sessionId !== null
+				? () => transport.getSession({ sessionId })
+				: null,
+		[transport, sessionId],
 	);
 	const query = useQuery({
 		...request,
-		enabled: sessionId !== null,
+		queryFn: ask ?? skipToken,
 		staleTime: 5_000,
 		refetchOnMount: "always",
 		refetchInterval: (query) =>
@@ -58,15 +65,19 @@ export function useChatLiveness({
 	const recheck = useCallback(() => {
 		void queryClient.invalidateQueries({ queryKey: request.queryKey });
 	}, [queryClient, request]);
-	const read = useCallback(
-		() => queryClient.fetchQuery({ ...request, staleTime: 0 }),
-		[queryClient, request],
+	const read = useMemo(
+		() =>
+			ask
+				? () =>
+						queryClient.fetchQuery({ ...request, queryFn: ask, staleTime: 0 })
+				: undefined,
+		[queryClient, request, ask],
 	);
 	return {
 		check: query.isSuccess ? query.data : undefined,
 		checking: sessionId !== null && (query.isFetching || !query.isSuccess),
 		checkedAt: query.dataUpdatedAt,
 		recheck,
-		read: sessionId === null ? undefined : read,
+		read,
 	};
 }

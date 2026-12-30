@@ -102,6 +102,33 @@ function openChat(
 	};
 }
 
+test("a chat without a host is not asked for", async () => {
+	const queries = new QueryClient();
+	const shown = {} as { liveness: ReturnType<typeof useChatLiveness> };
+	function Pane() {
+		shown.liveness = useChatLiveness({
+			transport: null,
+			hostUrl: null,
+			sessionId: "chat-1",
+			connection: 0,
+		});
+		return null;
+	}
+	render(
+		<QueryClientProvider client={queries}>
+			<Pane />
+		</QueryClientProvider>,
+	);
+	await act(async () => {});
+	expect(queries.isFetching()).toBe(0);
+	expect(shown.liveness).toMatchObject({
+		check: undefined,
+		checking: true,
+		read: undefined,
+	});
+	queries.clear();
+});
+
 test("a chat open asks for the session once, and a wake asks again", async () => {
 	const host = chatHost();
 	const queries = new QueryClient();
