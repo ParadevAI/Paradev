@@ -1138,6 +1138,22 @@ describe("pending requests", () => {
 		]);
 	});
 
+	test("send in steer mode does not claim to cancel a request that is being allowed", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		const [answered, sent] = await Promise.all([
+			caller.respond({ ...chat, answer: accept }),
+			caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
+		]);
+		expect(answered.ok).toBe(true);
+		expect(sent).not.toHaveProperty("cancelledRequestIds");
+	});
+
 	test("send in steer mode cancels the request and delivers the prompt now", async () => {
 		script = { turns: [], steer: true };
 		const chat = await blockedChat([running, permission]);

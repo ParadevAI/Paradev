@@ -150,7 +150,9 @@ function formDecision(
 			);
 	}
 	const missing = fields.filter(
-		(field) => field.required && !values[field.id]?.length,
+		(field) =>
+			field.required &&
+			!(Object.hasOwn(values, field.id) && values[field.id]?.length),
 	);
 	if (missing.length > 0)
 		throw invalid(
@@ -254,11 +256,12 @@ export function requestDecision(
 				({ optionId }) => /^(decline|deny|reject)/i.test(optionId),
 			);
 		case "option": {
-			const exact =
-				options.find(({ optionId }) => optionId === answer.option) ??
-				options.find(({ label }) => label === answer.option);
-			const byLabel = options.filter((option) => named(option, answer.option));
-			const chosen = exact ?? (byLabel.length === 1 ? byLabel[0] : undefined);
+			const byId = options.find(({ optionId }) => optionId === answer.option);
+			const exact = options.filter(({ label }) => label === answer.option);
+			const byLabel = exact.length
+				? exact
+				: options.filter((option) => named(option, answer.option));
+			const chosen = byId ?? (byLabel.length === 1 ? byLabel[0] : undefined);
 			if (!chosen)
 				throw invalid(
 					item,

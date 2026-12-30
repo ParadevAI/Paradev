@@ -33,6 +33,7 @@ import { RequestError } from "./utils/requestError";
 import {
 	answerApproval,
 	decisionText,
+	isBeingAnswered,
 	respondToRequest,
 } from "./utils/respondToRequest";
 import { sessionsClientId } from "./utils/sessionsClientId";
@@ -118,7 +119,10 @@ async function sendPromptPastRequests(
 				`Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer sends the prompt now${steerCancelsAll ? " and cancels the request" : ", but a subagent's request stays open until it is answered"}.`,
 			].join("\n"),
 		});
-	for (const { id } of blocking)
+	const cancelled = blocking.filter(
+		({ id }) => !isBeingAnswered(chat, sessionId, id),
+	);
+	for (const { id } of cancelled)
 		chat.commands.respondToApproval({
 			commandId: crypto.randomUUID(),
 			sessionId,
@@ -127,8 +131,8 @@ async function sendPromptPastRequests(
 		});
 	return {
 		...sendPrompt(chat, input),
-		...(blocking.length
-			? { cancelledRequestIds: blocking.map(({ id }) => id) }
+		...(cancelled.length
+			? { cancelledRequestIds: cancelled.map(({ id }) => id) }
 			: {}),
 	};
 }

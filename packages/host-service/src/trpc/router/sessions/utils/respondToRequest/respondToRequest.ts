@@ -20,6 +20,14 @@ const SETTLE_TICKS = 50;
 /** The journal shows an answer late, so without this two callers could both win. */
 const answering = new WeakMap<ChatRuntime, Set<string>>();
 
+export function isBeingAnswered(
+	chat: ChatRuntime,
+	sessionId: string,
+	requestId: string,
+): boolean {
+	return !!answering.get(chat)?.has(`${sessionId}:${requestId}`);
+}
+
 export function decisionText(
 	item: ApprovalRequest,
 	decision: Decision | undefined,

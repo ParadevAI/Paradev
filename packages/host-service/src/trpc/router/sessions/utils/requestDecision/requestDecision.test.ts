@@ -69,6 +69,31 @@ describe("requestDecision", () => {
 		).toEqual({ type: "option", optionId: "2" });
 	});
 
+	test("an option label that two options share is refused, not guessed", () => {
+		const options = [
+			{ optionId: "1", label: "Allow", kind: "allow_always" as const },
+			{ optionId: "2", label: "Allow", kind: "allow_once" as const },
+		];
+		expect(() =>
+			requestDecision(item({ options }), { type: "option", option: "Allow" }),
+		).toThrow(/does not name one option/);
+	});
+
+	test("a required field named like an object method is still missed", () => {
+		const required: FormField = {
+			id: "constructor",
+			input: "text",
+			required: true,
+		};
+		const note: FormField = { id: "note", input: "text" };
+		expect(() =>
+			requestDecision(question(required, note), {
+				type: "form",
+				values: { note: "Hello" },
+			}),
+		).toThrow(/still needs an answer for constructor/);
+	});
+
 	test("allow for the session never picks a rule that outlasts it", () => {
 		expect(() =>
 			requestDecision(permission, { type: "accept_for_session" }),
