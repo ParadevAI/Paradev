@@ -86,6 +86,10 @@ test("the activity sheet reads a live chat's tool bodies from the host, and noth
 	await waitFor(() => expect(container.textContent).toBe("1"));
 	act(() => sheetBodies()?.request(["call"]));
 	await waitFor(() => expect(asked).toEqual([["call"]]));
+	expect(sheetBodies()).toMatchObject({
+		status: "ok",
+		retry: expect.any(Function),
+	});
 
 	unmount();
 	expect(sheetBodies()).toBeNull();

@@ -5,6 +5,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import type {
 	SessionClient,
@@ -16,8 +17,14 @@ import {
 	DEFAULT_BACKOFF_INITIAL_MS,
 	DEFAULT_BACKOFF_MAX_MS,
 } from "../../client";
-import type { OutboxEntry, PromptSteer, SessionSnapshot } from "../../core";
+import type {
+	ItemBodiesStatus,
+	OutboxEntry,
+	PromptSteer,
+	SessionSnapshot,
+} from "../../core";
 import {
+	createItemBodyRequester,
 	emptySnapshot,
 	hasOmittedBody,
 	Outbox,
@@ -79,7 +86,6 @@ const SEED_TIMEOUT_MS = 10_000;
 export const MAX_MISSED_EVENTS = 200;
 const MAX_HISTORY_ATTEMPTS = 8;
 const MAX_BODIES_PER_REQUEST = 100;
-const MAX_BODY_ATTEMPTS = 3;
 
 class TimedOutError extends Error {}
 
@@ -371,6 +377,8 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
+	itemBodiesStatus: ItemBodiesStatus;
+	retryItemBodies(): void;
 	sendPrompt(
 		content: UserContent[],
 		steer?: PromptSteer,
@@ -522,71 +530,42 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		[commit],
 	);
 
-	const requestedBodiesRef = useRef(new Set<string>());
-	const bodyQueueRef = useRef<string[]>([]);
-	const bodyFlushRef = useRef(false);
-	const bodyAttemptsRef = useRef(new Map<string, number>());
-	const seedGenerationRef = useRef(0);
-	const seededRef = useRef(false);
-	const requestItemBodiesRef = useRef<(itemIds: readonly string[]) => void>(
-		() => {},
+	const bodies = useMemo(
+		() =>
+			createItemBodyRequester({
+				maxPerRequest: MAX_BODIES_PER_REQUEST,
+				wait: (callback, delayMs) => waitRef.current(callback, delayMs),
+				read: async (itemIds, signal) => {
+					const answer = await client.getItemBodies([...itemIds]);
+					if (signal.aborted) return [];
+					if (!answer.ok) throw new Error("The host could not read the bodies");
+					setSnapshot((prev) => withItemBodies(prev, answer.items));
+					return answer.items.map(({ item }) => item.id);
+				},
+			}),
+		[client],
 	);
+	const itemBodiesStatus = useSyncExternalStore(
+		bodies.subscribe,
+		bodies.getStatus,
+		bodies.getStatus,
+	);
+	const wantedBodiesRef = useRef(new Set<string>());
+	const seededRef = useRef(false);
 
 	const requestItemBodies = useCallback(
 		(itemIds: readonly string[]) => {
-			for (const id of itemIds) {
-				if (requestedBodiesRef.current.has(id)) continue;
-				requestedBodiesRef.current.add(id);
-				if (seededRef.current) bodyQueueRef.current.push(id);
-			}
-			if (bodyFlushRef.current || bodyQueueRef.current.length === 0) return;
-			bodyFlushRef.current = true;
-			queueMicrotask(() => {
-				bodyFlushRef.current = false;
-				const queued = bodyQueueRef.current;
-				bodyQueueRef.current = [];
-				const generation = seedGenerationRef.current;
-				const current = () =>
-					clientRef.current === client &&
-					seedGenerationRef.current === generation;
-				for (let i = 0; i < queued.length; i += MAX_BODIES_PER_REQUEST) {
-					const chunk = queued.slice(i, i + MAX_BODIES_PER_REQUEST);
-					const retry = () => {
-						if (!current()) return;
-						const again: string[] = [];
-						for (const id of chunk) {
-							requestedBodiesRef.current.delete(id);
-							const attempts = (bodyAttemptsRef.current.get(id) ?? 0) + 1;
-							bodyAttemptsRef.current.set(id, attempts);
-							if (attempts < MAX_BODY_ATTEMPTS) again.push(id);
-						}
-						if (again.length === 0) return;
-						const attempt = bodyAttemptsRef.current.get(again[0] ?? "") ?? 1;
-						waitRef.current(
-							() => {
-								if (current()) requestItemBodiesRef.current(again);
-							},
-							DEFAULT_BACKOFF_INITIAL_MS * 2 ** attempt,
-						);
-					};
-					client.getItemBodies(chunk).then((result) => {
-						if (!current()) return;
-						if (!result.ok) return retry();
-						setSnapshot((prev) => withItemBodies(prev, result.items));
-					}, retry);
-				}
-			});
+			for (const id of itemIds) wantedBodiesRef.current.add(id);
+			if (seededRef.current) bodies.request(itemIds);
 		},
-		[client],
+		[bodies],
 	);
-	requestItemBodiesRef.current = requestItemBodies;
 
 	const applySeed = useCallback(
 		(seed: Seed, merge: boolean, arrived: readonly Envelope[] = []) => {
-			const requested = requestedBodiesRef.current;
-			requestedBodiesRef.current = new Set();
-			bodyAttemptsRef.current = new Map();
-			seedGenerationRef.current += 1;
+			const wanted = wantedBodiesRef.current;
+			wantedBodiesRef.current = new Set();
+			bodies.reset();
 			seededRef.current = true;
 			if (seed.kind === "whole") {
 				nextBeforeRef.current = null;
@@ -596,13 +575,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					newerThan(seed.snapshot, arrived),
 				);
 				setSnapshot(seeded);
-				const stillOmitted = [...requested].filter((id) => {
+				const stillOmitted = [...wanted].filter((id) => {
 					const stored = seeded.items.get(id);
 					return stored !== undefined && hasOmittedBody(stored.item);
 				});
-				if (stillOmitted.length > 0) {
-					requestItemBodiesRef.current(stillOmitted);
-				}
+				requestItemBodies(stillOmitted);
 				return seeded;
 			}
 			nextBeforeRef.current = seed.nextBefore;
@@ -627,7 +604,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			setSnapshot(seeded);
 			return seeded;
 		},
-		[],
+		[bodies, requestItemBodies],
 	);
 
 	const resync = useCallback(
@@ -856,7 +833,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			cancelled = true;
 			if (retryNowRef.current === retryNow) retryNowRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
-			seedGenerationRef.current += 1;
+			bodies.reset();
 			seededRef.current = false;
 			cancelRetry?.();
 			cancelFlushRef.current?.();
@@ -864,7 +841,16 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			pendingRef.current = [];
 			stream?.close();
 		};
-	}, [client, deltasKey, pageSize, enqueue, resync, applySeed, countAttempt]);
+	}, [
+		client,
+		deltasKey,
+		pageSize,
+		enqueue,
+		resync,
+		applySeed,
+		countAttempt,
+		bodies,
+	]);
 
 	const sendPrompt = useCallback(
 		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
@@ -976,6 +962,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		outbox: outboxEntries,
 		hasOlder,
 		requestItemBodies,
+		itemBodiesStatus,
+		retryItemBodies: bodies.retry,
 		sendPrompt,
 		retryPrompt,
 		discardPrompt,

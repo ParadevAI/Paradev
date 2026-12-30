@@ -7,12 +7,21 @@ export function useShownBodies(
 	{
 		snapshot,
 		requestItemBodies,
-	}: Pick<ChatSession, "snapshot" | "requestItemBodies">,
+		itemBodiesStatus,
+		retryItemBodies,
+	}: Pick<
+		ChatSession,
+		"snapshot" | "requestItemBodies" | "itemBodiesStatus" | "retryItemBodies"
+	>,
 	stored: ActivityBodies,
 ): ActivityBodies {
 	const live = useMemo(
-		() => ({ request: requestItemBodies }),
-		[requestItemBodies],
+		() => ({
+			request: requestItemBodies,
+			status: itemBodiesStatus,
+			retry: retryItemBodies,
+		}),
+		[requestItemBodies, itemBodiesStatus, retryItemBodies],
 	);
 	return snapshot.items.size > 0 ? live : stored;
 }

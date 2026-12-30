@@ -876,13 +876,10 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
-	test("re-requests a body that was in flight across a resync", async () => {
+	test("re-requests a body that was in flight across a resync, and ignores the old answer", async () => {
 		const stack = await startStack();
-		let release = () => {};
-		const hold = new Promise<void>((resolve) => {
-			release = resolve;
-		});
 		const requests: string[][] = [];
+		const releases: (() => void)[] = [];
 		const omitted = withOmittedTool(stack.transport);
 		const transport = new Proxy(omitted, {
 			get: (target, prop, receiver) =>
@@ -890,7 +887,7 @@ describe("useChatSession", () => {
 					? async (input: { sessionId: string; itemIds: string[] }) => {
 							requests.push(input.itemIds);
 							const result = await target.getItemBodies(input);
-							if (requests.length === 1) await hold;
+							await new Promise<void>((resolve) => releases.push(resolve));
 							return result;
 						}
 					: Reflect.get(target, prop, receiver),
@@ -910,15 +907,17 @@ describe("useChatSession", () => {
 			});
 		});
 		await domWaitFor(() => expect(requests).toEqual([["tool-1"], ["tool-1"]]));
+		await domWaitFor(() => expect(releases).toHaveLength(2));
+		await act(async () => {
+			releases[0]?.();
+			await Bun.sleep(5);
+		});
+		expect(session().snapshot.items.get("tool-1")?.item).toEqual(OMITTED_TOOL);
+		act(() => releases[1]?.());
 		await domWaitFor(() =>
 			expect(session().snapshot.items.get("tool-1")?.item).not.toEqual(
 				OMITTED_TOOL,
 			),
-		);
-		act(() => release());
-		await Bun.sleep(20);
-		expect(session().snapshot.items.get("tool-1")?.item).not.toEqual(
-			OMITTED_TOOL,
 		);
 		view.unmount();
 		client.close();
@@ -952,6 +951,42 @@ describe("useChatSession", () => {
 				| undefined;
 			expect(tool?.content).toEqual([{ type: "text", text: "a\nb" }]);
 		});
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("says when a tool body cannot be read, and reads it on a retry", async () => {
+		const stack = await startStack();
+		let offline = true;
+		const omitted = withOmittedTool(stack.transport);
+		const transport = new Proxy(omitted, {
+			get: (target, prop, receiver) =>
+				prop === "getItemBodies"
+					? (input: { sessionId: string; itemIds: string[] }) =>
+							offline
+								? Promise.reject(new Error("offline"))
+								: target.getItemBodies(input)
+					: Reflect.get(target, prop, receiver),
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+
+		act(() => session().requestItemBodies(["tool-1"]));
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().itemBodiesStatus).toBe("failed");
+		});
+		offline = false;
+		act(() => session().retryItemBodies());
+		await domWaitFor(() =>
+			expect(session().snapshot.items.get("tool-1")?.item).toMatchObject({
+				content: [{ type: "text", text: "a\nb" }],
+			}),
+		);
+		expect(session().itemBodiesStatus).toBe("ok");
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();

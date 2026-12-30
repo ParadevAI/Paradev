@@ -7,9 +7,13 @@ export type ItemBodiesStatus = "ok" | "failed" | "missing";
 export interface ItemBodyRequesterOptions {
 	/**
 	 * Reads the bodies and puts them where the rows read them. Resolves to the ids
-	 * that have a body now; the rest have none. A rejection is tried again.
+	 * that have a body now; the rest have none. A rejection is tried again. The
+	 * signal aborts on a reset, after which an answer must not be put anywhere.
 	 */
-	read: (itemIds: readonly string[]) => Promise<readonly string[]>;
+	read: (
+		itemIds: readonly string[],
+		signal: AbortSignal,
+	) => Promise<readonly string[]>;
 	/** The error says these bodies can never be read, as with an API that is older than the read. */
 	isFinal?: (error: unknown) => boolean;
 	maxPerRequest: number;
@@ -45,7 +49,7 @@ export function createItemBodyRequester({
 	const listeners = new Set<() => void>();
 	const waits = new Set<() => void>();
 	let queue: string[] = [];
-	let generation = 0;
+	let round = new AbortController();
 	let status: ItemBodiesStatus = "ok";
 
 	const publish = () => {
@@ -57,12 +61,12 @@ export function createItemBodyRequester({
 	};
 
 	const send = async (itemIds: readonly string[], attempt: number) => {
-		const sentIn = generation;
+		const { signal } = round;
 		let filled: ReadonlySet<string> = new Set();
 		try {
-			filled = new Set(await read(itemIds));
+			filled = new Set(await read(itemIds, signal));
 		} catch (error) {
-			if (sentIn !== generation) return;
+			if (signal.aborted) return;
 			if (!isFinal(error)) {
 				if (attempt < MAX_ATTEMPTS) {
 					const cancel = wait(
@@ -82,7 +86,7 @@ export function createItemBodyRequester({
 				return publish();
 			}
 		}
-		if (sentIn !== generation) return;
+		if (signal.aborted) return;
 		for (const id of itemIds) {
 			asked.delete(id);
 			if (!filled.has(id)) missing.add(id);
@@ -112,7 +116,8 @@ export function createItemBodyRequester({
 		request,
 		retry: () => request([...failed]),
 		reset() {
-			generation += 1;
+			round.abort();
+			round = new AbortController();
 			queue = [];
 			for (const cancel of waits) cancel();
 			waits.clear();
