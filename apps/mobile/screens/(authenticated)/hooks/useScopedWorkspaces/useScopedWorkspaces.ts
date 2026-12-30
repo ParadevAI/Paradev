@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import {
@@ -11,12 +12,14 @@ import {
 	useHostsWorkspaces,
 } from "@/hooks/useHostWorkspaces";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
+import type { QueryAnswer } from "@/lib/query";
 import { useCloudRepos } from "@/screens/(authenticated)/(home)/home/hooks/useCloudRepos";
 import {
 	type TerminalAttention,
 	type TerminalRowData,
 	useHostsTerminals,
 } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/hooks/useRefreshHostsPresence";
 import {
 	useWorkspacesFilterStore,
 	type WorkspaceSort,
@@ -32,10 +35,9 @@ import {
 	isPlaceUnreachable,
 	placeStatus,
 } from "@/screens/(authenticated)/(home)/utils/placeStatus";
+import { workspacePoolAnswer } from "@/screens/(authenticated)/(home)/utils/workspacePoolAnswer";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
-import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
-import { scopeReady } from "@/screens/(authenticated)/utils/scopeReady";
 import { orderWorkspaces } from "./utils/orderWorkspaces";
 
 interface ScopedWorkspaceDetail {
@@ -55,8 +57,9 @@ interface ScopedWorkspaces {
 	detailOf: (workspace: HostWorkspaceItem) => ScopedWorkspaceDetail;
 	projectNamesById: ReadonlyMap<string, string>;
 	terminalsByWorkspace: ReadonlyMap<string, TerminalRowData[]>;
-	/** Every place in scope answered or failed. An empty list before that is not "none". */
-	isReady: boolean;
+	/** Whether every list in scope could be read. An empty list is "none" only when answered. */
+	answer: QueryAnswer;
+	retry: () => void;
 }
 
 /**
@@ -77,23 +80,18 @@ export function useScopedWorkspaces(options?: {
 	} = useScopeSelection();
 	const cloudScope = scope === "cloud";
 	const cloudInMulti = scope === "multi" && cloudSelected;
-	const { workspaces: hostWorkspaces, isReady: hostsReady } =
+	const { workspaces: hostWorkspaces, byHost: workspacesByHost } =
 		useHostsWorkspaces(scopeHosts);
-	const {
-		rows: activeCloud,
-		items: cloudItems,
-		isReady: cloudReady,
-	} = useCloudWorkspaceItems();
+	const activeCloudList = useCloudWorkspaceItems();
+	const { rows: activeCloud, items: cloudItems } = activeCloudList;
 	const cloudFilters = useCloudFilters();
 	const archived = cloudScope && cloudFilters.status === "archived";
-	const { workspaces: archivedCloud, isReady: archivedReady } =
-		useArchivedCloudWorkspaces({ enabled: archived });
+	const archivedCloudList = useArchivedCloudWorkspaces({ enabled: archived });
+	const { workspaces: archivedCloud } = archivedCloudList;
 	const { byHost: projectsByHost, isReady: projectsReady } =
 		useHostsProjects(scopeHosts);
 	const pinnedAt = usePinnedWorkspacesStore((state) => state.pinnedAt);
 	const { query: hostsQuery, presenceStatus } = useOrgHosts();
-	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
-	const { isLoadingOrganizations, activeOrganizationId } = useOrganizations();
 	const cloudRepos = useCloudRepos();
 	const hostsById = useMemo(
 		() => new Map(scopeHosts.map((host) => [host.machineId, host])),
@@ -215,23 +213,35 @@ export function useScopedWorkspaces(options?: {
 		],
 	);
 
-	const isReady = scopeReady({
-		filtersHydrated: hasHydrated,
-		organizationsLoading: isLoadingOrganizations,
-		hasActiveOrganization: Boolean(activeOrganizationId),
-		hostsPending: hostsQuery.isPending,
-		presencePending: presenceStatus === "pending",
-		cloudOnly: cloudScope,
-		cloudIncluded: cloudInMulti,
-		cloudReady: archived ? archivedReady : cloudReady,
-		hostsReady: hostsReady && projectsReady,
+	const answer = workspacePoolAnswer({
+		roster: cloudScope ? null : hostsQuery,
+		cloud: archived
+			? archivedCloudList
+			: cloudScope || cloudInMulti
+				? activeCloudList
+				: null,
+		hosts: scopeHosts.map((host) => ({
+			isOnline: host.isOnline,
+			state: workspacesByHost.get(host.machineId),
+		})),
+		presenceStatus,
 	});
+	const queryClient = useQueryClient();
+	const refreshPresence = useRefreshHostsPresence();
+	const retry = useCallback(() => {
+		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
+		void queryClient.invalidateQueries({
+			queryKey: ["host-service", "workspaces", "list"],
+		});
+		void refreshPresence();
+	}, [queryClient, refreshPresence]);
 
 	return {
 		workspaces,
 		detailOf,
 		projectNamesById,
 		terminalsByWorkspace,
-		isReady,
+		answer,
+		retry,
 	};
 }

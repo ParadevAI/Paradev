@@ -20,7 +20,7 @@ export function DrawerPanel({
 	const requestComposerFocus = useComposerFocusStore(
 		(state) => state.requestFocus,
 	);
-	const { workspaces, detailOf, isReady } = useScopedWorkspaces({
+	const { workspaces, detailOf, answer, retry } = useScopedWorkspaces({
 		sort: "active",
 	});
 	const { activeOrganization, isLoadingOrganizations } = useOrganizations();
@@ -55,7 +55,8 @@ export function DrawerPanel({
 	return (
 		<DrawerMenu
 			workspaces={rows}
-			loading={!isReady}
+			answer={answer}
+			onRetry={retry}
 			activeWorkspaceId={activeWorkspaceId}
 			organization={
 				isLoadingOrganizations

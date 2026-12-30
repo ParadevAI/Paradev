@@ -15,6 +15,7 @@ export function WorkspaceShareInviteScreen() {
 	return (
 		<ShareInviteScreen
 			directory={share.directory}
+			directoryLoad={share.directoryLoad}
 			grantees={sharing.data?.grantees ?? []}
 			ownerId={sharing.data?.owner?.userId ?? null}
 			organizationName={share.organizationName}

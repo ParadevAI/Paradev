@@ -1,9 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { Plus, Search } from "lucide-react-native";
 import { useMemo } from "react";
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
+import type { QueryAnswer } from "@/lib/query";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { OrganizationAvatar } from "@/screens/(authenticated)/components/OrganizationAvatar";
 import { DrawerButton } from "./components/DrawerButton";
 import { DrawerHomeRow } from "./components/DrawerHomeRow";
@@ -13,8 +16,9 @@ import { drawerItems } from "./utils/drawerItems";
 
 interface DrawerMenuProps {
 	workspaces: readonly DrawerWorkspace[];
-	/** The list has not answered yet, so an empty one is not "none". */
-	loading: boolean;
+	/** An empty list is "none" only when answered. */
+	answer: QueryAnswer;
+	onRetry: () => void;
 	activeWorkspaceId: string | null;
 	/** Null while it is not known. */
 	organization: { name?: string; logo?: string | null } | null;
@@ -27,7 +31,8 @@ interface DrawerMenuProps {
 
 export function DrawerMenu({
 	workspaces,
-	loading,
+	answer,
+	onRetry,
 	activeWorkspaceId,
 	organization,
 	onOpenWorkspace,
@@ -98,15 +103,24 @@ export function DrawerMenu({
 					);
 				}}
 				ListEmptyComponent={
-					<View className="items-center py-16">
-						{loading ? (
-							<ActivityIndicator />
-						) : (
+					answer === "loading" ? (
+						<View className="items-center py-16">
+							<Spinner />
+						</View>
+					) : answer === "failed" ? (
+						<View className="py-10">
+							<LoadFailedNotice
+								message={t({ message: "Could not load workspaces" })}
+								onRetry={onRetry}
+							/>
+						</View>
+					) : (
+						<View className="items-center py-16">
 							<Text className="text-muted-foreground text-[14px]">
 								{t({ message: "No workspaces yet" })}
 							</Text>
-						)}
-					</View>
+						</View>
+					)
 				}
 			/>
 			<View className="min-h-11 flex-row items-center px-4 pt-2">

@@ -56,7 +56,8 @@ const meta = {
 	],
 	args: {
 		workspaces: WORKSPACES,
-		loading: false,
+		answer: "answered",
+		onRetry: action("retry"),
 		activeWorkspaceId: "ws_drawer",
 		organization: { name: "Acme", logo: LOGO_IMAGE },
 		onOpenWorkspace: action("openWorkspace"),
@@ -80,7 +81,11 @@ export const NothingPinned: Story = {
 };
 
 export const Loading: Story = {
-	args: { workspaces: [], loading: true, organization: null },
+	args: { workspaces: [], answer: "loading", organization: null },
+};
+
+export const Failed: Story = {
+	args: { workspaces: [], answer: "failed" },
 };
 
 export const Empty: Story = {

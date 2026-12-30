@@ -521,10 +521,6 @@ msgstr "{0} non è un repository in cui è installata la GitHub App"
 msgid "{0} is not running."
 msgstr "{0} non è in esecuzione."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} è offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} è sul piano Free. {appName} Mobile è disponibile per le organizzazioni con piano Pro."
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {Modificato anche in questo workspace: # file}
 
 msgid "{own} of {total} calls"
 msgstr "{own} di {total} chiamate"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# pagina} other {# pagine}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} può leggere e modificare i dati del tuo account {pluginLabel} a tuo nome, anche nelle versioni future di questa pagina. Può inviare ciò che legge ad altri siti web. Consenti solo le pagine di cui ti fidi."
@@ -4401,8 +4400,14 @@ msgstr "Puoi standardizzare i tooltip in tutta l'app?"
 msgid "can’t check"
 msgstr "impossibile verificare"
 
+msgid "Can’t check"
+msgstr "Impossibile controllare"
+
 msgid "Can’t check {hostName}"
 msgstr "Impossibile controllare {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Impossibile controllare l’host di questo workspace"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Impossibile comprimere la sezione del workspace corrente"
@@ -6345,6 +6350,9 @@ msgstr "Impossibile cambiare chi riceve questo plugin"
 msgid "Could not change who has access"
 msgstr "Impossibile modificare chi ha accesso"
 
+msgid "Could not check who has access"
+msgstr "Impossibile verificare chi ha accesso"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Impossibile verificare il tuo piano. Controlla la connessione e riprova."
 
@@ -6356,6 +6364,9 @@ msgstr "Impossibile chiudere la sessione"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Impossibile connettere {plugin}. Riprova."
+
+msgid "Could not connect GitHub"
+msgstr "Impossibile collegare GitHub"
 
 msgid "Could not copy the link"
 msgstr "Impossibile copiare il link"
@@ -6389,6 +6400,9 @@ msgstr "Impossibile eliminare questa pagina"
 
 msgid "Could not disable plugin"
 msgstr "Impossibile disattivare il plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Impossibile scollegare GitHub"
 
 msgid "Could not download {names}."
 msgstr "Impossibile scaricare {names}."
@@ -6424,6 +6438,12 @@ msgstr "Impossibile caricare le chiavi API."
 msgid "Could not load billing."
 msgstr "Impossibile caricare la fatturazione."
 
+msgid "Could not load branches"
+msgstr "Impossibile caricare i branch"
+
+msgid "Could not load chats"
+msgstr "Impossibile caricare le chat"
+
 msgid "Could not load environments"
 msgstr "Impossibile caricare gli ambienti"
 
@@ -6451,11 +6471,23 @@ msgstr "Impossibile caricare i plugin. Controlla la connessione e riprova."
 msgid "Could not load presets from the host"
 msgstr "Impossibile caricare i preset dall'host"
 
+msgid "Could not load projects"
+msgstr "Impossibile caricare i progetti"
+
 msgid "Could not load repositories."
 msgstr "Impossibile caricare i repository."
 
 msgid "Could not load teams."
 msgstr "Impossibile caricare i team."
+
+msgid "Could not load the changes."
+msgstr "Impossibile caricare le modifiche."
+
+msgid "Could not load the pull requests."
+msgstr "Impossibile caricare le pull request."
+
+msgid "Could not load the sessions"
+msgstr "Impossibile caricare le sessioni"
 
 msgid "Could not load this diff"
 msgstr "Impossibile caricare questo diff"
@@ -6465,6 +6497,9 @@ msgstr "Impossibile caricare questo file."
 
 msgid "Could not load this pull request."
 msgstr "Impossibile caricare questa pull request."
+
+msgid "Could not load workspaces"
+msgstr "Impossibile caricare i workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Impossibile caricare gli account dei tuoi agenti."
@@ -6546,6 +6581,9 @@ msgstr "Impossibile registrare il workspace cloud"
 
 msgid "Could not record environment"
 msgstr "Impossibile salvare l'ambiente"
+
+msgid "Could not refresh this pull request."
+msgstr "Impossibile aggiornare questa pull request."
 
 msgid "Could not reinstall {name}"
 msgstr "Impossibile reinstallare {name}"
@@ -12640,9 +12678,6 @@ msgstr "caricare le impostazioni degli agenti"
 
 msgid "Load diff"
 msgstr "Carica il diff"
-
-msgid "Load earlier messages"
-msgstr "Carica i messaggi precedenti"
 
 msgid "Load more"
 msgstr "Carica altri"

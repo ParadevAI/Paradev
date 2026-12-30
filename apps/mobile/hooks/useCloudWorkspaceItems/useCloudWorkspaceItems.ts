@@ -62,6 +62,8 @@ export interface CloudWorkspaceItemsValue {
 	cache: HostWorkspacesCacheOps;
 	/** True once the cloud list answered. */
 	isReady: boolean;
+	/** The cloud list could not be read and nothing is saved. */
+	failed: boolean;
 }
 
 /**
@@ -73,6 +75,7 @@ export function useCloudWorkspaceItems(): CloudWorkspaceItemsValue {
 	const {
 		workspaces: cloudRows,
 		isReady,
+		failed,
 		organizationId,
 	} = useCloudWorkspaces();
 
@@ -111,5 +114,5 @@ export function useCloudWorkspaceItems(): CloudWorkspaceItemsValue {
 		};
 	}, [queryClient, organizationId]);
 
-	return { items, rows: cloudRows, cache, isReady };
+	return { items, rows: cloudRows, cache, isReady, failed };
 }

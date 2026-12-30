@@ -521,10 +521,6 @@ msgstr "{0} không phải là kho lưu trữ đã cài đặt GitHub App"
 msgid "{0} is not running."
 msgstr "{0} chưa chạy."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} đang ngoại tuyến"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} đang dùng gói Free. {appName} Mobile chỉ dành cho tổ chức dùng gói Pro."
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {Cũng thay đổi trong workspace này: # t�
 
 msgid "{own} of {total} calls"
 msgstr "{own} trên {total} lượt gọi"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# trang}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} có thể thay bạn đọc và thay đổi dữ liệu trong tài khoản {pluginLabel} của bạn, kể cả trong các phiên bản sau của trang này. Trang có thể gửi những gì nó đọc được đến các trang web khác. Chỉ cho phép những trang bạn tin tưởng."
@@ -4401,8 +4400,14 @@ msgstr "Bạn chuẩn hóa tooltip trên toàn ứng dụng được không?"
 msgid "can’t check"
 msgstr "không thể kiểm tra"
 
+msgid "Can’t check"
+msgstr "Không thể kiểm tra"
+
 msgid "Can’t check {hostName}"
 msgstr "Không thể kiểm tra {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Không thể kiểm tra host của workspace này"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Không thể thu gọn mục của workspace hiện tại"
@@ -6345,6 +6350,9 @@ msgstr "Không thể thay đổi ai nhận plugin này"
 msgid "Could not change who has access"
 msgstr "Không thể thay đổi người có quyền truy cập"
 
+msgid "Could not check who has access"
+msgstr "Không thể kiểm tra ai có quyền truy cập"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Không thể kiểm tra gói của bạn. Hãy kiểm tra kết nối và thử lại."
 
@@ -6356,6 +6364,9 @@ msgstr "Không thể đóng phiên"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Không thể kết nối {plugin}. Vui lòng thử lại."
+
+msgid "Could not connect GitHub"
+msgstr "Không thể kết nối GitHub"
 
 msgid "Could not copy the link"
 msgstr "Không thể sao chép liên kết"
@@ -6389,6 +6400,9 @@ msgstr "Không thể xóa trang này"
 
 msgid "Could not disable plugin"
 msgstr "Không thể tắt plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Không thể ngắt kết nối GitHub"
 
 msgid "Could not download {names}."
 msgstr "Không thể tải xuống {names}."
@@ -6424,6 +6438,12 @@ msgstr "Không thể tải khóa API."
 msgid "Could not load billing."
 msgstr "Không thể tải thông tin thanh toán."
 
+msgid "Could not load branches"
+msgstr "Không thể tải nhánh"
+
+msgid "Could not load chats"
+msgstr "Không thể tải cuộc trò chuyện"
+
 msgid "Could not load environments"
 msgstr "Không thể tải environment"
 
@@ -6451,11 +6471,23 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not load presets from the host"
 msgstr "Không thể tải preset từ host"
 
+msgid "Could not load projects"
+msgstr "Không thể tải dự án"
+
 msgid "Could not load repositories."
 msgstr "Không tải được kho mã."
 
 msgid "Could not load teams."
 msgstr "Không thể tải danh sách nhóm."
+
+msgid "Could not load the changes."
+msgstr "Không thể tải các thay đổi."
+
+msgid "Could not load the pull requests."
+msgstr "Không thể tải các pull request."
+
+msgid "Could not load the sessions"
+msgstr "Không thể tải các phiên"
 
 msgid "Could not load this diff"
 msgstr "Không thể tải diff này"
@@ -6465,6 +6497,9 @@ msgstr "Không thể tải tệp này."
 
 msgid "Could not load this pull request."
 msgstr "Không thể tải pull request này."
+
+msgid "Could not load workspaces"
+msgstr "Không thể tải workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Không tải được tài khoản agent của bạn."
@@ -6546,6 +6581,9 @@ msgstr "Không thể ghi nhận workspace trên cloud"
 
 msgid "Could not record environment"
 msgstr "Không thể lưu environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Không thể làm mới pull request này."
 
 msgid "Could not reinstall {name}"
 msgstr "Không thể cài lại {name}"
@@ -12640,9 +12678,6 @@ msgstr "tải cài đặt agent"
 
 msgid "Load diff"
 msgstr "Tải diff"
-
-msgid "Load earlier messages"
-msgstr "Tải tin nhắn cũ hơn"
 
 msgid "Load more"
 msgstr "Tải thêm"

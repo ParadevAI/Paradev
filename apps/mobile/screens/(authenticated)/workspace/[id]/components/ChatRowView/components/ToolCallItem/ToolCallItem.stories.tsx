@@ -41,6 +41,28 @@ export const Running: Story = { args: { item: RUN_TESTS_RUNNING } };
 
 export const Failed: Story = { args: { item: TYPECHECK_FAILED } };
 
+/** The person said no to the approval. */
+export const Declined: Story = {
+	args: {
+		item: toolCall("tool-declined", {
+			title: "rm -rf dist",
+			toolKind: "execute",
+			status: "declined",
+		}),
+	},
+};
+
+/** The turn stopped while the command ran. */
+export const Canceled: Story = {
+	args: {
+		item: toolCall("tool-canceled", {
+			title: "bun test --watch",
+			toolKind: "execute",
+			status: "canceled",
+		}),
+	},
+};
+
 /** No title: the tool name stands in, and there is nothing to open. */
 export const NoTitleNoOutput: Story = {
 	args: {

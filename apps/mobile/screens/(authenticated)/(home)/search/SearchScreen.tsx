@@ -6,12 +6,14 @@ import {
 } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { HeaderToolbar, WORKSPACE_ROUTE_NAME } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL } from "@/screens/(authenticated)/(home)/home/components/SectionLabel";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useScopedWorkspaces } from "@/screens/(authenticated)/hooks/useScopedWorkspaces";
 import { SearchBar, type SearchBarHandle } from "./components/SearchBar";
 import { SearchResultRow } from "./components/SearchResultRow";
@@ -46,6 +48,8 @@ export function SearchScreen() {
 		detailOf,
 		projectNamesById,
 		terminalsByWorkspace,
+		answer,
+		retry,
 	} = useScopedWorkspaces();
 
 	const results = useMemo(
@@ -55,6 +59,7 @@ export function SearchScreen() {
 	);
 
 	const searching = query.trim().length > 0;
+	const showCount = searching && (results.length > 0 || answer === "answered");
 
 	// `autoFocus` is Android-only in react-native-screens. Focusing at mount
 	// lands on a bar the sheet has not installed in its header yet, so wait
@@ -117,7 +122,7 @@ export function SearchScreen() {
 				keyboardDismissMode="on-drag"
 				keyboardShouldPersistTaps="handled"
 				ListHeaderComponent={
-					searching ? (
+					showCount ? (
 						<Text className={cn(SECTION_LABEL.label, "px-4 pb-1 pt-2")}>
 							{cloudScope ? (
 								<Plural
@@ -162,23 +167,36 @@ export function SearchScreen() {
 					);
 				}}
 				ListEmptyComponent={
-					<View className="items-center py-16">
-						<Text className="text-muted-foreground text-[14px]">
-							{searching
-								? t({
-										message: "No workspaces match your search",
-									})
-								: cloudScope
+					answer === "loading" ? (
+						<View className="items-center py-16">
+							<Spinner />
+						</View>
+					) : answer === "failed" ? (
+						<View className="py-10">
+							<LoadFailedNotice
+								message={t({ message: "Could not load workspaces" })}
+								onRetry={retry}
+							/>
+						</View>
+					) : (
+						<View className="items-center py-16">
+							<Text className="text-muted-foreground text-[14px]">
+								{searching
 									? t({
-											message: "No cloud workspaces yet",
+											message: "No workspaces match your search",
 										})
-									: multiScope
-										? t({ message: "No workspaces yet" })
-										: t({
-												message: "No workspaces on this host yet",
-											})}
-						</Text>
-					</View>
+									: cloudScope
+										? t({
+												message: "No cloud workspaces yet",
+											})
+										: multiScope
+											? t({ message: "No workspaces yet" })
+											: t({
+													message: "No workspaces on this host yet",
+												})}
+							</Text>
+						</View>
+					)
 				}
 			/>
 		</>

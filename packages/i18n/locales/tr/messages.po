@@ -521,10 +521,6 @@ msgstr "{0}, GitHub App’in yüklü olduğu bir depo değil"
 msgid "{0} is not running."
 msgstr "{0} çalışmıyor."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} çevrimdışı"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} Ücretsiz planda. {appName} Mobile, Pro planındaki kuruluşlar için kullanılabilir."
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # 
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} çağrı"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# sayfa} other {# sayfa}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}, sizin adınıza {pluginLabel} hesabınızdaki verileri okuyabilir ve değiştirebilir; bu, sayfanın gelecek sürümlerini de kapsar. Okuduklarını başka web sitelerine gönderebilir. Yalnızca güvendiğiniz sayfalara izin verin."
@@ -4401,8 +4400,14 @@ msgstr "Uygulama genelindeki tooltip'leri standartlaştırabilir misin?"
 msgid "can’t check"
 msgstr "kontrol edilemiyor"
 
+msgid "Can’t check"
+msgstr "Kontrol edilemiyor"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName} kontrol edilemiyor"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Bu çalışma alanının host'u kontrol edilemiyor"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Geçerli çalışma alanının bölümü daraltılamaz"
@@ -6345,6 +6350,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check who has access"
+msgstr "Kimlerin erişimi olduğu kontrol edilemedi"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
@@ -6356,6 +6364,9 @@ msgstr "Oturum kapatılamadı"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} bağlanamadı. Yeniden deneyin."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub bağlanamadı"
 
 msgid "Could not copy the link"
 msgstr "Bağlantı kopyalanamadı"
@@ -6389,6 +6400,9 @@ msgstr "Bu sayfa silinemedi"
 
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub bağlantısı kesilemedi"
 
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
@@ -6424,6 +6438,12 @@ msgstr "API anahtarları yüklenemedi."
 msgid "Could not load billing."
 msgstr "Faturalandırma yüklenemedi."
 
+msgid "Could not load branches"
+msgstr "Dallar yüklenemedi"
+
+msgid "Could not load chats"
+msgstr "Sohbetler yüklenemedi"
+
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
 
@@ -6451,11 +6471,23 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
 
+msgid "Could not load projects"
+msgstr "Projeler yüklenemedi"
+
 msgid "Could not load repositories."
 msgstr "Depolar yüklenemedi."
 
 msgid "Could not load teams."
 msgstr "Takımlar yüklenemedi."
+
+msgid "Could not load the changes."
+msgstr "Değişiklikler yüklenemedi."
+
+msgid "Could not load the pull requests."
+msgstr "Pull request'ler yüklenemedi."
+
+msgid "Could not load the sessions"
+msgstr "Oturumlar yüklenemedi"
 
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
@@ -6465,6 +6497,9 @@ msgstr "Bu dosya yüklenemedi."
 
 msgid "Could not load this pull request."
 msgstr "Bu pull request yüklenemedi."
+
+msgid "Could not load workspaces"
+msgstr "Çalışma alanları yüklenemedi"
 
 msgid "Could not load your agent accounts."
 msgstr "Ajan hesaplarınız yüklenemedi."
@@ -6546,6 +6581,9 @@ msgstr "Bulut çalışma alanı kaydedilemedi"
 
 msgid "Could not record environment"
 msgstr "Ortam kaydedilemedi"
+
+msgid "Could not refresh this pull request."
+msgstr "Bu pull request yenilenemedi."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} yeniden yüklenemedi"
@@ -12640,9 +12678,6 @@ msgstr "ajan ayarlarını yükleme"
 
 msgid "Load diff"
 msgstr "Farkı yükle"
-
-msgid "Load earlier messages"
-msgstr "Daha eski mesajları yükle"
 
 msgid "Load more"
 msgstr "Daha fazla yükle"

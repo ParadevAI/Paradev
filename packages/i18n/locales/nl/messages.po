@@ -521,10 +521,6 @@ msgstr "{0} is geen repository waarop de GitHub App is geïnstalleerd"
 msgid "{0} is not running."
 msgstr "{0} is niet gestart."
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} is offline"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0} zit op het Free-plan. {appName} Mobile is beschikbaar voor organisaties met Pro."
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {Ook gewijzigd in deze werkruimte: # bestand} 
 
 msgid "{own} of {total} calls"
 msgstr "{own} van {total} aanroepen"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# pagina} other {# pagina's}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} kan namens jou gegevens in je {pluginLabel}-account lezen en wijzigen, ook in toekomstige versies van deze pagina. Wat de pagina leest, kan ze naar andere websites sturen. Sta alleen pagina’s toe die je vertrouwt."
@@ -4401,8 +4400,14 @@ msgstr "Kun je de tooltips in de hele app standaardiseren?"
 msgid "can’t check"
 msgstr "kan niet controleren"
 
+msgid "Can’t check"
+msgstr "Kan niet controleren"
+
 msgid "Can’t check {hostName}"
 msgstr "Kan {hostName} niet controleren"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Kan de host van deze werkruimte niet controleren"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "De sectie van de huidige werkruimte kan niet worden ingeklapt"
@@ -6345,6 +6350,9 @@ msgstr "Kan niet wijzigen wie deze plugin krijgt"
 msgid "Could not change who has access"
 msgstr "Kan niet wijzigen wie toegang heeft"
 
+msgid "Could not check who has access"
+msgstr "Kan niet controleren wie toegang heeft"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Je abonnement kon niet worden gecontroleerd. Controleer je verbinding en probeer het opnieuw."
 
@@ -6356,6 +6364,9 @@ msgstr "Kan de sessie niet sluiten"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Kan {plugin} niet verbinden. Probeer het opnieuw."
+
+msgid "Could not connect GitHub"
+msgstr "Kan GitHub niet koppelen"
 
 msgid "Could not copy the link"
 msgstr "Kan de link niet kopiëren"
@@ -6389,6 +6400,9 @@ msgstr "Kan deze pagina niet verwijderen"
 
 msgid "Could not disable plugin"
 msgstr "Kan plugin niet uitschakelen"
+
+msgid "Could not disconnect GitHub"
+msgstr "Kan GitHub niet loskoppelen"
 
 msgid "Could not download {names}."
 msgstr "Kan {names} niet downloaden."
@@ -6424,6 +6438,12 @@ msgstr "API-sleutels konden niet worden geladen."
 msgid "Could not load billing."
 msgstr "Facturering kon niet worden geladen."
 
+msgid "Could not load branches"
+msgstr "Kan branches niet laden"
+
+msgid "Could not load chats"
+msgstr "Kan chats niet laden"
+
 msgid "Could not load environments"
 msgstr "Kan omgevingen niet laden"
 
@@ -6451,11 +6471,23 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not load presets from the host"
 msgstr "Kan presets van de host niet laden"
 
+msgid "Could not load projects"
+msgstr "Kan projecten niet laden"
+
 msgid "Could not load repositories."
 msgstr "Repository's konden niet worden geladen."
 
 msgid "Could not load teams."
 msgstr "Teams konden niet worden geladen."
+
+msgid "Could not load the changes."
+msgstr "Kan de wijzigingen niet laden."
+
+msgid "Could not load the pull requests."
+msgstr "Kan de pull requests niet laden."
+
+msgid "Could not load the sessions"
+msgstr "Kan de sessies niet laden"
 
 msgid "Could not load this diff"
 msgstr "Kan deze diff niet laden"
@@ -6465,6 +6497,9 @@ msgstr "Kan dit bestand niet laden."
 
 msgid "Could not load this pull request."
 msgstr "Kan deze pull request niet laden."
+
+msgid "Could not load workspaces"
+msgstr "Kan werkruimtes niet laden"
 
 msgid "Could not load your agent accounts."
 msgstr "Je agentaccounts konden niet worden geladen."
@@ -6546,6 +6581,9 @@ msgstr "Kan cloudwerkruimte niet vastleggen"
 
 msgid "Could not record environment"
 msgstr "Omgeving kon niet worden opgeslagen"
+
+msgid "Could not refresh this pull request."
+msgstr "Kan deze pull request niet vernieuwen."
 
 msgid "Could not reinstall {name}"
 msgstr "Kan {name} niet opnieuw installeren"
@@ -12640,9 +12678,6 @@ msgstr "agentinstellingen laden"
 
 msgid "Load diff"
 msgstr "Diff laden"
-
-msgid "Load earlier messages"
-msgstr "Eerdere berichten laden"
 
 msgid "Load more"
 msgstr "Meer laden"

@@ -2,7 +2,7 @@
 title: "2026 年编码智能体手机应用：在手机上运行 Claude Code、Codex 等智能体"
 description: "2026 年在手机上运行和查看编码智能体的所有方式：对比 Paradev、ChatGPT 中的 Codex、Cursor、Claude Code Remote Control、GitHub Copilot、Amp、Orca、Paseo 和 T3 Code。"
 date: 2026-10-13
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-30
 type: "roundup"
 competitors:
   - codex-app
@@ -32,7 +32,7 @@ keywords:
 
 这些选项并不互斥。Paradev 在真实的终端中运行真实的 `claude` CLI，因此在 Paradev 中启动的会话依然可以使用 Claude Code 的 Remote Control。你可以用厂商应用查看单个智能体并接收它的推送通知，用 Paradev 统一查看多个智能体和多台机器，也可以在同一个会话上同时使用两者。
 
-这些应用有一个重要区别：你的手机连接的是**你自己机器上的智能体**还是**厂商云端的智能体**，以及它支持的是**单一厂商的智能体**还是**任何智能体**。以下信息已于 2026 年 10 月 13 日对照各厂商的文档和更新日志核实，Paradev 对 Remote Control 的支持已于 2026 年 10 月 14 日重新测试。Android 支持情况已于 2026 年 12 月 7 日再次核实。
+这些应用有一个重要区别：你的手机连接的是**你自己机器上的智能体**还是**厂商云端的智能体**，以及它支持的是**单一厂商的智能体**还是**任何智能体**。以下信息已于 2026 年 10 月 13 日对照各厂商的文档和更新日志核实，Paradev 对 Remote Control 的支持已于 2026 年 10 月 14 日重新测试。Android 支持情况已于 2026 年 12 月 7 日再次核实，Google Antigravity 于 2026 年 12 月 29 日加入本文。
 
 ---
 
@@ -46,6 +46,7 @@ keywords:
 | **Claude Code** | Claude Code | 你的电脑（Remote Control）或 Anthropic 的云端会话 | iOS 和 Android 版 Claude 应用 |
 | **GitHub Copilot** | Copilot | Copilot 的云端智能体；可操控 CLI 会话 | iOS 和 Android 版 GitHub Mobile |
 | **Amp** | Amp | Amp 的云端机器（orb）或你自己的 runner | iPhone、iPad 和 Android |
+| **Google Antigravity** | Antigravity 的智能体 | 你的电脑（Remote Control）或 Google 的云端（[Remote Agents](/compare/run-antigravity-remote-agents-in-parallel)） | iPhone、iPad 和 Android；在欧洲经济区、英国和瑞士不可用 |
 | **Orca、Paseo、T3 Code** | 多种智能体 | 你的机器 | iOS 和 Android |
 
 ## 哪些应用可以在 Android 手机上查看 Claude Code 和 Codex？
@@ -61,7 +62,7 @@ keywords:
 | **Paseo** | 支持 | 支持 | 在运行智能体的机器上运行 Paseo 守护进程 | Google Play |
 | **T3 Code** | 支持 | 支持 | 电脑上的 T3 Code，并已安装智能体且完成登录 | Google Play |
 
-GitHub Mobile 和 Amp 也能在 Android 上运行，但它们只覆盖 Copilot 和 Amp。Cursor 的更新日志只提到了 iOS 应用。
+GitHub Mobile、Amp 和 Google Antigravity 也能在 Android 上运行，但它们分别只覆盖 Copilot、Amp 和 Antigravity。Cursor 的更新日志只提到了 iOS 应用。
 
 在 Android 上使用 Paradev：
 
@@ -111,6 +112,12 @@ Claude Code 为你电脑上的会话提供 Remote Control，也提供在 Anthrop
 Amp 的线程可以在它的终端界面、网页、桌面应用以及 iPhone、iPad 和 Android 应用之间同步，它的“orb”是云端机器，在你合上笔记本电脑后仍会继续工作。
 
 **适合**：希望使用托管云端机器的 Amp 用户。
+
+### Google Antigravity
+
+Google 于 2026 年 12 月 21 日[发布了 Android 和 iOS 原生应用](https://antigravity.google/blog/antigravity-mobile)。你可以用它们启动并跟进在 Google 云端运行的 Remote Agents，也可以通过 Remote Control 控制自己电脑上的 Antigravity。应用需要 Android 14、iOS 26 或 iPadOS 26 及以上版本。
+
+**适合**：欧洲经济区、英国和瑞士以外的 Antigravity 用户。
 
 ### Orca、Paseo 和 T3 Code
 

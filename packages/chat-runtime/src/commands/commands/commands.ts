@@ -92,7 +92,7 @@ import type { ChatDb, ChatSessionRow } from "../../db";
 import type { ChatJournal } from "../../journal";
 import type { ChatSessionStore } from "../../projection";
 import type { ChatResetReason, PageResult } from "../../replay";
-import { latestSeq, readPage, readSince } from "../../replay";
+import { foldSince, latestSeq, readPage } from "../../replay";
 import type { SelectionMemory } from "../../selections";
 import type {
 	CarriedSession,
@@ -463,19 +463,18 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		if (base && base.seq === seq) {
 			return { ok: true, snapshot: base.snapshot };
 		}
-		const replay = readSince(options.db, sessionId, {
-			epoch: session.epoch,
-			seq: base?.seq ?? 0,
-		});
-		if (!replay.ok) return replay;
-		const snapshot = reduceMany(
-			base?.snapshot ?? emptySnapshot(),
-			replay.envelopes,
+		const replay = foldSince(
+			options.db,
+			sessionId,
+			{ epoch: session.epoch, seq: base?.seq ?? 0 },
+			(envelopes) => reduceMany(base?.snapshot ?? emptySnapshot(), envelopes),
 		);
+		if (!replay.ok) return replay;
+		const snapshot = replay.value;
 		replays.delete(sessionId);
 		replays.set(sessionId, {
 			epoch: session.epoch,
-			seq: replay.envelopes.at(-1)?.cursor.seq ?? base?.seq ?? 0,
+			seq: snapshot.cursor?.seq ?? base?.seq ?? 0,
 			snapshot,
 		});
 		let cachedEvents = 0;

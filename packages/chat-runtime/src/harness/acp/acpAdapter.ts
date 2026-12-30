@@ -360,6 +360,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	requestTimeoutMs?: number;
 	startOptionsGraceMs?: number;
 	resolveAttachment?: ResolveAttachment;
+	/** Changes an item before it goes into the chat. */
+	mapItem?: (item: Item) => Item;
 	/** Without it, images the agent sends are dropped. */
 	storeImage?: (
 		image: AcpImageSource,
@@ -3781,7 +3783,8 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 	}
 
-	private emitItem(item: Item, turnId: string): void {
+	private emitItem(original: Item, turnId: string): void {
+		const item = this.options.mapItem?.(original) ?? original;
 		this.emit({ kind: "item", item, turnId });
 	}
 

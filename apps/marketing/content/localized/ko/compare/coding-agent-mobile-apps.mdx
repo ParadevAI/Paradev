@@ -2,7 +2,7 @@
 title: "2026년 코딩 에이전트 모바일 앱: 휴대폰에서 Claude Code, Codex 등을 실행하는 방법"
 description: "휴대폰에서 코딩 에이전트를 실행하고 확인하는 방법을 알아봅니다. Paradev, ChatGPT의 Codex, Claude Code Remote Control, Cursor, Orca를 비교합니다."
 date: 2026-10-13
-lastUpdated: 2026-12-25
+lastUpdated: 2026-12-30
 type: "roundup"
 competitors:
   - codex-app
@@ -32,7 +32,7 @@ Android 휴대폰에서 Claude Code와 Codex를 확인하고 답할 수 있는 �
 
 둘 중 하나만 골라야 하는 것은 아닙니다. Paradev는 실제 터미널에서 실제 `claude` CLI를 실행하므로 Paradev에서 시작한 세션에서도 Claude Code의 Remote Control이 그대로 작동합니다. 에이전트 하나와 푸시 알림에는 공급업체의 앱을, 여러 에이전트와 여러 머신을 한곳에서 보려면 Paradev를 사용하세요. 같은 세션에서 둘을 함께 써도 됩니다.
 
-앱마다 크게 다른 점이 있습니다. 휴대폰이 **자체 머신의 에이전트**에 연결되는지 **공급업체 클라우드의 에이전트**에 연결되는지, 그리고 **한 공급업체의 에이전트**만 지원하는지 **모든 에이전트**를 지원하는지입니다. 내용은 2026년 10월 13일에 각 공급업체의 공식 문서와 변경 내역을 기준으로 확인했으며, Paradev의 Remote Control 지원은 2026년 10월 14일에 다시 테스트했습니다. Android 지원은 2026년 12월 7일에 다시 확인했습니다.
+앱마다 크게 다른 점이 있습니다. 휴대폰이 **자체 머신의 에이전트**에 연결되는지 **공급업체 클라우드의 에이전트**에 연결되는지, 그리고 **한 공급업체의 에이전트**만 지원하는지 **모든 에이전트**를 지원하는지입니다. 내용은 2026년 10월 13일에 각 공급업체의 공식 문서와 변경 내역을 기준으로 확인했으며, Paradev의 Remote Control 지원은 2026년 10월 14일에 다시 테스트했습니다. Android 지원은 2026년 12월 7일에 다시 확인했고, Google Antigravity는 2026년 12월 29일에 추가했습니다.
 
 ---
 
@@ -46,6 +46,7 @@ Android 휴대폰에서 Claude Code와 Codex를 확인하고 답할 수 있는 �
 | **Claude Code** | Claude Code | 자체 컴퓨터(Remote Control) 또는 Anthropic의 클라우드 세션 | iOS 및 Android용 Claude 앱 |
 | **GitHub Copilot** | Copilot | Copilot의 클라우드 에이전트; CLI 세션 제어 | iOS 및 Android용 GitHub Mobile |
 | **Amp** | Amp | Amp의 클라우드 머신(orbs) 또는 자체 러너 | iPhone, iPad, Android |
+| **Google Antigravity** | Antigravity의 에이전트 | 자체 컴퓨터(Remote Control) 또는 Google의 클라우드([Remote Agents](/compare/run-antigravity-remote-agents-in-parallel)) | iPhone, iPad, Android; EEA, 영국, 스위스에서는 사용 불가 |
 | **Orca, Paseo, T3 Code** | 여러 에이전트 | 자체 머신 | iOS 및 Android |
 
 ## Android 휴대폰에서 Claude Code와 Codex를 확인할 수 있는 앱은 무엇인가요?
@@ -61,7 +62,7 @@ Android 휴대폰에서 Claude Code와 Codex를 확인하고 답할 수 있는 �
 | **Paseo** | 예 | 예 | 에이전트가 실행되는 머신의 Paseo 데몬 | Google Play |
 | **T3 Code** | 예 | 예 | 컴퓨터에 설치한 T3 Code. 에이전트가 설치되고 로그인되어 있어야 합니다 | Google Play |
 
-GitHub Mobile과 Amp도 Android에서 실행되지만 각각 Copilot과 Amp만 지원합니다. Cursor의 변경 내역에는 iOS 앱만 나와 있습니다.
+GitHub Mobile, Amp, Google Antigravity도 Android에서 실행되지만 각각 Copilot, Amp, Antigravity만 지원합니다. Cursor의 변경 내역에는 iOS 앱만 나와 있습니다.
 
 Android에서 Paradev를 사용하려면 다음 순서로 진행하세요.
 
@@ -111,6 +112,12 @@ GitHub.com이나 GitHub Mobile에서 Copilot CLI 세션을 제어하고, `/deleg
 Amp의 스레드는 터미널 UI, 웹, 데스크톱 앱, iPhone, iPad, Android 앱에서 이어집니다. "orbs"는 노트북을 닫아도 계속 작업하는 클라우드 머신입니다.
 
 **적합한 경우:** 관리형 클라우드 머신을 원하는 Amp 사용자.
+
+### Google Antigravity
+
+Google은 2026년 12월 21일에 [Android 및 iOS용 네이티브 앱을 출시했습니다](https://antigravity.google/blog/antigravity-mobile). 이 앱에서 Google 클라우드의 Remote Agents를 시작하고 진행 상황을 확인할 수 있으며, Remote Control로 자체 컴퓨터의 Antigravity를 제어할 수 있습니다. Android 14, iOS 26 또는 iPadOS 26 이상이 필요합니다.
+
+**적합한 경우:** EEA, 영국, 스위스 이외 지역의 Antigravity 사용자.
 
 ### Orca, Paseo, T3 Code
 

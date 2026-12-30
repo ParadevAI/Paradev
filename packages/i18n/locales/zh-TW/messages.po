@@ -521,10 +521,6 @@ msgstr "{0} 不是已安裝 GitHub App 的存放庫"
 msgid "{0} is not running."
 msgstr "{0} 未執行。"
 
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}已離線"
-
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
 msgstr "{0}使用的是免費版。{appName} Mobile面向使用專業版的組織開放。"
@@ -1404,6 +1400,9 @@ msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} ot
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} 次呼叫"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# 個頁面}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
@@ -4401,8 +4400,14 @@ msgstr "能把整個應用的tooltip樣式統一一下嗎？"
 msgid "can’t check"
 msgstr "無法檢查"
 
+msgid "Can’t check"
+msgstr "無法檢查"
+
 msgid "Can’t check {hostName}"
 msgstr "無法檢查{hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "無法檢查此工作區的主機"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "無法收合目前工作區所在的分組"
@@ -6345,6 +6350,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check who has access"
+msgstr "無法檢查誰有存取權限"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
@@ -6356,6 +6364,9 @@ msgstr "無法關閉會話"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "無法連線 {plugin}。請重試。"
+
+msgid "Could not connect GitHub"
+msgstr "無法連接 GitHub"
 
 msgid "Could not copy the link"
 msgstr "無法複製連結"
@@ -6389,6 +6400,9 @@ msgstr "無法刪除這個頁面"
 
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
+
+msgid "Could not disconnect GitHub"
+msgstr "無法斷開 GitHub 連線"
 
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
@@ -6424,6 +6438,12 @@ msgstr "無法載入 API 金鑰。"
 msgid "Could not load billing."
 msgstr "無法載入帳單。"
 
+msgid "Could not load branches"
+msgstr "無法載入分支"
+
+msgid "Could not load chats"
+msgstr "無法載入聊天"
+
 msgid "Could not load environments"
 msgstr "無法載入環境"
 
@@ -6451,11 +6471,23 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
 
+msgid "Could not load projects"
+msgstr "無法載入專案"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
 msgid "Could not load teams."
 msgstr "無法載入團隊。"
+
+msgid "Could not load the changes."
+msgstr "無法載入變更。"
+
+msgid "Could not load the pull requests."
+msgstr "無法載入拉取請求。"
+
+msgid "Could not load the sessions"
+msgstr "無法載入會話"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
@@ -6465,6 +6497,9 @@ msgstr "無法載入這個檔案。"
 
 msgid "Could not load this pull request."
 msgstr "無法載入此拉取請求。"
+
+msgid "Could not load workspaces"
+msgstr "無法載入工作區"
 
 msgid "Could not load your agent accounts."
 msgstr "無法載入你的代理程式帳號。"
@@ -6546,6 +6581,9 @@ msgstr "無法記錄雲端工作區"
 
 msgid "Could not record environment"
 msgstr "無法儲存環境"
+
+msgid "Could not refresh this pull request."
+msgstr "無法重新整理此拉取請求。"
 
 msgid "Could not reinstall {name}"
 msgstr "無法重新安裝 {name}"
@@ -12640,9 +12678,6 @@ msgstr "載入代理程式設定"
 
 msgid "Load diff"
 msgstr "載入差異"
-
-msgid "Load earlier messages"
-msgstr "載入更早的訊息"
 
 msgid "Load more"
 msgstr "載入更多"

@@ -34,6 +34,7 @@ import {
 	Plus,
 	SquareTerminal,
 	TriangleAlert,
+	WifiOff,
 } from "lucide-react-native";
 import {
 	useCallback,
@@ -56,6 +57,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-input";
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
@@ -147,6 +149,7 @@ import {
 import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
+import { useSessionsFailed } from "../hooks/useSessionsFailed";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
 import { useStoredChats } from "../hooks/useStoredChats";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
@@ -205,6 +208,7 @@ import {
 } from "./utils/pendingLaunch";
 import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
+import { refreshHost } from "./utils/refreshHost";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -297,6 +301,7 @@ export function WorkspaceScreen() {
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
+		hostUnchecked,
 	} = useWorkspaceHost(id ?? null, { refresh: true, wake: true });
 	const { isResolved, canManagePlan, openBillingSettings } = useUpgrade();
 	const refusedForPlan = cloud !== null && sandboxRefusal !== null;
@@ -410,6 +415,11 @@ export function WorkspaceScreen() {
 		failed: terminalsFailed,
 		empty: rows.length === 0,
 		settling: wakeSettling,
+	});
+	const sessionsFailed = useSessionsFailed({
+		workspaceId: id ?? null,
+		ready: terminalsReady,
+		failed: terminalsFailed,
 	});
 	const unknownSessions = sessionsUnknown({
 		listed,
@@ -1210,9 +1220,7 @@ export function WorkspaceScreen() {
 	const [refreshing, setRefreshing] = useState(false);
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true);
-		await queryClient
-			.refetchQueries({ queryKey: ["host-service", "workspaces", "list"] })
-			.catch(() => {});
+		await refreshHost(queryClient);
 		invalidateTerminals();
 		void queryClient.invalidateQueries({ queryKey: ["cloud"] });
 		setRefreshing(false);
@@ -2024,6 +2032,26 @@ export function WorkspaceScreen() {
 								retrying={sandboxRetrying}
 								quiet={chatPath}
 							/>
+						) : sessionsFailed && host && !cloud ? (
+							<WorkspacePlaceholder
+								action={
+									<Pressable
+										accessibilityRole="button"
+										accessibilityState={{ busy: refreshing }}
+										className="bg-secondary h-[38px] items-center justify-center rounded-md px-5 active:opacity-80"
+										disabled={refreshing}
+										onPress={() => void onRefresh()}
+									>
+										<Text className="font-medium text-[15px]">
+											<Trans>Try again</Trans>
+										</Text>
+									</Pressable>
+								}
+								icon={TriangleAlert}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({ message: "Could not load the sessions" })}
+							/>
 						) : isResolving ||
 							((!terminalsReady ||
 								(wakeSettling && rows.length === 0) ||
@@ -2031,6 +2059,32 @@ export function WorkspaceScreen() {
 								(cloud && terminalsFailed && rows.length === 0)) &&
 								host) ? (
 							<WorkspaceWaitState quiet={chatPath} />
+						) : hostUnchecked ? (
+							<WorkspacePlaceholder
+								action={
+									<Button
+										disabled={refreshing}
+										onPress={onRefresh}
+										variant="secondary"
+									>
+										<Text>
+											{refreshing
+												? t({ message: "Checking…" })
+												: t({ message: "Try again" })}
+										</Text>
+									</Button>
+								}
+								body={t({
+									message:
+										"We couldn’t reach this host. Check your connection and try again.",
+								})}
+								icon={WifiOff}
+								onRefresh={onRefresh}
+								refreshing={refreshing}
+								title={t({
+									message: "Can’t check this workspace’s host",
+								})}
+							/>
 						) : !host ? (
 							<WorkspacePlaceholder
 								body={t({

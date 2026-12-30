@@ -82,6 +82,9 @@ internal final class SheetModel: ObservableObject {
 /// Exports assets as JPEG files in the temp directory — library assets are
 /// often HEIC, which the agent API rejects.
 private enum AssetExporter {
+  /// MAX_AGENT_IMAGE_EDGE in packages/shared; JS fits whatever arrives larger.
+  private static let maxEdge: CGFloat = 2576
+
   static func export(_ assets: [PHAsset], completion: @escaping ([[String: Any]]) -> Void) {
     DispatchQueue.global(qos: .userInitiated).async {
       let items = assets.compactMap(exportOne)
@@ -93,18 +96,19 @@ private enum AssetExporter {
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = true
     options.deliveryMode = .highQualityFormat
+    options.resizeMode = .exact
     options.isSynchronous = true
 
     var image: UIImage?
     PHImageManager.default().requestImage(
       for: asset,
-      targetSize: PHImageManagerMaximumSize,
-      contentMode: .default,
+      targetSize: CGSize(width: maxEdge, height: maxEdge),
+      contentMode: .aspectFit,
       options: options
     ) { result, _ in
       image = result
     }
-    guard let data = image?.jpegData(compressionQuality: 0.8) else { return nil }
+    guard let data = image?.jpegData(compressionQuality: 0.85) else { return nil }
 
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent("attachments", isDirectory: true)
