@@ -44,6 +44,7 @@ export function Workspace<TData>({
 	renderTabBarTrailing,
 	renderBelowTabBar,
 	tabBarClassName,
+	wideTabs,
 	tabBarDragGutter,
 	renderTabBar,
 	renderPaneAside,
@@ -165,6 +166,7 @@ export function Workspace<TData>({
 	const tabBar = (
 		<TabBar
 			className={tabBarClassName}
+			wideTabs={wideTabs}
 			dragGutter={tabBarDragGutter}
 			store={store}
 			tabs={tabs}

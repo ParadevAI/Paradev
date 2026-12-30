@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { GitBranchIcon, PanelRightIcon } from "lucide-react";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { createWorkspaceStore } from "../../../../../core/store";
 import {
@@ -104,6 +105,67 @@ export const Overflowing: Story = {
 			);
 		});
 		await expect(scroller).not.toContainElement(addTabButton(canvasElement));
+	},
+};
+
+export const WideTabs: Story = {
+	args: { tabs: longTitleTabs, activeTabId: "tab-review", wideTabs: true },
+	parameters: { tabBarWidth: 480, paneAppearance: "cards" },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		const title = await canvas.findByText(
+			"Review: keep hidden tabs mounted after a switch",
+		);
+		const scroller = title.closest<HTMLElement>(".overflow-x-auto");
+		if (!scroller) throw new Error("The tab track has no scroller");
+		await waitFor(() => {
+			expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+			expect(scroller).not.toContainElement(addTabButton(canvasElement));
+		});
+		await userEvent.click(addTabButton(canvasElement));
+		await expect(args.onAddTab).toHaveBeenCalledTimes(1);
+		canvas.getByRole("button", { name: `Close ${title.textContent}` }).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onCloseTab).toHaveBeenCalledWith("tab-review");
+	},
+};
+
+export const ChangeWidthWhileOverflowing: Story = {
+	args: { tabs: manyTabs, activeTabId: "tab-Pane.tsx" },
+	parameters: { tabBarWidth: 360 },
+	render: function ChangeWidth(args) {
+		const [wideTabs, setWideTabs] = useState(false);
+		return (
+			<>
+				<StoryTabBar {...args} wideTabs={wideTabs} />
+				<button type="button" onClick={() => setWideTabs(!wideTabs)}>
+					Toggle wide tabs
+				</button>
+			</>
+		);
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const title = await canvas.findByText("Pane.tsx");
+		const slot = title.closest<HTMLElement>("[data-tab-slot]");
+		const scroller = title.closest<HTMLElement>(".overflow-x-auto");
+		if (!slot || !scroller) throw new Error("Expected a scrollable tab");
+		const expectRevealed = () => {
+			const tab = slot.getBoundingClientRect();
+			const view = scroller.getBoundingClientRect();
+			expect(tab.left).toBeGreaterThanOrEqual(view.left);
+			expect(tab.right).toBeLessThanOrEqual(view.right);
+		};
+		await waitFor(expectRevealed);
+		const initialWidth = slot.getBoundingClientRect().width;
+		const toggle = canvas.getByRole("button", { name: "Toggle wide tabs" });
+		await userEvent.click(toggle);
+		await waitFor(() => {
+			expect(slot.getBoundingClientRect().width).toBeGreaterThan(initialWidth);
+			expectRevealed();
+		});
+		await userEvent.click(toggle);
+		await waitFor(expectRevealed);
 	},
 };
 

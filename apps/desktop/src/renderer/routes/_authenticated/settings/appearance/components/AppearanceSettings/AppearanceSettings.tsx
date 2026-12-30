@@ -9,6 +9,7 @@ import { FontSettingSection } from "./components/FontSettingSection";
 import { LanguageSection } from "./components/LanguageSection";
 import { MarkdownStyleSection } from "./components/MarkdownStyleSection";
 import { ThemeSection } from "./components/ThemeSection";
+import { WideTabsSetting } from "./components/WideTabsSetting";
 
 /**
  * Renders a list of visible sections with automatic border separators.
@@ -37,6 +38,10 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 	);
 	const showMarkdown = isItemVisible(
 		SETTING_ITEM_ID.APPEARANCE_MARKDOWN,
+		visibleItems,
+	);
+	const showWideTabs = isItemVisible(
+		SETTING_ITEM_ID.APPEARANCE_WIDE_TABS,
 		visibleItems,
 	);
 	const showEditorFont = isItemVisible(
@@ -69,7 +74,7 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 			</div>
 
 			<SectionList>
-				{(showThemeSection || showLanguage || showMarkdown) && (
+				{(showThemeSection || showLanguage || showMarkdown || showWideTabs) && (
 					<div
 						key="appearance-card"
 						className="rounded-lg border border-border overflow-hidden divide-y divide-border"
@@ -77,6 +82,7 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 						{showThemeSection && <ThemeSection />}
 						{showLanguage && <LanguageSection />}
 						{showMarkdown && <MarkdownStyleSection />}
+						{showWideTabs && <WideTabsSetting />}
 					</div>
 				)}
 				{(showEditorFont || showTerminalFont) && (

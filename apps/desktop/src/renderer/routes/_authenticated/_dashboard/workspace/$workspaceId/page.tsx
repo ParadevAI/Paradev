@@ -686,6 +686,7 @@ function WorkspaceContent() {
 		<RightPaneArea
 			key={workspaceId}
 			store={rightStore}
+			wideTabs={userPreferences.wideTabs}
 			registry={paneRegistry}
 			paneActions={defaultPaneActions}
 			contextMenuActions={defaultContextMenuActions}
@@ -777,6 +778,7 @@ function WorkspaceContent() {
 											inert: rightPaneMode === "expanded",
 										})}
 										appearance={isParadevShell ? "cards" : "default"}
+										wideTabs={userPreferences.wideTabs}
 										flush={isParadevShell}
 										isFocused={!isRightAreaFocused}
 										keepAliveTabs={CENTER_KEPT_TABS}
