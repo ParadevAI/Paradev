@@ -18,6 +18,7 @@ import {
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
+import { useChatOpenReport } from "../../../hooks/useChatOpenTelemetry";
 import { resumeChat } from "../../../utils/resumeChat";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useChatRecovery } from "./hooks/useChatRecovery";
@@ -49,8 +50,8 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		ref,
 	) {
 		const { t } = useLingui();
-		const { sessionId, workspaceId, host, hostUrl, hostReady, onOpenProgress } =
-			view;
+		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
+		const reportOpen = useChatOpenReport();
 		const answers = hostReady !== false;
 		const [connection, setConnection] = useState(0);
 		const [answered, setAnswered] = useState(answers);
@@ -69,7 +70,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const holdReplacement = useReplacementHold(hostUrl, host);
 		const resume = useCallback(
 			async (chat: { harness: string; harnessSessionId: string }) => {
-				onOpenProgress?.({ resumed: true });
+				reportOpen({ resumed: true });
 				const next = await resumeChat({
 					transport: getChatTransport(hostUrl),
 					workspaceId,
@@ -86,7 +87,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 				sessionId,
 				holdReplacement,
 				onReplaced,
-				onOpenProgress,
+				reportOpen,
 			],
 		);
 		const recovery = useChatRecovery({
@@ -105,10 +106,10 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		});
 		const held = recovery.holding || sessionGone.holding;
 		const stopped = recovery.stopped;
-		useEffect(
-			() => onOpenProgress?.({ promptsHeld: held, stopped: stopped !== null }),
-			[onOpenProgress, held, stopped],
-		);
+		const isStopped = stopped !== null;
+		useEffect(() => {
+			reportOpen({ promptsHeld: held, stopped: isStopped });
+		}, [reportOpen, held, isStopped]);
 		const harness = liveness.check?.session?.harness;
 		const agentConfigId = liveness.check?.session?.agentConfigId ?? undefined;
 

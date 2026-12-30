@@ -1930,7 +1930,6 @@ export function WorkspaceScreen() {
 								onFreshEnd={endFresh}
 								hostReady={cloud ? boxAnswering : undefined}
 								onLaunchEnd={endLaunch}
-								onOpenProgress={reportOpenProgress}
 								placeholder={
 									launch?.sessionId === activeTerminalId
 										? (launchSnapshot ?? undefined)

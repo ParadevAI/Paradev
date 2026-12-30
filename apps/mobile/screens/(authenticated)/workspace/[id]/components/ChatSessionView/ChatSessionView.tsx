@@ -47,7 +47,6 @@ import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import {
-	type ChatOpenProgress,
 	useChatOpenReport,
 	useRowsDrawn,
 } from "../../hooks/useChatOpenTelemetry";
@@ -117,7 +116,6 @@ export interface ChatSessionViewProps {
 	fresh?: boolean;
 	onFreshEnd?: () => void;
 	notice?: ComponentProps<typeof ChatNotice>;
-	onOpenProgress?: (progress: ChatOpenProgress) => void;
 }
 
 /**
