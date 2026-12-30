@@ -1,14 +1,33 @@
 import { expect, test } from "bun:test";
+import type { DurableEvent } from "../../protocol";
 import {
 	loadStoredFirstPage,
 	type StoredChat,
 	type StoredEventsPage,
-} from "@superset/chat/core";
-import type { DurableEvent } from "@superset/chat/protocol";
-import { QueryClient } from "@tanstack/react-query";
-import { loadOlderIntoCache, withCachedOlder } from "./storedChatCache";
+} from "./loadStoredChat";
+import {
+	loadOlderIntoCache,
+	putBodiesInCache,
+	type StoredChatCacheClient,
+	withCachedOlder,
+} from "./storedChatCache";
 
-const KEY = ["stored-chat-snapshot", "s1"];
+const KEY = ["s1"];
+
+/** One cached chat, as a query client holds it. */
+function cacheOf(initial: StoredChat) {
+	let held: StoredChat | null | undefined = initial;
+	const client: StoredChatCacheClient = {
+		getQueryData: () => held,
+		setQueryData: (_key, updater) => {
+			held = updater(held);
+		},
+	};
+	const put = (chat: StoredChat) => {
+		held = chat;
+	};
+	return { client, put, chat: () => held as StoredChat };
+}
 
 /** A chat of events 1..`count`, paged back from the newest, two events a page. */
 function pages(count: number) {
@@ -44,62 +63,67 @@ const ids = (chat: StoredChat | null | undefined) => [
 ];
 
 test("a refetch keeps the older messages the reader loaded", async () => {
-	const queryClient = new QueryClient();
-	queryClient.setQueryData(KEY, await newestPage(10));
-	await loadOlderIntoCache(queryClient, KEY, () => pages(10));
-	await loadOlderIntoCache(queryClient, KEY, () => pages(10));
+	const { client } = cacheOf(await newestPage(10));
+	await loadOlderIntoCache(client, KEY, () => pages(10));
+	await loadOlderIntoCache(client, KEY, () => pages(10));
 
-	const refetched = withCachedOlder(queryClient, KEY, await newestPage(11));
+	const refetched = withCachedOlder(client, KEY, await newestPage(11));
 	expect(ids(refetched)).toEqual(["m5", "m6", "m7", "m8", "m9", "m10", "m11"]);
 });
 
 /** Pages of a 6-event chat, each read held until the test moves the cache to `moveTo` events. */
-function readsDuringRefetch(queryClient: QueryClient, moveTo: number[]) {
+function readsDuringRefetch(
+	{ put }: ReturnType<typeof cacheOf>,
+	moveTo: number[],
+) {
 	let reads = 0;
 	return async (beforeSeq: number | undefined): Promise<StoredEventsPage> => {
 		const count = moveTo[reads];
 		reads += 1;
 		const page = await pages(6)(beforeSeq);
-		if (count !== undefined)
-			queryClient.setQueryData(KEY, await newestPage(count));
+		if (count !== undefined) put(await newestPage(count));
 		return page;
 	};
 }
 
 test("an older page read before a refetch moved the chat is read again from the new start", async () => {
-	const queryClient = new QueryClient();
-	queryClient.setQueryData(KEY, await newestPage(6));
-	const fetchPage = readsDuringRefetch(queryClient, [8]);
+	const cache = cacheOf(await newestPage(6));
+	const { client } = cache;
+	const fetchPage = readsDuringRefetch(cache, [8]);
 
 	const loaded = await loadOlderIntoCache(
-		queryClient,
+		client,
 		KEY,
 		() => async (b) => (b === 7 ? pages(8)(b) : fetchPage(b)),
 	);
 
 	expect(loaded).toBe(true);
-	expect(ids(queryClient.getQueryData<StoredChat>(KEY))).toEqual([
-		"m5",
-		"m6",
-		"m7",
-		"m8",
-	]);
+	expect(ids(cache.chat())).toEqual(["m5", "m6", "m7", "m8"]);
 });
 
 test("loading older reports false when refetches keep moving the chat", async () => {
-	const queryClient = new QueryClient();
-	queryClient.setQueryData(KEY, await newestPage(6));
-	const fetchPage = readsDuringRefetch(queryClient, [8, 10]);
+	const cache = cacheOf(await newestPage(6));
+	const { client } = cache;
+	const fetchPage = readsDuringRefetch(cache, [8, 10]);
 
-	const loaded = await loadOlderIntoCache(queryClient, KEY, () => fetchPage);
+	const loaded = await loadOlderIntoCache(client, KEY, () => fetchPage);
 
 	expect(loaded).toBe(false);
-	expect(ids(queryClient.getQueryData<StoredChat>(KEY))).toEqual(["m9", "m10"]);
+	expect(ids(cache.chat())).toEqual(["m9", "m10"]);
 });
 
 test("loading older reports true when there is nothing older", async () => {
-	const queryClient = new QueryClient();
-	queryClient.setQueryData(KEY, await newestPage(2));
+	const cache = cacheOf(await newestPage(2));
+	const { client } = cache;
 
-	expect(await loadOlderIntoCache(queryClient, KEY, () => pages(2))).toBe(true);
+	expect(await loadOlderIntoCache(client, KEY, () => pages(2))).toBe(true);
+});
+
+test("bodies of a chat that started again since are refused", async () => {
+	const cache = cacheOf(await newestPage(2));
+	const before = cache.chat();
+	expect(putBodiesInCache(cache.client, KEY, { epoch: "e2", items: [] })).toBe(
+		false,
+	);
+	expect(cache.chat()).toBe(before);
 });

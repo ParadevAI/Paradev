@@ -6842,6 +6842,9 @@ msgstr "No se pudieron cargar los comentarios de la revisión"
 msgid "Couldn't load runs"
 msgstr "No se pudieron cargar las ejecuciones"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "No se pudieron cargar los detalles de algunos pasos. Reintentar"
+
 msgid "Couldn't load the conversation."
 msgstr "No se pudo cargar la conversación."
 
@@ -8059,6 +8062,9 @@ msgstr "Detalles"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Los detalles no están disponibles aquí, pero el enlace se abre igualmente."
+
+msgid "Details of some steps aren't available."
+msgstr "Los detalles de algunos pasos no están disponibles."
 
 msgid "Detect your physical location"
 msgstr "Detectar tu ubicación física"

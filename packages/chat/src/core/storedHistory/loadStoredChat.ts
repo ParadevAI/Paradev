@@ -1,13 +1,19 @@
-import type { DurableEnvelope, DurableEvent, ToolCall } from "../../protocol";
+import type { DurableEvent, Item, ToolCall, Turn } from "../../protocol";
+import { normalizeStoredItem } from "../mcpTool/mcpTool";
 import { hasOmittedBody } from "../outline";
 import {
 	emptySnapshot,
 	reduceMany,
 	type SessionSnapshot,
+	type StoredItem,
 } from "../reducer/reducer";
-import { storedEnvelopes } from "./storedEnvelopes";
+import {
+	type StoredEnvelope,
+	type StoredEvent,
+	storedEnvelopes,
+} from "./storedEnvelopes";
 
-/** Enough to fill a phone's screen; the first page replaces it after it shows. */
+/** Enough to fill a phone's screen. */
 export const STORED_OPENING_PAGE = 40;
 export const STORED_FIRST_PAGE = 200;
 export const STORED_OLDER_PAGE = 200;
@@ -16,7 +22,7 @@ const STORED_EAGER_PAGE = 1000;
 
 export interface StoredEventsPage {
 	epoch: string | null;
-	events: readonly { seq: number; event: DurableEvent }[];
+	events: readonly StoredEvent[];
 	nextBeforeSeq: number | null;
 }
 
@@ -28,7 +34,7 @@ export type FetchStoredPage = (
 export interface StoredChat {
 	chatSessionId: string;
 	epoch: string;
-	envelopes: readonly DurableEnvelope[];
+	envelopes: readonly StoredEnvelope[];
 	snapshot: SessionSnapshot;
 	nextBeforeSeq: number | null;
 	/** Older events can still be loaded. */
@@ -37,10 +43,10 @@ export interface StoredChat {
 	truncated: boolean;
 }
 
-function storedChat(
+export function storedChat(
 	chatSessionId: string,
 	epoch: string,
-	envelopes: readonly DurableEnvelope[],
+	envelopes: readonly StoredEnvelope[],
 	nextBeforeSeq: number | null,
 ): StoredChat {
 	const capped = envelopes.length >= STORED_MAX_EVENTS;
@@ -71,95 +77,111 @@ export async function loadStoredFirstPage(
 	);
 }
 
-function toolCallOf(envelope: DurableEnvelope | undefined): ToolCall | null {
-	return envelope?.event.type === "item" &&
-		envelope.event.item.kind === "tool_call"
-		? (envelope.event.item as ToolCall)
-		: null;
+function eventKey(event: DurableEvent): string {
+	if (event.type === "item") return `item:${event.item.id}`;
+	return event.type === "turn" ? `turn:${event.turn.id}` : event.type;
 }
 
-function lacksBodies(stored: StoredChat): boolean {
-	return stored.envelopes.some((envelope) => {
-		const call = toolCallOf(envelope);
-		return call !== null && hasOmittedBody(call);
-	});
+/** Nothing about it changes any more, so a page kept from before still shows it right. */
+function isSettled({ event }: StoredEnvelope): boolean {
+	if (event.type === "turn") return (event.turn as Turn).status !== "running";
+	return (
+		event.type !== "item" ||
+		event.item.kind !== "tool_call" ||
+		(event.item as ToolCall).status !== "running"
+	);
 }
 
-/** An outlined page with the bodies `kept` already had, for each call that did not change since. */
-export function withKeptBodies(
+/**
+ * A reread newest page over what `kept` already had. An event that is still at
+ * the version `kept` has stays the same object, with its tool body. The older
+ * pages stay only when they reach the new page, so no events are missing
+ * between them, and only when all of it is settled: they are not read again.
+ */
+export function withLoadedOlder(
 	fresh: StoredChat,
 	kept: StoredChat | null | undefined,
 ): StoredChat {
 	if (
 		!kept ||
 		kept.chatSessionId !== fresh.chatSessionId ||
-		kept.epoch !== fresh.epoch ||
-		!lacksBodies(fresh)
+		kept.epoch !== fresh.epoch
 	) {
 		return fresh;
 	}
-	const bySeq = new Map(
-		kept.envelopes.map((envelope) => [envelope.cursor.seq, envelope]),
+	const held = new Map(
+		kept.envelopes.map((envelope) => [eventKey(envelope.event), envelope]),
 	);
+	const reread = new Set<string>();
+	const newest = fresh.envelopes.map((envelope) => {
+		const key = eventKey(envelope.event);
+		reread.add(key);
+		const before = held.get(key);
+		return before?.version !== undefined && before.version === envelope.version
+			? before
+			: envelope;
+	});
+	const cut = fresh.nextBeforeSeq;
+	const older =
+		cut !== null && kept.envelopes.some(({ cursor }) => cursor.seq >= cut)
+			? kept.envelopes.filter(({ cursor }) => cursor.seq < cut)
+			: [];
+	const joins =
+		older.length > 0 &&
+		older.every(
+			(envelope) => isSettled(envelope) || reread.has(eventKey(envelope.event)),
+		);
 	return storedChat(
 		fresh.chatSessionId,
 		fresh.epoch,
-		fresh.envelopes.map((envelope) => {
-			const outlined = toolCallOf(envelope);
-			if (!outlined || !hasOmittedBody(outlined)) return envelope;
-			const before = bySeq.get(envelope.cursor.seq);
-			const full = toolCallOf(before);
-			return before &&
-				full &&
-				full.id === outlined.id &&
-				!hasOmittedBody(full) &&
-				outlined.status !== "running" &&
-				full.completedAtMs === outlined.completedAtMs
-				? before
-				: envelope;
-		}),
-		fresh.nextBeforeSeq,
+		joins ? [...older, ...newest] : newest,
+		joins ? kept.nextBeforeSeq : cut,
 	);
 }
 
-/** Whether showing `fresh` over `kept` leaves no events missing between them. */
-export function reachesKept(
-	fresh: StoredChat,
-	kept: StoredChat | null | undefined,
-): boolean {
-	const cut = fresh.nextBeforeSeq;
-	return (
-		!kept ||
-		cut === null ||
-		(kept.chatSessionId === fresh.chatSessionId &&
-			kept.epoch === fresh.epoch &&
-			kept.envelopes.some((envelope) => envelope.cursor.seq >= cut))
-	);
+/** An item as `chatHistory.itemBodies` sends it; `seq` is its version. */
+export interface StoredItemBody {
+	seq: number;
+	turnId: string;
+	item: Item;
 }
 
-/** Every event of the chat is here, with its body. */
-export function isWholeChat(stored: StoredChat): boolean {
-	return stored.nextBeforeSeq === null && !lacksBodies(stored);
-}
-
-/**
- * A reread newest page with the older pages `kept` already had. They stay
- * only when they reach the new page, so no events are missing between them.
- */
-export function withLoadedOlder(
-	fresh: StoredChat,
-	kept: StoredChat | null | undefined,
+/** `stored` with the bodies that arrived. Only the items that got one change identity. */
+export function withStoredBodies(
+	stored: StoredChat,
+	bodies: readonly StoredItemBody[],
 ): StoredChat {
-	const cut = fresh.nextBeforeSeq;
-	if (cut === null || !kept || !reachesKept(fresh, kept)) return fresh;
-	const older = kept.envelopes.filter((envelope) => envelope.cursor.seq < cut);
-	if (older.length === 0) return fresh;
-	return storedChat(
-		fresh.chatSessionId,
-		fresh.epoch,
-		[...older, ...fresh.envelopes],
-		kept.nextBeforeSeq,
+	const arrived = new Map(
+		bodies
+			.filter(({ item }) => !hasOmittedBody(item))
+			.map(({ seq, turnId, item }) => [
+				item.id,
+				{ seq, stored: normalizeStoredItem({ item, turnId }, undefined) },
+			]),
 	);
+	const filled = new Map<string, StoredItem>();
+	const envelopes = stored.envelopes.map((envelope) => {
+		if (envelope.event.type !== "item") return envelope;
+		const { item } = envelope.event;
+		const body = arrived.get(item.id);
+		if (
+			!body ||
+			!hasOmittedBody(item) ||
+			(envelope.version !== undefined && body.seq < envelope.version)
+		) {
+			return envelope;
+		}
+		filled.set(item.id, body.stored);
+		return {
+			...envelope,
+			version: body.seq,
+			event: { type: "item" as const, ...body.stored },
+		};
+	});
+	if (filled.size === 0) return stored;
+	const items = new Map(stored.snapshot.items);
+	for (const [id, entry] of filled) items.set(id, entry);
+	return { ...stored, envelopes, snapshot: { ...stored.snapshot, items } };
 }
 
 export interface OlderStoredPage {

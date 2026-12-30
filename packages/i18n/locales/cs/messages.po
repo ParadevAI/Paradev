@@ -6842,6 +6842,9 @@ msgstr "Nepodařilo se načíst komentáře k revizi"
 msgid "Couldn't load runs"
 msgstr "Běhy se nepodařilo načíst"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Podrobnosti některých kroků se nepodařilo načíst. Zkusit znovu"
+
 msgid "Couldn't load the conversation."
 msgstr "Konverzaci se nepodařilo načíst."
 
@@ -8059,6 +8062,9 @@ msgstr "Podrobnosti"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Podrobnosti zde nejsou k dispozici, ale odkaz se přesto otevře."
+
+msgid "Details of some steps aren't available."
+msgstr "Podrobnosti některých kroků nejsou k dispozici."
 
 msgid "Detect your physical location"
 msgstr "Zjišťovat vaši fyzickou polohu"

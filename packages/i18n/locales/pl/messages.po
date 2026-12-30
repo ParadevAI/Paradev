@@ -6842,6 +6842,9 @@ msgstr "Nie udało się wczytać komentarzy przeglądu"
 msgid "Couldn't load runs"
 msgstr "Nie udało się wczytać uruchomień"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Nie udało się wczytać szczegółów niektórych kroków. Ponów"
+
 msgid "Couldn't load the conversation."
 msgstr "Nie udało się wczytać rozmowy."
 
@@ -8059,6 +8062,9 @@ msgstr "Szczegóły"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Szczegóły nie są tu dostępne, ale link nadal się otwiera."
+
+msgid "Details of some steps aren't available."
+msgstr "Szczegóły niektórych kroków są niedostępne."
 
 msgid "Detect your physical location"
 msgstr "Wykrywać Twoją fizyczną lokalizację"

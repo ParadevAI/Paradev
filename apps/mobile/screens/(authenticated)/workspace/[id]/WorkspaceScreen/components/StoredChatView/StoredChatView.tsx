@@ -23,6 +23,10 @@ import {
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
+import {
+	type ActivityBodies,
+	useActivityBodies,
+} from "../../../stores/chatActivityStore";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
@@ -39,6 +43,7 @@ export function StoredChatView({
 	truncated = false,
 	hasOlder = false,
 	onLoadOlder = noOlder,
+	bodies,
 	notice,
 	onRetryHistory,
 	onTap,
@@ -53,6 +58,8 @@ export function StoredChatView({
 	truncated?: boolean;
 	hasOlder?: boolean;
 	onLoadOlder?: () => Promise<boolean>;
+	/** Reads the tool bodies the stored pages leave out. */
+	bodies?: ActivityBodies;
 	notice?: {
 		message: string;
 		action?: string;
@@ -89,6 +96,7 @@ export function StoredChatView({
 			storedItems: items,
 		});
 	}, [reportOpen, items]);
+	useActivityBodies(bodies);
 	const olderPages = useLoadOlderOnStart({ hasOlder, onLoadOlder });
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
@@ -113,7 +121,7 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			<ItemBodiesProvider requestItemBodies={ignore}>
+			<ItemBodiesProvider requestItemBodies={bodies?.request ?? ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{

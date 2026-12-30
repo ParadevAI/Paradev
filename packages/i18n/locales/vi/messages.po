@@ -6842,6 +6842,9 @@ msgstr "Không thể tải bình luận review"
 msgid "Couldn't load runs"
 msgstr "Không thể tải các lần chạy"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Không thể tải chi tiết của một số bước. Thử lại"
+
 msgid "Couldn't load the conversation."
 msgstr "Không thể tải cuộc trò chuyện."
 
@@ -8059,6 +8062,9 @@ msgstr "Chi tiết"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Không có chi tiết ở đây, nhưng liên kết vẫn mở được."
+
+msgid "Details of some steps aren't available."
+msgstr "Chi tiết của một số bước không có sẵn."
 
 msgid "Detect your physical location"
 msgstr "Phát hiện vị trí thực của bạn"

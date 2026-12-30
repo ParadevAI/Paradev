@@ -21,11 +21,12 @@ function openStore() {
 	return { store, paths, keep };
 }
 
-const page = async (text = "hi") => {
+const page = async (text = "hi", seqs = [4, 5]) => {
 	const stored = await loadStoredFirstPage("c1", async () => ({
 		epoch: "e1",
-		events: [4, 5].map((seq) => ({
+		events: seqs.map((seq) => ({
 			seq,
+			version: seq,
 			event: {
 				type: "item",
 				turnId: "t1",
@@ -37,31 +38,34 @@ const page = async (text = "hi") => {
 				},
 			} as DurableEvent,
 		})),
-		nextBeforeSeq: 4,
+		nextBeforeSeq: seqs[0] ?? null,
 	}));
 	if (!stored) throw new Error("no page");
 	return stored;
 };
 
-test("a stored chat is shown again from the device, and a fresh page replaces it whole", async () => {
+test("a stored chat is shown again from the device, and a fresh page joins it", async () => {
 	const { store, keep } = openStore();
-	const fresh = await page();
-	keep("c1", fresh);
+	const kept = await page();
+	keep("c1", kept);
 
 	const copy = readStoredCopy("c1", store);
-	expect(copy?.snapshot).toEqual(fresh.snapshot);
-	expect(copy?.truncated).toBe(false);
-	expect(copy?.hasOlder).toBe(false);
-	expect(withLoadedOlder(fresh, copy)).toBe(fresh);
+	expect(copy?.snapshot).toEqual(kept.snapshot);
+	expect(copy?.nextBeforeSeq).toBe(4);
+	expect(copy?.hasOlder).toBe(true);
+	const joined = withLoadedOlder(await page("hi", [5, 6]), copy);
+	expect([...joined.snapshot.items.keys()]).toEqual(["m4", "m5", "m6"]);
+	expect(joined.nextBeforeSeq).toBe(4);
 });
 
-test("a copy that lost a pending approval's link still tells how far it goes", async () => {
+test("an approval's link does not reach the device, and a fresh page brings it back", async () => {
 	const { store, keep } = openStore();
 	const fresh = await loadStoredFirstPage("c1", async () => ({
 		epoch: "e1",
 		events: [
 			{
 				seq: 6,
+				version: 6,
 				event: {
 					type: "item",
 					turnId: "t1",
@@ -82,11 +86,14 @@ test("a copy that lost a pending approval's link still tells how far it goes", a
 	keep("c1", fresh);
 
 	const copy = readStoredCopy("c1", store);
-	expect(copy?.epoch).toBe("e1");
 	expect(copy?.snapshot.cursor).toEqual({ epoch: "e1", seq: 6 });
+	expect(copy?.snapshot.items.get("approval")?.item).not.toHaveProperty("link");
+	expect(
+		withLoadedOlder(fresh as StoredChat, copy).snapshot.items.get("approval"),
+	).toEqual(fresh?.snapshot.items.get("approval"));
 });
 
-test("a copy cut to the size cap says that older messages are missing", async () => {
+test("a copy cut to the size cap loads its older messages from the API", async () => {
 	const { store, keep } = openStore();
 	const fresh = await page("x".repeat(150_000));
 	keep("c1", fresh);
@@ -94,7 +101,7 @@ test("a copy cut to the size cap says that older messages are missing", async ()
 	const copy = readStoredCopy("c1", store);
 	expect([...(copy?.snapshot.items.keys() ?? [])]).toEqual(["m5"]);
 	expect(copy?.snapshot.cursor).toEqual(fresh.snapshot.cursor);
-	expect(copy?.truncated).toBe(true);
+	expect(copy?.nextBeforeSeq).toBe(5);
 	expect(copy?.hasOlder).toBe(true);
 });
 

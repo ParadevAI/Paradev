@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { DurableEvent } from "../../protocol";
+import type { DurableEvent, Item } from "../../protocol";
 import {
 	fetchOlderStoredPage,
 	loadStoredChat,
@@ -8,9 +8,9 @@ import {
 	STORED_MAX_EVENTS,
 	type StoredChat,
 	type StoredEventsPage,
-	withKeptBodies,
 	withLoadedOlder,
 	withOlderPage,
+	withStoredBodies,
 } from "./loadStoredChat";
 
 function message(seq: number) {
@@ -159,50 +159,83 @@ test("is null when the copy has an epoch but no events", async () => {
 	).toBeNull();
 });
 
-/** A chat of one tool call, read with its body or outlined. */
-async function toolChat(call: {
-	status: string;
-	completedAtMs?: number;
-	outlined?: boolean;
-}) {
-	const { outlined, ...state } = call;
-	const item = {
-		id: "c1",
-		kind: "tool_call",
-		title: "ls",
-		toolKind: "execute",
-		toolName: "Bash",
-		startedAtMs: 1,
-		...state,
-		...(outlined
-			? { content: [], bodyOmitted: true }
-			: { content: [{ type: "text", text: "a.ts" }] }),
-	};
-	const event = { type: "item", turnId: "t1", item } as DurableEvent;
+const call = (seq: number, version: number, fields: object = {}) => ({
+	seq,
+	version,
+	event: {
+		type: "item",
+		turnId: "t1",
+		item: {
+			id: `c${seq}`,
+			kind: "tool_call",
+			title: "ls",
+			toolKind: "execute",
+			toolName: "mcp__shell__run",
+			status: "completed",
+			startedAtMs: seq,
+			completedAtMs: 1,
+			content: [],
+			bodyOmitted: true,
+			...fields,
+		},
+	} as DurableEvent,
+});
+
+async function chatOf(
+	events: StoredEventsPage["events"],
+	nextBeforeSeq: number | null = null,
+) {
 	return (await loadStoredFirstPage("s1", async () => ({
 		epoch: "e1",
-		events: [{ seq: 1, event }],
-		nextBeforeSeq: null,
+		events,
+		nextBeforeSeq,
 	}))) as StoredChat;
 }
 
-const omits = (chat: StoredChat) =>
-	chat.snapshot.items.get("c1")?.item.bodyOmitted === true;
+const itemOf = (chat: StoredChat, id: string) =>
+	chat.snapshot.items.get(id)?.item;
 
-test("an outlined reread keeps the body of a finished tool call", async () => {
-	const done = { status: "completed", completedAtMs: 5 };
-	const kept = await toolChat(done);
-	const fresh = await toolChat({ ...done, outlined: true });
-	expect(omits(fresh)).toBe(true);
-	expect(omits(withKeptBodies(fresh, kept))).toBe(false);
+const body = (seq: number, version: number) => ({
+	seq: version,
+	turnId: "t1",
+	item: {
+		...(call(seq, version).event as { item: Item }).item,
+		content: [{ type: "text", text: `body ${version}` }],
+		bodyOmitted: undefined,
+	} as Item,
 });
 
-test("an outlined reread drops the body of a call that finished since", async () => {
-	const kept = await toolChat({ status: "running" });
-	const fresh = await toolChat({
-		status: "completed",
-		completedAtMs: 5,
-		outlined: true,
+test("a body changes only its own item, and outlives a rebuild of the chat", async () => {
+	const stored = await chatOf([call(1, 1), call(2, 2)]);
+	const filled = withStoredBodies(stored, [body(2, 2)]);
+	expect(itemOf(filled, "c1")).toBe(itemOf(stored, "c1") as Item);
+	expect(itemOf(filled, "c2")).toMatchObject({
+		content: [{ type: "text", text: "body 2" }],
 	});
-	expect(withKeptBodies(fresh, kept)).toEqual(fresh);
+
+	const reread = withLoadedOlder(
+		await chatOf([call(1, 1), call(2, 2), call(3, 3)]),
+		filled,
+	);
+	expect(itemOf(reread, "c1")).toBe(itemOf(filled, "c1") as Item);
+	expect(itemOf(reread, "c2")).toBe(itemOf(filled, "c2") as Item);
+});
+
+test("a reread drops a body whose item changed, though its status and end did not", async () => {
+	const filled = withStoredBodies(await chatOf([call(1, 1)]), [body(1, 1)]);
+	const reread = withLoadedOlder(await chatOf([call(1, 5)]), filled);
+	expect(itemOf(reread, "c1")?.bodyOmitted).toBe(true);
+});
+
+test("a body older than its row is not shown", async () => {
+	const stored = await chatOf([call(1, 5)]);
+	expect(withStoredBodies(stored, [body(1, 1)])).toBe(stored);
+});
+
+test("older pages with a call that still ran are read again, not kept", async () => {
+	const kept = await chatOf([call(1, 1, { status: "running" }), call(2, 2)]);
+	const fresh = await chatOf([call(2, 2), call(3, 3)], 2);
+	const reread = withLoadedOlder(fresh, kept);
+	expect(ids(reread)).toEqual(["c2", "c3"]);
+	expect(reread.nextBeforeSeq).toBe(2);
 });

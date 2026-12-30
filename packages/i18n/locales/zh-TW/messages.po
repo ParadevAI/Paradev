@@ -6842,6 +6842,9 @@ msgstr "無法載入審查評論"
 msgid "Couldn't load runs"
 msgstr "無法載入執行紀錄"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "無法載入部分步驟的詳細資訊。重試"
+
 msgid "Couldn't load the conversation."
 msgstr "無法載入對話。"
 
@@ -8059,6 +8062,9 @@ msgstr "詳情"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "此處無法顯示詳細資料，但連結仍可開啟。"
+
+msgid "Details of some steps aren't available."
+msgstr "部分步驟的詳細資訊無法使用。"
 
 msgid "Detect your physical location"
 msgstr "偵測你的實際位置"

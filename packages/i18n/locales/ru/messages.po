@@ -6842,6 +6842,9 @@ msgstr "Не удалось загрузить комментарии ревью
 msgid "Couldn't load runs"
 msgstr "Не удалось загрузить запуски"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Не удалось загрузить сведения о некоторых шагах. Повторить"
+
 msgid "Couldn't load the conversation."
 msgstr "Не удалось загрузить разговор."
 
@@ -8059,6 +8062,9 @@ msgstr "Детали"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Сведения здесь недоступны, но ссылка всё равно открывается."
+
+msgid "Details of some steps aren't available."
+msgstr "Сведения о некоторых шагах недоступны."
 
 msgid "Detect your physical location"
 msgstr "Определять ваше местоположение"

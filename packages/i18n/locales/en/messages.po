@@ -6842,6 +6842,9 @@ msgstr "Couldn't load review comments"
 msgid "Couldn't load runs"
 msgstr "Couldn't load runs"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Couldn't load some step details. Retry"
+
 msgid "Couldn't load the conversation."
 msgstr "Couldn't load the conversation."
 
@@ -8059,6 +8062,9 @@ msgstr "Details"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Details are not available here, but the link still opens."
+
+msgid "Details of some steps aren't available."
+msgstr "Details of some steps aren't available."
 
 msgid "Detect your physical location"
 msgstr "Detect your physical location"

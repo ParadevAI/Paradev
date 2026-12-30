@@ -1,11 +1,12 @@
 import {
 	type FetchStoredPage,
+	loadOlderIntoCache,
 	loadStoredFirstPage,
 	type StoredChat,
+	withCachedOlder,
 } from "@superset/chat/core";
 import type { QueryClient } from "@tanstack/react-query";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
-import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
 
 /** Shared by every view of one stored chat, so the next one shows it from cache. */
 export function storedChatSnapshotKey(chatSessionId: string | null) {
