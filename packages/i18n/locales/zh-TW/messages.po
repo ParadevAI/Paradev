@@ -821,6 +821,15 @@ msgstr "目前{actual} · 預計約{projected}"
 msgid "{addedCount} added"
 msgstr "已新增 {addedCount} 個"
 
+msgid "{agent} failed"
+msgstr "{agent} 失敗"
+
+msgid "{agent} finished"
+msgstr "{agent} 已完成"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} 需要你的回答或核准"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} 正在關注"
 
@@ -2632,6 +2641,9 @@ msgstr "代理程式正在工作"
 msgid "Agent not found"
 msgstr "找不到代理程式"
 
+msgid "Agent notifications"
+msgstr "代理程式通知"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "代理程式選擇器（Claude、Codex、Cursor…），所有建立會話的流程都在用"
 
@@ -2959,6 +2971,9 @@ msgstr "請允許麥克風存取以使用語音輸入"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "允許我的雲端工作區存取此主機"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "請在手機設定中允許通知。"
 
 msgid "Allow remote access to this device via relay"
 msgstr "允許透過中繼遠端存取此裝置"
@@ -10426,6 +10441,9 @@ msgstr "取得更多外掛"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Paradev支援Windows時通知我。"
 
+msgid "Get notified when your agent needs you?"
+msgstr "要在代理程式需要你時收到通知嗎？"
+
 msgid "Get Paradev on your Mac"
 msgstr "在Mac上獲取Paradev"
 
@@ -14935,6 +14953,9 @@ msgstr "通知聲音"
 msgid "Notifications"
 msgstr "通知"
 
+msgid "Notifications are off for Paradev"
+msgstr "Paradev 的通知已關閉"
+
 msgid "Notion is not configured for this environment."
 msgstr "目前環境未配置Notion。"
 
@@ -16186,6 +16207,9 @@ msgstr "Paradev 自動化會依排程或在事件發生時，根據提示詞執�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev 只能在 Mac 上安裝 {name}。請自行安裝，然後點選重新檢查。"
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "當雲端工作區中的代理程式完成、失敗或需要你回答時，Paradev 可以傳送通知。"
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "接下來"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "觸發器觸發時，你選的 Mac 會開啟一個新工作區，代理程式開始執行你的提示詞。由事件觸發的執行會帶上該事件，所以代理程式知道要看什麼。在執行中回覆即可繼續。"
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "當你建立或置頂的雲端工作區中的代理程式完成、失敗或需要你回答時"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "管理員已停用此應用程式。請聯絡管理員啟用。"
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "你的代理程式可以用 superset browser 指令開啟任何頁面並逐步操作。它使用你正在看的窗格，所以每一步你都看得到。"
+
+msgid "Your agent failed"
+msgstr "你的代理程式失敗"
+
+msgid "Your agent finished"
+msgstr "你的代理程式已完成"
+
+msgid "Your agent needs your answer or approval"
+msgstr "你的代理程式需要你的回答或核准"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "你的代理程式發布設計和報告，供團隊審閱。有人留言後，代理程式會立即依據回饋開始修改。"

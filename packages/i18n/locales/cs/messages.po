@@ -821,6 +821,15 @@ msgstr "zatím {actual} · odhad ~{projected}"
 msgid "{addedCount} added"
 msgstr "Přidáno: {addedCount}"
 
+msgid "{agent} failed"
+msgstr "{agent}: selhání"
+
+msgid "{agent} finished"
+msgstr "{agent}: dokončeno"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} potřebuje vaši odpověď nebo schválení"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} sleduje"
 
@@ -2632,6 +2641,9 @@ msgstr "Agent pracuje"
 msgid "Agent not found"
 msgstr "Agent nebyl nalezen"
 
+msgid "Agent notifications"
+msgstr "Oznámení agentů"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Výběr agenta (Claude, Codex, Cursor…) používaný ve všech tocích vytváření relace"
 
@@ -2959,6 +2971,9 @@ msgstr "Pro diktování povolte přístup k mikrofonu"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Povolit mým cloudovým pracovním prostorům přístup k tomuto hostu"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Povolte oznámení v nastavení telefonu."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Povolit vzdálený přístup k tomuto zařízení přes relay"
@@ -10426,6 +10441,9 @@ msgstr "Získat další pluginy"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Dáme vám vědět, až bude Paradev dostupný pro Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Dostávat oznámení, když vás agent potřebuje?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Získejte Paradev na svůj Mac"
 
@@ -14935,6 +14953,9 @@ msgstr "Zvuky oznámení"
 msgid "Notifications"
 msgstr "Oznámení"
 
+msgid "Notifications are off for Paradev"
+msgstr "Oznámení aplikace Paradev jsou vypnutá"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion není pro toto prostředí nastavený."
 
@@ -16186,6 +16207,9 @@ msgstr "Automatizace v Paradevu spustí agenta z promptu podle plánu nebo při 
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev umí nainstalovat {name} jen na Macu. Nainstalujte ho ručně a pak klikněte na Zkontrolovat znovu."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev může poslat oznámení, když agent v cloudovém pracovním prostoru dokončí práci, selže nebo potřebuje vaši odpověď."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "Co bude dál"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Když se spouštěč spustí, Mac, který jste vybrali, otevře nový pracovní prostor a agent začne pracovat na vašem promptu. Běhy z událostí obsahují i danou událost, takže agent ví, na co se podívat. Odpovězte v běhu a agent bude pokračovat."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Když agent v cloudovém pracovním prostoru, který jste vytvořili nebo připnuli, dokončí práci, selže nebo potřebuje vaši odpověď"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Správce tuto aplikaci zakázal. Požádejte ho o její povolení."
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Agent může otevřít libovolnou stránku a projít ji pomocí příkazů superset browser. Používá panel, na který se díváte, takže vidíte každý krok."
+
+msgid "Your agent failed"
+msgstr "Váš agent selhal"
+
+msgid "Your agent finished"
+msgstr "Váš agent dokončil práci"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Váš agent potřebuje vaši odpověď nebo schválení"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Váš agent publikuje návrhy a reporty, které tým zkontroluje. Když někdo přidá komentář, agent začne na zpětné vazbě pracovat."

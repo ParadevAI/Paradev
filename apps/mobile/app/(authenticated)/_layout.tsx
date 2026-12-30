@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { Redirect, Stack, usePathname } from "expo-router";
 import { View } from "react-native";
 import { usePrimeRelayUrl } from "@/hooks/usePrimeRelayUrl";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useRealtimeNudges } from "@/hooks/useRealtimeNudges";
 import { useSession } from "@/lib/auth/client";
 import {
@@ -42,6 +43,7 @@ const settingsScreenOptions = (title: string) => ({
 export default function AuthenticatedLayout() {
 	usePrimeRelayUrl();
 	useRealtimeNudges();
+	usePushNotifications();
 
 	const { t } = useLingui();
 	const { data: session } = useSession();

@@ -821,6 +821,15 @@ msgstr "{actual} tot nu toe · ~{projected} verwacht"
 msgid "{addedCount} added"
 msgstr "{addedCount} toegevoegd"
 
+msgid "{agent} failed"
+msgstr "{agent} is mislukt"
+
+msgid "{agent} finished"
+msgstr "{agent} is klaar"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent} heeft je antwoord of goedkeuring nodig"
+
 msgid "{agentId} is watching"
 msgstr "{agentId} kijkt mee"
 
@@ -2632,6 +2641,9 @@ msgstr "Agent is bezig"
 msgid "Agent not found"
 msgstr "Agent niet gevonden"
 
+msgid "Agent notifications"
+msgstr "Agentmeldingen"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "Agentkiezer (Claude, Codex, Cursor…) die elke flow voor sessiecreatie gebruikt"
 
@@ -2959,6 +2971,9 @@ msgstr "Geef toegang tot de microfoon om te dicteren"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "Mijn cloudwerkruimtes toegang geven tot deze host"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "Sta meldingen toe in de instellingen van je telefoon."
 
 msgid "Allow remote access to this device via relay"
 msgstr "Externe toegang tot dit apparaat via de relay toestaan"
@@ -10426,6 +10441,9 @@ msgstr "Meer plugins ophalen"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Krijg bericht wanneer Paradev beschikbaar is op Windows."
 
+msgid "Get notified when your agent needs you?"
+msgstr "Een melding krijgen als je agent je nodig heeft?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Paradev op je Mac"
 
@@ -14935,6 +14953,9 @@ msgstr "Meldingsgeluiden"
 msgid "Notifications"
 msgstr "Meldingen"
 
+msgid "Notifications are off for Paradev"
+msgstr "Meldingen zijn uitgeschakeld voor Paradev"
+
 msgid "Notion is not configured for this environment."
 msgstr "Notion is niet geconfigureerd voor deze omgeving."
 
@@ -16186,6 +16207,9 @@ msgstr "Paradev-automatiseringen draaien een agent vanuit een prompt op een sche
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev kan {name} alleen op een Mac installeren. Installeer het zelf en klik dan op Opnieuw controleren."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "Paradev kan een melding sturen als een agent in een cloudwerkruimte klaar is, mislukt of je antwoord nodig heeft."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "Wat volgt"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "Als een trigger afgaat, opent de gekozen Mac een nieuwe werkruimte en begint de agent aan je prompt. Runs vanuit een gebeurtenis bevatten die gebeurtenis, dus de agent weet waar hij naar moet kijken. Antwoord in de run om verder te gaan."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "Als een agent in een cloudwerkruimte die je hebt aangemaakt of vastgezet klaar is, mislukt of je antwoord nodig heeft"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "Je beheerder heeft deze app uitgeschakeld. Vraag je beheerder om de app 
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "Je agent kan elke pagina openen en er doorheen werken met superset browser-commando's. Hij gebruikt het paneel dat je bekijkt, dus je ziet elke stap."
+
+msgid "Your agent failed"
+msgstr "Je agent is mislukt"
+
+msgid "Your agent finished"
+msgstr "Je agent is klaar"
+
+msgid "Your agent needs your answer or approval"
+msgstr "Je agent heeft je antwoord of goedkeuring nodig"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "Je agent publiceert ontwerpen en rapporten die je team beoordeelt. Zodra iemand reageert, gaat de agent met de feedback aan de slag."

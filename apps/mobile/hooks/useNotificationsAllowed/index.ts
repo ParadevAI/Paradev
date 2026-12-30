@@ -1,0 +1,1 @@
+export { useNotificationsAllowed } from "./useNotificationsAllowed";

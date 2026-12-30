@@ -821,6 +821,15 @@ msgstr "현재 {actual} · 예상 ~{projected}"
 msgid "{addedCount} added"
 msgstr "{addedCount}개 추가됨"
 
+msgid "{agent} failed"
+msgstr "{agent} 실패"
+
+msgid "{agent} finished"
+msgstr "{agent} 완료"
+
+msgid "{agent} needs your answer or approval"
+msgstr "{agent}에 답변 또는 승인이 필요합니다"
+
 msgid "{agentId} is watching"
 msgstr "{agentId}이(가) 지켜보는 중"
 
@@ -2632,6 +2641,9 @@ msgstr "에이전트 작업 중"
 msgid "Agent not found"
 msgstr "에이전트를 찾을 수 없습니다"
 
+msgid "Agent notifications"
+msgstr "에이전트 알림"
+
 msgid "Agent picker (Claude, Codex, Cursor…) used by every session-creation flow"
 msgstr "모든 세션 생성 흐름에서 쓰는 에이전트 선택기(Claude, Codex, Cursor…)"
 
@@ -2959,6 +2971,9 @@ msgstr "받아쓰기를 사용하려면 마이크 접근을 허용하세요"
 
 msgid "Allow my cloud workspaces to reach this host"
 msgstr "내 클라우드 워크스페이스가 이 호스트에 접근하도록 허용"
+
+msgid "Allow notifications in your phone's settings."
+msgstr "휴대폰 설정에서 알림을 허용하세요."
 
 msgid "Allow remote access to this device via relay"
 msgstr "릴레이를 통해 이 기기에 원격 액세스 허용"
@@ -10426,6 +10441,9 @@ msgstr "플러그인 더 받기"
 msgid "Get notified when Paradev is available on Windows."
 msgstr "Paradev를 Windows에서 쓸 수 있게 되면 알려 드립니다."
 
+msgid "Get notified when your agent needs you?"
+msgstr "에이전트가 나를 필요로 할 때 알림을 받을까요?"
+
 msgid "Get Paradev on your Mac"
 msgstr "Mac에서 Paradev 사용하기"
 
@@ -14935,6 +14953,9 @@ msgstr "알림 소리"
 msgid "Notifications"
 msgstr "알림"
 
+msgid "Notifications are off for Paradev"
+msgstr "Paradev 알림이 꺼져 있습니다"
+
 msgid "Notion is not configured for this environment."
 msgstr "이 환경에는 Notion이 설정되어 있지 않습니다."
 
@@ -16186,6 +16207,9 @@ msgstr "Paradev 자동화는 일정이나 이벤트(Slack 메시지, Linear 이�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev는 Mac에서만 {name}을(를) 설치할 수 있습니다. 직접 설치한 후 다시 확인을 클릭하세요."
+
+msgid "Paradev can send a notification when an agent in a cloud workspace finishes, fails, or needs your answer."
+msgstr "클라우드 워크스페이스의 에이전트가 완료되거나 실패하거나 답변이 필요할 때 Paradev가 알림을 보낼 수 있습니다."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
@@ -25070,6 +25094,9 @@ msgstr "다음 계획"
 msgid "When a trigger fires, the Mac you picked opens a new workspace and the agent starts on your prompt. Event runs include the event, so the agent knows what to look at. Reply to the run to keep going."
 msgstr "트리거가 실행되면 선택한 Mac이 새 워크스페이스를 열고 에이전트가 프롬프트를 시작합니다. 이벤트로 시작된 실행에는 이벤트가 포함되어 에이전트가 무엇을 봐야 할지 압니다. 계속하려면 실행에 답장하세요."
 
+msgid "When an agent in a cloud workspace you created or pinned finishes, fails, or needs your answer"
+msgstr "내가 만들거나 고정한 클라우드 워크스페이스의 에이전트가 완료되거나 실패하거나 답변이 필요할 때"
+
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
 
@@ -25714,6 +25741,15 @@ msgstr "관리자가 이 앱을 비활성화했습니다. 관리자에게 활성
 
 msgid "Your agent can open any page and work through it with superset browser commands. It uses the pane you are watching, so you see every step."
 msgstr "에이전트는 superset browser 명령으로 어떤 페이지든 열고 조작할 수 있습니다. 보고 있는 패널을 사용하므로 모든 단계를 볼 수 있습니다."
+
+msgid "Your agent failed"
+msgstr "에이전트가 실패했습니다"
+
+msgid "Your agent finished"
+msgstr "에이전트가 완료되었습니다"
+
+msgid "Your agent needs your answer or approval"
+msgstr "에이전트에 답변 또는 승인이 필요합니다"
 
 msgid "Your agent publishes designs and reports for your team to review. When someone comments, the agent starts working on the feedback."
 msgstr "에이전트가 디자인과 보고서를 게시하면 팀이 검토합니다. 누군가 댓글을 달면 에이전트가 바로 피드백 작업을 시작합니다."

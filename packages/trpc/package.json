@@ -36,6 +36,10 @@
 			"types": "./src/lib/organization-plugins/index.ts",
 			"default": "./src/lib/organization-plugins/index.ts"
 		},
+		"./lib/push": {
+			"types": "./src/lib/push/index.ts",
+			"default": "./src/lib/push/index.ts"
+		},
 		"./lib/sandbox": {
 			"types": "./src/lib/sandbox/index.ts",
 			"default": "./src/lib/sandbox/index.ts"

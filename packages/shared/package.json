@@ -44,6 +44,10 @@
 			"types": "./src/connectors/index.ts",
 			"default": "./src/connectors/index.ts"
 		},
+		"./agent-attention": {
+			"types": "./src/agent-attention.ts",
+			"default": "./src/agent-attention.ts"
+		},
 		"./account-labels": {
 			"types": "./src/account-labels.ts",
 			"default": "./src/account-labels.ts"
