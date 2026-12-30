@@ -65,7 +65,7 @@ export interface WorkspaceHostResult {
 	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
-	/** Presence could not be read, so a null `host` does not mean offline. */
+	/** A lookup failed, so a null `host` does not mean offline. */
 	hostUnchecked: boolean;
 }
 
@@ -241,6 +241,8 @@ export function useWorkspaceHost(
 			hostsQuery.isLoading ||
 			!cloudReady ||
 			queries.some((query) => query.isLoading),
+		listsFailed:
+			hostsQuery.isLoadingError || queries.some((query) => query.isError),
 		presenceStatus,
 	});
 	return {
