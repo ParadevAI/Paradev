@@ -22,6 +22,14 @@ const savedWorkspaceEnv = WORKSPACE_ENV_KEYS.map(
 
 withLocalHostService("org-1", {
 	"workspace.list": () => hostWorkspaces,
+	"agents.modes": () => [
+		{
+			agentId: "config-1",
+			label: "Claude",
+			surface: "chat",
+			modes: [{ id: "default", label: "Ask for approval" }],
+		},
+	],
 	"workspaces.createLocal": (input) => {
 		createProcedure = "createLocal";
 		if (localCreateError) throw localCreateError;
@@ -50,6 +58,7 @@ function invoke(
 		agent?: string;
 		prompt?: string;
 		effort?: string;
+		mode?: string;
 		tag?: string[];
 		project?: string | undefined;
 		session?: boolean;
@@ -105,6 +114,13 @@ afterEach(() => {
 });
 
 describe("workspaces create", () => {
+	test("forwards --mode with the agent, and refuses it without one", async () => {
+		await invoke({ agent: "claude", prompt: "Hi", mode: "default" });
+		expect(createInput?.agents).toMatchObject([{ mode: "default" }]);
+		for (const mode of ["default", ""])
+			await expect(invoke({ mode })).rejects.toThrow("--mode requires --agent");
+	});
+
 	for (const session of [undefined, false]) {
 		test(`rejects missing project when session is ${session}`, async () => {
 			await expect(

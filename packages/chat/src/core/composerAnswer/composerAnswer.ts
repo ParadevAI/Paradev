@@ -11,17 +11,24 @@ import { userMessageText } from "../transcript/transcript";
 const YES = /^(yes|y|true)$/i;
 const NO = /^(no|n|false)$/i;
 
-function matchingChoice(field: FormField, text: string): string | undefined {
+export function matchingChoice(
+	field: FormField,
+	text: string,
+): string | undefined {
 	if (field.input === "boolean") {
 		if (YES.test(text)) return "true";
 		if (NO.test(text)) return "false";
 		return undefined;
 	}
+	const options = field.options ?? [];
 	const wanted = text.toLowerCase();
-	return field.options?.find(
-		(option) =>
-			option.label.toLowerCase() === wanted ||
-			option.value.toLowerCase() === wanted,
+	return (
+		options.find(({ label }) => label === text) ??
+		options.find(({ value }) => value === text) ??
+		options.find(
+			({ label, value }) =>
+				label.toLowerCase() === wanted || value.toLowerCase() === wanted,
+		)
 	)?.value;
 }
 

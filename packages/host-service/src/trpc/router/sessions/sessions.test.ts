@@ -1,12 +1,14 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import {
 	type ChatRuntime,
 	FakeHarness,
 	type FakeHarnessScript,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
+	type ScriptedEvent,
 } from "@superset/chat-runtime";
 import { createTestRuntime, waitFor } from "@superset/chat-runtime/testing";
 import { eq } from "drizzle-orm";
@@ -18,6 +20,7 @@ import { TerminalAgentStore } from "../../../terminal-agents";
 import type { HostServiceContext } from "../../../types";
 import { createChatSessionInWorkspace } from "./session-service";
 import { sessionsRouter } from "./sessions";
+import { pendingRequests } from "./utils/pendingRequests";
 
 const WORKSPACE = "11111111-1111-4111-8111-111111111111";
 const OTHER_WORKSPACE = "22222222-2222-4222-8222-222222222222";
@@ -26,6 +29,16 @@ let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
 class SessionHarness extends FakeHarness {
+	private readonly taken = new Set<string>();
+	/** The real adapters ignore an answer to a closed request; the fake throws. */
+	respondToApproval(approvalId: string, decision: Decision) {
+		if (this.taken.has(approvalId)) return;
+		this.taken.add(approvalId);
+		super.respondToApproval(approvalId, decision);
+	}
+	push(event: ScriptedEvent) {
+		this.emit(event);
+	}
 	failTurn() {
 		this.emit({
 			kind: "turn",
@@ -830,5 +843,360 @@ describe("sessions router", () => {
 		const deleted = await stopAndResume(second.sessionId);
 		expect("notice" in deleted && deleted.notice).toContain("was deleted");
 		expect(launches.at(-1)?.agentConfigId).toBeUndefined();
+	});
+});
+
+describe("pending requests", () => {
+	const running: ScriptedEvent = {
+		kind: "turn",
+		turn: { id: "t1", status: "running", startedAtMs: 1 },
+	};
+	const COMMAND = "node scripts/clean.js";
+	const tool: ScriptedEvent = {
+		kind: "item",
+		turnId: "t1",
+		item: {
+			id: "tool-1",
+			kind: "tool_call",
+			title: "Clean",
+			toolKind: "execute",
+			toolName: "Bash",
+			status: "running",
+			content: [],
+			rawInput: { command: COMMAND },
+			startedAtMs: 1,
+		},
+	};
+	const request = (fields: Partial<ApprovalRequest>): ScriptedEvent => ({
+		kind: "item",
+		turnId: "t1",
+		item: {
+			id: "permission-1",
+			kind: "approval_request",
+			targetItemId: null,
+			title: "Run a command",
+			status: "pending",
+			startedAtMs: 1,
+			...fields,
+		},
+	});
+	const permission = request({
+		targetItemId: "tool-1",
+		reason: "Removes build output",
+		options: [
+			{ optionId: "always", label: "Always allow", kind: "allow_always" },
+			{ optionId: "once", label: "Allow", kind: "allow_once" },
+			{ optionId: "no", label: "Deny", kind: "reject_once" },
+		],
+	});
+	const question = request({
+		id: "question-1",
+		title: "Which colour?",
+		form: {
+			message: "Which colour?",
+			fields: [
+				{
+					id: "colour",
+					title: "Colour",
+					input: "single",
+					required: true,
+					options: [
+						{ value: "r", label: "Red" },
+						{ value: "b", label: "Blue" },
+					],
+				},
+			],
+		},
+	});
+
+	async function blockedChat(...turns: ScriptedEvent[][]) {
+		script = { ...script, turns: [...turns, [], []] };
+		const { sessionId } = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const chat = { workspaceId: WORKSPACE, sessionId };
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		await caller.send({ ...chat, prompt: "Start" });
+		await waitFor(() => pendingRequests(runtime, sessionId).length > 0);
+		return chat;
+	}
+	const accept = { type: "accept" as const };
+
+	test("list, get and read say what a blocked agent asks", async () => {
+		const chat = await blockedChat([running, tool, permission]);
+		const expected = [
+			{
+				id: "permission-1",
+				kind: "permission",
+				status: "pending",
+				blocking: true,
+				title: "Run a command",
+				reason: "Removes build output",
+				tool: {
+					name: "Bash",
+					kind: "execute",
+					title: "Clean",
+					command: COMMAND,
+					input: { command: COMMAND },
+				},
+				detail: [],
+				options: [
+					{ id: "always", label: "Always allow", kind: "allow_always" },
+					{ id: "once", label: "Allow", kind: "allow_once" },
+					{ id: "no", label: "Deny", kind: "reject_once" },
+				],
+				fields: [],
+				requestedAtMs: 1,
+			},
+		];
+		const [listed] = await caller.list({ workspaceId: WORKSPACE });
+		expect(listed?.pendingRequests).toEqual(expected as never);
+		expect((await caller.get(chat)).pendingRequests).toEqual(expected as never);
+		expect(await caller.read(chat)).toMatchObject({
+			ok: true,
+			pendingRequests: expected,
+		});
+	});
+
+	test("respond allows the only request once, and a retry of the command gets the same result", async () => {
+		const chat = await blockedChat([running, tool, permission]);
+		const input = { ...chat, answer: accept, commandId: crypto.randomUUID() };
+		const answered = await caller.respond(input);
+		expect(answered).toEqual({
+			ok: true,
+			requestId: "permission-1",
+			decision: { type: "option", optionId: "once" },
+			answer: "Allow",
+			pendingRequests: [],
+		});
+		expect(await caller.respond(input)).toEqual(answered);
+	});
+
+	test("a command id used again for another request answers that request", async () => {
+		const chat = await blockedChat([
+			running,
+			permission,
+			request({ id: "permission-2", title: "Run another command" }),
+		]);
+		const commandId = crypto.randomUUID();
+		const named = (requestId: string) =>
+			caller.respond({ ...chat, requestId, answer: accept, commandId });
+		await named("permission-1");
+		expect(await named("permission-2")).toMatchObject({
+			ok: true,
+			requestId: "permission-2",
+			pendingRequests: [],
+		});
+	});
+
+	test("respond says whether a request was answered, went stale or never existed", async () => {
+		const chat = await blockedChat([running, permission, question]);
+		const named = (requestId?: string) =>
+			caller.respond({ ...chat, requestId, answer: accept });
+		expect(await named("nope")).toMatchObject({
+			ok: false,
+			code: "request_unknown",
+			requestId: "nope",
+			pendingRequests: [{ id: "permission-1" }],
+		});
+
+		await named("permission-1");
+		expect(await named("permission-1")).toMatchObject({
+			ok: false,
+			code: "request_answered",
+			message: expect.stringContaining("already answered: Allow"),
+		});
+
+		await waitFor(
+			() => pendingRequests(runtime, chat.sessionId)[0]?.id === "question-1",
+		);
+		harnesses[0]?.cancelTurn();
+		await waitFor(() => pendingRequests(runtime, chat.sessionId).length === 0);
+		expect(await named("question-1")).toMatchObject({
+			ok: false,
+			code: "request_stale",
+		});
+		expect(await named()).toMatchObject({
+			ok: false,
+			code: "no_pending_request",
+		});
+	});
+
+	test("the first of two answers at the same moment wins", async () => {
+		const chat = await blockedChat([running, permission]);
+		const [first, second] = await Promise.all([
+			caller.respond({ ...chat, answer: accept }),
+			caller.respond({ ...chat, answer: { type: "decline" } }),
+		]);
+		expect(first).toMatchObject({ ok: true, answer: "Allow" });
+		expect(second).toMatchObject({ ok: false, code: "request_answered" });
+	});
+
+	test("respond without an id asks for one when two requests are open", async () => {
+		const chat = await blockedChat([running, permission]);
+		harnesses[0]?.push(
+			request({ id: "permission-2", title: "Run another command" }),
+		);
+		await waitFor(() => pendingRequests(runtime, chat.sessionId).length === 2);
+		expect(await caller.respond({ ...chat, answer: accept })).toMatchObject({
+			ok: false,
+			code: "request_ambiguous",
+			message: expect.stringContaining("permission-1, permission-2"),
+		});
+	});
+
+	test("a message with a decline follows as a prompt into the running turn", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		expect(
+			await caller.respond({
+				...chat,
+				answer: { type: "decline" },
+				message: "Use the staging folder",
+			}),
+		).toMatchObject({ ok: true, answer: "Deny", message: { queued: false } });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Use the staging folder"]);
+	});
+
+	test("send answers the one pending question with its text, once per command", async () => {
+		const chat = await blockedChat([running, question]);
+		const input = {
+			...chat,
+			prompt: "blue",
+			handleRequests: true,
+			commandId: crypto.randomUUID(),
+		};
+		const sent = await caller.send(input);
+		expect(sent).toEqual({
+			itemId: "question-1",
+			queued: false,
+			steered: false,
+			answered: {
+				requestId: "question-1",
+				title: "Which colour?",
+				answer: "Blue",
+			},
+		});
+		expect(await caller.send(input)).toEqual(sent);
+		expect(harnesses[0]?.prompted).toHaveLength(1);
+	});
+
+	test("send prints an agent's title and request id so that neither can add a command", async () => {
+		const chat = await blockedChat([
+			running,
+			request({ id: "x; rm -rf ~", title: "List\n  paradev run-me" }),
+		]);
+		await expect(
+			caller.send({ ...chat, prompt: "Go on", handleRequests: true }),
+		).rejects.toMatchObject({
+			message: expect.stringMatching(
+				/^List\\n {2}paradev run-me\n.*--request 'x; rm -rf ~'$/m,
+			),
+		});
+	});
+
+	test("send refuses to queue behind a request and names how to answer it", async () => {
+		const chat = await blockedChat([running, permission]);
+		await expect(
+			caller.send({
+				...chat,
+				prompt: "Also fix the tests",
+				handleRequests: true,
+			}),
+		).rejects.toMatchObject({
+			code: "CONFLICT",
+			message: expect.stringContaining(
+				`paradev sessions respond --workspace ${WORKSPACE} --session ${chat.sessionId} --request permission-1`,
+			),
+		});
+		expect(runtime.sessions.get(chat.sessionId)?.queuedCount).toBe(0);
+	});
+
+	test("send says that steer leaves a subagent's request open", async () => {
+		const chat = await blockedChat([
+			running,
+			request({ parentItemId: "tool-1" }),
+		]);
+		await expect(
+			caller.send({ ...chat, prompt: "Go on", handleRequests: true }),
+		).rejects.toMatchObject({
+			message: expect.stringContaining("a subagent's request stays open"),
+		});
+	});
+
+	test("send without handleRequests queues or steers and leaves the request open, as released callers expect", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, question]);
+		expect(await caller.send({ ...chat, prompt: "blue" })).toEqual({
+			itemId: expect.any(String),
+			queued: true,
+			steered: false,
+		});
+		expect(
+			await caller.send({ ...chat, prompt: "Change course", mode: "steer" }),
+		).toEqual({ itemId: expect.any(String), queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+		expect(runtime.sessions.get(chat.sessionId)?.queuedCount).toBe(1);
+		expect(pendingRequests(runtime, chat.sessionId)).toMatchObject([
+			{ id: "question-1", status: "pending" },
+		]);
+	});
+
+	test("send in steer mode does not claim to cancel a request that is being allowed", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		const [answered, sent] = await Promise.all([
+			caller.respond({ ...chat, answer: accept }),
+			caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
+		]);
+		expect(answered.ok).toBe(true);
+		expect(sent).not.toHaveProperty("cancelledRequestIds");
+	});
+
+	test("respond does not report an allow that a cancel came before", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		const [, answered] = await Promise.all([
+			caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
+			caller.respond({ ...chat, answer: accept }),
+		]);
+		expect(answered).toMatchObject({ ok: false, code: "request_answered" });
+	});
+
+	test("send in steer mode cancels the request and delivers the prompt now", async () => {
+		script = { turns: [], steer: true };
+		const chat = await blockedChat([running, permission]);
+		expect(
+			await caller.send({
+				...chat,
+				prompt: "Do this instead",
+				mode: "steer",
+				handleRequests: true,
+			}),
+		).toMatchObject({ steered: true, cancelledRequestIds: ["permission-1"] });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(
+			await caller.respond({
+				...chat,
+				requestId: "permission-1",
+				answer: accept,
+			}),
+		).toMatchObject({
+			code: "request_answered",
+			message: expect.stringContaining("cancelled"),
+		});
 	});
 });

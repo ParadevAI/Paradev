@@ -3120,6 +3120,14 @@ msgstr "回答：{0}"
 msgid "Answered"
 msgstr "已回答"
 
+msgctxt "Paradev tool"
+msgid "Answered chat request"
+msgstr "已回答聊天要求"
+
+msgctxt "Paradev tool"
+msgid "Answering chat request"
+msgstr "正在回答聊天要求"
+
 msgid "Anthropic and Y Combinator, co-founder of Monzo"
 msgstr "任職於 Anthropic 和 Y Combinator，Monzo 共同創辦人"
 
@@ -4675,6 +4683,10 @@ msgstr "聊天記錄"
 
 msgid "Chat interface"
 msgstr "聊天介面"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "聊天模式"
 
 msgid "Chat name"
 msgstr "聊天名稱"

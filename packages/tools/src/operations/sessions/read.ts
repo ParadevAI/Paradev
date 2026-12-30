@@ -17,7 +17,7 @@ export const sessionsRead = defineOperation({
 	cli: ["sessions", "read"],
 	title: "Read chat session",
 	description:
-		"Read the newest structured events of a chat session: user and agent messages, tool calls, reasoning, turn and session status. Returns `{ ok: true, envelopes, nextBefore }`, or `{ ok: false, reset }` when the journal was reset. Pass `nextBefore` back as `before` to page to older events. Omit hostId for a cloud workspace.",
+		"Read the newest structured events of a chat session: user and agent messages, tool calls, reasoning, turn and session status. Returns `{ ok: true, envelopes, nextBefore, pendingRequests }`, or `{ ok: false, reset }` when the journal was reset. Pass `nextBefore` back as `before` to page to older events. `pendingRequests` holds what the agent waits on now, whichever page you read; answer one with sessions_respond. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

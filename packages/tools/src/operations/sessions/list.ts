@@ -7,7 +7,7 @@ export const sessionsList = defineOperation({
 	cli: ["sessions", "list"],
 	title: "List chat sessions",
 	description:
-		"List the chat agent sessions in a workspace with their id, agent harness, status, whether they are live, and title. Use the ids with sessions_read, sessions_send, sessions_resume and sessions_close. Omit hostId for a cloud workspace.",
+		"List the chat agent sessions in a workspace with their id, agent harness, status, whether they are live, title, `modeId` (the current permission mode; null when the chat is stopped or reports none), and the `pendingRequests` a blocked agent waits on. Answer one with sessions_respond. Use the ids with sessions_read, sessions_send, sessions_resume and sessions_close. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

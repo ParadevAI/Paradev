@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createHostClient } from "@superset/tools";
+import { createHostClient, type ToolContext } from "@superset/tools";
+import { agentsList } from "@superset/tools/operations/agents/list";
 import {
 	canWakeAndRetry,
 	HostServiceUnreachableError,
@@ -28,7 +29,54 @@ describe("canWakeAndRetry", () => {
 	});
 });
 
+function hostAt(port: number | undefined) {
+	return createHostClient((path, type, input) =>
+		hostServiceCall(
+			{
+				relayUrl: `http://127.0.0.1:${port}`,
+				organizationId: "org-1",
+				hostId: "host-1",
+				jwt: "jwt",
+			},
+			path,
+			type,
+			input,
+		),
+	);
+}
+
 describe("hostServiceCall", () => {
+	test("agents_list still answers for a host too old to list modes", async () => {
+		const claude = { id: "c1", presetId: "claude" };
+		const server = Bun.serve({
+			port: 0,
+			hostname: "127.0.0.1",
+			fetch: (request) =>
+				request.url.includes("agents.modes")
+					? Response.json(
+							{
+								error: {
+									json: {
+										message: 'No procedure found on path "agents.modes"',
+										data: { code: "NOT_FOUND" },
+									},
+								},
+							},
+							{ status: 404 },
+						)
+					: Response.json({ result: { data: { json: [claude] } } }),
+		});
+		try {
+			const host = async () => hostAt(server.port);
+			const listed = await agentsList.run({ hostId: "host-1" }, {
+				host,
+			} as unknown as ToolContext);
+			expect(listed).toEqual([claude] as never);
+		} finally {
+			server.stop(true);
+		}
+	});
+
 	test("keeps the tRPC code of an error the host answered with", async () => {
 		const server = Bun.serve({
 			port: 0,
@@ -48,21 +96,8 @@ describe("hostServiceCall", () => {
 				),
 		});
 		try {
-			const host = createHostClient((path, type, input) =>
-				hostServiceCall(
-					{
-						relayUrl: `http://127.0.0.1:${server.port}`,
-						organizationId: "org-1",
-						hostId: "host-1",
-						jwt: "jwt",
-					},
-					path,
-					type,
-					input,
-				),
-			);
-			const error = await host.terminal.snapshot
-				.query({ workspaceId: "w", terminalId: "t" })
+			const error = await hostAt(server.port)
+				.terminal.snapshot.query({ workspaceId: "w", terminalId: "t" })
 				.catch((caught: unknown) => caught);
 			expect((error as { data?: { code?: string } }).data?.code).toBe(
 				"NOT_FOUND",

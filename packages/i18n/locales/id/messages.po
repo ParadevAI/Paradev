@@ -3120,6 +3120,14 @@ msgstr "Jawaban: {0}"
 msgid "Answered"
 msgstr "Dijawab"
 
+msgctxt "Paradev tool"
+msgid "Answered chat request"
+msgstr "Permintaan chat dijawab"
+
+msgctxt "Paradev tool"
+msgid "Answering chat request"
+msgstr "Sedang menjawab permintaan chat"
+
 msgid "Anthropic and Y Combinator, co-founder of Monzo"
 msgstr "Anthropic dan Y Combinator, salah satu pendiri Monzo"
 
@@ -4675,6 +4683,10 @@ msgstr "Riwayat obrolan"
 
 msgid "Chat interface"
 msgstr "Antarmuka chat"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Mode chat"
 
 msgid "Chat name"
 msgstr "Nama obrolan"

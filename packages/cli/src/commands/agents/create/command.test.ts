@@ -27,6 +27,14 @@ withLocalHostService("org-1", {
 	"settings.agentConfigs.list": () => [
 		{ id: "config-1", presetId: "claude", label: "Claude" },
 	],
+	"agents.modes": () => [
+		{
+			agentId: "config-1",
+			label: "Claude",
+			surface: "chat",
+			modes: [{ id: "default", label: "Ask for approval" }],
+		},
+	],
 	"agents.run": (input) => {
 		runInput = input;
 		return runResult;
@@ -99,6 +107,12 @@ describe("agents create", () => {
 			attachmentIds: undefined,
 			surface: "terminal",
 		});
+	});
+
+	test("forwards --mode to the host", async () => {
+		await invoke(undefined, { prompt: "Review this diff", mode: "default" });
+
+		expect(runInput).toMatchObject({ mode: "default" });
 	});
 
 	test("leaves effort unset so the agent uses its own default", async () => {

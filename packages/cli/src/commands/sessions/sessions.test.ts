@@ -4,6 +4,7 @@ import createSessionCommand from "./create/command";
 import listSessionsCommand from "./list/command";
 import openSessionCommand from "./open/command";
 import readSessionCommand from "./read/command";
+import respondSessionCommand from "./respond/command";
 import sendSessionCommand from "./send/command";
 
 const WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
@@ -11,13 +12,52 @@ const SESSION_ID = "chat-session-1";
 
 let readInput: Record<string, unknown> | undefined;
 let sendInput: Record<string, unknown> | undefined;
+let respondInput: Record<string, unknown> | undefined;
+let respondResult: Record<string, unknown> = {};
+let sessions: Record<string, unknown>[] = [];
 let procedureError: Error | null = null;
+
+const QUESTION = {
+	id: "question-1",
+	kind: "question",
+	status: "pending",
+	blocking: true,
+	title: "Which colour?",
+	detail: [],
+	options: [],
+	fields: [
+		{
+			id: "colour",
+			input: "single",
+			options: [{ value: "Red", label: "Red" }],
+		},
+	],
+	requestedAtMs: 1,
+};
+const PERMISSION = {
+	...QUESTION,
+	id: "permission-1",
+	kind: "permission",
+	title: "Run a command",
+	tool: {
+		name: "Bash",
+		kind: "execute",
+		title: "Clean",
+		command: "rm -rf out",
+	},
+	fields: [],
+	options: [{ id: "once", label: "Allow", kind: "allow_once" }],
+};
 
 withLocalHostService("org-1", {
 	"workspace.list": () => [{ id: WORKSPACE_ID, name: "ws-1" }],
 	"sessions.list": () => {
 		if (procedureError) throw procedureError;
-		return [];
+		return sessions;
+	},
+	"sessions.respond": (input) => {
+		respondInput = input;
+		return respondResult;
 	},
 	"sessions.get": (input) => ({
 		session:
@@ -81,6 +121,8 @@ function runCommand(
 afterEach(() => {
 	readInput = undefined;
 	sendInput = undefined;
+	respondInput = undefined;
+	sessions = [];
 	procedureError = null;
 });
 
@@ -142,5 +184,85 @@ describe("sessions commands", () => {
 		await expect(runCommand(listSessionsCommand, {})).rejects.toThrow(
 			/update host-service/i,
 		);
+	});
+
+	test("list shows what each chat asks and ends with the command that answers it", async () => {
+		sessions = [
+			{
+				sessionId: SESSION_ID,
+				harness: "claude-acp",
+				status: "awaiting_input",
+				live: true,
+				title: "Fix tests",
+				pendingRequests: [PERMISSION, QUESTION],
+			},
+		];
+		const { message } = (await runCommand(listSessionsCommand, {})) as {
+			message: string;
+		};
+		const respond = `paradev sessions respond --local --workspace ${WORKSPACE_ID} --session ${SESSION_ID}`;
+		expect(message).toContain("rm -rf out");
+		expect(message).toContain(`${respond} --request permission-1 --allow`);
+		expect(message).toEndWith(
+			`${respond} --request question-1 --answer "LABEL OR TEXT"`,
+		);
+	});
+
+	test("respond answers several questions by field and repeats a field for more choices", async () => {
+		respondResult = {
+			ok: true,
+			requestId: "question-1",
+			answer: "Red",
+			pendingRequests: [],
+		};
+		await runCommand(respondSessionCommand, {
+			session: SESSION_ID,
+			field: ["colour=Red", "size=Small", "size=a=b", "toString=Red"],
+		});
+		expect(respondInput).toMatchObject({
+			sessionId: SESSION_ID,
+			answer: {
+				type: "form",
+				values: {
+					colour: "Red",
+					size: ["Small", "a=b"],
+					toString: "Red",
+				},
+			},
+		});
+	});
+
+	test("respond refuses two decisions before calling the host", async () => {
+		await expect(
+			runCommand(respondSessionCommand, {
+				session: SESSION_ID,
+				allow: true,
+				decline: true,
+			}),
+		).rejects.toThrow(/More than one answer/);
+		expect(respondInput).toBeUndefined();
+	});
+
+	test("respond to an answered request fails with the code and the open requests", async () => {
+		respondResult = {
+			ok: false,
+			code: "request_answered",
+			message: "Request permission-1 was already answered: Allow.",
+			requestId: "permission-1",
+			pendingRequests: [QUESTION],
+		};
+		await expect(
+			runCommand(respondSessionCommand, {
+				session: SESSION_ID,
+				request: "permission-1",
+				allow: true,
+			}),
+		).rejects.toMatchObject({
+			suggestion: "Pending now: question-1",
+			data: {
+				error: { code: "request_answered", requestId: "permission-1" },
+				pendingRequests: [{ id: "question-1" }],
+			},
+		});
 	});
 });

@@ -1,6 +1,7 @@
 import { boolean, number, string } from "@superset/cli-framework";
 import { AGENT_WAIT_TARGETS } from "@superset/tools";
 import { agentsWait } from "@superset/tools/operations/agents/wait";
+import { withPendingRequests } from "@superset/tools/operations/sessions/pending-requests";
 import { withUncappedWait } from "@superset/tools/operations/wait-timeout";
 import { command } from "../../../lib/command";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
@@ -35,7 +36,7 @@ export default command({
 			},
 			{ signal },
 		);
-		return runOperation(
+		const result = await runOperation(
 			withUncappedWait(agentsWait),
 			{
 				workspaceId: options.workspace,
@@ -46,5 +47,16 @@ export default command({
 			},
 			tools,
 		);
+		const { sessionId, pendingRequests } = result.data;
+		if (!sessionId) return result;
+		return {
+			...result,
+			message: withPendingRequests(result.message, pendingRequests, {
+				workspaceId: options.workspace,
+				sessionId,
+				host: options.host ?? undefined,
+				local: options.local ?? undefined,
+			}),
+		};
 	},
 });

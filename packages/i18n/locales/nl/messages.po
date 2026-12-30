@@ -3120,6 +3120,14 @@ msgstr "Antwoord: {0}"
 msgid "Answered"
 msgstr "Beantwoord"
 
+msgctxt "Paradev tool"
+msgid "Answered chat request"
+msgstr "Chatverzoek beantwoord"
+
+msgctxt "Paradev tool"
+msgid "Answering chat request"
+msgstr "Chatverzoek beantwoorden"
+
 msgid "Anthropic and Y Combinator, co-founder of Monzo"
 msgstr "Anthropic en Y Combinator, medeoprichter van Monzo"
 
@@ -4675,6 +4683,10 @@ msgstr "Chatgeschiedenis"
 
 msgid "Chat interface"
 msgstr "Chatinterface"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Chatmodus"
 
 msgid "Chat name"
 msgstr "Chatnaam"

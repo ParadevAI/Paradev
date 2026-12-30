@@ -19,7 +19,7 @@ export default command({
 			"Model for this launch (agent-specific; omit to use the agent default)",
 		),
 		mode: string().desc(
-			"Launch mode for this chat session (agent-specific; omit to use the agent default)",
+			"Permission mode the chat starts in, by the agent's own mode id (see: paradev agents list; omit to use the agent default)",
 		),
 		attachmentId: string()
 			.variadic()

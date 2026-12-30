@@ -3120,6 +3120,14 @@ msgstr "Yanıt: {0}"
 msgid "Answered"
 msgstr "Yanıtlandı"
 
+msgctxt "Paradev tool"
+msgid "Answered chat request"
+msgstr "Sohbet isteği yanıtlandı"
+
+msgctxt "Paradev tool"
+msgid "Answering chat request"
+msgstr "Sohbet isteği yanıtlanıyor"
+
 msgid "Anthropic and Y Combinator, co-founder of Monzo"
 msgstr "Anthropic ve Y Combinator, Monzo kurucu ortağı"
 
@@ -4675,6 +4683,10 @@ msgstr "Sohbet geçmişi"
 
 msgid "Chat interface"
 msgstr "Sohbet arayüzü"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Sohbet modu"
 
 msgid "Chat name"
 msgstr "Sohbet adı"

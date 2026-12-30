@@ -3120,6 +3120,14 @@ msgstr "Odpověď: {0}"
 msgid "Answered"
 msgstr "Zodpovězeno"
 
+msgctxt "Paradev tool"
+msgid "Answered chat request"
+msgstr "Odpovězeno na požadavek v chatu"
+
+msgctxt "Paradev tool"
+msgid "Answering chat request"
+msgstr "Odpovídám na požadavek v chatu"
+
 msgid "Anthropic and Y Combinator, co-founder of Monzo"
 msgstr "Anthropic a Y Combinator, spoluzakladatel Monzo"
 
@@ -4675,6 +4683,10 @@ msgstr "Historie chatů"
 
 msgid "Chat interface"
 msgstr "Rozhraní chatu"
+
+msgctxt "Paradev tool"
+msgid "Chat mode"
+msgstr "Režim chatu"
 
 msgid "Chat name"
 msgstr "Název chatu"

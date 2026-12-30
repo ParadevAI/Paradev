@@ -92,10 +92,10 @@ export async function hostServiceCall<TOutput>(
 	}
 	const rawBody = await response.text();
 	if (!response.ok) {
-		const message = `${label} returned ${response.status} for ${procedure}: ${rawBody.slice(0, 200)}`;
-		const code = trpcErrorBodyCode(rawBody);
-		throw code !== null
-			? new HostServiceError(message, code)
+		const answered = trpcErrorBody(rawBody);
+		const message = `${label} returned ${response.status} for ${procedure}: ${answered?.message ?? rawBody.slice(0, 200)}`;
+		throw answered
+			? new HostServiceError(message, answered.code)
 			: new HostServiceUnreachableError(message, response.status);
 	}
 
@@ -118,8 +118,10 @@ export async function hostServiceCall<TOutput>(
 	) as TOutput;
 }
 
-/** The tRPC code of a host's error body, `undefined` if it has none, or `null` if it is not one. */
-function trpcErrorBodyCode(body: string): string | undefined | null {
+/** What a host's tRPC error body says, or `null` if it is not one. */
+function trpcErrorBody(
+	body: string,
+): { code?: string; message?: string } | null {
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(body);
@@ -130,6 +132,11 @@ function trpcErrorBodyCode(body: string): string | undefined | null {
 		return null;
 	}
 	const error = (parsed as { error?: { json?: unknown } }).error;
-	const shape = (error?.json ?? error) as { data?: { code?: unknown } } | null;
-	return typeof shape?.data?.code === "string" ? shape.data.code : undefined;
+	const shape = (error?.json ?? error) as {
+		message?: unknown;
+		data?: { code?: unknown };
+	} | null;
+	const text = (value: unknown) =>
+		typeof value === "string" ? value : undefined;
+	return { code: text(shape?.data?.code), message: text(shape?.message) };
 }

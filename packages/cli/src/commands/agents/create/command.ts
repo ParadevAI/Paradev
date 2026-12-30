@@ -46,6 +46,9 @@ export default command({
 		effort: string().desc(
 			"Reasoning effort for this launch (agent-specific; omit to use the agent default)",
 		),
+		mode: string().desc(
+			"Permission mode the chat starts in, by the agent's own mode id (see: paradev agents list; omit to use the agent default). Fails when the agent opens as a terminal that takes no mode",
+		),
 		attachmentId: string()
 			.variadic()
 			.desc("Pre-uploaded attachment UUID; pass --attachment-id repeatedly"),
@@ -87,6 +90,7 @@ export default command({
 				contextChars: options.contextChars ?? undefined,
 				model: options.model ?? undefined,
 				effort: options.effort ?? undefined,
+				mode: options.mode ?? undefined,
 				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
 			},
 			tools,

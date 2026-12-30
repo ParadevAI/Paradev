@@ -1,5 +1,12 @@
-import { presetForAcpHarness } from "@superset/chat/core";
+import {
+	composerApprovals,
+	isBlockingApproval,
+	presetForAcpHarness,
+} from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
 import { cursorSchema } from "@superset/chat/protocol";
+import type { ChatRuntime } from "@superset/chat-runtime";
+import { shellArg, visibleLine } from "@superset/shared/chat-session-text";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
@@ -18,7 +25,117 @@ import {
 	requireSessionWorkspace,
 	restartStoppedChat,
 } from "./session-service";
+import { CommandResults } from "./utils/commandResults";
+import { currentModeId } from "./utils/currentModeId";
+import { pendingApprovals, pendingRequests } from "./utils/pendingRequests";
+import { requestAnswerSchema } from "./utils/requestDecision";
+import { RequestError } from "./utils/requestError";
+import {
+	answerApproval,
+	decisionText,
+	isBeingAnswered,
+	respondToRequest,
+} from "./utils/respondToRequest";
 import { sessionsClientId } from "./utils/sessionsClientId";
+
+const commandResults = new WeakMap<ChatRuntime, CommandResults>();
+
+function resultsOf(chat: ChatRuntime): CommandResults {
+	const results = commandResults.get(chat) ?? new CommandResults();
+	commandResults.set(chat, results);
+	return results;
+}
+
+interface PromptInput {
+	workspaceId: string;
+	sessionId: string;
+	prompt: string;
+	mode?: "queue" | "steer";
+	commandId: string;
+}
+
+export interface PromptResult {
+	itemId: string;
+	queued: boolean;
+	steered: boolean;
+	answered?: { requestId: string; title: string; answer: string };
+	cancelledRequestIds?: string[];
+}
+
+function sendPrompt(chat: ChatRuntime, input: PromptInput): PromptResult {
+	const turn =
+		input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
+	const steered = turn?.status === "running";
+	const result = chat.commands.prompt({
+		commandId: input.commandId,
+		sessionId: input.sessionId,
+		clientId: sessionsClientId(input.commandId),
+		content: [{ type: "text", text: input.prompt }],
+		...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
+	});
+	return { ...result, steered };
+}
+
+async function sendPromptPastRequests(
+	chat: ChatRuntime,
+	input: PromptInput,
+): Promise<PromptResult> {
+	const { sessionId } = input;
+	const content: UserContent[] = [{ type: "text", text: input.prompt }];
+	const pending = pendingApprovals(chat, sessionId);
+	const { answer, blocking } = composerApprovals(pending, content);
+	const question = pending.find(({ id }) => id === answer?.id);
+	if (answer && question) {
+		try {
+			await answerApproval(chat, sessionId, question, answer.decision);
+		} catch (error) {
+			if (!(error instanceof RequestError)) throw error;
+			throw new TRPCError({ code: "CONFLICT", message: error.message });
+		}
+		return {
+			itemId: question.id,
+			queued: false,
+			steered: false,
+			answered: {
+				requestId: question.id,
+				title: question.title,
+				answer: decisionText(question, answer.decision),
+			},
+		};
+	}
+	const turnRuns = chat.live.get(sessionId)?.turn?.status === "running";
+	const holding =
+		blocking.length || turnRuns ? pending.filter(isBlockingApproval) : [];
+	const steerCancelsAll = blocking.length === holding.length;
+	if (input.mode !== "steer" && holding.length > 0)
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: [
+				"The prompt was not sent: the agent waits for an answer first.",
+				...holding.map(
+					({ id, title }) =>
+						`${visibleLine(title)}\n  paradev sessions respond --workspace ${input.workspaceId} --session ${shellArg(sessionId)} --request ${shellArg(id)}`,
+				),
+				`Add the --local or --host you sent this with, and --allow, --decline, --option or --answer. Without that command, update the CLI or answer in the Paradev app. Mode steer sends the prompt now${steerCancelsAll ? " and cancels the request" : ", but a subagent's request stays open until it is answered"}.`,
+			].join("\n"),
+		});
+	const cancelled = blocking.filter(
+		({ id }) => !isBeingAnswered(chat, sessionId, id),
+	);
+	for (const { id } of cancelled)
+		chat.commands.respondToApproval({
+			commandId: crypto.randomUUID(),
+			sessionId,
+			approvalId: id,
+			decision: { type: "cancel" },
+		});
+	return {
+		...sendPrompt(chat, input),
+		...(cancelled.length
+			? { cancelledRequestIds: cancelled.map(({ id }) => id) }
+			: {}),
+	};
+}
 
 const sessionInput = z.object({
 	workspaceId: z.string().uuid(),
@@ -68,20 +185,30 @@ export const sessionsRouter = router({
 		)
 		.query(({ ctx, input }) => {
 			requireSessionWorkspace(ctx, input.workspaceId);
-			return requireChatRuntime(ctx)
-				.commands.listSessions({
+			const chat = requireChatRuntime(ctx);
+			return chat.commands
+				.listSessions({
 					scopeId: input.workspaceId,
 					limit: input.limit,
 				})
-				.filter((session) => presetForAcpHarness(session.harness));
+				.filter((session) => presetForAcpHarness(session.harness))
+				.map((session) => ({
+					...session,
+					modeId: currentModeId(chat, session.sessionId),
+					pendingRequests: pendingRequests(chat, session.sessionId),
+				}));
 		}),
 	get: protectedProcedure.input(sessionInput).query(({ ctx, input }) => {
-		const { chat: _chat, ...result } = requireChatSession(
+		const { chat, ...result } = requireChatSession(
 			ctx,
 			input.workspaceId,
 			input.sessionId,
 		);
-		return result;
+		return {
+			...result,
+			modeId: currentModeId(chat, input.sessionId),
+			pendingRequests: pendingRequests(chat, input.sessionId),
+		};
 	}),
 	read: protectedProcedure
 		.input(
@@ -96,11 +223,16 @@ export const sessionsRouter = router({
 				input.workspaceId,
 				input.sessionId,
 			);
-			return chat.commands.getItems({
+			const page = chat.commands.getItems({
 				sessionId: input.sessionId,
 				limit: input.limit,
 				before: input.before,
 			});
+			if (!page.ok) return page;
+			return {
+				...page,
+				pendingRequests: pendingRequests(chat, input.sessionId),
+			};
 		}),
 	send: protectedProcedure
 		.input(
@@ -108,9 +240,11 @@ export const sessionsRouter = router({
 				prompt: z.string().min(1),
 				commandId: z.string().uuid().optional(),
 				mode: z.enum(["queue", "steer"]).optional(),
+				/** Released callers do not send this and must keep the plain queue and steer. */
+				handleRequests: z.boolean().optional(),
 			}),
 		)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const { chat, live } = requireChatSession(
 				ctx,
 				input.workspaceId,
@@ -123,18 +257,89 @@ export const sessionsRouter = router({
 						"This chat session is stopped. Resume it before sending a prompt.",
 				});
 			const commandId = input.commandId ?? crypto.randomUUID();
-			const turn =
-				input.mode === "steer" ? chat.live.get(input.sessionId)?.turn : null;
-			const steered = turn?.status === "running";
-			const result = chat.commands.prompt({
-				commandId,
-				sessionId: input.sessionId,
-				clientId: sessionsClientId(commandId),
-				content: [{ type: "text", text: input.prompt }],
-				...(steered ? { steer: { expectedTurnId: turn.id } } : {}),
-			});
+			const prompt = { ...input, commandId };
+			const result = input.handleRequests
+				? await resultsOf(chat).run(
+						`send:${input.sessionId}:${commandId}`,
+						() => sendPromptPastRequests(chat, prompt),
+					)
+				: sendPrompt(chat, prompt);
 			reactivateWorkspace(ctx, requireSessionWorkspace(ctx, input.workspaceId));
-			return { ...result, steered };
+			return result;
+		}),
+	respond: protectedProcedure
+		.input(
+			sessionInput.extend({
+				requestId: z.string().min(1).optional(),
+				answer: requestAnswerSchema,
+				message: z.string().optional(),
+				commandId: z.string().uuid().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { chat } = requireChatSession(
+				ctx,
+				input.workspaceId,
+				input.sessionId,
+			);
+			const commandId = input.commandId ?? crypto.randomUUID();
+			try {
+				const result = await resultsOf(chat).run(
+					`respond:${input.sessionId}:${input.requestId ?? ""}:${commandId}`,
+					() => respondToRequest(chat, input),
+				);
+				return {
+					ok: true as const,
+					...result,
+					pendingRequests: pendingRequests(chat, input.sessionId),
+				};
+			} catch (error) {
+				if (!(error instanceof RequestError)) throw error;
+				return {
+					ok: false as const,
+					code: error.code,
+					message: error.message,
+					requestId: error.requestId ?? null,
+					pendingRequests: pendingRequests(chat, input.sessionId),
+				};
+			}
+		}),
+	setMode: protectedProcedure
+		.input(sessionInput.extend({ mode: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			const { chat } = requireChatSession(
+				ctx,
+				input.workspaceId,
+				input.sessionId,
+			);
+			const live = chat.live.get(input.sessionId);
+			if (!live || live.state.status === "dead")
+				throw new TRPCError({
+					code: "CONFLICT",
+					message:
+						"This chat session is stopped. Resume it before changing its mode.",
+				});
+			const modes = live.state.availableModes ?? [];
+			if (modes.length === 0)
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message:
+						"This chat session has reported no modes. It may still be starting, or its agent has none.",
+				});
+			if (!modes.some((mode) => mode.id === input.mode))
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: visibleLine(
+						`Unknown mode "${input.mode}" for this chat session. Choose one of: ${modes.map((mode) => mode.id).join(", ")}.`,
+					),
+				});
+			// `commands.setMode` would also save the mode as the start mode of the user's next chats.
+			if (!(await live.setMode(input.mode)))
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message: `The agent did not take mode "${input.mode}".`,
+				});
+			return { sessionId: input.sessionId, modeId: input.mode };
 		}),
 	close: protectedProcedure.input(sessionInput).mutation(({ ctx, input }) => {
 		const { chat } = requireChatSession(

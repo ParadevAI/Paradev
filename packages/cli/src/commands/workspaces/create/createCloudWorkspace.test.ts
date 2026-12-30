@@ -52,6 +52,11 @@ function recordingApi() {
 		},
 		cloudWorkspace: {
 			available: { query: async () => ({ available: true }) },
+			agentModes: {
+				query: async () => [
+					{ label: "Claude", surface: "chat", modes: [{ id: "default" }] },
+				],
+			},
 			create: {
 				mutate: async (input: Record<string, unknown>) => {
 					calls.createInput = input;
@@ -67,6 +72,12 @@ test("sends the chosen machine size to the cloud", async () => {
 	const { api, calls } = recordingApi();
 	await create(api, { machineSize: "small" });
 	expect(calls.createInput).toMatchObject({ machineSize: "small" });
+});
+
+test("sends --mode with the agent to the cloud", async () => {
+	const { api, calls } = recordingApi();
+	await create(api, { agent: "claude", prompt: "Hi", mode: "default" });
+	expect(calls.createInput).toMatchObject({ agent: "claude", mode: "default" });
 });
 
 test("sends --base-branch as the branch the cloud workspace starts from", async () => {

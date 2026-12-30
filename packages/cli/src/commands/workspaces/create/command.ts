@@ -65,6 +65,9 @@ export default command({
 		effort: string().desc(
 			"Reasoning effort for the spawned agent (agent-specific; omit to use the agent default)",
 		),
+		mode: string().desc(
+			"Permission mode the spawned agent's chat starts in, by the agent's own mode id (see: paradev agents list; omit to use the agent default). Fails when the agent opens as a terminal that takes no mode",
+		),
 		command: string().desc(
 			"Shell command to run in the new workspace after creation",
 		),
@@ -215,6 +218,12 @@ export default command({
 				"Pass --agent <id> alongside --model",
 			);
 		}
+		if (options.mode !== undefined && !options.agent) {
+			throw new CLIError(
+				"--mode requires --agent",
+				"Pass --agent <id> alongside --mode",
+			);
+		}
 		if (options.attachment && options.attachment.length > 0 && !options.agent) {
 			throw new CLIError(
 				"--attachment requires --agent",
@@ -256,6 +265,7 @@ export default command({
 									prompt: options.prompt,
 									model: options.model ?? undefined,
 									effort: options.effort ?? undefined,
+									mode: options.mode ?? undefined,
 									...(attachmentIds.length > 0 ? { attachmentIds } : {}),
 								},
 							]
