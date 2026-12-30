@@ -17,13 +17,11 @@ afterAll(() => Object.assign(globalThis, domEvents));
 const { cleanup, fireEvent, render, waitFor } = await import(
 	"@testing-library/react"
 );
-const { clearSnapshots } = await import("@superset/chat/react");
 const { AcpChatPane } = await import("./AcpChatPane");
 
 let host: ChatHost;
 afterEach(() => {
 	cleanup();
-	clearSnapshots();
 	host.stop();
 });
 
