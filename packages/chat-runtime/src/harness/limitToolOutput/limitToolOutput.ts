@@ -4,6 +4,7 @@ import type { Item, ToolCall, ToolContent } from "@superset/chat/protocol";
 export const TOOL_OUTPUT_LIMIT = 50_000;
 
 const MARKER_ROOM = 40;
+const CONTENT_MARKER = "\n…[the middle of this result is cut]…\n";
 
 /** A plain slice keeps the whole original string in memory. */
 function detached(text: string): string {
@@ -12,7 +13,8 @@ function detached(text: string): string {
 
 function cutText(text: string, limit: number): string {
 	if (text.length <= limit) return text;
-	const half = Math.max(0, Math.floor((limit - MARKER_ROOM) / 2));
+	if (limit <= MARKER_ROOM) return "…";
+	const half = Math.floor((limit - MARKER_ROOM) / 2);
 	const head = detached(text.slice(0, half));
 	const tail = detached(text.slice(text.length - half));
 	return `${head}\n…[${text.length - 2 * half} characters cut]…\n${tail}`;
@@ -57,21 +59,27 @@ function fitRecord(
 	limit: number,
 ): Record<string, unknown> {
 	const bySize = Object.entries(record)
-		.map(([key, value]) => ({ key, value, size: sizeOf(value, limit) }))
+		.map(([key, value]) => ({
+			key,
+			value,
+			size: key.length + 4 + sizeOf(value, limit),
+		}))
 		.sort((a, b) => a.size - b.size);
 	const fitted = new Map<string, unknown>();
 	let left = limit;
 	for (const { key, value } of bySize) {
-		if (left <= 0) break;
-		const next = fit(value, left);
+		const room = left - key.length - 4;
+		if (room <= 0) break;
+		const next = fit(value, room);
 		fitted.set(key, next);
-		left -= key.length + sizeOf(next, left) + 4;
+		left = room - sizeOf(next, room);
 	}
-	return Object.fromEntries(
-		Object.keys(record)
-			.filter((key) => fitted.has(key))
-			.map((key) => [key, fitted.get(key)]),
-	);
+	const kept = Object.keys(record)
+		.filter((key) => fitted.has(key))
+		.map((key) => [key, fitted.get(key)]);
+	const cut = bySize.length - kept.length;
+	if (cut > 0) kept.push(["…", `[${cut} fields cut]`]);
+	return Object.fromEntries(kept);
 }
 
 function fit(value: unknown, limit: number): unknown {
@@ -87,21 +95,43 @@ export function limitToolOutput(raw: unknown): unknown {
 	return fit(raw, TOOL_OUTPUT_LIMIT);
 }
 
+function partText(part: ToolContent): string {
+	if (part.type === "diff") return "";
+	return part.type === "text" ? part.text : part.output;
+}
+
+/**
+ * Keeps the start and the end of all the text together. A result that arrives
+ * in chunks goes through here with each chunk, and its newest text must stay.
+ */
 export function limitToolContent(content: ToolContent[]): ToolContent[] {
-	let left = TOOL_OUTPUT_LIMIT;
-	let changed = false;
-	const limited = content.map((part): ToolContent => {
-		if (part.type === "diff") return part;
-		const text = part.type === "text" ? part.text : part.output;
-		const cut = cutText(text, Math.max(left, 0));
-		left -= cut.length;
-		if (cut === text) return part;
-		changed = true;
-		return part.type === "text"
-			? { ...part, text: cut }
-			: { ...part, output: cut, truncated: true };
-	});
-	return changed ? limited : content;
+	const total = content.reduce((sum, part) => sum + partText(part).length, 0);
+	if (total <= TOOL_OUTPUT_LIMIT) return content;
+	const cutFrom = Math.floor((TOOL_OUTPUT_LIMIT - CONTENT_MARKER.length) / 2);
+	const cutTo = total - cutFrom;
+
+	const limited: ToolContent[] = [];
+	let end = 0;
+	for (const part of content) {
+		const text = partText(part);
+		const start = end;
+		end += text.length;
+		if (part.type === "diff" || end <= cutFrom || start >= cutTo) {
+			limited.push(part);
+			continue;
+		}
+		const head = text.slice(0, Math.max(0, cutFrom - start));
+		const marker = start <= cutFrom ? CONTENT_MARKER : "";
+		const tail = text.slice(Math.max(0, cutTo - start));
+		const cut = detached(head + marker + tail);
+		if (!cut) continue;
+		limited.push(
+			part.type === "text"
+				? { ...part, text: cut }
+				: { ...part, output: cut, truncated: true },
+		);
+	}
+	return limited;
 }
 
 /** Chats stored before the limit hold whole results. */

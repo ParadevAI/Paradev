@@ -48,7 +48,17 @@ describe("limitToolOutput", () => {
 		expect(JSON.stringify(limited)).toContain("items cut");
 	});
 
-	test("shares one limit between the parts of a body and leaves diffs whole", () => {
+	test("cuts a field with a name that is too long", () => {
+		const limited = limitToolOutput({ [long]: 1, isError: true });
+		expect(limited).toEqual({ isError: true, "…": "[1 fields cut]" });
+	});
+});
+
+describe("limitToolContent", () => {
+	const textOf = (content: ReturnType<typeof limitToolContent>) =>
+		content.map((part) => (part.type === "text" ? part.text : "")).join("");
+
+	test("keeps the start and the end of a body and leaves diffs whole", () => {
 		const diff = {
 			type: "diff" as const,
 			path: "a",
@@ -63,7 +73,35 @@ describe("limitToolOutput", () => {
 		expect(JSON.stringify([first, second]).length).toBeLessThan(
 			TOOL_OUTPUT_LIMIT + 500,
 		);
-		expect(second).toMatchObject({ truncated: true });
+		expect(first).toMatchObject({ text: expect.stringMatching(/^HEAD/) });
+		expect(second).toMatchObject({
+			output: expect.stringMatching(/TAIL$/),
+			truncated: true,
+		});
 		expect(kept).toBe(diff);
+	});
+
+	test("keeps the newest text of a result that arrives in chunks", () => {
+		let content = limitToolContent([{ type: "text", text: long }]);
+		for (const end of ["TAIL2", "TAIL3"]) {
+			content = limitToolContent([
+				...content,
+				{ type: "text", text: `${"y".repeat(100_000)}${end}` },
+			]);
+		}
+		const text = textOf(content);
+		expect(text).toStartWith("HEAD");
+		expect(text).toEndWith("TAIL3");
+		expect(text.length).toBeLessThanOrEqual(TOOL_OUTPUT_LIMIT);
+	});
+
+	test("stays in the limit with many small parts", () => {
+		const parts = Array.from({ length: 10_000 }, () => ({
+			type: "text" as const,
+			text: "z".repeat(100),
+		}));
+		expect(textOf(limitToolContent(parts)).length).toBeLessThanOrEqual(
+			TOOL_OUTPUT_LIMIT,
+		);
 	});
 });
