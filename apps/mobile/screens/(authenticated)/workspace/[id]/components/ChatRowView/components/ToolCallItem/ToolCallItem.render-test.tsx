@@ -5,8 +5,10 @@ import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 
 registerDom();
 afterAll(unregisterDom);
+const TOOL_CALL_ITEM =
+	"@/screens/(authenticated)/workspace/[id]/components/ChatRowView/components/ToolCallItem";
 mockNative({
-	"@/screens/(authenticated)/workspace/[id]/components/ChatRowView/components/ToolCallItem/components/PluginIcon": {
+	[`${TOOL_CALL_ITEM}/components/PluginIcon`]: {
 		hasPluginIcon: () => false,
 		PluginIcon: () => null,
 	},
