@@ -19916,6 +19916,9 @@ msgstr "組織を選択"
 msgid "Select at least one repository"
 msgstr "リポジトリを 1 つ以上選択してください"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "選択できるリポジトリは {MAX_ENVIRONMENT_REPOSITORIES} 個までです"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 

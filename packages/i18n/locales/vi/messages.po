@@ -19916,6 +19916,9 @@ msgstr "Chọn một tổ chức"
 msgid "Select at least one repository"
 msgstr "Chọn ít nhất một repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Chọn tối đa {MAX_ENVIRONMENT_REPOSITORIES} repository"
+
 msgid "Select base branch…"
 msgstr "Chọn nhánh gốc…"
 

@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useRouter } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useCloudEnvironments } from "@/hooks/useCloudEnvironments";
@@ -11,6 +10,7 @@ import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
 import { billingRefusal } from "@/lib/errors";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 export function EnvironmentsSettingsScreen() {
 	const { t } = useLingui();
@@ -65,27 +65,18 @@ export function EnvironmentsSettingsScreen() {
 							isLast
 						/>
 					</>
+				) : refusal ? (
+					<Text
+						className="py-16 text-center text-sm leading-5"
+						style={{ color: theme.mutedForeground }}
+					>
+						{refusal.message}
+					</Text>
 				) : environmentsQuery.isError ? (
-					<View className="items-center gap-4 py-16">
-						<Text
-							className="text-center text-sm leading-5"
-							style={{ color: theme.mutedForeground }}
-						>
-							{refusal?.message ??
-								t({ message: "Could not load environments" })}
-						</Text>
-						{refusal ? null : (
-							<Button
-								size="sm"
-								variant="secondary"
-								onPress={() => void environmentsQuery.refetch()}
-							>
-								<Text>
-									<Trans>Try again</Trans>
-								</Text>
-							</Button>
-						)}
-					</View>
+					<LoadFailedNotice
+						message={t({ message: "Could not load environments" })}
+						onRetry={() => void environmentsQuery.refetch()}
+					/>
 				) : (
 					<View className="items-center py-16">
 						<Spinner />

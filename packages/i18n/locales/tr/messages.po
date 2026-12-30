@@ -19916,6 +19916,9 @@ msgstr "Bir kuruluş seçin"
 msgid "Select at least one repository"
 msgstr "En az bir depo seçin"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "En fazla {MAX_ENVIRONMENT_REPOSITORIES} depo seçin"
+
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
 

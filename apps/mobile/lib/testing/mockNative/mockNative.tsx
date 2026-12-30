@@ -71,17 +71,20 @@ function List<T>({
 	keyExtractor,
 	renderItem,
 	ListHeaderComponent,
+	ListEmptyComponent,
 	ListFooterComponent,
 }: {
 	data: readonly T[];
 	keyExtractor: (item: T) => string;
 	renderItem: (row: { item: T }) => ReactNode;
 	ListHeaderComponent?: ReactNode;
+	ListEmptyComponent?: ReactNode;
 	ListFooterComponent?: ReactNode;
 }) {
 	return (
 		<div>
 			{ListHeaderComponent}
+			{data.length === 0 ? ListEmptyComponent : null}
 			{data.map((item) => (
 				<div key={keyExtractor(item)}>{renderItem({ item })}</div>
 			))}

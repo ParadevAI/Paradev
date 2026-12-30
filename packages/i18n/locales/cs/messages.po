@@ -19916,6 +19916,9 @@ msgstr "Vyberte organizaci"
 msgid "Select at least one repository"
 msgstr "Vyberte alespoň jeden repozitář"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Vyberte nejvýše {MAX_ENVIRONMENT_REPOSITORIES} repozitářů"
+
 msgid "Select base branch…"
 msgstr "Vyberte základní větev…"
 

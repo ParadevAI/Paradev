@@ -69,7 +69,11 @@ export function useGithubApp(organizationId: string) {
 		mutationFn: () =>
 			apiClient.integration.github.triggerSync.mutate({ organizationId }),
 		onSuccess: awaitChange,
-		onError: (error) => Alert.alert(errorCopy(error)),
+		onError: (error) =>
+			Alert.alert(
+				t({ message: "Could not load repositories." }),
+				errorCopy(error),
+			),
 		onSettled: refresh,
 	});
 

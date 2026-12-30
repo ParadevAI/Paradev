@@ -20,7 +20,12 @@ export function EnvironmentLimitNotice({
 	}, [isResolved, canManagePlan]);
 
 	const action = canManagePlan ? (
-		<Button size="sm" variant="secondary" onPress={openBillingSettings}>
+		<Button
+			className="h-auto min-h-9 py-1 sm:h-auto"
+			size="sm"
+			variant="secondary"
+			onPress={openBillingSettings}
+		>
 			<Text>
 				<Trans>Manage plan</Trans>
 			</Text>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useEffect } from "react";
 import { useSession } from "@/lib/auth/client";
+import { retryUnlessForbidden } from "@/lib/query";
 import { useRealtimeConnected } from "@/lib/realtime";
 import { pruneSandboxAccess } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
@@ -57,9 +58,7 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		queryKey: getCloudWorkspacesQueryKey(organizationId),
 		enabled: organizationId !== null,
 		networkMode: "always" as const,
-		retry: (count, error) =>
-			!(error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") &&
-			count < 2,
+		retry: retryUnlessForbidden,
 		refetchInterval: (current) =>
 			current.state.data?.some((row) => row.status === "provisioning")
 				? PROVISIONING_POLL_MS

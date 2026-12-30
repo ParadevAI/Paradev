@@ -19916,6 +19916,9 @@ msgstr "Seleziona un'organizzazione"
 msgid "Select at least one repository"
 msgstr "Seleziona almeno un repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Seleziona al massimo {MAX_ENVIRONMENT_REPOSITORIES} repository"
+
 msgid "Select base branch…"
 msgstr "Seleziona il branch di base…"
 

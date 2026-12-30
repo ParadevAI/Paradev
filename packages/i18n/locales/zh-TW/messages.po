@@ -19916,6 +19916,9 @@ msgstr "選擇一個組織"
 msgid "Select at least one repository"
 msgstr "請至少選擇一個儲存庫"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多選擇 {MAX_ENVIRONMENT_REPOSITORIES} 個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 

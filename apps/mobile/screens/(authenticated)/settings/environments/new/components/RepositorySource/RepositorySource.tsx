@@ -42,6 +42,7 @@ export function RepositorySource({
 			<View className="flex-row flex-wrap gap-2">
 				<Button
 					disabled={isOpening}
+					className="h-auto min-h-9 py-1 sm:h-auto"
 					size="sm"
 					variant="secondary"
 					onPress={onAddMore}
@@ -52,6 +53,7 @@ export function RepositorySource({
 				</Button>
 				<Button
 					disabled={isRefreshing}
+					className="h-auto min-h-9 py-1 sm:h-auto"
 					size="sm"
 					variant="ghost"
 					onPress={onRefresh}

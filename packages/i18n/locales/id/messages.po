@@ -19916,6 +19916,9 @@ msgstr "Pilih sebuah organisasi"
 msgid "Select at least one repository"
 msgstr "Pilih setidaknya satu repositori"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Pilih paling banyak {MAX_ENVIRONMENT_REPOSITORIES} repositori"
+
 msgid "Select base branch…"
 msgstr "Pilih branch dasar…"
 

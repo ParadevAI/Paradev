@@ -2,7 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans } from "@lingui/react/macro";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
+import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { useTheme } from "@/hooks/useTheme";
+import { cn } from "@/lib/utils";
 
 export function RepositoryRow({
 	fullName,
@@ -19,13 +21,19 @@ export function RepositoryRow({
 	onMakePrimary: () => void;
 }) {
 	const theme = useTheme();
+	const enlargedText = useEnlargedText();
 	return (
-		<View className="flex-row items-center gap-2.5">
+		<View
+			className={enlargedText ? undefined : "flex-row items-center gap-2.5"}
+		>
 			<Pressable
 				accessibilityLabel={fullName}
 				accessibilityRole="checkbox"
 				accessibilityState={{ checked }}
-				className="flex-1 flex-row items-center gap-2.5 py-3 active:opacity-60"
+				className={cn(
+					"flex-row items-center gap-2.5 py-3 active:opacity-60",
+					!enlargedText && "flex-1",
+				)}
 				onPress={onToggle}
 				ph-label="new-environment-repository-row"
 			>
@@ -34,7 +42,11 @@ export function RepositoryRow({
 					size={20}
 					color={checked ? theme.primary : theme.mutedForeground}
 				/>
-				<Text className="flex-1 text-sm font-medium" numberOfLines={1}>
+				<Text
+					className="flex-1 text-sm font-medium"
+					ellipsizeMode="middle"
+					numberOfLines={enlargedText ? undefined : 1}
+				>
 					{fullName}
 				</Text>
 			</Pressable>

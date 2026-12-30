@@ -47,14 +47,19 @@ export function InstallGithubApp({
 			}
 		>
 			{canInstall ? (
-				<Button disabled={isBusy} onPress={onInstall}>
-					<Text>
+				<Button
+					className="h-auto min-h-10 sm:h-auto"
+					disabled={isBusy}
+					onPress={onInstall}
+				>
+					<Text className="text-center">
 						<Trans>Install GitHub App</Trans>
 					</Text>
 				</Button>
 			) : null}
 			<Button
 				disabled={isChecking}
+				className="h-auto min-h-9 py-1 sm:h-auto"
 				size="sm"
 				variant="ghost"
 				onPress={onCheckAgain}
