@@ -12,7 +12,6 @@ import {
 	type UserContent,
 } from "@superset/chat/protocol";
 import {
-	ItemBodiesProvider,
 	useApprovals,
 	useChatSession,
 	usePendingPrompts,
@@ -67,6 +66,7 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
+import { ChatBodiesProvider } from "../ChatBodiesProvider";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
@@ -74,6 +74,7 @@ import { ChatRecovery } from "./components/ChatRecovery";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useShownBodies } from "./hooks/useShownBodies";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
@@ -177,6 +178,7 @@ export const ChatSessionView = forwardRef<
 		kind: "chat",
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const bodies = useShownBodies(chat, stored.bodies);
 	const [settledId, setSettledId] = useState<string | null>(null);
 	const settled = settledId === sessionId;
 	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
@@ -608,7 +610,7 @@ export const ChatSessionView = forwardRef<
 					<Text className="text-foreground text-xs font-medium">{banner}</Text>
 				</View>
 			) : null}
-			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
+			<ChatBodiesProvider bodies={bodies}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
@@ -649,7 +651,7 @@ export const ChatSessionView = forwardRef<
 						<ScrollToBottom />
 					</Conversation>
 				</View>
-			</ItemBodiesProvider>
+			</ChatBodiesProvider>
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

@@ -220,7 +220,7 @@ export function useStoredChatSnapshot({
 				? snapshot
 				: null;
 	const stored = storedId ? snapshot.data : undefined;
-	const bodies = useStoredItemBodies(storedId);
+	const bodies = useStoredItemBodies(apiClient, storedId);
 	return {
 		sessionId: storedId,
 		isChat,

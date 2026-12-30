@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionSnapshot } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
-import { ItemBodiesProvider } from "@superset/chat/react";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
+import { ChatBodiesProvider } from "../../../components/ChatBodiesProvider";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import {
@@ -23,10 +23,7 @@ import {
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
-import {
-	type ActivityBodies,
-	useActivityBodies,
-} from "../../../stores/chatActivityStore";
+import type { ActivityBodies } from "../../../stores/chatActivityStore";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { useLoadOlderOnStart } from "./hooks/useLoadOlderOnStart";
 
@@ -96,7 +93,6 @@ export function StoredChatView({
 			storedItems: items,
 		});
 	}, [reportOpen, items]);
-	useActivityBodies(bodies);
 	const olderPages = useLoadOlderOnStart({ hasOlder, onLoadOlder });
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
@@ -121,7 +117,7 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			<ItemBodiesProvider requestItemBodies={bodies?.request ?? ignore}>
+			<ChatBodiesProvider bodies={bodies}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
@@ -172,7 +168,7 @@ export function StoredChatView({
 						renderItem={renderRow}
 					/>
 				</View>
-			</ItemBodiesProvider>
+			</ChatBodiesProvider>
 			{notice ? <ChatNotice {...notice} /> : null}
 		</View>
 	);

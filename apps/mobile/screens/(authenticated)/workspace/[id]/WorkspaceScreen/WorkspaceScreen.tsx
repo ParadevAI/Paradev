@@ -1970,6 +1970,7 @@ export function WorkspaceScreen() {
 								truncated={storedChat.truncated}
 								hasOlder={storedChat.hasOlder}
 								onLoadOlder={storedChat.loadOlder}
+								bodies={storedChat.bodies}
 								workspaceId={id}
 							/>
 						) : kindPending && !sandboxUnreachable ? (

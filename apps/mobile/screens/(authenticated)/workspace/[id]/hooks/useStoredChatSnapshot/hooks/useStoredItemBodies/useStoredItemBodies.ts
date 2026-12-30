@@ -7,7 +7,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { apiClient } from "@/lib/trpc/client";
+import type { apiClient } from "@/lib/trpc/client";
 import { storedSnapshotKey } from "../../utils/storedSnapshotKey";
 
 /** The ids travel in the URL, and one body can be 400 KB. */
@@ -26,6 +26,7 @@ function isNotFound(error: unknown): boolean {
 
 /** Reads the tool bodies that a stored chat's pages leave out into its cached copy, as rows ask for them. */
 export function useStoredItemBodies(
+	api: Pick<typeof apiClient, "chatHistory">,
 	chatSessionId: string | null,
 ): StoredItemBodies {
 	const queryClient = useQueryClient();
@@ -36,7 +37,7 @@ export function useStoredItemBodies(
 				isFinal: isNotFound,
 				read: async (itemIds) => {
 					if (chatSessionId === null) return [];
-					const answer = await apiClient.chatHistory.itemBodies.query(
+					const answer = await api.chatHistory.itemBodies.query(
 						{ chatSessionId, itemIds: [...itemIds] },
 						{ context: { skipBatch: true } },
 					);
@@ -50,7 +51,7 @@ export function useStoredItemBodies(
 						.map(({ item }) => item.id);
 				},
 			}),
-		[chatSessionId, queryClient],
+		[api, chatSessionId, queryClient],
 	);
 	useEffect(() => requester.reset, [requester]);
 	const status = useSyncExternalStore(
