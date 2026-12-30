@@ -82,7 +82,7 @@ import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
 import { localDb } from "./lib/local-db";
-import { menuEmitter } from "./lib/menu-events";
+import { menuEmitter, type NewWindowEvent } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import {
 	adoptDesktopInstalls,
@@ -517,7 +517,9 @@ if (!gotTheLock) {
 			menuEmitter.listenerCount("new-window") > 0
 		) {
 			console.log("[main] Second instance requested a new window");
-			menuEmitter.emit("new-window");
+			menuEmitter.emit("new-window", {
+				source: "desktop_entry",
+			} satisfies NewWindowEvent);
 			return;
 		}
 		focusMainWindow();

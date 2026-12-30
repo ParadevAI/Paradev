@@ -21,3 +21,6 @@ export type AttachmentSize = (uri: string) => number;
 
 /** The bytes as base64, read when a host needs them. */
 export type ReadAttachmentBase64 = (uri: string) => Promise<string>;
+
+/** Removes a file this app wrote and no longer needs. Never throws. */
+export type DiscardAttachmentFile = (uri: string) => void;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { ListEnd } from "lucide-react-native";
+import { FileText, ListEnd } from "lucide-react-native";
 import { action } from "storybook/actions";
 import { PULL_REQUEST_STATUS } from "../../../../utils/pullRequest";
 import { Diffstat } from "../../../Diffstat";
@@ -44,6 +44,10 @@ export const MergedPullRequests: Story = {
 		icon: PULL_REQUEST_STATUS.merged.icon,
 		iconClassName: PULL_REQUEST_STATUS.merged.ink,
 	},
+};
+
+export const Pages: Story = {
+	args: { label: "2 pages", count: undefined, icon: FileText },
 };
 
 export const LabelOnly: Story = {
