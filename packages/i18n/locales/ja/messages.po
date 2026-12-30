@@ -1122,6 +1122,9 @@ msgstr "{total}件中{failing}件のチェックが失敗"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {このワークスペースで変更されたファイル: #件} other {このワークスペースで変更されたファイル: #件}}"
 
+msgid "{fileCount, plural, one {# file} other {# files}}"
+msgstr ""
+
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {#件のファイルを編集} other {#件のファイルを編集}}"
 

@@ -100,11 +100,11 @@ function render({
 test("only an agent whose history failed is named, and only it is asked again", async () => {
 	let codexWorks = false;
 	const { result, asked, ids } = render({
-		presets: ["claude", "codex", "gemini", "opencode"],
+		presets: ["claude", "codex", "agy", "opencode"],
 		discover: ({ agentConfigId }) => {
 			if (agentConfigId === "claude") return page(["native-1"]);
-			if (agentConfigId === "gemini")
-				throw new Error(`${agentNotFoundMessage("gemini")} Install gemini`);
+			if (agentConfigId === "agy")
+				throw new Error(`${agentNotFoundMessage("agy")} Install agy`);
 			if (agentConfigId === "opencode")
 				throw new Error('No procedure found on path "discoverSessions"');
 			if (codexWorks) return page(["native-codex"]);

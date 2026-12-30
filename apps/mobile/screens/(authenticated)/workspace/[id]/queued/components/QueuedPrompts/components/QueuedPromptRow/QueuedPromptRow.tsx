@@ -83,8 +83,8 @@ export function QueuedPromptRow({
 			<Text className="text-foreground text-[15px]" numberOfLines={3}>
 				{label}
 			</Text>
-			<View className="flex-row items-center gap-3">
-				<View className="min-w-0 flex-1 flex-row items-center gap-2">
+			<View className="flex-row flex-wrap items-center justify-end gap-x-3 gap-y-1.5">
+				<View className="mr-auto flex-row flex-wrap items-center gap-2">
 					{fileCount > 0 ? (
 						<View className="flex-row items-center gap-1">
 							<Icon as={Paperclip} className="text-muted-foreground size-3.5" />
@@ -100,7 +100,7 @@ export function QueuedPromptRow({
 					) : null}
 				</View>
 				{actionable ? (
-					<>
+					<View className="max-w-full flex-row items-center gap-3">
 						<Pressable
 							accessibilityLabel={t({ message: "Edit queued message" })}
 							accessibilityRole="button"
@@ -124,14 +124,14 @@ export function QueuedPromptRow({
 								message: "Stops the agent and sends this now",
 							})}
 							accessibilityRole="button"
-							className="rounded-full bg-white px-3 py-1.5 active:opacity-70"
+							className="shrink rounded-full bg-white px-3 py-1.5 active:opacity-70"
 							onPress={() => onSteer(prompt.id)}
 						>
 							<Text className="text-[13px] font-medium text-black">
 								<Trans>Send now</Trans>
 							</Text>
 						</Pressable>
-					</>
+					</View>
 				) : null}
 			</View>
 		</View>

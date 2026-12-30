@@ -1122,6 +1122,9 @@ msgstr "{total} kontrolden {failing} tanesi başarısız"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {Bu çalışma alanında # dosya değişti} other {Bu çalışma alanında # dosya değişti}}"
 
+msgid "{fileCount, plural, one {# file} other {# files}}"
+msgstr ""
+
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# dosya düzenlendi} other {# dosya düzenlendi}}"
 

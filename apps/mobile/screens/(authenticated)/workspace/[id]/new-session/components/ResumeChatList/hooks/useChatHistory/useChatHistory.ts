@@ -54,6 +54,7 @@ export function useChatHistory({
 		queryFn: transport
 			? () => transport.listSessions({ workspaceId, limit: SAVED_LIMIT })
 			: skipToken,
+		networkMode: "always",
 	});
 
 	const requests =
@@ -82,6 +83,7 @@ export function useChatHistory({
 			staleTime: DISCOVERY_STALE_MS,
 			retry: false,
 			refetchOnWindowFocus: false,
+			networkMode: "always" as const,
 			queryFn: transport
 				? () =>
 						transport
@@ -116,9 +118,7 @@ export function useChatHistory({
 
 	return {
 		entries: historyEntries(saved.data ?? [], discovered, agents),
-		isLoading:
-			!!transport &&
-			(saved.isPending || agentsQuery.isPending || pages.isFetching),
+		isLoading: saved.isPending || agentsQuery.isPending || pages.isFetching,
 		isError: saved.isError || agentsFailed || pages.failed.length > 0,
 		/** Empty when more than single agents failed. */
 		failedAgents:
@@ -142,7 +142,9 @@ export function useChatHistory({
 			setCursors((current) => {
 				const next = { ...current };
 				for (const { agentConfigId, cursor } of nextPages)
-					next[agentConfigId] = [...(next[agentConfigId] ?? []), cursor];
+					next[agentConfigId] = [
+						...new Set([...(next[agentConfigId] ?? []), cursor]),
+					];
 				return next;
 			}),
 	};

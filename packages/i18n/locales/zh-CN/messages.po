@@ -1122,6 +1122,9 @@ msgstr "{total}项检查中有{failing}项失败"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {此工作区中有 # 个文件更改} other {此工作区中有 # 个文件更改}}"
 
+msgid "{fileCount, plural, one {# file} other {# files}}"
+msgstr ""
+
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {编辑了 # 个文件} other {编辑了 # 个文件}}"
 

@@ -17,14 +17,13 @@ import { useTheme } from "@/hooks/useTheme";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
-import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
+import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { useAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
+import { HostReadState } from "../../../components/HostReadState";
+import { useWorkspaceHostUrl } from "../../../hooks/useWorkspaceHostUrl";
 import { openDesktopChatTab } from "../../../utils/openDesktopChatTab";
 import { resumeChat } from "../../../utils/resumeChat";
 import { ChatHistoryRow } from "./components/ChatHistoryRow";
@@ -39,10 +38,8 @@ export function ResumeChatList() {
 	const navigation = useNavigation();
 	const theme = useTheme();
 	const queryClient = useQueryClient();
-	const { host, cloud, isResolving } = useWorkspaceHost(id);
-	const hostUrl = host
-		? hostServiceUrl(host.organizationId, host.machineId)
-		: null;
+	const { host, cloud } = useWorkspaceHost(id);
+	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(id);
 	const transport = hostUrl ? getChatTransport(hostUrl) : null;
 	const agentsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? cloud?.id ?? null,
@@ -60,7 +57,6 @@ export function ResumeChatList() {
 	const [resumingKey, setResumingKey] = useState<string | null>(null);
 
 	const chats = searchHistory(history.entries, query);
-	const isLoading = transport ? history.isLoading : isResolving;
 	const failedAgents = history.failedAgents.join(", ");
 
 	const resume = async (chat: HistoryEntry) => {
@@ -137,19 +133,23 @@ export function ResumeChatList() {
 				}
 				ListFooterComponent={
 					<View className="items-center gap-3 pt-5">
-						{isLoading ? (
+						{!transport ? (
+							<HostReadState
+								message={t({
+									message: "Could not reach this workspace's machine",
+								})}
+								onRetry={retryHost}
+								status={isResolving ? "pending" : "failed"}
+							/>
+						) : history.isLoading ? (
 							<ActivityIndicator size="small" />
-						) : !transport ? (
-							<Text className="text-muted-foreground text-sm">
-								<Trans>Could not reach this workspace's machine</Trans>
-							</Text>
 						) : chats.length === 0 &&
 							(history.entries.length > 0 || !history.isError) ? (
 							<Text className="text-muted-foreground text-sm">
 								<Trans>No chats found</Trans>
 							</Text>
 						) : null}
-						{history.hasMore && !isLoading ? (
+						{history.hasMore && !history.isLoading ? (
 							<Button onPress={history.loadMore} size="sm" variant="secondary">
 								<Text>
 									<Trans>Load more</Trans>

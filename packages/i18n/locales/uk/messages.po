@@ -1116,6 +1116,9 @@ msgstr "Не пройдено {failing} з {total} перевірок"
 msgid "{fileCount, plural, one {# file changed in this workspace} other {# files changed in this workspace}}"
 msgstr "{fileCount, plural, one {У цьому робочому просторі змінено # файл} few {У цьому робочому просторі змінено # файли} many {У цьому робочому просторі змінено # файлів} other {У цьому робочому просторі змінено # файлу}}"
 
+msgid "{fileCount, plural, one {# file} other {# files}}"
+msgstr ""
+
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
 
