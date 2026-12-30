@@ -12,6 +12,7 @@ import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
+import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
 import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
@@ -35,6 +36,7 @@ import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
+import { sendReadiness } from "./utils/sendReadiness";
 
 /** The built-in preset a cloud workspace launches, in the shape a host config has. */
 function cloudAgentConfig(
@@ -98,12 +100,18 @@ export function NewChatWidget({
 		selectedTarget,
 		isResolving: targetsResolving,
 	} = useNewChatTargets(workspaces);
-	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const { environment: selectedEnvironment } = useCloudCreateSelection(
-		isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
-	);
+	const { environment: selectedEnvironment, environmentsQuery } =
+		useCloudCreateSelection(
+			isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
+		);
+	const readiness = sendReadiness({
+		hasTarget: selectedTarget !== null,
+		targetsResolving,
+		environments: isCloudTarget ? environmentsQuery : null,
+	});
+	const isWaitingToSend = readiness === "waiting";
 
 	const { data: branchData } = useQuery({
 		queryKey: [
@@ -220,8 +228,9 @@ export function NewChatWidget({
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
-		if (awaitingTarget) {
+		if (readiness !== "ready") {
 			heldMessage.current = message;
+			if (readiness === "environmentsFailed") void environmentsQuery.refetch();
 			return;
 		}
 		try {
@@ -244,8 +253,8 @@ export function NewChatWidget({
 		}
 	});
 	useEffect(() => {
-		if (!awaitingTarget) void sendHeldMessage();
-	}, [awaitingTarget]);
+		if (!isWaitingToSend) void sendHeldMessage();
+	}, [isWaitingToSend]);
 
 	const send = async (held: PromptInputMessage) => {
 		const message = {
@@ -267,6 +276,13 @@ export function NewChatWidget({
 				place && !place.isOnline
 					? t({ message: "Host is not online" })
 					: t({ message: "No project available" }),
+			);
+			return;
+		}
+		if (readiness === "environmentsFailed") {
+			Alert.alert(
+				t({ message: "Could not load environments" }),
+				errorCopy(environmentsQuery.error),
 			);
 			return;
 		}

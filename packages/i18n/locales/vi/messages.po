@@ -6436,6 +6436,12 @@ msgstr "Không thể tải khóa API."
 msgid "Could not load billing."
 msgstr "Không thể tải thông tin thanh toán."
 
+msgid "Could not load branches"
+msgstr "Không thể tải nhánh"
+
+msgid "Could not load chats"
+msgstr "Không thể tải cuộc trò chuyện"
+
 msgid "Could not load environments"
 msgstr "Không thể tải environment"
 
@@ -6463,6 +6469,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not load presets from the host"
 msgstr "Không thể tải preset từ host"
 
+msgid "Could not load projects"
+msgstr "Không thể tải dự án"
+
 msgid "Could not load repositories."
 msgstr "Không tải được kho mã."
 
@@ -6486,6 +6495,9 @@ msgstr "Không thể tải tệp này."
 
 msgid "Could not load this pull request."
 msgstr "Không thể tải pull request này."
+
+msgid "Could not load workspaces"
+msgstr "Không thể tải workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Không tải được tài khoản agent của bạn."

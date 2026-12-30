@@ -38,8 +38,10 @@ import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAt
 import { useScopeLabel } from "@/screens/(authenticated)/(home)/hooks/useScopeLabel";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
 import { placeStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
+import { workspacePoolAnswer } from "@/screens/(authenticated)/(home)/utils/workspacePoolAnswer";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
@@ -166,11 +168,15 @@ export function HomeScreen() {
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
+		failed: cloudFailed,
 	} = useCloudWorkspaceItems();
 	const cloudFilters = useCloudFilters();
 	const showArchived = cloudScope && cloudFilters.status === "archived";
-	const { workspaces: archivedCloud, isReady: archivedReady } =
-		useArchivedCloudWorkspaces({ enabled: showArchived });
+	const {
+		workspaces: archivedCloud,
+		isReady: archivedReady,
+		failed: archivedFailed,
+	} = useArchivedCloudWorkspaces({ enabled: showArchived });
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -491,6 +497,18 @@ export function HomeScreen() {
 
 	const showEmptyState =
 		contentReady && !allPlacesLoading && !(cloudScope && cloudPending);
+	const listsFailed =
+		workspacePoolAnswer({
+			roster: cloudScope ? null : hostsQuery,
+			cloud: showArchived
+				? { isReady: archivedReady, failed: archivedFailed }
+				: cloudScope || cloudInMulti
+					? { isReady: cloudReady, failed: cloudFailed }
+					: null,
+			// One unreachable machine among several is left out without a notice.
+			hosts: [],
+			presenceStatus,
+		}) === "failed";
 
 	// The native splash is still up until hideSplash() below; nothing to draw.
 	if (!hasPainted) return null;
@@ -660,7 +678,16 @@ export function HomeScreen() {
 						<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 					}
 					ListEmptyComponent={
-						showEmptyState ? (
+						showEmptyState && listsFailed ? (
+							<View className="grow items-center justify-center">
+								<LoadFailedNotice
+									message={t({ message: "Could not load workspaces" })}
+									onRetry={() =>
+										void queryClient.invalidateQueries({ queryKey: ["cloud"] })
+									}
+								/>
+							</View>
+						) : showEmptyState ? (
 							<HomeEmptyState
 								onNewWorkspace={
 									voiceActive

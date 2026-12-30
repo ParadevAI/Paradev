@@ -3,9 +3,11 @@ import { useLingui } from "@lingui/react/macro";
 import { useMemo } from "react";
 import { ScrollView, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/spinner";
 import { useHostsPresence } from "@/hooks/useHostsPresence";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { posthog } from "@/lib/posthog";
+import { queryAnswer } from "@/lib/query";
 import { SheetRow } from "@/screens/(authenticated)/(home)/filter/components/SheetRow";
 import { useWorkspacesFilterStore } from "@/screens/(authenticated)/(home)/home/stores/workspacesFilterStore";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
@@ -19,6 +21,7 @@ import {
 } from "@/screens/(authenticated)/(home)/utils/scopeSelection";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
 import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDot";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 /**
  * Which places the list shows: Cloud and up to three machines, each ticked
@@ -27,7 +30,8 @@ import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDo
  */
 export function ScopeFilterScreen() {
 	const { t } = useLingui();
-	const { hosts } = useOrgHosts();
+	const { hosts, query: hostsQuery } = useOrgHosts();
+	const hostsAnswer = queryAnswer([hostsQuery]);
 	const { selection, allOffered, everything } = useScopeSelection();
 	const setSelection = useWorkspacesFilterStore((store) => store.setSelection);
 
@@ -108,6 +112,17 @@ export function ScopeFilterScreen() {
 					</View>
 				);
 			})}
+			{hostsAnswer === "loading" ? (
+				<View className="items-center py-6">
+					<Spinner />
+				</View>
+			) : null}
+			{hostsAnswer === "failed" ? (
+				<LoadFailedNotice
+					message={t({ message: "Could not load your machines" })}
+					onRetry={() => void hostsQuery.refetch()}
+				/>
+			) : null}
 		</ScrollView>
 	);
 }

@@ -17,9 +17,11 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
+import { queryAnswer } from "@/lib/query";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useLaunchSession } from "../hooks/useLaunchSession";
@@ -73,6 +75,7 @@ export function NewSessionSheet() {
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
+	const endedChatsFailed = queryAnswer([endedChatsQuery]) === "failed";
 	const launchDescriptions = useAgentLaunchDescriptions(presetsQuery.data);
 
 	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
@@ -213,11 +216,17 @@ export function NewSessionSheet() {
 					isLast
 				/>
 			) : null}
-			{endedChats.length > 0 ? (
+			{endedChats.length > 0 || endedChatsFailed ? (
 				<View className="pt-6">
 					<Text className="text-muted-foreground px-1 pb-2 text-xs font-medium">
 						<Trans>Resume a chat</Trans>
 					</Text>
+					{endedChatsFailed ? (
+						<LoadFailedNotice
+							message={t({ message: "Could not load chats" })}
+							onRetry={() => void endedChatsQuery.refetch()}
+						/>
+					) : null}
 					{endedChats.map((chat, index) => {
 						const agentId = presetForAnyHarness(chat.harness) ?? null;
 						return (

@@ -6436,6 +6436,12 @@ msgstr "Impossibile caricare le chiavi API."
 msgid "Could not load billing."
 msgstr "Impossibile caricare la fatturazione."
 
+msgid "Could not load branches"
+msgstr "Impossibile caricare i branch"
+
+msgid "Could not load chats"
+msgstr "Impossibile caricare le chat"
+
 msgid "Could not load environments"
 msgstr "Impossibile caricare gli ambienti"
 
@@ -6463,6 +6469,9 @@ msgstr "Impossibile caricare i plugin. Controlla la connessione e riprova."
 msgid "Could not load presets from the host"
 msgstr "Impossibile caricare i preset dall'host"
 
+msgid "Could not load projects"
+msgstr "Impossibile caricare i progetti"
+
 msgid "Could not load repositories."
 msgstr "Impossibile caricare i repository."
 
@@ -6486,6 +6495,9 @@ msgstr "Impossibile caricare questo file."
 
 msgid "Could not load this pull request."
 msgstr "Impossibile caricare questa pull request."
+
+msgid "Could not load workspaces"
+msgstr "Impossibile caricare i workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Impossibile caricare gli account dei tuoi agenti."

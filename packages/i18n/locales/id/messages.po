@@ -6436,6 +6436,12 @@ msgstr "Tidak dapat memuat kunci API."
 msgid "Could not load billing."
 msgstr "Tidak dapat memuat penagihan."
 
+msgid "Could not load branches"
+msgstr "Tidak dapat memuat branch"
+
+msgid "Could not load chats"
+msgstr "Tidak dapat memuat obrolan"
+
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
 
@@ -6463,6 +6469,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
 
+msgid "Could not load projects"
+msgstr "Tidak dapat memuat proyek"
+
 msgid "Could not load repositories."
 msgstr "Tidak dapat memuat repositori."
 
@@ -6486,6 +6495,9 @@ msgstr "Tidak bisa memuat file ini."
 
 msgid "Could not load this pull request."
 msgstr "Tidak bisa memuat pull request ini."
+
+msgid "Could not load workspaces"
+msgstr "Tidak dapat memuat workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Tidak dapat memuat akun agen Anda."

@@ -6436,6 +6436,12 @@ msgstr "无法加载 API 密钥。"
 msgid "Could not load billing."
 msgstr "无法加载账单。"
 
+msgid "Could not load branches"
+msgstr "无法加载分支"
+
+msgid "Could not load chats"
+msgstr "无法加载聊天"
+
 msgid "Could not load environments"
 msgstr "无法加载环境"
 
@@ -6463,6 +6469,9 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not load presets from the host"
 msgstr "无法从主机加载预设"
 
+msgid "Could not load projects"
+msgstr "无法加载项目"
+
 msgid "Could not load repositories."
 msgstr "无法加载仓库。"
 
@@ -6486,6 +6495,9 @@ msgstr "无法加载这个文件。"
 
 msgid "Could not load this pull request."
 msgstr "无法加载此拉取请求。"
+
+msgid "Could not load workspaces"
+msgstr "无法加载工作区"
 
 msgid "Could not load your agent accounts."
 msgstr "无法加载你的智能体账号。"

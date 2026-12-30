@@ -6436,6 +6436,12 @@ msgstr "API-sleutels konden niet worden geladen."
 msgid "Could not load billing."
 msgstr "Facturering kon niet worden geladen."
 
+msgid "Could not load branches"
+msgstr "Kan branches niet laden"
+
+msgid "Could not load chats"
+msgstr "Kan chats niet laden"
+
 msgid "Could not load environments"
 msgstr "Kan omgevingen niet laden"
 
@@ -6463,6 +6469,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not load presets from the host"
 msgstr "Kan presets van de host niet laden"
 
+msgid "Could not load projects"
+msgstr "Kan projecten niet laden"
+
 msgid "Could not load repositories."
 msgstr "Repository's konden niet worden geladen."
 
@@ -6486,6 +6495,9 @@ msgstr "Kan dit bestand niet laden."
 
 msgid "Could not load this pull request."
 msgstr "Kan deze pull request niet laden."
+
+msgid "Could not load workspaces"
+msgstr "Kan werkruimtes niet laden"
 
 msgid "Could not load your agent accounts."
 msgstr "Je agentaccounts konden niet worden geladen."
