@@ -60,9 +60,10 @@ export function useMessageLinks({
 			resolveImageSource: ({ url }) => {
 				if (isRemoteUrl(url)) return undefined;
 				if (!loadImage) return { uri: "" };
+				// An empty uri waits for ever; the path as written fails and shows its alt text.
 				return loadImage(url).then(
 					(uri) => ({ uri }),
-					() => ({ uri: "" }),
+					() => undefined,
 				);
 			},
 		},
