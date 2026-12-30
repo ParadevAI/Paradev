@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
-import { AmbientField } from "../AmbientField";
 import { PlayOnView } from "../PlayOnView";
 
-const BACKDROPS = {
-	ember: "bg-[url(/vision/factory/ember.webp)]",
-	ink: "bg-[url(/vision/factory/ink.webp)]",
+const TONES = {
+	concrete: "bg-concrete",
+	fog: "bg-fog",
+	ink: "bg-ink text-white",
 };
 
 interface FeatureCardProps {
 	title: ReactNode;
 	description: ReactNode;
-	backdrop?: keyof typeof BACKDROPS;
+	tone?: keyof typeof TONES;
 	className?: string;
 	children: ReactNode;
 }
@@ -18,31 +18,28 @@ interface FeatureCardProps {
 export function FeatureCard({
 	title,
 	description,
-	backdrop,
+	tone = "concrete",
 	className = "",
 	children,
 }: FeatureCardProps) {
 	return (
 		<PlayOnView
 			as="article"
-			className={`play-card group relative flex min-w-0 flex-col overflow-hidden rounded-[14px] ${backdrop ? `bg-cover bg-center text-white ${BACKDROPS[backdrop]}` : "border border-border bg-muted"} ${className}`}
+			className={`play-card flex min-w-0 flex-col border border-ink bg-card ${className}`}
 		>
-			{backdrop && (
-				<AmbientField variant={backdrop} className="absolute inset-0" />
-			)}
-			<div className="relative px-5 pt-5 sm:px-6 sm:pt-[1.375rem]">
-				<h3 className="text-lg leading-snug tracking-[-0.014em]">{title}</h3>
-				<p
-					className={`mt-1 max-w-[31rem] text-pretty text-sm leading-normal ${backdrop ? "text-white/75" : "text-muted-foreground"}`}
-				>
-					{description}
-				</p>
-			</div>
 			<div
 				aria-hidden
-				className="relative flex min-h-0 flex-1 flex-col select-none"
+				className={`relative flex h-[21.25rem] flex-col overflow-hidden border-b border-ink select-none 2xl:h-[24rem] ${TONES[tone]}`}
 			>
 				{children}
+			</div>
+			<div className="px-5 pt-5 pb-6 sm:px-[1.375rem]">
+				<h3 className="text-2xl leading-tight font-medium tracking-[-0.035em]">
+					{title}
+				</h3>
+				<p className="mt-1.5 max-w-[25rem] text-pretty text-[0.9375rem] leading-[1.4] text-muted-foreground">
+					{description}
+				</p>
 			</div>
 		</PlayOnView>
 	);

@@ -7,8 +7,8 @@ export interface DiffLine {
 }
 
 const CHANGE = {
-	add: { sign: "+", className: "bg-[#e6f3eb] text-leaf" },
-	remove: { sign: "−", className: "bg-[#fcebe6] text-[#a33a1b]" },
+	add: { sign: "+", className: "bg-[#d9d9d9]" },
+	remove: { sign: "−", className: "bg-fog text-muted-foreground" },
 };
 
 export function DiffLines({
@@ -19,15 +19,15 @@ export function DiffLines({
 	step?: number;
 }) {
 	return (
-		<div className="overflow-hidden font-mono text-[0.8125rem] leading-[1.375rem] tracking-[-0.01em] whitespace-pre text-[#55544e]">
+		<div className="overflow-hidden font-mono text-[0.8125rem] leading-7 tracking-[-0.01em] whitespace-pre text-ink">
 			{lines.map((line, index) => (
 				<div
-					key={line.text}
+					key={`${line.number}${line.text}`}
 					style={playStep(step + index * 0.6)}
 					className={`play-step px-[1.125rem] ${line.change ? CHANGE[line.change].className : ""}`}
 				>
 					{line.number && (
-						<span className="mr-3 inline-block w-5 text-muted-foreground/70">
+						<span className="mr-3 inline-block w-5 text-muted-foreground">
 							{line.number}
 						</span>
 					)}

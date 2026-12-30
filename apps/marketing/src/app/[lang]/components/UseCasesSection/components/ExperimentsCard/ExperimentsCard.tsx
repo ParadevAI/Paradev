@@ -1,13 +1,14 @@
 import { Trans } from "@lingui/react/macro";
+import Image from "next/image";
 import { CountUp } from "../../../CountUp";
 import { FeatureCard } from "../../../FeatureCard";
-import { playStep } from "../../../PlayOnView";
+import { Panel } from "../../../Panel";
 
-const VERSIONS = [
-	{ name: "A", passRate: 61, height: 70 },
-	{ name: "B", passRate: 72, height: 104 },
-	{ name: "C", passRate: 88, height: 160, best: true },
-	{ name: "D", passRate: 66, height: 86 },
+const VARIANTS = [
+	{ name: "A", passRate: 61 },
+	{ name: "B", passRate: 72 },
+	{ name: "C", passRate: 88, best: true },
+	{ name: "D", passRate: 66 },
 ];
 
 export function ExperimentsCard({ className }: { className?: string }) {
@@ -17,34 +18,40 @@ export function ExperimentsCard({ className }: { className?: string }) {
 			title={<Trans>Experiments and evals</Trans>}
 			description={
 				<Trans>
-					Run every version at once, each on its own machine. Keep the one that
+					Run every variant at once, each on its own machine. Keep the one that
 					wins.
 				</Trans>
 			}
 		>
-			<div className="mt-auto flex items-end gap-3 px-5 pt-10 sm:px-6">
-				{VERSIONS.map((version, index) => (
-					<div key={version.name} className="min-w-0 flex-1">
-						<p
-							className={`tracking-[-0.04em] ${version.best ? "text-[1.625rem] leading-tight text-ember-ink" : "text-xl"}`}
-						>
-							<CountUp value={version.passRate} />%
-						</p>
-						<p className="mb-2 truncate text-[0.8125rem] text-muted-foreground">
-							{version.name}
-							{version.best && (
-								<>
-									, <Trans>keep</Trans>
-								</>
-							)}
-						</p>
-						<div
-							className={`play-grow rounded-t-lg bg-linear-to-b ${version.best ? "from-[#ff8a4a] to-[#eb4f10]" : "from-[#d3d0c7] to-[#e9e7e1]"}`}
-							style={{ height: version.height, ...playStep(index) }}
-						/>
-					</div>
+			<Image
+				src="/vision/line/evals.svg"
+				alt=""
+				width={414}
+				height={321}
+				unoptimized
+				className="absolute bottom-6 left-3 h-auto w-60 sm:w-[20.25rem] sm:bottom-9 sm:left-4 2xl:w-[23rem]"
+			/>
+			<Panel className="absolute top-5 right-5 w-28 bg-card sm:top-[4.375rem] sm:right-[2.125rem] sm:w-[9.75rem]">
+				<p className="px-3.5 py-2.5 text-[0.8125rem] font-medium max-sm:truncate">
+					<Trans>Pass rate</Trans>
+				</p>
+				{VARIANTS.map((variant) => (
+					<p
+						key={variant.name}
+						className={`flex h-8 items-center gap-2 border-t border-ink px-3.5 sm:h-10 ${variant.best ? "bg-ink text-white" : ""}`}
+					>
+						{variant.name}
+						{variant.best && (
+							<span className="text-xs max-sm:hidden">
+								<Trans>keep</Trans>
+							</span>
+						)}
+						<span className="ml-auto font-mono text-[0.8125rem]">
+							<CountUp value={variant.passRate} />%
+						</span>
+					</p>
 				))}
-			</div>
+			</Panel>
 		</FeatureCard>
 	);
 }

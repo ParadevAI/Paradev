@@ -1,49 +1,34 @@
 import { Trans } from "@lingui/react/macro";
-import {
-	CircleDot,
-	Clock,
-	Hash,
-	type LucideIcon,
-	TriangleAlert,
-} from "lucide-react";
+import { Clock } from "lucide-react";
+import { FaSlack } from "react-icons/fa";
+import { SiLinear, SiSentry } from "react-icons/si";
 import { FeatureCard } from "../../../FeatureCard";
-import { IconTile, type TileTone } from "../../../IconTile";
 import { Panel } from "../../../Panel";
 import { playStep } from "../../../PlayOnView";
 
-const RULES: {
-	trigger: string;
-	action: string;
-	icon: LucideIcon;
-	tone: TileTone;
-	on: boolean;
-}[] = [
+const RULES = [
 	{
 		trigger: "New error in Sentry",
 		action: "Find the cause and fix it",
-		icon: TriangleAlert,
-		tone: "ember",
+		icon: SiSentry,
 		on: true,
 	},
 	{
 		trigger: "Message in #bugs",
 		action: "Reproduce it and reply",
-		icon: Hash,
-		tone: "sky",
+		icon: FaSlack,
 		on: true,
 	},
 	{
 		trigger: "Issue assigned",
 		action: "Start the work",
-		icon: CircleDot,
-		tone: "leaf",
+		icon: SiLinear,
 		on: true,
 	},
 	{
-		trigger: "Mondays at 9:00",
+		trigger: "Every Monday at 9:00",
 		action: "Update old packages",
 		icon: Clock,
-		tone: "stone",
 		on: false,
 	},
 ];
@@ -52,35 +37,36 @@ export function AutomationsCard({ className }: { className?: string }) {
 	return (
 		<FeatureCard
 			className={className}
+			tone="fog"
 			title={<Trans>Automations</Trans>}
 			description={
-				<Trans>Start work from an alert, an issue or a schedule.</Trans>
+				<Trans>
+					Start agents from an alert, an issue, a message or a schedule.
+				</Trans>
 			}
 		>
-			<Panel className="mx-5 my-auto divide-y divide-border px-[1.125rem] py-1 sm:mx-6">
+			<Panel className="mx-5 my-auto divide-y divide-ink sm:mx-[1.625rem]">
 				{RULES.map((rule, index) => (
 					<div
 						key={rule.trigger}
-						style={playStep(1 + index * 2)}
-						className="play-step flex items-center gap-3 py-[11px]"
+						className="flex h-[4.125rem] items-center gap-3.5 px-4"
 					>
-						<IconTile tone={rule.tone}>
-							<rule.icon strokeWidth={1.5} className="size-[0.9375rem]" />
-						</IconTile>
+						<rule.icon className="size-[1.125rem] shrink-0" />
 						<div className="min-w-0 flex-1">
-							<p className="truncate">{rule.trigger}</p>
-							<p className="truncate text-[0.8125rem] text-muted-foreground">
+							<p className="truncate font-medium">{rule.trigger}</p>
+							<p className="truncate text-xs text-muted-foreground">
 								{rule.action}
 							</p>
 						</div>
 						<span
-							className={`relative flex h-[19px] w-8 rounded-full bg-[#dad7ce] p-0.5 ${rule.on ? "justify-end" : ""}`}
+							style={playStep(1 + index * 2)}
+							className={`relative flex h-5 w-9 rounded-full border border-ink p-[3px] ${rule.on ? "justify-end" : ""}`}
 						>
 							{rule.on && (
-								<i className="play-fade absolute inset-0 rounded-full bg-ember" />
+								<i className="play-fade absolute inset-0 bg-ink [border-radius:inherit]" />
 							)}
 							<i
-								className={`relative size-[15px] rounded-full bg-white ${rule.on ? "play-switch" : ""}`}
+								className={`relative size-3 rounded-full ${rule.on ? "play-switch bg-white" : "bg-ink"}`}
 							/>
 						</span>
 					</div>

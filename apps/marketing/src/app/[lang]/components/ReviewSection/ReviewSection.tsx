@@ -10,33 +10,31 @@ import { RunAnywhereCard } from "./components/RunAnywhereCard";
 
 export function ReviewSection() {
 	return (
-		<section
-			id="features"
-			className="mx-auto w-full max-w-7xl scroll-mt-16 px-5 pt-20 sm:px-8 sm:pt-24"
-		>
-			<SectionIntro
-				eyebrow={<Trans>Review</Trans>}
-				title={
+		<section id="features" className="scroll-mt-16 bg-concrete py-20 lg:py-28">
+			<div className="line-shell">
+				<SectionIntro
+					title={
+						<Trans>
+							From first prompt
+							<br />
+							to merged.
+						</Trans>
+					}
+				>
 					<Trans>
-						From first prompt
-						<br />
-						to merged
+						Autofix, guided reviews, previews and automations, in one place for
+						the whole team.
 					</Trans>
-				}
-			>
-				<Trans>
-					Checks, reviews and comments go straight back to the agent, so what
-					reaches you is ready.
-				</Trans>
-			</SectionIntro>
-			<div className="grid gap-3 lg:grid-cols-12">
-				<AutofixCard className="lg:col-span-12 lg:h-[31.25rem]" />
-				<GuidedReviewCard className="lg:col-span-7 lg:h-[26.25rem]" />
-				<MultiplayerCard className="lg:col-span-5 lg:h-[26.25rem]" />
-				<AutomationsCard className="max-lg:min-h-[26.25rem] lg:col-span-4 lg:h-[26.25rem]" />
-				<LivePreviewsCard className="h-[26.25rem] lg:col-span-4" />
-				<PagesCard className="h-[26.25rem] lg:col-span-4" />
-				<RunAnywhereCard className="lg:col-span-12" />
+				</SectionIntro>
+				<div className="grid gap-[1.125rem] lg:grid-cols-10">
+					<AutofixCard className="lg:col-span-10" />
+					<GuidedReviewCard className="lg:col-span-6" />
+					<MultiplayerCard className="lg:col-span-4" />
+					<AutomationsCard className="lg:col-span-4" />
+					<LivePreviewsCard className="lg:col-span-6" />
+					<PagesCard className="lg:col-span-5" />
+					<RunAnywhereCard className="lg:col-span-5" />
+				</div>
 			</div>
 		</section>
 	);

@@ -1,1 +1,1 @@
-export { IconTile, type TileTone } from "./IconTile";
+export { IconTile } from "./IconTile";

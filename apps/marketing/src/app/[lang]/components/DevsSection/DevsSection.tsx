@@ -1,6 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { FileText, ListChecks, Split } from "lucide-react";
-import { EmberDot } from "../EmberDot";
 import { IconTile } from "../IconTile";
 import { LoopingArt } from "../LoopingArt";
 import { Panel } from "../Panel";
@@ -8,14 +6,14 @@ import { PlayOnView, playStep } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
 
 const PROGRESS = [
-	{ icon: FileText, text: "Read roadmap.md" },
-	{ icon: ListChecks, text: "Planned 120 issues" },
-	{ icon: Split, text: "Started 120 threads" },
+	{ action: "Read", text: "roadmap.md" },
+	{ action: "Read", text: "120 issues" },
+	{ action: "Started", text: "120 threads" },
 ];
 
 const DECISIONS = [
 	{ text: "Merge the export fix", source: "#486" },
-	{ text: "Local time, or switch to UTC?", source: "billing" },
+	{ text: "Keep local time, or switch to UTC?", source: "billing" },
 	{ text: "Approve the new pricing page", source: "web" },
 	{ text: "Rotate the staging key", source: "infra" },
 ];
@@ -37,7 +35,7 @@ export function DevsSection() {
 			title: <Trans>Reads every report</Trans>,
 			text: (
 				<Trans>
-					It hears from each agent when it finishes, then updates the plan.
+					A Dev hears from each agent when it finishes, then updates the plan.
 				</Trans>
 			),
 		},
@@ -53,104 +51,100 @@ export function DevsSection() {
 	];
 
 	return (
-		<section className="relative overflow-x-clip pt-24 sm:pt-32">
-			<div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+		<section className="overflow-x-clip bg-background pt-20 lg:pt-28">
+			<div className="line-shell">
 				<SectionIntro
-					eyebrow={<Trans>Devs</Trans>}
 					title={
 						<Trans>
 							One Dev runs
 							<br />
-							hundreds of agents
+							hundreds of agents.
 						</Trans>
 					}
 				>
 					<Trans>
-						A Dev is an agent that stays. It plans the work, splits it up and
-						runs the crew, then comes to you only when something needs a
-						decision.
+						Devs are long-lived agents. A Dev plans the work, splits it up and
+						runs the crew. It only comes to you when something needs you.
 					</Trans>
 				</SectionIntro>
 			</div>
-			<PlayOnView className="relative select-none lg:-mt-2.5 lg:h-[40rem]">
+			<PlayOnView className="relative border-y border-ink bg-concrete select-none lg:h-[max(43rem,47.9vw)]">
 				<LoopingArt
 					name="floor"
-					width={1800}
-					height={850}
-					className="relative left-1/2 -ml-[25rem] w-[50rem] sm:-ml-[32rem] sm:w-[64rem] lg:absolute lg:-top-5 lg:-ml-[45rem] lg:w-[90rem]"
-					controlClassName="bottom-14 left-1/2 -translate-x-1/2 lg:bottom-16"
+					width={2560}
+					height={1226}
+					fill
+					className="relative h-[24rem] lg:absolute lg:inset-0 lg:h-full"
+					controlClassName="right-5 bottom-5"
 				/>
 				<div
 					aria-hidden
-					className="relative mx-auto -mt-10 grid h-full max-w-7xl gap-3 px-5 sm:grid-cols-2 sm:px-8 lg:mt-0 lg:block"
+					className="line-shell relative -mt-16 grid gap-3 pb-6 sm:grid-cols-2 lg:mt-0 lg:flex lg:items-start lg:justify-between lg:pt-[3.25rem]"
 				>
-					<Panel className="px-5 py-[1.125rem] lg:absolute lg:top-[4.625rem] lg:left-8 lg:w-[21rem]">
-						<div className="mb-3 flex items-center gap-2.5">
-							<IconTile>M</IconTile>
-							Maya
-							<span className="text-[0.8125rem] text-muted-foreground">
-								9:02
-							</span>
+					<Panel className="lg:w-[22rem]">
+						<div className="border-b border-ink p-[1.125rem]">
+							<div className="mb-3 flex items-center gap-2.5">
+								<IconTile tone="ink">M</IconTile>
+								<span className="font-semibold">Maya</span>
+								<span className="text-xs text-muted-foreground">2:47 PM</span>
+							</div>
+							<p className="text-base">Ship everything on the Q4 roadmap.</p>
 						</div>
-						<p className="text-[1.0625rem] leading-snug tracking-[-0.012em]">
-							Ship everything on the Q4 roadmap.
-						</p>
-						<div className="mt-4 flex flex-col gap-[7px] border-t border-border pt-3 text-muted-foreground">
+						<div className="p-[1.125rem]">
+							<p className="mb-1 font-semibold">Dev</p>
 							{PROGRESS.map((step, index) => (
-								<span
+								<p
 									key={step.text}
 									style={playStep(3 + index * 2)}
-									className="play-step flex items-center gap-2.5"
+									className="play-step flex leading-[1.6rem]"
 								>
-									<step.icon strokeWidth={1.5} className="size-[0.9375rem]" />
+									<span className="w-[3.625rem] text-muted-foreground">
+										{step.action}
+									</span>
 									{step.text}
-								</span>
+								</p>
 							))}
 						</div>
 					</Panel>
-					<Panel className="overflow-hidden lg:absolute lg:top-[16.875rem] lg:right-8 lg:w-[20.625rem]">
-						<div className="divide-y divide-border px-5">
-							<div className="flex items-center justify-between py-3">
-								<span className="flex items-center gap-2 text-ember-ink">
-									<EmberDot />
-									<Trans>Needs you</Trans>
-								</span>
-								<span className="text-muted-foreground">
-									{DECISIONS.length}
-								</span>
-							</div>
-							{DECISIONS.map((decision, index) => (
+					<Panel className="lg:w-[22.625rem]">
+						<div className="flex h-11 items-center justify-between bg-ember px-[1.125rem] font-semibold">
+							<Trans>Needs you</Trans>
+							<span>{DECISIONS.length}</span>
+						</div>
+						{DECISIONS.map((decision, index) => (
+							<div
+								key={decision.text}
+								className="border-t border-ink px-[1.125rem]"
+							>
 								<div
-									key={decision.text}
-									style={playStep(9 + index * 2)}
-									className="flex h-11 items-center justify-between gap-3"
+									style={playStep(8 + index * 2)}
+									className="play-step flex h-12 items-center justify-between gap-3"
 								>
-									<span className="play-step truncate">{decision.text}</span>
-									<span className="play-step text-[0.8125rem] text-muted-foreground">
+									<span className="truncate">{decision.text}</span>
+									<span className="font-mono text-xs text-muted-foreground">
 										{decision.source}
 									</span>
 								</div>
-							))}
-						</div>
-						<p className="bg-muted px-5 py-3 text-[0.8125rem] text-muted-foreground">
-							116 more running. Nothing for you to do.
+							</div>
+						))}
+						<p className="border-t border-ink bg-fog px-[1.125rem] py-2.5 text-[0.8125rem] text-muted-foreground">
+							116 more running, nothing for you to do
 						</p>
 					</Panel>
 				</div>
 			</PlayOnView>
-			<div className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:pt-2">
-				<ul className="grid gap-7 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
-					{points.map((point) => (
-						<li key={point.id} className="md:px-8 md:first:pl-0">
-							<h3 className="text-lg tracking-[-0.014em]">{point.title}</h3>
-							<p className="mt-1.5 text-pretty text-sm leading-normal text-muted-foreground">
-								{point.text}
-							</p>
-						</li>
-					))}
-				</ul>
-				<hr className="mt-20 border-border sm:mt-[6.875rem]" />
-			</div>
+			<ul className="line-shell grid gap-8 pt-12 pb-20 md:grid-cols-3 md:gap-6 lg:pb-24">
+				{points.map((point) => (
+					<li key={point.id}>
+						<h3 className="text-xl font-medium tracking-[-0.03em]">
+							{point.title}
+						</h3>
+						<p className="mt-2 max-w-[20rem] text-pretty text-[0.9375rem] leading-[1.42] text-muted-foreground">
+							{point.text}
+						</p>
+					</li>
+				))}
+			</ul>
 		</section>
 	);
 }

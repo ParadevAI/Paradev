@@ -11,9 +11,11 @@
 
 @theme inline {
 	--color-brand: var(--brand);
-	--color-paper: #fcfcfa;
-	--color-ink: #1f1f1c;
-	--color-ember: #f25516;
+	--color-paper: #ffffff;
+	--color-ink: #141414;
+	--color-concrete: #e3e3e3;
+	--color-fog: #f1f1f1;
+	--color-ember: #ff7a1a;
 	--color-ember-ink: #c2410c;
 	--color-leaf: #19734a;
 	--color-pine: #016c4e;
@@ -47,14 +49,14 @@ body:has(main.paper:not([style*="display: none"], [style*="display: none"] *)) {
 	--popover-foreground: var(--foreground);
 	--primary: var(--foreground);
 	--primary-foreground: var(--background);
-	--secondary: #f4f3ef;
+	--secondary: var(--color-fog);
 	--secondary-foreground: var(--foreground);
 	--muted: var(--secondary);
-	--muted-foreground: #6b6a64;
+	--muted-foreground: #5c5c5c;
 	--accent: var(--secondary);
 	--accent-foreground: var(--foreground);
-	--border: #e6e4de;
-	--input: #c4c2b9;
+	--border: #d9d9d9;
+	--input: #b8b8b8;
 	--ring: var(--color-ember-ink);
 	--brand: var(--color-ember-ink);
 	--brand-light: var(--color-ember);
@@ -64,11 +66,46 @@ body:has(main.paper:not([style*="display: none"], [style*="display: none"] *)) {
 	color: var(--foreground);
 }
 
+.night {
+	color-scheme: dark;
+	--background: #1a1a1a;
+	--foreground: #fff;
+	--card: #262626;
+	--muted: #262626;
+	--muted-foreground: #a8a8a8;
+	--border: #3d3d3d;
+	--ring: var(--color-ember);
+	--brand: var(--color-ember);
+	color: var(--foreground);
+}
+
+body:has(
+		main.concrete-top:not([style*="display: none"], [style*="display: none"] *)
+	)
+	header.paper {
+	--background: var(--color-concrete);
+}
+
+@utility line-shell {
+	width: min(100% - 2.5rem, max(70rem, 77.8vw));
+	max-width: 93.375rem;
+	margin-inline: auto;
+}
+
+@utility line-heading {
+	word-break: auto-phrase;
+	font-size: clamp(2.5rem, 4.45vw, 5.125rem);
+	font-weight: 500;
+	letter-spacing: -0.048em;
+	line-height: 1;
+	text-wrap: balance;
+}
+
 @utility display-heading {
 	font-size: clamp(2.125rem, 3.2vw, 2.875rem);
-	font-weight: 400;
-	letter-spacing: -0.04em;
-	line-height: 1.08;
+	font-weight: 500;
+	letter-spacing: -0.045em;
+	line-height: 1.04;
 	text-wrap: balance;
 }
 

@@ -1,27 +1,38 @@
-import { Check, Loader } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { playStep } from "../PlayOnView";
 
 export function CheckItem({
 	pending = false,
 	step = 0,
+	meta,
 	children,
 }: {
 	pending?: boolean;
 	step?: number;
+	meta?: string;
 	children: ReactNode;
 }) {
-	const Icon = pending ? Loader : Check;
 	return (
-		<div
-			style={playStep(step)}
-			className="play-step flex h-[2.375rem] items-center gap-2.5 whitespace-nowrap"
-		>
-			<Icon
-				strokeWidth={1.5}
-				className={`size-[0.9375rem] shrink-0 ${pending ? "text-ember-ink motion-safe:animate-tick" : "play-pop text-leaf"}`}
-			/>
-			{children}
+		<div className="border-b border-ink px-3.5 last:border-b-0">
+			<div
+				style={playStep(step)}
+				className={`play-step flex h-10 items-center gap-2.5 whitespace-nowrap ${pending ? "font-medium" : ""}`}
+			>
+				<span className="grid size-4 shrink-0 place-items-center">
+					{pending ? (
+						<i className="size-2.5 bg-ink motion-safe:animate-blink" />
+					) : (
+						<Check strokeWidth={2} className="play-pop size-4" />
+					)}
+				</span>
+				<span className="truncate">{children}</span>
+				{meta && (
+					<span className="ml-auto pl-2 font-mono text-xs text-muted-foreground">
+						{meta}
+					</span>
+				)}
+			</div>
 		</div>
 	);
 }

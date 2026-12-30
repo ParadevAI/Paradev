@@ -1,11 +1,11 @@
 import { Trans } from "@lingui/react/macro";
-import { Lamp, Notebook } from "lucide-react";
+import { LampDesk, MousePointer2, Notebook } from "lucide-react";
 import { CheckItem } from "../../../CheckItem";
 import { FeatureCard } from "../../../FeatureCard";
 import { Panel } from "../../../Panel";
 
 const CART = [
-	{ name: "Desk lamp", price: "$48", icon: Lamp },
+	{ name: "Desk lamp", price: "$48", icon: LampDesk },
 	{ name: "Notebook", price: "$12", icon: Notebook },
 ];
 
@@ -21,62 +21,49 @@ export function QaCard({ className }: { className?: string }) {
 				</Trans>
 			}
 		>
-			<div className="mt-8 flex flex-1 items-start gap-[1.125rem] px-5 sm:px-6">
-				<Panel className="relative min-w-0 flex-1 self-stretch rounded-b-none">
-					<div className="flex h-10 items-center gap-1.5 border-b border-border px-3.5">
-						<i className="size-[9px] rounded-full bg-border" />
-						<i className="size-[9px] rounded-full bg-border" />
-						<span className="ml-2.5 truncate font-mono text-[0.8125rem] text-muted-foreground">
-							shop.preview/checkout
-						</span>
+			<div className="flex flex-1 items-start gap-3 px-5 pt-9">
+				<Panel className="min-w-0 flex-1 self-stretch border-b-0">
+					<div className="flex h-9 items-center gap-1.5 border-b border-ink px-3.5">
+						<i className="size-2 border border-ink" />
+						<i className="size-2 border border-ink" />
+						<span className="ml-2 font-mono text-xs">checkout</span>
 					</div>
-					<div className="px-[1.375rem] py-5">
-						<p className="mb-2.5 text-2xl tracking-[-0.035em]">Checkout</p>
+					<div className="px-5 py-4">
+						<p className="mb-2 text-xl font-semibold tracking-[-0.03em]">
+							Checkout
+						</p>
 						{CART.map((item) => (
-							<div key={item.name} className="flex items-center gap-3 py-2">
-								<span className="grid size-[2.125rem] place-items-center rounded-lg bg-muted">
-									<item.icon strokeWidth={1.5} className="size-[1.0625rem]" />
+							<div key={item.name} className="flex items-center gap-3 py-1.5">
+								<span className="grid size-8 place-items-center border border-ink bg-fog">
+									<item.icon strokeWidth={1.5} className="size-4" />
 								</span>
 								<span className="flex-1">{item.name}</span>
-								<span className="text-muted-foreground">{item.price}</span>
+								<span>{item.price}</span>
 							</div>
 						))}
-						<div className="mt-2.5 flex justify-between border-t border-border pt-2.5">
+						<div className="mt-2 flex justify-between border-t border-ink pt-2.5">
 							<span>Total</span>
-							<span>$60</span>
+							<span className="font-semibold">$60</span>
 						</div>
-						<div className="relative mt-4 grid h-[2.625rem] place-items-center rounded-[10px] bg-ink text-white">
+						<div className="relative mt-3.5 grid h-10 place-items-center bg-ink text-white">
 							Pay $60
-							<svg
-								aria-hidden="true"
-								viewBox="0 0 26 30"
-								className="play-cursor absolute top-4 left-[72%] h-[30px] w-[26px]"
-							>
-								<path
-									d="M3 2l19 11-8.4 2.2L9 23z"
-									strokeWidth="2"
-									strokeLinejoin="round"
-									className="fill-ember stroke-white"
-								/>
-							</svg>
+							<MousePointer2
+								strokeWidth={1.5}
+								className="play-cursor absolute top-3 left-[64%] size-6 fill-ink"
+							/>
 						</div>
 					</div>
 				</Panel>
-				<Panel className="mt-10 hidden w-[14.625rem] shrink-0 overflow-hidden sm:block lg:max-xl:hidden">
-					<div className="px-4 pt-3 pb-2.5">
-						<CheckItem step={2}>Opens the cart</CheckItem>
-						<CheckItem step={4}>Adds a code</CheckItem>
-						<CheckItem step={6}>Keeps the address</CheckItem>
-						<CheckItem step={8} pending>
-							Pays by card
-						</CheckItem>
-					</div>
-					<div className="flex items-center justify-between bg-ink px-4 py-[11px] text-[0.8125rem] text-white">
-						<span className="flex items-center gap-2">
-							<i className="size-2 rounded-full bg-ember" />
-							<Trans>Recording</Trans>
-						</span>
-						<span className="font-mono">0:42</span>
+				<Panel className="mt-14 hidden w-[11.5rem] shrink-0 sm:block">
+					<CheckItem step={2}>Opens the cart</CheckItem>
+					<CheckItem step={4}>Adds a code</CheckItem>
+					<CheckItem step={6}>Keeps the address</CheckItem>
+					<CheckItem step={8} pending>
+						Pays by card
+					</CheckItem>
+					<div className="flex h-10 items-center gap-2.5 bg-ink px-4 font-mono text-xs text-white">
+						<i className="size-2 rounded-full bg-ember motion-safe:animate-blink" />
+						<Trans>Recording</Trans> 0:42
 					</div>
 				</Panel>
 			</div>

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { GitPullRequest, Hash } from "lucide-react";
+import { FaGithub, FaSlack } from "react-icons/fa";
 import { ChatMessage } from "../../../ChatMessage";
 import { FeatureCard } from "../../../FeatureCard";
 import { MergeChip } from "../../../MergeChip";
@@ -13,37 +13,37 @@ export function BugTriageCard({ className }: { className?: string }) {
 			title={<Trans>Bug triage and fixes</Trans>}
 			description={
 				<Trans>
-					A bug lands in Slack. The fix comes back in the same thread.
+					A bug lands in Slack. Paradev reproduces it, fixes it and replies with
+					the pull request.
 				</Trans>
 			}
 		>
-			<Panel className="mx-5 mt-8 mb-6 flex flex-col gap-4 px-5 py-[1.125rem] sm:mx-6">
-				<p className="flex items-center gap-2 text-muted-foreground">
-					<Hash strokeWidth={1.5} className="size-[0.9375rem]" />
-					bugs
+			<Panel className="mx-5 mt-9 flex-1 border-b-0 sm:mx-9">
+				<p className="flex h-10 items-center gap-2 border-b border-ink px-4 font-semibold">
+					<FaSlack className="size-4" />
+					#bugs
 				</p>
-				<ChatMessage step={1} author="Maya" meta="9:41" tone="stone">
-					Export does nothing on Safari 18. Can you take a look?
-				</ChatMessage>
-				<ChatMessage step={5} author="Paradev" meta="9:58">
-					Reproduced it. Safari blocks the download when the link is made after
-					a wait. Fixed, with a test.
-				</ChatMessage>
-				<div
-					style={playStep(8)}
-					className="play-step flex items-center gap-2.5 rounded-[10px] border border-border py-[11px] pr-[11px] pl-3.5 sm:ml-10"
-				>
-					<GitPullRequest
-						strokeWidth={1.5}
-						className="size-[0.9375rem] shrink-0 text-leaf"
-					/>
-					<div className="min-w-0 flex-1">
-						<p className="truncate">Fix export on Safari 18</p>
-						<p className="text-[0.8125rem] text-muted-foreground">
-							#486 · checks passed
-						</p>
+				<div className="flex flex-col gap-4 p-4">
+					<ChatMessage step={1} author="Maya" meta="9:41">
+						@Paradev export does nothing on Safari 18. Can you take a look?
+					</ChatMessage>
+					<ChatMessage step={5} author="Paradev" meta="9:58">
+						Reproduced it. Safari blocks the download when the link is made
+						after a wait. I fixed that and added a test.
+					</ChatMessage>
+					<div
+						style={playStep(8)}
+						className="play-step flex items-start gap-2.5 border border-ink bg-fog p-3 sm:ml-11"
+					>
+						<FaGithub className="mt-0.5 size-4 shrink-0" />
+						<div className="min-w-0 flex-1">
+							<p className="truncate font-medium">Fix export on Safari 18</p>
+							<p className="truncate font-mono text-xs text-muted-foreground">
+								#486 +34 −6 checks passed
+							</p>
+						</div>
+						<MergeChip />
 					</div>
-					<MergeChip />
 				</div>
 			</Panel>
 		</FeatureCard>

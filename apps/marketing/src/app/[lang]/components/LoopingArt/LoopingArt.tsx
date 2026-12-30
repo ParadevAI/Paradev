@@ -8,10 +8,11 @@ import { useEffect, useRef, useState } from "react";
 import { setMotionPaused, useMotionPaused } from "../../hooks/useMotionPaused";
 
 interface LoopingArtProps {
-	name: "tower" | "loop" | "gate" | "floor" | "anywhere";
+	name: "tower" | "night" | "floor" | "ring" | "cube" | "anywhere";
 	width: number;
 	height: number;
 	priority?: boolean;
+	fill?: boolean;
 	className?: string;
 	controlClassName?: string;
 }
@@ -21,6 +22,7 @@ export function LoopingArt({
 	width,
 	height,
 	priority = false,
+	fill = false,
 	className = "",
 	controlClassName,
 }: LoopingArtProps) {
@@ -48,27 +50,29 @@ export function LoopingArt({
 
 	return (
 		<div ref={root} className={className}>
-			<div className="pointer-events-none relative mix-blend-multiply select-none">
+			<div
+				className={`pointer-events-none relative select-none ${fill ? "h-full" : ""}`}
+			>
 				<Image
-					src={`/vision/factory/${name}.webp`}
+					src={`/vision/line/${name}.webp`}
 					alt=""
 					width={width}
 					height={height}
 					preload={priority}
 					unoptimized
-					className="block h-auto w-full"
+					className={`block w-full ${fill ? "h-full object-cover" : "h-auto"}`}
 				/>
 				{moving && (
 					<video
 						ref={video}
-						src={`/vision/factory/${name}.mp4`}
+						src={`/vision/line/${name}.mp4`}
 						muted
 						loop
 						playsInline
 						preload="auto"
 						aria-hidden
 						onPlaying={() => setReady(true)}
-						className={`absolute inset-0 size-full ${ready ? "" : "opacity-0"}`}
+						className={`absolute inset-0 size-full object-cover ${ready ? "" : "opacity-0"}`}
 					/>
 				)}
 			</div>
@@ -78,7 +82,7 @@ export function LoopingArt({
 					onClick={() => setMotionPaused(!paused)}
 					aria-label={label}
 					title={label}
-					className={`absolute z-10 grid size-8 place-items-center rounded-full border border-border bg-card/90 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:size-11 ${controlClassName}`}
+					className={`absolute z-10 grid size-8 place-items-center border border-ink bg-card text-ink transition-colors hover:bg-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:size-11 ${controlClassName}`}
 				>
 					{paused ? (
 						<Play aria-hidden className="size-3 fill-current" />

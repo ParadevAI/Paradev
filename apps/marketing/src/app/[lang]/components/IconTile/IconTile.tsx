@@ -1,25 +1,20 @@
 import type { ReactNode } from "react";
 
 const TONES = {
-	ember: "bg-ember/12 text-ember-ink",
-	leaf: "bg-leaf/12 text-leaf",
-	sky: "bg-[#e2edf5] text-[#1d5f86]",
-	stone: "bg-[#efede7] text-[#55544e]",
+	fog: "border border-ink bg-fog",
 	ink: "bg-ink text-white",
 };
 
-export type TileTone = keyof typeof TONES;
-
 export function IconTile({
-	tone = "stone",
+	tone = "fog",
 	children,
 }: {
-	tone?: TileTone;
+	tone?: keyof typeof TONES;
 	children: ReactNode;
 }) {
 	return (
 		<span
-			className={`grid size-7 shrink-0 place-items-center rounded-lg text-[0.8125rem] ${TONES[tone]}`}
+			className={`grid size-8 shrink-0 place-items-center text-sm font-medium ${TONES[tone]}`}
 		>
 			{children}
 		</span>

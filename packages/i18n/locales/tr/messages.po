@@ -1735,9 +1735,6 @@ msgstr "<0>F3</0> · buradasınız"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> önerilir."
 
-msgid "<0>Run hundreds of agents on any model.</0> Every finished piece of work feeds the next one, and nothing ships until you say so."
-msgstr "<0>Yüzlerce ajanı istediğiniz modelde çalıştırın.</0> Biten her iş bir sonrakini besler ve siz onaylamadan hiçbir şey yayına çıkmaz."
-
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
@@ -1847,9 +1844,6 @@ msgstr "42ms"
 msgid "45 files · +82 −172"
 msgstr "45 dosya · +82 −172"
 
-msgid "5 checks passed"
-msgstr "5 kontrol geçti"
-
 msgid "5 days"
 msgstr "5 gün"
 
@@ -1871,8 +1865,8 @@ msgstr "Bu oturumda 200K token'ın 87,4K'sı kullanıldı."
 msgid "A better in-app browser: preview your changes and click any element to send it to the agent as context."
 msgstr "Daha iyi bir uygulama içi tarayıcı: değişikliklerinizi önizleyin ve herhangi bir öğeye tıklayarak bağlam olarak ajana gönderin."
 
-msgid "A bug lands in Slack. The fix comes back in the same thread."
-msgstr "Bir hata Slack'e düşer. Düzeltme aynı konuşmada geri gelir."
+msgid "A bug lands in Slack. Paradev reproduces it, fixes it and replies with the pull request."
+msgstr "Slack'e bir hata düşer. Paradev hatayı yeniden üretir, düzeltir ve pull request ile yanıt verir."
 
 msgid "A build of this environment is already running"
 msgstr "Bu ortamın bir derlemesi zaten çalışıyor"
@@ -1908,8 +1902,8 @@ msgstr "Bulut çalışma alanı {path} çağıramaz. Bunu oturum açtığın bir
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName} için zaten bir silme işlemi sürüyor."
 
-msgid "A Dev is an agent that stays. It plans the work, splits it up and runs the crew, then comes to you only when something needs a decision."
-msgstr "Dev, kalıcı bir ajandır. İşi planlar, böler ve ekibi yönetir; size yalnızca bir karar gerektiğinde gelir."
+msgid "A Dev hears from each agent when it finishes, then updates the plan."
+msgstr "Dev, işini bitiren her ajandan haber alır ve ardından planı günceller."
 
 msgid "A Dev of your own, with its 1:1"
 msgstr "1:1 sohbetiyle size ait bir Dev"
@@ -1955,6 +1949,9 @@ msgstr "Üretim değişikliklerinin çoğu, hiçbir insan farkı okumadan birle�
 
 msgid "A manifest and a few skill files. Paradev puts it where every agent looks."
 msgstr "Bir manifest ve birkaç beceri dosyası. Paradev onu her ajanın baktığı yere koyar."
+
+msgid "A model per thread"
+msgstr "Her iş parçacığına bir model"
 
 msgid "A new version of Paradev is out. Reload to continue."
 msgstr "Paradev'in yeni bir sürümü çıktı. Devam etmek için yeniden yükleyin."
@@ -2012,6 +2009,9 @@ msgstr "Çalışan bir makine yeniden başlar. Dosyalar ve commit edilmemiş de�
 
 msgid "A selection of integrations curated by our team."
 msgstr "Ekibimizin seçtiği entegrasyonlardan bir derleme."
+
+msgid "A strong model for the hard refactor. A fast one for the small fixes."
+msgstr "Zor yeniden düzenleme için güçlü bir model. Küçük düzeltmeler için hızlı bir model."
 
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başlar."
@@ -2570,9 +2570,6 @@ msgstr "Ajanın yönettiği önizlemeler"
 msgid "Agents"
 msgstr "Ajanlar"
 
-msgid "Agents and models"
-msgstr "Ajanlar ve modeller"
-
 msgid "Agents and workspaces"
 msgstr "Ajanlar ve çalışma alanları"
 
@@ -2631,8 +2628,8 @@ msgstr "Siz yokken çalışan ajanlar"
 msgid "Agents use this account when they call Linear tools."
 msgstr "Ajanlar Linear araçlarını çağırırken bu hesabı kullanır."
 
-msgid "Agents write up what they found. Your team replies on the page."
-msgstr "Ajanlar bulduklarını yazar. Ekibiniz sayfa üzerinden yanıtlar."
+msgid "Agents write up what they found. Your team pins comments, and the agent updates the page."
+msgstr "Ajanlar bulduklarını yazar. Ekibiniz yorum iğneler, ajan da sayfayı günceller."
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev liderlik tablosundaki tüm geliştiricilerin toplam ajan kullanımı: token, maliyet, önbellek kullanımı ve en sık tercih edilen modeller."
@@ -2838,6 +2835,9 @@ msgstr "Tüm güncellemeler"
 msgid "All workspaces"
 msgstr "Tüm çalışma alanları"
 
+msgid "All your tools"
+msgstr "Tüm araçlarınız"
+
 msgid "Allow"
 msgstr "İzin ver"
 
@@ -3025,6 +3025,9 @@ msgstr "Anthropic bu token'ı reddetti."
 msgid "any account"
 msgstr "herhangi bir hesap"
 
+msgid "Any agent"
+msgstr "Herhangi bir ajan"
+
 msgid "Any agent you've set up in Paradev, such as Claude Code or Codex."
 msgstr "Paradev'de kurduğunuz herhangi bir ajan, örneğin Claude Code veya Codex."
 
@@ -3106,6 +3109,9 @@ msgstr "{organizationName} içinde bağlantıya sahip herkes açabilir"
 
 msgid "Anyone in your organization"
 msgstr "Kuruluşunuzdaki herkes"
+
+msgid "Anyone on the team"
+msgstr "Ekipteki herkes"
 
 msgid "Anyone with the link"
 msgstr "Bağlantıya sahip herkes"
@@ -3419,9 +3425,6 @@ msgstr "<0>{name}</0> adlı Dev'e soruldu"
 msgid "Asked for a code?"
 msgstr "Kod mu istendi?"
 
-msgid "Asked you"
-msgstr "Size sordu"
-
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "{0} adlı kişiye soruyor"
@@ -3451,8 +3454,8 @@ msgstr "En boy oranı"
 msgid "Assign"
 msgstr "Ata"
 
-msgid "Assign an issue. Progress shows up right on it."
-msgstr "Bir iş kaydı atayın. İlerleme doğrudan üzerinde görünür."
+msgid "Assign an issue to Paradev. Progress and the pull request show up on the issue."
+msgstr "Paradev'e bir issue atayın. İlerleme ve pull request issue üzerinde görünür."
 
 msgid "Assign to…"
 msgstr "Şuna ata…"
@@ -3618,6 +3621,9 @@ msgstr "Otomatik tamamlama iyileşir. Model sonraki birkaç token'ı önerir, an
 
 msgid "Autofix"
 msgstr "Otomatik düzeltme"
+
+msgid "Autofix, guided reviews, previews and automations, in one place for the whole team."
+msgstr "Otomatik düzeltme, rehberli incelemeler, önizlemeler ve otomasyonlar; tüm ekip için tek yerde."
 
 msgid "Automate Tasks"
 msgstr "Görevleri otomatikleştirin"
@@ -4018,14 +4024,14 @@ msgstr "Terminal betiklerinizi aktarın"
 msgid "Bring over your workspaces"
 msgstr "Çalışma alanlarınızı aktarın"
 
-msgid "Bring the agents you already use"
-msgstr "Zaten kullandığınız ajanları getirin"
-
 msgid "Bring v1 projects, workspaces, and terminal scripts over to v2. Each item is imported individually and can be retried."
 msgstr "v1 projelerini, çalışma alanlarını ve terminal betiklerini v2'ye taşıyın. Her öğe ayrı ayrı aktarılır ve yeniden denenebilir."
 
 msgid "Bring Your Own Subscription"
 msgstr "Kendi aboneliğinizi kullanın"
+
+msgid "Bring your<0/>own models."
+msgstr "Kendi modellerinizi<0/>getirin."
 
 msgid "Bringing over your v1 projects"
 msgstr "v1 projeleriniz aktarılıyor"
@@ -4093,14 +4099,11 @@ msgstr "Herkesin gözü önünde geliştiriyoruz"
 msgid "Build your own"
 msgstr "Kendinizinkini oluşturun"
 
-msgid "Build your own self-improving software factory"
-msgstr "Kendini geliştiren kendi yazılım fabrikanızı kurun"
+msgid "Build your own self-improving software factory."
+msgstr "Kendini geliştiren kendi yazılım fabrikanızı kurun."
 
-msgid "Build<0/>your own"
-msgstr "Kendinizinkini<0/>kurun"
-
-msgid "Builders"
-msgstr "Geliştiriciler"
+msgid "Build<0/>your own."
+msgstr "Kendinizinkini<0/>kurun."
 
 msgid "Building the last piece of software"
 msgstr "Son yazılım parçasını inşa etmek"
@@ -4234,9 +4237,6 @@ msgstr "Takvim"
 
 msgid "Calendar and Gmail triggers in this organization will stop firing until an account is connected again."
 msgstr "Bu kuruluştaki Calendar ve Gmail tetikleyicileri, yeniden bir hesap bağlanana kadar tetiklenmeyi durdurur."
-
-msgid "Calls go to your provider"
-msgstr "Çağrılar kendi sağlayıcınıza gider"
 
 msgid "Camera"
 msgstr "Kamera"
@@ -4731,9 +4731,6 @@ msgstr "Kontroller atlandı"
 msgid "Checks unavailable"
 msgstr "Kontroller kullanılamıyor"
 
-msgid "Checks, reviews and comments go straight back to the agent, so what reaches you is ready."
-msgstr "Kontroller, incelemeler ve yorumlar doğrudan ajana döner; size ulaşan iş hazırdır."
-
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
 
@@ -4835,6 +4832,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode ve daha fazlası."
 
 msgid "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and ACP agents"
 msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx ve ACP ajanları"
+
+msgid "Claude Code, Codex, OpenCode and Cursor Agent, side by side."
+msgstr "Claude Code, Codex, OpenCode ve Cursor Agent yan yana."
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
@@ -5324,9 +5324,6 @@ msgstr "Kod bloğu"
 msgid "Code review"
 msgstr "Kod incelemesi"
 
-msgid "Coding agents supported"
-msgstr "Desteklenen kodlama ajanı"
-
 msgid "Collapse"
 msgstr "Daralt"
 
@@ -5652,6 +5649,9 @@ msgstr "Başka bir hesap bağla"
 
 msgid "Connect any agent"
 msgstr "Herhangi bir ajanı bağlayın"
+
+msgid "Connect Claude, ChatGPT, Copilot, Cursor and more."
+msgstr "Claude, ChatGPT, Copilot, Cursor ve daha fazlasını bağlayın."
 
 msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agent create tasks, spin up workspaces, launch agents, and run automations on your behalf."
 msgstr "Claude, Codex, Cursor veya herhangi bir <0>MCP</0> istemcisini bağlayın; ajanınız sizin adınıza görev oluştursun, çalışma alanı açsın, ajan başlatsın ve otomasyon çalıştırsın."
@@ -7882,6 +7882,9 @@ msgstr "Cihazlar"
 msgid "Devs"
 msgstr "Devs"
 
+msgid "Devs are long-lived agents. A Dev plans the work, splits it up and runs the crew. It only comes to you when something needs you."
+msgstr "Dev'ler kalıcı ajanlardır. Bir Dev işi planlar, böler ve ekibi yönetir. Size yalnızca size ihtiyaç olduğunda gelir."
+
 msgid "DevTools"
 msgstr "DevTools"
 
@@ -8184,9 +8187,6 @@ msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stil
 msgid "Done (isShimmering=false)"
 msgstr "Bitti (isShimmering=false)"
 
-msgid "Done today"
-msgstr "Bugün bitenler"
-
 msgid "Download"
 msgstr "İndir"
 
@@ -8426,9 +8426,6 @@ msgstr "Her başarılı derleme bir anlık görüntü kaydeder. Yeni çalışma 
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizlemelerde hemen görünür."
-
-msgid "Each thread works on its own branch. You see the plan, the diff and the checks in one window."
-msgstr "Her iş parçacığı kendi dalında çalışır. Planı, farkı ve kontrolleri tek pencerede görürsünüz."
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Her çalışma alanı kendi bulut makinesini alır ve dizüstünüz kapalıyken de çalışmaya devam eder. Masaüstünden veya telefonunuzdan kontrol edin."
@@ -8788,8 +8785,8 @@ msgstr "Her çarşamba 09.00'da bu haftanın birleştirilen PR'larını incele v
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "Her hafta içi 09.00'da yeni GitHub issue'larını oku, etiket uygula ve incelemem için ilk yanıt taslağını hazırla."
 
-msgid "Every workspace runs your app at its own link."
-msgstr "Her çalışma alanı uygulamanızı kendi bağlantısında çalıştırır."
+msgid "Every workspace runs your app at its own link. Open it, click through it, share it."
+msgstr "Her çalışma alanı uygulamanızı kendi bağlantısında çalıştırır. Açın, gezinin, paylaşın."
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
@@ -9461,8 +9458,8 @@ msgstr "Avatar yüklenemedi"
 msgid "Failed to upload logo"
 msgstr "Logo yüklenemedi"
 
-msgid "Failing checks, comments and conflicts go around again until it is ready."
-msgstr "Başarısız kontroller, yorumlar ve çakışmalar iş hazır olana kadar yeniden döngüye girer."
+msgid "Failing checks, review comments and merge conflicts go back to the agent. It keeps fixing until the pull request is ready to merge."
+msgstr "Başarısız kontroller, inceleme yorumları ve birleştirme çakışmaları ajana geri döner. Ajan, pull request birleştirmeye hazır olana kadar düzeltmeyi sürdürür."
 
 msgid "Failure"
 msgstr "Başarısız"
@@ -9990,9 +9987,6 @@ msgstr "Tek kullanıcı için ücretsiz. Pro {proPrice}/kullanıcı/ay'dan başl
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "Bir kullanıcı için ücretsiz. Pro, kullanıcı başına aylık {proPrice}'dır ve otomasyonları ve mobil uygulamayı ekler. Team {teamPrice}'dır. Ücretli planlarla bulut çalışma alanlarına erişebilirsiniz. Dahil edilen kullanım ve ek tüketim ücretleri için fiyatlara bakın."
 
-msgid "Free to start. Your first agent is running in minutes."
-msgstr "Ücretsiz başlayın. İlk ajanınız dakikalar içinde çalışır."
-
 msgid "From"
 msgstr "Kaynak"
 
@@ -10008,8 +10002,8 @@ msgstr "Bir hackathon projesinden paralel kodlama ajanları için çalışma ala
 msgid "From a template"
 msgstr "Şablondan"
 
-msgid "From first prompt<0/>to merged"
-msgstr "İlk istemden<0/>birleştirmeye"
+msgid "From first prompt<0/>to merged."
+msgstr "İlk istemden<0/>birleştirmeye."
 
 msgid "From GitHub"
 msgstr "GitHub'dan"
@@ -10269,6 +10263,9 @@ msgstr "GitHub kullanıcı adı..."
 msgid "GitHub username…"
 msgstr "GitHub kullanıcı adı…"
 
+msgid "GitHub, Sentry, Notion, Stripe and more than 40 others."
+msgstr "GitHub, Sentry, Notion, Stripe ve 40'tan fazlası."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex veya herhangi bir CLI ajanına kendi workspace'ini ve branch'ini verin, ardından her değişikliği tek bir yerde inceleyin."
 
@@ -10280,9 +10277,6 @@ msgstr "Bir ad verin ve ne işe yaradığını söyleyin."
 
 msgid "Give me an example"
 msgstr "Bana bir örnek ver"
-
-msgid "Give Paradev the whole job, not a prompt at a time."
-msgstr "Paradev'e tek tek istem değil, işin tamamını verin."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Nerede kullanıldığını hatırlamak için anahtarınıza açıklayıcı bir ad verin."
@@ -10422,9 +10416,6 @@ msgstr "Kılavuzlar ve başvuru"
 
 msgid "Half of merged changes are zero-edit agent code"
 msgstr "Birleştirilen değişikliklerin yarısı sıfır düzenlemeli ajan kodu"
-
-msgid "Hand it over.<0/>Get back something to merge."
-msgstr "İşi devredin.<0/>Birleştirmeye hazır sonuç alın."
 
 msgid "Hand the browser to your agent."
 msgstr "Tarayıcıyı ajanınıza bırakın."
@@ -11101,9 +11092,6 @@ msgstr "Gizli Operatör"
 msgid "Increase Contrast"
 msgstr "Kontrastı Artır"
 
-msgid "Independently audited"
-msgstr "Bağımsız denetimden geçti"
-
 msgid "Indigo"
 msgstr "Çivit"
 
@@ -11497,9 +11485,6 @@ msgstr "Geri getirilemez."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "\"{profileName}\" profilinizdeki çerezleri uygulama içi tarayıcıya kopyalar. Ajanlar böylece oturum açtığınız sitelerde işlem yapabilir."
-
-msgid "It hears from each agent when it finishes, then updates the plan."
-msgstr "Biten her ajandan haber alır, ardından planı günceller."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Zaten üyesi olmadığınız bir kuruluşa bağlı. Sahibinden sizi davet etmesini isteyin."
@@ -11985,9 +11970,6 @@ msgstr "Harf aralığı (px)"
 
 msgid "License"
 msgstr "Lisans"
-
-msgid "Licensed, from the first commit"
-msgstr "İlk commit'ten beri lisanslı"
 
 msgid "Lifecycle scripts"
 msgstr "Yaşam döngüsü betikleri"
@@ -12482,9 +12464,6 @@ msgstr "Yerel ve bulut"
 msgid "Local Device"
 msgstr "Yerel cihaz"
 
-msgid "Local first"
-msgstr "Önce yerel"
-
 msgid "Local First"
 msgstr "Yerel öncelikli"
 
@@ -12850,8 +12829,8 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Bellek sınırında"
 
-msgid "Mention Paradev in any channel. It reads the thread and does the work."
-msgstr "Herhangi bir kanalda Paradev'den bahsedin. Konuşmayı okur ve işi yapar."
+msgid "Mention Paradev in any channel. It reads the thread, does the work and replies there."
+msgstr "Herhangi bir kanalda Paradev'den bahsedin. İş parçacığını okur, işi yapar ve orada yanıt verir."
 
 msgid "Mention."
 msgstr "Anın."
@@ -13041,9 +13020,6 @@ msgstr "Zorunlu girdi {input} eksik"
 
 msgid "MIT License"
 msgstr "MIT Lisansı"
-
-msgid "MIT licensed"
-msgstr "MIT lisanslı"
 
 msgid "Mobile"
 msgstr "Mobil"
@@ -13417,9 +13393,6 @@ msgstr "Ağ değişti"
 
 msgid "Never"
 msgstr "Hiç"
-
-msgid "Never locked in"
-msgstr "Asla bağımlı kalmazsınız"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -14732,8 +14705,8 @@ msgstr "Bir görevi planlayan, worktree'ler arasında paralel ajanlara dağıtan
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "Her satıra bir komut. Gruplanmış bir terminal betiği başlatmak için birden fazla ekleyin."
 
-msgid "One Dev runs<0/>hundreds of agents"
-msgstr "Bir Dev yüzlerce<0/>ajanı yönetir"
+msgid "One Dev runs<0/>hundreds of agents."
+msgstr "Bir Dev yüzlerce<0/>ajanı yönetir."
 
 msgid "One engineer sustains 10 or more concurrent workstreams without dropped state."
 msgstr "Bir mühendis, durum kaybı olmadan 10 veya daha fazla eşzamanlı iş akışını sürdürür."
@@ -15316,9 +15289,6 @@ msgstr "Gönderim seçeneklerini aç"
 msgid "Open sign-in page"
 msgstr "Oturum açma sayfasını aç"
 
-msgid "Open source"
-msgstr "Açık kaynak"
-
 msgid "Open Source"
 msgstr "Açık Kaynak"
 
@@ -15327,6 +15297,9 @@ msgstr "Açık kaynak (MIT)"
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "MIT lisansıyla açık kaynak. Herhangi bir ajanı kendi abonelikleriniz ve anahtarlarınızla kullanın."
+
+msgid "Open source, from<0/>the first commit."
+msgstr "İlk commit'ten beri<0/>açık kaynak."
 
 msgid "Open source.<0/>Secure by design."
 msgstr "Açık kaynak.<0/>Tasarımdan itibaren güvenli."
@@ -15417,9 +15390,6 @@ msgstr "Çalışma alanını aç"
 
 msgid "Open your app."
 msgstr "Uygulamanızı açın."
-
-msgid "Open-source agent orchestration"
-msgstr "Açık kaynaklı ajan orkestrasyonu"
 
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI girişi tamamlamadı. Yeniden başlayın."
@@ -16035,6 +16005,9 @@ msgstr "Kısmi"
 msgid "Partner, Transpose Platform"
 msgstr "Ortak, Transpose Platform"
 
+msgid "Pass rate"
+msgstr "Başarı oranı"
+
 msgid "Pass the schedule inside triggers as a schedule trigger, not as rrule beside them"
 msgstr "Zamanlamayı triggers içinde schedule tetikleyicisi olarak gönderin, yanlarında rrule olarak değil"
 
@@ -16266,9 +16239,6 @@ msgstr "Bir simge ve renk seçin ya da özel bir görsel yükleyin. Varsayılan 
 
 msgid "Pick any"
 msgstr "İstediğiniz kadar seçin"
-
-msgid "Pick one for every thread, or let your Dev choose. Use the plans and keys you already pay for."
-msgstr "Her iş parçacığı için birini seçin ya da seçimi Dev'inize bırakın. Zaten ödediğiniz planları ve anahtarları kullanın."
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradev uygulamasında birini seçin. Hesabınıza kaydedilir."
@@ -17178,7 +17148,7 @@ msgstr "Okundu"
 msgid "Read 3 files"
 msgstr "3 dosya okundu"
 
-msgid "Read a large change one chapter at a time. Each explains one idea and shows only the code behind it."
+msgid "Read a large change one chapter at a time. Each one explains a single idea and shows only the code behind it."
 msgstr "Büyük bir değişikliği bölüm bölüm okuyun. Her bölüm tek bir fikri açıklar ve yalnızca ilgili kodu gösterir."
 
 msgid "Read a list of your most visited websites"
@@ -18660,11 +18630,14 @@ msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışan Paradev bu
 msgid "Run commands and navigate the application."
 msgstr "Komutları çalıştırın ve uygulamada gezinin."
 
-msgid "Run every version at once, each on its own machine. Keep the one that wins."
-msgstr "Her sürümü aynı anda, kendi makinesinde çalıştırın. Kazananı tutun."
+msgid "Run every variant at once, each on its own machine. Keep the one that wins."
+msgstr "Tüm varyantları aynı anda, her birini kendi makinesinde çalıştırın. Kazananı tutun."
 
 msgid "Run History"
 msgstr "Çalıştırma geçmişi"
+
+msgid "Run hundreds of agents on any model, in the cloud and on your own machines."
+msgstr "Bulutta ve kendi makinelerinizde, herhangi bir modelle yüzlerce ajan çalıştırın."
 
 msgid "Run in Workspace"
 msgstr "Çalışma alanında çalıştır"
@@ -19690,9 +19663,6 @@ msgstr "Oturumlar"
 msgid "Sessions · top {0} by cost"
 msgstr "Oturumlar · maliyete göre ilk {0}"
 
-msgid "Sessions stay with you"
-msgstr "Oturumlar sizde kalır"
-
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
 msgstr "Otomasyon istemi ayarlandı"
@@ -19858,6 +19828,9 @@ msgstr "Sayfayı paylaş (herkese açık)"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "Eklentileri bir GitHub deposundan paylaşın. Sürümleri git etiketleriyle sabitleyin."
+
+msgid "Share this preview"
+msgstr "Bu önizlemeyi paylaş"
 
 msgid "Share usage data"
 msgstr "Kullanım verilerini paylaş"
@@ -20794,9 +20767,6 @@ msgstr "Gün başına kazanılan yıldız"
 msgid "Stars gained per week"
 msgstr "Hafta başına kazanılan yıldız"
 
-msgid "Stars on GitHub"
-msgstr "GitHub yıldızı"
-
 msgctxt "project date"
 msgid "Start"
 msgstr "Başlangıç"
@@ -20832,11 +20802,17 @@ msgstr "Ajanı başlat"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Ajanları otomatik başlatın: bir Sentry hatasından, bir Linear kaydından, bir GitHub pull request'inden veya ajanın kendi belirlediği bir zamanlamadan."
 
+msgid "Start agents from an alert, an issue, a message or a schedule."
+msgstr "Ajanları bir uyarıdan, issue'dan, mesajdan veya zamanlamadan başlatın."
+
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
 msgstr "Dizüstü bilgisayarınız kapalıyken de çalışmaya devam eden bulut çalışma alanlarında ajan başlatın. Team ve Ultra planlarına dahildir."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Bir ajanı zamanlamayla, araçlarınızdaki bir olayla veya bir webhook ile başlatın. Her çalıştırma inceleyebileceğiniz bir çalışma alanı açar."
+
+msgid "Start an agent from the tools your team already has open. The answer comes back to the same place."
+msgstr "Ekibinizin zaten açık olan araçlarından bir ajan başlatın. Yanıt aynı yere döner."
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Bu çalışma alanında çalışmaya başlamak için bir ajan veya terminal başlatın."
@@ -20879,9 +20855,6 @@ msgstr "Başlangıç betiği"
 
 msgid "Start voice mode"
 msgstr "Sesli modu başlat"
-
-msgid "Start work from an alert, an issue or a schedule."
-msgstr "Bir uyarıdan, iş kaydından veya zamanlamadan işe başlayın."
 
 msgid "Start work from anywhere"
 msgstr "Her yerden işe başlayın"
@@ -21659,6 +21632,9 @@ msgstr "Hizmet Şartları"
 msgid "test the signup flow on my dev server"
 msgstr "geliştirme sunucumda kayıt akışını test et"
 
+msgid "Testing, bug fixes, migrations, reviews and experiments. Give Paradev the whole job and get back work you can merge."
+msgstr "Test, hata düzeltme, geçişler, incelemeler ve deneyler. İşin tamamını Paradev'e verin, birleştirebileceğiniz bir sonuç alın."
+
 msgid "Text"
 msgstr "Metin"
 
@@ -21794,9 +21770,6 @@ msgstr "Ajan becerilerini ve araçlarını kullanır. Kayıt Linear'a düşer."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Sayfayı izleyen ajan her yorumu okur. Sayfayı günceller ve konuda yanıt verir."
-
-msgid "The app"
-msgstr "Uygulama"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Uygulama {appVersion} sürümünde, ancak başka bir şeyin (muhtemelen eski bir CLI veya başka bir Paradev derlemesi) başlattığı bir ana makine hizmetine bağlı. Yeniden başlatmak onu bu uygulamanın kopyasıyla değiştirir."
@@ -23251,9 +23224,6 @@ msgstr "Claude için bir görev yazın…"
 msgid "Type here to send to the terminal"
 msgstr "Terminale göndermek için buraya yazın"
 
-msgid "Type II compliant"
-msgstr "Type II uyumlu"
-
 msgid "Type the organization name to confirm."
 msgstr "Onaylamak için kuruluş adını yazın."
 
@@ -23853,6 +23823,9 @@ msgstr "Yeniden tasarlanan “Yeni çalışma alanı” sayfasını kullanın: o
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "Yeniden tasarlanan pencere düzenini kullanın: simge çubuğu, başlık çubuğunda sekmeler ve kart şeklinde bölmeler."
 
+msgid "Use the subscriptions and keys you already pay for. Pick a model for every thread, or let your Dev choose."
+msgstr "Zaten ödediğiniz abonelikleri ve anahtarları kullanın. Her iş parçacığı için bir model seçin veya seçimi Dev'inize bırakın."
+
 msgid "Use this account"
 msgstr "Bu hesabı kullan"
 
@@ -24428,8 +24401,8 @@ msgstr "Sırada ne geliştirelim?"
 msgid "What teams automate"
 msgstr "Ekipler neleri otomatikleştiriyor"
 
-msgid "What teams hand off"
-msgstr "Ekiplerin devrettiği işler"
+msgid "What teams<0/>hand off."
+msgstr "Ekiplerin<0/>devrettiği işler."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
@@ -24631,6 +24604,9 @@ msgstr "Bu bilgisayarda ve bulut çalışma alanlarında çalışır."
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "Ortamlar temizken çalışıyor. Ortamlar nadiren temiz."
+
+msgid "Works where<0/>you work."
+msgstr "Çalıştığınız yerde<0/>çalışır."
 
 msgid "Works with any agent"
 msgstr "Her ajanla çalışır"
@@ -25105,9 +25081,6 @@ msgstr "Bulut kullanımınız"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Bulut çalışma alanlarınız artık bu host'a erişemeyecek."
 
-msgid "Your code stays on your machine in local workspaces, and in a sandbox in the cloud."
-msgstr "Kodunuz yerel çalışma alanlarında kendi makinenizde, bulutta ise bir korumalı alanda kalır."
-
 msgid "Your download starts automatically."
 msgstr "İndirmen otomatik olarak başlar."
 
@@ -25174,9 +25147,6 @@ msgstr "Kendi hesapların. Organizasyonunun entegrasyonları Paradev'in araçlar
 msgid "your own install"
 msgstr "kendi kurulumunuz"
 
-msgid "Your own keys"
-msgstr "Kendi anahtarlarınız"
-
 msgid "Your Paradev access"
 msgstr "Paradev erişiminiz"
 
@@ -25232,6 +25202,9 @@ msgstr "Aboneliğiniz aktif. Yeni planınızın özellikleri kullanıma hazır."
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Aboneliğiniz buna göre düzenlenecek."
 
+msgid "Your subscriptions"
+msgstr "Abonelikleriniz"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ekip arkadaşlarınız ajanınızla doğrudan konuşabilir."
 
@@ -25260,8 +25233,8 @@ msgstr "v1 projeleriniz ve çalışma alanlarınız yeni Paradev'e aktarılıyor
 msgid "Your version: {currentVersion}"
 msgstr "Sürümünüz: {currentVersion}"
 
-msgid "Your whole team works in the same thread."
-msgstr "Tüm ekibiniz aynı iş parçacığında çalışır."
+msgid "Your whole team works in the same thread. Anyone can jump in and steer."
+msgstr "Tüm ekibiniz aynı iş parçacığında çalışır. Herkes katılıp yön verebilir."
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "Commit edilmemiş değişiklikler dahil çalışmanız uzak depoda yeni bir dala gönderilir. Seçtiğiniz ortamda bu daldan bir bulut çalışma alanı başlar ve her Claude sohbeti orada devam eder. Çalışan ajanlar önce durur. Terminaller ve diğer sohbetler burada kalır."
@@ -25271,9 +25244,6 @@ msgstr "Çalışma alanınız değişmedi. Birkaç dakika sonra yeniden taşıya
 
 msgid "Your workspaces"
 msgstr "Çalışma alanlarınız"
-
-msgid "Yours to read,<0/>change and host"
-msgstr "Okumak, değiştirmek<0/>ve barındırmak sizin elinizde"
 
 msgid "Zap"
 msgstr "Şimşek"

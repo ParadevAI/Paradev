@@ -1,41 +1,22 @@
 import type { ReactNode } from "react";
 import { PlayOnView, playStep } from "../PlayOnView";
 
-interface SectionIntroProps {
-	eyebrow: ReactNode;
-	title: ReactNode;
-	children?: ReactNode;
-	centered?: boolean;
-}
-
 export function SectionIntro({
-	eyebrow,
 	title,
 	children,
-	centered = false,
-}: SectionIntroProps) {
+}: {
+	title: ReactNode;
+	children: ReactNode;
+}) {
 	return (
-		<PlayOnView
-			className={
-				centered
-					? "text-center"
-					: "mb-9 grid items-end gap-5 lg:grid-cols-[1fr_24.8rem]"
-			}
-		>
-			<div>
-				<p className="play-step mb-3.5 text-sm">{eyebrow}</p>
-				<h2 className="play-step display-heading" style={playStep(1)}>
-					{title}
-				</h2>
-			</div>
-			{children && (
-				<p
-					style={playStep(2)}
-					className={`play-step text-[1.0625rem] leading-normal tracking-[-0.012em] text-muted-foreground ${centered ? "mx-auto mt-4 max-w-[46rem] text-balance" : "pb-1 text-pretty"}`}
-				>
-					{children}
-				</p>
-			)}
+		<PlayOnView className="mb-12 grid gap-5 lg:mb-[4.5rem] lg:grid-cols-[1fr_37%] lg:gap-8">
+			<h2 className="play-step line-heading">{title}</h2>
+			<p
+				style={playStep(1)}
+				className="play-step max-w-[27rem] text-pretty text-[1.0625rem] leading-[1.45] tracking-[-0.01em] text-muted-foreground lg:mt-2.5 2xl:text-xl"
+			>
+				{children}
+			</p>
 		</PlayOnView>
 	);
 }

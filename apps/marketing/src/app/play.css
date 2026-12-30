@@ -1,10 +1,10 @@
 @theme {
-	--animate-tick: tick 1s steps(8) infinite;
+	--animate-blink: blink 1.2s steps(1) infinite;
 }
 
-@keyframes tick {
-	to {
-		rotate: 1turn;
+@keyframes blink {
+	50% {
+		opacity: 0.15;
 	}
 }
 
@@ -79,8 +79,14 @@ details[open]::details-content {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-	.play-card:hover > div > .panel {
-		translate: 0 -0.25rem;
+	.play-card {
+		transition:
+			box-shadow 200ms ease-out,
+			translate 200ms ease-out;
+	}
+	.play-card:hover {
+		translate: -3px -3px;
+		box-shadow: 6px 6px 0 var(--color-ink);
 	}
 }
 

@@ -1,1 +1,0 @@
-export { ThreadChat } from "./ThreadChat";

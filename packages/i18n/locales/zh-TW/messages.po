@@ -1735,9 +1735,6 @@ msgstr "<0>F3</0> · 你在這裡"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推薦使用<0>Nerd Fonts</0>。"
 
-msgid "<0>Run hundreds of agents on any model.</0> Every finished piece of work feeds the next one, and nothing ships until you say so."
-msgstr "<0>用任何模型執行數百個代理程式。</0>每一項完成的工作都會推動下一項，未經你同意，什麼都不會發布。"
-
 msgid "<0>vs</0> <1/>"
 msgstr "<0>對比</0> <1/>"
 
@@ -1847,9 +1844,6 @@ msgstr "42ms"
 msgid "45 files · +82 −172"
 msgstr "45 files · +82 −172"
 
-msgid "5 checks passed"
-msgstr "5 項檢查已通過"
-
 msgid "5 days"
 msgstr "5 天"
 
@@ -1871,8 +1865,8 @@ msgstr "本次會話已使用87.4K/200K個token。"
 msgid "A better in-app browser: preview your changes and click any element to send it to the agent as context."
 msgstr "更好用的應用程式內瀏覽器：預覽改動，點選任意元素即可作為上下文發給代理程式。"
 
-msgid "A bug lands in Slack. The fix comes back in the same thread."
-msgstr "錯誤出現在 Slack，修正會回到同一個討論串。"
+msgid "A bug lands in Slack. Paradev reproduces it, fixes it and replies with the pull request."
+msgstr "Bug 出現在 Slack 中。Paradev 會重現並修復它，然後附上拉取請求回覆。"
 
 msgid "A build of this environment is already running"
 msgstr "此環境已有建置正在執行"
@@ -1908,8 +1902,8 @@ msgstr "雲端工作區無法呼叫 {path}。請在你已登入的用戶端中�
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}已經在刪除中。"
 
-msgid "A Dev is an agent that stays. It plans the work, splits it up and runs the crew, then comes to you only when something needs a decision."
-msgstr "Dev 是長期駐守的代理程式。它規劃工作、拆分任務並帶領團隊，只有需要決策時才會找你。"
+msgid "A Dev hears from each agent when it finishes, then updates the plan."
+msgstr "每個代理程式完成後都會向 Dev 回報，Dev 隨後更新計畫。"
 
 msgid "A Dev of your own, with its 1:1"
 msgstr "你自己的 Dev，附有 1:1 聊天"
@@ -1955,6 +1949,9 @@ msgstr "多數生產變更在無人閱讀差異的情況下合併。"
 
 msgid "A manifest and a few skill files. Paradev puts it where every agent looks."
 msgstr "一個資訊清單檔加幾個技能檔案。Paradev 會把它放到每個代理程式查找的位置。"
+
+msgid "A model per thread"
+msgstr "每個討論串一個模型"
 
 msgid "A new version of Paradev is out. Reload to continue."
 msgstr "Paradev 已有新版本。請重新載入以繼續。"
@@ -2012,6 +2009,9 @@ msgstr "執行中的機器會重新啟動。檔案和未提交的變更會保留
 
 msgid "A selection of integrations curated by our team."
 msgstr "我們團隊精選的一組整合。"
+
+msgid "A strong model for the hard refactor. A fast one for the small fixes."
+msgstr "用強大的模型處理困難的重構，用快速的模型處理小修正。"
 
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "任務鍵為 1 到 5 個字母或數字，且以字母開頭。"
@@ -2570,9 +2570,6 @@ msgstr "由代理程式驅動的預覽"
 msgid "Agents"
 msgstr "代理程式"
 
-msgid "Agents and models"
-msgstr "代理程式與模型"
-
 msgid "Agents and workspaces"
 msgstr "代理程式與工作區"
 
@@ -2631,8 +2628,8 @@ msgstr "你離開時也在執行的代理程式"
 msgid "Agents use this account when they call Linear tools."
 msgstr "代理程式呼叫 Linear 工具時會使用此帳號。"
 
-msgid "Agents write up what they found. Your team replies on the page."
-msgstr "代理程式寫下發現的內容，你的團隊直接在頁面上回覆。"
+msgid "Agents write up what they found. Your team pins comments, and the agent updates the page."
+msgstr "代理程式寫下它們的發現。你的團隊加上註解，代理程式更新頁面。"
 
 msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
 msgstr "Paradev 排行榜上所有開發者的彙總代理使用量：tokens、成本、快取使用情況，以及大家最常選用的模型。"
@@ -2838,6 +2835,9 @@ msgstr "全部更新"
 msgid "All workspaces"
 msgstr "全部工作區"
 
+msgid "All your tools"
+msgstr "你的所有工具"
+
 msgid "Allow"
 msgstr "允許"
 
@@ -3025,6 +3025,9 @@ msgstr "Anthropic拒絕了此權杖。"
 msgid "any account"
 msgstr "任一帳號"
 
+msgid "Any agent"
+msgstr "任何代理程式"
+
 msgid "Any agent you've set up in Paradev, such as Claude Code or Codex."
 msgstr "你在 Paradev 中設定的任何代理程式，例如 Claude Code 或 Codex。"
 
@@ -3106,6 +3109,9 @@ msgstr "{organizationName} 中擁有連結的任何人都可以開啟"
 
 msgid "Anyone in your organization"
 msgstr "你組織中的任何人"
+
+msgid "Anyone on the team"
+msgstr "團隊中的任何人"
 
 msgid "Anyone with the link"
 msgstr "知道連結的任何人"
@@ -3419,9 +3425,6 @@ msgstr "已詢問 <0>{name}</0>"
 msgid "Asked for a code?"
 msgstr "需要輸入代碼？"
 
-msgid "Asked you"
-msgstr "向你提問"
-
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "正在詢問 {0}"
@@ -3451,8 +3454,8 @@ msgstr "寬高比"
 msgid "Assign"
 msgstr "指派"
 
-msgid "Assign an issue. Progress shows up right on it."
-msgstr "指派一個議題，進度會直接顯示在上面。"
+msgid "Assign an issue to Paradev. Progress and the pull request show up on the issue."
+msgstr "將議題指派給 Paradev。進度和拉取請求會顯示在議題上。"
 
 msgid "Assign to…"
 msgstr "指派給…"
@@ -3618,6 +3621,9 @@ msgstr "自動補全變好了。模型會建議接下來的幾個token，但沒�
 
 msgid "Autofix"
 msgstr "自動修正"
+
+msgid "Autofix, guided reviews, previews and automations, in one place for the whole team."
+msgstr "自動修復、引導式審查、預覽和自動化，整個團隊都在一處使用。"
 
 msgid "Automate Tasks"
 msgstr "自動化任務"
@@ -4018,14 +4024,14 @@ msgstr "遷入終端機指令碼"
 msgid "Bring over your workspaces"
 msgstr "遷入工作區"
 
-msgid "Bring the agents you already use"
-msgstr "繼續使用你熟悉的代理程式"
-
 msgid "Bring v1 projects, workspaces, and terminal scripts over to v2. Each item is imported individually and can be retried."
 msgstr "將v1的專案、工作區和終端指令碼遷移到v2。每一項單獨匯入，可以重試。"
 
 msgid "Bring Your Own Subscription"
 msgstr "自備訂閱"
+
+msgid "Bring your<0/>own models."
+msgstr "使用你<0/>自己的模型。"
 
 msgid "Bringing over your v1 projects"
 msgstr "正在移轉你的 v1 專案"
@@ -4093,14 +4099,11 @@ msgstr "公開建構"
 msgid "Build your own"
 msgstr "自己動手打造"
 
-msgid "Build your own self-improving software factory"
-msgstr "打造屬於你、能自我改進的軟體工廠"
+msgid "Build your own self-improving software factory."
+msgstr "打造屬於你、能自我改進的軟體工廠。"
 
-msgid "Build<0/>your own"
-msgstr "打造<0/>你自己的"
-
-msgid "Builders"
-msgstr "開發者"
+msgid "Build<0/>your own."
+msgstr "打造<0/>你自己的。"
 
 msgid "Building the last piece of software"
 msgstr "打造最後一款軟體"
@@ -4234,9 +4237,6 @@ msgstr "日曆"
 
 msgid "Calendar and Gmail triggers in this organization will stop firing until an account is connected again."
 msgstr "在重新連線帳戶之前，此組織中的日曆和Gmail觸發器將停止觸發。"
-
-msgid "Calls go to your provider"
-msgstr "呼叫直達你的供應商"
 
 msgid "Camera"
 msgstr "相機"
@@ -4731,9 +4731,6 @@ msgstr "檢查已跳過"
 msgid "Checks unavailable"
 msgstr "檢查無法使用"
 
-msgid "Checks, reviews and comments go straight back to the agent, so what reaches you is ready."
-msgstr "檢查、審查和留言會直接回到代理程式，送到你手上的都是準備就緒的成果。"
-
 msgid "Choose a {pluginLabel} account"
 msgstr "選擇 {pluginLabel} 帳戶"
 
@@ -4835,6 +4832,9 @@ msgstr "Claude Code、Codex、Cursor、OpenCode等。"
 
 msgid "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and ACP agents"
 msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kiro、Pi、Muse Code、fx 以及 ACP 代理程式"
+
+msgid "Claude Code, Codex, OpenCode and Cursor Agent, side by side."
+msgstr "Claude Code、Codex、OpenCode 和 Cursor Agent 並肩工作。"
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude已在工作區component-showcase中執行。"
@@ -5324,9 +5324,6 @@ msgstr "程式碼塊"
 msgid "Code review"
 msgstr "程式碼審查"
 
-msgid "Coding agents supported"
-msgstr "支援的程式開發代理程式"
-
 msgid "Collapse"
 msgstr "摺疊"
 
@@ -5652,6 +5649,9 @@ msgstr "連接其他帳號"
 
 msgid "Connect any agent"
 msgstr "連接任意代理程式"
+
+msgid "Connect Claude, ChatGPT, Copilot, Cursor and more."
+msgstr "連接 Claude、ChatGPT、Copilot、Cursor 等。"
 
 msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agent create tasks, spin up workspaces, launch agents, and run automations on your behalf."
 msgstr "連線Claude、Codex、Cursor或任意<0>MCP</0>客戶端，讓你的代理程式替你建立任務、啟動工作區、拉起代理程式並執行自動化。"
@@ -7882,6 +7882,9 @@ msgstr "裝置"
 msgid "Devs"
 msgstr "Devs"
 
+msgid "Devs are long-lived agents. A Dev plans the work, splits it up and runs the crew. It only comes to you when something needs you."
+msgstr "Dev 是長期駐守的代理程式。它規劃工作、拆分任務並帶領團隊，只有需要你時才會找你。"
+
 msgid "DevTools"
 msgstr "DevTools"
 
@@ -8184,9 +8187,6 @@ msgstr "完成——預設欄使用的帶邊框chip樣式現在是所有tooltip�
 msgid "Done (isShimmering=false)"
 msgstr "完成（isShimmering=false）"
 
-msgid "Done today"
-msgstr "今日完成"
-
 msgid "Download"
 msgstr "下載"
 
@@ -8426,9 +8426,6 @@ msgstr "每次建置成功都會儲存一個快照。新工作區從目前的快
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "每個介面都有各自的排版設定。更改會立即體現在即時預覽中。"
-
-msgid "Each thread works on its own branch. You see the plan, the diff and the checks in one window."
-msgstr "每個執行緒都在自己的分支上工作。計畫、差異和檢查都在同一個視窗。"
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
@@ -8788,8 +8785,8 @@ msgstr "每週三上午9點，回顧本週合併的PR，更新被它們改過時
 msgid "Every weekday at 9am, read new GitHub issues, apply labels, and draft a first reply for my review."
 msgstr "每個工作日上午9點，閱讀新的GitHub議題，打上標籤，並起草初步回覆供我審閱。"
 
-msgid "Every workspace runs your app at its own link."
-msgstr "每個工作區都以專屬連結執行你的應用程式。"
+msgid "Every workspace runs your app at its own link. Open it, click through it, share it."
+msgstr "每個工作區都在自己的連結上執行你的應用程式。開啟、點選瀏覽、分享。"
 
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在爭論這能否推廣。這場爭論本身就說明這一級別已經達到了。"
@@ -9461,8 +9458,8 @@ msgstr "上傳頭像失敗"
 msgid "Failed to upload logo"
 msgstr "上傳標誌失敗"
 
-msgid "Failing checks, comments and conflicts go around again until it is ready."
-msgstr "失敗的檢查、留言和衝突會反覆處理，直到一切就緒。"
+msgid "Failing checks, review comments and merge conflicts go back to the agent. It keeps fixing until the pull request is ready to merge."
+msgstr "失敗的檢查、審查留言和合併衝突都會退回給代理程式。它會不斷修正，直到拉取請求可以合併。"
 
 msgid "Failure"
 msgstr "失敗"
@@ -9990,9 +9987,6 @@ msgstr "單一使用者免費。Pro {proPrice}/使用者/月起"
 msgid "Free for one user. Pro is {proPrice} per user per month and adds automations and the mobile app. Team is {teamPrice}. Paid plans can access cloud workspaces. See pricing for included usage and metered extras."
 msgstr "單一使用者免費。Pro 為每位使用者每月 {proPrice}，增加自動化和行動應用程式。Team 為 {teamPrice}。付費方案可存取雲端工作區。內含用量與額外用量計費請參閱價格頁面。"
 
-msgid "Free to start. Your first agent is running in minutes."
-msgstr "免費開始。幾分鐘內就能執行你的第一個代理程式。"
-
 msgid "From"
 msgstr "從"
 
@@ -10008,8 +10002,8 @@ msgstr "從一個黑客松專案，到平行程式設計代理的工作空間。
 msgid "From a template"
 msgstr "從模板開始"
 
-msgid "From first prompt<0/>to merged"
-msgstr "從第一則提示詞<0/>到合併"
+msgid "From first prompt<0/>to merged."
+msgstr "從第一則提示詞<0/>到合併。"
 
 msgid "From GitHub"
 msgstr "來自 GitHub"
@@ -10269,6 +10263,9 @@ msgstr "GitHub 使用者名稱..."
 msgid "GitHub username…"
 msgstr "GitHub使用者名稱…"
 
+msgid "GitHub, Sentry, Notion, Stripe and more than 40 others."
+msgstr "GitHub、Sentry、Notion、Stripe 以及 40 多種其他工具。"
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "為 Claude Code、Codex 或任何 CLI 代理分配獨立的工作空間與分支，然後在同一處審閱所有變更。"
 
@@ -10280,9 +10277,6 @@ msgstr "給它取個名字，並說明它的用途。"
 
 msgid "Give me an example"
 msgstr "給我一個範例"
-
-msgid "Give Paradev the whole job, not a prompt at a time."
-msgstr "把整份工作交給 Paradev，而不是一次一則提示詞。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
@@ -10422,9 +10416,6 @@ msgstr "指南與參考"
 
 msgid "Half of merged changes are zero-edit agent code"
 msgstr "一半的合併變更是零修改的代理程式程式碼"
-
-msgid "Hand it over.<0/>Get back something to merge."
-msgstr "交出去，<0/>拿回可以合併的成果。"
 
 msgid "Hand the browser to your agent."
 msgstr "把瀏覽器交給你的代理程式。"
@@ -11101,9 +11092,6 @@ msgstr "隱身操作員"
 msgid "Increase Contrast"
 msgstr "增加對比"
 
-msgid "Independently audited"
-msgstr "經獨立稽核"
-
 msgid "Indigo"
 msgstr "靛藍"
 
@@ -11497,9 +11485,6 @@ msgstr "刪除後無法復原。"
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "將你的「{profileName}」設定檔中的 Cookie 複製到應用程式內建瀏覽器中。之後代理程式可以在你已登入的網站上執行操作。"
-
-msgid "It hears from each agent when it finishes, then updates the plan."
-msgstr "每個代理程式完成後都會向它回報，它隨後更新計畫。"
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "此訂閱已連結到你不是成員的組織。請該組織的擁有者邀請你。"
@@ -11985,9 +11970,6 @@ msgstr "字間距（px）"
 
 msgid "License"
 msgstr "授權"
-
-msgid "Licensed, from the first commit"
-msgstr "從第一次提交起即獲授權"
 
 msgid "Lifecycle scripts"
 msgstr "生命週期指令碼"
@@ -12482,9 +12464,6 @@ msgstr "本機與雲端"
 msgid "Local Device"
 msgstr "本地裝置"
 
-msgid "Local first"
-msgstr "本機優先"
-
 msgid "Local First"
 msgstr "本地優先"
 
@@ -12850,8 +12829,8 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "記憶體受限"
 
-msgid "Mention Paradev in any channel. It reads the thread and does the work."
-msgstr "在任何頻道提及 Paradev，它會閱讀討論串並完成工作。"
+msgid "Mention Paradev in any channel. It reads the thread, does the work and replies there."
+msgstr "在任何頻道提及 Paradev。它會閱讀討論串、完成工作並在原處回覆。"
 
 msgid "Mention."
 msgstr "提及。"
@@ -13041,9 +13020,6 @@ msgstr "缺少必填輸入 {input}"
 
 msgid "MIT License"
 msgstr "MIT 授權條款"
-
-msgid "MIT licensed"
-msgstr "MIT 授權"
 
 msgid "Mobile"
 msgstr "行動裝置"
@@ -13417,9 +13393,6 @@ msgstr "網路已變更"
 
 msgid "Never"
 msgstr "從未"
-
-msgid "Never locked in"
-msgstr "絕不綁定"
 
 msgctxt "changed file badge"
 msgid "new"
@@ -14732,8 +14705,8 @@ msgstr "一個聊天視窗規劃任務，把並行代理程式分派到各個wor
 msgid "One command per row. Add multiple to launch a grouped terminal script."
 msgstr "每行一條命令。新增多條可啟動群組的終端指令碼。"
 
-msgid "One Dev runs<0/>hundreds of agents"
-msgstr "一個 Dev 帶領<0/>數百個代理程式"
+msgid "One Dev runs<0/>hundreds of agents."
+msgstr "一個 Dev 帶領<0/>數百個代理程式。"
 
 msgid "One engineer sustains 10 or more concurrent workstreams without dropped state."
 msgstr "一名工程師維持10條以上並行工作流而不丟狀態。"
@@ -15316,9 +15289,6 @@ msgstr "開啟發布選項"
 msgid "Open sign-in page"
 msgstr "開啟登入頁面"
 
-msgid "Open source"
-msgstr "開放原始碼"
-
 msgid "Open Source"
 msgstr "開源"
 
@@ -15327,6 +15297,9 @@ msgstr "開源 (MIT)"
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "以 MIT 授權開源。用你自己的訂閱和金鑰使用任何代理程式。"
+
+msgid "Open source, from<0/>the first commit."
+msgstr "從第一次提交起<0/>就開源。"
 
 msgid "Open source.<0/>Secure by design."
 msgstr "開源。<0/>安全源於設計。"
@@ -15417,9 +15390,6 @@ msgstr "開啟工作區"
 
 msgid "Open your app."
 msgstr "開啟你的應用程式。"
-
-msgid "Open-source agent orchestration"
-msgstr "開放原始碼的代理程式協作平台"
 
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI 未完成登入。請重新開始。"
@@ -16035,6 +16005,9 @@ msgstr "部分開啟"
 msgid "Partner, Transpose Platform"
 msgstr "合夥人，Transpose Platform"
 
+msgid "Pass rate"
+msgstr "通過率"
+
 msgid "Pass the schedule inside triggers as a schedule trigger, not as rrule beside them"
 msgstr "請將排程作為 triggers 中的 schedule 觸發器傳入，而不是與 triggers 並列的 rrule"
 
@@ -16266,9 +16239,6 @@ msgstr "選擇圖示和顏色，或上傳自訂圖片。預設使用關聯的Git
 
 msgid "Pick any"
 msgstr "可複選"
-
-msgid "Pick one for every thread, or let your Dev choose. Use the plans and keys you already pay for."
-msgstr "為每個執行緒選擇一個，或讓你的 Dev 決定。繼續使用你已付費的方案和金鑰。"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 應用程式中選一個，它會儲存到你的帳號。"
@@ -17178,8 +17148,8 @@ msgstr "已讀取"
 msgid "Read 3 files"
 msgstr "已讀取 3 個檔案"
 
-msgid "Read a large change one chapter at a time. Each explains one idea and shows only the code behind it."
-msgstr "逐章閱讀大型變更。每章說明一個想法，只顯示相關程式碼。"
+msgid "Read a large change one chapter at a time. Each one explains a single idea and shows only the code behind it."
+msgstr "逐章閱讀大型變更。每一章只說明一個想法，並且只顯示相關程式碼。"
 
 msgid "Read a list of your most visited websites"
 msgstr "讀取你最常造訪的網站清單"
@@ -18660,11 +18630,14 @@ msgstr "在 Paradev 雲端工作區中執行編碼代理，筆電闔上也能繼
 msgid "Run commands and navigate the application."
 msgstr "執行命令並在應用中導航。"
 
-msgid "Run every version at once, each on its own machine. Keep the one that wins."
-msgstr "同時執行所有版本，每個都在自己的機器上。留下最好的那個。"
+msgid "Run every variant at once, each on its own machine. Keep the one that wins."
+msgstr "同時執行所有方案，每個方案使用獨立的機器。留下最好的那個。"
 
 msgid "Run History"
 msgstr "執行歷史"
+
+msgid "Run hundreds of agents on any model, in the cloud and on your own machines."
+msgstr "在雲端和你自己的機器上，用任何模型執行數百個代理程式。"
 
 msgid "Run in Workspace"
 msgstr "在工作區中執行"
@@ -19690,9 +19663,6 @@ msgstr "會話"
 msgid "Sessions · top {0} by cost"
 msgstr "會話 · 按費用排名前{0}"
 
-msgid "Sessions stay with you"
-msgstr "工作階段由你保管"
-
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
 msgstr "已設定自動化提示詞"
@@ -19858,6 +19828,9 @@ msgstr "分享頁面（公開）"
 
 msgid "Share plugins from a GitHub repo. Pin releases with git tags."
 msgstr "從 GitHub 儲存庫分享外掛，用 git 標籤固定版本。"
+
+msgid "Share this preview"
+msgstr "分享此預覽"
 
 msgid "Share usage data"
 msgstr "分享使用資料"
@@ -20794,9 +20767,6 @@ msgstr "每日新增星標"
 msgid "Stars gained per week"
 msgstr "每週新增星標"
 
-msgid "Stars on GitHub"
-msgstr "GitHub 星星"
-
 msgctxt "project date"
 msgid "Start"
 msgstr "開始日期"
@@ -20832,11 +20802,17 @@ msgstr "啟動代理程式"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自動啟動代理程式：由 Sentry 錯誤、Linear 議題、GitHub 拉取請求觸發，或依代理程式自行設定的排程執行。"
 
+msgid "Start agents from an alert, an issue, a message or a schedule."
+msgstr "透過警示、議題、訊息或排程啟動代理程式。"
+
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
 msgstr "在雲端工作區中啟動代理程式，即使闔上筆電也會繼續執行。包含在 Team 和 Ultra 方案中。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "依排程、根據你所用工具中的事件，或透過 webhook 啟動代理程式。每次執行都會開啟一個可供你檢視的工作區。"
+
+msgid "Start an agent from the tools your team already has open. The answer comes back to the same place."
+msgstr "從團隊已經開啟的工具中啟動代理程式，答案會回到同一個地方。"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "啟動一個代理程式或終端，開始在此工作區中工作。"
@@ -20879,9 +20855,6 @@ msgstr "啟動指令碼"
 
 msgid "Start voice mode"
 msgstr "開始語音模式"
-
-msgid "Start work from an alert, an issue or a schedule."
-msgstr "從警示、議題或排程開始工作。"
 
 msgid "Start work from anywhere"
 msgstr "隨時隨地開始工作"
@@ -21659,6 +21632,9 @@ msgstr "服務條款"
 msgid "test the signup flow on my dev server"
 msgstr "在我的開發伺服器上測試註冊流程"
 
+msgid "Testing, bug fixes, migrations, reviews and experiments. Give Paradev the whole job and get back work you can merge."
+msgstr "測試、修復 Bug、遷移、審查和實驗。把整件工作交給 Paradev，收回可以合併的成果。"
+
 msgid "Text"
 msgstr "正文"
 
@@ -21794,9 +21770,6 @@ msgstr "代理程式使用其技能和工具，問題會出現在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "關注該頁面的代理程式會讀取每則留言，更新頁面並在討論串中回覆。"
-
-msgid "The app"
-msgstr "應用程式"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "應用程式版本為 {appVersion}，但連接的是由其他程式（可能是舊版 CLI 或另一個 Paradev 版本）啟動的主機服務。重新啟動會將其替換為此應用程式自帶的副本。"
@@ -23251,9 +23224,6 @@ msgstr "給Claude寫個任務…"
 msgid "Type here to send to the terminal"
 msgstr "在此輸入以傳送到終端"
 
-msgid "Type II compliant"
-msgstr "符合 Type II"
-
 msgid "Type the organization name to confirm."
 msgstr "輸入組織名稱以確認。"
 
@@ -23853,6 +23823,9 @@ msgstr "使用重新設計的「新建工作區」頁面：提示輸入框位於
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "使用重新設計的視窗版面配置：圖示欄、標題列中的分頁，以及卡片式窗格。"
 
+msgid "Use the subscriptions and keys you already pay for. Pick a model for every thread, or let your Dev choose."
+msgstr "使用你已經付費的訂閱和金鑰。為每個討論串選擇模型，或讓你的 Dev 決定。"
+
 msgid "Use this account"
 msgstr "使用此帳戶"
 
@@ -24428,8 +24401,8 @@ msgstr "接下來做點什麼？"
 msgid "What teams automate"
 msgstr "團隊都在自動化什麼"
 
-msgid "What teams hand off"
-msgstr "團隊交出去的工作"
+msgid "What teams<0/>hand off."
+msgstr "團隊<0/>交出去的工作。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"
@@ -24631,6 +24604,9 @@ msgstr "可在本機與雲端工作區中使用。"
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "環境乾淨時可行。而環境很少乾淨。"
+
+msgid "Works where<0/>you work."
+msgstr "在你工作的地方<0/>工作。"
 
 msgid "Works with any agent"
 msgstr "適用於任何代理程式"
@@ -25105,9 +25081,6 @@ msgstr "你的雲端用量"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的雲端工作區將無法再存取此主機。"
 
-msgid "Your code stays on your machine in local workspaces, and in a sandbox in the cloud."
-msgstr "在本機工作區中，程式碼留在你的電腦上；在雲端則位於沙箱中。"
-
 msgid "Your download starts automatically."
 msgstr "下載會自動開始。"
 
@@ -25174,9 +25147,6 @@ msgstr "你自己的帳戶。組織的整合讓 Paradev 存取其工具；連結
 msgid "your own install"
 msgstr "你自己安裝的版本"
 
-msgid "Your own keys"
-msgstr "使用自己的金鑰"
-
 msgid "Your Paradev access"
 msgstr "你的 Paradev 存取權限"
 
@@ -25232,6 +25202,9 @@ msgstr "你的訂閱已生效。新方案的功能現在可以使用。"
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的訂閱將相應調整。"
 
+msgid "Your subscriptions"
+msgstr "你的訂閱"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "你的隊友可以直接與你的代理程式對話。"
 
@@ -25260,8 +25233,8 @@ msgstr "你的 v1 專案和工作區正在移轉到新版 Paradev。每一項準
 msgid "Your version: {currentVersion}"
 msgstr "你的版本：{currentVersion}"
 
-msgid "Your whole team works in the same thread."
-msgstr "整個團隊在同一個執行緒中工作。"
+msgid "Your whole team works in the same thread. Anyone can jump in and steer."
+msgstr "整個團隊在同一個討論串中工作。任何人都可以加入並引導方向。"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "你的工作（包括未提交的變更）會推送到遠端的一個新分支。雲端工作區會在你選擇的環境中從該分支啟動，每個 Claude 聊天都將在那裡繼續。正在工作的代理程式會先停止。終端和其他聊天會留在這裡。"
@@ -25271,9 +25244,6 @@ msgstr "你的工作區沒有變化。幾分鐘後可以再次移動。"
 
 msgid "Your workspaces"
 msgstr "你的工作區"
-
-msgid "Yours to read,<0/>change and host"
-msgstr "由你閱讀、<0/>修改和託管"
 
 msgid "Zap"
 msgstr "閃電"

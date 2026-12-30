@@ -32,6 +32,7 @@ const OPTICAL_SCALE: Partial<Record<AgentId, string>> = {
 interface AgentLogoProps {
 	agent: AgentId;
 	dimmed?: boolean;
+	mono?: boolean;
 	size?: 16 | 24;
 }
 
@@ -46,14 +47,14 @@ const WHITE_ICONS = new Set<AgentId>([
 	"opencode",
 ]);
 
-export function AgentLogo({ agent, dimmed, size = 16 }: AgentLogoProps) {
+export function AgentLogo({ agent, dimmed, mono, size = 16 }: AgentLogoProps) {
 	return (
 		<Image
 			src={LOGO_SRC[agent]}
 			alt=""
 			width={size}
 			height={size}
-			className={`${size === 24 ? "size-6" : "size-4"} shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${WHITE_ICONS.has(agent) ? "invert" : ""} ${dimmed ? "opacity-65 grayscale" : ""}`}
+			className={`${size === 24 ? "size-6" : "size-4"} shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${WHITE_ICONS.has(agent) ? "invert" : mono ? "brightness-0" : ""} ${dimmed ? "opacity-65 grayscale" : ""}`}
 		/>
 	);
 }

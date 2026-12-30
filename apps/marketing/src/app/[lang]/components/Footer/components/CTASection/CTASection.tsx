@@ -14,31 +14,16 @@ export function CTASection() {
 
 	return (
 		<>
-			<section className="relative mx-auto w-full max-w-7xl overflow-x-clip px-5 pt-24 pb-14 sm:px-8 lg:pt-[11.875rem] lg:pb-[9.375rem]">
-				<LoopingArt
-					name="gate"
-					width={1056}
-					height={960}
-					className="relative ml-auto w-full max-w-[26rem] max-lg:mb-4 lg:absolute lg:top-[8.125rem] lg:-right-12 lg:w-[48%] lg:max-w-[38.5rem]"
-					controlClassName="right-[10%] bottom-[12%]"
-				/>
-				<div className="relative">
-					<p className="mb-3.5 text-sm">
-						<Trans>Get started</Trans>
-					</p>
-					<h2 className="text-[clamp(3.75rem,8.05vw,7.25rem)] leading-[0.98] tracking-[-0.058em]">
+			<section className="line-shell relative py-20 lg:flex lg:min-h-[max(52rem,57vw)] lg:items-center 2xl:min-h-[70rem]">
+				<div className="relative z-10">
+					<h2 className="line-heading">
 						<Trans>
 							Build
 							<br />
-							your own
+							your own.
 						</Trans>
 					</h2>
-					<p className="mt-7 text-[1.0625rem] tracking-[-0.012em] text-muted-foreground">
-						<Trans>
-							Free to start. Your first agent is running in minutes.
-						</Trans>
-					</p>
-					<div className="mt-6 flex flex-wrap items-center gap-2.5">
+					<div className="mt-9 flex flex-wrap items-center gap-2.5">
 						<DownloadButton
 							source="footer"
 							onJoinWaitlist={() => setIsWaitlistOpen(true)}
@@ -58,6 +43,13 @@ export function CTASection() {
 						</Link>
 					</div>
 				</div>
+				<LoopingArt
+					name="night"
+					width={1460}
+					height={1362}
+					className="relative mt-12 w-full lg:absolute lg:top-24 lg:left-[41%] lg:mt-0 lg:w-[65%]"
+					controlClassName="right-4 bottom-4 border-white/40 bg-[#262626] text-white hover:bg-[#333]"
+				/>
 			</section>
 			<WaitlistModal
 				isOpen={isWaitlistOpen}

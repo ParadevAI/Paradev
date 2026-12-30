@@ -1,84 +1,79 @@
 import { Trans } from "@lingui/react/macro";
-import { Check, GitPullRequest } from "lucide-react";
-import { FeatureCard } from "../../../FeatureCard";
+import { Check } from "lucide-react";
 import { LoopingArt } from "../../../LoopingArt";
 import { MergeChip } from "../../../MergeChip";
-import { Panel } from "../../../Panel";
-import { playStep } from "../../../PlayOnView";
+import { PlayOnView, playStep } from "../../../PlayOnView";
 
 const EVENTS = [
 	{ time: "10:02", name: "Typecheck failed", fix: "Added the missing type" },
 	{ time: "10:09", name: "Tom asked for a test", fix: "Wrote one, 28 lines" },
-	{ time: "10:21", name: "Conflict with main", fix: "Kept both changes" },
-	{
-		time: "10:26",
-		name: "Review agent found a gap",
-		fix: "Handles two errors at once",
-	},
+	{ time: "10:31", name: "Conflict with main", fix: "Kept both changes" },
 ];
 
-export function AutofixCard({ className }: { className?: string }) {
+export function AutofixCard({ className = "" }: { className?: string }) {
 	return (
-		<FeatureCard
-			className={className}
-			title={<Trans>Autofix</Trans>}
-			description={
-				<Trans>
-					Failing checks, comments and conflicts go around again until it is
-					ready.
-				</Trans>
-			}
+		<PlayOnView
+			as="article"
+			className={`play-card grid border border-ink bg-card lg:grid-cols-[55%_1fr] ${className}`}
 		>
-			<LoopingArt
-				name="loop"
-				width={1056}
-				height={774}
-				className="relative mx-auto w-full max-w-[37.5rem] lg:absolute lg:bottom-0 lg:left-[4%] lg:w-[50%] xl:left-[7.5%]"
-			/>
-			<Panel className="mx-5 mb-6 px-[1.375rem] pt-[1.125rem] pb-[1.375rem] sm:mx-6 lg:absolute lg:right-6 lg:bottom-9 lg:mx-0 lg:mb-0 lg:w-[25.625rem]">
-				<div className="flex items-center gap-2.5 pb-3">
-					<GitPullRequest strokeWidth={1.5} className="size-[0.9375rem]" />
-					<span className="flex-1">Keep what they typed</span>
-					<span className="font-mono text-[0.8125rem] text-muted-foreground">
-						#484
-					</span>
+			<div className="relative grid place-items-center border-b border-ink bg-fog p-4 lg:border-r lg:border-b-0">
+				<LoopingArt
+					name="ring"
+					width={1232}
+					height={1100}
+					className="w-full max-w-[30rem] 2xl:max-w-[37rem]"
+					controlClassName="right-4 bottom-4"
+				/>
+			</div>
+			<div className="flex flex-col">
+				<div className="flex-1 px-5 py-7 sm:px-[1.875rem]">
+					<h3 className="text-2xl leading-tight font-medium tracking-[-0.035em]">
+						<Trans>Autofix</Trans>
+					</h3>
+					<p className="mt-1.5 max-w-[23rem] text-pretty text-[0.9375rem] leading-[1.4] text-muted-foreground">
+						<Trans>
+							Failing checks, review comments and merge conflicts go back to the
+							agent. It keeps fixing until the pull request is ready to merge.
+						</Trans>
+					</p>
 				</div>
-				{EVENTS.map((event, index) => (
-					<div
-						key={event.time}
-						style={playStep(2 + index * 3)}
-						className="play-step flex items-center gap-3.5 border-t border-border py-[13px]"
-					>
-						<span className="w-[2.625rem] font-mono text-[0.8125rem] text-muted-foreground">
-							{event.time}
-						</span>
+				<div aria-hidden className="text-sm select-none">
+					{EVENTS.map((event, index) => (
+						<div
+							key={event.time}
+							className="border-t border-ink px-5 sm:px-[1.875rem]"
+						>
+							<div
+								style={playStep(2 + index * 3)}
+								className="play-step flex h-[4.5rem] items-center gap-5"
+							>
+								<span className="w-11 font-mono text-xs text-muted-foreground">
+									{event.time}
+								</span>
+								<div className="flex-1">
+									<p className="font-medium">{event.name}</p>
+									<p className="text-[0.8125rem] text-muted-foreground">
+										{event.fix}
+									</p>
+								</div>
+								<Check strokeWidth={2} className="play-pop size-4 shrink-0" />
+							</div>
+						</div>
+					))}
+					<div className="flex h-[4.5rem] items-center gap-5 border-t border-ink bg-ember px-5 sm:px-[1.875rem]">
+						<span className="w-11 font-mono text-xs">10:34</span>
 						<div className="flex-1">
-							<p>{event.name}</p>
-							<p className="text-[0.8125rem] text-muted-foreground">
-								{event.fix}
+							<p className="font-medium">
+								<Trans>Ready to merge</Trans>
+							</p>
+							<p className="text-[0.8125rem]">
+								<Trans>Waiting for you</Trans>
 							</p>
 						</div>
-						<Check
-							strokeWidth={1.5}
-							className="play-pop size-4 shrink-0 text-leaf"
-						/>
+						<MergeChip tone="ink" />
 					</div>
-				))}
-				<div
-					style={playStep(14)}
-					className="play-step mt-2 flex items-center justify-between gap-3 rounded-[10px] bg-ember/8 p-[13px]"
-				>
-					<div>
-						<p>
-							<Trans>Ready to merge</Trans>
-						</p>
-						<p className="text-[0.8125rem] text-ember-ink">
-							<Trans>Waiting for you</Trans>
-						</p>
-					</div>
-					<MergeChip ember />
 				</div>
-			</Panel>
-		</FeatureCard>
+			</div>
+		</PlayOnView>
 	);
 }

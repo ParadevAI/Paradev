@@ -28,17 +28,17 @@ export function FAQSection({ items }: { items?: FAQSectionItem[] }) {
 		}));
 
 	return (
-		<section className="relative pt-20 pb-4 sm:pt-[9.375rem]">
-			<div className="max-w-7xl mx-auto px-5 sm:px-8">
-				<div className="grid grid-cols-1 lg:grid-cols-[1fr_44.5rem] gap-8 lg:gap-12">
+		<section className="relative bg-background py-20 lg:pt-32 lg:pb-28">
+			<div className="line-shell">
+				<div className="grid grid-cols-1 gap-8 lg:grid-cols-[calc(33.8%-1.5rem)_1fr] lg:gap-6">
 					<div className="lg:sticky lg:top-24 lg:self-start">
-						<h2 className="display-heading">
+						<h2 className="line-heading">
 							<Trans>Questions</Trans>
 						</h2>
 					</div>
 
 					<div>
-						<div className="w-full border-border border-t">
+						<div className="w-full border-ink border-t">
 							{entries.map((item, index) => (
 								<FAQDisclosure
 									key={item.id}

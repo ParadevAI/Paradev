@@ -201,7 +201,7 @@ export function Footer({
 
 	return (
 		<footer
-			className={`paper relative flex flex-col bg-background ${isAdLanding ? "border-border border-t pt-16" : ""}`}
+			className={`paper night relative flex flex-col overflow-x-clip bg-background ${isAdLanding ? "border-border border-t pt-16" : ""}`}
 		>
 			{!isAdLanding && (
 				<div className="flex items-center">
@@ -217,7 +217,7 @@ export function Footer({
 				whileInView={{ opacity: 1 }}
 				viewport={{ once: true }}
 				transition={{ duration: 0.5 }}
-				className="mx-auto w-full max-w-7xl px-5 pb-10 sm:px-8"
+				className="line-shell pb-10"
 			>
 				{!isAdLanding && <hr className="mb-12 border-border" />}
 				<div className="grid grid-cols-2 gap-x-10 gap-y-12 md:grid-cols-[auto_auto_auto_auto] md:justify-between lg:grid-cols-[minmax(0,1fr)_repeat(4,auto)] lg:gap-x-14 xl:gap-x-[4.5rem]">

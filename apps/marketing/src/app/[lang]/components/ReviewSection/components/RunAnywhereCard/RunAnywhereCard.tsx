@@ -6,6 +6,7 @@ export function RunAnywhereCard({ className }: { className?: string }) {
 	return (
 		<FeatureCard
 			className={className}
+			tone="fog"
 			title={<Trans>Run anywhere</Trans>}
 			description={
 				<Trans>
@@ -14,19 +15,22 @@ export function RunAnywhereCard({ className }: { className?: string }) {
 				</Trans>
 			}
 		>
-			<div className="mx-auto mt-auto w-full max-w-[48rem] px-5 pt-4 pb-6 lg:-mt-6">
-				<LoopingArt name="anywhere" width={1532} height={570} />
-				<div className="mt-4 grid grid-cols-3 text-center text-sm">
-					<span className="-translate-x-1/4">
-						<Trans>Laptop</Trans>
-					</span>
-					<span>
-						<Trans>Cloud</Trans>
-					</span>
-					<span className="translate-x-1/4">
-						<Trans>Server</Trans>
-					</span>
-				</div>
+			<LoopingArt
+				name="anywhere"
+				width={1464}
+				height={632}
+				className="mx-auto mt-auto w-full max-w-[42rem]"
+			/>
+			<div className="mx-auto mt-3 mb-auto grid w-full max-w-[42rem] grid-cols-[39%_24%_37%] text-center text-sm">
+				<span>
+					<Trans>Laptop</Trans>
+				</span>
+				<span>
+					<Trans>Cloud</Trans>
+				</span>
+				<span>
+					<Trans>Server</Trans>
+				</span>
 			</div>
 		</FeatureCard>
 	);

@@ -27,26 +27,26 @@ export function CodeReviewCard({ className }: { className?: string }) {
 				</Trans>
 			}
 		>
-			<Panel className="mt-8 ml-5 flex-1 rounded-r-none rounded-bl-none sm:ml-6">
-				<div className="flex items-center gap-2.5 border-b border-border px-[1.125rem] py-3 text-[0.8125rem]">
-					<span className="font-mono">refund.ts</span>
-					<span className="text-muted-foreground">src/billing</span>
-					<span className="ml-auto font-mono text-leaf">+2</span>
+			<Panel className="mt-9 ml-5 flex-1 border-r-0 border-b-0 sm:ml-9">
+				<div className="flex h-10 items-center gap-2.5 border-b border-ink px-4">
+					<span className="font-semibold">refund.ts</span>
+					<span className="text-xs text-muted-foreground">src/billing</span>
+					<span className="ml-2 text-xs">+2</span>
 				</div>
-				<div className="py-2">
+				<div className="pt-2.5">
 					<DiffLines step={1} lines={REFUND_DIFF} />
 				</div>
 				<div
 					style={playStep(6)}
-					className="play-step mx-[1.125rem] mt-1.5 mb-6 rounded-r-[10px] rounded-l-[3px] border border-border border-l-[3px] border-l-ember px-4 py-3.5 sm:mr-10 sm:ml-14"
+					className="play-step mt-4 mr-5 ml-4 border border-l-[5px] border-ink bg-card p-3.5 sm:mr-10 sm:ml-14"
 				>
-					<div className="mb-1.5 flex items-center justify-between gap-3">
+					<div className="mb-1.5 flex items-center justify-between gap-3 text-[0.8125rem] font-medium">
 						<Trans>Review agent</Trans>
-						<span className="rounded-md bg-ember/12 px-2 py-0.5 text-xs text-ember-ink">
+						<span className="bg-ink px-2.5 py-0.5 text-xs text-white">
 							<Trans>High</Trans>
 						</span>
 					</div>
-					<p className="text-foreground/80">
+					<p>
 						This can refund twice. A retry after a timeout calls Stripe again
 						without an idempotency key.
 					</p>

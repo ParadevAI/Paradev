@@ -11,23 +11,32 @@ export function UseCasesSection() {
 	return (
 		<section
 			id="use-cases"
-			className="mx-auto w-full max-w-7xl scroll-mt-16 px-5 pt-20 sm:px-8 sm:pt-24"
+			className="scroll-mt-16 bg-background py-20 lg:py-28"
 		>
-			<SectionIntro
-				eyebrow={<Trans>Use cases</Trans>}
-				title={<Trans>What teams hand off</Trans>}
-			>
-				<Trans>Give Paradev the whole job, not a prompt at a time.</Trans>
-			</SectionIntro>
-			<div className="grid gap-3 lg:grid-cols-12">
-				<QaCard className="lg:col-span-7 lg:h-[28.25rem]" />
-				<BugTriageCard className="lg:col-span-5 lg:h-[28.25rem]" />
-				<MigrationsCard className="max-lg:min-h-[24rem] lg:col-span-5 lg:h-[25.5rem]" />
-				<CodeReviewCard className="lg:col-span-7 lg:h-[25.5rem]" />
-				<MobileQaCard className="lg:col-span-7 lg:h-[26.25rem]" />
-				<ExperimentsCard className="lg:col-span-5 lg:h-[26.25rem]" />
+			<div className="line-shell">
+				<SectionIntro
+					title={
+						<Trans>
+							What teams
+							<br />
+							hand off.
+						</Trans>
+					}
+				>
+					<Trans>
+						Testing, bug fixes, migrations, reviews and experiments. Give
+						Paradev the whole job and get back work you can merge.
+					</Trans>
+				</SectionIntro>
+				<div className="grid gap-[1.125rem] lg:grid-cols-2">
+					<QaCard />
+					<BugTriageCard />
+					<MigrationsCard />
+					<CodeReviewCard />
+					<ExperimentsCard />
+					<MobileQaCard />
+				</div>
 			</div>
-			<hr className="mt-20 border-border sm:mt-[6.875rem]" />
 		</section>
 	);
 }
