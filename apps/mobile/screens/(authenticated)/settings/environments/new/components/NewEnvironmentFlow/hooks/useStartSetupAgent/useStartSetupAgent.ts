@@ -8,14 +8,17 @@ import {
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 
-/** Opens a workspace on the new environment, in place of this screen, with an agent that sets it up. */
+/** Opens a workspace on the new environment, with an agent that sets it up. */
 export function useStartSetupAgent() {
 	const { t } = useLingui();
 	const createCloudWorkspace = useCreateCloudWorkspace();
 	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 
-	return (environment: { id: string; name: string }) => {
+	return (
+		environment: { id: string; name: string },
+		{ show }: { show: "replace" | "background" },
+	) => {
 		const { name } = environment;
 		const url = new URL(
 			`/environments/${environment.id}`,
@@ -30,7 +33,8 @@ export function useStartSetupAgent() {
 			effort: null,
 			message: { text: environmentSetupAgentPrompt(url), attachments: [] },
 			attachmentFileIds: [],
-			replace: true,
+			isAppPrompt: true,
+			show,
 			describeFailure: (reason) =>
 				t({
 					message: `Saved ${name}, but its setup workspace could not start: ${reason}`,

@@ -1,28 +1,30 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef } from "react";
+import { useLingui } from "@lingui/react/macro";
+import {
+	useFocusEffect,
+	useLocalSearchParams,
+	useNavigation,
+	useRouter,
+} from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { Text } from "@/components/ui/text";
 import type { CloudEnvironmentRow } from "@/hooks/useCloudEnvironments";
 import { useSession } from "@/lib/auth/client";
-import { neverLoaded } from "@/lib/query";
 import { CLOUD_TARGET_ID } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
+import { cloudProjects } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets/utils/cloudProjects";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useCreateEnvironment } from "../../hooks/useCreateEnvironment";
-import { useEnvironmentLimit } from "../../hooks/useEnvironmentLimit";
-import { useGithubInstallation } from "../../hooks/useGithubInstallation";
-import {
-	type GithubRepository,
-	useGithubRepositories,
-} from "../../hooks/useGithubRepositories";
+import { useEnvironmentUsage } from "../../hooks/useEnvironmentUsage";
+import { type GithubRepository, useGithubApp } from "../../hooks/useGithubApp";
+import { setupStep } from "../../utils/setupStep";
 import { EnvironmentLimitNotice } from "../EnvironmentLimitNotice";
 import { InstallGithubApp } from "../InstallGithubApp";
 import { PickRepositories } from "../PickRepositories";
 import { RepositorySource } from "../RepositorySource";
-import { SetupNotice } from "../SetupNotice";
 import { useStartSetupAgent } from "./hooks/useStartSetupAgent";
+
+const NO_LIMIT = { data: null, errorUpdateCount: 0 };
 
 export function NewEnvironmentFlow({
 	organizationId,
@@ -31,6 +33,7 @@ export function NewEnvironmentFlow({
 }) {
 	const { t } = useLingui();
 	const router = useRouter();
+	const navigation = useNavigation();
 	const { forNewSession } = useLocalSearchParams<{ forNewSession?: string }>();
 	const { data: session } = useSession();
 	const role = session?.session?.role;
@@ -39,23 +42,25 @@ export function NewEnvironmentFlow({
 		(state) => state.setEnvironment,
 	);
 
-	const limit = useEnvironmentLimit(organizationId);
-	const github = useGithubInstallation(organizationId);
-	const { installation } = github;
-	const repositories = useGithubRepositories({
-		organizationId,
-		lastSyncedAt: installation?.lastSyncedAt ?? null,
-		enabled: installation !== null,
-	});
+	const usage = useEnvironmentUsage(organizationId);
+	const app = useGithubApp(organizationId);
 	const createEnvironment = useCreateEnvironment(organizationId);
 	const startSetupAgent = useStartSetupAgent();
 
 	const pickForNewSession = (environment: CloudEnvironmentRow) => {
-		const projectId = environment.repositories[0]?.fullName.toLowerCase();
-		if (!projectId) return;
-		setProject(CLOUD_TARGET_ID, projectId);
-		setEnvironment(projectId, environment.id);
+		const [project] = cloudProjects([environment]);
+		if (!project) return;
+		setProject(CLOUD_TARGET_ID, project.id);
+		setEnvironment(project.id, environment.id);
 	};
+
+	// Another screen can be in front when the save ends; this one closes once it is back.
+	const [isDone, setIsDone] = useState(false);
+	useFocusEffect(
+		useCallback(() => {
+			if (isDone) router.back();
+		}, [isDone, router]),
+	);
 
 	const inFlight = useRef(false);
 	const create = async (
@@ -67,8 +72,13 @@ export function NewEnvironmentFlow({
 		try {
 			const environment = await createEnvironment.mutateAsync(picked);
 			if (forNewSession) pickForNewSession(environment);
-			if (startAgent) await startSetupAgent(environment);
-			else router.back();
+			const inPlace = startAgent && navigation.isFocused();
+			if (!inPlace) setIsDone(true);
+			if (startAgent) {
+				await startSetupAgent(environment, {
+					show: inPlace ? "replace" : "background",
+				});
+			}
 		} catch {
 			// Each mutation shows its own failure.
 		} finally {
@@ -76,78 +86,68 @@ export function NewEnvironmentFlow({
 		}
 	};
 
-	if (limit.reached) {
-		return (
-			<ScrollView className="bg-background flex-1">
-				<EnvironmentLimitNotice {...limit.reached} />
-			</ScrollView>
-		);
-	}
+	const step = setupStep({
+		// This screen's own save can use the last one while it closes.
+		usage: createEnvironment.isSuccess ? NO_LIMIT : usage,
+		github: app.github,
+		syncAllowed: app.syncAllowed,
+	});
 
-	if (
-		neverLoaded(github.query) ||
-		(installation && neverLoaded(repositories))
-	) {
-		return (
-			<ScrollView className="bg-background flex-1">
-				<SetupNotice message={t({ message: "Could not load repositories." })}>
-					<Button
-						size="sm"
-						variant="secondary"
-						onPress={() =>
-							void (installation ? repositories : github.query).refetch()
-						}
-					>
-						<Text>
-							<Trans>Try again</Trans>
-						</Text>
-					</Button>
-				</SetupNotice>
-			</ScrollView>
-		);
-	}
-
-	if (!limit.isPending && github.query.isSuccess && !installation) {
-		return (
-			<ScrollView className="bg-background flex-1">
-				<InstallGithubApp
-					canInstall={role === "owner" || role === "admin"}
-					inPlan={github.syncAllowed.data !== false}
-					isBusy={github.syncAllowed.isPending || github.isOpening}
-					isChecking={github.query.isFetching}
-					onInstall={github.install}
-					onCheckAgain={() => void github.query.refetch()}
+	switch (step.kind) {
+		case "loading":
+			return (
+				<View className="bg-background flex-1 items-center py-16">
+					<Spinner />
+				</View>
+			);
+		case "limit":
+			return (
+				<ScrollView className="bg-background flex-1">
+					<EnvironmentLimitNotice used={step.used} limit={step.limit} />
+				</ScrollView>
+			);
+		case "failed":
+			return (
+				<ScrollView className="bg-background flex-1">
+					<LoadFailedNotice
+						message={t({ message: "Could not load repositories." })}
+						onRetry={() => void app[step.read].refetch()}
+					/>
+				</ScrollView>
+			);
+		case "connect":
+			return (
+				<ScrollView className="bg-background flex-1">
+					<InstallGithubApp
+						canInstall={role === "owner" || role === "admin"}
+						inPlan={step.inPlan}
+						isBusy={app.isOpening}
+						isChecking={app.github.isFetching}
+						onInstall={app.install}
+						onCheckAgain={() => void app.github.refetch()}
+					/>
+				</ScrollView>
+			);
+		case "pick":
+			return (
+				<PickRepositories
+					isLoading={step.isFirstSync}
+					isStarting={
+						createEnvironment.isPending || createEnvironment.isSuccess
+					}
+					repositories={step.repositories}
+					source={
+						<RepositorySource
+							count={step.isFirstSync ? null : step.repositories.length}
+							isOpening={app.isOpening}
+							isRefreshing={app.isSyncing}
+							onAddMore={app.configure}
+							onRefresh={app.sync}
+						/>
+					}
+					onSave={(picked) => void create(picked, { startAgent: false })}
+					onSetUp={(picked) => void create(picked, { startAgent: true })}
 				/>
-			</ScrollView>
-		);
+			);
 	}
-
-	if (limit.isPending || !repositories.data) {
-		return (
-			<View className="bg-background flex-1 items-center py-16">
-				<Spinner />
-			</View>
-		);
-	}
-
-	const isFirstSync =
-		installation?.lastSyncedAt === null && repositories.data.length === 0;
-	return (
-		<PickRepositories
-			isLoading={isFirstSync}
-			isStarting={createEnvironment.isPending}
-			repositories={repositories.data}
-			source={
-				<RepositorySource
-					count={isFirstSync ? null : repositories.data.length}
-					isOpening={github.isOpening}
-					isRefreshing={github.isSyncing}
-					onAddMore={github.configure}
-					onRefresh={github.sync}
-				/>
-			}
-			onSave={(picked) => void create(picked, { startAgent: false })}
-			onSetUp={(picked) => void create(picked, { startAgent: true })}
-		/>
-	);
 }

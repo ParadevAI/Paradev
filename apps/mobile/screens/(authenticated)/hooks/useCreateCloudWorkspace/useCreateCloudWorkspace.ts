@@ -7,9 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useNavigationContainerRef, useRouter } from "expo-router";
 import { useCallback } from "react";
-import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
-import { getCloudEnvironmentsQueryKey } from "@/hooks/useCloudEnvironments";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import {
 	type CloudCreateRequest,
@@ -19,7 +17,6 @@ import {
 import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
-	billingRefusal,
 	billingRefusalKey,
 	errorCopy,
 	transportFailureKind,
@@ -27,8 +24,8 @@ import {
 import { posthog } from "@/lib/posthog";
 import { holdSandboxHost, setSandboxTicket } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
-import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
@@ -43,8 +40,8 @@ import { provisioningRow } from "./utils/provisioningRow";
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
 	onCreated?: () => void;
-	/** Opens the workspace in place of the current screen. */
-	replace?: boolean;
+	/** How the workspace opens: over the current screen, in its place, or not at all. */
+	show?: "push" | "replace" | "background";
 	/** Words the failure alert around the reason. */
 	describeFailure?: (reason: string) => string;
 	/** Where the create started, for analytics. */
@@ -57,14 +54,12 @@ type CreateSource =
 	| "mobile_environment_setup";
 type GateOrigin = RouterOutputs["cloudWorkspace"]["gateOrigin"];
 
-class NoEnvironmentError extends Error {}
-
 export function useCreateCloudWorkspace() {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
-	const { canManagePlan, openBillingSettings } = useUpgrade();
+	const alertFailure = useCloudFailureAlert();
 	const navigation = useNavigationContainerRef();
 	const captureFailure = useCallback(
 		(
@@ -88,22 +83,13 @@ export function useCreateCloudWorkspace() {
 			message,
 			onCreated,
 			source,
-			replace,
+			show = "push",
 			describeFailure,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
 			const { name, branch, environmentId, agent, model, effort, mode, reuse } =
 				request;
 			if (!organizationId) throw new Error("No active organization");
-			if (!environmentId) {
-				if (
-					queryClient.getQueryData(getCloudEnvironmentsQueryKey(organizationId))
-				)
-					throw new NoEnvironmentError();
-				throw new Error(
-					i18n._(msg({ message: "Could not load environments" })),
-				);
-			}
 			const prompt = message.text.trim();
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
@@ -138,8 +124,8 @@ export function useCreateCloudWorkspace() {
 					if (!reuse) {
 						const href =
 							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}` as const;
-						if (replace) router.replace(href);
-						else router.push(href);
+						if (show === "replace") router.replace(href);
+						else if (show === "push") router.push(href);
 					}
 					return launch;
 				},
@@ -201,6 +187,7 @@ export function useCreateCloudWorkspace() {
 				chat: launch !== null,
 				refused: billingRefusalKey(error) !== null,
 				resent: reuse !== undefined,
+				isAppPrompt: request.isAppPrompt,
 			});
 			if (after.leave) router.dismissTo("/");
 			if (after.textToHome)
@@ -249,33 +236,11 @@ export function useCreateCloudWorkspace() {
 			});
 		},
 		onError: (error, { branch, source, describeFailure }) => {
-			if (error instanceof NoEnvironmentError) {
-				router.push({
-					pathname: "/(authenticated)/settings/environments/new",
-					params: { forNewSession: "1" },
-				});
-				return;
-			}
 			captureFailure(error, branch, source);
-			const refusal = billingRefusal(error);
-			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
-			Alert.alert(
-				refusal?.title ??
-					i18n._(
-						msg({
-							message: "Could not create cloud workspace",
-						}),
-					),
-				describeFailure?.(errorCopy(error)) ?? errorCopy(error),
-				refusal && canManagePlan
-					? [
-							{ style: "cancel", text: i18n._(msg({ message: "Dismiss" })) },
-							{
-								onPress: openBillingSettings,
-								text: i18n._(msg({ message: "Manage plan" })),
-							},
-						]
-					: undefined,
+			alertFailure(
+				i18n._(msg({ message: "Could not create cloud workspace" })),
+				error,
+				describeFailure?.(errorCopy(error)),
 			);
 		},
 	});

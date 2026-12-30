@@ -1,1 +1,0 @@
-export { useGithubInstallation } from "./useGithubInstallation";

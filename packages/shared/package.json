@@ -584,6 +584,10 @@
 			"types": "./src/host-version.ts",
 			"default": "./src/host-version.ts"
 		},
+		"./github-app-settings-url": {
+			"types": "./src/github-app-settings-url.ts",
+			"default": "./src/github-app-settings-url.ts"
+		},
 		"./github-remote": {
 			"types": "./src/github-remote.ts",
 			"default": "./src/github-remote.ts"

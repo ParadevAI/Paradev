@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
+import { billingRefusal } from "@/lib/errors";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
@@ -37,10 +38,10 @@ export function EnvironmentPickerScreen() {
 	let retry: (() => void) | null = null;
 	if (environments.length === 0) {
 		if (environmentsQuery.isError) {
-			notice = t({
-				message: "Could not load environments",
-			});
-			retry = () => void environmentsQuery.refetch();
+			const refusal = billingRefusal(environmentsQuery.error);
+			notice =
+				refusal?.message ?? t({ message: "Could not load environments" });
+			if (!refusal) retry = () => void environmentsQuery.refetch();
 		} else if (!environmentsQuery.isPending) {
 			notice = t({ message: "No environments yet." });
 		}

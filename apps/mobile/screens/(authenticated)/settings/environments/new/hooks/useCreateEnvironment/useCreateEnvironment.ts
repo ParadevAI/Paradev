@@ -1,21 +1,20 @@
 import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert } from "react-native";
 import {
 	type CloudEnvironmentRow,
 	getCloudEnvironmentsQueryKey,
 } from "@/hooks/useCloudEnvironments";
-import { billingRefusal, errorCopy } from "@/lib/errors";
 import { apiClient } from "@/lib/trpc/client";
-import { useUpgrade } from "@/lib/upgrade";
-import { getEnvironmentUsageQueryKey } from "../useEnvironmentLimit";
-import type { GithubRepository } from "../useGithubRepositories";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
+import { getEnvironmentUsageQueryKey } from "../useEnvironmentUsage";
+import type { GithubRepository } from "../useGithubApp";
 
 /** Saves a personal environment, named after its primary (first) repository. */
 export function useCreateEnvironment(organizationId: string) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const { canManagePlan, openBillingSettings } = useUpgrade();
+	const alertFailure = useCloudFailureAlert();
+	const listKey = getCloudEnvironmentsQueryKey(organizationId);
 
 	return useMutation({
 		mutationFn: async (
@@ -45,32 +44,19 @@ export function useCreateEnvironment(organizationId: string) {
 		},
 		onSuccess: (environment) => {
 			// The new session picks it by id, so the list must hold it now.
-			const listKey = getCloudEnvironmentsQueryKey(organizationId);
 			queryClient.setQueryData<CloudEnvironmentRow[]>(
 				listKey,
 				(rows) => rows && [...rows, environment],
 			);
+		},
+		onError: (error) =>
+			alertFailure(t({ message: "Could not create environment" }), error),
+		// Also after a failure: a create whose answer was lost may have saved one.
+		onSettled: () => {
 			void queryClient.invalidateQueries({ queryKey: listKey });
-		},
-		onError: (error) => {
-			const refusal = billingRefusal(error);
-			Alert.alert(
-				refusal?.title ?? t({ message: "Could not create environment" }),
-				errorCopy(error),
-				refusal && canManagePlan
-					? [
-							{ style: "cancel", text: t({ message: "Dismiss" }) },
-							{
-								text: t({ message: "Manage plan" }),
-								onPress: openBillingSettings,
-							},
-						]
-					: undefined,
-			);
-		},
-		onSettled: () =>
 			void queryClient.invalidateQueries({
 				queryKey: getEnvironmentUsageQueryKey(organizationId),
-			}),
+			});
+		},
 	});
 }
