@@ -8,6 +8,7 @@ import type {
 	TerminalAttention,
 	TerminalRowData,
 } from "../../hooks/useHostTerminals";
+import type { ProjectGroupActions } from "../../hooks/useProjectGroupActions";
 import type { TagFolderActions } from "../../hooks/useTagFolderActions";
 
 export interface HomeListContext {
@@ -23,6 +24,7 @@ export interface HomeListContext {
 	hostPullRequest: (workspace: HostWorkspaceItem) => OrgPullRequest | undefined;
 	cloudPullRequest: (workspaceId: string) => CloudPullRequest | undefined;
 	folderActionsFor: (machineId: string) => TagFolderActions | null;
+	projectGroups: ProjectGroupActions;
 	onCopied: () => void;
 	onRetryPresence: () => Promise<void>;
 	onTogglePlace: (placeId: string) => void;

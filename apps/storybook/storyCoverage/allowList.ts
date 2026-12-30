@@ -34,6 +34,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Picks a row for a list item and needs Home's host and cloud data. The rows it draws have their own stories or entries.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/HostListRow`]:
 		"Passes host data to WorkspaceRow, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/ProjectGroupMenu`]:
+		"A native Link.Menu, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/ProjectHeaderMenu`]:
+		"A native Link.Menu, which needs the router.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow`]:
 		"Its Link.Menu needs the router. WorkspaceRowFrame, WorkspaceStatus and CloudStateGlyph have stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/ArchivedCloudRowMenu`]:
