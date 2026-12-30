@@ -17,6 +17,9 @@ const CLEAN_COMMAND = [
 	"git push --force-with-lease origin HEAD",
 ].join(" && ");
 
+const LINEAR_SIGN_IN =
+	"https://linear.app/oauth/authorize?client_id=paradev&scope=read,write&redirect_uri=https%3A%2F%2Fapp.paradev.com%2Fcallback";
+
 const shellCall = (command: string) =>
 	toolCall("tool-migrate", {
 		title: command,
@@ -133,10 +136,8 @@ export const OpenLink: Story = {
 		approval: {
 			...MIGRATION_APPROVAL,
 			title: "Sign in to Linear",
-			detail: undefined,
-			link: {
-				url: "https://linear.app/oauth/authorize?client_id=paradev&scope=read,write&redirect_uri=https%3A%2F%2Fapp.paradev.com%2Fcallback",
-			},
+			detail: [{ type: "text", text: LINEAR_SIGN_IN }],
+			link: { url: LINEAR_SIGN_IN },
 		},
 	},
 };

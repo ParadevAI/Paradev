@@ -58,7 +58,8 @@ export function ApprovalCard({
 		link === undefined ? approvalCommand(approval, target) : undefined;
 
 	const detail = useMemo(() => {
-		if (!pending || approval.form) return "";
+		// A link's detail repeats its address for clients that cannot show links.
+		if (!pending || approval.form || link !== undefined) return "";
 		const shown = approval.detail?.filter(
 			(entry) =>
 				entry.type !== "terminal" ||
@@ -67,7 +68,7 @@ export function ApprovalCard({
 				entry.exitCode != null,
 		);
 		return detailText(shown, expanded ? undefined : DETAIL_CHARS + 1);
-	}, [pending, approval.form, approval.detail, command, expanded]);
+	}, [pending, approval.form, approval.detail, link, command, expanded]);
 
 	const icon =
 		link !== undefined
