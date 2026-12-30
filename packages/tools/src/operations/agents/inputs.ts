@@ -57,6 +57,29 @@ export function lacksModes(error: unknown): boolean {
 	);
 }
 
+function unknownMode(mode: string, { label, modes }: OfferedModes): ToolError {
+	return new ToolError(
+		`Unknown mode "${mode}" for ${label}`,
+		`Choose one of: ${modes.map((option) => option.id).join(", ")}`,
+	);
+}
+
+/** For a launch that always took a mode: refuses only one that the host knows to be wrong. */
+export async function refuseUnknownMode(
+	mode: string,
+	readOffered: () => Promise<OfferedModes[]>,
+): Promise<void> {
+	const [offered] = await readOffered().catch((error: unknown) => {
+		if (lacksModes(error)) return [];
+		throw error;
+	});
+	if (
+		offered?.modes.length &&
+		!offered.modes.some((option) => option.id === mode)
+	)
+		throw unknownMode(mode, offered);
+}
+
 export async function requireLaunchMode(
 	server: "host" | "api",
 	mode: string,
@@ -64,12 +87,7 @@ export async function requireLaunchMode(
 ): Promise<void> {
 	const [offered] = await callModes(server, readOffered);
 	if (!offered || offered.modes.some((option) => option.id === mode)) return;
-	if (offered.modes.length > 0) {
-		throw new ToolError(
-			`Unknown mode "${mode}" for ${offered.label}`,
-			`Choose one of: ${offered.modes.map((option) => option.id).join(", ")}`,
-		);
-	}
+	if (offered.modes.length > 0) throw unknownMode(mode, offered);
 	throw offered.surface === "terminal"
 		? new ToolError(
 				`${offered.label} opens as a terminal here, and its terminal takes no mode`,

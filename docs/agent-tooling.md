@@ -218,6 +218,7 @@ superset sessions set-mode --local --workspace WORKSPACE_ID --session CHAT_SESSI
   `claude`), not the mode the user last picked in the app.
 - On `agents create` and `workspaces create`, an unknown mode, an agent that opens as a terminal that
   takes no mode, or a host too old to know modes fails before anything starts.
+  `sessions create` refuses an unknown mode when the agent lists its modes.
 - `sessions set-mode` changes a running chat, and only that chat. Without `--mode` it shows the current
   mode and the ones on offer. `sessions list` and the host's `sessions.get` show the current mode too.
 - A request that already waits when the mode changes usually stays open. Answer it with

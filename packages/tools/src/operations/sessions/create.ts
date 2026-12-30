@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineOperation } from "../../operation";
+import { refuseUnknownMode } from "../agents/inputs";
 import {
 	callSessions,
 	desktopTabNote,
@@ -49,7 +50,7 @@ export const sessionsCreate = defineOperation({
 			.min(1)
 			.optional()
 			.describe(
-				"Launch mode for this chat session (agent-specific; omit for the default).",
+				"Permission mode the chat starts in, by the agent's own mode id (omit for the default). agents_list shows each agent's modes; an unknown one fails with the valid ids.",
 			),
 		attachmentIds: z
 			.array(z.string().uuid())
@@ -66,6 +67,12 @@ export const sessionsCreate = defineOperation({
 	}),
 	async run(input, ctx) {
 		const host = await ctx.workspaceHost(input.workspaceId, input.hostId);
+		const { agent, mode } = input;
+		if (mode) {
+			await refuseUnknownMode(mode, () =>
+				host.agents.modes.query({ agent, surface: "chat" }),
+			);
+		}
 		const result = await callSessions(() =>
 			host.sessions.create.mutate({
 				workspaceId: input.workspaceId,
