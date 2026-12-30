@@ -9,6 +9,7 @@ afterAll(unregisterDom);
 const VIEWPORT = 700;
 const ROW = 100;
 
+let viewport = VIEWPORT;
 let scroller: HTMLDivElement;
 let list: {
 	onScroll: (event: object) => void;
@@ -39,9 +40,9 @@ function ScrollView({ children, ref, ...handlers }: ScrollViewProps) {
 				if (!element) return;
 				scroller = element;
 				Object.defineProperties(element, {
-					clientHeight: { value: VIEWPORT, configurable: true },
+					clientHeight: { get: () => viewport, configurable: true },
 					scrollHeight: {
-						get: () => element.querySelectorAll("p").length * ROW,
+						get: () => viewport && element.querySelectorAll("p").length * ROW,
 						configurable: true,
 					},
 				});
@@ -56,7 +57,13 @@ mockNative({ "react-native": { ScrollView } });
 const { act, cleanup, render } = await import("@testing-library/react");
 const { ConversationList } = await import("./conversation-list.web");
 
-afterEach(cleanup);
+const { supports } = CSS;
+
+afterEach(() => {
+	cleanup();
+	viewport = VIEWPORT;
+	CSS.supports = supports;
+});
 
 const messages = (from: number, to: number) =>
 	Array.from({ length: to - from + 1 }, (_, index) => `m${from + index}`);
@@ -77,6 +84,7 @@ function setup(data: string[]) {
 	layout();
 	return {
 		onStartReached,
+		layout,
 		show(rows: string[]) {
 			view.rerender(conversation(rows));
 			const scrollTop = scroller.scrollTop;
@@ -113,4 +121,28 @@ test("the web list keeps the row at its top in place when older rows arrive", ()
 	const { scrollTo, show } = setup(messages(21, 60));
 	scrollTo(0);
 	expect(show(messages(1, 60))).toBe(20 * ROW);
+});
+
+test("the web list leaves the position alone where the browser anchors it", () => {
+	CSS.supports = () => true;
+	const { scrollTo, show } = setup(messages(21, 60));
+	scrollTo(300);
+	expect(show(messages(1, 60))).toBe(300);
+});
+
+test("the web list keeps asking while its content does not reach past the top", () => {
+	const { onStartReached, show } = setup(messages(58, 60));
+	expect(onStartReached).toHaveBeenCalledTimes(1);
+	show(messages(55, 60));
+	expect(onStartReached).toHaveBeenCalledTimes(2);
+	show(messages(21, 60));
+	expect(onStartReached).toHaveBeenCalledTimes(2);
+});
+
+test("the web list asks for nothing while a covering screen hides it", () => {
+	const { layout, onStartReached } = setup(messages(21, 60));
+	viewport = 0;
+	scroller.scrollTop = 0;
+	layout();
+	expect(onStartReached).not.toHaveBeenCalled();
 });

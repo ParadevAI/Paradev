@@ -81,7 +81,7 @@ export const ConversationList: ConversationListComponent = ({
 
 	const reportStart = useCallback(() => {
 		const node = scrollNode(scrollRef.current);
-		if (!node) return;
+		if (!node?.clientHeight) return;
 		const wasAtStart = atStart.current;
 		atStart.current =
 			node.scrollTop <= node.clientHeight * START_REACHED_VIEWPORTS;
