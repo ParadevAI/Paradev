@@ -13,6 +13,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { getDefaultProjectsDir } from "renderer/routes/_authenticated/utils/getDefaultProjectsDir";
 import {
 	type ProjectCreateError,
 	toProjectCreateError,
@@ -47,7 +48,7 @@ export function TemplateGalleryModal({
 	const hostService = useLocalHostService();
 	const finalizeSetup = useFinalizeProjectSetup();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
-	const parentDir = homeDir ? `${homeDir}/.paradev/projects` : null;
+	const parentDir = homeDir ? getDefaultProjectsDir(homeDir) : null;
 	const [cloningId, setCloningId] = useState<string | null>(null);
 	const [createError, setCreateError] = useState<string | null>(null);
 

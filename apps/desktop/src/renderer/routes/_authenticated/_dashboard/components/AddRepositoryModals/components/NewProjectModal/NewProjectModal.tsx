@@ -20,6 +20,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { getDefaultProjectsDir } from "renderer/routes/_authenticated/utils/getDefaultProjectsDir";
 import { GitHubRepositoryPicker } from "./components/GitHubRepositoryPicker";
 
 interface NewProjectModalProps {
@@ -64,7 +65,7 @@ export function NewProjectModal({
 
 	useEffect(() => {
 		if (parentDir || !homeDir) return;
-		setParentDir(`${homeDir}/.paradev/projects`);
+		setParentDir(getDefaultProjectsDir(homeDir));
 	}, [homeDir, parentDir]);
 
 	useEffect(() => {

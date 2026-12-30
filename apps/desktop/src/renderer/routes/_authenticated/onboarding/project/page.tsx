@@ -28,6 +28,7 @@ import {
 import { TemplateGalleryModal } from "renderer/routes/_authenticated/components/TemplateGalleryModal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useOnboardingRestartStore } from "renderer/routes/_authenticated/stores/onboardingRestartStore";
+import { getDefaultProjectsDir } from "renderer/routes/_authenticated/utils/getDefaultProjectsDir";
 import {
 	gitEnvironmentReasonOf,
 	type ProjectCreateError,
@@ -94,7 +95,7 @@ function OnboardingProjectPage() {
 	const { waitForHostReady } = useLocalHostService();
 	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
-	const cloneTargetDir = homeDir ? `${homeDir}/.paradev/projects` : null;
+	const cloneTargetDir = homeDir ? getDefaultProjectsDir(homeDir) : null;
 	const [url, setUrl] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
