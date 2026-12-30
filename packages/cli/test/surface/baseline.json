@@ -4900,6 +4900,90 @@
 			],
 			"args": []
 		},
+		"workspaces move": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "continue",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "environment",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
+					"name": "machine-size",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["small", "medium", "large", "xlarge", "2xlarge"]
+				},
+				{
+					"name": "name",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "to",
+					"aliases": [],
+					"type": "string",
+					"required": true
+				},
+				{
+					"name": "yes",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "id",
+					"required": false
+				}
+			]
+		},
+		"workspaces move-status": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "timeout",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"default": 600
+				},
+				{
+					"name": "wait",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "id",
+					"required": false
+				}
+			]
+		},
 		"workspaces open": {
 			"runnable": true,
 			"options": [

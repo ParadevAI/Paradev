@@ -13562,6 +13562,10 @@ msgstr "Deze chat wordt hierheen verplaatst"
 msgid "Moving this workspace…"
 msgstr "Deze werkruimte wordt verplaatst…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Werkruimte verplaatsen"
+
 msgid "Multi-select"
 msgstr "Meerdere keuzes"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Werkruimteactiviteit gelezen"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Verplaatsing van werkruimte gelezen"
+
 msgid "Read your browsing history"
 msgstr "Je browsegeschiedenis lezen"
 
@@ -17726,6 +17734,10 @@ msgstr "Werkruimte lezen"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Werkruimteactiviteit lezen"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Verplaatsing van werkruimte lezen"
 
 msgid "Reading your local usage…"
 msgstr "Je lokale gebruik wordt gelezen…"
@@ -21345,6 +21357,10 @@ msgstr "Chatsessie gestart"
 
 msgid "Started it"
 msgstr "Begonnen"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Verplaatsing van werkruimte gestart"
 
 msgid "starting"
 msgstr "starten"

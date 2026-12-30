@@ -13562,6 +13562,10 @@ msgstr "Bu sohbet buraya taşınıyor"
 msgid "Moving this workspace…"
 msgstr "Bu çalışma alanı taşınıyor…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Çalışma alanı taşınıyor"
+
 msgid "Multi-select"
 msgstr "Çoklu seçim"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Çalışma alanı etkinliği okundu"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Çalışma alanı taşıma durumu okundu"
+
 msgid "Read your browsing history"
 msgstr "Tarama geçmişinizi okuma"
 
@@ -17726,6 +17734,10 @@ msgstr "Çalışma alanı okunuyor"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Çalışma alanı etkinliği okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Çalışma alanı taşıma durumu okunuyor"
 
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
@@ -21345,6 +21357,10 @@ msgstr "Sohbet oturumu başlatıldı"
 
 msgid "Started it"
 msgstr "Başladı"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Çalışma alanı taşıma işlemi başlatıldı"
 
 msgid "starting"
 msgstr "başlatılıyor"

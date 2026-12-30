@@ -13562,6 +13562,10 @@ msgstr "Đang chuyển cuộc trò chuyện này đến đây"
 msgid "Moving this workspace…"
 msgstr "Đang chuyển không gian làm việc này…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Đang chuyển workspace"
+
 msgid "Multi-select"
 msgstr "Chọn nhiều"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Đã đọc hoạt động của workspace"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Đã đọc trạng thái chuyển workspace"
+
 msgid "Read your browsing history"
 msgstr "Đọc lịch sử duyệt web của bạn"
 
@@ -17726,6 +17734,10 @@ msgstr "Đang đọc workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Đang đọc hoạt động của workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Đang đọc trạng thái chuyển workspace"
 
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
@@ -21345,6 +21357,10 @@ msgstr "Đã bắt đầu phiên trò chuyện"
 
 msgid "Started it"
 msgstr "Đã bắt đầu"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Đã bắt đầu chuyển workspace"
 
 msgid "starting"
 msgstr "đang khởi động"

@@ -13562,6 +13562,10 @@ msgstr "이 채팅을 여기로 옮기는 중"
 msgid "Moving this workspace…"
 msgstr "이 워크스페이스를 옮기는 중…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "워크스페이스 옮기는 중"
+
 msgid "Multi-select"
 msgstr "다중 선택"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "워크스페이스 활동 읽기 완료"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "워크스페이스 이동 상태 읽기 완료"
+
 msgid "Read your browsing history"
 msgstr "방문 기록 읽기"
 
@@ -17726,6 +17734,10 @@ msgstr "워크스페이스 읽는 중"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "워크스페이스 활동 읽는 중"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "워크스페이스 이동 상태 읽는 중"
 
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
@@ -21345,6 +21357,10 @@ msgstr "채팅 세션 시작 완료"
 
 msgid "Started it"
 msgstr "시작함"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "워크스페이스 이동 시작됨"
 
 msgid "starting"
 msgstr "시작 중"

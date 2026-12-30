@@ -13562,6 +13562,10 @@ msgstr "Memindahkan chat ini ke sini"
 msgid "Moving this workspace…"
 msgstr "Memindahkan workspace ini…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Sedang memindahkan workspace"
+
 msgid "Multi-select"
 msgstr "Pilih banyak"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Aktivitas workspace dibaca"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Pemindahan workspace dibaca"
+
 msgid "Read your browsing history"
 msgstr "Membaca histori penjelajahan Anda"
 
@@ -17726,6 +17734,10 @@ msgstr "Sedang membaca workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Sedang membaca aktivitas workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Sedang membaca pemindahan workspace"
 
 msgid "Reading your local usage…"
 msgstr "Membaca penggunaan lokal Anda…"
@@ -21345,6 +21357,10 @@ msgstr "Sesi chat dimulai"
 
 msgid "Started it"
 msgstr "Memulainya"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Pemindahan workspace dimulai"
 
 msgid "starting"
 msgstr "memulai"

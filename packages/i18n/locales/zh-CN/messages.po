@@ -13562,6 +13562,10 @@ msgstr "正在将此聊天移到这里"
 msgid "Moving this workspace…"
 msgstr "正在移动此工作区…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "正在移动工作区"
+
 msgid "Multi-select"
 msgstr "多选"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "已读取工作区活动"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "已读取工作区移动状态"
+
 msgid "Read your browsing history"
 msgstr "读取您的浏览记录"
 
@@ -17726,6 +17734,10 @@ msgstr "正在读取工作区"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "正在读取工作区活动"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "正在读取工作区移动状态"
 
 msgid "Reading your local usage…"
 msgstr "正在读取本地用量…"
@@ -21345,6 +21357,10 @@ msgstr "已启动聊天会话"
 
 msgid "Started it"
 msgstr "已开始"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "已开始移动工作区"
 
 msgid "starting"
 msgstr "启动中"

@@ -13562,6 +13562,10 @@ msgstr "Tento chat se přesouvá sem"
 msgid "Moving this workspace…"
 msgstr "Přesouvá se tento pracovní prostor…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Přesouvám pracovní prostor"
+
 msgid "Multi-select"
 msgstr "Výběr více možností"
 
@@ -17664,6 +17668,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Aktivita pracovního prostoru přečtena"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Přesun pracovního prostoru přečten"
+
 msgid "Read your browsing history"
 msgstr "Číst historii prohlížení"
 
@@ -17726,6 +17734,10 @@ msgstr "Čtu pracovní prostor"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Čtu aktivitu pracovního prostoru"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Čtu přesun pracovního prostoru"
 
 msgid "Reading your local usage…"
 msgstr "Načítám vaše lokální využití…"
@@ -21345,6 +21357,10 @@ msgstr "Chatová relace spuštěna"
 
 msgid "Started it"
 msgstr "Začal"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Přesun pracovního prostoru zahájen"
 
 msgid "starting"
 msgstr "spouští se"
