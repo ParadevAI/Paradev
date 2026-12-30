@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Tingkat kegagalan perubahan sama atau di bawah baseline era manusia selama dua kuartal berturut-turut."
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "Mode chat diubah"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Konfigurasi environment diubah"
 
@@ -4644,6 +4648,10 @@ msgstr "Perubahan Diminta"
 
 msgid "Changes saved"
 msgstr "Perubahan disimpan"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "Sedang mengubah mode chat"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

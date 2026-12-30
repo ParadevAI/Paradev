@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Míra selhání změn na úrovni lidské éry nebo pod ní po dvě čtvrtletí po sobě."
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "Režim chatu změněn"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Konfigurace prostředí změněna"
 
@@ -4644,6 +4648,10 @@ msgstr "Vyžádány změny"
 
 msgid "Changes saved"
 msgstr "Změny uloženy"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "Měním režim chatu"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

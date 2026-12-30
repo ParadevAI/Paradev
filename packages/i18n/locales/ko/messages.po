@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "변경 실패율이 두 분기 연속으로 사람이 하던 시절의 기준치 이하를 유지합니다."
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "채팅 모드 변경 완료"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "환경 설정 변경 완료"
 
@@ -4644,6 +4648,10 @@ msgstr "변경 요청됨"
 
 msgid "Changes saved"
 msgstr "변경 사항이 저장되었습니다"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "채팅 모드 변경 중"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

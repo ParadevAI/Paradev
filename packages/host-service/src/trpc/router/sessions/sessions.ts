@@ -25,6 +25,7 @@ import {
 	restartStoppedChat,
 } from "./session-service";
 import { CommandResults } from "./utils/commandResults";
+import { currentModeId } from "./utils/currentModeId";
 import { pendingApprovals, pendingRequests } from "./utils/pendingRequests";
 import { requestAnswerSchema } from "./utils/requestDecision";
 import { RequestError } from "./utils/requestError";
@@ -187,6 +188,7 @@ export const sessionsRouter = router({
 				.filter((session) => presetForAcpHarness(session.harness))
 				.map((session) => ({
 					...session,
+					modeId: currentModeId(chat, session.sessionId),
 					pendingRequests: pendingRequests(chat, session.sessionId),
 				}));
 		}),
@@ -198,6 +200,7 @@ export const sessionsRouter = router({
 		);
 		return {
 			...result,
+			modeId: currentModeId(chat, input.sessionId),
 			pendingRequests: pendingRequests(chat, input.sessionId),
 		};
 	}),

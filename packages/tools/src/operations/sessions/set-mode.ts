@@ -8,7 +8,7 @@ export const sessionsSetMode = defineOperation({
 	cli: ["sessions", "set-mode"],
 	title: "Set chat session mode",
 	description:
-		"Change the permission mode of a running chat session, so its next tool calls follow the new mode. A request that already waits (`awaiting_input`) usually stays open and must still be answered. Returns `modeId`, the current mode, and `modes`, the ones this chat offers (id, label, and a description when the agent has one). Without `mode` it changes nothing and only reports them. An unknown mode fails with the valid ids. A stopped chat must be resumed first. Omit hostId for a cloud workspace.",
+		"Change the permission mode of a running chat session, so its next tool calls follow the new mode. A request that already waits (`awaiting_input`) usually stays open and must still be answered with sessions_respond. Returns `modeId`, the current mode, and `modes`, the ones this chat offers (id, label, and a description when the agent has one). Without `mode` it changes nothing and only reports them. An unknown mode fails with the valid ids. A stopped chat must be resumed first. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,

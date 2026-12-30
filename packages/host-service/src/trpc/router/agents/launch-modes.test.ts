@@ -170,6 +170,16 @@ test("reads a live chat's mode and the modes its agent reported", async () => {
 	).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
+test("list and get show a live chat's mode, and none for a stopped chat", async () => {
+	const chat = await startChat();
+	expect(await sessions.list({ workspaceId: WORKSPACE })).toMatchObject([
+		{ sessionId: chat.sessionId, modeId: "default" },
+	]);
+	expect((await sessions.get(chat)).modeId).toBe("default");
+	await sessions.close(chat);
+	expect((await sessions.get(chat)).modeId).toBeNull();
+});
+
 test("changes a live chat's mode without saving it for the user's next chats", async () => {
 	const chat = await startChat();
 	await sessions.setMode({ ...chat, mode: "bypassPermissions" });

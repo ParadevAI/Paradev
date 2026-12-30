@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Değişiklik hata oranı, iki ardışık çeyrek boyunca insan dönemi taban çizgisinde veya altında kalır."
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "Sohbet modu değiştirildi"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Ortam yapılandırması değiştirildi"
 
@@ -4644,6 +4648,10 @@ msgstr "Değişiklik istendi"
 
 msgid "Changes saved"
 msgstr "Değişiklikler kaydedildi"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "Sohbet modu değiştiriliyor"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

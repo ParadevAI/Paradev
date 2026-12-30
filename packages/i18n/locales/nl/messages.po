@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "Het percentage mislukte wijzigingen ligt twee kwartalen op rij op of onder het niveau van het menselijke tijdperk."
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "Chatmodus gewijzigd"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Omgevingsconfiguratie gewijzigd"
 
@@ -4644,6 +4648,10 @@ msgstr "Wijzigingen gevraagd"
 
 msgid "Changes saved"
 msgstr "Wijzigingen opgeslagen"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "Chatmodus wijzigen"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

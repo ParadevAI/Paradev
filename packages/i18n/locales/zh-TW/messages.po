@@ -4621,6 +4621,10 @@ msgid "Change-failure rate at or below the human-era baseline for two consecutiv
 msgstr "變更失敗率連續兩個季度不高於人類時代的基線。"
 
 msgctxt "Paradev tool"
+msgid "Changed chat mode"
+msgstr "已變更聊天模式"
+
+msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "已變更環境設定"
 
@@ -4644,6 +4648,10 @@ msgstr "已要求修改"
 
 msgid "Changes saved"
 msgstr "更改已儲存"
+
+msgctxt "Paradev tool"
+msgid "Changing chat mode"
+msgstr "正在變更聊天模式"
 
 msgctxt "Paradev tool"
 msgid "Changing environment config"

@@ -129,7 +129,7 @@ exists only in this worktree, read the from-source CLI with
 `bun run --cwd packages/cli dev schema 2>/dev/null | jq ...`; it can list commands the installed
 CLI does not have yet.
 
-`superset sessions` (`create`, `list`, `read`, `send`, `respond`, `close`, `resume`, `open`, `import`) is the
+`superset sessions` (`create`, `list`, `read`, `send`, `respond`, `set-mode`, `close`, `resume`, `open`, `import`) is the
 chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
 cloud API instead. The host accepts only supported chat providers, with
 no fallback to `agents.run` or `terminal.*`; `superset agents` and
@@ -200,6 +200,33 @@ ends; `--mode steer` sends it at the running turn: an agent that supports steeri
 turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a
 steering agent declines waits in the queue. `sessions list` lists Paradev-saved sessions for the workspace;
 native provider discovery remains available in the chat header's history menu.
+
+### Choose a permission mode
+
+```bash
+superset agents list --local
+superset agents create --local --workspace WORKSPACE_ID --agent claude --mode default --prompt "Review the diff"
+superset workspaces create --local --name NAME --branch BRANCH --agent claude --mode default --prompt "Review the diff"
+superset sessions set-mode --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+superset sessions set-mode --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --mode bypassPermissions
+```
+
+- `agents list` shows the modes each agent offers and marks the default. `--host cloud` shows them
+  for a new cloud workspace.
+- `--mode` on `agents create`, `workspaces create` and `sessions create` starts the chat in that mode,
+  on a host or in the cloud. Without it, a new chat uses the agent's default (`bypassPermissions` for
+  `claude`), not the mode the user last picked in the app.
+- On `agents create` and `workspaces create`, an unknown mode, an agent that opens as a terminal that
+  takes no mode, or a host too old to know modes fails before anything starts.
+- `sessions set-mode` changes a running chat, and only that chat. Without `--mode` it shows the current
+  mode and the ones on offer. `sessions list` and the host's `sessions.get` show the current mode too.
+- A request that already waits when the mode changes usually stays open. Answer it with
+  `sessions respond`.
+- A permissive mode does not stop every request: Claude Code can still ask about a shell command it
+  cannot parse.
+
+In MCP, `mode` is an input of `agents_create` and of each `agents` entry of `workspaces_create`, and
+the tool is `sessions_set_mode`.
 
 ### Answer a blocked chat
 

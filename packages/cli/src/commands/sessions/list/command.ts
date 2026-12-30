@@ -30,8 +30,8 @@ export default command({
 			message: [
 				table(
 					data.map((session) => ({ ...session })),
-					["sessionId", "harness", "status", "live", "title"],
-					["SESSION", "HARNESS", "STATUS", "LIVE", "TITLE"],
+					["sessionId", "harness", "status", "modeId", "live", "title"],
+					["SESSION", "HARNESS", "STATUS", "MODE", "LIVE", "TITLE"],
 				),
 				...data.map(({ sessionId, pendingRequests }) =>
 					pendingRequestsText(pendingRequests, {
