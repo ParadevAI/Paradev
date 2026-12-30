@@ -27,6 +27,7 @@ import {
 import { EnvironmentConfig } from "./components/EnvironmentConfig";
 import { EnvironmentHistory } from "./components/EnvironmentHistory";
 import { EnvironmentMachineSize } from "./components/EnvironmentMachineSize";
+import { EnvironmentName } from "./components/EnvironmentName";
 import { EnvironmentProjectLinks } from "./components/EnvironmentProjectLinks";
 import { EnvironmentVariables } from "./components/EnvironmentVariables";
 
@@ -120,6 +121,18 @@ export function EnvironmentView({
 			</div>
 
 			<div className="divide-y divide-border/70 overflow-hidden rounded-lg border border-border/70">
+				<EnvironmentPropertyRow
+					htmlFor="environment-view-name"
+					label={<Trans>Name</Trans>}
+				>
+					<EnvironmentName
+						disabled={update.isPending || !canChange}
+						id="environment-view-name"
+						key={row.name}
+						name={row.name}
+						onRename={(name) => update.mutateAsync({ id: row.id, name })}
+					/>
+				</EnvironmentPropertyRow>
 				<EnvironmentPropertyRow
 					htmlFor="environment-view-scope"
 					label={<Trans>Visible to</Trans>}
