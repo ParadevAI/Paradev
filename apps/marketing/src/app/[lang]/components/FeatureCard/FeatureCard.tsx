@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AmbientField } from "../AmbientField";
 import { PlayOnView } from "../PlayOnView";
 
 const BACKDROPS = {
@@ -26,7 +27,10 @@ export function FeatureCard({
 			as="article"
 			className={`play-card group relative flex min-w-0 flex-col overflow-hidden rounded-[14px] ${backdrop ? `bg-cover bg-center text-white ${BACKDROPS[backdrop]}` : "border border-border bg-muted"} ${className}`}
 		>
-			<div className="px-5 pt-5 sm:px-6 sm:pt-[1.375rem]">
+			{backdrop && (
+				<AmbientField variant={backdrop} className="absolute inset-0" />
+			)}
+			<div className="relative px-5 pt-5 sm:px-6 sm:pt-[1.375rem]">
 				<h3 className="text-lg leading-snug tracking-[-0.014em]">{title}</h3>
 				<p
 					className={`mt-1 max-w-[31rem] text-pretty text-sm leading-normal ${backdrop ? "text-white/75" : "text-muted-foreground"}`}

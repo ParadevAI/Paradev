@@ -34,7 +34,6 @@ export function AutofixCard({ className }: { className?: string }) {
 				width={1056}
 				height={774}
 				className="relative mx-auto w-full max-w-[37.5rem] lg:absolute lg:bottom-0 lg:left-[4%] lg:w-[50%] xl:left-[7.5%]"
-				controlClassName="bottom-[7%] left-[2%]"
 			/>
 			<Panel className="mx-5 mb-6 px-[1.375rem] pt-[1.125rem] pb-[1.375rem] sm:mx-6 lg:absolute lg:right-6 lg:bottom-9 lg:mx-0 lg:mb-0 lg:w-[25.625rem]">
 				<div className="flex items-center gap-2.5 pb-3">

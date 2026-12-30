@@ -5,9 +5,10 @@ import { useInView, useReducedMotion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { setMotionPaused, useMotionPaused } from "../../hooks/useMotionPaused";
 
 interface LoopingArtProps {
-	name: "tower" | "loop" | "gate";
+	name: "tower" | "loop" | "gate" | "floor" | "anywhere";
 	width: number;
 	height: number;
 	priority?: boolean;
@@ -21,7 +22,7 @@ export function LoopingArt({
 	height,
 	priority = false,
 	className = "",
-	controlClassName = "",
+	controlClassName,
 }: LoopingArtProps) {
 	const { t } = useLingui();
 	const root = useRef<HTMLDivElement>(null);
@@ -30,7 +31,7 @@ export function LoopingArt({
 	const visible = useInView(root);
 	const still = useReducedMotion();
 	const [mounted, setMounted] = useState(false);
-	const [paused, setPaused] = useState(false);
+	const paused = useMotionPaused();
 	const [ready, setReady] = useState(false);
 	const moving = mounted && near && !still;
 	const label = paused
@@ -71,10 +72,10 @@ export function LoopingArt({
 					/>
 				)}
 			</div>
-			{ready && !still && (
+			{controlClassName && ready && !still && (
 				<button
 					type="button"
-					onClick={() => setPaused(!paused)}
+					onClick={() => setMotionPaused(!paused)}
 					aria-label={label}
 					title={label}
 					className={`absolute z-10 grid size-8 place-items-center rounded-full border border-border bg-card/90 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:size-11 ${controlClassName}`}

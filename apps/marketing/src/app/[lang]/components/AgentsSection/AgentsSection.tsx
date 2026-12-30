@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import Image from "next/image";
 import { AgentLogo } from "../AgentLogo";
+import { AmbientField } from "../AmbientField";
 import { PlayOnView, playStep } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
 import { LinearCard } from "./components/LinearCard";
@@ -17,7 +18,11 @@ export function AgentsSection() {
 				width={2880}
 				height={1040}
 				unoptimized
-				className="pointer-events-none absolute top-5 left-1/2 hidden h-auto w-full min-w-[90rem] max-w-none -translate-x-1/2 md:block"
+				className="pointer-events-none absolute top-5 left-1/2 hidden h-auto w-full min-w-[90rem] max-w-none -translate-x-1/2 motion-reduce:md:block"
+			/>
+			<AmbientField
+				variant="dots-agents"
+				className="absolute inset-x-0 top-5 hidden h-[32.5rem] motion-safe:md:block"
 			/>
 			<div className="relative mx-auto max-w-7xl px-5 sm:px-8">
 				<SectionIntro

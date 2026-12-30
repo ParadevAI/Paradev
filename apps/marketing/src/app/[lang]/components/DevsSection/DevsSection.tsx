@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import { FileText, ListChecks, Split } from "lucide-react";
-import Image from "next/image";
 import { EmberDot } from "../EmberDot";
 import { IconTile } from "../IconTile";
+import { LoopingArt } from "../LoopingArt";
 import { Panel } from "../Panel";
 import { PlayOnView, playStep } from "../PlayOnView";
 import { SectionIntro } from "../SectionIntro";
@@ -72,19 +72,18 @@ export function DevsSection() {
 					</Trans>
 				</SectionIntro>
 			</div>
-			<PlayOnView
-				aria-hidden
-				className="relative select-none lg:-mt-2.5 lg:h-[40rem]"
-			>
-				<Image
-					src="/vision/factory/floor.webp"
-					alt=""
-					width={2880}
-					height={1360}
-					unoptimized
-					className="pointer-events-none relative left-1/2 h-auto w-[50rem] max-w-none -translate-x-1/2 sm:w-[64rem] lg:absolute lg:-top-5 lg:w-[90rem]"
+			<PlayOnView className="relative select-none lg:-mt-2.5 lg:h-[40rem]">
+				<LoopingArt
+					name="floor"
+					width={1800}
+					height={850}
+					className="relative left-1/2 -ml-[25rem] w-[50rem] sm:-ml-[32rem] sm:w-[64rem] lg:absolute lg:-top-5 lg:-ml-[45rem] lg:w-[90rem]"
+					controlClassName="bottom-14 left-1/2 -translate-x-1/2 lg:bottom-16"
 				/>
-				<div className="relative mx-auto -mt-10 grid h-full max-w-7xl gap-3 px-5 sm:grid-cols-2 sm:px-8 lg:mt-0 lg:block">
+				<div
+					aria-hidden
+					className="relative mx-auto -mt-10 grid h-full max-w-7xl gap-3 px-5 sm:grid-cols-2 sm:px-8 lg:mt-0 lg:block"
+				>
 					<Panel className="px-5 py-[1.125rem] lg:absolute lg:top-[4.625rem] lg:left-8 lg:w-[21rem]">
 						<div className="mb-3 flex items-center gap-2.5">
 							<IconTile>M</IconTile>

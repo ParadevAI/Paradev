@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import Image from "next/image";
 import { FeatureCard } from "../../../FeatureCard";
+import { LoopingArt } from "../../../LoopingArt";
 
 export function RunAnywhereCard({ className }: { className?: string }) {
 	return (
@@ -15,14 +15,7 @@ export function RunAnywhereCard({ className }: { className?: string }) {
 			}
 		>
 			<div className="mx-auto mt-auto w-full max-w-[48rem] px-5 pt-4 pb-6 lg:-mt-6">
-				<Image
-					src="/vision/factory/anywhere.webp"
-					alt=""
-					width={1533}
-					height={569}
-					unoptimized
-					className="pointer-events-none h-auto w-full"
-				/>
+				<LoopingArt name="anywhere" width={1532} height={570} />
 				<div className="mt-4 grid grid-cols-3 text-center text-sm">
 					<span className="-translate-x-1/4">
 						<Trans>Laptop</Trans>

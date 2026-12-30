@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { Github, KeyRound, Laptop, Scale, ShieldCheck } from "lucide-react";
+import { AmbientField } from "../AmbientField";
 import { TrackedLink } from "../TrackedLink";
 
 export function OpenSourceSection() {
@@ -36,7 +37,8 @@ export function OpenSourceSection() {
 			id="security"
 			className="mx-auto w-full max-w-7xl scroll-mt-16 px-5 pt-20 sm:px-8 sm:pt-28"
 		>
-			<div className="grid items-center gap-10 rounded-[14px] bg-[url(/vision/factory/ink.webp)] bg-cover bg-center px-6 py-10 text-white sm:px-12 lg:grid-cols-[1fr_33.25rem]">
+			<div className="relative isolate grid items-center gap-10 overflow-hidden rounded-[14px] bg-[url(/vision/factory/ink.webp)] bg-cover bg-center px-6 py-10 text-white sm:px-12 lg:grid-cols-[1fr_33.25rem]">
+				<AmbientField variant="ink" className="absolute inset-0 -z-10" />
 				<div>
 					<p className="mb-3.5 text-sm">
 						<Trans>Open source</Trans>
