@@ -96,6 +96,7 @@ export function WorkspaceContextMenu({
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
 	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
+	const hasSidebarItem = !workspace.isInSidebar || canRemoveFromSidebar;
 
 	// Opening the row is looking at it: the finished-unread mark clears the
 	// same way it does from the sidebar. Written once the navigation has
@@ -328,7 +329,7 @@ export function WorkspaceContextMenu({
 								<Trans>Show on Sidebar</Trans>
 							</ContextMenuItem>
 						)}
-						<ContextMenuSeparator />
+						{hasSidebarItem ? <ContextMenuSeparator /> : null}
 						<ContextMenuItem onSelect={archive}>
 							<LuArchive className="size-4" />
 							<Trans>Archive</Trans>
