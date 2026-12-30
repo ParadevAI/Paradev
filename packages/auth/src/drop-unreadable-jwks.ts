@@ -10,11 +10,8 @@ import {
 } from "./lib/unreadable-jwks";
 import { auth } from "./server";
 
-/**
- * A workspace's Neon branch inherits production's signing keys, which this
- * workspace's BETTER_AUTH_SECRET cannot decrypt. Better Auth makes a new key
- * when none is left.
- */
+// A workspace's Neon branch inherits keys that its own BETTER_AUTH_SECRET cannot
+// decrypt. Better Auth makes a new key when none is left.
 async function dropUnreadableJwks(): Promise<void> {
 	if (process.env.NODE_ENV !== "development") {
 		throw new Error(
