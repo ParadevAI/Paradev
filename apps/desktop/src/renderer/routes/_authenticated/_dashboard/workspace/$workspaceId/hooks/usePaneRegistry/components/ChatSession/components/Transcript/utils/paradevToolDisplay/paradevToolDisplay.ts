@@ -499,6 +499,13 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Listing chat sessions", context: "Paradev tool" }),
 		settled: msg({ message: "Listed chat sessions", context: "Paradev tool" }),
 	},
+	sessions_move: {
+		running: msg({ message: "Moving chat session", context: "Paradev tool" }),
+		settled: msg({
+			message: "Started chat session move",
+			context: "Paradev tool",
+		}),
+	},
 	sessions_resume: {
 		running: msg({ message: "Resuming chat session", context: "Paradev tool" }),
 		settled: msg({ message: "Resumed chat session", context: "Paradev tool" }),

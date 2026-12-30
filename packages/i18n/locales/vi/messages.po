@@ -1994,6 +1994,12 @@ msgstr "Không thể chuyển chat sang nhà cung cấp khác giữa chừng. H�
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Giao diện chat cho Claude Code, Codex, OpenCode và Pi. Tiếp tục các phiên Claude Code của bạn."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Một cuộc trò chuyện đang được chuyển sang không gian làm việc khác…"
+
+msgid "A chat moved to another workspace"
+msgstr "Một cuộc trò chuyện đã được chuyển sang không gian làm việc khác"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"
 
@@ -13553,6 +13559,10 @@ msgstr "Đã chuyển lại về Cần làm"
 msgid "Moving {name} to {destination}"
 msgstr "Đang chuyển {name} sang {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Đang chuyển phiên chat"
+
 msgid "Moving its terminals…"
 msgstr "Đang di chuyển các terminal…"
 
@@ -21354,6 +21364,10 @@ msgstr "Bắt đầu"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Đã bắt đầu phiên trò chuyện"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Đã bắt đầu chuyển phiên chat"
 
 msgid "Started it"
 msgstr "Đã bắt đầu"

@@ -8,10 +8,10 @@ import {
 	workspacesMove,
 } from "@superset/tools/operations/workspaces/move";
 import { command } from "../../../lib/command";
+import { confirmMove } from "../../../lib/confirm-move";
 import { resolveHostFilter } from "../../../lib/host-target";
 import { shellQuote } from "../../../lib/shell-quote";
 import { createCliToolContext, runOperation } from "../../../lib/tool-context";
-import { confirmMove } from "./confirmMove";
 
 const FROM_DESKTOP_HINT =
 	"Move a cloud workspace to a computer from the desktop app";

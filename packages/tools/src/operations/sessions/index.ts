@@ -3,6 +3,7 @@ import { sessionsClose } from "./close";
 import { sessionsCreate } from "./create";
 import { sessionsImport } from "./import";
 import { sessionsList } from "./list";
+import { sessionsMove } from "./move";
 import { sessionsRead } from "./read";
 import { sessionsResume } from "./resume";
 import { sessionsSearch } from "./search";
@@ -15,6 +16,7 @@ export const SESSIONS_OPERATIONS: AnyOperation[] = [
 	sessionsRead,
 	sessionsSend,
 	sessionsResume,
+	sessionsMove,
 	sessionsClose,
 	sessionsSearch,
 ];

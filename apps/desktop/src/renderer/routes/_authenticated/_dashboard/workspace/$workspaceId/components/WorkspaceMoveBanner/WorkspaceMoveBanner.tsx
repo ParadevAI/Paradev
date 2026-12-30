@@ -63,7 +63,13 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 		abandon.mutate({ workspaceMoveId: move.id, error: MOVE_CANCELLED });
 	const stayed = move.chats.total - move.chats.ready;
 	let label: ReactNode;
-	if (inFlight) {
+	if (move.chatsOnly) {
+		label = inFlight ? (
+			<Trans>A chat is moving to another workspace…</Trans>
+		) : (
+			<Trans>A chat moved to another workspace</Trans>
+		);
+	} else if (inFlight) {
 		label = isMine ? (
 			<Trans>Moving this workspace…</Trans>
 		) : (

@@ -1994,6 +1994,12 @@ msgstr "A chat can't switch to another provider partway through. Start a fresh {
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 
+msgid "A chat is moving to another workspace…"
+msgstr "A chat is moving to another workspace…"
+
+msgid "A chat moved to another workspace"
+msgstr "A chat moved to another workspace"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "A cloud automation needs an environment or a cloud workspace"
 
@@ -13553,6 +13559,10 @@ msgstr "Moved it back to To do"
 msgid "Moving {name} to {destination}"
 msgstr "Moving {name} to {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Moving chat session"
+
 msgid "Moving its terminals…"
 msgstr "Moving its terminals…"
 
@@ -21354,6 +21364,10 @@ msgstr "Started"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Started chat session"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Started chat session move"
 
 msgid "Started it"
 msgstr "Started it"

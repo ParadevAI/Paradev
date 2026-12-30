@@ -13,6 +13,43 @@ import { defineOperation } from "../../operation";
 
 const MAX_CONTINUE_WITH_LENGTH = 20_000;
 
+/** How the agents that a move finds in a turn go on, for every operation that moves chats. */
+export const continueInput = {
+	continue: z
+		.boolean()
+		.optional()
+		.describe(
+			"True makes each agent that is in a turn when the move starts go on with its work: at the destination, or on the computer when its chat does not move. Without it, the moved chats wait at the destination for the person's next message.",
+		),
+	continueWith: z
+		.string()
+		.trim()
+		.min(1)
+		.max(MAX_CONTINUE_WITH_LENGTH)
+		.optional()
+		.describe(
+			"What is left to do, in your words: the agents that go on get it as a note. Implies `continue`. Write it for a reader that has only the chat's history: the next steps, and what you were about to run.",
+		),
+};
+
+/** How long the turns that are running get to end before the move stops them. */
+const TURN_GRACE_MS = 120_000;
+
+/** What a host's move procedures take for `continueInput`. */
+export function continueRequest(input: {
+	continue?: boolean;
+	continueWith?: string;
+}) {
+	return {
+		...(input.continue || input.continueWith ? { resumeStopped: true } : {}),
+		...(input.continueWith ? { continuationNote: input.continueWith } : {}),
+		turnGraceMs: TURN_GRACE_MS,
+	};
+}
+
+export const END_YOUR_TURN =
+	" An agent in this workspace: end your turn now. A message tells you where you are when you go on.";
+
 const input = z.object({
 	id: z.string().min(1).describe("UUID of the workspace to move."),
 	hostId: z
@@ -49,30 +86,13 @@ const input = z.object({
 		.max(200)
 		.optional()
 		.describe("Name of the new workspace. Defaults to this workspace's name."),
-	continue: z
-		.boolean()
-		.optional()
-		.describe(
-			"True makes each agent that is in a turn when the move starts go on with its work: at the destination, or on the computer when its chat does not move. Without it, the moved chats wait at the destination for the person's next message.",
-		),
-	continueWith: z
-		.string()
-		.trim()
-		.min(1)
-		.max(MAX_CONTINUE_WITH_LENGTH)
-		.optional()
-		.describe(
-			"What is left to do, in your words: the agents that go on get it as a note. Implies `continue`. Write it for a reader that has only the chat's history: the next steps, and what you were about to run.",
-		),
+	...continueInput,
 	confirm: z
 		.literal(true)
 		.describe("Must be true, after the person agreed to this move."),
 });
 
 type Input = z.output<typeof input>;
-
-/** How long the turns that are running get to end before the move stops them. */
-const TURN_GRACE_MS = 120_000;
 
 export const workspacesMove = defineOperation({
 	name: "workspaces_move",
@@ -97,16 +117,12 @@ export const workspacesMove = defineOperation({
 					...(input.machineSize ? { machineSize: input.machineSize } : {}),
 				}
 			: { kind: "computer" as const, hostId: input.to };
-		const wantsContinue =
-			input.continue === true || input.continueWith !== undefined;
 		const moved = await host.teleport.moveWorkspace
 			.mutate({
 				workspaceId: input.id,
 				...(input.name ? { name: input.name } : {}),
 				destination,
-				...(wantsContinue ? { resumeStopped: true } : {}),
-				...(input.continueWith ? { continuationNote: input.continueWith } : {}),
-				turnGraceMs: TURN_GRACE_MS,
+				...continueRequest(input),
 			})
 			.catch((error: unknown) => {
 				if (isMissingProcedureError(error)) {
@@ -133,9 +149,7 @@ export const workspacesMove = defineOperation({
 				? " Its agents will not continue there: update Paradev on the computer."
 				: ""
 		}${
-			continues
-				? " An agent in this workspace: end your turn now. A message tells you where you are when you go on."
-				: ""
+			continues ? END_YOUR_TURN : ""
 		} Follow it with: paradev workspaces move-status ${workspaceId}`,
 });
 

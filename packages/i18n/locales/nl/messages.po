@@ -1994,6 +1994,12 @@ msgstr "Een chat kan niet halverwege naar een andere provider overstappen. Start
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Een chatinterface voor Claude Code, Codex, OpenCode en Pi. Neemt je Claude Code-sessies over."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Een chat wordt naar een andere werkruimte verplaatst…"
+
+msgid "A chat moved to another workspace"
+msgstr "Een chat is naar een andere werkruimte verplaatst"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Een cloudautomatisering heeft een omgeving of een cloudwerkruimte nodig"
 
@@ -13553,6 +13559,10 @@ msgstr "Terug naar Te doen gezet"
 msgid "Moving {name} to {destination}"
 msgstr "{name} wordt verplaatst naar {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Chatsessie verplaatsen"
+
 msgid "Moving its terminals…"
 msgstr "Terminals worden verplaatst…"
 
@@ -21354,6 +21364,10 @@ msgstr "Gestart"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Chatsessie gestart"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Verplaatsing van chatsessie gestart"
 
 msgid "Started it"
 msgstr "Begonnen"

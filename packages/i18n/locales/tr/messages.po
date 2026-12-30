@@ -1994,6 +1994,12 @@ msgstr "Bir sohbet konuşmanın ortasında başka bir sağlayıcıya geçemez. Y
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode ve Pi için bir sohbet arayüzü. Claude Code oturumlarınızı devralır."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Bir sohbet başka bir çalışma alanına taşınıyor…"
+
+msgid "A chat moved to another workspace"
+msgstr "Bir sohbet başka bir çalışma alanına taşındı"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 
@@ -13553,6 +13559,10 @@ msgstr "Yapılacak'a geri taşıdı"
 msgid "Moving {name} to {destination}"
 msgstr "{name}, {destination} hedefine taşınıyor"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Sohbet oturumu taşınıyor"
+
 msgid "Moving its terminals…"
 msgstr "Terminaller taşınıyor…"
 
@@ -21354,6 +21364,10 @@ msgstr "Başladı"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sohbet oturumu başlatıldı"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Sohbet oturumu taşıma işlemi başlatıldı"
 
 msgid "Started it"
 msgstr "Başladı"
