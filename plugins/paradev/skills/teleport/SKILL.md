@@ -118,7 +118,7 @@ You get no reply in the turn that you ended. What starts you again depends on th
 - The chat moved, with `--continue`: a message starts you at the destination. See step 6.
 - The move was cancelled or failed, with `--continue`: a message starts you at the source. It gives the reason. Tell the user, and continue the task where you are. Do not move the workspace again unless the user asks.
 - Without `--continue`, nothing starts you again. The user must send you a message.
-- One case has no message with or without it: the new workspace was made, but your chat failed on its way there. The status is then `partial` or `failed`, and the user must send you a message.
+- Two cases have no message with or without it. The new workspace was made, but your chat failed on its way there: the status is then `partial` or `failed`. Or the computer could not learn how the move ended: the chat can still arrive at the destination. In both, the user must send you a message. When a message from the user starts you and none said where you are, read `paradev workspaces move-status` before you continue the task.
 
 If you do not run in a chat of the moved workspace (you run in a terminal, or you moved another workspace), follow the move:
 

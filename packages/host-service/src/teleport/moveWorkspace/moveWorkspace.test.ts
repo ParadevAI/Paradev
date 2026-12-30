@@ -319,9 +319,9 @@ describe("beginWorkspaceMove", () => {
 				const { deps, names, released } = fakes(refusal.options);
 				const prepared: string[] = [];
 				const prepare = deps.prepare;
-				deps.prepare = (workspaceId) => {
+				deps.prepare = (workspaceId, signal) => {
 					prepared.push(workspaceId);
-					return prepare(workspaceId);
+					return prepare(workspaceId, signal);
 				};
 
 				await expect(

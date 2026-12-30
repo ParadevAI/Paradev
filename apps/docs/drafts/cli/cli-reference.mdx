@@ -34,8 +34,10 @@ turn, and the move stops the ones that do not. A new message in a chat in that
 time cancels the move, and so do subagents that are still at work after it.
 With `--continue` the agents that were in a turn go on with their work at the
 destination, or on the computer, with the reason, when their chat does not
-move; `--continue-with` gives them a note about what is left. `continues: false`
-in the result means that Paradev on the computer is too old to do that.
+move; `--continue-with` gives them a note about what is left. When you pass
+one of the two, `continues: false` in the result means that Paradev on the
+computer is too old to do that. `continues: true` is about that computer only:
+a destination computer with an older Paradev leaves the chats waiting.
 Terminals and chats of other agents stay on the computer, and so does the
 workspace itself.
 

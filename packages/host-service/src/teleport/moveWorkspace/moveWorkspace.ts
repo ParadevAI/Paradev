@@ -41,7 +41,11 @@ export type WorkspaceMoveDeps = {
 	fromHostId: string;
 	/** The GitHub repository the workspace's work is pushed to, as `owner/name`. */
 	repositoryOf: (workspaceId: string) => Promise<string>;
-	prepare: (workspaceId: string) => Promise<PreparedWorkspace>;
+	/** Stops, and stops no more agents, when `signal` says that the move ended. */
+	prepare: (
+		workspaceId: string,
+		signal: AbortSignal,
+	) => Promise<PreparedWorkspace>;
 	/**
 	 * The move did not take these chats. `reason` is null when the move may
 	 * still be going at the destination, so their agents must not start here.
@@ -143,7 +147,7 @@ async function carryOut(
 		heartbeat: (id) =>
 			api.workspaceMove.heartbeat.mutate({ workspaceMoveId: id }),
 		work: async (signal) => {
-			const prepared = await deps.prepare(input.workspaceId);
+			const prepared = await deps.prepare(input.workspaceId, signal);
 			const chatSessionIds = prepared.chats.map((chat) => chat.chatSessionId);
 			if (signal.aborted) {
 				// The move ended while this host prepared, and the handler below ran before these chats were known.

@@ -78,6 +78,10 @@ type Host = {
 	runtime: ChatRuntime;
 	harnesses: StoppableHarness[];
 	caller: ReturnType<typeof teleportRouter.createCaller>;
+	/** A caller whose requests end when `signal` aborts, as a move's own calls do. */
+	callerFor: (
+		signal: AbortSignal,
+	) => ReturnType<typeof teleportRouter.createCaller>;
 	repo: GitFixture;
 	workspaceId: string;
 };
@@ -254,6 +258,7 @@ async function createHost(
 		runtime,
 		harnesses,
 		caller: teleportRouter.createCaller(ctx),
+		callerFor: (signal) => teleportRouter.createCaller(ctx, { signal }),
 		repo,
 		workspaceId,
 	};
@@ -463,22 +468,50 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(promptsOf(destination)).toEqual([]);
 	});
 
-	test("without a grace time, stops an agent that has a queued message behind its turn", async () => {
+	test("without a grace time, a message that waits behind the turn refuses the move, and no agent is stopped", async () => {
 		const source = await createHost([NEVER_ENDS, NEVER_ENDS]);
 		const working = await startChat(source);
 		await startTurn(source, working);
 		send(source, working);
 
-		const prepared = await source.caller.prepareWorkspace({
-			workspaceId: source.workspaceId,
-			stopIfBusy: true,
-		});
+		await expect(
+			source.caller.prepareWorkspace({
+				workspaceId: source.workspaceId,
+				stopIfBusy: true,
+			}),
+		).rejects.toThrow("new message");
 
-		expect(prepared.chats).toHaveLength(1);
+		expect(cancelsOf(source)).toBe(0);
 		expect(promptsOf(source)).toHaveLength(1);
 	});
 
-	test("the agent goes on at the source, with the reason, when the push fails", async () => {
+	test("a move that ends while it waits for a turn stops no agent and pushes nothing", async () => {
+		const ended = new AbortController();
+		const source = await createHost([NEVER_ENDS], {
+			whenMoveStarts: () => ended.abort(new Error("Cancelled")),
+		});
+		const working = await startChat(source);
+		await startTurn(source, working);
+		const branches = () =>
+			execFileSync("git", ["-C", remote, "branch", "--list"], {
+				encoding: "utf8",
+			});
+		const before = branches();
+
+		await expect(
+			source.callerFor(ended.signal).prepareWorkspace({
+				workspaceId: source.workspaceId,
+				stopIfBusy: true,
+				turnGraceMs: 2_000,
+			}),
+		).rejects.toThrow("Cancelled");
+
+		expect(cancelsOf(source)).toBe(0);
+		expect(statusOf(source, working.chatSessionId)).toBe("running");
+		expect(branches()).toBe(before);
+	});
+
+	test("the agent goes on at the source, with the reason and the note, when the push fails", async () => {
 		const source = await createHost([NEVER_ENDS, ENDS], {
 			sshCommand: "false",
 		});
@@ -490,6 +523,7 @@ describe("a move of a workspace whose agent is in a turn", () => {
 				workspaceId: source.workspaceId,
 				stopIfBusy: true,
 				resumeStopped: true,
+				continuationNote: "Run the tests, then open the PR.",
 			})
 			.then(
 				() => null,
@@ -500,6 +534,7 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		const prompt = textOf(promptsOf(source)[1]);
 		expect(prompt).toContain("did not move");
 		expect(prompt).toContain("stopped your turn");
+		expect(prompt).toContain("Run the tests, then open the PR.");
 		expect(failure?.message).toBeTruthy();
 		expect(JSON.parse(prompt)[0].text).toContain(
 			`The reason: ${failure?.message.trim().slice(0, 500).replace(/\.$/, "")}.`,
