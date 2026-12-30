@@ -1,6 +1,13 @@
 import { afterEach, expect, test } from "bun:test";
-import { clearSnapshots, setSnapshotStorage } from "@superset/chat/react";
-import { createChatStore } from "@/lib/chat/chatStore";
+import type { SessionClient } from "@superset/chat/client";
+import {
+	cachedSnapshot,
+	clearSnapshots,
+	prefetchChatSession,
+	setSnapshotStorage,
+} from "@superset/chat/react";
+import { createChatStore } from "@/lib/chat-store";
+import { memoryCacheFiles } from "@/lib/testing/memoryCacheFiles";
 import { keepChatsOnDisk } from "./keepChatsOnDisk";
 
 type SessionState = Parameters<
@@ -29,10 +36,7 @@ function follow() {
 	let wipes = 0;
 	const store = createChatStore(
 		{
-			read: () => null,
-			write: () => {},
-			remove: () => {},
-			list: () => [],
+			...memoryCacheFiles().files,
 			removeDirectory: () => {
 				wipes += 1;
 			},
@@ -60,6 +64,22 @@ test("the chats on disk go when the account signs out, also with no network", ()
 	session(OFFLINE);
 	expect(store.hasAccount()).toBe(false);
 	expect(wipes()).toBe(1);
+});
+
+test("a chat that closes after sign-out is not there for the next account", async () => {
+	const { session } = follow();
+	session(ADA);
+	session(SIGNED_OUT);
+	await prefetchChatSession({
+		sessionId: "s1",
+		getOutline: async () => ({
+			ok: true,
+			outline: { session: null, turns: [], items: [], cursor: null },
+		}),
+	} as unknown as SessionClient);
+	expect(cachedSnapshot("s1")).toBeDefined();
+	session(ADA);
+	expect(cachedSnapshot("s1")).toBeUndefined();
 });
 
 test("a start with nobody signed in removes them, a start with no answer does not", () => {

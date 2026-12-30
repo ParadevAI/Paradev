@@ -11,6 +11,7 @@ import type { ChatRouter } from "@superset/chat-runtime";
 import { createTRPCClient, httpLink } from "@trpc/client";
 import { randomUUID } from "expo-crypto";
 import { getJwt } from "../auth/client";
+import { chatStore } from "../chat-store";
 import { transportRetryLink } from "../errors";
 import { getHostAuthToken } from "../host/client";
 import {
@@ -18,7 +19,6 @@ import {
 	sandboxBearer,
 	sandboxSocketToken,
 } from "../sandbox-access";
-import { chatStore } from "./chatStore";
 import { withSavedTranscript } from "./savedTranscript";
 import { warmOutline, withWarmOutline } from "./warmOutlines";
 
@@ -135,7 +135,6 @@ export function createChatSessionClient(
 	);
 }
 
-/** Loads a chat ahead of its screen, on the press that opens it. */
 export async function warmChatSession(
 	options: ChatSessionTarget,
 ): Promise<void> {

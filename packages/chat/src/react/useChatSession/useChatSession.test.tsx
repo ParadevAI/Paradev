@@ -1206,7 +1206,7 @@ describe("useChatSession", () => {
 		const files = new Map<string, string>();
 		setSnapshotStorage({
 			read: (id) => files.get(id) ?? null,
-			write: (id, encode) => {
+			write: (id, _version, encode) => {
 				const text = encode();
 				if (text !== null) files.set(id, text);
 			},

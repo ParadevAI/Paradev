@@ -10,6 +10,7 @@ import type {
 import { warmChatSession } from "@/lib/chat";
 import { useLastSessionTabStore } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { noteChatOpen } from "@/screens/(authenticated)/workspace/[id]/utils/chatOpenStart";
 import {
 	PULL_REQUEST_STATUS,
 	pullRequestStatus,
@@ -143,6 +144,7 @@ export function WorkspaceRow({
 					grouped={group !== undefined}
 					bar={group?.bar ?? null}
 					onPress={() => {
+						noteChatOpen(workspace.id, Date.now());
 						const chat = rememberedChat(
 							useLastSessionTabStore.getState(),
 							workspace,

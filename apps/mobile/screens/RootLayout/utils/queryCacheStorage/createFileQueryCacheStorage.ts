@@ -1,10 +1,7 @@
+import type { CacheFiles } from "@/lib/cache-files";
 import type { QueryCacheStorage } from "./queryCacheStorage.types";
 
-export interface CacheFiles {
-	read: (name: string) => Promise<string | null>;
-	write: (name: string, value: string) => Promise<void>;
-	remove: (name: string) => Promise<void>;
-}
+const DIRECTORY = "query-cache";
 
 export function createFileQueryCacheStorage({
 	files,
@@ -21,20 +18,21 @@ export function createFileQueryCacheStorage({
 		legacyDropped.add(key);
 		await legacy.removeItem(key).catch(() => {});
 	};
-	const fileName = (key: string) => `${encodeURIComponent(key)}.json`;
+	const pathOf = (key: string) =>
+		`${DIRECTORY}/${encodeURIComponent(key)}.json`;
 
 	return {
 		getItem: async (key) => {
 			await dropLegacy(key);
-			return files.read(fileName(key));
+			return files.read(pathOf(key));
 		},
 		setItem: async (key, value) => {
 			await dropLegacy(key);
-			await files.write(fileName(key), value);
+			await files.write(pathOf(key), value);
 		},
 		removeItem: async (key) => {
 			await dropLegacy(key);
-			await files.remove(fileName(key));
+			files.remove(pathOf(key));
 		},
 	};
 }

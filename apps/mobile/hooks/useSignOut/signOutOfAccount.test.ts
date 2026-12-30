@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { QueryClient } from "@tanstack/react-query";
+import { chatStore } from "@/lib/chat-store";
 import {
 	clearWarmTerminals,
 	createWarmTerminalWriter,
@@ -13,11 +14,13 @@ test("the outgoing account's data is gone before an offline logout can expose si
 	client.setQueryData(key, ["private"]);
 	const rememberWarmTerminal = createWarmTerminalWriter();
 	rememberWarmTerminal("first", { data: "private", epoch: null, seq: 0 });
+	chatStore.openAccount("ada");
 
 	await expect(
 		signOutOfAccount(client, async () => {
 			expect(client.getQueryData(key)).toBeUndefined();
 			expect(readWarmTerminal("first")).toBeNull();
+			expect(chatStore.hasAccount()).toBe(false);
 			throw new Error("offline");
 		}),
 	).rejects.toThrow("offline");

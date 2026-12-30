@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { SessionSnapshot, StoredItem } from "../../../../../../core";
 import { emptySnapshot } from "../../../../../../core";
-import type { Item } from "../../../../../../protocol/items";
+import type { Item } from "../../../../../../protocol";
 import { decodeSnapshot, encodeSnapshot } from "./snapshotCodec";
 
 function chat(items: Item[], turnIdOf = (_index: number) => "t1") {
@@ -38,7 +38,7 @@ const encoded = (snapshot: SessionSnapshot, maxChars?: number) => {
 
 test("a snapshot reads back with its durable state and no live streams", () => {
 	const saved = chat([reply("m1"), reply("m2")]);
-	expect(decodeSnapshot(encoded(saved))).toEqual({
+	expect(decodeSnapshot(encoded(saved))?.snapshot).toEqual({
 		...saved,
 		liveStreams: new Map(),
 	});
@@ -72,7 +72,7 @@ test("tool bodies and approval links are not written", () => {
 		]),
 	);
 	expect(text).not.toContain("SECRET");
-	expect(decodeSnapshot(text)?.items.get("tool")?.item).toMatchObject({
+	expect(decodeSnapshot(text)?.snapshot.items.get("tool")?.item).toMatchObject({
 		title: "Read env",
 		bodyOmitted: true,
 	});
@@ -86,10 +86,10 @@ test("a chat over the size cap keeps its newest items and their turns", () => {
 		chat(items, (index) => `t${index}`),
 		2_000,
 	);
-	const saved = decodeSnapshot(text);
+	const saved = decodeSnapshot(text)?.snapshot;
 	const ids = [...(saved?.items.keys() ?? [])];
 
-	expect(text.length).toBeLessThan(2_200);
+	expect(text.length).toBeLessThanOrEqual(2_000);
 	expect(ids.length).toBeGreaterThan(1);
 	expect(ids).toEqual(items.slice(-ids.length).map((item) => item.id));
 	expect(saved?.turns.size).toBe(ids.length);
@@ -97,8 +97,14 @@ test("a chat over the size cap keeps its newest items and their turns", () => {
 
 test("a copy with items dropped has no cursor to stream on from", () => {
 	const saved = chat([reply("m1", "x".repeat(500)), reply("m2")]);
-	expect(decodeSnapshot(encoded(saved))?.cursor).toEqual(saved.cursor);
-	expect(decodeSnapshot(encoded(saved, 400))?.cursor).toBeNull();
+	const whole = decodeSnapshot(encoded(saved));
+	expect(whole?.snapshot.cursor).toEqual(saved.cursor);
+	expect(whole?.cut).toBe(false);
+
+	const newest = decodeSnapshot(encoded(saved, 500));
+	expect(newest?.snapshot.cursor).toBeNull();
+	expect(newest?.cut).toBe(true);
+	expect(newest?.reaches).toEqual(saved.cursor);
 });
 
 test("a copy whose pending approval lost its link or detail has no cursor", () => {
@@ -117,7 +123,7 @@ test("a copy whose pending approval lost its link or detail has no cursor", () =
 					},
 				]),
 			),
-		)?.cursor;
+		)?.snapshot.cursor;
 	const link = { url: "https://auth.test/" };
 	const detail = [{ type: "text", text: "rm -r build" }];
 
@@ -134,8 +140,27 @@ test("nothing is written when the newest item alone is over the cap", () => {
 	expect(encodeSnapshot(chat([reply("m1", "x".repeat(500))]), 400)).toBeNull();
 });
 
-test("a snapshot of another format version is not read", () => {
+test("turns with no items count toward the cap", () => {
+	const saved = chat([reply("m1")]);
+	const turns = new Map(saved.turns);
+	for (let index = 0; index < 50; index += 1) {
+		const id = `empty${index}`;
+		turns.set(id, { id, status: "completed", startedAtMs: 1 });
+	}
+	const text = encoded({ ...saved, turns }, 1_000);
+	const copy = decodeSnapshot(text);
+
+	expect(text.length).toBeLessThanOrEqual(1_000);
+	expect(copy?.cut).toBe(true);
+	expect(copy?.snapshot.cursor).toBeNull();
+	expect(copy?.snapshot.turns.has("t1")).toBe(true);
+	expect(copy?.snapshot.turns.has("empty49")).toBe(true);
+});
+
+test("a text this app version cannot show is not read", () => {
 	const text = encoded(chat([reply("m1")]));
-	expect(decodeSnapshot(text.replace('"v":1', '"v":0'))).toBeNull();
+	expect(decodeSnapshot(text)).not.toBeNull();
+	expect(decodeSnapshot(text.replace('"v":2', '"v":1'))).toBeNull();
+	expect(decodeSnapshot(text.replace('"text":"m1"', '"text":null'))).toBeNull();
 	expect(decodeSnapshot("{")).toBeNull();
 });

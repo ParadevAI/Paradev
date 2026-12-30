@@ -1,26 +1,27 @@
 import { expect, test } from "bun:test";
-import { loadStoredFirstPage, withLoadedOlder } from "@superset/chat/core";
+import {
+	loadStoredFirstPage,
+	type StoredChat,
+	withLoadedOlder,
+} from "@superset/chat/core";
 import type { DurableEvent } from "@superset/chat/protocol";
-import { createChatStore } from "@/lib/chat/chatStore";
+import { createChatStore } from "@/lib/chat-store";
+import { memoryCacheFiles } from "@/lib/testing/memoryCacheFiles";
 import { readStoredCopy, storedCopyWriter } from "./storedCopy";
 
 function openStore() {
-	const held = new Map<string, string>();
-	const store = createChatStore(
-		{
-			read: (path) => held.get(path) ?? null,
-			write: (path, value) => held.set(path, value),
-			remove: (path) => held.delete(path),
-			list: () => [],
-			removeDirectory: () => held.clear(),
-		},
-		() => {},
-	);
+	const { files, paths } = memoryCacheFiles();
+	const store = createChatStore(files, () => {});
 	store.openAccount("ada");
-	return { store, held };
+	const write = storedCopyWriter(store);
+	const keep = (chatSessionId: string, stored: StoredChat | null) => {
+		write(chatSessionId, stored);
+		store.flush();
+	};
+	return { store, paths, keep };
 }
 
-const page = async () => {
+const page = async (text = "hi") => {
 	const stored = await loadStoredFirstPage("c1", async () => ({
 		epoch: "e1",
 		events: [4, 5].map((seq) => ({
@@ -28,7 +29,12 @@ const page = async () => {
 			event: {
 				type: "item",
 				turnId: "t1",
-				item: { id: `m${seq}`, kind: "agent_message", text: "hi" },
+				item: {
+					id: `m${seq}`,
+					kind: "agent_message",
+					text,
+					startedAtMs: seq,
+				},
 			} as DurableEvent,
 		})),
 		nextBeforeSeq: 4,
@@ -38,18 +44,19 @@ const page = async () => {
 };
 
 test("a stored chat is shown again from the device, and a fresh page replaces it whole", async () => {
-	const { store } = openStore();
+	const { store, keep } = openStore();
 	const fresh = await page();
-	storedCopyWriter(store)("c1", fresh);
+	keep("c1", fresh);
 
 	const copy = readStoredCopy("c1", store);
 	expect(copy?.snapshot).toEqual(fresh.snapshot);
+	expect(copy?.truncated).toBe(false);
 	expect(copy?.hasOlder).toBe(false);
 	expect(withLoadedOlder(fresh, copy)).toBe(fresh);
 });
 
 test("a copy that lost a pending approval's link still tells how far it goes", async () => {
-	const { store } = openStore();
+	const { store, keep } = openStore();
 	const fresh = await loadStoredFirstPage("c1", async () => ({
 		epoch: "e1",
 		events: [
@@ -61,6 +68,9 @@ test("a copy that lost a pending approval's link still tells how far it goes", a
 					item: {
 						id: "approval",
 						kind: "approval_request",
+						targetItemId: null,
+						title: "Sign in",
+						startedAtMs: 6,
 						status: "pending",
 						link: { url: "https://auth.test/" },
 					},
@@ -69,25 +79,36 @@ test("a copy that lost a pending approval's link still tells how far it goes", a
 		],
 		nextBeforeSeq: null,
 	}));
-	storedCopyWriter(store)("c1", fresh);
+	keep("c1", fresh);
 
 	const copy = readStoredCopy("c1", store);
 	expect(copy?.epoch).toBe("e1");
 	expect(copy?.snapshot.cursor).toEqual({ epoch: "e1", seq: 6 });
 });
 
+test("a copy cut to the size cap says that older messages are missing", async () => {
+	const { store, keep } = openStore();
+	const fresh = await page("x".repeat(150_000));
+	keep("c1", fresh);
+
+	const copy = readStoredCopy("c1", store);
+	expect([...(copy?.snapshot.items.keys() ?? [])]).toEqual(["m5"]);
+	expect(copy?.snapshot.cursor).toEqual(fresh.snapshot.cursor);
+	expect(copy?.truncated).toBe(true);
+	expect(copy?.hasOlder).toBe(true);
+});
+
 test("a chat the API no longer has leaves the device", async () => {
-	const { store, held } = openStore();
-	storedCopyWriter(store)("c1", await page());
-	store.flush();
-	storedCopyWriter(store)("c1", null);
-	store.flush();
-	expect(held.size).toBe(0);
+	const { paths, keep } = openStore();
+	keep("c1", await page());
+	keep("c1", null);
+	expect(paths()).toEqual([]);
 });
 
 test("a copy in another format is removed", () => {
-	const { store, held } = openStore();
-	store.write("stored", "c1", () => '{"v":0}');
+	const { store, paths } = openStore();
+	store.write("stored", "c1", null, () => '{"v":0}');
+	store.flush();
 	expect(readStoredCopy("c1", store)).toBeUndefined();
-	expect(held.size).toBe(0);
+	expect(paths()).toEqual([]);
 });

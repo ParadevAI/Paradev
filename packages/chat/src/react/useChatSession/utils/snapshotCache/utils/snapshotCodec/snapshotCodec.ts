@@ -1,12 +1,55 @@
-import type { SessionOutline, SessionSnapshot } from "../../../../../../core";
-import { emptySnapshot, outlineSnapshot } from "../../../../../../core";
-import type { Item } from "../../../../../../protocol/items";
+import { z } from "zod";
+import type { SessionSnapshot, StoredItem } from "../../../../../../core";
+import { outlineSnapshot, snapshotFromOutline } from "../../../../../../core";
+import {
+	type Cursor,
+	cursorSchema,
+	type Item,
+	isKnownItem,
+	knownItemSchema,
+	sessionStateSchema,
+	turnSchema,
+	unknownItemSchema,
+} from "../../../../../../protocol";
 
-/** Bump when a saved snapshot can no longer be read as it is written. */
-const FORMAT_VERSION = 1;
-const MAX_CHARS = 2_000_000;
+const FORMAT_VERSION = 2;
 
-type SavedSnapshot = SessionOutline & { v: number };
+/**
+ * A chat's first render reads and parses this much on its thread. In production
+ * nine chats in ten have at most 389 items, which at about 500 characters each
+ * fit whole; a longer chat keeps its newest items, many screens of them.
+ */
+const MAX_CHARS = 200_000;
+
+const savedChatSchema = z.object({
+	v: z.literal(FORMAT_VERSION),
+	outline: z.object({
+		session: sessionStateSchema.nullable(),
+		turns: z.array(turnSchema),
+		items: z.array(
+			z.object({
+				turnId: z.string(),
+				item: z.union([
+					knownItemSchema,
+					unknownItemSchema.refine((item) => !isKnownItem(item)),
+				]),
+			}),
+		),
+		cursor: cursorSchema.nullable(),
+	}),
+	reaches: cursorSchema.nullable(),
+	cut: z.boolean(),
+});
+type SavedChat = z.infer<typeof savedChatSchema>;
+
+export type DecodedSnapshot = {
+	/** Its cursor is null when the copy lacks something no later event brings back, so it cannot stream on. */
+	snapshot: SessionSnapshot;
+	/** The newest event in the copy, also when it cannot stream on from there. */
+	reaches: Cursor | null;
+	/** Older items or turns were left out to fit the cap. */
+	cut: boolean;
+};
 
 type Approval = Item & { status?: unknown; link?: unknown; detail?: unknown };
 
@@ -23,53 +66,65 @@ function losesWhatItShows(item: Item): boolean {
 	return status === "pending" && (link !== undefined || detail !== undefined);
 }
 
-/**
- * The durable part of a chat with no tool bodies, cut to its newest items; null when not even one fits.
- * The next open streams on from the cursor, so a copy that lost what no event brings back has none.
- */
+/** The durable part of a chat with no tool bodies, in at most `maxChars`; null when not even its newest item fits. */
 export function encodeSnapshot(
 	snapshot: SessionSnapshot,
 	maxChars = MAX_CHARS,
 ): string | null {
 	const outline = outlineSnapshot(snapshot);
-	const session = JSON.stringify(outline.session);
-	const turnsWithItems = new Set(outline.items.map(({ turnId }) => turnId));
-	const keptTurns = new Set(
-		outline.turns.map(({ id }) => id).filter((id) => !turnsWithItems.has(id)),
-	);
-	const items: string[] = [];
-	let room = maxChars - session.length;
+	const empty: SavedChat = {
+		v: FORMAT_VERSION,
+		outline: { ...outline, turns: [], items: [] },
+		reaches: outline.cursor,
+		cut: false,
+	};
+	let room = maxChars - JSON.stringify(empty).length;
+	const fits = (...added: unknown[]) => {
+		room -= JSON.stringify(added).length;
+		return room >= 0;
+	};
+
+	const items: StoredItem[] = [];
+	const keptTurns = new Set<string>();
 	for (const { item, turnId } of outline.items.reverse()) {
-		const text = JSON.stringify({ item: savedItem(item), turnId });
-		room -= text.length;
-		if (!keptTurns.has(turnId))
-			room -= JSON.stringify(snapshot.turns.get(turnId) ?? null).length;
-		if (room < 0) break;
-		items.push(text);
+		const stored = { item: savedItem(item), turnId };
+		const turn = keptTurns.has(turnId) ? null : snapshot.turns.get(turnId);
+		if (!(turn ? fits(stored, turn) : fits(stored))) break;
+		items.push(stored);
 		keptTurns.add(turnId);
 	}
 	if (items.length === 0) return null;
-	const whole =
-		items.length === outline.items.length &&
-		!outline.items.some(({ item }) => losesWhatItShows(item));
-	const cursor = JSON.stringify(whole ? outline.cursor : null);
-	const turns = JSON.stringify(
-		outline.turns.filter(({ id }) => keptTurns.has(id)),
-	);
-	return `{"v":${FORMAT_VERSION},"session":${session},"cursor":${cursor},"turns":${turns},"items":[${items.reverse().join(",")}]}`;
+
+	const turnsWithItems = new Set(outline.items.map(({ turnId }) => turnId));
+	for (const turn of [...outline.turns].reverse()) {
+		if (turnsWithItems.has(turn.id)) continue;
+		if (!fits(turn)) break;
+		keptTurns.add(turn.id);
+	}
+
+	const turns = outline.turns.filter(({ id }) => keptTurns.has(id));
+	const cut =
+		items.length < outline.items.length || turns.length < outline.turns.length;
+	const canStreamOn =
+		!cut && !outline.items.some(({ item }) => losesWhatItShows(item));
+	const saved: SavedChat = {
+		...empty,
+		outline: {
+			...outline,
+			turns,
+			items: items.reverse(),
+			cursor: canStreamOn ? outline.cursor : null,
+		},
+		cut,
+	};
+	return JSON.stringify(saved);
 }
 
-export function decodeSnapshot(text: string): SessionSnapshot | null {
+/** Null for a text this version of the app did not write, or cannot show. */
+export function decodeSnapshot(text: string): DecodedSnapshot | null {
 	try {
-		const saved = JSON.parse(text) as SavedSnapshot;
-		if (saved.v !== FORMAT_VERSION) return null;
-		return {
-			...emptySnapshot(),
-			session: saved.session,
-			cursor: saved.cursor,
-			turns: new Map(saved.turns.map((turn) => [turn.id, turn])),
-			items: new Map(saved.items.map((stored) => [stored.item.id, stored])),
-		};
+		const { outline, reaches, cut } = savedChatSchema.parse(JSON.parse(text));
+		return { snapshot: snapshotFromOutline(outline), reaches, cut };
 	} catch {
 		return null;
 	}

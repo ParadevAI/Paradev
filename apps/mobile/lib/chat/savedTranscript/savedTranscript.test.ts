@@ -52,7 +52,7 @@ function savedChat() {
 				return { close: () => {}, cursor: () => null };
 			},
 		} as unknown as SessionClient,
-		(_sessionId, encode) => {
+		(_sessionId, _version, encode) => {
 			kept = encode();
 		},
 	);
@@ -69,7 +69,7 @@ function savedChat() {
 		saved: () => {
 			kept = null;
 			saveOpenChats();
-			const snapshot = kept === null ? null : decodeSnapshot(kept);
+			const snapshot = kept === null ? null : decodeSnapshot(kept)?.snapshot;
 			return (
 				snapshot && {
 					texts: [...snapshot.items.values()].map(

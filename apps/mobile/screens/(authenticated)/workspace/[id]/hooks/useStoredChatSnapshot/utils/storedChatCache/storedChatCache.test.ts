@@ -9,7 +9,8 @@ import {
 } from "@superset/chat/core";
 import type { DurableEvent } from "@superset/chat/protocol";
 import { QueryClient } from "@tanstack/react-query";
-import { createChatStore } from "@/lib/chat/chatStore";
+import { createChatStore } from "@/lib/chat-store";
+import { memoryCacheFiles } from "@/lib/testing/memoryCacheFiles";
 import { readStoredCopy, storedCopyWriter } from "../storedCopy";
 import {
 	loadNewestIntoCache,
@@ -224,21 +225,15 @@ test("reaching the top during the full read waits for it instead of reading the 
 
 /** The files of one signed-in device. */
 function openDevice() {
-	const files = new Map<string, string>();
-	const store = createChatStore(
-		{
-			read: (path) => files.get(path) ?? null,
-			write: (path, value) => files.set(path, value),
-			remove: (path) => files.delete(path),
-			list: () => [],
-			removeDirectory: () => files.clear(),
-		},
-		() => {},
-	);
+	const store = createChatStore(memoryCacheFiles().files, () => {});
 	store.openAccount("ada");
+	const write = storedCopyWriter(store);
 	return {
 		copy: () => readStoredCopy("s1", store) as StoredChat,
-		keep: storedCopyWriter(store),
+		keep: (chatSessionId: string, stored: StoredChat | null) => {
+			write(chatSessionId, stored);
+			store.flush();
+		},
 	};
 }
 

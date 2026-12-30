@@ -33,7 +33,7 @@ describe("snapshotCache with a storage", () => {
 		const saved = new Map<string, string>();
 		setSnapshotStorage({
 			read: (id) => saved.get(id) ?? null,
-			write: (id, encode) => {
+			write: (id, _version, encode) => {
 				const text = encode();
 				if (text !== null) saved.set(id, text);
 			},

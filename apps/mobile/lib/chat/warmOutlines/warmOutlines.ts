@@ -5,7 +5,6 @@ type Outline = ReturnType<SessionClient["getOutline"]>;
 
 const underWay = new Map<string, Outline>();
 
-/** Loads a chat's transcript before its screen mounts. */
 export async function warmOutline(client: SessionClient): Promise<void> {
 	const { sessionId } = client;
 	const outline = client.getOutline();

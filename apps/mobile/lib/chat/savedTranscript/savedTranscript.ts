@@ -8,6 +8,7 @@ import {
 	type Cursor,
 	type DurableEnvelope,
 	isDurableEnvelope,
+	serializeCursor,
 } from "@superset/chat/protocol";
 import { cachedSnapshot, encodeSnapshot } from "@superset/chat/react";
 
@@ -35,7 +36,11 @@ function subjectOf({ event }: DurableEnvelope): string {
 /** `client`, with the transcript it loads and streams handed to `write`. */
 export function withSavedTranscript(
 	client: SessionClient,
-	write: (sessionId: string, encode: () => string | null) => void,
+	write: (
+		sessionId: string,
+		version: string | null,
+		encode: () => string | null,
+	) => void,
 ): SessionClient {
 	const { sessionId } = client;
 	/** What the streamed envelopes go on top of; null while events can be missing between the two. */
@@ -49,7 +54,11 @@ export function withSavedTranscript(
 		if (!loaded) return;
 		const base = loaded;
 		const envelopes = [...streamed.values()];
-		write(sessionId, () => {
+		const newest = envelopes
+			.map(({ cursor }) => cursor)
+			.filter((cursor) => isAfter(cursor, base.cursor))
+			.reduce((a, b) => (a && a.seq > b.seq ? a : b), base.cursor);
+		write(sessionId, newest && serializeCursor(newest), () => {
 			const snapshot = base.read();
 			return encodeSnapshot(
 				reduceMany(

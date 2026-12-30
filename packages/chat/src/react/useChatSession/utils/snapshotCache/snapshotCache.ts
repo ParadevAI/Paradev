@@ -1,12 +1,20 @@
 import type { SessionSnapshot } from "../../../../core";
+import { serializeCursor } from "../../../../protocol";
 import { decodeSnapshot, encodeSnapshot } from "./utils/snapshotCodec";
 
 /** Keeps snapshots past the app's life. With none set, the cache is memory only. */
 export type SnapshotStorage = {
 	/** Synchronous, so a chat's first render has it. */
 	read(sessionId: string): string | null;
-	/** `encode` may run later; null means nothing of the chat can be kept. */
-	write(sessionId: string, encode: () => string | null): void;
+	/**
+	 * `encode` may run later; null means nothing of the chat can be kept. A
+	 * snapshot with the same `version` as the last one has the same content.
+	 */
+	write(
+		sessionId: string,
+		version: string | null,
+		encode: () => string | null,
+	): void;
 	remove(sessionId: string): void;
 };
 
@@ -30,8 +38,8 @@ export function cachedSnapshot(sessionId: string): SessionSnapshot | undefined {
 		storage.remove(sessionId);
 		return undefined;
 	}
-	holdSnapshot(sessionId, saved);
-	return saved;
+	holdSnapshot(sessionId, saved.snapshot);
+	return saved.snapshot;
 }
 
 export function cacheSnapshot(
@@ -39,7 +47,8 @@ export function cacheSnapshot(
 	snapshot: SessionSnapshot,
 ): void {
 	holdSnapshot(sessionId, snapshot);
-	storage?.write(sessionId, () => encodeSnapshot(snapshot));
+	const version = snapshot.cursor && serializeCursor(snapshot.cursor);
+	storage?.write(sessionId, version, () => encodeSnapshot(snapshot));
 }
 
 function holdSnapshot(sessionId: string, snapshot: SessionSnapshot): void {
