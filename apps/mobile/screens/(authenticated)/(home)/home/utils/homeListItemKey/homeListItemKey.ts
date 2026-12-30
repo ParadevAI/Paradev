@@ -14,6 +14,10 @@ export function homeListItemKey(item: HomeListItem): string {
 			return `label:${item.key}`;
 		case "cloudRow":
 			return `cloud:${item.row.id}`;
+		case "projectGroupHeader":
+			return `project-group:${item.groupId ?? "ungrouped"}`;
+		case "projectGroupEmpty":
+			return `project-group-empty:${item.groupId}`;
 		default:
 			return "host-offline";
 	}
