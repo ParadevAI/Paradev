@@ -39,6 +39,15 @@ export function AddTabMenu({
 	const { i18n } = useLingui();
 	return (
 		<>
+			{onAddChat && (
+				<DropdownMenuItem className="gap-2" onClick={onAddChat}>
+					<LuMessageSquare className="size-4" />
+					<span>
+						<Trans>Chat</Trans>
+					</span>
+					<HotkeyMenuShortcut hotkeyId="NEW_CHAT" />
+				</DropdownMenuItem>
+			)}
 			<DropdownMenuItem
 				className="gap-2"
 				onClick={() => runAfterClose(onAddTerminal)}
@@ -49,15 +58,6 @@ export function AddTabMenu({
 				</span>
 				<HotkeyMenuShortcut hotkeyId="NEW_GROUP" />
 			</DropdownMenuItem>
-			{onAddChat && (
-				<DropdownMenuItem className="gap-2" onClick={onAddChat}>
-					<LuMessageSquare className="size-4" />
-					<span>
-						<Trans>Chat</Trans>
-					</span>
-					<HotkeyMenuShortcut hotkeyId="NEW_CHAT" />
-				</DropdownMenuItem>
-			)}
 			{onAddBrowser && (
 				<DropdownMenuItem className="gap-2" onClick={onAddBrowser}>
 					<TbWorld className="size-4" />
