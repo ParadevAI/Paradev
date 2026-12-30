@@ -1,6 +1,7 @@
 import type { HostDb } from "../db";
 import {
 	getTerminalAgentBindingSessionId,
+	isTerminalAgentBindingLive,
 	markTerminalAgentBindingEnded,
 } from "./persistence.ts";
 
@@ -22,9 +23,10 @@ export interface DaemonLossSweepCandidate {
  * bindings whose session it no longer owns. Total wait stays well inside the
  * death-gasp upgrade window.
  *
- * No answer marks nothing: a stalled host gets none from a daemon that still
- * runs, and an idle agent sends no event to undo a wrong mark. If the ptys did
- * die, the reaper marks them once a daemon answers without them.
+ * No answer leaves live agents to the reaper: a stalled host gets none from a
+ * daemon that still runs, and an idle agent sends no event to undo a wrong
+ * mark. An agent that already detached is still marked, because the reaper runs
+ * after the death-gasp window closes.
  */
 export async function sweepAgentBindingsAfterDaemonLoss(args: {
 	candidates: DaemonLossSweepCandidate[];
@@ -74,14 +76,13 @@ export async function sweepAgentBindingsAfterDaemonLoss(args: {
 	}
 	if (alive === null) {
 		console.warn(
-			`[terminal-agents] no daemon answered after ${attempts} probes; leaving ${args.candidates.length} agent binding(s) to the reaper`,
+			`[terminal-agents] no daemon answered after ${attempts} probes; leaving live agents to the reaper`,
 			lastProbeError,
 		);
-		return;
 	}
 
 	for (const candidate of args.candidates) {
-		if (alive.has(candidate.terminalId)) continue;
+		if (alive?.has(candidate.terminalId)) continue;
 		const expected = expectedSessionIds.get(candidate.terminalId);
 		if (expected === undefined) continue;
 		try {
@@ -90,6 +91,12 @@ export async function sweepAgentBindingsAfterDaemonLoss(args: {
 				candidate.terminalId,
 			);
 			if (current !== expected) continue;
+			if (
+				alive === null &&
+				isTerminalAgentBindingLive(candidate.db, candidate.terminalId)
+			) {
+				continue;
+			}
 			markTerminalAgentBindingEnded(
 				candidate.db,
 				candidate.terminalId,

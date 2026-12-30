@@ -8,7 +8,10 @@ import type { HostDb } from "../db";
 import * as schema from "../db/schema";
 import { terminalAgentBindings, terminalSessions } from "../db/schema";
 import { sweepAgentBindingsAfterDaemonLoss } from "./daemon-loss-sweep";
-import { findResumeCandidateBinding } from "./persistence";
+import {
+	findResumeCandidateBinding,
+	markTerminalAgentBindingEnded,
+} from "./persistence";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
 
@@ -61,7 +64,7 @@ describe("sweepAgentBindingsAfterDaemonLoss", () => {
 		expect(findResumeCandidateBinding(db, "ws-1", "t-adopted")).toBeUndefined();
 	});
 
-	it("marks nothing when no daemon answers", async () => {
+	it("leaves a live agent alone when no daemon answers", async () => {
 		const db = createTestDb();
 		seed(db, "t1");
 
@@ -84,6 +87,21 @@ describe("sweepAgentBindingsAfterDaemonLoss", () => {
 			.where(eq(terminalAgentBindings.terminalId, "t1"))
 			.get();
 		expect(row?.endedAt).toBeNull();
+	});
+
+	it("keeps an agent resumable when it detached as the daemon died", async () => {
+		const db = createTestDb();
+		seed(db, "t1");
+		markTerminalAgentBindingEnded(db, "t1", "detached");
+
+		await sweepAgentBindingsAfterDaemonLoss({
+			candidates: [{ terminalId: "t1", db }],
+			listAliveSessionIds: async () => null,
+			attempts: 1,
+			delayMs: 1,
+		});
+
+		expect(findResumeCandidateBinding(db, "ws-1", "t1")).toBeDefined();
 	});
 
 	it("skips a binding whose session changed during the sweep delay", async () => {

@@ -144,6 +144,18 @@ export function getTerminalAgentBindingSessionId(
 	return row?.agentSessionId ?? undefined;
 }
 
+export function isTerminalAgentBindingLive(
+	db: HostDb,
+	terminalId: string,
+): boolean {
+	const row = db
+		.select({ endedAt: terminalAgentBindings.endedAt })
+		.from(terminalAgentBindings)
+		.where(eq(terminalAgentBindings.terminalId, terminalId))
+		.get();
+	return row?.endedAt === null;
+}
+
 /**
  * A dead terminal's binding is resumable when: agent session id captured and
  * the terminal died under the agent ("terminal-exited") rather than the agent
