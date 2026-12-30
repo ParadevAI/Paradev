@@ -76,6 +76,7 @@ interface WorkspaceMenuItemsProps {
 	groupItems?: ReactNode;
 	/** Items right after Move, with their own separator. */
 	afterMoveItems?: ReactNode;
+	showMoveSeparator?: boolean;
 	showDeleteHotkey?: boolean;
 }
 
@@ -89,6 +90,7 @@ export function WorkspaceMenuItems({
 	openInItem,
 	groupItems,
 	afterMoveItems,
+	showMoveSeparator = true,
 	showDeleteHotkey = false,
 }: WorkspaceMenuItemsProps) {
 	const { Item, Separator, Sub, SubTrigger, SubContent, Shortcut } = parts;
@@ -188,7 +190,7 @@ export function WorkspaceMenuItems({
 			{groupItems}
 			{move && (
 				<>
-					<Separator />
+					{showMoveSeparator && <Separator />}
 					<WorkspaceMoveMenu
 						parts={parts}
 						workspace={move.workspace}

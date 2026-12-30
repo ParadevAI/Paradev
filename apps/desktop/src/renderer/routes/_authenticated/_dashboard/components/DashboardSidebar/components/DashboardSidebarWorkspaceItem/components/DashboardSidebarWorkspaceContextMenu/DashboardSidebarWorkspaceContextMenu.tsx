@@ -67,7 +67,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 }: DashboardSidebarWorkspaceContextMenuProps) {
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 	const { setContextMenuOpen } = useDashboardSidebarHoverActions();
-	const canJoinGroup = projectId !== null || isSessionWorkspace;
 	const {
 		workspaceId,
 		isLocalWorkspace,
@@ -77,6 +76,8 @@ export function DashboardSidebarWorkspaceContextMenu({
 		hasPullRequest,
 		...actions
 	} = rest;
+	const showGroupActions =
+		!isPinned && (projectId !== null || isSessionWorkspace);
 
 	return (
 		<ContextMenu onOpenChange={setContextMenuOpen}>
@@ -98,12 +99,13 @@ export function DashboardSidebarWorkspaceContextMenu({
 						onRename: onRename && (() => runAfterClose(onRename)),
 					}}
 					move={move}
+					showMoveSeparator={!showGroupActions}
 					showDeleteHotkey={showDeleteHotkey}
 					groupItems={
 						// Group actions change placement (sectionId/tabOrder), which a
 						// pinned row doesn't show; the change would only appear on unpin.
 						<>
-							{!isPinned && canJoinGroup && (
+							{showGroupActions && (
 								<>
 									<ContextMenuSeparator />
 									<ContextMenuItem onSelect={onCreateSection}>
