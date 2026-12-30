@@ -74,10 +74,6 @@ const PRODUCT_LINKS: FooterLink[] = [
 		href: "/#features",
 		label: <Trans>Features</Trans>,
 	},
-	{
-		href: "/#security",
-		label: <Trans>Security</Trans>,
-	},
 	{ href: "/mcp-install", label: "MCP" },
 	{
 		href: "/marketplace",
@@ -205,10 +201,10 @@ export function Footer({
 
 	return (
 		<footer
-			className={`paper relative flex flex-col border-t border-border bg-background ${isAdLanding ? "pt-16" : ""}`}
+			className={`paper relative flex flex-col bg-background ${isAdLanding ? "border-border border-t pt-16" : ""}`}
 		>
 			{!isAdLanding && (
-				<div className="mb-14 flex items-center border-border border-b sm:mb-20">
+				<div className="flex items-center">
 					{barePath === "/land/black-friday" ? (
 						<BlackFridayCTA />
 					) : (
@@ -221,10 +217,11 @@ export function Footer({
 				whileInView={{ opacity: 1 }}
 				viewport={{ once: true }}
 				transition={{ duration: 0.5 }}
-				className="mx-auto w-full max-w-7xl px-6 pb-10 sm:px-8"
+				className="mx-auto w-full max-w-7xl px-5 pb-10 sm:px-8"
 			>
-				<div className="grid grid-cols-2 gap-x-10 gap-y-12 md:grid-cols-[auto_auto_auto] md:justify-between md:gap-x-16 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] xl:gap-x-20">
-					<div className="col-span-2 flex flex-col gap-6 md:col-span-3 md:flex-row md:items-center md:gap-10 lg:col-span-1 lg:flex-col lg:items-start lg:gap-6">
+				{!isAdLanding && <hr className="mb-12 border-border" />}
+				<div className="grid grid-cols-2 gap-x-10 gap-y-12 md:grid-cols-[auto_auto_auto_auto] md:justify-between lg:grid-cols-[minmax(0,1fr)_repeat(4,auto)] lg:gap-x-14 xl:gap-x-[4.5rem]">
+					<div className="col-span-2 flex flex-col gap-6 md:col-span-4 md:flex-row md:items-center md:gap-10 lg:col-span-1 lg:flex-col lg:items-start lg:gap-6">
 						<Link
 							href="/"
 							className="inline-block w-max text-foreground transition-colors hover:text-foreground/80"
@@ -291,11 +288,12 @@ export function Footer({
 						links={PRODUCT_LINKS}
 						split
 					/>
-					<FooterColumn title={<Trans>Company</Trans>} links={COMPANY_LINKS} />
 					<FooterColumn
 						title={<Trans>Resources</Trans>}
 						links={RESOURCE_LINKS}
 					/>
+					<FooterColumn title={<Trans>Company</Trans>} links={COMPANY_LINKS} />
+					<FooterColumn title={<Trans>Legal</Trans>} links={LEGAL_LINKS} />
 				</div>
 
 				<div className="mt-12 flex flex-col gap-4 border-t [@media(max-height:800px)]:mt-8 border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -305,16 +303,7 @@ export function Footer({
 						</p>
 						<FooterLanguageSwitcher locale={locale} />
 					</div>
-					<ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
-						{LEGAL_LINKS.map((link) => (
-							<li key={link.href}>
-								<FooterLinkItem link={link} />
-							</li>
-						))}
-						<li>
-							<CookieSettingsButton />
-						</li>
-					</ul>
+					<CookieSettingsButton />
 				</div>
 			</m.div>
 		</footer>
@@ -334,13 +323,11 @@ function FooterColumn({
 		<div
 			className={`flex flex-col gap-4 ${split ? "col-span-2 md:col-span-1" : ""}`}
 		>
-			<p className="font-mono text-xs tracking-wider uppercase text-foreground">
-				{title}
-			</p>
+			<p className="text-sm text-foreground">{title}</p>
 			<ul
 				className={
 					split
-						? "grid grid-flow-col grid-cols-2 gap-x-10 gap-y-2 md:gap-x-16"
+						? "grid grid-flow-col grid-cols-2 gap-x-10 gap-y-2 md:gap-x-10"
 						: "flex flex-col gap-2"
 				}
 				style={

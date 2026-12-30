@@ -1,113 +1,104 @@
 "use client";
 
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import { Smartphone } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FaApple, FaGooglePlay } from "react-icons/fa";
-import { track } from "@/lib/analytics";
+import { Check, Github } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
 import { DownloadButton } from "../DownloadButton";
+import { EmberDot } from "../EmberDot";
+import { MergeChip } from "../MergeChip";
+import { Panel } from "../Panel";
+import { TrackedLink } from "../TrackedLink";
 import { WaitlistModal } from "../WaitlistModal";
-import { FactoryScene } from "./components/FactoryScene";
+import { CustomerLogos } from "./components/CustomerLogos";
 
 export function HeroSection() {
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
-	const [deviceStore, setDeviceStore] = useState<
-		"app_store" | "google_play" | null
-	>(null);
-
-	useEffect(() => {
-		const isIOS =
-			/iphone|ipad|ipod/i.test(navigator.userAgent) ||
-			(/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-		if (isIOS) setDeviceStore("app_store");
-		else if (/android/i.test(navigator.userAgent))
-			setDeviceStore("google_play");
-	}, []);
-	const { t, i18n } = useLingui();
 
 	return (
 		<>
-			<section className="pt-14 md:pt-[4.75rem]">
-				<div className="mx-auto grid max-w-7xl items-start gap-x-14 gap-y-5 px-5 sm:px-8 lg:grid-cols-[1fr_32%] lg:gap-y-6">
-					<p className="col-span-full flex items-center gap-2.5 text-sm text-muted-foreground tracking-[-0.01em]">
-						<span
-							aria-hidden
-							className="grid size-[17px] shrink-0 grid-cols-2 gap-px"
+			<section className="relative overflow-x-clip">
+				<div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:min-h-[50rem]">
+					<div className="relative z-10 pt-14 lg:pt-[7.25rem]">
+						<p className="mb-5 flex items-center gap-3 text-sm">
+							Paradev
+							<span aria-hidden className="h-3.5 w-px bg-border" />
+							<span className="text-muted-foreground">
+								<Trans>Open-source agent orchestration</Trans>
+							</span>
+						</p>
+						<h1 className="max-w-[9.5em] text-balance text-[clamp(2.75rem,5.07vw,4.5625rem)] leading-[1.03] tracking-[-0.048em] lg:max-w-[7.15em]">
+							<Trans>Build your own self-improving software factory</Trans>
+						</h1>
+						<p
+							id="hero-subheadline"
+							className="mt-6 max-w-[25rem] text-pretty text-lg leading-normal tracking-[-0.012em] text-muted-foreground"
 						>
-							<span className="rounded-[2px] bg-sun" />
-							<span className="rounded-[1px] bg-cobalt [mask:conic-gradient(black_0_0)_0_0/43%_43%_space]" />
-							<span className="rounded-[2px] bg-[#fd8831]" />
-							<span className="rounded-[2px] bg-[#6ac956]" />
-						</span>
-						<Trans>Open-source agent orchestration</Trans>
-					</p>
-					<h1 className="text-balance text-[clamp(min(10.5vw,3rem),4.8vw,4rem)] max-w-[15ch] leading-[1.015] font-normal tracking-[-0.05em] [overflow-wrap:anywhere]">
-						<Trans>Build your software factory</Trans>
-					</h1>
-					<p
-						id="hero-subheadline"
-						className="max-w-xl text-pretty text-lg leading-[1.55] text-muted-foreground tracking-[-0.012em] lg:pt-2"
-					>
-						<Trans>
-							<span className="text-foreground">
-								Run Claude Code and Codex in parallel.
-							</span>{" "}
-							Review their changes and track how much you spend per merged pull
-							request.
-						</Trans>
-					</p>
-					<div className="col-span-full flex flex-wrap items-center gap-2 sm:mt-2">
-						<DownloadButton
-							source="hero"
-							onJoinWaitlist={() => setIsWaitlistOpen(true)}
-						/>
-						<Link
-							href={
-								deviceStore === "app_store"
-									? COMPANY.APP_STORE_URL
-									: deviceStore === "google_play"
-										? COMPANY.PLAY_STORE_URL
-										: i18n.locale === "en"
-											? "/mobile"
-											: `/${i18n.locale}/mobile`
-							}
-							onClick={() =>
-								deviceStore
-									? track("mobile_store_clicked", {
-											store: deviceStore,
-											source: "hero",
-										})
-									: track("mobile_page_clicked", { source: "hero" })
-							}
-							aria-label={t({
-								message: "Paradev for iPhone, iPad, and Android",
-							})}
-							className="site-button site-button-secondary aspect-square px-0 min-[500px]:hidden"
-						>
-							{deviceStore === "google_play" ? (
-								<FaGooglePlay aria-hidden className="size-4" />
-							) : deviceStore === "app_store" ? (
-								<FaApple aria-hidden className="size-5" />
-							) : (
-								<Smartphone aria-hidden className="size-4" />
-							)}
-						</Link>
-						<Link
-							href={
-								i18n.locale === "en"
-									? "/enterprise"
-									: `/${i18n.locale}/enterprise`
-							}
-							onClick={() => track("contact_sales_clicked", { source: "hero" })}
-							className="site-button site-button-secondary max-sm:px-3"
-						>
-							<Trans>Contact sales</Trans>
-						</Link>
+							<Trans>
+								<span className="text-foreground">
+									Run hundreds of agents on any model.
+								</span>{" "}
+								Every finished piece of work feeds the next one, and nothing
+								ships until you say so.
+							</Trans>
+						</p>
+						<div className="mt-7 flex flex-wrap items-center gap-2.5">
+							<DownloadButton
+								source="hero"
+								onJoinWaitlist={() => setIsWaitlistOpen(true)}
+							/>
+							<TrackedLink
+								href={COMPANY.GITHUB_URL}
+								event="github_clicked"
+								properties={{ source: "hero" }}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="site-button site-button-secondary"
+							>
+								<Github
+									aria-hidden
+									strokeWidth={1.5}
+									className="size-[0.9375rem]"
+								/>
+								<Trans>Star on GitHub</Trans>
+							</TrackedLink>
+						</div>
 					</div>
+					<Image
+						src="/vision/factory/tower.webp"
+						alt=""
+						width={1672}
+						height={1713}
+						preload
+						unoptimized
+						className="pointer-events-none mx-auto mt-6 h-auto w-full max-w-[34rem] select-none lg:absolute lg:top-1.5 lg:left-[calc(50%-11.5rem)] lg:mt-0 lg:w-[min(58vw,52.25rem)] lg:max-w-none"
+					/>
+					<Panel className="absolute top-[6.75rem] right-8 z-10 hidden min-w-[14.625rem] px-3.5 whitespace-nowrap pt-3.5 pb-3 xl:block">
+						<div aria-hidden>
+							<div className="flex items-center justify-between text-[0.8125rem]">
+								<span className="flex items-center gap-2 text-ember-ink">
+									<EmberDot />
+									<Trans>Waiting for you</Trans>
+								</span>
+								<span className="font-mono text-xs text-muted-foreground">
+									#484
+								</span>
+							</div>
+							<p className="mt-2 mb-2.5">Keep what they typed</p>
+							<div className="flex items-center justify-between gap-4">
+								<span className="flex items-center gap-1.5 text-[0.8125rem] text-leaf">
+									<Check strokeWidth={1.5} className="size-3.5" />
+									<Trans>5 checks passed</Trans>
+								</span>
+								<MergeChip />
+							</div>
+						</div>
+					</Panel>
 				</div>
-				<FactoryScene />
+				<div className="relative mx-auto max-w-7xl px-5 pt-10 pb-10 sm:px-8 lg:pt-0">
+					<CustomerLogos />
+				</div>
 			</section>
 			<WaitlistModal
 				isOpen={isWaitlistOpen}

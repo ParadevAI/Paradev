@@ -7,15 +7,15 @@ import {
 	HomeWebPageJsonLd,
 	ServiceJsonLd,
 } from "@/components/JsonLd";
-import { BuildingBlocks } from "./components/BuildingBlocks";
+import { AgentsSection } from "./components/AgentsSection";
+import { AppSection } from "./components/AppSection";
+import { DevsSection } from "./components/DevsSection";
 import { FAQ_ITEMS, FAQSection } from "./components/FAQSection";
-import { FactoryScore } from "./components/FactoryScore";
-import { FeaturesSection } from "./components/FeaturesSection";
 import { HeroSection } from "./components/HeroSection";
-import { HowItWorksSection } from "./components/HowItWorksSection";
-import { MobileSection } from "./components/MobileSection";
-import { SecuritySection } from "./components/SecuritySection";
-import { TrustedBySection } from "./components/TrustedBySection";
+import { OpenSourceSection } from "./components/OpenSourceSection";
+import { ReviewSection } from "./components/ReviewSection";
+import { StatsSection } from "./components/StatsSection";
+import { UseCasesSection } from "./components/UseCasesSection";
 import { WallOfLoveSection } from "./components/WallOfLoveSection";
 import { WebMcpTools } from "./components/WebMcpTools";
 
@@ -42,14 +42,14 @@ export default async function Home() {
 			<ServiceJsonLd />
 			<WebMcpTools />
 			<HeroSection />
-			<TrustedBySection />
-			<HowItWorksSection />
-			<FactoryScore />
-			<FeaturesSection />
-			<BuildingBlocks />
-			<MobileSection />
+			<StatsSection />
+			<AppSection />
+			<DevsSection />
+			<UseCasesSection />
+			<ReviewSection />
+			<AgentsSection />
 			<WallOfLoveSection />
-			<SecuritySection />
+			<OpenSourceSection />
 			<FAQSection />
 		</main>
 	);

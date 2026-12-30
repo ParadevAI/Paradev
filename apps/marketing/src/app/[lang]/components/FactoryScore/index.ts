@@ -1,1 +1,0 @@
-export { FactoryScore } from "./FactoryScore";

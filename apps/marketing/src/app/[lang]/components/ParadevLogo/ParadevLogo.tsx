@@ -1,13 +1,10 @@
 import { BRAND } from "@superset/shared/brand";
-import Image from "next/image";
-import styles from "./ParadevLogo.module.css";
+import { ParadevMark } from "../ParadevMark";
 
 export function ParadevLogo() {
 	return (
-		<span className="inline-flex items-center gap-1.5 text-xl font-[550] leading-none tracking-[-0.055em] text-ink">
-			<span className={styles.mark}>
-				<Image src="/vision/paradev-block.svg" alt="" width={27} height={27} />
-			</span>
+		<span className="inline-flex items-center gap-2 text-lg font-medium leading-none tracking-[-0.03em] text-foreground">
+			<ParadevMark className="h-[1.1875rem] w-auto" />
 			{BRAND.NAME}
 		</span>
 	);

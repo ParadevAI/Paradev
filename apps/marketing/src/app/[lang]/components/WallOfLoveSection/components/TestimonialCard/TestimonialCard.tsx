@@ -5,34 +5,43 @@ import type { Testimonial } from "../../constants";
 
 export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 	const [showOriginal, setShowOriginal] = useState(false);
+	const [avatarFailed, setAvatarFailed] = useState(false);
 
 	return (
-		<article className="relative flex h-full flex-col rounded-2xl bg-muted/75 p-6 ring-1 ring-inset ring-foreground/5 transition-colors hover:bg-muted">
+		<article className="relative flex min-h-[21.875rem] h-full flex-col rounded-[14px] border border-border bg-muted p-6 transition-colors hover:bg-[#efede7]">
 			<a
 				href={testimonial.url}
 				target="_blank"
 				rel="noopener noreferrer"
 				draggable={false}
-				className="flex flex-1 flex-col justify-between gap-6 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand"
+				className="flex flex-1 flex-col gap-6 after:absolute after:inset-0 after:rounded-[14px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand"
 			>
-				<p className="whitespace-pre-line text-base leading-relaxed tracking-[-0.012em] [overflow-wrap:anywhere]">
-					{showOriginal ? testimonial.originalContent : testimonial.content}
-				</p>
-				<div className="flex items-start gap-3">
+				{avatarFailed ? (
+					<span
+						aria-hidden
+						className="grid size-11 place-items-center rounded-full bg-foreground/8"
+					>
+						{testimonial.author[0]}
+					</span>
+				) : (
 					<Image
 						src={testimonial.avatar}
 						alt=""
-						width={40}
-						height={40}
+						width={44}
+						height={44}
 						draggable={false}
-						className="size-10 rounded-full object-cover"
+						onError={() => setAvatarFailed(true)}
+						className="size-11 rounded-full object-cover"
 					/>
-					<div className="min-w-0 flex-1 text-sm">
-						<div className="font-medium">{testimonial.author}</div>
-						<span className="text-muted-foreground">
-							{testimonial.role ?? testimonial.handle}
-						</span>
-					</div>
+				)}
+				<p className="mt-auto line-clamp-6 whitespace-pre-line text-[1.3125rem] leading-[1.38] tracking-[-0.022em] [overflow-wrap:anywhere]">
+					{showOriginal ? testimonial.originalContent : testimonial.content}
+				</p>
+				<div className="text-sm">
+					<div>{testimonial.author}</div>
+					<span className="text-muted-foreground">
+						{testimonial.role ?? testimonial.handle}
+					</span>
 				</div>
 			</a>
 			{testimonial.originalContent && (

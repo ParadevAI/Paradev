@@ -14,48 +14,50 @@ export function CTASection() {
 
 	return (
 		<>
-			<section className="w-full bg-[#141414] text-paper [--background:#141414] [--card:#232323] [--foreground:#fbfbf9] [--brand:#87cae3]">
-				<div className="mx-auto grid max-w-[92rem] grid-cols-2 items-center justify-items-center gap-4 px-5 pt-16 pb-8 md:grid-cols-[1fr_1.6fr_1fr] md:gap-6 md:px-8 md:py-16">
-					<Image
-						alt=""
-						src="/vision/blocks/queue.webp"
-						width={432}
-						height={400}
-						unoptimized
-						className="h-auto w-full max-w-[22rem]"
-					/>
-					<div className="flex flex-col items-center gap-7 text-center max-md:-order-1 max-md:col-span-2 max-md:pb-4">
-						<h2 className="display-heading">
-							<Trans>Put your agents to work.</Trans>
-						</h2>
-						<div className="flex flex-wrap items-center justify-center gap-2">
-							<DownloadButton
-								source="footer"
-								onJoinWaitlist={() => setIsWaitlistOpen(true)}
-							/>
-							<Link
-								href={
-									i18n.locale === "en"
-										? "/enterprise"
-										: `/${i18n.locale}/enterprise`
-								}
-								className="site-button site-button-secondary"
-								onClick={() =>
-									track("contact_sales_clicked", { source: "footer" })
-								}
-							>
-								<Trans>Contact sales</Trans>
-							</Link>
-						</div>
+			<section className="relative mx-auto w-full max-w-7xl overflow-x-clip px-5 pt-24 pb-14 sm:px-8 lg:pt-[11.875rem] lg:pb-[9.375rem]">
+				<Image
+					alt=""
+					src="/vision/factory/gate.webp"
+					width={1100}
+					height={1000}
+					unoptimized
+					className="pointer-events-none ml-auto h-auto w-full max-w-[26rem] select-none max-lg:mb-4 lg:absolute lg:top-[8.125rem] lg:-right-12 lg:w-[48%] lg:max-w-[38.5rem]"
+				/>
+				<div className="relative">
+					<p className="mb-3.5 text-sm">
+						<Trans>Get started</Trans>
+					</p>
+					<h2 className="text-[clamp(3.75rem,8.05vw,7.25rem)] leading-[0.98] tracking-[-0.058em]">
+						<Trans>
+							Build
+							<br />
+							your own
+						</Trans>
+					</h2>
+					<p className="mt-7 text-[1.0625rem] tracking-[-0.012em] text-muted-foreground">
+						<Trans>
+							Free to start. Your first agent is running in minutes.
+						</Trans>
+					</p>
+					<div className="mt-6 flex flex-wrap items-center gap-2.5">
+						<DownloadButton
+							source="footer"
+							onJoinWaitlist={() => setIsWaitlistOpen(true)}
+						/>
+						<Link
+							href={
+								i18n.locale === "en"
+									? "/enterprise"
+									: `/${i18n.locale}/enterprise`
+							}
+							className="site-button site-button-secondary"
+							onClick={() =>
+								track("contact_sales_clicked", { source: "footer" })
+							}
+						>
+							<Trans>Contact sales</Trans>
+						</Link>
 					</div>
-					<Image
-						alt=""
-						src="/vision/blocks/merged.webp"
-						width={432}
-						height={400}
-						unoptimized
-						className="h-auto w-full max-w-[22rem]"
-					/>
 				</div>
 			</section>
 			<WaitlistModal

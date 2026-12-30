@@ -10,8 +10,11 @@
 
 @theme inline {
 	--color-brand: var(--brand);
-	--color-paper: #fbfbf9;
-	--color-ink: #20221f;
+	--color-paper: #fcfcfa;
+	--color-ink: #1f1f1c;
+	--color-ember: #f25516;
+	--color-ember-ink: #c2410c;
+	--color-leaf: #19734a;
 	--color-pine: #016c4e;
 	--color-cobalt: #516dc7;
 	--color-sun: #ffcf10;
@@ -43,27 +46,27 @@ body:has(main.paper:not([style*="display: none"], [style*="display: none"] *)) {
 	--popover-foreground: var(--foreground);
 	--primary: var(--foreground);
 	--primary-foreground: var(--background);
-	--secondary: #f2f1ed;
+	--secondary: #f4f3ef;
 	--secondary-foreground: var(--foreground);
 	--muted: var(--secondary);
-	--muted-foreground: #5d5e59;
+	--muted-foreground: #6b6a64;
 	--accent: var(--secondary);
 	--accent-foreground: var(--foreground);
-	--border: #e1e1db;
+	--border: #e6e4de;
 	--input: #c4c2b9;
-	--ring: var(--color-cobalt);
-	--brand: var(--color-pine);
-	--brand-light: var(--color-pine);
-	--brand-dark: #004836;
-	--link: var(--color-pine);
+	--ring: var(--color-ember-ink);
+	--brand: var(--color-ember-ink);
+	--brand-light: var(--color-ember);
+	--brand-dark: #8f2f08;
+	--link: var(--color-ember-ink);
 	--link-hover: var(--brand-dark);
 	color: var(--foreground);
 }
 
 @utility display-heading {
-	font-size: clamp(2rem, 3.1vw, 2.625rem);
+	font-size: clamp(2.125rem, 3.2vw, 2.875rem);
 	font-weight: 400;
-	letter-spacing: -0.045em;
+	letter-spacing: -0.04em;
 	line-height: 1.08;
 	text-wrap: balance;
 }
@@ -75,7 +78,7 @@ body:has(main.paper:not([style*="display: none"], [style*="display: none"] *)) {
 	}
 
 	::selection {
-		background-color: var(--color-sun);
+		background-color: #ffd9bc;
 		color: var(--color-ink);
 	}
 }

@@ -109,7 +109,7 @@ export async function generateMetadata(): Promise<Metadata> {
 				{ url: "/favicon.ico", sizes: "32x32" },
 				{ url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
 				{
-					url: "/vision/paradev-block.svg",
+					url: "/vision/paradev-mark.svg",
 					sizes: "any",
 					type: "image/svg+xml",
 				},
