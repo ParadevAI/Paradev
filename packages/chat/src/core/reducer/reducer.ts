@@ -207,6 +207,34 @@ export function liveStream(
 	return snapshot.liveStreams.get(streamKey(channel, itemId));
 }
 
+const shownReplies = new WeakMap<
+	Item,
+	{
+		source: string;
+		harness: string | undefined;
+		streaming: boolean;
+		shown: string;
+	}
+>();
+
+function shownReply(
+	item: Item,
+	source: string,
+	harness: string | undefined,
+	streaming: boolean,
+): string {
+	const cached = shownReplies.get(item);
+	if (
+		cached?.source === source &&
+		cached.harness === harness &&
+		cached.streaming === streaming
+	)
+		return cached.shown;
+	const shown = parseAgentReply(source, harness, streaming).text;
+	shownReplies.set(item, { source, harness, streaming, shown });
+	return shown;
+}
+
 export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const live = liveStream(snapshot, "text", itemId);
 	const stored = snapshot.items.get(itemId);
@@ -217,5 +245,5 @@ export function displayText(snapshot: SessionSnapshot, itemId: string): string {
 	const streaming = turn
 		? turn.status === "running" && item.completedAtMs === undefined
 		: live !== undefined;
-	return parseAgentReply(text, snapshot.session?.harness, streaming).text;
+	return shownReply(item, text, snapshot.session?.harness, streaming);
 }

@@ -1,12 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import type { DurableEnvelope, Envelope } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
+import * as replyMetadata from "../replyMetadata/parseAgentReply";
 import {
 	displayText,
 	emptySnapshot,
 	liveStream,
 	reduce,
 	reduceMany,
+	type SessionSnapshot,
 } from "./reducer";
 
 let seqCounter = 0;
@@ -255,6 +257,28 @@ test("an interrupted turn restores unfinished widget text even after a live delt
 		durable({ type: "turn", turn: { ...turn, status: "interrupted" } }),
 	);
 	expect(displayText(stopped, "m")).toBe(`${text}:`);
+});
+
+test("a delta or a tool call parses no settled reply again", () => {
+	const ids = ["m1", "m2", "m3"];
+	const shown = (snapshot: SessionSnapshot) =>
+		ids.map((id) => displayText(snapshot, id));
+	const seeded = reduceMany(
+		emptySnapshot(),
+		ids.map((id) => itemEvent(agentMessage(id, id))),
+	);
+	const parse = spyOn(replyMetadata, "parseAgentReply");
+	try {
+		shown(seeded);
+		parse.mockClear();
+		const streamed = reduce(seeded, textDelta("m3", "!"));
+		expect(shown(streamed)).toEqual(["m1", "m2", "m3!"]);
+		expect(parse).toHaveBeenCalledTimes(1);
+		shown(reduce(streamed, itemEvent(toolCall("tc1", "running"))));
+		expect(parse).toHaveBeenCalledTimes(1);
+	} finally {
+		parse.mockRestore();
+	}
 });
 
 describe("Codex browser completion", () => {

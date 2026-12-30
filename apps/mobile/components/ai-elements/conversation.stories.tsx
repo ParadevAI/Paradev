@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-native";
 import { MessageCircleIcon } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
+import { BashTool } from "@/components/ai-elements/bash-tool";
 import {
 	Conversation,
 	ConversationEmptyState,
@@ -42,7 +43,7 @@ const ANSWERS = [
 	"Each token append re-measures the row and keeps the list pinned.",
 ];
 
-const SEED_MESSAGES: DemoMessage[] = Array.from({ length: 15 }, (_, index) =>
+const LONG_THREAD: DemoMessage[] = Array.from({ length: 400 }, (_, index) =>
 	index % 2 === 0
 		? {
 				id: `message-${index}`,
@@ -55,6 +56,8 @@ const SEED_MESSAGES: DemoMessage[] = Array.from({ length: 15 }, (_, index) =>
 				text: ANSWERS[((index - 1) / 2) % ANSWERS.length] ?? "",
 			},
 );
+
+const SEED_MESSAGES = LONG_THREAD.slice(0, 15);
 
 const STREAMED_RESPONSE = `Let's recap how the **stick-to-bottom** conversation works:
 
@@ -182,5 +185,40 @@ export const ShortThread: Story = {
 				<ConversationScrollButton />
 			</Conversation>
 		</View>
+	),
+};
+
+/** Opens at its newest message, with no older rows shown first. Opening the command in the last reply leaves its header in place. */
+export const LongThread: Story = {
+	parameters: { ownsScroll: true },
+	render: () => (
+		<Conversation
+			contentContainerClassName="px-4 py-4"
+			data={LONG_THREAD}
+			keyExtractor={(message) => message.id}
+			renderItem={({ item, index }) => (
+				<View className="pb-6">
+					<Message from={item.role}>
+						<MessageContent>
+							{item.role === "assistant" ? (
+								<MessageResponse>{item.text}</MessageResponse>
+							) : (
+								<Text>{item.text}</Text>
+							)}
+						</MessageContent>
+						{index === LONG_THREAD.length - 1 ? (
+							<BashTool
+								command="bun test apps/mobile"
+								exitCode={0}
+								state="output-available"
+								stdout={"412 pass\n0 fail\nRan 412 tests across 96 files."}
+							/>
+						) : null}
+					</Message>
+				</View>
+			)}
+		>
+			<ConversationScrollButton />
+		</Conversation>
 	),
 };
