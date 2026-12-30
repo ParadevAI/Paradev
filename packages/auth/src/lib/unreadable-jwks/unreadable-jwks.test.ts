@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { symmetricEncrypt } from "better-auth/crypto";
-import { assertWorkspaceBranch, unreadableJwkIds } from "./unreadable-jwks";
+import {
+	assertWorkspaceBranch,
+	neonBranchSchema,
+	unreadableJwkIds,
+} from "./unreadable-jwks";
 
 const encryptedWith = async (secret: string) =>
 	JSON.stringify(
@@ -18,11 +22,38 @@ describe("unreadableJwkIds", () => {
 			"inherited",
 		]);
 	});
+
+	test.each([
+		["not JSON", "not-json"],
+		["not encrypted", JSON.stringify({ kty: "RSA" })],
+	])("selects a key that is %s", async (_case, privateKey) => {
+		expect(
+			await unreadableJwkIds([{ id: "corrupt", privateKey }], "secret"),
+		).toEqual(["corrupt"]);
+	});
+});
+
+describe("neonBranchSchema", () => {
+	test.each([
+		"default",
+		"protected",
+	])("refuses a branch when Neon does not report %s", (field) => {
+		const { [field]: _omitted, ...branch }: Record<string, unknown> = {
+			id: "br-workspace",
+			name: "workspace",
+			default: false,
+			protected: false,
+			parent_id: "br-production",
+		};
+
+		expect(neonBranchSchema.safeParse(branch).success).toBe(false);
+	});
 });
 
 describe("assertWorkspaceBranch", () => {
 	const workspace = {
 		id: "br-workspace",
+		name: "workspace",
 		default: false,
 		protected: false,
 		parent_id: "br-production",

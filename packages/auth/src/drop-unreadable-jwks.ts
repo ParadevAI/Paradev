@@ -5,7 +5,7 @@ import { jwkss } from "@superset/db/schema";
 import { inArray, sql } from "drizzle-orm";
 import {
 	assertWorkspaceBranch,
-	type NeonBranch,
+	neonBranchSchema,
 	unreadableJwkIds,
 } from "./lib/unreadable-jwks";
 import { auth } from "./server";
@@ -36,7 +36,7 @@ async function dropUnreadableJwks(): Promise<void> {
 		"--output",
 		"json",
 	]);
-	const branch: NeonBranch & { name: string } = JSON.parse(stdout);
+	const branch = neonBranchSchema.parse(JSON.parse(stdout));
 	assertWorkspaceBranch(connected.rows[0]?.branch_id ?? null, branch);
 
 	const keys = await db

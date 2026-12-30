@@ -1,11 +1,15 @@
 import { type SecretConfig, symmetricDecrypt } from "better-auth/crypto";
+import { z } from "zod";
 
-export interface NeonBranch {
-	id: string;
-	default: boolean;
-	protected: boolean;
-	parent_id?: string | null;
-}
+export const neonBranchSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	default: z.boolean(),
+	protected: z.boolean(),
+	parent_id: z.string().nullish(),
+});
+
+export type NeonBranch = z.infer<typeof neonBranchSchema>;
 
 export function assertWorkspaceBranch(
 	connectedBranchId: string | null,
@@ -16,11 +20,7 @@ export function assertWorkspaceBranch(
 			`DATABASE_URL is on Neon branch ${connectedBranchId ?? "(none)"}, not on this workspace's ${branch.id}`,
 		);
 	}
-	if (
-		branch.default !== false ||
-		branch.protected !== false ||
-		!branch.parent_id
-	) {
+	if (branch.default || branch.protected || !branch.parent_id) {
 		throw new Error(`Neon branch ${branch.id} is not a workspace branch`);
 	}
 }
