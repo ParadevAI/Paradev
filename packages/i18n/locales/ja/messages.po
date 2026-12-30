@@ -6424,6 +6424,12 @@ msgstr "API キーを読み込めませんでした。"
 msgid "Could not load billing."
 msgstr "請求情報を読み込めませんでした。"
 
+msgid "Could not load branches"
+msgstr "ブランチを読み込めませんでした"
+
+msgid "Could not load chats"
+msgstr "チャットを読み込めませんでした"
+
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
 
@@ -6435,6 +6441,9 @@ msgstr "画像を読み込めませんでした"
 
 msgid "Could not load invitations."
 msgstr "招待を読み込めませんでした。"
+
+msgid "Could not load members"
+msgstr "メンバーを読み込めませんでした"
 
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
@@ -6451,6 +6460,9 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 msgid "Could not load presets from the host"
 msgstr "ホストからプリセットを読み込めませんでした"
 
+msgid "Could not load projects"
+msgstr "プロジェクトを読み込めませんでした"
+
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
 
@@ -6465,6 +6477,9 @@ msgstr "このファイルを読み込めませんでした。"
 
 msgid "Could not load this pull request."
 msgstr "このプルリクエストを読み込めませんでした。"
+
+msgid "Could not load workspaces"
+msgstr "ワークスペースを読み込めませんでした"
 
 msgid "Could not load your agent accounts."
 msgstr "エージェントのアカウントを読み込めませんでした。"

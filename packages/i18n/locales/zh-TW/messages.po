@@ -6424,6 +6424,12 @@ msgstr "無法載入 API 金鑰。"
 msgid "Could not load billing."
 msgstr "無法載入帳單。"
 
+msgid "Could not load branches"
+msgstr "無法載入分支"
+
+msgid "Could not load chats"
+msgstr "無法載入聊天"
+
 msgid "Could not load environments"
 msgstr "無法載入環境"
 
@@ -6435,6 +6441,9 @@ msgstr "無法載入圖片"
 
 msgid "Could not load invitations."
 msgstr "無法載入邀請。"
+
+msgid "Could not load members"
+msgstr "無法載入成員"
 
 msgid "Could not load members."
 msgstr "無法載入成員。"
@@ -6451,6 +6460,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
 
+msgid "Could not load projects"
+msgstr "無法載入專案"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
@@ -6465,6 +6477,9 @@ msgstr "無法載入這個檔案。"
 
 msgid "Could not load this pull request."
 msgstr "無法載入此拉取請求。"
+
+msgid "Could not load workspaces"
+msgstr "無法載入工作區"
 
 msgid "Could not load your agent accounts."
 msgstr "無法載入你的代理程式帳號。"

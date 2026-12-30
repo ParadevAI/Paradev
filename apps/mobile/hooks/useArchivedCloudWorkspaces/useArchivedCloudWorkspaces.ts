@@ -27,6 +27,8 @@ export function useArchivedCloudWorkspaces({
 } = {}): {
 	workspaces: CloudWorkspaceRow[];
 	isReady: boolean;
+	/** The list could not be read and nothing is saved. */
+	failed: boolean;
 } {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
@@ -65,5 +67,6 @@ export function useArchivedCloudWorkspaces({
 		workspaces: query.data ?? NO_ROWS,
 		isReady:
 			!enabled || organizationId === null || query.isSuccess || query.isError,
+		failed: query.isLoadingError,
 	};
 }

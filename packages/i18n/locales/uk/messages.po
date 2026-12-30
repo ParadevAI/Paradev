@@ -6418,6 +6418,12 @@ msgstr "Не вдалося завантажити ключі API."
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
+msgid "Could not load branches"
+msgstr "Не вдалося завантажити гілки"
+
+msgid "Could not load chats"
+msgstr "Не вдалося завантажити чати"
+
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
 
@@ -6429,6 +6435,9 @@ msgstr "Не вдалося завантажити зображення"
 
 msgid "Could not load invitations."
 msgstr "Не вдалося завантажити запрошення."
+
+msgid "Could not load members"
+msgstr "Не вдалося завантажити учасників"
 
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
@@ -6445,6 +6454,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
 
+msgid "Could not load projects"
+msgstr "Не вдалося завантажити проєкти"
+
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
 
@@ -6459,6 +6471,9 @@ msgstr "Не вдалося завантажити цей файл."
 
 msgid "Could not load this pull request."
 msgstr "Не вдалося завантажити цей пул-реквест."
+
+msgid "Could not load workspaces"
+msgstr "Не вдалося завантажити робочі простори"
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."

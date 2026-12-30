@@ -6424,6 +6424,12 @@ msgstr "No se pudieron cargar las claves de API."
 msgid "Could not load billing."
 msgstr "No se pudo cargar la facturación."
 
+msgid "Could not load branches"
+msgstr "No se pudieron cargar las ramas"
+
+msgid "Could not load chats"
+msgstr "No se pudieron cargar los chats"
+
 msgid "Could not load environments"
 msgstr "No se pudieron cargar los entornos"
 
@@ -6435,6 +6441,9 @@ msgstr "No se pudo cargar la imagen"
 
 msgid "Could not load invitations."
 msgstr "No se pudieron cargar las invitaciones."
+
+msgid "Could not load members"
+msgstr "No se pudieron cargar los miembros"
 
 msgid "Could not load members."
 msgstr "No se pudieron cargar los miembros."
@@ -6451,6 +6460,9 @@ msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo d
 msgid "Could not load presets from the host"
 msgstr "No se pudieron cargar los preajustes del host"
 
+msgid "Could not load projects"
+msgstr "No se pudieron cargar los proyectos"
+
 msgid "Could not load repositories."
 msgstr "No se pudieron cargar los repositorios."
 
@@ -6465,6 +6477,9 @@ msgstr "No se pudo cargar este archivo."
 
 msgid "Could not load this pull request."
 msgstr "No se pudo cargar esta pull request."
+
+msgid "Could not load workspaces"
+msgstr "No se pudieron cargar los espacios de trabajo"
 
 msgid "Could not load your agent accounts."
 msgstr "No se pudieron cargar las cuentas de tus agentes."

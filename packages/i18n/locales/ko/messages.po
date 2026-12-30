@@ -6424,6 +6424,12 @@ msgstr "API 키를 불러올 수 없습니다."
 msgid "Could not load billing."
 msgstr "결제 정보를 불러올 수 없습니다."
 
+msgid "Could not load branches"
+msgstr "브랜치를 불러오지 못했습니다"
+
+msgid "Could not load chats"
+msgstr "채팅을 불러오지 못했습니다"
+
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
 
@@ -6435,6 +6441,9 @@ msgstr "이미지를 불러올 수 없음"
 
 msgid "Could not load invitations."
 msgstr "초대를 불러올 수 없습니다."
+
+msgid "Could not load members"
+msgstr "멤버를 불러오지 못했습니다"
 
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
@@ -6451,6 +6460,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 
+msgid "Could not load projects"
+msgstr "프로젝트를 불러오지 못했습니다"
+
 msgid "Could not load repositories."
 msgstr "저장소를 불러오지 못했습니다."
 
@@ -6465,6 +6477,9 @@ msgstr "이 파일을 불러올 수 없습니다."
 
 msgid "Could not load this pull request."
 msgstr "이 풀 리퀘스트를 불러오지 못했습니다."
+
+msgid "Could not load workspaces"
+msgstr "워크스페이스를 불러오지 못했습니다"
 
 msgid "Could not load your agent accounts."
 msgstr "에이전트 계정을 불러오지 못했습니다."

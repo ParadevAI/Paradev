@@ -8,16 +8,18 @@ export type OrgMember = RouterOutputs["organization"]["listMembers"][number];
 const NO_MEMBERS: OrgMember[] = [];
 
 /** Members of the active organization, each with their user profile. */
-export function useOrgMembers(): OrgMember[] {
+export function useOrgMembersQuery() {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 
-	const query = useQuery({
+	return useQuery({
 		queryKey: ["cloud", "organization", "listMembers", organizationId],
 		enabled: organizationId !== null,
 		queryFn: () => apiClient.organization.listMembers.query(),
 		staleTime: 30_000,
 	});
+}
 
-	return query.data ?? NO_MEMBERS;
+export function useOrgMembers(): OrgMember[] {
+	return useOrgMembersQuery().data ?? NO_MEMBERS;
 }
