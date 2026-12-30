@@ -3,13 +3,14 @@ import type { SessionSnapshot } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { ItemBodiesProvider } from "@superset/chat/react";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import type { ChatOpenProgress } from "../../../hooks/useChatOpenTelemetry";
 import {
 	useListTimingLog,
 	useRowsDrawnLog,
@@ -41,6 +42,7 @@ export function StoredChatView({
 	onTap,
 	onRefresh,
 	refreshing,
+	onOpenProgress,
 }: {
 	workspaceId: string;
 	hostUrl?: string;
@@ -63,6 +65,7 @@ export function StoredChatView({
 	onTap?: () => void;
 	onRefresh?: () => void;
 	refreshing?: boolean;
+	onOpenProgress?: (progress: ChatOpenProgress) => void;
 }) {
 	const { t } = useLingui();
 	const headerHeight = useHeaderHeight();
@@ -77,6 +80,20 @@ export function StoredChatView({
 	useTranscriptCommitLog("stored", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);
 	const logListTiming = useListTimingLog("stored");
+	const items = snapshot.items.size;
+	useEffect(
+		() =>
+			onOpenProgress?.({
+				rowsSource: items > 0 ? "stored" : null,
+				items,
+				storedItems: items,
+			}),
+		[onOpenProgress, items],
+	);
+	const onRowsDrawn = useCallback(() => {
+		logRowsDrawn();
+		onOpenProgress?.({ rowsDrawn: true });
+	}, [logRowsDrawn, onOpenProgress]);
 	const olderPages = useLoadOlderOnStart({ hasOlder, onLoadOlder });
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
@@ -111,7 +128,7 @@ export function StoredChatView({
 						data={textRows}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
-						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
 						onStartReached={olderPages.onStartReached}
