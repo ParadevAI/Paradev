@@ -865,7 +865,15 @@ step_validate_env() {
 step_drop_unreadable_jwks() {
   echo "🔑 Removing signing keys this workspace cannot decrypt..."
 
-  if ! ( set -a; . ./.env; set +a; NODE_ENV=development bun run db:drop-unreadable-jwks ); then
+  if ! (
+    current_neon_api_key="${NEON_API_KEY:-}"
+    set -a
+    . ./.env
+    # .env keeps the key from the first boot, which can be revoked since.
+    [ -z "$current_neon_api_key" ] || NEON_API_KEY="$current_neon_api_key"
+    set +a
+    NODE_ENV=development bun run db:drop-unreadable-jwks
+  ); then
     error "Could not remove the inherited signing keys; sessions on the local API will return 500"
     return 1
   fi

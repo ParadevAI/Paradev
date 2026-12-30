@@ -22,7 +22,7 @@ beforeEach(() => {
 	cpSync(REPO_SCRIPTS, join(checkout, ".paradev"), { recursive: true });
 	writeFileSync(
 		join(checkout, ".env"),
-		"SUPERSET_WORKSPACE_NAME=cloud-test-id\n",
+		"SUPERSET_WORKSPACE_NAME=cloud-test-id\nNEON_API_KEY=first-boot-key\n",
 	);
 	mkdirSync(join(parent, "bin"));
 	stub("neonctl", `echo '[{"id":"br-workspace","name":"cloud-test-id"}]'`);
@@ -44,25 +44,27 @@ function bootAgain() {
 			HOME: parent,
 			SUPERSET_SANDBOX_WORKSPACE_ID: "test-id",
 			NEON_PROJECT_ID: "project",
+			NEON_API_KEY: "current-key",
 		},
 	});
 }
 
 test("a boot after setup removes unreadable keys and seeds nothing", () => {
 	const calls = join(parent, "bun-calls");
-	stub("bun", `echo "$NODE_ENV $*" >> '${calls}'`);
+	stub("bun", `echo "$NODE_ENV $NEON_API_KEY $*" >> '${calls}'`);
 
 	expect(bootAgain().status).toBe(0);
 	expect(readFileSync(calls, "utf8")).toBe(
-		"development run db:drop-unreadable-jwks\n",
+		"development current-key run db:drop-unreadable-jwks\n",
 	);
 });
 
-test("a boot after setup reports a failed key cleanup", () => {
+test("a boot after setup reports a failed key cleanup and still succeeds", () => {
 	stub("bun", "exit 1");
 
 	const boot = bootAgain();
 
-	expect(boot.status).toBe(1);
+	expect(boot.status).toBe(0);
+	expect(boot.stdout).toContain("Skipped steps:");
 	expect(boot.stdout).toContain("- Remove inherited signing keys");
 });
