@@ -4,20 +4,19 @@ import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useRef } from "react";
 import type { ViewInstance } from "react-native";
-import { ActivityIndicator, ScrollView, Share, View } from "react-native";
+import { ScrollView, Share, View } from "react-native";
 import { CodeBlockContent } from "@/components/ai-elements/code-block";
 import { Text } from "@/components/ui/text";
-import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
-import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
+import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { HostReadState } from "../components/HostReadState";
 import type { ChangesetSource } from "../hooks/useWorkspaceChangeset";
+import { useWorkspaceHostUrl } from "../hooks/useWorkspaceHostUrl";
+import { hostReadStatus } from "../utils/hostReadStatus";
 import { languageForPath } from "../utils/languageForPath";
 
 export function FileViewerScreen() {
@@ -27,11 +26,7 @@ export function FileViewerScreen() {
 		path: string;
 		source?: string;
 	}>();
-	const { host } = useWorkspaceHost(id ?? null);
-	const hostUrl =
-		host?.isOnline === true
-			? hostServiceUrl(host.organizationId, host.machineId)
-			: null;
+	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(id ?? null);
 
 	const category = (source ?? "unstaged") as ChangesetSource;
 	const shareAnchorRef = useRef<ViewInstance>(null);
@@ -52,6 +47,12 @@ export function FileViewerScreen() {
 			}),
 	});
 
+	const status = hostReadStatus({
+		hostUrl,
+		isResolving,
+		hasData: query.data !== undefined,
+		hasFailed: query.errorUpdatedAt > 0,
+	});
 	const contents = query.data?.newFile.contents ?? "";
 	const fileName = path?.split("/").pop() ?? t({ message: "File" });
 	const directory = path?.includes("/")
@@ -118,16 +119,12 @@ export function FileViewerScreen() {
 				contentInsetAdjustmentBehavior="automatic"
 				contentContainerStyle={{ paddingBottom: 48 }}
 			>
-				{query.isLoading ? (
-					<View className="items-center py-20">
-						<ActivityIndicator />
-					</View>
-				) : query.isError ? (
-					<View className="items-center px-10 py-20">
-						<Text className="text-muted-foreground text-center text-sm">
-							<Trans>Could not load this file.</Trans>
-						</Text>
-					</View>
+				{status !== "ready" ? (
+					<HostReadState
+						message={t({ message: "Could not load this file." })}
+						onRetry={hostUrl === null ? retryHost : query.refetch}
+						status={status}
+					/>
 				) : contents.length === 0 ? (
 					<View className="items-center px-10 py-20">
 						<Text className="text-muted-foreground text-center text-sm">

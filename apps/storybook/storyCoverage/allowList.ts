@@ -26,6 +26,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI.",
 	"apps/mobile/screens/RootLayout/components/VersionGate":
 		"Reads the version gate and over-the-air updates. UpdateRequiredScreen, the UI it shows, has stories.",
+	"apps/mobile/screens/(auth)/sign-in/components/EmailSignInLink":
+		"Its press signs in against the API.",
 	"apps/mobile/screens/(auth)/sign-in/components/DevSignInOptions":
 		"Signs in with the development token as soon as it mounts. DevSignInButtons has stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView`]:
@@ -38,6 +40,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"A native Link.Menu, which needs the router.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/CloudWorkspaceRowMenu`]:
 		"A native Link.Menu, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/UnarchiveButton`]:
+		"Reads the auth session, and its press unarchives through the API.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/WorkspaceRow`]:
 		"Its Link.Menu needs the router. WorkspaceRowFrame, WorkspaceStatus and SessionMarks have stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/WorkspaceRow/components/WorkspaceRowMenu`]:
@@ -108,6 +112,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatRowView/components/UserMessageBubble/components/AutomationName`]:
 		"Reads the auth session and the automation's runs. UserMessageBubble shows its fallback.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/ArchiveWorkspaceButton`]:
+		"Its press archives the workspace through the API.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFilesGoneState`]:
+		"Its buttons create and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalComposer`]:
 		"Draws the native composer in a window overlay and uploads attachments. The composer's parts have stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalWebView`]:
@@ -122,6 +130,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders Stack.Screen. CheckDetail has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ChecksSheet`]:
 		"Renders Stack.Screen. ChecksList has stories.",
+	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/PullRequestSheetState`]:
+		"Renders Stack.Screen. HostReadState has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ReviewersSheet`]:
 		"Renders Stack.Screen. ReviewersList has stories.",
 };

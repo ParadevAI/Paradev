@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import {
 	type GitStatusSnapshot,
 	getHostServiceClientByUrl,
-	hostServiceUrl,
 } from "@/lib/host-service/client";
+import {
+	type HostReadStatus,
+	hostReadStatus,
+} from "../../utils/hostReadStatus";
+import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
 
 export type ChangesetSource = "against-base" | "staged" | "unstaged";
 
@@ -22,8 +25,8 @@ export interface WorkspaceChangesetResult {
 	currentBranch: string | null;
 	baseBranch: string | null;
 	hostUrl: string | null;
-	/** Answered or failed (or no reachable host). Gates empty states only. */
-	isReady: boolean;
+	/** Only "ready" may show an empty state. */
+	status: HostReadStatus;
 	refetch: () => Promise<unknown>;
 }
 
@@ -42,11 +45,7 @@ export function getWorkspaceChangesetQueryKey(workspaceId: string | null) {
 export function useWorkspaceChangeset(
 	workspaceId: string | null,
 ): WorkspaceChangesetResult {
-	const { host } = useWorkspaceHost(workspaceId);
-	const hostUrl =
-		host?.isOnline === true
-			? hostServiceUrl(host.organizationId, host.machineId)
-			: null;
+	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(workspaceId);
 
 	const query = useQuery({
 		queryKey: getWorkspaceChangesetQueryKey(workspaceId),
@@ -98,7 +97,12 @@ export function useWorkspaceChangeset(
 		currentBranch: query.data?.currentBranch?.name ?? null,
 		baseBranch: query.data?.defaultBranch?.name ?? null,
 		hostUrl,
-		isReady: hostUrl === null || query.isSuccess || query.isError,
-		refetch: query.refetch,
+		status: hostReadStatus({
+			hostUrl,
+			isResolving,
+			hasData: query.data !== undefined,
+			hasFailed: query.errorUpdatedAt > 0,
+		}),
+		refetch: hostUrl === null ? retryHost : query.refetch,
 	};
 }

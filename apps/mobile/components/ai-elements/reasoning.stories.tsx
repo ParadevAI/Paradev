@@ -66,7 +66,7 @@ export const DoneWithoutDuration: Story = {
 	),
 };
 
-/** The chat rounds a finished thought of less than half a second to 0. */
+/** The chat rounds a finished thought of less than half a second to 0: it reads as 1 second. */
 export const DoneInZeroSeconds: Story = {
 	render: () => (
 		<View className="w-full">

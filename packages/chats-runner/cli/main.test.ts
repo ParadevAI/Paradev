@@ -36,7 +36,32 @@ const HIT = {
 	at: "2026-12-01T09:01:00.000Z",
 	snippet: "…decided on Lisbon for the offsite.",
 };
+const THREAD = {
+	id: "44444444-2222-4333-8444-555555555555",
+	title: "Pay the rent",
+	state: "running",
+	about: "started by you",
+	lastActiveAt: "2026-12-22T09:14:00.000Z",
+	link: "https://app.test/chats/c1/threads/44444444",
+};
 const answers: Record<string, unknown> = {
+	"/cli/threads": (method: string) =>
+		method === "POST"
+			? { thread: THREAD, actedOnBy: "you", closedQuestions: [] }
+			: { threads: [THREAD], total: 30, nextOffset: 1 },
+	"/cli/threads/44444444/messages": (method: string) =>
+		method === "POST"
+			? { thread: THREAD, actedOnBy: "Scout", closedQuestions: ["Which one?"] }
+			: { thread: THREAD, messages: [], questions: [] },
+	"/cli/threads/44444444/stop": {
+		thread: THREAD,
+		runningTurns: 1,
+		waitingTurns: 0,
+		background: [],
+		closedQuestions: [],
+		othersAtWork: [],
+		taskId: null,
+	},
 	"/cli/triggers": (method: string) =>
 		method === "POST"
 			? WATCH
@@ -206,9 +231,9 @@ test("dev chat read --around asks for the messages around that id and marks it",
 	);
 });
 
-const refusal = async (...args: string[]) => {
+const refusalOf = async (...args: string[]) => {
 	const run = Bun.spawn(
-		[process.execPath, join(import.meta.dir, "main.ts"), "trigger", ...args],
+		[process.execPath, join(import.meta.dir, "main.ts"), ...args],
 		{
 			env: { PATH: process.env.PATH ?? "", DEV_API_URL: api.url.href },
 			stdout: "pipe",
@@ -218,6 +243,7 @@ const refusal = async (...args: string[]) => {
 	expect(await run.exited).toBe(1);
 	return (await new Response(run.stderr).text()).trim();
 };
+const refusal = (...args: string[]) => refusalOf("trigger", ...args);
 
 test("dev trigger add sends the app, event and config, and prints the trigger", async () => {
 	bodies.length = 0;
@@ -375,6 +401,68 @@ test("dev trigger says in one line what is missing or wrong, and asks the API no
 		[["event"], "Missing the id: dev trigger event <id>"],
 	];
 	const said = await Promise.all(wrong.map(([args]) => refusal(...args)));
+	for (const [index, [, expected]] of wrong.entries())
+		expect(said[index]).toStartWith(expected);
+	expect(said.map((line) => line.split("\n").length)).toEqual(
+		wrong.map(() => 1),
+	);
+	expect(asked).toEqual([]);
+});
+
+test("dev thread list and read print what the API says, a page at a time", async () => {
+	const listed = await output(
+		"thread",
+		"list",
+		"--status",
+		"running",
+		"--limit",
+		"1",
+	);
+	expect(listed.asked).toEqual(["/cli/threads?status=running&limit=1"]);
+	expect(listed.printed).toBe(
+		`44444444  Pay the rent (running, started by you, last active 2026-12-22 09:14 UTC)\n  ${THREAD.link}\n30 in all. More: offset 1\n`,
+	);
+	const read = await output("thread", "read", "44444444", "--limit", "5");
+	expect(read.asked).toEqual(["/cli/threads/44444444/messages?limit=5"]);
+	expect(read.printed).toEndWith("No messages.\n");
+});
+
+test("dev thread send, start and stop post, and say who acts and what stopped", async () => {
+	bodies.length = 0;
+	const sent = await output("thread", "send", "44444444", "The joint one");
+	expect(sent.asked).toEqual(["/cli/threads/44444444/messages"]);
+	expect(sent.printed).toContain('Closed its question: "Which one?".');
+	expect(sent.printed).toEndWith("Scout acts on it there.\n");
+	const started = await output("thread", "start", "Pay the rent");
+	expect(started.asked).toEqual(["/cli/threads"]);
+	expect(started.printed).toStartWith("Started 44444444  Pay the rent");
+	const stopped = await output("thread", "stop", "44444444");
+	expect(stopped.asked).toEqual(["/cli/threads/44444444/stop"]);
+	expect(stopped.printed).toContain("What ended: 1 running turn.");
+	expect(bodies.map((body) => JSON.parse(body))).toEqual([
+		{ text: "The joint one" },
+		{ text: "Pay the rent" },
+		{},
+	]);
+});
+
+test("dev thread prints its help, and says in one line what is missing or wrong", async () => {
+	const { printed } = await output("thread");
+	for (const verb of ["list", "read", "send", "start", "stop"])
+		expect(printed).toContain(`dev thread ${verb}`);
+	asked.length = 0;
+	const wrong: [string[], string][] = [
+		[["watch"], "No dev thread watch. The verbs: list, read, send"],
+		[["read"], "Missing the id: dev thread read <id>"],
+		[["send", "44444444"], "Missing the message: dev thread send <id>"],
+		[["start"], "Missing the message: dev thread start"],
+		[["list", "--state", "done"], "dev thread list has no --state: it takes"],
+		[["list", "--status"], "Missing a value after --status"],
+		[["stop", "44444444", "55555555"], "dev thread stop takes one id"],
+	];
+	const said = await Promise.all(
+		wrong.map(([args]) => refusalOf("thread", ...args)),
+	);
 	for (const [index, [, expected]] of wrong.entries())
 		expect(said[index]).toStartWith(expected);
 	expect(said.map((line) => line.split("\n").length)).toEqual(

@@ -5,6 +5,7 @@ import { Box } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/hooks/useTheme";
 import { HeaderToolbar } from "@/lib/navigation";
@@ -16,6 +17,7 @@ import {
 	useNewChatTargets,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 export function ProjectPickerScreen() {
 	const { t } = useLingui();
@@ -26,10 +28,8 @@ export function ProjectPickerScreen() {
 		placeId?: string;
 		selectedKey?: string;
 	}>();
-	const { targets, selectedTarget } = useNewChatTargets(
-		[],
-		params.placeId || null,
-	);
+	const { targets, selectedTarget, targetsAnswer, retryTargets } =
+		useNewChatTargets([], params.placeId || null);
 	const selectedKey = params.selectedKey || selectedTarget?.key;
 	const setProject = useNewSessionPreferencesStore((state) => state.setProject);
 
@@ -91,7 +91,7 @@ export function ProjectPickerScreen() {
 					onPress={() => router.back()}
 				/>
 			</HeaderToolbar>
-			{targets.length === 0 ? (
+			{targetsAnswer === "answered" && targets.length === 0 ? (
 				<Text
 					className="py-6 text-center text-sm"
 					style={{ color: theme.mutedForeground }}
@@ -100,6 +100,17 @@ export function ProjectPickerScreen() {
 				</Text>
 			) : null}
 			{targets.map(renderRow)}
+			{targetsAnswer === "loading" ? (
+				<View className="items-center py-6">
+					<Spinner />
+				</View>
+			) : null}
+			{targetsAnswer === "failed" ? (
+				<LoadFailedNotice
+					message={t({ message: "Could not load projects" })}
+					onRetry={retryTargets}
+				/>
+			) : null}
 		</ScrollView>
 	);
 }

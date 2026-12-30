@@ -8,6 +8,7 @@ import {
 	userConnections,
 } from "../../../lib/connectors";
 import { personProcedure } from "../../../trpc";
+import { takeBackLostPlugins } from "../../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "../utils";
 import {
 	resolveLinearConnection,
@@ -64,6 +65,7 @@ export const linearRouter = {
 				} catch {}
 			}
 			await db.delete(connections).where(inArray(connections.id, leaving));
+			await takeBackLostPlugins({ userId: ctx.session.user.id });
 			await trackTasksInSupersetWithoutLinear(input.organizationId);
 			return { success: true };
 		}),

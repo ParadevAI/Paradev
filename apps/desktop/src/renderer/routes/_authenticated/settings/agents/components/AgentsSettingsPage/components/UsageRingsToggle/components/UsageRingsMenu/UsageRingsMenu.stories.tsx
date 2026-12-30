@@ -250,30 +250,23 @@ export const ReservedSlot: Story = {
 	},
 };
 
-const local = { ...work, accountKey: "local", quotaIdentity: "studio" };
-const merged = { ...work, login: local };
-const personalId = railUsageAccounts([personal], "claude")[0].id;
+const local = {
+	...work,
+	accountKey: "local",
+	sourceLabel: "~/.claude",
+	isDefault: false,
+};
 
-export const LinkedSelection: Story = {
-	args: {
-		accounts: [merged, personal],
-		preferences: {
-			hiddenProviders: [],
-			selectedAccounts: {
-				claude: [railUsageAccounts([local], "claude")[0].id, personalId],
-			},
-		},
-	},
-	play: async ({ canvasElement, args }) => {
+export const ManagedAndLocalLogin: Story = {
+	args: { accounts: [work, local] },
+	play: async ({ canvasElement }) => {
 		const menu = await openMenu(canvasElement);
-		const linked = menu.getByRole("checkbox", { name: /dev@studio.example/ });
-		await expect(linked).toBeChecked();
-		await userEvent.click(linked);
-		await expect(args.onChange).toHaveBeenLastCalledWith({
-			customized: true,
-			hiddenProviders: [],
-			selectedAccounts: { claude: [personalId] },
-		});
+		await expect(
+			menu.getByRole("checkbox", { name: /dev@studio.example.*Managed/ }),
+		).toBeChecked();
+		await expect(
+			menu.getByRole("checkbox", { name: /dev@studio.example.*~\/\.claude/ }),
+		).not.toBeChecked();
 	},
 };
 

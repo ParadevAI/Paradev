@@ -21,6 +21,7 @@ export function PageShareInviteScreen() {
 	return (
 		<ShareInviteScreen
 			directory={share.directory}
+			directoryLoad={share.directoryLoad}
 			grantees={sharing.data?.grantees ?? []}
 			ownerId={page.data?.createdByUserId ?? null}
 			organizationName={share.organizationName}

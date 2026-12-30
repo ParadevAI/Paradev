@@ -72,22 +72,12 @@ export function railUsageAccounts(
 			return [];
 		const rings = ringWindows(account);
 		if (!rings.length) return [];
-		const id = selectionId(account);
-		const login = account.login;
-		const uniqueLogin =
-			login &&
-			!accounts.some((other) => other !== account && other.login === login);
-		const ids = uniqueLogin ? [id, selectionId(login)] : [id];
-		return { account, rings, ids };
+		return { account, rings, id: selectionId(account) };
 	});
 	const primary =
 		choices.find(({ account }) => account.isDefault) ?? choices[0];
-	return choices.map((choice) => {
-		const saved = choice.ids.find((id) => selection?.includes(id));
-		return {
-			...choice,
-			id: saved ?? choice.ids[0],
-			selected: selection ? saved !== undefined : choice === primary,
-		};
-	});
+	return choices.map((choice) => ({
+		...choice,
+		selected: selection ? selection.includes(choice.id) : choice === primary,
+	}));
 }

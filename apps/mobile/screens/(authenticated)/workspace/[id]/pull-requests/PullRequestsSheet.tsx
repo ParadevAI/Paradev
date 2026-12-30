@@ -5,7 +5,8 @@ import { Pressable, ScrollView } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
+import { HostReadState } from "../components/HostReadState";
+import { useWorkspacePullRequestHistory } from "../hooks/useWorkspacePullRequest";
 import { PULL_REQUEST_STATUS, pullRequestStatus } from "../utils/pullRequest";
 import { RowDiffstat } from "./components/RowDiffstat";
 
@@ -25,7 +26,9 @@ export function PullRequestsSheet() {
 	const { t } = useLingui();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
-	const pullRequests = useWorkspacePullRequests(id ?? null);
+	const { pullRequests, status, refetch } = useWorkspacePullRequestHistory(
+		id ?? null,
+	);
 
 	return (
 		<>
@@ -50,8 +53,16 @@ export function PullRequestsSheet() {
 				contentContainerClassName="px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
 			>
+				{status !== "ready" ? (
+					<HostReadState
+						message={t({ message: "Could not load the pull requests." })}
+						onRetry={refetch}
+						status={status}
+					/>
+				) : null}
 				{pullRequests.map((pullRequest, index) => {
-					const status = PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)];
+					const { icon, ink } =
+						PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)];
 					return (
 						<Pressable
 							accessibilityLabel={t({
@@ -73,8 +84,8 @@ export function PullRequestsSheet() {
 							}
 						>
 							<Icon
-								as={status.icon}
-								className={`size-[18px] ${status.ink}`}
+								as={icon}
+								className={`size-[18px] ${ink}`}
 								strokeWidth={1.75}
 							/>
 							<Text className="flex-1 text-[15px]" numberOfLines={2}>

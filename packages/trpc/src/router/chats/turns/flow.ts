@@ -4,6 +4,8 @@ import type { TurnRuntime } from "./loop-outside";
 
 /** How long a turn may run before it is stopped. */
 export const TURN_MAX_MS = 30 * 60_000;
+/** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
+export const TURN_WAIT_MS = TURN_MAX_MS;
 /** The longest one step runs: the time limit of the function that runs it. */
 export const STEP_MAX_MS = 800_000;
 /** A turn queued or running for longer than this lost its run: no turn waits or runs that long. */

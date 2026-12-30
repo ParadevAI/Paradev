@@ -18,7 +18,7 @@ const meta = {
 	args: {
 		linkUrl: "https://app.paradev.com/p/retention-review",
 		owner: MAYA,
-		loaded: true,
+		load: { state: "ready", retry: action("retry") },
 		currentUserId: MAYA.userId,
 		grantees: [MEMBER, TEAM, INVITATION],
 		canManage: true,
@@ -37,13 +37,24 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** The owner and grantees are pending, and there is no link to copy yet. */
+/** Who has access is pending, and there is no link to copy yet. */
 export const Loading: Story = {
 	args: {
-		loaded: false,
+		load: { state: "pending", retry: action("retry") },
 		owner: null,
 		grantees: [],
 		linkUrl: null,
+		general: generalAccess("just_me"),
+	},
+};
+
+/** A workspace's link is known even when who has access could not be read. */
+export const Failed: Story = {
+	args: {
+		load: { state: "failed", retry: action("retry") },
+		owner: null,
+		grantees: [],
+		canManage: false,
 		general: generalAccess("just_me"),
 	},
 };

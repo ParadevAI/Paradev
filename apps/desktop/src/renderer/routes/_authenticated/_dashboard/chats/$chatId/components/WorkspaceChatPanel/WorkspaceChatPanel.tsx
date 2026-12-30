@@ -2,7 +2,8 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
-import { LuLoaderCircle, LuMaximize2, LuX } from "react-icons/lu";
+import { useEffect } from "react";
+import { LuLoaderCircle, LuMaximize2 } from "react-icons/lu";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { WorkspaceProvider } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -13,7 +14,9 @@ const ACTION =
 
 interface WorkspaceChatPanelProps {
 	workspaceId: string;
-	onClose: () => void;
+	/** The name its tab shows. */
+	title: string | undefined;
+	onTitle: (title: string) => void;
 }
 
 /**
@@ -22,15 +25,20 @@ interface WorkspaceChatPanelProps {
  */
 export function WorkspaceChatPanel({
 	workspaceId,
-	onClose,
+	title,
+	onTitle,
 }: WorkspaceChatPanelProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const { workspaces, isReady } = useHostWorkspaces();
 	const workspace = workspaces.find((row) => row.id === workspaceId);
+	const name = workspace?.name;
+	useEffect(() => {
+		if (name && name !== title) onTitle(name);
+	}, [name, title, onTitle]);
 	const open = () => void navigateToWorkspace(workspaceId, navigate);
 	return (
-		<aside className="flex h-full w-[460px] shrink-0 flex-col border-border border-l">
+		<aside className="flex h-full flex-col">
 			<div className="flex h-12 shrink-0 items-center gap-1 pr-3 pl-4">
 				<div className="flex min-w-0 flex-1 items-baseline gap-2">
 					<h2 className="truncate font-medium text-sm">
@@ -57,14 +65,6 @@ export function WorkspaceChatPanel({
 						<Trans>Open workspace</Trans>
 					</TooltipContent>
 				</Tooltip>
-				<button
-					type="button"
-					aria-label={t({ message: "Close" })}
-					onClick={onClose}
-					className={ACTION}
-				>
-					<LuX className="size-4" />
-				</button>
 			</div>
 			<div className="relative flex min-h-0 flex-1 flex-col">
 				{workspace ? (
