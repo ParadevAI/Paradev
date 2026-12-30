@@ -26,6 +26,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI.",
 	"apps/mobile/screens/RootLayout/components/VersionGate":
 		"Reads the version gate and over-the-air updates. UpdateRequiredScreen, the UI it shows, has stories.",
+	"apps/mobile/screens/(auth)/sign-in/components/EmailSignInLink":
+		"Its press signs in against the API.",
 	"apps/mobile/screens/(auth)/sign-in/components/DevSignInOptions":
 		"Signs in with the development token as soon as it mounts. DevSignInButtons has stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView`]:
@@ -38,6 +40,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"A native Link.Menu, which needs the router.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/CloudWorkspaceRowMenu`]:
 		"A native Link.Menu, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/UnarchiveButton`]:
+		"Reads the auth session, and its press unarchives through the API.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/WorkspaceRow`]:
 		"Its Link.Menu needs the router. WorkspaceRowFrame, WorkspaceStatus and SessionMarks have stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/WorkspaceRow/components/WorkspaceRowMenu`]:
