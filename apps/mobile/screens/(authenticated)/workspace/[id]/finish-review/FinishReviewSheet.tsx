@@ -33,6 +33,7 @@ import {
 	useDraftCommentsStore,
 } from "../stores/draftCommentsStore";
 import { reviewSendState } from "./utils/reviewSendState";
+import { sendReview } from "./utils/sendReview";
 
 function composeReviewPrompt(
 	message: string,
@@ -66,7 +67,6 @@ export function FinishReviewSheet() {
 	const comments = useDraftCommentsStore(
 		(state) => state.commentsByWorkspace[workspaceId] ?? NO_COMMENTS,
 	);
-	const clearWorkspace = useDraftCommentsStore((state) => state.clearWorkspace);
 
 	const widgetWorkspaces = useMemo<HostWorkspaceItem[]>(
 		() => (workspace ? [{ ...workspace, hostReachable: true }] : []),
@@ -125,35 +125,39 @@ export function FinishReviewSheet() {
 		setSending(true);
 		try {
 			if (target === "new") {
-				startWorkspaceTerminal.mutate(
-					{
-						target: {
-							workspaceId: workspace.id,
-							hostId: workspace.hostId,
-						},
-						message: { text: prompt, attachments: [] },
-						agentId,
-						model: launch.launchModel,
-						effort: launch.launchEffort,
-					},
-					{
-						onSuccess: () => {
-							posthog.capture("review_submitted", submitted);
-							clearWorkspace(workspaceId);
-						},
-					},
+				void sendReview({
+					workspaceId,
+					comments,
+					send: () =>
+						startWorkspaceTerminal.mutateAsync({
+							target: {
+								workspaceId: workspace.id,
+								hostId: workspace.hostId,
+							},
+							message: { text: prompt, attachments: [] },
+							agentId,
+							model: launch.launchModel,
+							effort: launch.launchEffort,
+						}),
+				}).then(
+					() => posthog.capture("review_submitted", submitted),
+					() => {},
 				);
 				router.back();
 				return;
 			}
 			const hostUrl = hostServiceUrl(host.organizationId, host.machineId);
-			await getHostServiceClientByUrl(hostUrl).terminal.send.mutate({
-				terminalId: target,
+			await sendReview({
 				workspaceId,
-				text: prompt,
+				comments,
+				send: () =>
+					getHostServiceClientByUrl(hostUrl).terminal.send.mutate({
+						terminalId: target,
+						workspaceId,
+						text: prompt,
+					}),
 			});
 			posthog.capture("review_submitted", submitted);
-			clearWorkspace(workspaceId);
 			void queryClient.invalidateQueries({
 				queryKey: getHostTerminalsQueryKey(host.machineId),
 			});
