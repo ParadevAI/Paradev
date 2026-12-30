@@ -9,7 +9,8 @@
  *
  * --plan-cache cold  wait on Home until the API's 60 s cache of the plan ends;
  *                  warm (the default) reads the workspace list just before the press
- * --fail-wakes <n> the stand-in refuses the first n wakes
+ * --app-data cleared  wipe the app's saved data before each relaunch, as after an install
+ * --faults <json>  what the stand-in holds or refuses, as in its DEFAULTS
  * --rig box        a real box instead of the stand-in: --row <y> is the row's
  *                  height on screen, --asleep and --awake are the shell commands
  *                  that put the box in that state
@@ -39,7 +40,8 @@ const { values: options } = parseArgs({
 		sizes: { type: "string", default: "short" },
 		runs: { type: "string", default: "5" },
 		"plan-cache": { type: "string", default: "warm" },
-		"fail-wakes": { type: "string", default: "0" },
+		faults: { type: "string", default: "{}" },
+		"app-data": { type: "string", default: "kept" },
 		deadline: { type: "string", default: "30" },
 		rig: { type: "string", default: "stand-in" },
 		row: { type: "string" },
@@ -59,6 +61,8 @@ const ROW_HEIGHT = 40;
 const HOME_READY = "markdown code ";
 const PRESS_WAIT_MS = 2_000;
 const PLAN_CACHE_MS = 62_000;
+const PLAN_MEMORY_MS = 11_000;
+const PLAN_CHECK_MS = 1_000;
 
 const session = Object.fromEntries(
 	readFileSync(join(MOBILE, ".env.eas-simulator"), "utf8")
@@ -91,10 +95,13 @@ function logSince(offset: number): string {
 	return buffer.toString("utf8");
 }
 
-async function until(ms: number, done: () => boolean): Promise<boolean> {
+async function until(
+	ms: number,
+	done: () => boolean | Promise<boolean>,
+): Promise<boolean> {
 	const deadline = Date.now() + ms;
 	while (Date.now() < deadline) {
-		if (done()) return true;
+		if (await done()) return true;
 		await sleep(100);
 	}
 	return done();
@@ -105,7 +112,7 @@ async function setBox(awake: boolean) {
 		const port = process.env.RELAY_PORT;
 		const response = await fetch(`http://localhost:${port}/__stand-in`, {
 			method: "POST",
-			body: JSON.stringify({ awake, failWakes: Number(options["fail-wakes"]) }),
+			body: JSON.stringify({ awake, ...JSON.parse(options.faults) }),
 		});
 		if (!response.ok) throw new Error("The stand-in did not answer");
 		return;
@@ -120,6 +127,8 @@ async function setBox(awake: boolean) {
 }
 
 async function relaunch() {
+	if (options["app-data"] === "cleared")
+		device("settings", "clear-app-state", APP);
 	const offset = logSize();
 	device("open", APP, APP_URL, "--relaunch");
 	const ready = await until(45_000, () =>
@@ -151,15 +160,20 @@ async function openChat(y: number): Promise<string> {
 const { apiUrl, signIn } = await import("../e2e/dev-session");
 const account = await signIn();
 
+/** A read from the plan cache does not renew it, so warm it until one read was a real check. */
 async function setPlanCache() {
 	if (options["plan-cache"] === "cold") return sleep(PLAN_CACHE_MS);
 	const input = JSON.stringify({
 		json: { organizationId: account.organizationId },
 	});
-	await fetch(
-		`${apiUrl}/api/trpc/cloudWorkspace.list?input=${encodeURIComponent(input)}`,
-		{ headers: { cookie: account.cookie } },
-	);
+	await until(PLAN_MEMORY_MS, async () => {
+		const startedAt = Date.now();
+		await fetch(
+			`${apiUrl}/api/trpc/cloudWorkspace.list?input=${encodeURIComponent(input)}`,
+			{ headers: { cookie: account.cookie } },
+		);
+		return Date.now() - startedAt > PLAN_CHECK_MS;
+	});
 }
 
 async function goHome() {

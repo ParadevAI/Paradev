@@ -42,8 +42,8 @@ import {
 	createChatSessionClient,
 	getChatTransport,
 } from "@/lib/chat";
-import { errorCopy } from "@/lib/errors";
 import { timedWait } from "@/lib/chat/utils/timedWait";
+import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";

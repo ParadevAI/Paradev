@@ -9,7 +9,8 @@
  * - Box (SANDBOX_GATE_DEV_PORT): the real chat runtime and router on a journal
  *   with the seeded chats, behind a scripted agent. Asleep, it answers 410 as
  *   the gate does.
- * - Control: POST /__stand-in {"awake":false,"wakeMs":6400,"failWakes":0}
+ * - Control: POST /__stand-in {"awake":false}, with any of the faults in
+ *   DEFAULTS. Each POST sets the ones it leaves out back to their default.
  *
  *   bun scripts/chat-open/stand-in.ts
  */
@@ -55,7 +56,17 @@ const DATA_DIR = join(import.meta.dirname, "../../../../.tmp/chat-open/box");
 mkdirSync(DATA_DIR, { recursive: true });
 
 const now = Date.now();
-const settings = { wakeMs: DEFAULT_WAKE_MS, failWakes: 0 };
+const DEFAULTS = {
+	wakeMs: DEFAULT_WAKE_MS,
+	failWakes: 0,
+	/** Holds each address read (`access` with no wake). */
+	addressMs: 0,
+	/** Refuses this many address reads. */
+	failAddresses: 0,
+	/** Holds each request that asks for the gate origin. */
+	gateMs: 0,
+};
+let settings = { ...DEFAULTS };
 let awakeSince: number | null = null;
 let waking: Promise<boolean> | null = null;
 
@@ -145,9 +156,9 @@ const refusedByApi = (entry: unknown): boolean =>
 const result = (value: unknown) => ({
 	result: { data: superjson.serialize(value) },
 });
-const wakeFailed = () => ({
+const refusal = (reason: string) => ({
 	error: superjson.serialize({
-		message: "Stand-in: the wake failed",
+		message: `Stand-in: ${reason}`,
 		code: -32603,
 		data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 },
 	}),
@@ -216,7 +227,15 @@ async function standInFor(procedure: string, input: unknown, headers: Headers) {
 		procedure === "cloudWorkspace.access" &&
 		STAND_IN_CHATS.some((chat) => chat.workspaceId === fields.id)
 	) {
-		if (fields.wake && !(await wake())) return wakeFailed();
+		if (fields.wake) {
+			if (!(await wake())) return refusal("the wake failed");
+		} else {
+			await sleep(settings.addressMs);
+			if (settings.failAddresses > 0) {
+				settings.failAddresses -= 1;
+				return refusal("the address failed");
+			}
+		}
 		return result({
 			url: BOX_URL,
 			token: "stand-in",
@@ -242,19 +261,16 @@ function inputsOf(url: URL, body: string): unknown[] {
 serve({
 	hostname: "127.0.0.1",
 	port: PROXY_PORT,
-	idleTimeout: 120,
+	idleTimeout: 255,
 	async fetch(request) {
 		const url = new URL(request.url);
 		if (url.pathname === "/__stand-in" && request.method === "POST") {
-			const next = (await request.json()) as {
+			const { awake, ...faults } = (await request.json()) as {
 				awake?: boolean;
-				wakeMs?: number;
-				failWakes?: number;
-			};
-			settings.wakeMs = next.wakeMs ?? DEFAULT_WAKE_MS;
-			settings.failWakes = next.failWakes ?? 0;
+			} & Partial<typeof DEFAULTS>;
+			settings = { ...DEFAULTS, ...faults };
 			await sleepBox();
-			if (next.awake) wakeWithAgents();
+			if (awake) wakeWithAgents();
 			return Response.json({ awake: awakeSince !== null, ...settings });
 		}
 		if (!url.pathname.startsWith("/api/"))
@@ -272,6 +288,8 @@ serve({
 		});
 		const procedures =
 			url.pathname.match(/^\/api\/trpc\/(.+)$/)?.[1]?.split(",") ?? [];
+		if (procedures.includes("cloudWorkspace.gateOrigin"))
+			await sleep(settings.gateMs);
 		if (
 			!procedures.includes("cloudWorkspace.list") &&
 			!procedures.includes("cloudWorkspace.access")
@@ -342,7 +360,7 @@ type StreamData = { url: string; close: (() => void) | null };
 serve<StreamData>({
 	hostname: "127.0.0.1",
 	port: BOX_PORT,
-	idleTimeout: 120,
+	idleTimeout: 255,
 	async fetch(request, server) {
 		if (awakeSince === null) return new Response(null, { status: 410 });
 		const url = new URL(request.url);
