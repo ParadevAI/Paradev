@@ -7,7 +7,6 @@ import { personProcedure } from "../../trpc";
 
 const MAX_FOLLOWED_WORKSPACES = 200;
 
-/** The phones that get a push when an agent in a cloud workspace wants its user. */
 export const pushRouter = {
 	registerDevice: personProcedure
 		.input(

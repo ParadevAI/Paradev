@@ -11,7 +11,6 @@ export const AGENT_ATTENTION_REASONS = [
 
 export type AgentAttentionReason = (typeof AGENT_ATTENTION_REASONS)[number];
 
-/** What a cloud workspace's box reports to the API. */
 export interface AgentAttentionReport {
 	reason: AgentAttentionReason;
 	terminalId: string;
