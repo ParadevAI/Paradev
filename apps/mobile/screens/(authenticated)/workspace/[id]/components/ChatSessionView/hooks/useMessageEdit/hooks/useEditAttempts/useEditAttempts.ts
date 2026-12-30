@@ -1,6 +1,6 @@
 import { parseAttachmentTags, userMessageText } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 interface Edit {
 	message: UserMessage;
@@ -19,8 +19,8 @@ export function useEditAttempts(options: {
 	/** Resolves to the id of the chat that replaces this one. A repeated command id gives the same chat. */
 	rewind: (edit: Edit) => Promise<string>;
 	closeSession: (sessionId: string) => void;
-	/** Not called once the chat has left the screen. */
-	onOpenSession: (sessionId: string) => void;
+	/** Also called when this chat has left the screen. */
+	onEdited: (sessionId: string, nextSessionId: string) => void;
 	/** Whether the host may have done the work although no answer arrived. */
 	isAnswerLost: (error: unknown) => boolean;
 	mintId: () => string;
@@ -31,13 +31,6 @@ export function useEditAttempts(options: {
 	const unanswered = useRef<Edit | null>(null);
 	const inFlight = useRef(false);
 	const [sending, setSending] = useState(false);
-	const onScreen = useRef(false);
-	useEffect(() => {
-		onScreen.current = true;
-		return () => {
-			onScreen.current = false;
-		};
-	}, []);
 
 	const draft = useCallback(
 		(message: UserMessage): string =>
@@ -82,7 +75,7 @@ export function useEditAttempts(options: {
 					last && repeats ? last : { message, text, commandId: mintId() },
 				);
 				unsent.current = null;
-				if (onScreen.current) latest.current.onOpenSession(next);
+				latest.current.onEdited(sessionId, next);
 				closeSession(sessionId);
 				return { status: "sent" };
 			} catch (error) {

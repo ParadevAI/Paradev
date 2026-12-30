@@ -1,1 +1,1 @@
-export { useMessageEditStore } from "./messageEditStore";
+export { followEditedChat, useMessageEditStore } from "./messageEditStore";

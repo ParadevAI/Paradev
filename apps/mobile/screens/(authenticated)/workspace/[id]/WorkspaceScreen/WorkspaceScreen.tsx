@@ -160,6 +160,7 @@ import {
 	useActiveChatRunning,
 	useActiveChatStore,
 } from "../stores/activeChatStore";
+import { useMessageEditStore } from "../stores/messageEditStore";
 import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
@@ -1129,6 +1130,14 @@ export function WorkspaceScreen() {
 		},
 		[setScreenParams, invalidateTerminals],
 	);
+	const editedInto = useMessageEditStore((state) =>
+		activeTerminalId ? state.nextChat[activeTerminalId] : undefined,
+	);
+	useEffect(() => {
+		if (!activeTerminalId || !editedInto) return;
+		openSession(editedInto);
+		useMessageEditStore.getState().opened(activeTerminalId);
+	}, [activeTerminalId, editedInto, openSession]);
 
 	const openReplacement = useCallback(
 		async (sessionId: string) => {

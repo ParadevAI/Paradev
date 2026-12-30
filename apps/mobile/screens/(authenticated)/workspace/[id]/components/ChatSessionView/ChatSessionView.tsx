@@ -402,7 +402,6 @@ export const ChatSessionView = forwardRef<
 		hostUrl,
 		snapshot: history,
 		running: turnId !== null,
-		onOpenSession,
 	});
 	// An edit hands the agent the messages before it, so all of them must be here.
 	const wholeHistory = chat.history === "loaded" && !chat.hasOlder;

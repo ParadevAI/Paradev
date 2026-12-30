@@ -32,7 +32,8 @@ function render(answers: (() => Promise<string>)[]) {
 					sent.push({ text, commandId });
 					return answers[sent.length - 1]?.() ?? Promise.reject("unexpected");
 				},
-				onOpenSession: (sessionId) => opened.push(sessionId),
+				onEdited: (sessionId, nextSessionId) =>
+					opened.push(`${sessionId} -> ${nextSessionId}`),
 				isAnswerLost: (error) => error === LOST,
 				mintId: () => `c${++minted}`,
 			}),
@@ -46,7 +47,7 @@ function render(answers: (() => Promise<string>)[]) {
 test("an edit opens the chat that replaces this one, and closes this one", async () => {
 	const { opened, closed, send } = render([async () => "new"]);
 	expect(await send("fix the typo")).toEqual({ status: "sent" });
-	expect(opened).toEqual(["new"]);
+	expect(opened).toEqual(["old -> new"]);
 	expect(closed).toEqual(["old"]);
 });
 
@@ -76,7 +77,7 @@ test("the same edit after a lost answer repeats its command", async () => {
 	await send("fix the typo");
 	await send("fix the typo");
 	expect(sent[1]).toEqual(sent[0]);
-	expect(opened).toEqual(["new"]);
+	expect(opened).toEqual(["old -> new"]);
 });
 
 test("a new text after a lost answer closes the chat the lost edit opened", async () => {
@@ -101,7 +102,7 @@ test("a new text after a lost answer closes the chat the lost edit opened", asyn
 		"fix both typos",
 	]);
 	expect(sent[2]?.commandId).toBe(sent[0]?.commandId);
-	expect(opened).toEqual(["new"]);
+	expect(opened).toEqual(["old -> new"]);
 	expect(closed).toEqual(["lost", "old"]);
 });
 
@@ -135,7 +136,7 @@ test("an edit is not sent once the agent runs", async () => {
 	expect(sent).toEqual([]);
 });
 
-test("an edit that finishes after the chat left the screen opens nothing", async () => {
+test("an edit that finishes after its chat unmounted still says which chat it made", async () => {
 	let finish = (_: string) => {};
 	const { view, opened } = render([
 		() =>
@@ -150,5 +151,5 @@ test("an edit that finishes after the chat left the screen opens nothing", async
 	view.unmount();
 	finish("new");
 	expect(await first).toEqual({ status: "sent" });
-	expect(opened).toEqual([]);
+	expect(opened).toEqual(["old -> new"]);
 });

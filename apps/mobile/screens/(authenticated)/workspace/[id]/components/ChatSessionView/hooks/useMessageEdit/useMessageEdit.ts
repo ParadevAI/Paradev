@@ -8,7 +8,10 @@ import { useCallback, useRef } from "react";
 import { Alert } from "react-native";
 import { getChatTransport } from "@/lib/chat";
 import { errorCopy, isTransportError } from "@/lib/errors";
-import { useMessageEditStore } from "../../../../stores/messageEditStore";
+import {
+	followEditedChat,
+	useMessageEditStore,
+} from "../../../../stores/messageEditStore";
 import { rewindChat } from "../../utils/rewindChat";
 import { useEditAttempts } from "./hooks/useEditAttempts";
 
@@ -19,14 +22,12 @@ export function useMessageEdit({
 	hostUrl,
 	snapshot,
 	running,
-	onOpenSession,
 }: {
 	sessionId: string;
 	workspaceId: string;
 	hostUrl: string;
 	snapshot: SessionSnapshot;
 	running: boolean;
-	onOpenSession: (sessionId: string) => void;
 }): { editMessage: (message: UserMessage) => void; sending: boolean } {
 	const { t } = useLingui();
 	const router = useRouter();
@@ -42,7 +43,8 @@ export function useMessageEdit({
 				.catch((error: unknown) =>
 					console.warn("[chat] could not close the edited chat", error),
 				),
-		onOpenSession,
+		onEdited: (editedId, nextId) =>
+			followEditedChat({ workspaceId, editedId, nextId }),
 		isAnswerLost: isTransportError,
 		mintId: randomUUID,
 	});

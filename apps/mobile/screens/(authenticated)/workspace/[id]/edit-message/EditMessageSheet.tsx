@@ -66,6 +66,8 @@ export function EditMessageSheet() {
 					{t({ message: "Later messages are removed." })}
 				</Text>
 				<PressableScale
+					accessibilityRole="button"
+					accessibilityState={{ disabled: !canSend, busy: sending }}
 					className={cn(
 						"items-center rounded-xl py-3",
 						canSend ? "bg-primary" : "bg-primary/40",
