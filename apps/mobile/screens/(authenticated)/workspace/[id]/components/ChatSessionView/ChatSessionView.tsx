@@ -83,6 +83,7 @@ import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { useLiveChanges } from "./hooks/useLiveChanges";
+import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -348,15 +349,19 @@ export const ChatSessionView = forwardRef<
 	}, [chat, stoppableTurnId, loaded, failAlert, t]);
 
 	const { stopBackgroundTask } = chat;
-	const stopTask = useCallback(
-		(taskId: string) => {
-			const title = t({ message: "Couldn't stop the background task" });
-			return stopBackgroundTask(taskId).then((stopped) => {
-				if (!stopped) Alert.alert(title);
-			}, failAlert(title));
-		},
-		[stopBackgroundTask, failAlert, t],
+	const stopTaskFailed = useCallback(
+		(cause?: unknown) =>
+			Alert.alert(
+				t({ message: "Couldn't stop the background task" }),
+				cause === undefined ? undefined : errorCopy(cause),
+			),
+		[t],
 	);
+	const stopTask = useStopTask({
+		tasks,
+		stop: stopBackgroundTask,
+		onFail: stopTaskFailed,
+	});
 
 	const branchFrom = useCallback(
 		(itemId: string) => {

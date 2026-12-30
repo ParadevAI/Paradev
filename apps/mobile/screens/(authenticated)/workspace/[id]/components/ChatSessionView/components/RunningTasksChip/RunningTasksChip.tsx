@@ -40,7 +40,7 @@ export function RunningTasksChip({
 			iconClassName="text-amber-500"
 			label={t({ message: "Running" })}
 			onPress={() =>
-				router.push({
+				router.navigate({
 					pathname: "/(authenticated)/workspace/[id]/running-tasks",
 					params: { id: workspaceId, session: sessionId },
 				})

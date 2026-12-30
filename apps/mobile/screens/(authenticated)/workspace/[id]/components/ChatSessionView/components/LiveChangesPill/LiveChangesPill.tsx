@@ -25,7 +25,7 @@ export function LiveChangesPill({
 				}),
 			})}
 			onPress={() =>
-				router.push({
+				router.navigate({
 					pathname: "/(authenticated)/workspace/[id]/files-changed",
 					params: { id: workspaceId },
 				})
