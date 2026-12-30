@@ -262,6 +262,34 @@ export function isPendingApproval(
 	);
 }
 
+export type InputState = "requested" | "waiting";
+
+/** Whether the turn is blocked on the user, or asked something and works on. */
+export function pendingInput(group: TurnGroup): InputState | undefined {
+	let state: InputState | undefined;
+	for (const entry of group.entries) {
+		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
+		if (isBlockingApproval(entry.item)) return "waiting";
+		state = "requested";
+	}
+	return state;
+}
+
+/** How many of a turn's tool calls have finished, so far. */
+export function settledToolCalls(group: TurnGroup | undefined): number {
+	let settled = 0;
+	for (const entry of group?.entries ?? []) {
+		const tools =
+			entry.kind === "tool_run"
+				? entry.items
+				: isToolCall(entry.item)
+					? [entry.item]
+					: [];
+		settled += tools.filter((tool) => tool.status !== "running").length;
+	}
+	return settled;
+}
+
 function isQueuedPrompt(item: Item): item is UserMessage {
 	return item.kind === "user_message" && (item as UserMessage).queued === true;
 }

@@ -22,16 +22,3 @@ test("lists running work oldest first and leaves finished subagents out", () => 
 	]);
 	expect(tasks.map((entry) => entry.id)).toEqual(["dev-server", "explore"]);
 });
-
-test("counts nested subagents on their topmost parent", () => {
-	const tasks = runningTasks([
-		task("top"),
-		task("child", { parentId: "top" }),
-		task("grandchild", { parentId: "child" }),
-		task("orphan", { parentId: "gone" }),
-	]);
-	expect(tasks.map((entry) => [entry.id, entry.nested])).toEqual([
-		["top", 2],
-		["orphan", 0],
-	]);
-});

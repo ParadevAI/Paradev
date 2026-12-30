@@ -2,6 +2,7 @@ import {
 	displayText,
 	type OutboxEntry,
 	type SessionSnapshot,
+	type TurnGroup,
 } from "@superset/chat/core";
 import { type RequestItemBodies, useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
@@ -31,6 +32,7 @@ function activityTexts(
 }
 
 export interface ChatTranscript {
+	groups: TurnGroup[];
 	textRows: TextRow[];
 	positions: ReturnType<typeof groupPositions>;
 	replyEnds: Set<string>;
@@ -96,5 +98,5 @@ export function useChatTranscript(
 			.publish(row.rows, activityTexts(row.rows, snapshot), requestItemBodies);
 	}, [openActivityKey, rows, snapshot, requestItemBodies]);
 
-	return { textRows, positions, replyEnds, openActivity };
+	return { groups, textRows, positions, replyEnds, openActivity };
 }

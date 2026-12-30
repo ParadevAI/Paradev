@@ -9,6 +9,7 @@ import {
 	type PromptSteer,
 	presetForAnyHarness,
 	type SessionSnapshot,
+	settledToolCalls,
 	userMessageText,
 } from "@superset/chat/core";
 import type {
@@ -107,7 +108,6 @@ import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
 import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
-import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
 import { subagentsInTurn } from "./utils/subagentsInTurn";
 

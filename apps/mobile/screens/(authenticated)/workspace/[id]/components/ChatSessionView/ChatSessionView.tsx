@@ -5,6 +5,7 @@ import {
 	promptSteer,
 	runningTurnId,
 	type SessionSnapshot,
+	settledToolCalls,
 } from "@superset/chat/core";
 import {
 	type Decision,
@@ -256,12 +257,8 @@ export const ChatSessionView = forwardRef<
 				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
 		[chat.outbox, pendingPrompts, pendingIds],
 	);
-	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
-		shown,
-		outbox,
-		workspaceId,
-		chat.requestItemBodies,
-	);
+	const { groups, textRows, positions, replyEnds, openActivity } =
+		useChatTranscript(shown, outbox, workspaceId, chat.requestItemBodies);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
@@ -282,10 +279,14 @@ export const ChatSessionView = forwardRef<
 	const live = chat.status === "ready" && session?.status !== "dead";
 	const backgroundTasks = live ? session?.backgroundTasks : undefined;
 	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
+	const settledTools = useMemo(
+		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
+		[groups, turnId],
+	);
 	const liveChanges = useLiveChanges({
 		workspaceId,
-		turnId: live ? turnId : null,
-		items: chat.snapshot.items,
+		running: live && turnId !== null,
+		settledTools,
 	});
 
 	const { items: pages, refetch: refetchPages } =
@@ -333,6 +334,17 @@ export const ChatSessionView = forwardRef<
 			.cancelTurn(stoppableTurnId, { pauseQueue: true })
 			.catch(failAlert(t({ message: "Could not stop the agent" })));
 	}, [chat, stoppableTurnId, loaded, failAlert, t]);
+
+	const { stopBackgroundTask } = chat;
+	const stopTask = useCallback(
+		(taskId: string) => {
+			const title = t({ message: "Couldn't stop the background task" });
+			return stopBackgroundTask(taskId).then((stopped) => {
+				if (!stopped) Alert.alert(title);
+			}, failAlert(title));
+		},
+		[stopBackgroundTask, failAlert, t],
+	);
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
@@ -742,8 +754,8 @@ export const ChatSessionView = forwardRef<
 						) : null}
 						{tasks.length > 0 ? (
 							<RunningTasksChip
+								onStop={stopTask}
 								sessionId={sessionId}
-								stopBackgroundTask={chat.stopBackgroundTask}
 								tasks={tasks}
 								workspaceId={workspaceId}
 							/>

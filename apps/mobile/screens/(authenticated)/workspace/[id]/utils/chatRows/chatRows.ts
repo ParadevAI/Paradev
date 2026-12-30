@@ -1,7 +1,7 @@
 import {
-	isBlockingApproval,
-	isPendingApproval,
 	type OutboxEntry,
+	pendingInput,
+	stoppedByUser,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
@@ -69,14 +69,16 @@ function workingState(
 	turn: Turn,
 	awaitingBackground: boolean,
 ): WorkingState {
-	const pending = group.entries.flatMap((entry) =>
-		entry.kind === "item" && isPendingApproval(entry.item) ? [entry.item] : [],
-	);
-	const blocked = pending.some(isBlockingApproval);
+	const input = pendingInput(group);
 	return {
 		startedAtMs: turn.startedAtMs,
-		phase: blocked ? "input" : awaitingBackground ? "background" : "working",
-		inputRequested: !blocked && pending.length > 0,
+		phase:
+			input === "waiting"
+				? "input"
+				: awaitingBackground
+					? "background"
+					: "working",
+		inputRequested: input === "requested",
 	};
 }
 
@@ -120,7 +122,7 @@ export function chatRows(
 	for (const group of groups) {
 		const turn = group.turn;
 		const durationMs = turn && turnDurationMs(turn);
-		const stopped = turn?.status === "interrupted" && !turn.error?.kind;
+		const stopped = turn !== null && stoppedByUser(turn);
 		const lastStop = group.entries.findLastIndex(
 			(entry) => entry.kind === "user_stop",
 		);

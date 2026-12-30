@@ -1,7 +1,5 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import { useEffect, useMemo, useRef } from "react";
 import { useWorkspaceChangeset } from "../../../../hooks/useWorkspaceChangeset";
-import { settledToolCalls } from "./utils/settledToolCalls";
+import { useThrottledRefresh } from "./hooks/useThrottledRefresh";
 
 const REFRESH_MS = 3_000;
 
@@ -17,31 +15,19 @@ export interface LiveChanges {
  */
 export function useLiveChanges({
 	workspaceId,
-	turnId,
-	items,
+	running,
+	settledTools,
 }: {
 	workspaceId: string;
-	turnId: string | null;
-	items: SessionSnapshot["items"];
+	running: boolean;
+	/** How many of the turn's tool calls have finished: more means the files can have changed. */
+	settledTools: number;
 }): LiveChanges | null {
 	const { files, additions, deletions, refetch } = useWorkspaceChangeset(
-		turnId === null ? null : workspaceId,
+		running ? workspaceId : null,
 	);
-	const settled = useMemo(
-		() => settledToolCalls(items, turnId),
-		[items, turnId],
-	);
-	const lastRefreshAt = useRef(0);
-	useEffect(() => {
-		if (settled === 0) return;
-		const wait = Math.max(0, lastRefreshAt.current + REFRESH_MS - Date.now());
-		const timer = setTimeout(() => {
-			lastRefreshAt.current = Date.now();
-			void refetch();
-		}, wait);
-		return () => clearTimeout(timer);
-	}, [settled, refetch]);
+	useThrottledRefresh(running ? settledTools : 0, refetch, REFRESH_MS);
 
-	if (turnId === null || files.length === 0) return null;
+	if (!running || files.length === 0) return null;
 	return { files: files.length, additions, deletions };
 }

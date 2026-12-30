@@ -1,9 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+	Stack,
+	useIsFocused,
+	useLocalSearchParams,
+	useRouter,
+} from "expo-router";
 import { useEffect } from "react";
 import { ScrollView } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useMinuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
+import { useMinuteClock } from "@/screens/(authenticated)/hooks/useMinuteClock";
 import { useRunningTasksStore } from "../stores/runningTasksStore";
 import { RunningTasks } from "./components/RunningTasks";
 
@@ -15,11 +20,12 @@ export function RunningTasksSheet() {
 		session ? state.bySessionId[session] : undefined,
 	);
 	const now = useMinuteClock(true);
-	const empty = !running;
+	const focused = useIsFocused();
+	const finished = !running && focused;
 
 	useEffect(() => {
-		if (empty && router.canGoBack()) router.back();
-	}, [empty, router]);
+		if (finished && router.canGoBack()) router.back();
+	}, [finished, router]);
 
 	return (
 		<>

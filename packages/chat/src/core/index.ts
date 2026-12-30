@@ -1,4 +1,5 @@
 export * from "./attachmentTags/attachmentTags";
+export * from "./backgroundTasks/backgroundTasks";
 export * from "./bookkeeping/readBookkeeping";
 export * from "./coalesce";
 export * from "./composerAnswer/composerAnswer";
