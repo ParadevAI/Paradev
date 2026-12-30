@@ -61,6 +61,7 @@ const APP_URL = `superset://expo-development-client/?url=${encodeURIComponent("h
 const FIRST_ROW_Y = 184;
 const ROW_HEIGHT = 40;
 const HOME_READY = "markdown code ";
+const HOME_BUTTON = 'label="Home" role="button"';
 const PRESS_WAIT_MS = 2_000;
 /** Past the 2 s after which the app may save a chat to disk. */
 const AFTER_OPEN_MS = 2_500;
@@ -181,8 +182,20 @@ async function setPlanCache() {
 }
 
 async function goHome() {
-	device("press", "38", "84");
-	await sleep(2_500);
+	const inChat = () => {
+		try {
+			device("is", "visible", HOME_BUTTON);
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	for (let attempt = 0; attempt < 4 && inChat(); attempt += 1) {
+		device("press", HOME_BUTTON);
+		await sleep(1_000);
+	}
+	if (inChat()) throw new Error("The app did not go back to Home");
+	await sleep(1_500);
 }
 
 const sizes = options.sizes.split(",").filter(isChatSize);
