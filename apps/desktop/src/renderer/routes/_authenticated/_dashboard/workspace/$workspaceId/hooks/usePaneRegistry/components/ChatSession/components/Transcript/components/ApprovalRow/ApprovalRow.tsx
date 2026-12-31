@@ -11,7 +11,8 @@ import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import { ShieldQuestion, SquareTerminal } from "lucide-react";
+import { ChevronRight, ShieldQuestion, SquareTerminal } from "lucide-react";
+import { useId, useState } from "react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
@@ -69,6 +70,8 @@ export function ApprovalRow({
 	target?: Item | undefined;
 }) {
 	const pending = item.status === "pending";
+	const [expanded, setExpanded] = useState(false);
+	const detailId = useId();
 	const unrestricted = isUnrestrictedMode(useSessionMode());
 	const options = item.options ?? [];
 	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
@@ -79,9 +82,11 @@ export function ApprovalRow({
 			(terminal?.command.trim() ? terminal.command : undefined))
 		: undefined;
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
-	const detail = item.detail?.length
-		? item.detail
-		: tool?.content.filter((entry) => entry.type === "diff");
+	const detail =
+		(item.detail?.length
+			? item.detail
+			: tool?.content.filter((entry) => entry.type === "diff")) ?? [];
+	const hasDetail = detail.length > 0;
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons
@@ -193,8 +198,24 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && detail && detail.length > 0 && (
-				<div className="max-h-96 min-w-0 overflow-y-auto">
+			{pending && hasDetail && (
+				<button
+					type="button"
+					className="group flex items-center gap-1 self-start rounded py-1 text-[13px] text-muted-foreground hover:text-foreground"
+					aria-expanded={expanded}
+					aria-controls={expanded ? detailId : undefined}
+					onClick={() => setExpanded(!expanded)}
+				>
+					<ChevronRight className="size-3.5 group-aria-expanded:rotate-90" />
+					{detail.some((entry) => entry.type === "diff") ? (
+						<Trans>Changes</Trans>
+					) : (
+						<Trans>Details</Trans>
+					)}
+				</button>
+			)}
+			{pending && hasDetail && expanded && (
+				<div id={detailId} className="max-h-96 min-w-0 overflow-y-auto">
 					<ToolContentList itemId={item.id} items={detail} />
 				</div>
 			)}

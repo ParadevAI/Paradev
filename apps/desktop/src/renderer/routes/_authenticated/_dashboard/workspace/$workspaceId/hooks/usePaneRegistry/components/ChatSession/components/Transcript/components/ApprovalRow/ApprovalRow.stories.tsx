@@ -245,10 +245,14 @@ export const PendingEditShowsTheDiff: Story = {
 		target: editCall(),
 	},
 	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Changes" }));
 		await waitFor(() =>
-			expect(canvasElement.textContent).toContain("slugify.ts"),
+			expect(canvasElement.querySelector("diffs-container")).not.toBeNull(),
 		);
-		await expect(canvasElement.querySelector("diffs-container")).not.toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Changes" }));
+		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
 	},
 };
 
