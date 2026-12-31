@@ -1,8 +1,38 @@
-import { type MermaidConfig, mermaid } from "@streamdown/mermaid";
+import type {
+	DiagramPlugin,
+	MermaidConfig,
+	MermaidInstance,
+} from "@streamdown/mermaid";
 import type { MermaidOptions, PluginConfig } from "streamdown";
 
-/** Shared `plugins` prop for every `<Streamdown>` that renders mermaid. */
-export const mermaidPlugins: PluginConfig = { mermaid };
+let pendingConfig: MermaidConfig | undefined;
+
+const lazyMermaidInstance: MermaidInstance = {
+	initialize(config) {
+		pendingConfig = config;
+	},
+	async render(id, source) {
+		const config = pendingConfig;
+		const { mermaid } = await import("@streamdown/mermaid");
+		return mermaid.getMermaid(config).render(id, source);
+	},
+};
+
+const lazyMermaid: DiagramPlugin = {
+	name: "mermaid",
+	type: "diagram",
+	language: "mermaid",
+	getMermaid(config) {
+		if (config) pendingConfig = config;
+		return lazyMermaidInstance;
+	},
+};
+
+/**
+ * Shared `plugins` prop for every `<Streamdown>` that renders mermaid.
+ * Mermaid itself loads on the first diagram, not with the app.
+ */
+export const mermaidPlugins: PluginConfig = { mermaid: lazyMermaid };
 
 /**
  * Build the `mermaid` prop for `<Streamdown>` with HTML labels disabled.

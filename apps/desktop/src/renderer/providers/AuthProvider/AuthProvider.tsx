@@ -27,16 +27,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		let cancelled = false;
 
-		async function fetchSessionAndJwt() {
-			try {
-				await refetchSession();
-			} catch (err) {
+		function fetchSessionAndJwt() {
+			const session = refetchSession().catch((err: unknown) => {
 				console.warn(
 					"[AuthProvider] session refetch failed during hydration",
 					err,
 				);
-			}
-			await ensureFreshJwt();
+			});
+			return Promise.all([session, ensureFreshJwt()]);
 		}
 
 		async function hydrate() {

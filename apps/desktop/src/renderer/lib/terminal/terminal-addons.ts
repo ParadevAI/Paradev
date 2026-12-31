@@ -1,6 +1,6 @@
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { ImageAddon } from "@xterm/addon-image";
-import { LigaturesAddon } from "@xterm/addon-ligatures";
+import type { LigaturesAddon } from "@xterm/addon-ligatures";
 import { ProgressAddon } from "@xterm/addon-progress";
 import { SearchAddon } from "@xterm/addon-search";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
@@ -54,8 +54,10 @@ export function loadAddons(
 	const progressAddon = new ProgressAddon();
 	terminal.loadAddon(progressAddon);
 
+	let ligaturesWanted = false;
 	const setLigaturesEnabled = (enabled: boolean) => {
 		if (disposed) return;
+		ligaturesWanted = enabled;
 		if (!enabled) {
 			try {
 				ligaturesAddon?.dispose();
@@ -64,12 +66,17 @@ export function loadAddons(
 			return;
 		}
 		if (ligaturesAddon) return;
-		try {
-			ligaturesAddon = new LigaturesAddon();
-			terminal.loadAddon(ligaturesAddon);
-		} catch {
-			ligaturesAddon = null;
-		}
+		void import("@xterm/addon-ligatures")
+			.then(({ LigaturesAddon }) => {
+				if (disposed || !ligaturesWanted || ligaturesAddon) return;
+				try {
+					ligaturesAddon = new LigaturesAddon();
+					terminal.loadAddon(ligaturesAddon);
+				} catch {
+					ligaturesAddon = null;
+				}
+			})
+			.catch(() => {});
 	};
 	setLigaturesEnabled(options.ligatures);
 

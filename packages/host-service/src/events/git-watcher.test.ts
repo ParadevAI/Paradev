@@ -59,6 +59,8 @@ describe("isStatusRelevantGitDirEvent", () => {
 			"logs",
 			"logs/HEAD",
 			"logs/refs/heads/main",
+			"worktrees/feature/index",
+			"worktrees/feature/HEAD",
 			"FETCH_HEAD",
 		];
 		for (const path of ignored) {

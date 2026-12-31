@@ -17,6 +17,7 @@ const FALLBACK_CACHE_TTL_MS = 10_000; // 10 second cache for fallback (retry soo
 const TIMEOUT_FALLBACK_CACHE_TTL_MS = 60_000; // 1 minute fallback when shell startup hangs
 const SHELL_ENV_TIMEOUT_MS = 8_000;
 let fallbackCacheTtlMs = FALLBACK_CACHE_TTL_MS;
+let cacheGeneration = 0;
 
 // Track PATH fix state for macOS GUI app PATH fix
 let pathFixAttempted = false;
@@ -50,50 +51,70 @@ interface GetShellEnvironmentOptions {
 	forceRefresh?: boolean;
 }
 
+let inFlightRefresh: Promise<Record<string, string>> | null = null;
+
+function refreshShellEnvironment(): Promise<Record<string, string>> {
+	if (inFlightRefresh) return inFlightRefresh;
+	const refresh = loadShellEnvironment().finally(() => {
+		if (inFlightRefresh === refresh) inFlightRefresh = null;
+	});
+	inFlightRefresh = refresh;
+	return refresh;
+}
+
+async function loadShellEnvironment(): Promise<Record<string, string>> {
+	const generation = cacheGeneration;
+	try {
+		const env = await getShellEnvWithTimeout();
+		if (generation === cacheGeneration) {
+			cachedEnv = env;
+			cacheTime = Date.now();
+			isFallbackCache = false;
+			fallbackCacheTtlMs = FALLBACK_CACHE_TTL_MS;
+		}
+		return env;
+	} catch (error) {
+		const isTimeout = error instanceof ShellEnvTimeoutError;
+		console.warn(
+			`[shell-env] Failed to get shell environment${isTimeout ? " (timed out)" : ""}: ${error}. Falling back to process.env`,
+		);
+		const fallback = copyStringEnv();
+		augmentPathForMacOS(fallback);
+		if (generation === cacheGeneration) {
+			// A failed refresh must not replace an env that a real shell produced.
+			if (!cachedEnv || isFallbackCache) {
+				cachedEnv = fallback;
+				isFallbackCache = true;
+			}
+			cacheTime = Date.now();
+			fallbackCacheTtlMs = isTimeout
+				? TIMEOUT_FALLBACK_CACHE_TTL_MS
+				: FALLBACK_CACHE_TTL_MS;
+		}
+		return cachedEnv ?? fallback;
+	}
+}
+
 /**
  * Gets the full shell environment using sindresorhus/shell-env.
  * Spawns an interactive login shell (-ilc) to capture PATH from ALL configs:
  * - .zprofile/.profile (login): homebrew, system PATH
  * - .zshrc/.bashrc (interactive): nvm, volta, fnm, pnpm, etc.
  *
- * Results are cached for 1 minute to avoid spawning shells repeatedly.
+ * Concurrent callers share one shell. An expired cache is returned as is
+ * while one shell refreshes it; only forceRefresh waits for the new value.
  */
 export async function getShellEnvironment(
 	options?: GetShellEnvironmentOptions,
 ): Promise<Record<string, string>> {
-	const now = Date.now();
+	if (options?.forceRefresh || !cachedEnv) {
+		return { ...(await refreshShellEnvironment()) };
+	}
 	const ttl = isFallbackCache ? fallbackCacheTtlMs : CACHE_TTL_MS;
-	if (!options?.forceRefresh && cachedEnv && now - cacheTime < ttl) {
-		return { ...cachedEnv };
+	if (Date.now() - cacheTime >= ttl) {
+		void refreshShellEnvironment();
 	}
-
-	try {
-		const env = await getShellEnvWithTimeout();
-		cachedEnv = env as Record<string, string>;
-		cacheTime = now;
-		isFallbackCache = false;
-		fallbackCacheTtlMs = FALLBACK_CACHE_TTL_MS;
-		return { ...cachedEnv };
-	} catch (error) {
-		const isTimeout = error instanceof ShellEnvTimeoutError;
-		console.warn(
-			`[shell-env] Failed to get shell environment${isTimeout ? " (timed out)" : ""}: ${error}. Falling back to process.env`,
-		);
-		const fallback: Record<string, string> = {};
-		for (const [key, value] of Object.entries(process.env)) {
-			if (typeof value === "string") {
-				fallback[key] = value;
-			}
-		}
-		augmentPathForMacOS(fallback);
-		cachedEnv = fallback;
-		cacheTime = now;
-		isFallbackCache = true;
-		fallbackCacheTtlMs = isTimeout
-			? TIMEOUT_FALLBACK_CACHE_TTL_MS
-			: FALLBACK_CACHE_TTL_MS;
-		return { ...fallback };
-	}
+	return { ...cachedEnv };
 }
 
 const COMMON_MACOS_PATHS = [
@@ -127,6 +148,8 @@ export function augmentPathForMacOS(
  * Useful for testing or when environment changes are expected.
  */
 export function clearShellEnvCache(): void {
+	cacheGeneration++;
+	inFlightRefresh = null;
 	cachedEnv = null;
 	cacheTime = 0;
 	isFallbackCache = false;

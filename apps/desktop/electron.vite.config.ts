@@ -264,7 +264,17 @@ export default defineConfig({
 			htmlEnvTransformPlugin(),
 		],
 
-		resolve: { tsconfigPaths: true },
+		resolve: {
+			tsconfigPaths: true,
+			alias: [
+				// posthog-js/react imports bare `posthog-js`, a second build of the
+				// client that lib/posthog.ts already bundles.
+				{
+					find: /^posthog-js$/,
+					replacement: "posthog-js/dist/module.full.no-external",
+				},
+			],
+		},
 
 		worker: {
 			format: "es",
