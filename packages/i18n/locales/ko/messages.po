@@ -22936,6 +22936,9 @@ msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "저장하는 동안 워크스페이스가 시작되었습니다. 다시 시도하세요."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "워크스페이스는 절전 모드를 유지하며, 해제되면 새 크기로 시작합니다. 파일과 커밋하지 않은 변경 사항은 유지됩니다."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "이 자동화가 고정된 워크스페이스가 해당 호스트에 더 이상 존재하지 않습니다. 자동화 설정에서 다른 워크스페이스를 고정하세요."
 

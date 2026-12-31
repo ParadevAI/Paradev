@@ -22936,6 +22936,9 @@ msgstr "Pracovní prostor mohl přesto vzniknout. Tato obrazovka ho otevře, jak
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Pracovní prostor se spustil během ukládání. Zkuste to znovu."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Pracovní prostor zůstane uspaný a probudí se v nové velikosti. Soubory a necommitnuté změny zůstanou zachovány."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Pracovní prostor, ke kterému je tato automatizace připnutá, na jeho hostiteli už neexistuje. Připněte v nastavení automatizace jiný."
 

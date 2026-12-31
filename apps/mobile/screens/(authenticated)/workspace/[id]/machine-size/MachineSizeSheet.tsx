@@ -7,6 +7,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { ScrollView } from "react-native";
 import { useBoxOutOfMemory } from "@/hooks/useBoxPressure";
 import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
+import { useIsSandboxWaking } from "@/hooks/useIsSandboxWaking";
 import { useMachineSizeOptions } from "@/hooks/useMachineSizeOptions";
 import { HeaderToolbar } from "@/lib/navigation";
 import { MachineSizeList } from "@/screens/(authenticated)/components/MachineSizeList";
@@ -20,6 +21,7 @@ export function MachineSizeSheet() {
 	const { workspaces } = useCloudWorkspaces();
 	const { options, failed, refetch } = useMachineSizeOptions();
 	const outOfMemory = useBoxOutOfMemory(id);
+	const waking = useIsSandboxWaking(id);
 	const { busy, pendingSize, failedSize, confirmResize } =
 		useMachineControls(id);
 
@@ -58,9 +60,12 @@ export function MachineSizeSheet() {
 						if (busy) return;
 						if (option.size === currentSize && option.size !== failedSize)
 							return;
-						confirmResize(option, () => {
-							// Closed by hand while it ran: there is no sheet left to pop.
-							if (navigation.isFocused()) router.back();
+						confirmResize(option, {
+							asleep: cloud?.status === "asleep" && !waking,
+							onResized: () => {
+								// Closed by hand while it ran: there is no sheet left to pop.
+								if (navigation.isFocused()) router.back();
+							},
 						});
 					}}
 				/>

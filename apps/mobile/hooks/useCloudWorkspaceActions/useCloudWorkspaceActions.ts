@@ -2,6 +2,7 @@ import type { MachineSize } from "@superset/shared/billing";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getArchivedCloudWorkspacesQueryKey } from "@/hooks/useArchivedCloudWorkspaces";
+import { useBoxPressureStore } from "@/hooks/useBoxPressure";
 import {
 	type CloudWorkspaceRow,
 	getCloudWorkspacesQueryKey,
@@ -176,18 +177,29 @@ export function useCloudWorkspaceActions() {
 
 	const resize = useCallback(
 		async (id: string, machineSize: MachineSize) => {
+			const { beginResize, endResize } = useBoxPressureStore.getState();
+			beginResize(id);
+			let resized = false;
 			try {
 				const result = await apiClient.cloudWorkspace.setMachineSize.mutate(
 					{ id, machineSize },
 					ALONE,
 				);
+				resized = true;
 				if (result.restarted) void refreshAccess(id);
 				return result;
 			} finally {
 				await invalidate();
+				// The API stores the size first, so a resize that failed can still have changed it.
+				const row = queryClient
+					.getQueryData<CloudWorkspaceRow[]>(
+						getCloudWorkspacesQueryKey(organizationId),
+					)
+					?.find((candidate) => candidate.id === id);
+				endResize(id, resized || row?.machineSize === machineSize);
 			}
 		},
-		[invalidate, refreshAccess],
+		[invalidate, organizationId, queryClient, refreshAccess],
 	);
 
 	return { rename, archive, unarchive, retry, sleep, restart, resize };

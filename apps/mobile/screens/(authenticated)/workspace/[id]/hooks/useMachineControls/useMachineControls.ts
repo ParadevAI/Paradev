@@ -107,11 +107,16 @@ export function useMachineControls(workspaceId: string) {
 
 	const confirmResize = (
 		{ size, name: pendingName }: MachineSizeOption,
-		onResized: () => void,
+		{ asleep, onResized }: { asleep: boolean; onResized: () => void },
 	) =>
 		confirm(
 			t({ message: "Change machine size" }),
-			restartNotice,
+			asleep
+				? t({
+						message:
+							"The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept.",
+					})
+				: restartNotice,
 			t({ message: `Change to ${pendingName}` }),
 			() =>
 				mutate({

@@ -22936,6 +22936,9 @@ msgstr "ワークスペースは作成されている可能性があります。
 msgid "The workspace started while it was being saved. Try again."
 msgstr "保存中にワークスペースが起動しました。もう一度お試しください。"
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "ワークスペースはスリープしたままで、次に起動したときに新しいサイズになります。ファイルと未コミットの変更は保持されます。"
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "このオートメーションがピン留めされているワークスペースは、ホスト上に存在しなくなりました。オートメーションの設定で別のワークスペースをピン留めしてください。"
 

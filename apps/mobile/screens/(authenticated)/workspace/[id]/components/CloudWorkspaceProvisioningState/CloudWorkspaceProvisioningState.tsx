@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { useBoxOutOfMemory } from "@/hooks/useBoxPressure";
+import { useBoxOutOfMemory, useBoxPressureStore } from "@/hooks/useBoxPressure";
 import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { useSession } from "@/lib/auth/client";
@@ -49,6 +49,9 @@ export function CloudWorkspaceProvisioningState({
 	waitLabel?: string;
 }) {
 	const outOfMemory = useBoxOutOfMemory(cloud.id);
+	const resizing = useBoxPressureStore(
+		(state) => state.resizing[cloud.id] === true,
+	);
 	const stuck = useDelayElapsed(true, STUCK_AFTER_MS);
 
 	// A booting sandbox fails its first requests too; only a stuck one is unreachable.
@@ -58,6 +61,7 @@ export function CloudWorkspaceProvisioningState({
 		unreachable,
 		stuck,
 		wakeFailed,
+		resizing,
 	});
 	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
 	if (view === "files-gone")

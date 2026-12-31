@@ -22936,6 +22936,9 @@ msgstr "Il workspace potrebbe essere stato creato comunque. Questa schermata lo 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Il workspace si è avviato durante il salvataggio. Riprova."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Il workspace resta in sospensione e si riattiverà con la nuova dimensione. I file e le modifiche non salvate in commit vengono conservati."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Il workspace a cui è fissata questa automazione non esiste più sul suo host. Fissa un altro workspace nelle impostazioni dell'automazione."
 

@@ -22936,6 +22936,9 @@ msgstr "Obszar roboczy mógł mimo to zostać utworzony. Ten ekran otworzy go, g
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Obszar roboczy uruchomił się podczas zapisywania. Spróbuj ponownie."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Obszar roboczy pozostanie uśpiony i wybudzi się w nowym rozmiarze. Pliki i niezatwierdzone zmiany zostaną zachowane."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Obszar roboczy przypięty do tej automatyzacji nie istnieje już na hoście tego obszaru roboczego. Przypnij inny w ustawieniach automatyzacji."
 

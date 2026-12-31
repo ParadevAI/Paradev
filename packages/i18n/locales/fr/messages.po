@@ -22936,6 +22936,9 @@ msgstr "L'espace de travail a peut-être quand même été créé. Cet écran l'
 msgid "The workspace started while it was being saved. Try again."
 msgstr "L'espace de travail a démarré pendant son enregistrement. Réessayez."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "L’espace de travail reste en veille et se réveillera avec la nouvelle taille. Les fichiers et les modifications non validées sont conservés."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "L'espace de travail auquel cette automatisation est épinglée n'existe plus sur son hôte. Épinglez-en un autre dans les paramètres de l'automatisation."
 

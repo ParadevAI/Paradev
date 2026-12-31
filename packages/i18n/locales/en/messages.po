@@ -22936,6 +22936,9 @@ msgstr "The workspace may still have been created. This screen opens it if it ap
 msgid "The workspace started while it was being saved. Try again."
 msgstr "The workspace started while it was being saved. Try again."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 

@@ -22936,6 +22936,9 @@ msgstr "工作區可能仍已建立。如果出現，此畫面會開啟它。"
 msgid "The workspace started while it was being saved. Try again."
 msgstr "工作區在儲存時啟動了。請再試一次。"
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "工作區會保持休眠，喚醒時將使用新的規格。檔案和未提交的變更會保留。"
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "此自動化所釘選的工作區在其主機上已不存在。請在自動化設定中釘選另一個工作區。"
 

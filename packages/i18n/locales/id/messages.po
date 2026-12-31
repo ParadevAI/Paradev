@@ -22936,6 +22936,9 @@ msgstr "Workspace mungkin tetap dibuat. Layar ini akan membukanya jika muncul."
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Workspace dimulai saat sedang disimpan. Coba lagi."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Workspace tetap tidur dan akan bangun dengan ukuran baru. File dan perubahan yang belum di-commit tetap disimpan."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Ruang kerja yang disematkan untuk otomatisasi ini sudah tidak ada di host-nya. Sematkan ruang kerja lain di pengaturan otomatisasi."
 
