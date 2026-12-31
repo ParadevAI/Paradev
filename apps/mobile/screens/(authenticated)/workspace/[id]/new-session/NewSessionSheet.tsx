@@ -17,14 +17,17 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
+import { queryAnswer } from "@/lib/query";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useAgentLaunchDescriptions } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useLaunchSession } from "../hooks/useLaunchSession";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
+import { listEndedChats } from "./utils/listEndedChats";
 
 /**
  * Bottom sheet for + when no agents are cached, and for "Resume a chat" — the
@@ -53,26 +56,11 @@ export function NewSessionSheet() {
 		enabled: !!hostUrl && !!workspace,
 		queryFn: async () => {
 			if (!hostUrl || !workspace) return [];
-			const rows = await getChatTransport(hostUrl).listSessions({
-				workspaceId: workspace.id,
-				limit: 20,
-			});
-			const running = new Set(
-				rows.flatMap((row) =>
-					row.live && row.harnessSessionId ? [row.harnessSessionId] : [],
-				),
-			);
-			return rows
-				.filter(
-					(row) =>
-						row.live === false &&
-						row.harnessSessionId &&
-						!running.has(row.harnessSessionId),
-				)
-				.slice(0, 5);
+			return listEndedChats(getChatTransport(hostUrl), workspace.id);
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
+	const endedChatsFailed = queryAnswer([endedChatsQuery]) === "failed";
 	const launchDescriptions = useAgentLaunchDescriptions(presetsQuery.data);
 
 	const { launch: launchSession, launchingKey: startingKey } = useLaunchSession(
@@ -213,11 +201,17 @@ export function NewSessionSheet() {
 					isLast
 				/>
 			) : null}
-			{endedChats.length > 0 ? (
+			{endedChats.length > 0 || endedChatsFailed ? (
 				<View className="pt-6">
 					<Text className="text-muted-foreground px-1 pb-2 text-xs font-medium">
 						<Trans>Resume a chat</Trans>
 					</Text>
+					{endedChatsFailed ? (
+						<LoadFailedNotice
+							message={t({ message: "Could not load chats" })}
+							onRetry={() => void endedChatsQuery.refetch()}
+						/>
+					) : null}
 					{endedChats.map((chat, index) => {
 						const agentId = presetForAnyHarness(chat.harness) ?? null;
 						return (

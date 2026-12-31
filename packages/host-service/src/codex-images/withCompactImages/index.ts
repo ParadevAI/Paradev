@@ -1,0 +1,1 @@
+export { withCompactImages } from "./withCompactImages";

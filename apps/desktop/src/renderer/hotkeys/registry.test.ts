@@ -52,6 +52,15 @@ function* allBindings(): Generator<{
 }
 
 describe("HOTKEYS_REGISTRY shape", () => {
+	it("binds New Chat to Cmd+T and New Terminal to Control+backtick on Mac", () => {
+		expect(HOTKEYS_REGISTRY.NEW_CHAT.key.mac).toMatchObject({
+			chord: "meta+t",
+		});
+		expect(HOTKEYS_REGISTRY.NEW_GROUP.key.mac).toMatchObject({
+			chord: "ctrl+backquote",
+		});
+	});
+
 	it("authors printable defaults as mode: 'logical'", () => {
 		const offenders: string[] = [];
 		for (const { id, platform, binding } of allBindings()) {

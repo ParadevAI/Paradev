@@ -219,8 +219,18 @@ export function TabBar<TData>({
 		};
 	}, [activeTabIndex, hasHorizontalOverflow, heldTabWidth]);
 
+	const dragInsideRef = useRef(false);
+	const markDragInside = () => {
+		dragInsideRef.current = true;
+	};
 	const insertIndexRef = useRef<number | null>(null);
 	const [insertLineLeft, setInsertLineLeft] = useState<number | null>(null);
+	const clearInsertLine = useCallback(() => {
+		dragInsideRef.current = false;
+		insertIndexRef.current = null;
+		setInsertLineLeft(null);
+	}, []);
+
 	const closeTabHoldingWidths = (tabId: string) => {
 		const track = tabsTrackRef.current;
 		if (track && rootRef.current?.matches(":hover")) {
@@ -260,6 +270,8 @@ export function TabBar<TData>({
 		() => ({
 			accept: [TAB_DRAG_TYPE, PANE_DRAG_TYPE],
 			hover: (_item: TabDragItem | PaneDragItem, monitor) => {
+				// The HTML5 backend can deliver a queued hover after dragleave or blur.
+				if (!dragInsideRef.current) return;
 				const track = tabsTrackRef.current;
 				const offset = monitor.getClientOffset();
 				if (!track || !offset) return;
@@ -278,8 +290,7 @@ export function TabBar<TData>({
 				const idx = insertIndexRef.current;
 				if (idx === null) return;
 
-				insertIndexRef.current = null;
-				setInsertLineLeft(null);
+				clearInsertLine();
 
 				const source = item.store as typeof store | undefined;
 				if (source && source !== store) {
@@ -323,14 +334,14 @@ export function TabBar<TData>({
 				isOver: monitor.isOver(),
 			}),
 		}),
-		[store, tabs, onReorderTab, onMovePaneToNewTab],
+		[store, tabs, onReorderTab, onMovePaneToNewTab, clearInsertLine],
 	);
 
-	// Clear indicator when cursor leaves the tab bar
-	if (!isOver && insertIndexRef.current !== null) {
-		insertIndexRef.current = null;
-		if (insertLineLeft !== null) setInsertLineLeft(null);
-	}
+	useLayoutEffect(() => {
+		if (!isOver) return;
+		window.addEventListener("blur", clearInsertLine);
+		return () => window.removeEventListener("blur", clearInsertLine);
+	}, [isOver, clearInsertLine]);
 
 	const setRootRef = useCallback(
 		(node: HTMLDivElement | null) => {
@@ -383,10 +394,17 @@ export function TabBar<TData>({
 	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
 
 	return (
-		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar only releases held tab widths
+		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar clears transient drag and hover state
 		<div
 			ref={setRootRef}
 			onMouseLeave={() => setTabWidthHold(null)}
+			onDragEnter={markDragInside}
+			onDragOver={markDragInside}
+			onDragLeave={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+					clearInsertLine();
+				}
+			}}
 			// Not `drag` with `no-drag` children: the carve-outs are lost inside
 			// the masked, scrollable OverflowFadeContainer, and the whole bar
 			// then swallows clicks.
@@ -467,9 +485,10 @@ export function TabBar<TData>({
 							/>
 						</div>
 					))}
-					{insertLineLeft !== null && (
+					{isOver && insertLineLeft !== null && (
 						<div
 							className="pointer-events-none absolute top-0 z-10 h-full w-0.5 bg-primary opacity-85"
+							data-tab-insert-line
 							style={{ left: insertLineLeft }}
 						/>
 					)}

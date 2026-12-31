@@ -3282,6 +3282,109 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	const answerPermission = async (
+		options: { optionId: string; name: string; kind?: string }[],
+		decision: Decision,
+	) => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.requestPermissionWith(
+			{ toolCall: { toolCallId: "tc-1", title: "Run tests" }, options },
+			9501,
+		);
+		await flush();
+		adapter.respondToApproval("approval:tc-1", decision);
+		await flush();
+		const item = itemsOf(events)
+			.filter((i) => i.id === "approval:tc-1")
+			.at(-1);
+		await adapter.dispose();
+		return { result: agent.responseTo(9501)?.result, item };
+	};
+	const selected = (optionId: string) => ({
+		outcome: { outcome: "selected", optionId },
+	});
+	const cancelled = { outcome: { outcome: "cancelled" } };
+
+	it.each([
+		"Yes, and don't ask again for node commands",
+		"Yes, and do not ask again",
+		"No more prompts",
+	])("declines past an allow option labelled %p", async (name) => {
+		const { result } = await answerPermission(
+			[
+				{ optionId: "allow-with-updates", name, kind: "allow_always" },
+				{ optionId: "allow-once", name: "Yes", kind: "allow_once" },
+				{ optionId: "reject", name: "Stop", kind: "reject_once" },
+			],
+			{ type: "decline" },
+		);
+		expect(result).toEqual(selected("reject"));
+	});
+
+	it("cancels a decline that no option fits", async () => {
+		const { result, item } = await answerPermission(
+			[
+				{ optionId: "allow-once", name: "Yes", kind: "allow_once" },
+				{ optionId: "block", name: "Block host", kind: "reject_always" },
+			],
+			{ type: "decline" },
+		);
+		expect(result).toEqual(cancelled);
+		expect(item).toMatchObject({ decision: { type: "decline" } });
+	});
+
+	it("accepts once when a standing allow is listed first", async () => {
+		const { result } = await answerPermission(
+			[
+				{ optionId: "proceed_always", name: "Allow", kind: "allow_always" },
+				{ optionId: "proceed_once", name: "Allow", kind: "allow_once" },
+				{ optionId: "cancel", name: "Reject", kind: "reject_once" },
+			],
+			{ type: "accept" },
+		);
+		expect(result).toEqual(selected("proceed_once"));
+	});
+
+	it("records a cancel for an accept that only a standing allow could answer", async () => {
+		const { result, item } = await answerPermission(
+			[
+				{ optionId: "always", name: "Always allow", kind: "allow_always" },
+				{ optionId: "reject", name: "Reject", kind: "reject_once" },
+			],
+			{ type: "accept" },
+		);
+		expect(result).toEqual(cancelled);
+		expect(item).toMatchObject({
+			status: "answered",
+			decision: { type: "cancel" },
+		});
+	});
+
+	it("answers both of two open requests for one tool call", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = [{ optionId: "allow", name: "Yes", kind: "allow_once" }];
+		const toolCall = { toolCallId: "tc-1", title: "Run tests" };
+		agent.requestPermissionWith({ toolCall, options }, 9502);
+		agent.requestPermissionWith({ toolCall, options }, 9503);
+		await flush();
+
+		const pending = itemsOf(events).filter(
+			(item) => item.kind === "approval_request",
+		);
+		expect(pending.map((item) => item.targetItemId)).toEqual(["tc-1", "tc-1"]);
+		for (const { id } of pending)
+			adapter.respondToApproval(id, { type: "accept" });
+		await flush();
+		expect(agent.responseTo(9502)?.result).toEqual(selected("allow"));
+		expect(agent.responseTo(9503)?.result).toEqual(selected("allow"));
+
+		await adapter.dispose();
+	});
+
 	it("does not allow a permission request on a form decision", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter } = startAdapter(agent);
@@ -3506,6 +3609,30 @@ describe("AcpAdapter on protocol v2", () => {
 				},
 			],
 		});
+		await adapter.dispose();
+	});
+
+	it("stores a cut copy of a large Codex MCP result", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const text = `HEAD${"x".repeat(1_000_000)}TAIL`;
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-rows",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "neon", tool: "run_sql", arguments: {} },
+			rawOutput: { result: { content: [{ type: "text", text }] }, error: null },
+			status: "completed",
+		});
+		await flush();
+		const call = itemsOf(events).find((i) => i.kind === "tool_call");
+		expect(call).toMatchObject({
+			toolName: "neon/run_sql",
+			status: "completed",
+			content: [{ type: "text", text: expect.stringMatching(/^HEAD.*TAIL$/s) }],
+		});
+		expect(JSON.stringify(call).length).toBeLessThan(110_000);
 		await adapter.dispose();
 	});
 
@@ -4320,6 +4447,51 @@ describe("AcpAdapter on protocol v2", () => {
 			outcome: { outcome: "selected", optionId: "choice-0" },
 		});
 		expect(agent.sent.some((f) => f.method === "session/set_mode")).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("auto-approves only with a one-time option, and leaves a request without one pending", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{ defaultModeId: "default", clientApprovalModes: true },
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "run" }]);
+		await flush();
+		const request = (toolCallId: string, names: string[], id: number) =>
+			agent.requestPermissionWith(
+				{
+					toolCall: { toolCallId, title: "Allow Write hello.txt?" },
+					options: names.map((name, index) => ({
+						optionId: `choice-${index}`,
+						name,
+						kind: "allow_once",
+					})),
+				},
+				id,
+			);
+		const standing = "Allow all edits this session";
+		request("both", [standing, "Allow once", "Deny"], 9601);
+		request("standing", [standing, "Deny"], 9602);
+		await flush();
+
+		adapter.setMode("auto");
+		request("arrives", [standing, "Allow once", "Deny"], 9603);
+		await flush();
+
+		const once = { outcome: { outcome: "selected", optionId: "choice-1" } };
+		expect(agent.responseTo(9601)?.result).toEqual(once);
+		expect(agent.responseTo(9603)?.result).toEqual(once);
+		expect(agent.responseTo(9602)).toBeUndefined();
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:standing")
+				.at(-1),
+		).toMatchObject({ status: "pending" });
 
 		await adapter.dispose();
 	});
@@ -8702,6 +8874,11 @@ describe("AcpAdapter config options", () => {
 			name: "Yes, and use auto mode",
 			kind: "allow_always",
 		},
+		{
+			optionId: "exit-plan-default",
+			name: "Yes, manually approve edits",
+			kind: "allow_once",
+		},
 		{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
 	];
 
@@ -8772,15 +8949,15 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
-	it("treats a plain accept of a plan as the clear-context option it selects", async () => {
-		const { adapter, configured, report } = await approvePlan({
+	it("treats a plain accept of a plan as the option that keeps asking", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
 			type: "accept",
 		});
 		await report("default", "high");
-		expect(configured()).toEqual([
-			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
-			{ sessionId: "sess-1", configId: "effort", value: "low" },
-		]);
+		expect(agent.responseTo(9401)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "exit-plan-default" },
+		});
+		expect(configured()).toEqual([]);
 		await adapter.dispose();
 	});
 

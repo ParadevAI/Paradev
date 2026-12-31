@@ -1,1 +1,5 @@
-export { ALL_PLACES_ID, mergeProjectSections } from "./mergeProjectSections";
+export {
+	ALL_PLACES_ID,
+	mergeProjectSections,
+	projectKeys,
+} from "./mergeProjectSections";

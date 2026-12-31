@@ -8,7 +8,7 @@ import {
 	type WorkspaceStore,
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
-import { useHotkey } from "renderer/hotkeys";
+import { PLATFORM, type Platform, useHotkey } from "renderer/hotkeys";
 import { cycleActiveTab } from "renderer/routes/_authenticated/_dashboard/utils/cycleActiveTab";
 import { replaceNewTabPane } from "renderer/routes/_authenticated/_dashboard/utils/replaceNewTabPane";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -27,9 +27,39 @@ import {
 	type TerminalPaneData,
 } from "../../types";
 import { getPaneKey } from "../../utils/getPaneKey";
+import type { OpenNewChat } from "../useAgentSessionLauncher";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
 import { useTabShortcut } from "../useTabShortcut";
 import type { TerminalLauncher } from "../useTerminalLauncher";
+
+export function splitRight(
+	state: WorkspaceStore<PaneViewerData>,
+	platform: Platform,
+	openNewChat: OpenNewChat,
+	launcher: Pick<TerminalLauncher, "mint">,
+) {
+	const active = state.getActivePane();
+	if (!active) return;
+	const split = (newPane: CreatePaneInput<PaneViewerData>) => {
+		state.splitPane({
+			tabId: active.tabId,
+			paneId: active.pane.id,
+			position: "right",
+			newPane,
+		});
+	};
+	if (platform === "mac") {
+		void openNewChat(split);
+		return;
+	}
+	split({
+		kind: "terminal",
+		data: {
+			terminalId: launcher.mint(),
+			createOnAttach: true,
+		} as TerminalPaneData,
+	});
+}
 
 export function useWorkspaceHotkeys({
 	store,
@@ -37,6 +67,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets,
 	executePreset,
 	addTerminalTab,
+	openNewChat,
 	openChangesPane,
 	paneRegistry,
 	launcher,
@@ -49,6 +80,7 @@ export function useWorkspaceHotkeys({
 	matchedPresets: TerminalPresetRow[];
 	executePreset: (preset: TerminalPresetRow) => void | Promise<void>;
 	addTerminalTab: () => Promise<void>;
+	openNewChat: OpenNewChat;
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
@@ -218,21 +250,12 @@ export function useWorkspaceHotkeys({
 	});
 
 	useHotkey("SPLIT_RIGHT", () => {
-		const state = store.getState();
-		const active = state.getActivePane();
-		if (!active) return;
-		state.splitPane({
-			tabId: active.tabId,
-			paneId: active.pane.id,
-			position: "right",
-			newPane: {
-				kind: "terminal",
-				data: {
-					terminalId: launcher.mint(),
-					createOnAttach: true,
-				} as TerminalPaneData,
-			},
-		});
+		splitRight(
+			getCloseTarget().store.getState(),
+			PLATFORM,
+			openNewChat,
+			launcher,
+		);
 	});
 
 	useHotkey("SPLIT_DOWN", () => {

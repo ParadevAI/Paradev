@@ -79,7 +79,7 @@ If sorting or filtering prevents a sidebar drag, the notice offers an action to 
 
 ## List and Board Views
 
-The workspaces page has a tab for each view: **All**, **Needs me**, **Working**, **Cloud** (when your organization has cloud workspaces), and **Archived**, plus the views you save. Choose **List** (the default) or **Board** in the **Display** menu. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. **Merged** appears only while a workspace has a merged pull request.
+The workspaces page has a tab for each view: **All**, **Needs me**, **Working**, **Cloud** (when your organization has cloud workspaces), and **Archived**, plus the views you save. Choose **List** (the default) or **Board** in the **Display** menu. Board columns follow workspace state, derived from agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. **Merged** appears only while a workspace has a merged pull request. With a **Status** filter set, the board shows only the columns for those statuses.
 
 Toolbar controls live in two menus, shared by both layouts:
 
@@ -93,6 +93,8 @@ The **Archived** tab lists the workspaces you archived, newest first. Open it fr
 - Each workspace on this device shows the time left before it is deleted. Cloud workspaces and workspaces on other devices show when they were archived.
 - **Restore** brings a workspace back. See [Restore a Workspace](#restore-a-workspace).
 - **Delete forever** appears when you hover a workspace on one of your devices. It asks you to confirm. Cloud workspaces do not have it.
+- **Filter** narrows the list by Host, Project, Creator, and Date range. Search works together with the filters.
+- **Delete…**, above the list, deletes the archived workspaces that the list shows now, after you confirm. It skips cloud workspaces. Set filters first to delete only some of them.
 - **Delete archived workspaces on this device**, above the list, sets how long this device keeps them. If a shorter time would delete some of them now, Paradev asks you to confirm.
 
 To delete a workspace without archiving it first, right-click it in the sidebar and choose **Delete…**. Cloud workspaces do not have this option.

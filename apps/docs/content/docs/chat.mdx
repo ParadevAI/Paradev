@@ -45,6 +45,22 @@ The model picker in the composer sets the model and effort for the chat. A new c
 
 Some models also have speed controls beside the effort level: **Fast**, and **Ultrafast** for some Codex models. Click the active speed again, or send `/fast off`, to return to standard speed.
 
+## Set a Goal
+
+In a Claude Code or Codex chat, send `/goal` with an objective, such as `/goal make all tests pass`. The agent keeps working until it meets the goal.
+
+A **Goal** pill in the composer shows the state. Click it to read the objective or to **Clear** the goal. Codex goals also have **Pause** and **Resume**. You can also type `/goal clear`, or `/goal pause` in Codex. Both act at once instead of waiting in the queue.
+
+In Codex, **Pause** lets the current turn finish. **Stop** ends the turn now and pauses the goal. In Claude Code, **Stop** ends the turn but keeps the goal. Goals are not in the mobile app yet.
+
+## Dictate a Prompt
+
+Click the microphone in the composer to record a prompt. This also works in the new-workspace screen. If there is no microphone, turn on **Settings → Behavior → Dictation**.
+
+- **Send** stops the recording, transcribes it, and sends the prompt. If you change the draft or the chat's settings before the text arrives, the text stays in the composer for you to review.
+- **Stop** or **Enter** puts the text in the composer without sending it.
+- **Esc** cancels the recording.
+
 ## Send While the Agent Works
 
 A message sent during a turn follows **Settings → Behavior → Follow-up messages**:
@@ -55,6 +71,10 @@ A message sent during a turn follows **Settings → Behavior → Follow-up messa
 **⌘↵** (Ctrl+↵ on Windows and Linux) does the opposite for one message. On an empty composer, it steers the first queued message. The setting is per account, so mobile follows it too.
 
 Queued messages show above the composer. **Steer** on a queued message sends it now: into the turn if the agent can take it, otherwise after stopping the agent.
+
+## Images and Videos in Replies
+
+When a reply links to an image or a video in the workspace, you can view it in the chat. Images show inline. Click the play button beside a video to watch it, or open the file in a tab. Video needs a macOS or Linux host with a current Paradev version.
 
 ## Quote a Reply
 

@@ -117,6 +117,8 @@ export type CodexAdapterOptions = SpawnCodexOptions & {
 	minVersion?: string;
 	clientVersion?: string;
 	resolveAttachment?: ResolveAttachment;
+	/** Changes an item before it goes into the chat. */
+	mapItem?: (item: Item) => Item;
 	now?: () => number;
 	mintId?: () => string;
 	createTransport?(
@@ -754,7 +756,8 @@ export class CodexAdapter implements HarnessAdapter {
 		);
 	}
 
-	private emitItem(item: Item, turnId: string): void {
+	private emitItem(original: Item, turnId: string): void {
+		const item = this.options.mapItem?.(original) ?? original;
 		this.emit({ kind: "item", item, turnId });
 	}
 

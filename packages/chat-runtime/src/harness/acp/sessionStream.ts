@@ -9,6 +9,7 @@ import type {
 	ToolCall,
 	ToolContent,
 } from "@superset/chat/protocol";
+import { limitToolContent, limitToolOutput } from "../limitToolOutput";
 import {
 	type AcpToolState,
 	compactionText,
@@ -448,7 +449,9 @@ export class SessionStream {
 			update.content === undefined
 				? null
 				: this.toolBody(update.content ?? [], update.toolCallId);
-		const content = body ? body.content : (previous?.agentContent ?? []);
+		const content = body
+			? limitToolContent(body.content)
+			: (previous?.agentContent ?? []);
 		const attachments = body ? body.attachments : (prior?.attachments ?? []);
 		const locations =
 			update.locations === undefined
@@ -461,7 +464,7 @@ export class SessionStream {
 		const rawOutput =
 			update.rawOutput === undefined
 				? (previous?.codexMcp?.output ?? prior?.rawOutput)
-				: withoutImageData(update.rawOutput);
+				: limitToolOutput(withoutImageData(update.rawOutput));
 		const claudeCode = update._meta?.claudeCode;
 		const item: ToolCall = {
 			id,
@@ -520,7 +523,10 @@ export class SessionStream {
 			toolKind: prior?.toolKind ?? "other",
 			toolName: prior?.toolName ?? "tool",
 			status: prior?.status ?? "running",
-			content: [...(previous?.agentContent ?? []), ...body.content],
+			content: limitToolContent([
+				...(previous?.agentContent ?? []),
+				...body.content,
+			]),
 			...(attachments.length > 0 ? { attachments } : {}),
 			...(prior?.locations?.length ? { locations: prior.locations } : {}),
 			startedAtMs: prior?.startedAtMs ?? this.options.nextStartMs(),

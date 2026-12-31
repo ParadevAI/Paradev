@@ -2,7 +2,7 @@
 title: "Best IDE for Antigravity CLI (agy) in 2026"
 description: "Where to run Google's Antigravity CLI (agy) in 2026: the terminal, the Antigravity app and IDE, and Paradev for parallel worktrees."
 date: 2026-10-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-29
 type: "roundup"
 competitors:
   - antigravity
@@ -31,7 +31,8 @@ Facts were checked against Google's own Antigravity docs on October 13, 2026.
 | **`agy` in the terminal** | One focused task | Async subagents, some in their own worktree | You manage separate tasks yourself |
 | **Antigravity 2.0 desktop app** | Continuing a CLI conversation in Google's app | Each agent in Local mode or its own worktree | Antigravity's agent only |
 | **Antigravity IDE and extensions** | Editing alongside Antigravity | Limited | Editor-centered |
-| **Remote Control** | Driving sessions from a web browser | Sessions on other machines | Web only, no native app |
+| **Remote Control** | Driving sessions from a browser or phone | Sessions on other machines | Your machine must stay on and online |
+| **Remote Agents** | Tasks in Google's cloud with your laptop closed | A fresh cloud environment per conversation | Antigravity's agent only; no access to local files |
 
 ## The Options
 
@@ -49,9 +50,9 @@ For the direct comparison, see [Paradev vs Antigravity](/compare/superset-vs-ant
 
 Google still offers the original Antigravity IDE, and extensions cover VS Code, Visual Studio, JetBrains, Zed, and Xcode. These suit editing alongside the agent, with the usual single-working-copy limit when you want several tasks at once.
 
-### Remote Control
+### Remote Control and Remote Agents
 
-Remote Control lets you drive Antigravity sessions on laptops, servers, or cloud machines from any web browser, with push notifications.
+Remote Control lets you drive Antigravity sessions on laptops, servers, or cloud machines from any web browser or the Android and iOS apps, with push notifications. [Remote Agents](/compare/run-antigravity-remote-agents-in-parallel) run in Google's cloud instead, on every personal plan since December 22, 2026. Start one with `agy --remote-agent`.
 
 ### Paradev
 
@@ -62,12 +63,13 @@ Paradev runs Antigravity CLI (`agy`) as a built-in agent, and Gemini CLI too. Ea
 - For one task, use `agy` in the terminal.
 - To keep going in Google's own app, export the conversation to the Antigravity 2.0 desktop app.
 - To edit alongside the agent, use the Antigravity IDE or an editor extension.
-- To drive sessions from a browser, use Remote Control.
+- To drive sessions on your own machine from a browser or phone, use Remote Control.
+- To run tasks in Google's cloud, use Remote Agents.
 - For many `agy` tasks next to other agents, with PRs and review in one place, use Paradev.
 
 ## Verdict
 
-Google's own surfaces are the best place for Antigravity alone. The desktop app gives each agent a worktree, Remote Control reaches other machines from a browser, and the free tier is generous for individuals. Once you want `agy` next to Claude Code or Codex on the same repository, with pull requests and CI checks in one place, run it in a workspace like Paradev.
+Google's own surfaces are the best place for Antigravity alone. The desktop app gives each agent a worktree, Remote Control reaches other machines from a browser or phone, and the free tier is generous for individuals. Once you want `agy` next to Claude Code or Codex on the same repository, with pull requests and CI checks in one place, run it in a workspace like Paradev.
 
 For head-to-heads, see [Claude Code vs Antigravity CLI](/compare/claude-code-vs-antigravity-cli) and [Codex vs Antigravity CLI](/compare/codex-vs-antigravity-cli). If you still use Gemini CLI, see [Best IDE for Gemini CLI](/compare/best-ide-for-gemini-cli). For the full field, see [Best AI Coding Agents in 2026](/compare/best-coding-agents).
 

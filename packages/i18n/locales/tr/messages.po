@@ -323,10 +323,6 @@ msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma ala
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalışma alanı oluşturuluyor...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Arşivlenmiş # çalışma alanı şimdi silinsin mi?} other {Arşivlenmiş # çalışma alanı şimdi silinsin mi?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
@@ -520,10 +516,6 @@ msgstr "{0}, GitHub App’in yüklü olduğu bir depo değil"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} çalışmıyor."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} çevrimdışı"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -997,6 +989,9 @@ msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull r
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomasyon {group} grubuna taşındı} other {# otomasyon {group} grubuna taşındı}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {{device} üzerindeki # arşiviniz bu sınıra zaten ulaştı. İlgili klasörler birkaç dakika içinde silinebilir.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# komut çalıştırıldı} other {# komut çalıştırıldı}}"
 
@@ -1404,6 +1399,9 @@ msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # 
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} çağrı"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# sayfa} other {# sayfa}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}, sizin adınıza {pluginLabel} hesabınızdaki verileri okuyabilir ve değiştirebilir; bu, sayfanın gelecek sürümlerini de kapsar. Okuduklarını başka web sitelerine gönderebilir. Yalnızca güvendiğiniz sayfalara izin verin."
@@ -2504,8 +2502,14 @@ msgstr "Sözlüğe ekle"
 msgid "Add to favorites"
 msgstr "Favorilere ekle"
 
+msgid "Add to group"
+msgstr "Gruba ekle"
+
 msgid "Add to merge queue"
 msgstr "Birleştirme kuyruğuna ekle"
+
+msgid "Add to new group"
+msgstr "Yeni gruba ekle"
 
 msgid "Add to project"
 msgstr "Projeye ekle"
@@ -2608,6 +2612,9 @@ msgstr "1 gün sonra"
 
 msgid "After 1 hour"
 msgstr "1 saat sonra"
+
+msgid "After 1 minute"
+msgstr "1 dakika sonra"
 
 msgid "After 3 days"
 msgstr "3 gün sonra"
@@ -3340,6 +3347,9 @@ msgstr "Sayfalar menüsü ile terminallerdeki, sohbetteki ve diğer sayfalardaki
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Terminallerdeki, sohbet mesajlarındaki ve görev tarayıcılarındaki URL'ler için geçerlidir."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "{selectedHostName} üzerindeki mevcut ve gelecekteki arşivleriniz için geçerlidir. Süre, çalışma alanını arşivlediğinizde başlar."
+
 msgid "Apply"
 msgstr "Uygula"
 
@@ -3536,6 +3546,9 @@ msgstr "AI'a bu satırlar hakkında sorun…"
 
 msgid "Ask the AI…"
 msgstr "AI'a sorun…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Sahibinden bu çalışma alanını arşivlemesini isteyin."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Çalışma alanı sahibinden bu bağlantıyı yönetmesini isteyin."
@@ -3755,8 +3768,14 @@ msgstr "Görevleri otomatikleştirin"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
 
+msgid "Automatic deletion skipped"
+msgstr "Otomatik silme atlandı"
+
 msgid "Automatic installation requires macOS."
 msgstr "Otomatik kurulum için macOS gerekir."
+
+msgid "Automatically delete my archives"
+msgstr "Arşivlerimi otomatik olarak sil"
 
 msgid "Automation"
 msgstr "Otomasyon"
@@ -4407,8 +4426,14 @@ msgstr "Uygulama genelindeki tooltip'leri standartlaştırabilir misin?"
 msgid "can’t check"
 msgstr "kontrol edilemiyor"
 
+msgid "Can’t check"
+msgstr "Kontrol edilemiyor"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName} kontrol edilemiyor"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Bu çalışma alanının host'u kontrol edilemiyor"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Geçerli çalışma alanının bölümü daraltılamaz"
@@ -4547,6 +4572,9 @@ msgstr "Sertifika hatası"
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Otomatik silme süresi {duration} olarak değiştirilsin mi?"
+
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
 
@@ -4646,9 +4674,6 @@ msgstr "Değişiklikler kaydedildi"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Ortam yapılandırması değiştiriliyor"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Bu ayardaki değişiklik mevcut arşivler için de geçerlidir. “Hemen” seçeneğinde işlemi geri almak için 1 dakikanız vardır. Silme işlemi dalı korur ve commit edilmemiş değişiklikleri kaydeder."
 
 msgid "Changing to {label}…"
 msgstr "{label} boyutuna geçiliyor…"
@@ -4965,6 +4990,12 @@ msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
 
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
+
+msgid "Cleanup failed"
+msgstr "Temizleme başarısız"
+
+msgid "Cleanup pending"
+msgstr "Temizleme bekleniyor"
 
 msgid "Clear"
 msgstr "Şeffaf"
@@ -6351,6 +6382,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check who has access"
+msgstr "Kimlerin erişimi olduğu kontrol edilemedi"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
@@ -6362,6 +6396,9 @@ msgstr "Oturum kapatılamadı"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} bağlanamadı. Yeniden deneyin."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub bağlanamadı"
 
 msgid "Could not copy the link"
 msgstr "Bağlantı kopyalanamadı"
@@ -6395,6 +6432,9 @@ msgstr "Bu sayfa silinemedi"
 
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub bağlantısı kesilemedi"
 
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
@@ -6430,6 +6470,12 @@ msgstr "API anahtarları yüklenemedi."
 msgid "Could not load billing."
 msgstr "Faturalandırma yüklenemedi."
 
+msgid "Could not load branches"
+msgstr "Dallar yüklenemedi"
+
+msgid "Could not load chats"
+msgstr "Sohbetler yüklenemedi"
+
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
 
@@ -6457,11 +6503,23 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
 
+msgid "Could not load projects"
+msgstr "Projeler yüklenemedi"
+
 msgid "Could not load repositories."
 msgstr "Depolar yüklenemedi."
 
 msgid "Could not load teams."
 msgstr "Takımlar yüklenemedi."
+
+msgid "Could not load the changes."
+msgstr "Değişiklikler yüklenemedi."
+
+msgid "Could not load the pull requests."
+msgstr "Pull request'ler yüklenemedi."
+
+msgid "Could not load the sessions"
+msgstr "Oturumlar yüklenemedi"
 
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
@@ -6471,6 +6529,9 @@ msgstr "Bu dosya yüklenemedi."
 
 msgid "Could not load this pull request."
 msgstr "Bu pull request yüklenemedi."
+
+msgid "Could not load workspaces"
+msgstr "Çalışma alanları yüklenemedi"
 
 msgid "Could not load your agent accounts."
 msgstr "Ajan hesaplarınız yüklenemedi."
@@ -6552,6 +6613,9 @@ msgstr "Bulut çalışma alanı kaydedilemedi"
 
 msgid "Could not record environment"
 msgstr "Ortam kaydedilemedi"
+
+msgid "Could not refresh this pull request."
+msgstr "Bu pull request yenilenemedi."
 
 msgid "Could not reinstall {name}"
 msgstr "{name} yeniden yüklenemedi"
@@ -7739,12 +7803,6 @@ msgstr "Yine de sil"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 
-msgid "Delete archived workspaces"
-msgstr "Arşivlenen çalışma alanlarını sil"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarını sil"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7779,6 +7837,9 @@ msgstr "Görseli sil"
 
 msgid "Delete message"
 msgstr "Mesajı sil"
+
+msgid "Delete mine…"
+msgstr "Benimkileri sil…"
 
 msgid "Delete organization"
 msgstr "Kuruluşu sil"
@@ -10449,11 +10510,17 @@ msgstr "Git ve worktree'ler"
 msgid "Git author name"
 msgstr "Git yazar adı"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git dalları korunur. Git tarafından yok sayılan dosyalar kaybolur."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git bu konumda çalışamıyor. Farklı bir konum seçip tekrar deneyin."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode lisansını kabul edene kadar Git çalışamaz. Terminal'de sudo xcodebuild -license komutunu çalıştırın, ardından tekrar deneyin."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git, iç içe geçmiş bir depoyu veya alt modülü bu çalışma alanının geri kalanıyla birlikte kaydedemez."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git bu Mac'te henüz yüklü değil. Apple'ın Command Line Tools paketini yükleyin, ardından tekrar deneyin."
@@ -11158,10 +11225,6 @@ msgstr "{0} görsel önizlemesi. Artı ve eksi ile yakınlaştırın, ok tuşlar
 
 msgid "Images"
 msgstr "Görseller"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Hemen"
 
 msgid "Impersonates someone"
 msgstr "Başkasının kimliğine bürünüyor"
@@ -12647,9 +12710,6 @@ msgstr "ajan ayarlarını yükleme"
 msgid "Load diff"
 msgstr "Farkı yükle"
 
-msgid "Load earlier messages"
-msgstr "Daha eski mesajları yükle"
-
 msgid "Load more"
 msgstr "Daha fazla yükle"
 
@@ -12767,6 +12827,9 @@ msgstr "Yerel hesaplar yalnızca bu host'ta çalışır. Bulut çalışma alanla
 
 msgid "Local and cloud"
 msgstr "Yerel ve bulut"
+
+msgid "Local commits"
+msgstr "Yerel commit’ler"
 
 msgid "Local Device"
 msgstr "Yerel cihaz"
@@ -13517,6 +13580,9 @@ msgstr "Taşı"
 msgid "Move to {companyName} in minutes."
 msgstr "Dakikalar içinde {companyName}'e geçin."
 
+msgid "Move to another machine"
+msgstr "Başka bir makineye taşı"
+
 msgid "Move to background"
 msgstr "Arka plana taşı"
 
@@ -13722,6 +13788,9 @@ msgstr "Seni bekliyor"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "İç içe depo"
+
 msgid "Network"
 msgstr "Ağ"
 
@@ -13807,9 +13876,6 @@ msgstr "Yeni klasör..."
 
 msgid "New group"
 msgstr "Yeni grup"
-
-msgid "New group from workspace"
-msgstr "Çalışma alanından yeni grup"
 
 msgid "New group name…"
 msgstr "Yeni grup adı…"
@@ -18805,9 +18871,6 @@ msgstr "Sohbet oturumu sürdürülüyor"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} sn içinde devam edilecek"
 
-msgid "Retention expired"
-msgstr "Saklama süresi doldu"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -19289,6 +19352,9 @@ msgstr "Tercihleri kaydet"
 
 msgid "Save profile"
 msgstr "Profili kaydet"
+
+msgid "Save setting"
+msgstr "Ayarı kaydet"
 
 msgid "save the agent"
 msgstr "ajanı kaydetme"
@@ -22800,9 +22866,6 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Yeni sınırdan eski oldukları için bu cihaz klasörlerini birkaç dakika içinde siler. Dallar korunur ve commit'lenmemiş değişiklikler kaydedilir. git'in yok saydığı dosyalar kaybolur."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."
 
@@ -22962,6 +23025,9 @@ msgstr "Bu cihaz"
 
 msgid "this device ({id})"
 msgstr "bu cihaz ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Bu cihaz temizlemeyi tamamlayamadı. Tekrar deneyecek."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Bu cihaz Paradev rölesine bağlı değil, bu yüzden otomasyon çalıştırmaları atlanacak."
@@ -23200,6 +23266,12 @@ msgstr "Bu zamanlama geçerli değil."
 
 msgid "This screen doesn't exist"
 msgstr "Bu ekran mevcut değil"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Bu oturumda yerel commit’ler var. İlk commit de buna dahil."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Bu oturumda commit edilmemiş değişiklikler var. İncelemek için oturumu geri yükleyin."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Bu Slack çalışma alanı {owner} tarafından zaten bağlanmış. Önce bağlantıyı kesmesini isteyin."

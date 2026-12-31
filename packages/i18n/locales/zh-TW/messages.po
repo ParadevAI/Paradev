@@ -323,10 +323,6 @@ msgstr "{0, plural, one {無法刪除#個工作區} other {無法刪除#個工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在建立#個工作區...} other {正在建立#個工作區...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {現在刪除 # 個已歸檔的工作區？} other {現在刪除 # 個已歸檔的工作區？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久刪除 # 個自動化？} other {永久刪除 # 個自動化？}}"
@@ -520,10 +516,6 @@ msgstr "{0} 不是已安裝 GitHub App 的存放庫"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} 未執行。"
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}已離線"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -997,6 +989,9 @@ msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已將 # 個自動化移動到 {group}} other {已將 # 個自動化移動到 {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {你在{device}上已有 # 個封存項目達到此期限。相關資料夾可能會在幾分鐘內遭到刪除。}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {執行了 # 個命令} other {執行了 # 個命令}}"
 
@@ -1404,6 +1399,9 @@ msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} ot
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} 次呼叫"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# 個頁面}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
@@ -2504,8 +2502,14 @@ msgstr "新增到詞典"
 msgid "Add to favorites"
 msgstr "加入最愛"
 
+msgid "Add to group"
+msgstr "新增至群組"
+
 msgid "Add to merge queue"
 msgstr "加入合併佇列"
+
+msgid "Add to new group"
+msgstr "新增至新群組"
 
 msgid "Add to project"
 msgstr "新增至專案"
@@ -2608,6 +2612,9 @@ msgstr "1 天後"
 
 msgid "After 1 hour"
 msgstr "1 小時後"
+
+msgid "After 1 minute"
+msgstr "1 分鐘後"
 
 msgid "After 3 days"
 msgstr "3 天後"
@@ -3340,6 +3347,9 @@ msgstr "適用於頁面選單，以及終端機、聊天和其他頁面中的頁
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "適用於終端、聊天訊息和任務瀏覽器中的URL。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "適用於你在{selectedHostName}上現有和未來的封存項目。時間從封存工作區時開始計算。"
+
 msgid "Apply"
 msgstr "應用"
 
@@ -3536,6 +3546,9 @@ msgstr "就這幾行向AI提問…"
 
 msgid "Ask the AI…"
 msgstr "問問AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "請擁有者封存此工作區。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "請洽工作區擁有者管理此連線。"
@@ -3755,8 +3768,14 @@ msgstr "自動化任務"
 msgid "Automate workspace setup for {projectName}"
 msgstr "為{projectName}自動化工作區初始化"
 
+msgid "Automatic deletion skipped"
+msgstr "已略過自動刪除"
+
 msgid "Automatic installation requires macOS."
 msgstr "自動安裝需要 macOS。"
+
+msgid "Automatically delete my archives"
+msgstr "自動刪除我的封存項目"
 
 msgid "Automation"
 msgstr "自動化"
@@ -4407,8 +4426,14 @@ msgstr "能把整個應用的tooltip樣式統一一下嗎？"
 msgid "can’t check"
 msgstr "無法檢查"
 
+msgid "Can’t check"
+msgstr "無法檢查"
+
 msgid "Can’t check {hostName}"
 msgstr "無法檢查{hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "無法檢查此工作區的主機"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "無法收合目前工作區所在的分組"
@@ -4547,6 +4572,9 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "將自動刪除時間改為{duration}後嗎？"
+
 msgid "Change avatar"
 msgstr "更換頭像"
 
@@ -4646,9 +4674,6 @@ msgstr "更改已儲存"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
 
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
@@ -4965,6 +4990,12 @@ msgstr "Claude已在工作區component-showcase中執行。"
 
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
+
+msgid "Cleanup failed"
+msgstr "清理失敗"
+
+msgid "Cleanup pending"
+msgstr "等待清理"
 
 msgid "Clear"
 msgstr "透明"
@@ -6351,6 +6382,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check who has access"
+msgstr "無法檢查誰有存取權限"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
@@ -6362,6 +6396,9 @@ msgstr "無法關閉會話"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "無法連線 {plugin}。請重試。"
+
+msgid "Could not connect GitHub"
+msgstr "無法連接 GitHub"
 
 msgid "Could not copy the link"
 msgstr "無法複製連結"
@@ -6395,6 +6432,9 @@ msgstr "無法刪除這個頁面"
 
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
+
+msgid "Could not disconnect GitHub"
+msgstr "無法斷開 GitHub 連線"
 
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
@@ -6430,6 +6470,12 @@ msgstr "無法載入 API 金鑰。"
 msgid "Could not load billing."
 msgstr "無法載入帳單。"
 
+msgid "Could not load branches"
+msgstr "無法載入分支"
+
+msgid "Could not load chats"
+msgstr "無法載入聊天"
+
 msgid "Could not load environments"
 msgstr "無法載入環境"
 
@@ -6457,11 +6503,23 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
 
+msgid "Could not load projects"
+msgstr "無法載入專案"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
 msgid "Could not load teams."
 msgstr "無法載入團隊。"
+
+msgid "Could not load the changes."
+msgstr "無法載入變更。"
+
+msgid "Could not load the pull requests."
+msgstr "無法載入拉取請求。"
+
+msgid "Could not load the sessions"
+msgstr "無法載入會話"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
@@ -6471,6 +6529,9 @@ msgstr "無法載入這個檔案。"
 
 msgid "Could not load this pull request."
 msgstr "無法載入此拉取請求。"
+
+msgid "Could not load workspaces"
+msgstr "無法載入工作區"
 
 msgid "Could not load your agent accounts."
 msgstr "無法載入你的代理程式帳號。"
@@ -6552,6 +6613,9 @@ msgstr "無法記錄雲端工作區"
 
 msgid "Could not record environment"
 msgstr "無法儲存環境"
+
+msgid "Could not refresh this pull request."
+msgstr "無法重新整理此拉取請求。"
 
 msgid "Could not reinstall {name}"
 msgstr "無法重新安裝 {name}"
@@ -7739,12 +7803,6 @@ msgstr "仍然刪除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然刪除」將完全跳過清理指令碼。"
 
-msgid "Delete archived workspaces"
-msgstr "刪除已封存的工作區"
-
-msgid "Delete archived workspaces on this device"
-msgstr "刪除此裝置上已歸檔的工作區"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "刪除命令{0}"
@@ -7779,6 +7837,9 @@ msgstr "刪除圖片"
 
 msgid "Delete message"
 msgstr "刪除訊息"
+
+msgid "Delete mine…"
+msgstr "刪除我的工作區…"
 
 msgid "Delete organization"
 msgstr "刪除組織"
@@ -10449,11 +10510,17 @@ msgstr "Git與worktree"
 msgid "Git author name"
 msgstr "Git作者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git 分支會保留。Git 忽略的檔案將會遺失。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git 無法在此位置執行。請選擇其他位置後再試一次。"
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "接受 Xcode 授權合約後才能執行 Git。請在終端機中執行 sudo xcodebuild -license，然後再試一次。"
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git 無法將巢狀儲存庫或子模組與此工作區的其他內容一起儲存。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安裝 Git。請安裝 Apple 的 Command Line Tools，然後再試一次。"
@@ -11158,10 +11225,6 @@ msgstr "{0}的圖片預覽。用加號和減號縮放，用方向鍵平移，按
 
 msgid "Images"
 msgstr "圖片"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "立即"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"
@@ -12647,9 +12710,6 @@ msgstr "載入代理程式設定"
 msgid "Load diff"
 msgstr "載入差異"
 
-msgid "Load earlier messages"
-msgstr "載入更早的訊息"
-
 msgid "Load more"
 msgstr "載入更多"
 
@@ -12767,6 +12827,9 @@ msgstr "本機帳戶僅在此主機上可用。雲端工作區請使用「託管
 
 msgid "Local and cloud"
 msgstr "本機與雲端"
+
+msgid "Local commits"
+msgstr "本機提交"
 
 msgid "Local Device"
 msgstr "本地裝置"
@@ -13517,6 +13580,9 @@ msgstr "移至"
 msgid "Move to {companyName} in minutes."
 msgstr "幾分鐘即可遷移到 {companyName}。"
 
+msgid "Move to another machine"
+msgstr "移至其他機器"
+
 msgid "Move to background"
 msgstr "移到背景"
 
@@ -13722,6 +13788,9 @@ msgstr "需要你"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "巢狀儲存庫"
+
 msgid "Network"
 msgstr "網路"
 
@@ -13807,9 +13876,6 @@ msgstr "新建資料夾..."
 
 msgid "New group"
 msgstr "新建群組"
-
-msgid "New group from workspace"
-msgstr "以此工作區新建群組"
 
 msgid "New group name…"
 msgstr "新群組名稱…"
@@ -18805,9 +18871,6 @@ msgstr "正在繼續聊天會話"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
 
-msgid "Retention expired"
-msgstr "保留期限已過"
-
 msgid "Retry"
 msgstr "重試"
 
@@ -19289,6 +19352,9 @@ msgstr "儲存偏好設定"
 
 msgid "Save profile"
 msgstr "儲存個人資料"
+
+msgid "Save setting"
+msgstr "儲存設定"
 
 msgid "save the agent"
 msgstr "儲存代理程式"
@@ -22800,9 +22866,6 @@ msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Pa
 msgid "These ports are still in use"
 msgstr "這些埠仍在使用中"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "它們已超過新的期限，此裝置會在幾分鐘內刪除其資料夾。分支會保留，未提交的更改會被儲存。被 git 忽略的檔案將遺失。"
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它們使用你已有的訂閱和金鑰執行。"
 
@@ -22962,6 +23025,9 @@ msgstr "本裝置"
 
 msgid "this device ({id})"
 msgstr "此裝置（{id}）"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "此裝置未能完成清理，稍後會重試。"
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "此裝置沒有連線到Paradev中繼，自動化的執行會被跳過。"
@@ -23200,6 +23266,12 @@ msgstr "此計劃無效。"
 
 msgid "This screen doesn't exist"
 msgstr "此頁面不存在"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "此工作階段有本機提交，初始提交也計算在內。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "此工作階段有尚未提交的變更。請還原工作階段以查看變更。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "這個Slack工作區已被{owner}連線。請讓對方先斷開連線。"

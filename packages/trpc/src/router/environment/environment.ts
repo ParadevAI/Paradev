@@ -1014,7 +1014,8 @@ export const environmentRouter = {
 			if (
 				input.machineSize !== undefined ||
 				input.config !== undefined ||
-				(input.scope !== undefined && input.scope !== current.scope)
+				(input.scope !== undefined && input.scope !== current.scope) ||
+				(input.name !== undefined && input.name !== current.name)
 			) {
 				await assertCanChangeForEveryone(current, ctx);
 			}

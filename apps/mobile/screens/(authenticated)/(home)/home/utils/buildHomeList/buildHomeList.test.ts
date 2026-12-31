@@ -46,10 +46,11 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	sort: "active",
 	pinnedAt: {},
 	collapsed: {},
+	projectGroups: { groups: [], groupByProject: {} },
 	activityTs: () => 0,
 	hostAttention: () => "review",
 	cloudAttention: () => null,
-	labels: { noProject: "No project", pinned: "Pinned" },
+	labels: { noProject: "No project", pinned: "Pinned", projects: "Projects" },
 	...overrides,
 });
 

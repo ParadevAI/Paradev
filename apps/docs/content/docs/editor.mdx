@@ -55,6 +55,14 @@ Web links in Markdown previews follow **Settings → Browser → URL links**, an
 
 **⌘C** in a rendered Markdown view copies the text as you see it, without backticks or fences. To copy the Markdown source, right-click the selection and choose **Copy as Markdown**.
 
+## HTML Preview
+
+`.html` and `.htm` files open in **Preview**. Switch to **Code** to edit the file, with the same control as for Markdown. The preview shows your unsaved edits.
+
+- Inline scripts, inline styles, and embedded images work.
+- Network requests and separate files on disk are blocked, so a page that loads its own CSS or JavaScript files shows without them. To see such a page, run a dev server and open it in the [in-app browser](/browser).
+- Files over 1 MiB have no preview. You can still edit them in **Code**.
+
 ## Cross-Workspace Search
 
 The search bar searches across all open workspaces.

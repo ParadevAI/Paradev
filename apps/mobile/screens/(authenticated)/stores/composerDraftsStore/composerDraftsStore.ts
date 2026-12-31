@@ -44,6 +44,8 @@ interface ComposerDraftsStore {
 	setText: (key: string, text: string) => void;
 	addAttachments: (key: string, items: PromptInputAttachmentItem[]) => void;
 	removeAttachment: (key: string, id: string) => void;
+	/** Swaps in what a held attachment became. No-op once it is removed. */
+	replaceAttachment: (key: string, item: PromptInputAttachmentItem) => void;
 	clearDraft: (key: string) => void;
 	beginUpload: (key: string, id: string) => void;
 	setUploadProgress: (key: string, id: string, progress: number) => void;
@@ -92,6 +94,17 @@ export const useComposerDraftsStore = create<ComposerDraftsStore>()((set) => ({
 				};
 			}),
 		),
+	replaceAttachment: (key, item) =>
+		set((state) => {
+			const draft = state.draftsByKey[key];
+			if (!draft?.attachments.some((held) => held.id === item.id)) return state;
+			return update(state, key, (current) => ({
+				...current,
+				attachments: current.attachments.map((held) =>
+					held.id === item.id ? item : held,
+				),
+			}));
+		}),
 	clearDraft: (key) =>
 		set((state) => {
 			const { [key]: _removed, ...rest } = state.draftsByKey;

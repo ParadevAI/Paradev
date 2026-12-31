@@ -164,25 +164,20 @@ export function useAgentAccountActions(
 		const id = routerAccountId(account);
 		if (id) {
 			if (!routerQuery.isSuccess) return undefined;
-			const { login } = account;
 			return {
 				onReconnect: () => startReconnect(account),
 				onSwitchSignIn:
 					agent === "claude" && account.credentialKind === "subscription"
 						? () => openSwitchSignIn(account)
-						: login
-							? () => openSwitchSignIn(login)
-							: null,
+						: null,
 				onRename: () => setRenameTarget(account),
 				onRemove: () => setRemoveTarget(account),
-				onRefresh: () => {
-					if (login) refresh();
+				onRefresh: () =>
 					void changeRouterAccount((client) =>
 						client.refreshQuota.mutate({ id }),
-					);
-				},
+					),
 				isSwitching: routerBusy,
-				isRefreshing: routerBusy || (login !== undefined && isRefreshing),
+				isRefreshing: routerBusy,
 			};
 		}
 		return {

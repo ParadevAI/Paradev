@@ -7,7 +7,8 @@ import * as ImagePicker from "expo-image-picker";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 import { useUniwind } from "uniwind";
-import { imageAssetToAttachment } from "@/components/ai-elements/prompt-input";
+import { imageAssetCandidate } from "@/components/ai-elements/prompt-input";
+import { oversizedImageCandidate } from "@/lib/attachments/fitImage";
 import { posthog } from "@/lib/posthog";
 import { THEME } from "@/lib/theme";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
@@ -43,7 +44,7 @@ export function useAttachmentsSheet(draftKey: string) {
 				}
 				let result: ImagePicker.ImagePickerResult;
 				try {
-					result = await ImagePicker.launchCameraAsync({ quality: 0.8 });
+					result = await ImagePicker.launchCameraAsync({ quality: 1 });
 				} catch {
 					// Rejects where there is no camera (simulator).
 					Alert.alert(
@@ -54,13 +55,7 @@ export function useAttachmentsSheet(draftKey: string) {
 					return;
 				}
 				if (result.canceled) return;
-				const items = await Promise.all(
-					result.assets.map(imageAssetToAttachment),
-				);
-				attachments.add(
-					items.filter((item) => item !== null),
-					"camera",
-				);
+				void attachments.add(result.assets.map(imageAssetCandidate), "camera");
 			};
 
 			const handleAction = (action: AttachmentsSheetAction) => {
@@ -86,8 +81,10 @@ export function useAttachmentsSheet(draftKey: string) {
 				{
 					onAddAssets: (assets) => {
 						options?.onClosed?.();
-						attachments.add(
-							assets.map((asset) => ({ ...asset, type: "image" as const })),
+						void attachments.add(
+							assets.map((asset) =>
+								oversizedImageCandidate({ ...asset, type: "image" }),
+							),
 							"photos",
 						);
 					},

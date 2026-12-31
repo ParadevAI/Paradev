@@ -17,7 +17,7 @@ import {
 	LuX,
 } from "react-icons/lu";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useHotkeyDisplay } from "renderer/hotkeys";
+import { PLATFORM, useHotkeyDisplay } from "renderer/hotkeys";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import type {
 	BrowserPaneData,
@@ -26,17 +26,20 @@ import type {
 	PaneViewerData,
 	TerminalPaneData,
 } from "../../types";
+import type { OpenNewChat } from "../useAgentSessionLauncher";
 import { useDefaultBrowserUrl } from "../useDefaultBrowserUrl";
 import type { TerminalLauncher } from "../useTerminalLauncher";
 import { splitWithViewer } from "./utils/splitWithViewer";
 
 export function useDefaultContextMenuActions({
 	paneRegistry,
+	openNewChat,
 	launcher,
 	viewer,
 }: {
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
+	openNewChat: OpenNewChat;
 	viewer: PaneTarget;
 }): ContextMenuActionConfig<PaneViewerData>[] {
 	const { t } = useLingui();
@@ -81,6 +84,10 @@ export function useDefaultContextMenuActions({
 				shortcut:
 					splitRightShortcut !== "Unassigned" ? splitRightShortcut : undefined,
 				onSelect: (ctx) => {
+					if (PLATFORM === "mac") {
+						void openNewChat((pane) => ctx.actions.split("right", pane));
+						return;
+					}
 					ctx.actions.split("right", {
 						kind: "terminal",
 						data: {
@@ -198,6 +205,7 @@ export function useDefaultContextMenuActions({
 			equalizePaneSplitsShortcut,
 			closePaneShortcut,
 			paneRegistry,
+			openNewChat,
 			launcher,
 			defaultBrowserUrl,
 			t,

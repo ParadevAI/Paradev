@@ -323,10 +323,6 @@ msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa men
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Hapus # workspace yang diarsipkan sekarang?} other {Hapus # workspace yang diarsipkan sekarang?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
@@ -520,10 +516,6 @@ msgstr "{0} bukan repositori tempat GitHub App terpasang"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} tidak berjalan."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} sedang offline"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -997,6 +989,9 @@ msgstr "{count, plural, other {Merge # pull request?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomatisasi dipindahkan ke {group}} other {# otomatisasi dipindahkan ke {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {# arsip Anda di {device} sudah mencapai batas ini. Foldernya mungkin dihapus dalam beberapa menit.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {menjalankan # perintah} other {menjalankan # perintah}}"
 
@@ -1404,6 +1399,9 @@ msgstr "{othersCount, plural, one {Juga berubah di workspace ini: # file} other 
 
 msgid "{own} of {total} calls"
 msgstr "{own} dari {total} panggilan"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# halaman}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} dapat membaca dan mengubah data di akun {pluginLabel} Anda atas nama Anda, termasuk di versi halaman ini yang akan datang. Halaman ini dapat mengirim apa yang dibacanya ke situs web lain. Izinkan hanya halaman yang Anda percayai."
@@ -2504,8 +2502,14 @@ msgstr "Tambahkan ke Kamus"
 msgid "Add to favorites"
 msgstr "Tambahkan ke favorit"
 
+msgid "Add to group"
+msgstr "Tambahkan ke grup"
+
 msgid "Add to merge queue"
 msgstr "Tambahkan ke antrean merge"
+
+msgid "Add to new group"
+msgstr "Tambahkan ke grup baru"
 
 msgid "Add to project"
 msgstr "Tambahkan ke proyek"
@@ -2608,6 +2612,9 @@ msgstr "Setelah 1 hari"
 
 msgid "After 1 hour"
 msgstr "Setelah 1 jam"
+
+msgid "After 1 minute"
+msgstr "Setelah 1 menit"
 
 msgid "After 3 days"
 msgstr "Setelah 3 hari"
@@ -3340,6 +3347,9 @@ msgstr "Berlaku untuk menu Halaman dan tautan halaman di terminal, chat, dan hal
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Berlaku untuk URL di terminal, pesan chat, dan browser tugas."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Berlaku untuk arsip Anda yang ada sekarang dan yang akan datang di {selectedHostName}. Waktu dihitung sejak Anda mengarsipkan ruang kerja."
+
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -3536,6 +3546,9 @@ msgstr "Tanya AI tentang baris-baris ini…"
 
 msgid "Ask the AI…"
 msgstr "Tanya AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Minta pemilik untuk mengarsipkan ruang kerja ini."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Minta pemilik ruang kerja untuk mengelola koneksi ini."
@@ -3755,8 +3768,14 @@ msgstr "Otomatiskan Tugas"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Otomatiskan penyiapan workspace untuk {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Penghapusan otomatis dilewati"
+
 msgid "Automatic installation requires macOS."
 msgstr "Instalasi otomatis memerlukan macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Hapus arsip saya secara otomatis"
 
 msgid "Automation"
 msgstr "Otomatisasi"
@@ -4407,8 +4426,14 @@ msgstr "Bisakah kamu menyeragamkan tooltip di seluruh aplikasi?"
 msgid "can’t check"
 msgstr "tidak bisa dicek"
 
+msgid "Can’t check"
+msgstr "Tidak dapat diperiksa"
+
 msgid "Can’t check {hostName}"
 msgstr "Tidak dapat memeriksa {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Tidak dapat memeriksa host workspace ini"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Bagian workspace saat ini tidak bisa diciutkan"
@@ -4547,6 +4572,9 @@ msgstr "Kesalahan Sertifikat"
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Ubah waktu penghapusan otomatis menjadi {duration}?"
+
 msgid "Change avatar"
 msgstr "Ganti avatar"
 
@@ -4646,9 +4674,6 @@ msgstr "Perubahan disimpan"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Sedang mengubah konfigurasi environment"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Perubahan pengaturan ini juga berlaku untuk arsip yang sudah ada. Dengan opsi “Segera”, Anda punya 1 menit untuk membatalkan. Saat ruang kerja dihapus, branch tetap ada dan perubahan yang belum di-commit disimpan."
 
 msgid "Changing to {label}…"
 msgstr "Mengubah ke {label}…"
@@ -4965,6 +4990,12 @@ msgstr "Claude kini berjalan di workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
+
+msgid "Cleanup failed"
+msgstr "Pembersihan gagal"
+
+msgid "Cleanup pending"
+msgstr "Menunggu pembersihan"
 
 msgid "Clear"
 msgstr "Bening"
@@ -6351,6 +6382,9 @@ msgstr "Tidak dapat mengubah siapa yang mendapat plugin ini"
 msgid "Could not change who has access"
 msgstr "Tidak bisa mengubah siapa yang punya akses"
 
+msgid "Could not check who has access"
+msgstr "Tidak bisa memeriksa siapa yang punya akses"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Tidak dapat memeriksa paket Anda. Periksa koneksi Anda dan coba lagi."
 
@@ -6362,6 +6396,9 @@ msgstr "Tidak dapat menutup sesi"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Tidak dapat menghubungkan {plugin}. Coba lagi."
+
+msgid "Could not connect GitHub"
+msgstr "Tidak dapat menghubungkan GitHub"
 
 msgid "Could not copy the link"
 msgstr "Tidak bisa menyalin tautan"
@@ -6395,6 +6432,9 @@ msgstr "Tidak bisa menghapus halaman ini"
 
 msgid "Could not disable plugin"
 msgstr "Tidak dapat menonaktifkan plugin"
+
+msgid "Could not disconnect GitHub"
+msgstr "Tidak dapat memutuskan GitHub"
 
 msgid "Could not download {names}."
 msgstr "Tidak dapat mengunduh {names}."
@@ -6430,6 +6470,12 @@ msgstr "Tidak dapat memuat kunci API."
 msgid "Could not load billing."
 msgstr "Tidak dapat memuat penagihan."
 
+msgid "Could not load branches"
+msgstr "Tidak dapat memuat branch"
+
+msgid "Could not load chats"
+msgstr "Tidak dapat memuat obrolan"
+
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
 
@@ -6457,11 +6503,23 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
 
+msgid "Could not load projects"
+msgstr "Tidak dapat memuat proyek"
+
 msgid "Could not load repositories."
 msgstr "Tidak dapat memuat repositori."
 
 msgid "Could not load teams."
 msgstr "Tidak dapat memuat tim."
+
+msgid "Could not load the changes."
+msgstr "Tidak bisa memuat perubahan."
+
+msgid "Could not load the pull requests."
+msgstr "Tidak bisa memuat pull request."
+
+msgid "Could not load the sessions"
+msgstr "Tidak bisa memuat sesi"
 
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"
@@ -6471,6 +6529,9 @@ msgstr "Tidak bisa memuat file ini."
 
 msgid "Could not load this pull request."
 msgstr "Tidak bisa memuat pull request ini."
+
+msgid "Could not load workspaces"
+msgstr "Tidak dapat memuat workspace"
 
 msgid "Could not load your agent accounts."
 msgstr "Tidak dapat memuat akun agen Anda."
@@ -6552,6 +6613,9 @@ msgstr "Tidak bisa mencatat workspace cloud"
 
 msgid "Could not record environment"
 msgstr "Tidak dapat menyimpan environment"
+
+msgid "Could not refresh this pull request."
+msgstr "Tidak bisa memperbarui pull request ini."
 
 msgid "Could not reinstall {name}"
 msgstr "Tidak bisa memasang ulang {name}"
@@ -7739,12 +7803,6 @@ msgstr "Tetap hapus"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
 
-msgid "Delete archived workspaces"
-msgstr "Hapus ruang kerja yang diarsipkan"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Hapus workspace yang diarsipkan di perangkat ini"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Hapus perintah {0}"
@@ -7779,6 +7837,9 @@ msgstr "Hapus gambar"
 
 msgid "Delete message"
 msgstr "Hapus pesan"
+
+msgid "Delete mine…"
+msgstr "Hapus milik saya…"
 
 msgid "Delete organization"
 msgstr "Hapus organisasi"
@@ -10449,11 +10510,17 @@ msgstr "Git & Worktree"
 msgid "Git author name"
 msgstr "Nama author Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Branch Git tetap disimpan. File yang diabaikan Git akan hilang."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git tidak dapat berjalan di lokasi ini. Pilih lokasi lain, lalu coba lagi."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git tidak dapat berjalan sampai Anda menerima lisensi Xcode. Jalankan sudo xcodebuild -license di Terminal, lalu coba lagi."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git tidak dapat menyimpan repositori bersarang atau submodul bersama isi ruang kerja lainnya."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git belum terpasang di Mac ini. Pasang Command Line Tools dari Apple, lalu coba lagi."
@@ -11158,10 +11225,6 @@ msgstr "Pratinjau gambar {0}. Zoom dengan plus dan minus, geser dengan tombol pa
 
 msgid "Images"
 msgstr "Gambar"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Segera"
 
 msgid "Impersonates someone"
 msgstr "Menyamar sebagai orang lain"
@@ -12647,9 +12710,6 @@ msgstr "memuat pengaturan agen"
 msgid "Load diff"
 msgstr "Muat diff"
 
-msgid "Load earlier messages"
-msgstr "Muat pesan sebelumnya"
-
 msgid "Load more"
 msgstr "Muat lagi"
 
@@ -12767,6 +12827,9 @@ msgstr "Akun lokal hanya berfungsi di host ini. Gunakan Terkelola untuk workspac
 
 msgid "Local and cloud"
 msgstr "Lokal dan cloud"
+
+msgid "Local commits"
+msgstr "Commit lokal"
 
 msgid "Local Device"
 msgstr "Perangkat Lokal"
@@ -13517,6 +13580,9 @@ msgstr "Pindahkan ke"
 msgid "Move to {companyName} in minutes."
 msgstr "Pindah ke {companyName} dalam hitungan menit."
 
+msgid "Move to another machine"
+msgstr "Pindahkan ke mesin lain"
+
 msgid "Move to background"
 msgstr "Pindahkan ke latar belakang"
 
@@ -13722,6 +13788,9 @@ msgstr "Butuh Anda"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "Repositori bersarang"
+
 msgid "Network"
 msgstr "Jaringan"
 
@@ -13807,9 +13876,6 @@ msgstr "Folder Baru..."
 
 msgid "New group"
 msgstr "Grup baru"
-
-msgid "New group from workspace"
-msgstr "Grup baru dari workspace"
 
 msgid "New group name…"
 msgstr "Nama grup baru…"
@@ -18805,9 +18871,6 @@ msgstr "Sedang melanjutkan sesi chat"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Dilanjutkan dalam {resumeSeconds} dtk"
 
-msgid "Retention expired"
-msgstr "Masa penyimpanan berakhir"
-
 msgid "Retry"
 msgstr "Coba lagi"
 
@@ -19289,6 +19352,9 @@ msgstr "Simpan preferensi"
 
 msgid "Save profile"
 msgstr "Simpan profil"
+
+msgid "Save setting"
+msgstr "Simpan pengaturan"
 
 msgid "save the agent"
 msgstr "menyimpan agen"
@@ -22800,9 +22866,6 @@ msgstr "Folder ini masih berisi file Anda, tetapi tidak otomatis dipindahkan ke 
 msgid "These ports are still in use"
 msgstr "Port ini masih dipakai"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Workspace ini melewati batas baru, jadi perangkat ini menghapus foldernya dalam beberapa menit. Branch tetap ada dan perubahan yang belum di-commit disimpan. File yang diabaikan git akan hilang."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Agen berjalan dengan langganan dan kunci yang sudah Anda miliki."
 
@@ -22962,6 +23025,9 @@ msgstr "Perangkat ini"
 
 msgid "this device ({id})"
 msgstr "perangkat ini ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Perangkat ini tidak dapat menyelesaikan pembersihan dan akan mencoba lagi."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Perangkat ini tidak terhubung ke relay Paradev, jadi run otomatisasi akan dilewati."
@@ -23200,6 +23266,12 @@ msgstr "Jadwal ini tidak valid."
 
 msgid "This screen doesn't exist"
 msgstr "Layar ini tidak ada"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Sesi ini memiliki commit lokal. Commit awal pun ikut dihitung."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Sesi ini memiliki perubahan yang belum di-commit. Pulihkan sesi untuk meninjaunya."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack ini sudah terhubung oleh {owner}. Minta mereka memutuskannya dulu."

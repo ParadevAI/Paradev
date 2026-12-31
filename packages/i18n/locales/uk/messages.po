@@ -317,10 +317,6 @@ msgstr "{0, plural, one {Не вдалося видалити # робочий �
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Створення # робочого простору...} few {Створення # робочих просторів...} many {Створення # робочих просторів...} other {Створення # робочого простору...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Видалити # архівований робочий простір зараз?} few {Видалити # архівовані робочі простори зараз?} many {Видалити # архівованих робочих просторів зараз?} other {Видалити # архівованого робочого простору зараз?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
@@ -514,10 +510,6 @@ msgstr "GitHub App не встановлено в репозиторії {0}"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} не запущено."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} не в мережі"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -991,6 +983,9 @@ msgstr "{count, plural, one {Злити # пул-реквест?} few {Злит�
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# автоматизацію переміщено до {group}} few {# автоматизації переміщено до {group}} many {# автоматизацій переміщено до {group}} other {# автоматизації переміщено до {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, =1 {Пристрій — {device}. Термін зберігання одного з ваших архівів уже минув. Його папку може бути видалено протягом кількох хвилин.} other {Пристрій — {device}. Кількість ваших архівів, термін зберігання яких минув, — #. Їхні папки може бути видалено протягом кількох хвилин.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {виконано # команду} few {виконано # команди} many {виконано # команд} other {виконано # команди}}"
 
@@ -1398,6 +1393,9 @@ msgstr "{othersCount, plural, one {Також змінено в цьому ро�
 
 msgid "{own} of {total} calls"
 msgstr "{own} з {total} викликів"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# сторінка} few {# сторінки} many {# сторінок} other {# сторінки}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
@@ -2498,8 +2496,14 @@ msgstr "Додати до словника"
 msgid "Add to favorites"
 msgstr "Додати до вибраного"
 
+msgid "Add to group"
+msgstr "Додати до групи"
+
 msgid "Add to merge queue"
 msgstr "Додати до черги злиття"
+
+msgid "Add to new group"
+msgstr "Додати до нової групи"
 
 msgid "Add to project"
 msgstr "Додати до проєкту"
@@ -2602,6 +2606,9 @@ msgstr "Через 1 день"
 
 msgid "After 1 hour"
 msgstr "Через 1 годину"
+
+msgid "After 1 minute"
+msgstr "Через 1 хвилину"
 
 msgid "After 3 days"
 msgstr "Через 3 дні"
@@ -3334,6 +3341,9 @@ msgstr "Застосовується до меню «Сторінки» й по�
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Застосовується до URL у терміналах, повідомленнях чату й браузерах завдань."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Пристрій — {selectedHostName}. Налаштування діє для ваших наявних і майбутніх архівів. Відлік починається в момент архівації робочого простору."
+
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -3530,6 +3540,9 @@ msgstr "Запитайте ШІ про ці рядки…"
 
 msgid "Ask the AI…"
 msgstr "Запитайте ШІ…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Попросіть власника заархівувати цей робочий простір."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Попросіть власника робочого простору керувати цим підключенням."
@@ -3749,8 +3762,14 @@ msgstr "Автоматизуйте завдання"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизуйте налаштування робочих просторів для {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Автоматичне видалення пропущено"
+
 msgid "Automatic installation requires macOS."
 msgstr "Для автоматичного встановлення потрібна macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Автоматично видаляти мої архіви"
 
 msgid "Automation"
 msgstr "Автоматизація"
@@ -4401,8 +4420,14 @@ msgstr "Можеш уніфікувати підказки в усьому за�
 msgid "can’t check"
 msgstr "не вдається перевірити"
 
+msgid "Can’t check"
+msgstr "Не вдається перевірити"
+
 msgid "Can’t check {hostName}"
 msgstr "Не вдається перевірити {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Не вдається перевірити хост цього робочого простору"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Не можна згорнути розділ поточного робочого простору"
@@ -4541,6 +4566,9 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Установити час до автоматичного видалення на {duration}?"
+
 msgid "Change avatar"
 msgstr "Змінити аватар"
 
@@ -4640,9 +4668,6 @@ msgstr "Зміни збережено"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Зміна конфігурації середовища"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Зміна цього налаштування також впливає на вже архівовані робочі простори. Якщо вибрати «Одразу», ви матимете 1 хвилину на скасування. Під час видалення зберігаються гілка та незакомічені зміни."
 
 msgid "Changing to {label}…"
 msgstr "Перехід на {label}…"
@@ -4959,6 +4984,12 @@ msgstr "Claude тепер працює в робочому просторі comp
 
 msgid "Clean up stale TODOs…"
 msgstr "Прибери застарілі TODO…"
+
+msgid "Cleanup failed"
+msgstr "Помилка очищення"
+
+msgid "Cleanup pending"
+msgstr "Очікування очищення"
 
 msgid "Clear"
 msgstr "Очистити"
@@ -6345,6 +6376,9 @@ msgstr "Не вдалося змінити, хто отримує цей пла�
 msgid "Could not change who has access"
 msgstr "Не вдалося змінити, хто має доступ"
 
+msgid "Could not check who has access"
+msgstr "Не вдалося перевірити, хто має доступ"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не вдалося перевірити ваш тариф. Перевірте з'єднання та спробуйте ще раз."
 
@@ -6356,6 +6390,9 @@ msgstr "Не вдалося закрити сеанс"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Не вдалося підключити {plugin}. Спробуйте ще раз."
+
+msgid "Could not connect GitHub"
+msgstr "Не вдалося підключити GitHub"
 
 msgid "Could not copy the link"
 msgstr "Не вдалося скопіювати посилання"
@@ -6389,6 +6426,9 @@ msgstr "Не вдалося видалити цю сторінку"
 
 msgid "Could not disable plugin"
 msgstr "Не вдалося вимкнути плагін"
+
+msgid "Could not disconnect GitHub"
+msgstr "Не вдалося від'єднати GitHub"
 
 msgid "Could not download {names}."
 msgstr "Не вдалося завантажити: {names}."
@@ -6424,6 +6464,12 @@ msgstr "Не вдалося завантажити ключі API."
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
+msgid "Could not load branches"
+msgstr "Не вдалося завантажити гілки"
+
+msgid "Could not load chats"
+msgstr "Не вдалося завантажити чати"
+
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
 
@@ -6451,11 +6497,23 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
 
+msgid "Could not load projects"
+msgstr "Не вдалося завантажити проєкти"
+
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
 
 msgid "Could not load teams."
 msgstr "Не вдалося завантажити команди."
+
+msgid "Could not load the changes."
+msgstr "Не вдалося завантажити зміни."
+
+msgid "Could not load the pull requests."
+msgstr "Не вдалося завантажити пул-реквести."
+
+msgid "Could not load the sessions"
+msgstr "Не вдалося завантажити сеанси"
 
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
@@ -6465,6 +6523,9 @@ msgstr "Не вдалося завантажити цей файл."
 
 msgid "Could not load this pull request."
 msgstr "Не вдалося завантажити цей пул-реквест."
+
+msgid "Could not load workspaces"
+msgstr "Не вдалося завантажити робочі простори"
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."
@@ -6546,6 +6607,9 @@ msgstr "Не вдалося зберегти хмарний робочий пр�
 
 msgid "Could not record environment"
 msgstr "Не вдалося зберегти середовище"
+
+msgid "Could not refresh this pull request."
+msgstr "Не вдалося оновити цей пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не вдалося перевстановити {name}"
@@ -7733,12 +7797,6 @@ msgstr "Усе одно видалити"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Усе одно видалити» повністю пропустить скрипт очищення."
 
-msgid "Delete archived workspaces"
-msgstr "Видаляти архівовані робочі простори"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Видаляти архівовані робочі простори на цьому пристрої"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Видалити команду {0}"
@@ -7773,6 +7831,9 @@ msgstr "Видалити зображення"
 
 msgid "Delete message"
 msgstr "Видалити повідомлення"
+
+msgid "Delete mine…"
+msgstr "Видалити мої…"
 
 msgid "Delete organization"
 msgstr "Видалити організацію"
@@ -10443,11 +10504,17 @@ msgstr "Git і worktree"
 msgid "Git author name"
 msgstr "Ім'я автора Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Гілки Git зберігаються. Файли, які Git ігнорує, буде втрачено."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git не може працювати в цьому розташуванні. Виберіть інше розташування й спробуйте ще раз."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git не працюватиме, доки ви не приймете ліцензію Xcode. Виконайте sudo xcodebuild -license у Терміналі, а потім спробуйте ще раз."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git не може зберегти вкладений репозиторій або підмодуль разом із рештою вмісту цього робочого простору."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git ще не встановлено на цьому Mac. Установіть Command Line Tools від Apple, а потім спробуйте ще раз."
@@ -11152,10 +11219,6 @@ msgstr "Попередній перегляд зображення {0}. Масш
 
 msgid "Images"
 msgstr "Зображення"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Одразу"
 
 msgid "Impersonates someone"
 msgstr "Видає себе за іншу особу"
@@ -12641,9 +12704,6 @@ msgstr "завантажити налаштування агента"
 msgid "Load diff"
 msgstr "Завантажити diff"
 
-msgid "Load earlier messages"
-msgstr "Завантажити попередні повідомлення"
-
 msgid "Load more"
 msgstr "Завантажити ще"
 
@@ -12761,6 +12821,9 @@ msgstr "Локальні облікові записи працюють лише
 
 msgid "Local and cloud"
 msgstr "Локально й у хмарі"
+
+msgid "Local commits"
+msgstr "Локальні коміти"
 
 msgid "Local Device"
 msgstr "Локальний пристрій"
@@ -13511,6 +13574,9 @@ msgstr "Перемістити"
 msgid "Move to {companyName} in minutes."
 msgstr "Перейдіть на {companyName} за кілька хвилин."
 
+msgid "Move to another machine"
+msgstr "Перемістити на іншу машину"
+
 msgid "Move to background"
 msgstr "Перевести у фоновий режим"
 
@@ -13716,6 +13782,9 @@ msgstr "Чекає на вас"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "Вкладений репозиторій"
+
 msgid "Network"
 msgstr "Мережа"
 
@@ -13801,9 +13870,6 @@ msgstr "Нова папка..."
 
 msgid "New group"
 msgstr "Нова група"
-
-msgid "New group from workspace"
-msgstr "Нова група з робочого простору"
 
 msgid "New group name…"
 msgstr "Назва нової групи…"
@@ -18799,9 +18865,6 @@ msgstr "Відновлення сеансу чату"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Відновлення через {resumeSeconds} с"
 
-msgid "Retention expired"
-msgstr "Термін зберігання минув"
-
 msgid "Retry"
 msgstr "Повторити"
 
@@ -19283,6 +19346,9 @@ msgstr "Зберегти налаштування"
 
 msgid "Save profile"
 msgstr "Зберегти профіль"
+
+msgid "Save setting"
+msgstr "Зберегти налаштування"
 
 msgid "save the agent"
 msgstr "зберегти агента"
@@ -22794,9 +22860,6 @@ msgstr "У цих папках досі є ваші файли, але вони 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Вони старші за новий ліміт, тому цей пристрій видалить їхні папки протягом кількох хвилин. Гілки зберігаються, незакомічені зміни теж. Файли, які git ігнорує, буде втрачено."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."
 
@@ -22956,6 +23019,9 @@ msgstr "Цей пристрій"
 
 msgid "this device ({id})"
 msgstr "цей пристрій ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Пристрою не вдалося завершити очищення. Він спробує ще раз."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Цей пристрій не під'єднано до релея Paradev, тож запуски автоматизацій буде пропущено."
@@ -23194,6 +23260,12 @@ msgstr "Цей розклад недійсний."
 
 msgid "This screen doesn't exist"
 msgstr "Цього екрана не існує"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "У цьому сеансі є локальні коміти. Враховується навіть початковий коміт."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "У цьому сеансі є незакомічені зміни. Відновіть сеанс, щоб переглянути їх."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Цей робочий простір Slack уже підключив {owner}. Попросіть спершу відключити його."

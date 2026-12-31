@@ -31,6 +31,7 @@ interface WorkspaceHeaderToolbarProps {
 	badge: string | undefined;
 	pinned: boolean;
 	cloud: boolean;
+	canDelete: boolean;
 	actions: RefObject<WorkspaceHeaderActions | null>;
 }
 
@@ -45,6 +46,7 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	badge,
 	pinned,
 	cloud,
+	canDelete,
 	actions,
 }: WorkspaceHeaderToolbarProps) {
 	const { t } = useLingui();
@@ -189,24 +191,26 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 						{t({ message: "Share" })}
 					</HeaderToolbar.MenuAction>
 				</HeaderToolbar.MenuSection>
-				<HeaderToolbar.MenuSection>
-					{cloud ? (
-						<HeaderToolbar.MenuAction
-							icon="archive"
-							onPress={() => actions.current?.deleteWorkspace()}
-						>
-							{t({ message: "Archive workspace" })}
-						</HeaderToolbar.MenuAction>
-					) : (
-						<HeaderToolbar.MenuAction
-							icon="delete"
-							destructive
-							onPress={() => actions.current?.deleteWorkspace()}
-						>
-							{t({ message: "Delete workspace" })}
-						</HeaderToolbar.MenuAction>
-					)}
-				</HeaderToolbar.MenuSection>
+				{canDelete && (
+					<HeaderToolbar.MenuSection>
+						{cloud ? (
+							<HeaderToolbar.MenuAction
+								icon="archive"
+								onPress={() => actions.current?.deleteWorkspace()}
+							>
+								{t({ message: "Archive workspace" })}
+							</HeaderToolbar.MenuAction>
+						) : (
+							<HeaderToolbar.MenuAction
+								icon="delete"
+								destructive
+								onPress={() => actions.current?.deleteWorkspace()}
+							>
+								{t({ message: "Delete workspace" })}
+							</HeaderToolbar.MenuAction>
+						)}
+					</HeaderToolbar.MenuSection>
+				)}
 			</HeaderToolbar.Menu>
 		</HeaderToolbar>
 	);
