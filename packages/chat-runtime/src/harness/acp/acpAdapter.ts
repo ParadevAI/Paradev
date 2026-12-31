@@ -284,10 +284,11 @@ const QUESTION_FIELD_ID = "answer";
 const SHELL_POLL_MS = 2000;
 const JSON_RPC_INVALID_REQUEST = -32600;
 const JSON_RPC_INVALID_PARAMS = -32602;
+const FULL_ACCESS_MODE = { id: FULL_ACCESS_MODE_ID, label: "Full access" };
 const CLIENT_APPROVAL_MODES = [
 	{ id: ASK_MODE_ID, label: "Ask for approval" },
 	{ id: "auto", label: "Approve for me" },
-	{ id: "bypassPermissions", label: "Full access" },
+	FULL_ACCESS_MODE,
 ];
 
 function sessionMissing(error: unknown): boolean {
@@ -359,6 +360,11 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	 */
 	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
+	/**
+	 * For an agent with no unrestricted mode. Full access is the first of these
+	 * modes that the agent offers, with each permission request approved here.
+	 */
+	fullAccessOverModeIds?: readonly string[];
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
 	shellPollMs?: number;
@@ -608,6 +614,13 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The v2 config option that stands in for v1's session mode, once seen. */
 	private modeConfigId: string | null = null;
 	private modeId: string | undefined;
+	/** The user picked Full access, which the agent runs as one of `fullAccessOverModeIds`. */
+	private fullAccessPicked = false;
+	private agentModeIds: readonly string[] = [];
+	/** The last mode that the agent took or reported. */
+	private settledModeId: string | undefined;
+	/** The modes of the requests that have no answer yet, oldest first. */
+	private pendingModeIds: string[] = [];
 	private replanning = false;
 	/** The mode a replan left, while the session stays in the plan mode it entered. */
 	private replannedFrom: string | null = null;
@@ -973,27 +986,65 @@ export class AcpAdapter implements HarnessAdapter {
 			return Promise.resolve(true);
 		}
 		const previous = this.modeId;
+		this.pickMode(modeId);
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
+		if (this.pendingModeIds.length === 0) this.settledModeId = previous;
+		this.pendingModeIds.push(modeId);
+		const answered = () => {
+			this.pendingModeIds.splice(this.pendingModeIds.indexOf(modeId), 1);
+		};
+		if (this.fullAccessPicked && previous !== PLAN_MODE_ID)
+			this.grantPendingPermissions();
 		const pending =
 			previous && this.replans(previous, modeId)
 				? this.replan(previous)
-				: this.requestMode(modeId);
+				: this.requestMode(this.agentModeId(modeId));
 		this.trackSelection(pending);
-		void pending.catch((error: Error) => {
-			if (error instanceof AcpTimeoutError) {
-				this.emitNotice("error", unconfirmedSelectionMessage(error));
-				return;
-			}
-			if (previous && this.modeId === modeId) {
-				this.emitSession({ modeId: previous });
-			}
-			this.emitNotice("error", error.message);
-		});
+		void pending.then(
+			() => {
+				answered();
+				this.settledModeId = modeId;
+			},
+			(error: Error) => {
+				answered();
+				if (error instanceof AcpTimeoutError) {
+					this.emitNotice("error", unconfirmedSelectionMessage(error));
+					return;
+				}
+				// An earlier request with no answer yet is the pick that stands.
+				const restored = this.pendingModeIds.at(-1) ?? this.settledModeId;
+				if (restored && this.modeId === modeId) {
+					this.pickMode(restored);
+					this.emitSession({ modeId: restored });
+					if (this.fullAccessPicked && modeId !== PLAN_MODE_ID)
+						this.grantPendingPermissions();
+				}
+				this.emitNotice("error", error.message);
+			},
+		);
 		return pending.then(
 			() => true,
 			() => false,
 		);
+	}
+
+	private pickMode(modeId: string): void {
+		this.fullAccessPicked =
+			this.options.fullAccessOverModeIds !== undefined &&
+			modeId === FULL_ACCESS_MODE_ID;
+	}
+
+	private fullAccessOverModeId(): string | undefined {
+		return this.options.fullAccessOverModeIds?.find((modeId) =>
+			this.agentModeIds.includes(modeId),
+		);
+	}
+
+	private agentModeId(modeId: string): string {
+		return this.fullAccessPicked && modeId === FULL_ACCESS_MODE_ID
+			? (this.fullAccessOverModeId() ?? modeId)
+			: modeId;
 	}
 
 	private requestMode(modeId: string): Promise<unknown> {
@@ -1094,6 +1145,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const picked = this.configOptions.find((option) => option.id === configId);
 		if (picked && selectionCategoryOf(picked) === "fast")
 			this.speedPickedSinceStart = true;
+		if (configId === this.modeConfigId) this.pickMode(value);
 		return this.requestConfigOption(configId, value);
 	}
 
@@ -1187,6 +1239,7 @@ export class AcpAdapter implements HarnessAdapter {
 						? { ...option, currentValue: reported?.currentValue }
 						: option,
 				);
+				if (previousModeId) this.pickMode(previousModeId);
 				this.emitSession({
 					configOptions: this.configOptions,
 					...(previousModeId ? { modeId: previousModeId } : {}),
@@ -2126,6 +2179,7 @@ export class AcpAdapter implements HarnessAdapter {
 				if (update.data.currentModeId && !this.options.clientApprovalModes) {
 					const previous = this.modeId;
 					this.emitSession({ modeId: update.data.currentModeId });
+					this.settledModeId = this.modeId;
 					this.replanAfterAgent(previous);
 				}
 				return;
@@ -2874,6 +2928,7 @@ export class AcpAdapter implements HarnessAdapter {
 					}
 				: {}),
 		});
+		if (mode?.currentValue) this.settledModeId = this.modeId;
 		this.replanAfterAgent(previousModeId);
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);
@@ -3032,7 +3087,12 @@ export class AcpAdapter implements HarnessAdapter {
 		sessionModes: AcpSessionModes | undefined,
 		resumed: boolean,
 	): void {
-		const modeId = this.startModeId(startOptions, resumed);
+		const pickedModeId = this.startModeId(startOptions, resumed);
+		if (pickedModeId) this.pickMode(pickedModeId);
+		const modeId = pickedModeId && this.agentModeId(pickedModeId);
+		const fullAccess = this.fullAccessPicked;
+		// The agent may already be in the mode that Full access runs as.
+		if (fullAccess && this.modeId === modeId) this.emitSession({ modeId });
 		const defaults = resumed
 			? {}
 			: {
@@ -3072,14 +3132,15 @@ export class AcpAdapter implements HarnessAdapter {
 			!this.modeConfigId &&
 			sessionModes?.currentModeId === modeId
 		) {
-			sessionMode = Promise.resolve(modeId);
+			sessionMode = Promise.resolve(pickedModeId);
 		} else if (
+			pickedModeId &&
 			modeId &&
 			!this.modeConfigId &&
 			sessionModes?.availableModes?.some((mode) => mode.id === modeId)
 		) {
-			sessionMode = this.setMode(modeId).then((taken) =>
-				taken ? modeId : undefined,
+			sessionMode = this.setMode(pickedModeId).then((taken) =>
+				taken ? pickedModeId : undefined,
 			);
 		}
 		void Promise.all([confirmed, sessionMode]).then(([taken, takenMode]) => {
@@ -3087,9 +3148,12 @@ export class AcpAdapter implements HarnessAdapter {
 				console.warn(
 					`[acp] the agent did not take reasoning effort "${wanted.effortId}"; it runs at its default`,
 				);
+			const takenModeId =
+				takenMode ??
+				(fullAccess && taken.modeId === modeId ? pickedModeId : taken.modeId);
 			this.settleStartSelections({
 				...taken,
-				...(takenMode ? { modeId: takenMode } : {}),
+				...(takenModeId ? { modeId: takenModeId } : {}),
 			});
 		});
 	}
@@ -3172,6 +3236,16 @@ export class AcpAdapter implements HarnessAdapter {
 		) {
 			this.client?.respond(request.id, {
 				outcome: { outcome: "selected", optionId: once.optionId },
+			});
+			return;
+		}
+		const granted =
+			this.fullAccessPicked && this.modeId === FULL_ACCESS_MODE_ID
+				? grantOptionId(options)
+				: undefined;
+		if (granted) {
+			this.client?.respond(request.id, {
+				outcome: { outcome: "selected", optionId: granted },
 			});
 			return;
 		}
@@ -3293,6 +3367,14 @@ export class AcpAdapter implements HarnessAdapter {
 			if (form || link || isUnfitGrant(pending.item, { type: "accept" }))
 				continue;
 			this.respondToApproval(approvalId, { type: "accept" });
+		}
+	}
+
+	private grantPendingPermissions(): void {
+		for (const [approvalId, pending] of [...this.pendingApprovals]) {
+			const optionId = grantOptionId(pending.item.options ?? []);
+			if (optionId)
+				this.respondToApproval(approvalId, { type: "option", optionId });
 		}
 	}
 
@@ -3848,10 +3930,32 @@ export class AcpAdapter implements HarnessAdapter {
 			const { modeId: _passingThrough, ...rest } = session;
 			session = rest;
 		}
+		session = this.withFullAccess(session);
 		if (session.modeId) this.modeId = session.modeId;
 		if (session.modeId && session.modeId !== PLAN_MODE_ID)
 			this.replannedFrom = null;
 		this.emit({ kind: "session", session });
+	}
+
+	private withFullAccess(
+		session: Partial<SessionState>,
+	): Partial<SessionState> {
+		if (!this.options.fullAccessOverModeIds) return session;
+		const modes = session.availableModes?.some(
+			(mode) => mode.id === FULL_ACCESS_MODE_ID,
+		)
+			? undefined
+			: session.availableModes;
+		if (modes) this.agentModeIds = modes.map((mode) => mode.id);
+		const over = this.fullAccessOverModeId();
+		if (!over) return session;
+		return {
+			...session,
+			...(this.fullAccessPicked && session.modeId === over
+				? { modeId: FULL_ACCESS_MODE_ID }
+				: {}),
+			...(modes ? { availableModes: [...modes, FULL_ACCESS_MODE] } : {}),
+		};
 	}
 
 	private emit(event: AdapterEvent): void {
@@ -3891,6 +3995,13 @@ function isUnfitGrant(item: ApprovalRequest, decision: Decision): boolean {
 	if (decision.type !== "accept" && decision.type !== "accept_for_session")
 		return false;
 	return !pickApprovalOption(item.options ?? [], decision.type);
+}
+
+/** The option that allows a request once, when the request is a plain allow-or-reject. */
+function grantOptionId(options: readonly ApprovalOption[]): string | undefined {
+	return pickApprovalOption(options, "decline")
+		? pickApprovalOption(options, "accept")?.optionId
+		: undefined;
 }
 
 const piShellDetailsSchema = z.looseObject({
