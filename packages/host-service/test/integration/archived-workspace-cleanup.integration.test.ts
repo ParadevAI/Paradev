@@ -291,7 +291,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 			listLiveSessions: async () => [],
 			onStopped: () =>
 				void runArchivedWorkspaceCleanup(ctx, {
-					prepare: async () => true,
+					prepare: async () => "ready",
 					destroy: async () => {
 						tries++;
 						const previous = tombstoneLocalWorkspace(ctx, id, "deleted");
