@@ -1306,23 +1306,38 @@ async function finishLocalImport(
 ) {
 	if (pending.finishing) return pending.finishing;
 	const { chatSessionId: id, source, workspaceId, continuation } = pending;
-	requireChat(chat, source, id);
-	if (!assertChatImportTarget(chat, pending))
-		throw cannotPrepare("The chat changed during the move. Try again.");
-	// Closing an idle agent can settle outstanding tool calls. Include only those synchronous writes in the checked cursor.
-	chat.journal.settleStranded(id, { atMs: Date.now() });
-	const cursor = chat.journal.cursor(id);
-	pending.finishing = chat.commands
-		.closeSession({ sessionId: id })
+	const current = requireChat(chat, source, id);
+	const { session } = pending;
+	if (
+		current.harnessSessionId !== session.harnessSessionId ||
+		current.harness !== session.harness
+	)
+		throw cannotPrepare("This agent session has changed.");
+	const closed = chat.sessions.get(id)?.closedAt && !chat.live.get(id);
+	if (!closed) {
+		if (!assertChatImportTarget(chat, pending))
+			throw cannotPrepare("The chat changed during the move. Try again.");
+		// Closing an idle agent can settle outstanding tool calls. Include only those synchronous writes in the checked cursor.
+		chat.journal.settleStranded(id, { atMs: Date.now() });
+		session.lastSeq = chat.journal.cursor(id).seq;
+	}
+	const shutdown = closed
+		? Promise.resolve()
+		: chat.commands.closeSession({ sessionId: id });
+	pending.finishing = shutdown
 		.then(() => {
-			chat.journal.moveClosedSession(id, source, workspaceId, cursor);
+			chat.journal.moveClosedSession(id, source, workspaceId, {
+				epoch: session.epoch,
+				seq: session.lastSeq,
+			});
+			const imports = localImports.get(ctx.runtime);
+			if (imports?.get(id) === pending) imports.delete(id);
 			ctx.runtime.chatSync?.forget(id);
 			if (continuation) chatsToContinue.set(id, continuation);
 			else chatsToContinue.delete(id);
 		})
 		.finally(() => {
-			const imports = localImports.get(ctx.runtime);
-			if (imports?.get(id) === pending) imports.delete(id);
+			pending.finishing = undefined;
 		});
 	return pending.finishing;
 }

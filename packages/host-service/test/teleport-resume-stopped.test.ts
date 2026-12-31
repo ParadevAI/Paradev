@@ -757,6 +757,7 @@ describe("a move of a workspace whose agent is in a turn", () => {
 
 	test.each([
 		"ready",
+		"closed after import",
 		"failed",
 		"reply lost",
 	] as const)("a same-computer chat move without a relay ends %s", async (outcome) => {
@@ -819,6 +820,9 @@ describe("a move of a workspace whose agent is in a turn", () => {
 						mutate: async () => {
 							if (outcome === "failed")
 								throw new Error("Ownership switch refused");
+							if (outcome === "closed after import") {
+								await source.runtime.commands.closeSession({ sessionId: id });
+							}
 							if (outcome === "ready") {
 								await source.caller.markMoved({
 									workspaceId: source.workspaceId,
