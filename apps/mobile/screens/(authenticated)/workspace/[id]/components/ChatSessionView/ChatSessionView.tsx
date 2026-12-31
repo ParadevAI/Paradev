@@ -7,6 +7,7 @@ import {
 	removeQueuedPrompts,
 	runningTurnId,
 	type SessionSnapshot,
+	settledToolCalls,
 } from "@superset/chat/core";
 import {
 	type Decision,
@@ -74,6 +75,7 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
+import { runningTasks } from "../../utils/runningTasks";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
@@ -81,8 +83,13 @@ import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
 import { DockRow } from "./components/DockRow";
+import { LiveChangesPill } from "./components/LiveChangesPill";
+import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useLiveChanges } from "./hooks/useLiveChanges";
+import { useOnReconnect } from "./hooks/useOnReconnect";
+import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -101,6 +108,10 @@ export interface ChatSessionViewProps {
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
+	/** The host says no agent runs behind this chat, so its stored running work is over. */
+	agentGone?: boolean;
+	/** The stream opened again after a drop, so the host can have restarted. */
+	onReconnect?: () => void;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -156,6 +167,8 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		cloud,
 		hostReady,
+		agentGone = false,
+		onReconnect,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -199,6 +212,11 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
+	useOnReconnect(chat.connection === "open", onReconnect);
+	const live =
+		chat.status === "ready" &&
+		chat.snapshot.session?.status !== "dead" &&
+		!agentGone;
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -257,12 +275,14 @@ export const ChatSessionView = forwardRef<
 				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
 		[chat.outbox, pendingPrompts, pendingIds],
 	);
-	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
-		shown,
-		outbox,
-		workspaceId,
-		chat.requestItemBodies,
-	);
+	const { groups, textRows, positions, replyEnds, openActivity } =
+		useChatTranscript(
+			shown,
+			outbox,
+			workspaceId,
+			live && chrome.clockRuns,
+			chat.requestItemBodies,
+		);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
@@ -279,6 +299,18 @@ export const ChatSessionView = forwardRef<
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
+	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
+	const backgroundTasks = live ? session?.backgroundTasks : undefined;
+	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
+	const settledTools = useMemo(
+		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
+		[groups, turnId],
+	);
+	const liveChanges = useLiveChanges({
+		workspaceId,
+		running: live && turnId !== null,
+		settledTools,
+	});
 
 	const { items: pages, refetch: refetchPages } =
 		useWorkspacePagesQuery(workspaceId);
@@ -320,11 +352,26 @@ export const ChatSessionView = forwardRef<
 	);
 
 	const stop = useCallback(() => {
-		if (!turnId || !loaded) return;
+		if (!stoppableTurnId || !loaded) return;
 		void chat
-			.cancelTurn(turnId, { pauseQueue: true })
+			.cancelTurn(stoppableTurnId, { pauseQueue: true })
 			.catch(failAlert(t({ message: "Could not stop the agent" })));
-	}, [chat, turnId, loaded, failAlert, t]);
+	}, [chat, stoppableTurnId, loaded, failAlert, t]);
+
+	const { stopBackgroundTask } = chat;
+	const stopTaskFailed = useCallback(
+		(cause?: unknown) =>
+			Alert.alert(
+				t({ message: "Couldn't stop the background task" }),
+				cause === undefined ? undefined : errorCopy(cause),
+			),
+		[t],
+	);
+	const stopTask = useStopTask({
+		tasks,
+		stop: stopBackgroundTask,
+		onFail: stopTaskFailed,
+	});
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
@@ -490,7 +537,7 @@ export const ChatSessionView = forwardRef<
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
 			configOptions,
-			running: turnId !== null,
+			running: stoppableTurnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByLimit,
@@ -519,7 +566,7 @@ export const ChatSessionView = forwardRef<
 		pendingModeId,
 		confirmedModeId,
 		configOptions,
-		turnId,
+		stoppableTurnId,
 		queued,
 		queuePaused,
 		queuePausedByLimit,
@@ -744,7 +791,11 @@ export const ChatSessionView = forwardRef<
 							}
 						/>
 					)}
-				{pullRequestChip || pageCount > 0 || queued.length > 0 ? (
+				{queued.length > 0 ||
+				tasks.length > 0 ||
+				liveChanges ||
+				pullRequestChip ||
+				pageCount > 0 ? (
 					<DockRow>
 						{queued.length > 0 ? (
 							<DockChip
@@ -760,6 +811,20 @@ export const ChatSessionView = forwardRef<
 										`/(authenticated)/workspace/${workspaceId}/queued?session=${sessionId}`,
 									)
 								}
+							/>
+						) : null}
+						{tasks.length > 0 ? (
+							<RunningTasksChip
+								onStop={stopTask}
+								sessionId={sessionId}
+								tasks={tasks}
+								workspaceId={workspaceId}
+							/>
+						) : null}
+						{liveChanges ? (
+							<LiveChangesPill
+								changes={liveChanges}
+								workspaceId={workspaceId}
 							/>
 						) : null}
 						{pullRequestChip && onOpenPullRequests ? (
