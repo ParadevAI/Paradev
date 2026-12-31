@@ -26,4 +26,19 @@ describe("detectLanguage", () => {
 		expect(detectLanguage(".environment")).toBe("plaintext");
 		expect(detectLanguage(".envoy")).toBe("plaintext");
 	});
+
+	test.each([
+		["mts", "typescript"],
+		["cts", "typescript"],
+		["jsonc", "json"],
+		["markdown", "markdown"],
+		["pyi", "python"],
+		["kts", "kotlin"],
+		["cc", "cpp"],
+		["cxx", "cpp"],
+		["hh", "cpp"],
+		["hxx", "cpp"],
+	])("gives .%s files the language of their common extension", (ext, language) => {
+		expect(detectLanguage(`src/file.${ext}`)).toBe(language);
+	});
 });
