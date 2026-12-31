@@ -354,12 +354,19 @@ export const ChatSessionView = forwardRef<
 		[respondToApproval, loaded, failAlert, t],
 	);
 
-	const stop = useCallback(() => {
-		if (!stoppableTurnId || !loaded) return;
-		void chat
-			.cancelTurn(stoppableTurnId, { pauseQueue: true })
-			.catch(failAlert(t({ message: "Could not stop the agent" })));
-	}, [chat, stoppableTurnId, loaded, failAlert, t]);
+	const stopTurn = useCallback(
+		(id: string | null) => {
+			if (!id || !loaded) return;
+			void chat
+				.cancelTurn(id, { pauseQueue: true })
+				.catch(failAlert(t({ message: "Could not stop the agent" })));
+		},
+		[chat, loaded, failAlert, t],
+	);
+	const stop = useCallback(
+		() => stopTurn(stoppableTurnId),
+		[stopTurn, stoppableTurnId],
+	);
 
 	const { stopBackgroundTask } = chat;
 	const stopTaskFailed = useCallback(
@@ -417,7 +424,7 @@ export const ChatSessionView = forwardRef<
 		hostUrl,
 		snapshot: history,
 		running: turnId !== null,
-		onStop: stop,
+		onStop: () => stopTurn(turnId),
 		ready:
 			loaded &&
 			chat.history === "loaded" &&
