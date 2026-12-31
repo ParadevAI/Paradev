@@ -249,6 +249,7 @@ type AcpStateUpdate = z.infer<typeof acpStateUpdateSchema>;
 type AgentError = { code?: number | undefined; data?: unknown };
 
 type V2Turn = {
+	priorQuestionIds: string[];
 	id: string;
 	inserted: boolean;
 	idle?: AcpStateUpdate & { seq: number };
@@ -1851,9 +1852,11 @@ export class AcpAdapter implements HarnessAdapter {
 			const prompt = await this.toAcpPrompt(content, turnId);
 			if (this.heldTurnId !== turnId || this.dead || this.disposed) return;
 			this.heldTurnId = null;
-			if (v2) this.v2Turn = { id: turnId, inserted: false };
 			this.resetTurnEvidence();
-			const priorQuestions = answeringQuestion ? [] : this.optionalQuestions();
+			const priorQuestionIds = answeringQuestion
+				? []
+				: this.optionalQuestions().map(({ id }) => id);
+			if (v2) this.v2Turn = { id: turnId, inserted: false, priorQuestionIds };
 			const response = await client.request("session/prompt", {
 				sessionId,
 				prompt,
@@ -1864,13 +1867,6 @@ export class AcpAdapter implements HarnessAdapter {
 					? this.failureFromReply()
 					: undefined;
 			if (
-				parsed &&
-				!failure &&
-				(parsed.stopReason === "end_turn" || parsed.stopReason === undefined)
-			) {
-				for (const { id } of priorQuestions) this.withdrawQuestion(id);
-			}
-			if (
 				v2 &&
 				parsed?.messageId !== undefined &&
 				parsed.stopReason === undefined
@@ -1880,7 +1876,13 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
-			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
+			else
+				this.finishTurn(
+					turnId,
+					parsed?.stopReason,
+					parsed ? priorQuestionIds : [],
+					parsed?.usage,
+				);
 		} catch (error) {
 			if (this.heldTurnId === turnId) this.heldTurnId = null;
 			this.endCompactions();
@@ -1922,7 +1924,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const insertedAt = this.insertions.get(messageId);
 		this.insertions.delete(messageId);
 		if (insertedAt !== undefined && insertedAt > idle.seq) return;
-		this.endV2Turn(turnId, idle);
+		this.endV2Turn(turn, idle);
 	}
 
 	private resetTurnEvidence() {
@@ -1945,10 +1947,13 @@ export class AcpAdapter implements HarnessAdapter {
 		this.resetTurnEvidence();
 		this.emitTurn({ id, status: "running", startedAtMs: this.now() });
 		this.emitSession({ status: this.statusAfterApprovals() });
-		this.v2Turn = { id, inserted: true };
+		this.v2Turn = { id, inserted: true, priorQuestionIds: [] };
 	}
 
-	private endV2Turn(turnId: string, idle: AcpStateUpdate): void {
+	private endV2Turn(
+		{ id: turnId, priorQuestionIds }: V2Turn,
+		idle: AcpStateUpdate,
+	): void {
 		this.v2Turn = null;
 		if (idle.stopReason === "error")
 			this.failRefusedTurn(
@@ -1958,14 +1963,20 @@ export class AcpAdapter implements HarnessAdapter {
 				),
 				idle.error ?? undefined,
 			);
-		else this.finishTurn(turnId, idle.stopReason ?? undefined);
+		else
+			this.finishTurn(turnId, idle.stopReason ?? undefined, priorQuestionIds);
 	}
 
 	private finishTurn(
 		turnId: string,
 		stopReason: string | undefined,
+		priorQuestionIds: string[],
 		usage?: AcpPromptUsage,
 	): void {
+		const completed = stopReason === "end_turn" || stopReason === undefined;
+		if (completed) {
+			for (const id of priorQuestionIds) this.withdrawQuestion(id);
+		}
 		this.endCompactions();
 		this.picksBeforeContextReset = null;
 		this.modeAfterContextReset = null;
@@ -1985,10 +1996,7 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 		if (stopReason === "refusal")
 			this.emitNotice("info", "The agent declined to continue.");
-		this.cancelPendingApprovals(
-			turnId,
-			stopReason === "end_turn" || stopReason === undefined,
-		);
+		this.cancelPendingApprovals(turnId, completed);
 		this.emitSession({ status: this.statusAfterApprovals() });
 		this.sendCustomAnswer();
 		this.syncGoalTurn();
@@ -2405,7 +2413,7 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (turn) {
-				this.endV2Turn(turn.id, parsed.data);
+				this.endV2Turn(turn, parsed.data);
 				return;
 			}
 		}

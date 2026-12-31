@@ -2968,6 +2968,28 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it.each([
+		"end_turn",
+		"error",
+	])("waits for v2 completion (%s) to retire previous questions", async (stopReason) => {
+		const { agent, adapter, latest } = await openQuestion(2);
+		agent.releasePrompts("end_turn");
+		await flush();
+		agent.holdPrompts = false;
+		agent.insertOnPrompt = true;
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason,
+		});
+		await flush();
+		expect(latest()?.status).toBe(stopReason === "error" ? "pending" : "stale");
+		await adapter.dispose();
+	});
+
 	it("keeps sibling questions when a late answer starts a new turn", async () => {
 		const { agent, adapter, answer } = await openQuestion(1);
 		agent.requestElicitation(
