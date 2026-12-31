@@ -3,8 +3,8 @@ import type { ReactElement, Ref } from "react";
 
 export interface ConversationListHandle {
 	scrollToEnd: (options: { animated: boolean }) => void;
-	/** Moves only as far as it must to show the item below `top`. */
-	reveal: (item: { index: number; top: number }) => void;
+	/** Moves only as far as it must to show the item between `top` and `bottom`, the covered edges. */
+	reveal: (item: { index: number; top: number; bottom: number }) => void;
 }
 
 export type ConversationListProps<ItemT> = Omit<

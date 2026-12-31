@@ -41,10 +41,10 @@ export const ConversationList: ConversationListComponent = ({
 	const scrolled = useRef(false);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
-		reveal: ({ index, top }) =>
+		reveal: ({ index, top, bottom }) =>
 			void listRef.current?.scrollItemIntoView({
 				item: data.current[index],
-				viewportMargin: { start: top },
+				viewportMargin: { start: top, end: bottom },
 			}),
 	}));
 

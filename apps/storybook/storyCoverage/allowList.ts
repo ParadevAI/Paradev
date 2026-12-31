@@ -118,6 +118,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Picks a notice from a live chat session. TurnFailureNotice and UsageLimitNotice have stories.",
 	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/ScrollToBottom`]:
 		"Shows only after a scroll away from the end. ScrollToBottomButton has stories.",
+	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/RevealEditedMessage`]:
+		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/StickToBottom`]:
 		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatRowView/components/UserMessageBubble/components/AutomationName`]:
