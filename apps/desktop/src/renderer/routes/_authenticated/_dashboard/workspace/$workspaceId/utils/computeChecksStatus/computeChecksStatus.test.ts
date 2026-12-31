@@ -49,6 +49,19 @@ describe("computeChecksRollup", () => {
 		expect(rollup.relevantCount).toBe(0);
 	});
 
+	test("pending beats cancelled until all checks settle", () => {
+		const rollup = computeChecksRollup([
+			check("success"),
+			check("pending"),
+			check("cancelled"),
+		]);
+		expect(rollup.overall).toBe("pending");
+		expect(rollup.successCount).toBe(1);
+		expect(rollup.pendingCount).toBe(1);
+		expect(rollup.failureCount).toBe(1);
+		expect(rollup.relevantCount).toBe(3);
+	});
+
 	test("failure beats pending and cancelled", () => {
 		const rollup = computeChecksRollup([
 			check("pending"),
