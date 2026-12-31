@@ -45,7 +45,7 @@ export function ComposerDisclosure({
 				trigger.current?.focus({ preventScroll: true });
 			}}
 		>
-			<div className="flex items-center gap-1 pr-1.5">
+			<div className="relative flex items-center pr-10">
 				<button
 					type="button"
 					ref={trigger}
@@ -60,7 +60,13 @@ export function ComposerDisclosure({
 					<span className="min-w-0 flex-1 truncate">
 						{open ? (expandedTitle ?? title) : title}
 					</span>
-					<Chevron className="size-4 shrink-0" />
+					<span
+						aria-hidden="true"
+						className="absolute inset-y-0 right-0 flex w-10 items-center justify-center"
+						data-slot="disclosure-chevron"
+					>
+						<Chevron className="size-4" />
+					</span>
 				</button>
 				{!open && collapsedActions}
 			</div>

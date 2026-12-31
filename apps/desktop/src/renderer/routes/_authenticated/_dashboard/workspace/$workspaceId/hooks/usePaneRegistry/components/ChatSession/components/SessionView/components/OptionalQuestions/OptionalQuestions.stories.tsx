@@ -60,7 +60,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Single: Story = {};
+export const Single: Story = {
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: first.title });
+		const chevron = trigger.querySelector('[data-slot="disclosure-chevron"]');
+		if (!chevron) throw new Error("Missing question chevron");
+		const skip = canvas.getByRole("button", { name: "Skip" });
+		const left = chevron.getBoundingClientRect().left;
+		await expect(left).toBeGreaterThanOrEqual(
+			skip.getBoundingClientRect().right,
+		);
+		await userEvent.click(chevron);
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		await expect(chevron.getBoundingClientRect().left).toBe(left);
+		await userEvent.click(trigger);
+		await userEvent.click(canvas.getByRole("button", { name: "Skip" }));
+		await expect(trigger).toHaveAttribute("aria-expanded", "false");
+		await expect(args.onRespond).toHaveBeenCalledWith(first.id, {
+			type: "decline",
+		});
+	},
+};
 
 export const Running: Story = {
 	args: { activeTurnId: "turn" },
