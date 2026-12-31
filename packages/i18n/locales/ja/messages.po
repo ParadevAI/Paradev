@@ -4481,6 +4481,9 @@ msgstr "キャンセル"
 msgid "Cancel download"
 msgstr "ダウンロードをキャンセル"
 
+msgid "Cancel edit"
+msgstr "編集をキャンセル"
+
 msgid "Cancel edits"
 msgstr "編集をキャンセル"
 
@@ -19387,6 +19390,9 @@ msgstr "ビューとして保存"
 msgid "Save checkpoint"
 msgstr "チェックポイントを保存"
 
+msgid "Save edit"
+msgstr "編集を保存"
+
 msgid "Save edits"
 msgstr "編集を保存"
 
@@ -20027,6 +20033,9 @@ msgstr "チームを選択"
 
 msgid "Select terminal script directory"
 msgstr "ターミナルスクリプトのディレクトリを選択"
+
+msgid "Select text"
+msgstr "テキストを選択"
 
 msgid "Select worktree location"
 msgstr "ワークツリーの場所を選択"
@@ -24831,6 +24840,9 @@ msgstr "上限のリセットを待つか、アカウントを切り替えてく
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"
+
+msgid "Wait until the chat has loaded."
+msgstr "チャットの読み込みが終わるまでお待ちください。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

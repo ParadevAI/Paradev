@@ -35,12 +35,16 @@ enum ComposerMetrics {
   /// leave more of the transcript visible when the composer is collapsed to
   /// its minimum; it still grows to `maxLines` like the regular floor does.
   static let editorMinHeightCompact: CGFloat = 48
-  /// Frame 4: growth clamps rather than filling the screen. This is the whole
-  /// bound — `lineLimit(1...n)` grows the field to n lines and scrolls after.
+  /// Frame 4: growth clamps rather than filling the screen.
+  /// `lineLimit(1...n)` grows the field to n lines and scrolls after.
   /// A `.frame(maxHeight:)` is *not* the way to cap it: a max height makes the
   /// field expand to fill that height instead of hugging its content, which
   /// leaves an empty card the size of the cap.
   static let maxLines = 8
+  /// Part of the screen that the lines may take. The card must fit above the
+  /// keyboard before the keyboard opens: SwiftUI draws a card that has to
+  /// shrink while the keyboard rises behind the keyboard.
+  static let linesHeightFraction: CGFloat = 0.27
   /// Trailing words of what is being heard drawn as still unsure.
   static let unsureWords = 5
   static let grabberSize = CGSize(width: 36, height: 5)
@@ -179,6 +183,7 @@ enum ComposerMetrics {
   /// still sits where frames 6 and 9 put it — only the hit area moves.
   static let removeBadgeTouchPadding: CGFloat = 9
   static let carouselSpacing: CGFloat = 8
+  static let disabledOpacity: Double = 0.4
   /// Frames 7/9/11. `+N` is plain white text centred on the thumbnail, not a
   /// badge in a corner chip.
   static let miniThumbnailSize: CGFloat = 34
@@ -251,13 +256,22 @@ struct ComposerRootView: View {
   /// the stack — a Spacer and a ScrollView are both greedy, and every
   /// priority arrangement still split the leftover between them.
   @State private var clusterTopY: CGFloat = 0
+  /// Of the whole overlay, which the keyboard does not change.
+  @State private var screenHeight: CGFloat = 0
+  @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 22
   /// The attachment open full screen, if any.
   @State private var viewing: ComposerAttachment?
 
   /// Things the composer itself put on screen that take first responder away
   /// from the editor. While one is up, losing focus is not the user dismissing
   /// the composer, and closing underneath them would be wrong.
-  private var holdsOpen: Bool { model.dictation.isActive || viewing != nil }
+  private var holdsOpen: Bool { model.isDictating || viewing != nil }
+
+  private var maxLines: Int {
+    guard screenHeight > 0 else { return ComposerMetrics.maxLines }
+    let fitting = Int(screenHeight * ComposerMetrics.linesHeightFraction / lineHeight)
+    return min(max(fitting, 2), ComposerMetrics.maxLines)
+  }
 
   private func expand() {
     withAnimation(.snappy(duration: 0.3, extraBounce: 0.05)) { isExpanded = true }
@@ -413,6 +427,10 @@ struct ComposerRootView: View {
     return Color.black
       .opacity(dims ? 0.4 : 0)
       .ignoresSafeArea()
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom
+      }
+        action: { screenHeight = $0 }
       .contentShape(.rect)
       .onTapGesture { collapse() }
       .allowsHitTesting(dims)
@@ -424,6 +442,17 @@ struct ComposerRootView: View {
     VStack(spacing: 0) {
       if isExpanded {
         grabber
+      }
+      if let edit = model.edit {
+        ComposerEditBar(
+          edit: edit,
+          isSaving: model.isSending,
+          onCancel: { model.onEditCancel?() }
+        )
+        .padding(.top, isExpanded ? 0 : ComposerMetrics.rowPadding)
+        .transition(.composerContent)
+      }
+      if isExpanded {
         if !model.headerChips.isEmpty {
           headerRow
             .postHogMask()
@@ -524,12 +553,12 @@ struct ComposerRootView: View {
         dictationPreview
       } else {
         TextField(model.placeholder, text: Binding(
-          get: { model.draft },
+          get: { model.text },
           set: { text in
-            model.setDraft(text)
+            model.setText(text)
           }
         ), axis: .vertical)
-          .lineLimit(1...ComposerMetrics.maxLines)
+          .lineLimit(1...maxLines)
           .textInputAutocapitalization(model.autocapitalization)
           .focused($isFocused)
           // The editor exists only while expanded, so this is the first moment
@@ -570,7 +599,7 @@ struct ComposerRootView: View {
 
   private var dictationPreview: some View {
     Text(dictatedText)
-      .lineLimit(ComposerMetrics.maxLines)
+      .lineLimit(maxLines)
       .truncationMode(.head)
       // The default crossfade ghosts the words while they are still changing.
       .contentTransition(.identity)
@@ -623,13 +652,15 @@ struct ComposerRootView: View {
 
       // The trigger slot: mic, or whatever dictation has turned it into.
       // Hidden while busy — the spinner should be the only thing moving.
-      if !isBusy {
+      if !isBusy && (model.edit == nil || model.dictation.isActive) {
         voiceControl
       }
 
       // Dictation owns the row while it runs, so send stays out of the way
       // rather than competing with the recording pill.
-      if model.hasContent && !model.isDictating {
+      if model.edit != nil {
+        saveButton
+      } else if model.hasContent && !model.isDictating {
         sendButton
       } else if model.canStop && !model.isDictating {
         stopButton
@@ -710,6 +741,25 @@ struct ComposerRootView: View {
     .transition(.opacity)
   }
 
+  private var saveButton: some View {
+    let isOff = !model.hasDraft && !isBusy
+    return Button { model.submit() } label: {
+      if isBusy {
+        ComposerSpinner()
+      } else {
+        Image(systemName: "checkmark")
+          .font(.system(size: 17, weight: .semibold))
+      }
+    }
+    .buttonStyle(isBusy ? .composerControl : .composerSend)
+    .disabled(isBusy || isOff)
+    .opacity(isOff ? ComposerMetrics.disabledOpacity : 1)
+    .accessibilityLabel(isBusy ? sendLabel : model.edit?.saveLabel ?? "")
+    // The checkmark symbol brings this trait, which VoiceOver reads out.
+    .accessibilityRemoveTraits(.isSelected)
+    .transition(.opacity)
+  }
+
   private var stopButton: some View {
     Button { model.onStop?() } label: {
       Image(systemName: "stop.fill")
@@ -754,7 +804,7 @@ struct ComposerRootView: View {
           .truncationMode(.head)
           .contentTransition(.identity)
       } else {
-        Text(model.hasDraft ? model.draft : model.placeholder)
+        Text(model.hasDraft ? model.text : model.placeholder)
           .foregroundStyle(model.hasDraft ? .primary : .secondary)
           .truncationMode(.tail)
       }

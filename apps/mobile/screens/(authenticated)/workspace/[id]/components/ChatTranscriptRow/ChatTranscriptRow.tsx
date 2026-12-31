@@ -1,6 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { approvalAsker, type SessionSnapshot } from "@superset/chat/core";
-import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
+import type {
+	ApprovalRequest,
+	Decision,
+	UserMessage,
+} from "@superset/chat/protocol";
 import { View } from "react-native";
 import type { ChatRow, GroupPosition } from "../../utils/chatRows";
 import { ChatRowView } from "../ChatRowView";
@@ -9,31 +13,34 @@ export function ChatTranscriptRow({
 	row,
 	text,
 	position,
-	isLastReply,
 	items,
 	sessionId,
 	harness,
 	modeId,
 	hostUrl,
+	editing = false,
 	onRespond,
 	onRetryPrompt,
 	onDiscardPrompt,
-	onLongPressMessage,
+	onBranchMessage,
+	onEditMessage,
 	onOpenActivity,
 }: {
 	row: ChatRow;
 	text: string;
 	position: GroupPosition;
-	isLastReply: boolean;
 	items: SessionSnapshot["items"];
 	sessionId?: string;
 	harness: string | undefined;
 	modeId?: string | undefined;
 	hostUrl?: string;
+	/** The message is open in the composer. */
+	editing?: boolean;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
-	onLongPressMessage?: (itemId: string) => void;
+	onBranchMessage?: (itemId: string) => void;
+	onEditMessage?: (message: UserMessage) => void;
 	onOpenActivity: (key: string) => void;
 }) {
 	const { t } = useLingui();
@@ -53,12 +60,13 @@ export function ChatTranscriptRow({
 				sessionId={sessionId}
 				harness={harness}
 				hostUrl={hostUrl}
+				editing={editing}
 				onDiscardPrompt={onDiscardPrompt}
-				onLongPressMessage={onLongPressMessage}
+				onBranchMessage={onBranchMessage}
+				onEditMessage={onEditMessage}
 				onOpenActivity={onOpenActivity}
 				onRespond={onRespond}
 				onRetryPrompt={onRetryPrompt}
-				isLastReply={isLastReply}
 				row={row}
 				text={text}
 			/>

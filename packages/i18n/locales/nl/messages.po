@@ -4481,6 +4481,9 @@ msgstr "Annuleren"
 msgid "Cancel download"
 msgstr "Download annuleren"
 
+msgid "Cancel edit"
+msgstr "Bewerken annuleren"
+
 msgid "Cancel edits"
 msgstr "Bewerkingen annuleren"
 
@@ -19387,6 +19390,9 @@ msgstr "Opslaan als weergave"
 msgid "Save checkpoint"
 msgstr "Checkpoint opslaan"
 
+msgid "Save edit"
+msgstr "Bewerking opslaan"
+
 msgid "Save edits"
 msgstr "Bewerkingen opslaan"
 
@@ -20027,6 +20033,9 @@ msgstr "Teams kiezen"
 
 msgid "Select terminal script directory"
 msgstr "Map voor terminalscript kiezen"
+
+msgid "Select text"
+msgstr "Tekst selecteren"
 
 msgid "Select worktree location"
 msgstr "Locatie voor worktree kiezen"
@@ -24831,6 +24840,9 @@ msgstr "Wacht tot de limiet wordt gereset of wissel van account"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wachten op werkruimte-setup voordat agents starten"
+
+msgid "Wait until the chat has loaded."
+msgstr "Wacht tot de chat is geladen."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

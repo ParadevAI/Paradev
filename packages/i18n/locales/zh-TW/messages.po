@@ -4481,6 +4481,9 @@ msgstr "取消"
 msgid "Cancel download"
 msgstr "取消下載"
 
+msgid "Cancel edit"
+msgstr "取消編輯"
+
 msgid "Cancel edits"
 msgstr "取消編輯"
 
@@ -19387,6 +19390,9 @@ msgstr "另存為檢視"
 msgid "Save checkpoint"
 msgstr "儲存檢查點"
 
+msgid "Save edit"
+msgstr "儲存編輯"
+
 msgid "Save edits"
 msgstr "儲存編輯"
 
@@ -20027,6 +20033,9 @@ msgstr "選擇團隊"
 
 msgid "Select terminal script directory"
 msgstr "選擇終端指令碼目錄"
+
+msgid "Select text"
+msgstr "選取文字"
 
 msgid "Select worktree location"
 msgstr "選擇worktree位置"
@@ -24831,6 +24840,9 @@ msgstr "請等待上限重設，或切換帳號"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
+
+msgid "Wait until the chat has loaded."
+msgstr "請等待聊天載入完成。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

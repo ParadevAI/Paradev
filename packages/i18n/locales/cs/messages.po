@@ -4481,6 +4481,9 @@ msgstr "Zrušit"
 msgid "Cancel download"
 msgstr "Zrušit stahování"
 
+msgid "Cancel edit"
+msgstr "Zrušit úpravy"
+
 msgid "Cancel edits"
 msgstr "Zrušit úpravy"
 
@@ -19387,6 +19390,9 @@ msgstr "Uložit jako pohled"
 msgid "Save checkpoint"
 msgstr "Uložit checkpoint"
 
+msgid "Save edit"
+msgstr "Uložit úpravy"
+
 msgid "Save edits"
 msgstr "Uložit úpravy"
 
@@ -20027,6 +20033,9 @@ msgstr "Vyberte týmy"
 
 msgid "Select terminal script directory"
 msgstr "Vyberte adresář terminálového skriptu"
+
+msgid "Select text"
+msgstr "Vybrat text"
 
 msgid "Select worktree location"
 msgstr "Vyberte umístění worktree"
@@ -24831,6 +24840,9 @@ msgstr "Počkejte na obnovení limitu, nebo přepněte účet"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Před spuštěním agentů počkat na setup pracovního prostoru"
+
+msgid "Wait until the chat has loaded."
+msgstr "Počkejte, až se chat načte."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

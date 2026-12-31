@@ -160,6 +160,7 @@ import {
 	useActiveChatRunning,
 	useActiveChatStore,
 } from "../stores/activeChatStore";
+import { useMessageEditStore } from "../stores/messageEditStore";
 import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
@@ -1129,6 +1130,14 @@ export function WorkspaceScreen() {
 		},
 		[setScreenParams, invalidateTerminals],
 	);
+	const editedInto = useMessageEditStore((state) =>
+		activeTerminalId ? state.nextChat[activeTerminalId] : undefined,
+	);
+	useEffect(() => {
+		if (!activeTerminalId || !editedInto) return;
+		openSession(editedInto);
+		useMessageEditStore.getState().opened(activeTerminalId);
+	}, [activeTerminalId, editedInto, openSession]);
 
 	const openReplacement = useCallback(
 		async (sessionId: string) => {
@@ -1585,6 +1594,11 @@ export function WorkspaceScreen() {
 			t,
 		],
 	);
+
+	const saveEdit = useCallback(async () => {
+		if (!chatRef.current) throw new Error("Chat is not connected");
+		return chatRef.current.saveEdit();
+	}, []);
 
 	const handleQuickKey = useCallback(
 		(key: TerminalQuickKey) => {
@@ -2147,6 +2161,8 @@ export function WorkspaceScreen() {
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
 					workspaceId={id}
+					sessionId={activeTerminalId}
+					onSaveEdit={saveEdit}
 					allowAttachments={chatOpen || activeRow?.agentId != null}
 					slashCommands={slashCommands}
 					quickKeysAction={

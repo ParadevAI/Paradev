@@ -4481,6 +4481,9 @@ msgstr "Annuler"
 msgid "Cancel download"
 msgstr "Annuler le téléchargement"
 
+msgid "Cancel edit"
+msgstr "Annuler la modification"
+
 msgid "Cancel edits"
 msgstr "Annuler les modifications"
 
@@ -19387,6 +19390,9 @@ msgstr "Enregistrer comme vue"
 msgid "Save checkpoint"
 msgstr "Enregistrer un point de contrôle"
 
+msgid "Save edit"
+msgstr "Enregistrer la modification"
+
 msgid "Save edits"
 msgstr "Enregistrer les modifications"
 
@@ -20027,6 +20033,9 @@ msgstr "Sélectionner des équipes"
 
 msgid "Select terminal script directory"
 msgstr "Sélectionner le répertoire du script de terminal"
+
+msgid "Select text"
+msgstr "Sélectionner le texte"
 
 msgid "Select worktree location"
 msgstr "Sélectionner l'emplacement des worktrees"
@@ -24831,6 +24840,9 @@ msgstr "Attendez la réinitialisation de la limite ou changez de compte"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Attendre la configuration de l'espace de travail avant de démarrer les agents"
+
+msgid "Wait until the chat has loaded."
+msgstr "Attendez que la discussion soit chargée."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

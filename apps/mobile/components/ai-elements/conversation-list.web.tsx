@@ -70,6 +70,13 @@ export const ConversationList: ConversationListComponent = ({
 			setPinned(true);
 			scrollRef.current?.scrollToEnd(options);
 		},
+		reveal: ({ index }) => {
+			const rows = scroller()?.firstElementChild?.children;
+			const afterRows = ListFooterComponent ? 1 : 0;
+			rows?.[rows.length - afterRows - data.length + index]?.scrollIntoView({
+				block: "center",
+			});
+		},
 	}));
 
 	const reportStart = useCallback(() => {

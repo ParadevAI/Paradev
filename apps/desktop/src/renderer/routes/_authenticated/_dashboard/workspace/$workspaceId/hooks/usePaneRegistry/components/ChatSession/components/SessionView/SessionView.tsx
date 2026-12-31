@@ -1,13 +1,16 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
+	buildChatHandoffTranscript,
 	deriveQueuedPrompts,
+	editableMessageIds,
 	runningTurnId as findRunningTurnId,
 	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
 	presetForAnyHarness,
+	rewindTranscript,
 	type SessionSnapshot,
 	settledToolCalls,
 	userMessageText,
@@ -56,9 +59,7 @@ import {
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
-import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
-import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";

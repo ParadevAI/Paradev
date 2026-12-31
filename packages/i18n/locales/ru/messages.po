@@ -4481,6 +4481,9 @@ msgstr "Отмена"
 msgid "Cancel download"
 msgstr "Отменить загрузку"
 
+msgid "Cancel edit"
+msgstr "Отменить редактирование"
+
 msgid "Cancel edits"
 msgstr "Отменить правки"
 
@@ -19387,6 +19390,9 @@ msgstr "Сохранить как вид"
 msgid "Save checkpoint"
 msgstr "Сохранить контрольную точку"
 
+msgid "Save edit"
+msgstr "Сохранить изменения"
+
 msgid "Save edits"
 msgstr "Сохранить правки"
 
@@ -20027,6 +20033,9 @@ msgstr "Выбрать команды"
 
 msgid "Select terminal script directory"
 msgstr "Выберите папку скрипта терминала"
+
+msgid "Select text"
+msgstr "Выделить текст"
 
 msgid "Select worktree location"
 msgstr "Выберите расположение worktree"
@@ -24831,6 +24840,9 @@ msgstr "Дождитесь сброса лимита или смените ак�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ждать настройки рабочей области перед запуском агентов"
+
+msgid "Wait until the chat has loaded."
+msgstr "Подождите, пока чат загрузится."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

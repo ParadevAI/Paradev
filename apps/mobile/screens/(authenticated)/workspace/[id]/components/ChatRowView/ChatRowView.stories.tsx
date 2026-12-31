@@ -46,7 +46,8 @@ const ERROR_NOTICE: Notice = {
 type ChatRowArgs = Omit<
 	ComponentProps<typeof ChatRowView>,
 	| "onDiscardPrompt"
-	| "onLongPressMessage"
+	| "onBranchMessage"
+	| "onEditMessage"
 	| "onOpenActivity"
 	| "onRespond"
 	| "onRetryPrompt"
@@ -75,13 +76,13 @@ const meta = {
 		},
 		text: "",
 		harness: "claude-code",
-		isLastReply: false,
 	},
 	render: (args) => (
 		<ChatRowView
 			{...args}
 			onDiscardPrompt={action("discard prompt")}
-			onLongPressMessage={action("long press message")}
+			onBranchMessage={action("branch message")}
+			onEditMessage={action("edit message")}
 			onOpenActivity={action("open activity")}
 			onRespond={async (approvalId, decision) =>
 				action("respond")(approvalId, decision)
@@ -136,7 +137,6 @@ export const AgentReply: Story = {
 	args: {
 		row: itemRow(AGENT_REPLY),
 		text: AGENT_REPLY.text,
-		isLastReply: true,
 	},
 };
 

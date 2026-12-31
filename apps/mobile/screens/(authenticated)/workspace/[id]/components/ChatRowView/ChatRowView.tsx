@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { isEditableMessage } from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -35,17 +36,20 @@ interface ChatRowViewProps {
 	/** The tool call an approval row waits on. */
 	approvalTarget?: Item | undefined;
 	modeId?: string | undefined;
-	isLastReply: boolean;
 	/** The streamed text for a message or thought, else its stored text. */
 	text: string;
 	harness: string | undefined;
 	hostUrl?: string;
+	/** The message is open in the composer. */
+	editing?: boolean;
 	/** Absent in read-only views, which draw approvals without their buttons. */
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
 	/** Absent in read-only views, which offer no branching. */
-	onLongPressMessage?: (itemId: string) => void;
+	onBranchMessage?: (itemId: string) => void;
+	/** Absent while the chat cannot rewind. */
+	onEditMessage?: (message: UserMessage) => void;
 	onOpenActivity: (key: string) => void;
 }
 
@@ -91,14 +95,15 @@ export const ChatRowView = memo(
 		asker,
 		approvalTarget,
 		modeId,
-		isLastReply,
 		text,
 		harness,
 		hostUrl,
+		editing = false,
 		onRespond,
 		onRetryPrompt,
 		onDiscardPrompt,
-		onLongPressMessage,
+		onBranchMessage,
+		onEditMessage,
 		onOpenActivity,
 	}: ChatRowViewProps) {
 		switch (row.kind) {
@@ -159,22 +164,31 @@ export const ChatRowView = memo(
 
 		const item = row.item;
 		switch (item.kind) {
-			case "user_message":
+			case "user_message": {
+				const message = item as UserMessage;
+				const editable =
+					!message.parentItemId && isEditableMessage(message, harness);
 				return (
 					<UserMessageBubble
-						content={(item as UserMessage).content}
+						content={message.content}
+						onEdit={
+							onEditMessage && editable && !editing
+								? () => onEditMessage(message)
+								: undefined
+						}
+						editing={editing}
 						sessionId={sessionId}
 						harness={harness}
 						hostUrl={hostUrl}
 					/>
 				);
+			}
 			case "agent_message":
 				return (
 					<AgentMessage
 						onBranch={
-							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
+							onBranchMessage ? () => onBranchMessage(item.id) : undefined
 						}
-						showActions={isLastReply && item.completedAtMs !== undefined}
 						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
@@ -232,13 +246,14 @@ export const ChatRowView = memo(
 		prev.asker === next.asker &&
 		prev.approvalTarget === next.approvalTarget &&
 		prev.modeId === next.modeId &&
-		prev.isLastReply === next.isLastReply &&
 		prev.text === next.text &&
 		prev.harness === next.harness &&
 		prev.hostUrl === next.hostUrl &&
+		prev.editing === next.editing &&
 		prev.onRespond === next.onRespond &&
 		prev.onRetryPrompt === next.onRetryPrompt &&
 		prev.onDiscardPrompt === next.onDiscardPrompt &&
-		prev.onLongPressMessage === next.onLongPressMessage &&
+		prev.onBranchMessage === next.onBranchMessage &&
+		prev.onEditMessage === next.onEditMessage &&
 		prev.onOpenActivity === next.onOpenActivity,
 );

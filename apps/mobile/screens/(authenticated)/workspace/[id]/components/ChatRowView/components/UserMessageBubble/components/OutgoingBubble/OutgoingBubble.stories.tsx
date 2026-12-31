@@ -26,6 +26,9 @@ export const Default: Story = {};
 /** In the outbox until the host has it. */
 export const Dimmed: Story = { args: { dimmed: true } };
 
+/** Open in the composer. */
+export const Highlighted: Story = { args: { highlighted: true } };
+
 export const LongText: Story = {
 	args: {
 		children: (
