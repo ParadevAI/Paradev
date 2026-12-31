@@ -76,6 +76,7 @@ import { ChatBodiesProvider } from "../ChatBodiesProvider";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { OlderMessages } from "../OlderMessages";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
@@ -87,6 +88,7 @@ import { useShownBodies } from "./hooks/useShownBodies";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
+import { pagedHistory } from "./utils/pagedHistory";
 
 const BANNER_SPACE = 36;
 
@@ -190,10 +192,6 @@ export const ChatSessionView = forwardRef<
 		hostReady,
 		readSession,
 	});
-	const olderPages = useLoadOlderOnStart({
-		hasOlder: chat.hasOlder,
-		onLoadOlder: chat.loadOlder,
-	});
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
@@ -204,6 +202,11 @@ export const ChatSessionView = forwardRef<
 		useStoredHistory(stored.snapshot, chat.snapshot),
 		stored.bodies.read,
 	);
+	const paged = pagedHistory(history, chat, stored);
+	const olderPages = useLoadOlderOnStart({
+		hasOlder: paged.hasOlder,
+		onLoadOlder: paged.loadOlder,
+	});
 	const bodies = useShownBodies(
 		chat,
 		stored.bodies,
@@ -665,7 +668,8 @@ export const ChatSessionView = forwardRef<
 		hasRows: textRows.length > 0,
 		fresh,
 		launchWaiting: showPlaceholder,
-		explained: banner !== null || notice !== undefined,
+		explained:
+			banner !== null || notice !== undefined || paged.history !== "loaded",
 	});
 
 	return (
@@ -685,33 +689,22 @@ export const ChatSessionView = forwardRef<
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
 							paddingHorizontal: columnInset,
 						}}
+						{...olderPages.listProps}
 						data={textRows}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.history !== "loaded" ? (
-								<ChatNotice
-									action={t({
-										message: "Couldn't load earlier messages. Retry",
-									})}
-									retrying={chat.history === "retrying"}
-									onRetry={chat.retryHistory}
-								/>
-							) : olderPages.failed ? (
-								<ChatNotice
-									action={t({
-										message: "Couldn't load earlier messages. Retry",
-									})}
-									onRetry={olderPages.retry}
-								/>
-							) : olderPages.loading ? (
-								<ChatNotice retrying />
-							) : null
+							<OlderMessages
+								hasOlder={paged.hasOlder}
+								history={paged.history}
+								onRetryHistory={paged.retryHistory}
+								page={olderPages}
+								truncated={paged.truncated}
+							/>
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
 						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
-						onStartReached={olderPages.onStartReached}
 						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}

@@ -153,6 +153,7 @@ export interface StoredChat {
 	/** The last read failed: there is nothing to show, or what shows can be old. */
 	failed: boolean;
 	retrying: boolean;
+	/** Reads again what failed; nothing when no read did. */
 	retry: () => void;
 }
 
@@ -219,6 +220,8 @@ export function useStoredChatSnapshot({
 			: storedId !== null && (neverLoaded(snapshot) || snapshot.isError)
 				? snapshot
 				: null;
+	const refetch = failing?.refetch;
+	const retry = useCallback(() => void refetch?.(), [refetch]);
 	const stored = storedId ? snapshot.data : undefined;
 	const bodies = useStoredItemBodies(apiClient, storedId);
 	return {
@@ -232,6 +235,6 @@ export function useStoredChatSnapshot({
 		loading: chats.isLoading || (storedId !== null && snapshot.isLoading),
 		failed: failing !== null,
 		retrying: failing?.isFetching ?? false,
-		retry: () => void failing?.refetch(),
+		retry,
 	};
 }

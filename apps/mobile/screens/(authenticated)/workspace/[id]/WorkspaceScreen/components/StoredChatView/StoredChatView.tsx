@@ -5,11 +5,11 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
-import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatBodiesProvider } from "../../../components/ChatBodiesProvider";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { OlderMessages } from "../../../components/OlderMessages";
 import { WorkspaceWaitState } from "../../../components/WorkspaceWaitState";
 import {
 	useChatOpenReport,
@@ -129,41 +129,21 @@ export function StoredChatView({
 							paddingTop: headerHeight + 16,
 							paddingHorizontal: columnInset,
 						}}
+						{...olderPages.listProps}
 						data={textRows}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
-						onStartReached={olderPages.onStartReached}
 						ListHeaderComponent={
-							history === "loaded" ? (
-								olderPages.failed ? (
-									<ChatNotice
-										action={t({
-											message: "Couldn't load earlier messages. Retry",
-										})}
-										onRetry={olderPages.retry}
-									/>
-								) : olderPages.loading ? (
-									<ChatNotice retrying />
-								) : truncated ? (
-									<Text className="text-muted-foreground px-4 pb-3 text-center text-xs">
-										{t({
-											message:
-												"This chat is long, so only its latest part is shown. All of it opens once the workspace starts.",
-										})}
-									</Text>
-								) : null
-							) : (
-								<ChatNotice
-									action={t({
-										message: "Couldn't load earlier messages. Retry",
-									})}
-									onRetry={onRetryHistory}
-									retrying={history === "retrying"}
-								/>
-							)
+							<OlderMessages
+								hasOlder={hasOlder}
+								history={history}
+								onRetryHistory={onRetryHistory}
+								page={olderPages}
+								truncated={truncated}
+							/>
 						}
 						ListFooterComponent={<View className="h-4" />}
 						keyboardDismissMode="interactive"

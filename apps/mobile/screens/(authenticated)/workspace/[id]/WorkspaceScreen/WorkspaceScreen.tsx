@@ -1069,17 +1069,22 @@ export function WorkspaceScreen() {
 			queryKey: getHostTerminalsQueryKey(host.machineId),
 		});
 	}, [host, queryClient]);
+	const retryStoredChat = storedChat.retry;
+	const retryCloud = useCallback(() => {
+		retrySandbox();
+		retryStoredChat();
+	}, [retrySandbox, retryStoredChat]);
 	const unreachableNotice = useMemo(
 		() => ({
 			message: t({ message: "Couldn't reach workspace" }),
 			action: t({ message: "Try again" }),
 			retrying: sandboxRetrying,
 			onRetry: () => {
-				retrySandbox();
+				retryCloud();
 				invalidateTerminals();
 			},
 		}),
-		[t, sandboxRetrying, retrySandbox, invalidateTerminals],
+		[t, sandboxRetrying, retryCloud, invalidateTerminals],
 	);
 
 	useEffect(() => {
@@ -1955,7 +1960,7 @@ export function WorkspaceScreen() {
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
 								wakeFailed
-								onRetry={retrySandbox}
+								onRetry={retryCloud}
 								retrying={sandboxRetrying}
 							/>
 						) : view === "live" && activeTerminalId && chatHost && id ? (
@@ -2075,7 +2080,7 @@ export function WorkspaceScreen() {
 							<CloudWorkspaceProvisioningState
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
-								onRetry={retrySandbox}
+								onRetry={retryCloud}
 								retrying={sandboxRetrying}
 								waitLabel={waitLabel}
 							/>
