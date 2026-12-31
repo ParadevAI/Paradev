@@ -13,17 +13,18 @@ export function endCloudMove(id: string): void {
 }
 
 /**
- * A list fetched while an archive or unarchive is in flight still has the row
- * where it was; keep it where the user just moved it until the request settles.
+ * A list fetched while an archive, unarchive or retry is in flight still has
+ * the row as it was; show it as the user just left it until the request settles.
  */
 export function withPendingCloudMoves(
 	list: List,
 	rows: CloudWorkspaceRow[],
 ): CloudWorkspaceRow[] {
 	if (pending.size === 0) return rows;
-	const kept = rows.filter((row) => {
+	const kept = rows.flatMap((row) => {
 		const move = pending.get(row.id);
-		return !move || move.to === list;
+		if (!move) return [row];
+		return move.to === list ? [move.row] : [];
 	});
 	for (const [id, move] of pending) {
 		if (move.to === list && !kept.some((row) => row.id === id)) {

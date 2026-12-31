@@ -17,7 +17,11 @@ export function ArchiveWorkspaceButton({
 	if (!viewerId || ownerId !== viewerId) return null;
 
 	return (
-		<Button variant="secondary" onPress={() => archiveAndLeave(workspaceId)}>
+		<Button
+			className="h-auto min-h-10"
+			variant="secondary"
+			onPress={() => archiveAndLeave(workspaceId)}
+		>
 			<Text>
 				<Trans>Archive workspace</Trans>
 			</Text>

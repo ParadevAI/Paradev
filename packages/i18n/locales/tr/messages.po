@@ -7021,6 +7021,9 @@ msgstr "Yanıt gönderilemedi"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Kullanım verileri liderlik tablosunda yayımlanamadı. Otomatik olarak yeniden deneyeceğiz."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Çalışma alanı uykuya alınamadı"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} sunucusuna ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."
 
@@ -7068,6 +7071,9 @@ msgstr "Host hizmeti yeniden başlatılamadı"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Çalışma alanı yeniden başlatılamadı: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Çalışma alanı yeniden başlatılamadı"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\" geri yüklenemedi"
@@ -9161,6 +9167,9 @@ msgstr "Ultra'daki her şeye ek olarak özel bulut GB-saatleri, SSO ve SAML, SCI
 
 msgid "Everything moved."
 msgstr "Her şey taşındı."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "İçinde çalışan her şey durur. Dosyalar ve commit edilmemiş değişiklikler korunur. Açtığınızda uyanır."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "İlkellerin üzerine kurduğumuz her şey — Paradev özgünleri, ajan arayüzleri için"
@@ -12954,6 +12963,9 @@ msgstr "Düşük"
 msgid "Low severity"
 msgstr "Düşük önem"
 
+msgid "Machine"
+msgstr "Makine"
+
 msgid "Machine resources"
 msgstr "Makine kaynakları"
 
@@ -14963,8 +14975,8 @@ msgstr "Burada bir şey yok."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Henüz hiçbir şey yüklenmedi. Ajanı daha sonra başlatın veya kurulum betiğini yazın."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Hiçbir şey çalışmıyor. Bunu arşivleyip yeni bir tane oluşturun."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Çalışan bir şey yok. Tekrar deneyin veya arşivleyin."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname} yolunda bir şey yok."
@@ -17464,9 +17476,15 @@ msgstr "Push ediliyor…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Tekrarlayan işleri bir zamanlamaya veya olaya bağlayın. Ajanlar kendi başına çalışır ve sonuç, incelemeniz için bir çalışma alanına düşer."
 
+msgid "Put to sleep"
+msgstr "Uykuya al"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Çalışma alanı uyku moduna alındı"
+
+msgid "Put workspace to sleep?"
+msgstr "Çalışma alanı uykuya alınsın mı?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22417,6 +22435,9 @@ msgstr "Sohbet olduğu gibi kalır. Bu turdan sonra herhangi biri tarafından d�
 msgid "the cloud"
 msgstr "bulut"
 
+msgid "The cloud machine could not be created."
+msgstr "Bulut makinesi oluşturulamadı."
+
 msgid "The cloud workspace could not start"
 msgstr "Bulut çalışma alanı başlatılamadı"
 
@@ -22627,6 +22648,9 @@ msgstr "Yerel host hizmeti çalışmıyor, bu yüzden bu cihazda hiçbir şey ç
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Yerel host hizmeti yeni açıldı. Şimdi ona yeniden bağlanılıyor."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Makine başladı ancak çalışma alanı zamanında yanıt vermedi."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Birleştirilen ajan PR'larının çoğu yalnızca inceleme gerektirir, hiç insan düzenlemesi olmaz."

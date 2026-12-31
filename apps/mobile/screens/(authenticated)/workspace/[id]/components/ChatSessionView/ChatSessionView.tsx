@@ -644,6 +644,7 @@ export const ChatSessionView = forwardRef<
 				hostUrl={hostUrl}
 				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
+				modeId={confirmedModeId}
 				onDiscardPrompt={chat.discardPrompt}
 				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
 				onOpenActivity={openActivity}
@@ -658,6 +659,7 @@ export const ChatSessionView = forwardRef<
 		[
 			sessionId,
 			harness,
+			confirmedModeId,
 			hostUrl,
 			chat,
 			shown,

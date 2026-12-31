@@ -7021,6 +7021,9 @@ msgstr "Antwort konnte nicht gesendet werden"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Die Nutzung konnte nicht in der Rangliste veröffentlicht werden. Wir versuchen es automatisch erneut."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Arbeitsbereich konnte nicht in den Ruhezustand versetzt werden"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
 
@@ -7068,6 +7071,9 @@ msgstr "Der Host-Dienst konnte nicht neu gestartet werden"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Arbeitsbereich konnte nicht neu gestartet werden: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Arbeitsbereich konnte nicht neu gestartet werden"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "„{projectName}“ konnte nicht wiederhergestellt werden"
@@ -9161,6 +9167,9 @@ msgstr "Alles aus Ultra plus individuelle Cloud-GB-Stunden, SSO & SAML, SCIM-Pro
 
 msgid "Everything moved."
 msgstr "Alles wurde verschoben."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Alles, was darin läuft, wird beendet. Dateien und nicht committete Änderungen bleiben erhalten. Er wacht auf, wenn Sie ihn öffnen."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Alles, was wir auf den Primitives aufgebaut haben — Paradev-Originale, die"
@@ -12954,6 +12963,9 @@ msgstr "Niedrig"
 msgid "Low severity"
 msgstr "Niedriger Schweregrad"
 
+msgid "Machine"
+msgstr "Maschine"
+
 msgid "Machine resources"
 msgstr "Rechnerressourcen"
 
@@ -14963,8 +14975,8 @@ msgstr "Hier ist nichts."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Noch nichts installiert. Starte den Agent später oder schreib das Installationsskript."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Es läuft nichts. Archiviere ihn und erstelle einen neuen."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Es läuft nichts. Versuchen Sie es erneut oder archivieren Sie ihn."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Unter {pathname} liegt nichts."
@@ -17464,9 +17476,15 @@ msgstr "Wird gepusht…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Plane wiederkehrende Arbeit nach einem Zeitplan oder löse sie durch ein Ereignis aus. Agenten laufen von selbst und landen in einem Arbeitsbereich, den du prüfst."
 
+msgid "Put to sleep"
+msgstr "In den Ruhezustand versetzen"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Arbeitsbereich in Ruhezustand versetzt"
+
+msgid "Put workspace to sleep?"
+msgstr "Arbeitsbereich in den Ruhezustand versetzen?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22417,6 +22435,9 @@ msgstr "Der Chat bleibt, wie er ist. Dateien, die seit diesem Durchlauf jemand b
 msgid "the cloud"
 msgstr "die Cloud"
 
+msgid "The cloud machine could not be created."
+msgstr "Die Cloud-Maschine konnte nicht erstellt werden."
+
 msgid "The cloud workspace could not start"
 msgstr "Der Cloud-Arbeitsbereich konnte nicht gestartet werden"
 
@@ -22627,6 +22648,9 @@ msgstr "Der lokale Host-Dienst läuft nicht, daher kann nichts auf diesem Gerät
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Der lokale Host-Dienst ist gerade hochgekommen. Die Verbindung wird jetzt hergestellt."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Die Maschine ist gestartet, aber der Arbeitsbereich hat nicht rechtzeitig geantwortet."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Die Mehrheit der gemergten Agenten-PRs braucht nur Review, ohne menschliche Bearbeitung."

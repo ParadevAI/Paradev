@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { approvalAsker, type SessionSnapshot } from "@superset/chat/core";
-import type { Decision } from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { View } from "react-native";
 import type { ChatRow, GroupPosition } from "../../utils/chatRows";
 import { ChatRowView } from "../ChatRowView";
@@ -13,6 +13,7 @@ export function ChatTranscriptRow({
 	items,
 	sessionId,
 	harness,
+	modeId,
 	hostUrl,
 	onRespond,
 	onRetryPrompt,
@@ -27,6 +28,7 @@ export function ChatTranscriptRow({
 	items: SessionSnapshot["items"];
 	sessionId?: string;
 	harness: string | undefined;
+	modeId?: string | undefined;
 	hostUrl?: string;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
@@ -37,11 +39,17 @@ export function ChatTranscriptRow({
 	const { t } = useLingui();
 	const parent =
 		row.kind === "item" ? approvalAsker(items, row.item) : undefined;
+	const targetId =
+		row.kind === "item" && row.item.kind === "approval_request"
+			? (row.item as ApprovalRequest).targetItemId
+			: null;
 	const endsGroup = position === "single" || position === "last";
 	return (
 		<View className={endsGroup ? "pb-5" : "pb-2.5"}>
 			<ChatRowView
 				asker={parent ? parent.title || t({ message: "Subagent" }) : undefined}
+				approvalTarget={targetId ? items.get(targetId)?.item : undefined}
+				modeId={modeId}
 				sessionId={sessionId}
 				harness={harness}
 				hostUrl={hostUrl}

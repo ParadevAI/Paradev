@@ -16,6 +16,7 @@ import {
 	isUsageLimitMessage,
 	promptNotQueuedMessage,
 	type SessionState,
+	sessionActivityStatus,
 	sessionFailureKind,
 	sessionStateSchema,
 	type Turn,
@@ -1411,7 +1412,8 @@ export class LiveSession {
 		const merged: SessionState = { ...this.sessionState, ...partial };
 		if (merged.status === "dead") merged.queueControls = false;
 		const status =
-			this.hasPendingWork() && merged.status !== "awaiting_input"
+			this.hasPendingWork() &&
+			sessionActivityStatus(merged) !== "awaiting_input"
 				? "running"
 				: merged.status;
 		this.sessionState = sessionStateSchema.parse({ ...merged, status });

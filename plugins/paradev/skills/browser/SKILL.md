@@ -16,6 +16,11 @@ Drive web pages through the browser panes inside a Paradev workspace with the
 session, even when its workspace is in the background. A raw Chrome DevTools Protocol (CDP)
 endpoint covers anything the high-level verbs don't.
 
+Keep the user's workspace selected. Never use `--show`, `workspaces open`,
+deep links or OS commands to bring a page forward unless the user asks.
+`hidden` and `hasFocus() === false` are normal in the background. If the page
+stalls or needs focus, [attach CDP](references/pane-cdp.md) to the same pane.
+
 ## Choose a surface
 
 - If a plain HTTP request or an API can answer (a public page, docs, a JSON
@@ -68,22 +73,17 @@ Every pane has a stable `paneId`, scoped to its workspace: pass the same
 ```bash
 paradev browser list --workspace <id> --json
 paradev browser open --workspace <id> --url https://example.com --target new-tab --json
-paradev browser open --workspace <id> --url http://localhost:3000 --json
+paradev browser open --workspace <id> --url http://localhost:3000 --target new-tab --json
 ```
 
-For background work, use `paradev browser open --target new-tab` and drive the
-returned `paneId` without calling `panes focus`. Keep the user's workspace
-selected.
+Drive the existing `paneId` without `panes focus` or `panes sidebar show`.
+Use `--target new-tab` for a fresh page.
 
 On older macOS desktop builds, a hidden page can load and respond to
 `browser eval` but produce an empty screenshot. If capture fails, check
 `[innerWidth, innerHeight]` with `browser eval` in that pane. If both are zero,
 report the limitation and suggest updating the desktop app. Only with the
 user's permission, bring the existing tab into view and retry the capture.
-
-Use `browser open --show` only when the user wants to switch to the browser's
-workspace. With `--show`, prefer `--target new-tab` to preserve the current
-page.
 
 To show the user a page in the right sidebar beside their work, and when
 `paradev panes --help` succeeds (older CLIs lack `panes`), run
@@ -158,7 +158,8 @@ Keychain prompt was denied; ask them to allow it and retry.
 
 For clicks, typing, scrolling, or selector waits in a Paradev pane, follow
 `references/pane-cdp.md`. Keep the CDP URL secret. Only one session can attach
-per pane. Verify focus before typing and close the socket when done.
+per pane. Verify the target field is `document.activeElement` before typing
+and close the socket when done.
 For the user's own browser, follow `references/browser-use.md`.
 
 ## Verify
