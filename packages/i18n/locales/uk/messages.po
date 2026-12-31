@@ -22823,6 +22823,9 @@ msgstr "Пул-реквести стека над ним теж залишать
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Початкова точка, з якої завантажується хмарний робочий простір. Змінні, задані тут, потрапляють у кожну пісочницю, запущену з неї."
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "Цільовий пристрій не зареєстровано в цій організації. Щоб запускати на ньому автоматизації, увімкніть «Віддалений доступ» у його налаштуваннях і спробуйте ще раз."
+
 msgid "the target host"
 msgstr "цільовий хост"
 

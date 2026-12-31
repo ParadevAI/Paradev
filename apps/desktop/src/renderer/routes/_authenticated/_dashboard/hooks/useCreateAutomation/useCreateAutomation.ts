@@ -1,7 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
+import { HOST_NOT_REGISTERED_ERROR_KEY } from "@superset/shared/constants";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { TRPCClientError } from "@trpc/client";
 import { useCallback } from "react";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
@@ -16,6 +19,13 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 
 const DEFAULT_TIMEZONE =
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+function isHostNotRegistered(error: unknown): boolean {
+	return (
+		error instanceof TRPCClientError &&
+		error.data?.i18nKey === HOST_NOT_REGISTERED_ERROR_KEY
+	);
+}
 
 export type AutomationDraft = {
 	name?: string;
@@ -78,13 +88,17 @@ export function useCreateAutomation(): {
 		},
 		onError: (error) => {
 			// Raw Postgres errors are multi-line SQL dumps — keep the first line.
-			const message =
-				error instanceof Error ? error.message.split("\n")[0]?.trim() : null;
+			const message = errorMessage(error, "").split("\n")[0]?.trim();
 			toast.error(
-				message ||
-					t({
-						message: "Failed to create automation",
-					}),
+				message || t({ message: "Failed to create automation" }),
+				isHostNotRegistered(error)
+					? {
+							action: {
+								label: t({ message: "Open settings" }),
+								onClick: () => void navigate({ to: "/settings/security" }),
+							},
+						}
+					: undefined,
 			);
 		},
 	});

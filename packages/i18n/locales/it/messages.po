@@ -22829,6 +22829,9 @@ msgstr "Anche le pull request impilate sopra escono dalla coda. Ciascuna deve ri
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Il punto di partenza da cui si avvia un workspace cloud — un'immagine base, o una sandbox che hai configurato e vuoi forkare."
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "Il dispositivo di destinazione non è registrato in questa organizzazione. Per eseguirvi le automazioni, attiva Accesso remoto nelle sue impostazioni, poi riprova."
+
 msgid "the target host"
 msgstr "l'host di destinazione"
 

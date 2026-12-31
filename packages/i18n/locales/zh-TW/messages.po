@@ -22829,6 +22829,9 @@ msgstr "它上面的堆疊拉取請求也會離開佇列。每一個都必須重
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "雲端工作區啟動的起點 — 一個基礎映像檔，或你已設定好、想要分叉的沙箱。"
 
+msgid "The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again."
+msgstr "目標裝置未在此組織中註冊。若要在該裝置上執行自動化，請在其設定中開啟遠端存取，然後重試。"
+
 msgid "the target host"
 msgstr "目標主機"
 

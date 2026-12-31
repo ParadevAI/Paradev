@@ -8,6 +8,7 @@ import type { ApiClient } from "../types";
 import {
 	recordRegistrationFailure,
 	recordRegistrationSuccess,
+	recordRelayEnabled,
 } from "./registration-state";
 import { TunnelClient } from "./tunnel-client";
 
@@ -50,6 +51,7 @@ const REGISTER_RETRY_MAX_MS = 5 * 60_000;
 export async function connectRelay(
 	options: ConnectRelayOptions,
 ): Promise<TunnelClient | null> {
+	recordRelayEnabled();
 	// Registration is what makes this host exist server-side (hosts list,
 	// automations, relay routing). A one-shot attempt left a transient API
 	// failure at boot permanently stranding the host as locally-healthy but

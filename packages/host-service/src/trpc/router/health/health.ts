@@ -36,6 +36,7 @@ export const healthRouter = router({
 			installSource: getHostInstallSource(),
 			cloudRegistered: registration.registered,
 			registrationError: registration.lastError,
+			relayEnabled: registration.relayEnabled,
 			sandboxBoot: sandboxBootReport(),
 		};
 	}),

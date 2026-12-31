@@ -17,6 +17,7 @@ function apiWithHosts(hostIds: string[]): ApiClient {
 const BASE = {
 	organizationId: "org-1",
 	userJwt: "jwt",
+	checkLocalHost: async () => null,
 };
 
 describe("resolveAutomationTarget host preflight", () => {
@@ -48,5 +49,35 @@ describe("resolveAutomationTarget host preflight", () => {
 			targetHostId: getHostId(),
 			v2ProjectId: null,
 		});
+	});
+});
+
+describe("resolveAutomationTarget with Remote Access off", () => {
+	const remoteAccessOff = async () => ({ healthy: true, relayEnabled: false });
+
+	it("refuses this machine, registered or not, and names the setting", async () => {
+		for (const hosts of [[], [getHostId()]]) {
+			await expect(
+				resolveAutomationTarget({
+					...BASE,
+					api: apiWithHosts(hosts),
+					checkLocalHost: remoteAccessOff,
+				}),
+			).rejects.toMatchObject({
+				message: expect.stringContaining("Remote Access is off"),
+				suggestion: expect.stringContaining("Settings → Remote Access"),
+			});
+		}
+	});
+
+	it("does not apply to another host", async () => {
+		await expect(
+			resolveAutomationTarget({
+				...BASE,
+				api: apiWithHosts(["other-host"]),
+				hostId: "other-host",
+				checkLocalHost: remoteAccessOff,
+			}),
+		).resolves.toEqual({ targetHostId: "other-host", v2ProjectId: null });
 	});
 });

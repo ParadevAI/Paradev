@@ -10,6 +10,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { localHostConnectivity } from "./utils/localHostConnectivity";
 
 interface WorkspaceHostOption {
 	id: string;
@@ -26,8 +27,8 @@ interface UseWorkspaceHostOptionsResult {
 	localHostId: string | null;
 	/**
 	 * Relay connectivity of the local device as the cloud sees it; null while
-	 * its host row hasn't loaded. Cloud-dispatched work (automations) needs
-	 * this even for the local device.
+	 * the roster loads, false when the device never registered. Cloud-dispatched
+	 * work (automations) needs this even for the local device.
 	 */
 	localHostIsOnline: boolean | null;
 	activeHostUrl: string | null;
@@ -105,7 +106,12 @@ export function useWorkspaceHostOptions(): UseWorkspaceHostOptionsResult {
 					})
 				: null),
 		localHostId: localHost?.machineId ?? machineId,
-		localHostIsOnline: localHost ? localHost.isOnline : null,
+		localHostIsOnline: localHostConnectivity({
+			hosts: hostRows,
+			settled: rosterSettled,
+			organizationId: activeOrganizationId,
+			machineId,
+		}),
 		activeHostUrl,
 		otherHosts,
 		hostsSettled,

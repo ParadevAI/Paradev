@@ -299,6 +299,9 @@ export const FAILED_RUN_STATUSES = ["dispatch_failed"] as const;
 /** A run that never started: no host was online when its schedule came due. */
 export const MISSED_RUN_STATUSES = ["skipped_offline"] as const;
 
+export const HOST_NOT_REGISTERED_ERROR_KEY =
+	"serverError.automation.hostNotRegistered";
+
 /** Everything that did not produce a workspace, failed or missed. */
 export const UNSUCCESSFUL_RUN_STATUSES = [
 	...FAILED_RUN_STATUSES,

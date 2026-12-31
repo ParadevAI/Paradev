@@ -149,6 +149,13 @@ export const serverErrorMessages: Record<
 				message: "This automation is archived. Restore it first.",
 			}),
 		),
+	"serverError.automation.hostNotRegistered": () =>
+		i18n._(
+			msg({
+				message:
+					"The target device isn't registered in this organization. To run automations on it, turn on Remote Access in its settings, then try again.",
+			}),
+		),
 	"serverError.automation.onlyTheOwnerOrAnOrganizationOwnerCanArchive": () =>
 		i18n._(
 			msg({

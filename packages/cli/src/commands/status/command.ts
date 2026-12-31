@@ -7,6 +7,7 @@ import { checkHostHealth } from "../../lib/host/health";
 import { isProcessAlive, readManifest } from "../../lib/host/manifest";
 import { verifyManifestOwner } from "../../lib/host/manifest-liveness";
 import { resolveOrganizationFromContext } from "../../lib/resolve-org";
+import { registrationWarning } from "./registrationWarning";
 
 async function fetchHostName(
 	api: ApiClient,
@@ -95,12 +96,11 @@ export default command({
 		const cloudRegistered =
 			health.cloudRegistered ??
 			(cloudHost.listed === null ? undefined : cloudHost.listed);
-		const registrationWarning =
-			health.healthy && cloudRegistered === false
-				? `\nWarning: not registered with the cloud for ${organization.name}${
-						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: paradev stop && paradev start`
-				: "";
+		const warning = registrationWarning({
+			health,
+			cloudRegistered,
+			organizationName: organization.name,
+		});
 
 		return {
 			data: {
@@ -117,11 +117,14 @@ export default command({
 				...(health.registrationError
 					? { registrationError: health.registrationError }
 					: {}),
+				...(health.relayEnabled === undefined
+					? {}
+					: { relayEnabled: health.relayEnabled }),
 				uptimeSec: Math.floor((Date.now() - manifest.startedAt) / 1000),
 			},
 			message: `${organization.name}: ${cloudHost.name ? `${cloudHost.name} (${localHostId.slice(0, 8)}…)` : `host ${localHostId.slice(0, 8)}…`} running (pid ${manifest.pid}, up ${uptime})${
 				health.healthy ? "" : " — not responding to health check"
-			}${registrationWarning}`,
+			}${warning}`,
 		};
 	},
 });

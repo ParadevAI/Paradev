@@ -143,6 +143,7 @@ async function describeHostService(
 	const parts = [
 		`version ${health.version ?? "unknown"}`,
 		`cloudRegistered=${health.cloudRegistered ?? "unknown"}`,
+		`relayEnabled=${health.relayEnabled ?? "unknown"}`,
 	];
 	if (health.registrationError) {
 		parts.push(`registrationError=${health.registrationError}`);
