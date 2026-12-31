@@ -55,6 +55,19 @@ export const chatSyncState = sqliteTable("chat_sync_state", {
 });
 
 export type JournalRow = typeof chatJournal.$inferSelect;
+/** The prompt commands a session took, so a command sent again after a restart is not run twice. */
+export const chatCommands = sqliteTable(
+	"chat_commands",
+	{
+		commandId: text("command_id").primaryKey(),
+		sessionId: text("session_id").notNull(),
+		itemId: text("item_id").notNull(),
+		clientId: text("client_id"),
+		ts: integer().notNull(),
+	},
+	(table) => [index("chat_commands_session_id_idx").on(table.sessionId)],
+);
+
 export type SyncStateRow = typeof chatSyncState.$inferSelect;
 export type ChatSessionRow = typeof chatSessionsLocal.$inferSelect;
 

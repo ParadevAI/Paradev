@@ -1,14 +1,17 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { randomUUID } from "node:crypto";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
 import { type UserMessage, wrapHiddenText } from "@superset/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
-import type { ChatRuntime } from "../../index";
+import { type ChatRuntime, createChatRuntime } from "../../index";
 import type { LiveSession } from "../../sessions/liveSession";
 import { SubagentItems } from "../../stream";
 import { agentMessage, turn, userMessage } from "../../testing/fixtures";
-import { createTestRuntime } from "../../testing/testRuntime";
+import { createBunChatDb, createTestRuntime } from "../../testing/testRuntime";
 import {
 	FAKE_HARNESS,
 	fakeHarnessRegistry,
@@ -277,6 +280,74 @@ describe("chat commands", () => {
 				content: [],
 			}),
 		).toThrow();
+		await runtime.dispose();
+	});
+
+	test("a prompt command taken before a restart is not run again, in its session or in another", async () => {
+		const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+		const start = () =>
+			createChatRuntime({
+				dataDir,
+				openDatabase: createBunChatDb,
+				harnesses: fakeHarnessRegistry(SCRIPT).harnesses,
+			});
+		const command = {
+			commandId: randomUUID(),
+			clientId: "client-1",
+			content: [{ type: "text" as const, text: "hello" }],
+		};
+
+		const before = start();
+		const first = createSession(before);
+		const taken = before.commands.prompt({
+			...command,
+			sessionId: first.sessionId,
+		});
+		await before.dispose();
+
+		const after = start();
+		expect(
+			after.commands.prompt({ ...command, sessionId: first.sessionId }),
+		).toEqual({ itemId: taken.itemId, queued: false });
+		const second = createSession(after);
+		expect(
+			after.commands.prompt({
+				...command,
+				clientId: "client-2",
+				sessionId: second.sessionId,
+			}),
+		).toEqual({ itemId: taken.itemId, queued: false, duplicate: true });
+		expect(
+			journalEnvelopes(after, second.sessionId).filter(
+				({ event }) =>
+					event.type === "item" && event.item.kind === "user_message",
+			),
+		).toEqual([]);
+		await after.dispose();
+	});
+
+	test("a prompt the agent refused is not taken: the same command runs again", async () => {
+		const { runtime } = newRuntime();
+		const created = createSession(runtime);
+		runtime.commands.prompt({
+			commandId: randomUUID(),
+			sessionId: created.sessionId,
+			clientId: "client-1",
+			content: [{ type: "text", text: "uses the one scripted turn" }],
+		});
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.status === "idle",
+		);
+		const refused = {
+			commandId: randomUUID(),
+			sessionId: created.sessionId,
+			clientId: "client-2",
+			content: [{ type: "text" as const, text: "again" }],
+		};
+
+		expect(() => runtime.commands.prompt(refused)).toThrow("script exhausted");
+		expect(runtime.journal.takenPrompt(refused.commandId)).toBeNull();
+		expect(() => runtime.commands.prompt(refused)).toThrow("script exhausted");
 		await runtime.dispose();
 	});
 

@@ -1218,16 +1218,34 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		prompt(input) {
 			const parsed: PromptInput = promptInputSchema.parse(input);
-			return options.dedupe.run(`prompt:${parsed.commandId}`, () =>
-				options.live
-					.require(parsed.sessionId)
-					.prompt(parsed.content, parsed.clientId, {
-						steerTurnId:
-							parsed.steer?.expectedTurnId ?? parsed.softSteer?.expectedTurnId,
-						softSteer: parsed.steer === undefined,
-						snapshotWorktree: parsed.snapshotWorktree === true,
-					}),
-			);
+			const taken = options.journal.takenPrompt(parsed.commandId);
+			if (taken) {
+				const echoed =
+					taken.sessionId === parsed.sessionId &&
+					taken.clientId === parsed.clientId;
+				return {
+					itemId: taken.itemId,
+					queued: taken.queued,
+					...(echoed ? {} : { duplicate: true }),
+				};
+			}
+			return options.dedupe.run(`prompt:${parsed.commandId}`, () => {
+				try {
+					return options.live
+						.require(parsed.sessionId)
+						.prompt(parsed.content, parsed.clientId, {
+							commandId: parsed.commandId,
+							steerTurnId:
+								parsed.steer?.expectedTurnId ??
+								parsed.softSteer?.expectedTurnId,
+							softSteer: parsed.steer === undefined,
+							snapshotWorktree: parsed.snapshotWorktree === true,
+						});
+				} catch (error) {
+					options.journal.releasePrompt(parsed.commandId);
+					throw error;
+				}
+			});
 		},
 
 		removeQueuedPrompt(input) {

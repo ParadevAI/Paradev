@@ -8,7 +8,7 @@ import type {
 import { durableEventSchema } from "@superset/chat/protocol";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ChatDb } from "../../db";
-import { chatJournal, chatSessionsLocal } from "../../db";
+import { chatCommands, chatJournal, chatSessionsLocal } from "../../db";
 import {
 	insertSessionRow,
 	markSessionClosed,
@@ -81,6 +81,26 @@ type NextProjection = {
 	queuedItemIds: Set<string>;
 };
 
+export type TakenPrompt = {
+	sessionId: string;
+	itemId: string;
+	clientId: string | null;
+	queued: boolean;
+};
+
+function promptCommand(
+	event: DurableEvent,
+): { commandId: string; itemId: string; clientId: string | null } | null {
+	if (event.type !== "item" || event.item.kind !== "user_message") return null;
+	const { id, commandId, clientId } = event.item;
+	if (typeof commandId !== "string") return null;
+	return {
+		commandId,
+		itemId: id,
+		clientId: typeof clientId === "string" ? clientId : null,
+	};
+}
+
 export class ChatJournal {
 	private readonly sessions = new Map<string, SessionCache>();
 
@@ -133,6 +153,7 @@ export class ChatJournal {
 					eventJson: JSON.stringify(parsed),
 				})
 				.run();
+			this.recordPromptCommand(sessionId, parsed, ts);
 			writeSessionProjection(this.db, sessionId, {
 				status: next.status,
 				title: next.title,
@@ -291,6 +312,10 @@ export class ChatJournal {
 				.delete(chatJournal)
 				.where(eq(chatJournal.sessionId, session.sessionId))
 				.run();
+			this.db
+				.delete(chatCommands)
+				.where(eq(chatCommands.sessionId, session.sessionId))
+				.run();
 			insertSessionRow(this.db, {
 				sessionId: session.sessionId,
 				scopeId: session.scopeId,
@@ -314,12 +339,27 @@ export class ChatJournal {
 						eventJson: JSON.stringify(row.event),
 					})
 					.run();
+				this.recordPromptCommand(session.sessionId, row.event, now);
 			}
 		});
 
 		this.sessions.delete(session.sessionId);
 		this.notify(session.sessionId, session.scopeId, now);
 		return true;
+	}
+
+	private recordPromptCommand(
+		sessionId: string,
+		event: DurableEvent,
+		ts: number,
+	): void {
+		const command = promptCommand(event);
+		if (!command) return;
+		this.db
+			.insert(chatCommands)
+			.values({ ...command, sessionId, ts })
+			.onConflictDoNothing()
+			.run();
 	}
 
 	private hasJournal(sessionId: string, epoch: string): boolean {
@@ -338,6 +378,31 @@ export class ChatJournal {
 		);
 	}
 
+	/** The user message a prompt command made, in any session and also after a restart. */
+	takenPrompt(commandId: string): TakenPrompt | null {
+		const row = this.db
+			.select({
+				sessionId: chatCommands.sessionId,
+				itemId: chatCommands.itemId,
+				clientId: chatCommands.clientId,
+			})
+			.from(chatCommands)
+			.where(eq(chatCommands.commandId, commandId))
+			.get();
+		if (!row) return null;
+		const queued =
+			this.sessions.get(row.sessionId)?.queuedItemIds.has(row.itemId) ?? false;
+		return { ...row, queued };
+	}
+
+	/** The agent did not get the prompt, so the same command can be sent again. */
+	releasePrompt(commandId: string): void {
+		this.db
+			.delete(chatCommands)
+			.where(eq(chatCommands.commandId, commandId))
+			.run();
+	}
+
 	cursor(sessionId: string): Cursor {
 		const cache = this.cacheFor(sessionId);
 		return { epoch: cache.epoch, seq: cache.lastSeq };
@@ -354,6 +419,10 @@ export class ChatJournal {
 			this.db
 				.delete(chatJournal)
 				.where(eq(chatJournal.sessionId, sessionId))
+				.run();
+			this.db
+				.delete(chatCommands)
+				.where(eq(chatCommands.sessionId, sessionId))
 				.run();
 			removeSessionRow(this.db, sessionId);
 		});
