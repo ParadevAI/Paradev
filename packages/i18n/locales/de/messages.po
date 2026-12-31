@@ -6593,8 +6593,8 @@ msgstr "Der Host konnte nicht erreicht werden, um das Update zu starten. Prüfe,
 msgid "Could not reach the provider. Try again."
 msgstr "Der Anbieter war nicht erreichbar. Versuche es erneut."
 
-msgid "Could not reach the server."
-msgstr "Server nicht erreichbar."
+msgid "Could not reach the server. Check your connection and try again."
+msgstr "Server nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
 
 msgid "Could not reach the workspace host"
 msgstr "Arbeitsbereich-Host nicht erreichbar"

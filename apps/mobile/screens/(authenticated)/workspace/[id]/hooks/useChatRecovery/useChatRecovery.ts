@@ -206,7 +206,7 @@ export function useChatRecovery({
 			void run(
 				action === "resume"
 					? t({ message: "Could not resume" })
-					: t({ message: "Something went wrong. Please try again." }),
+					: t({ message: "Something went wrong" }),
 				async () => {
 					const turn = latestTurn(chat.snapshot);
 					await chat.respondToUsageLimit(action);

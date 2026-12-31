@@ -23,5 +23,7 @@ export const Default: Story = {};
 export const SigningIn: Story = { args: { isLoading: true } };
 
 export const Failed: Story = {
-	args: { error: "Could not reach the server. Try again." },
+	args: {
+		error: "Could not reach the server. Check your connection and try again.",
+	},
 };
