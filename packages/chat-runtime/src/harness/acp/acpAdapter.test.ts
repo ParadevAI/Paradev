@@ -2915,6 +2915,81 @@ describe("AcpAdapter", () => {
 		return { agent, adapter, events, requestId, latest, turns, answer };
 	}
 
+	it("withdraws only the agent's own optional question without attributing a reply to the user", async () => {
+		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		const id = latest()?.id ?? "";
+		const permission = agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(adapter.optionalQuestions()).toEqual([
+			{ id, title: "Which database?" },
+		]);
+		expect(adapter.withdrawQuestion(latest()?.id ?? "")).toBe(false);
+		expect(adapter.withdrawQuestion(id)).toBe(true);
+		expect(adapter.withdrawQuestion(id)).toBe(false);
+		await flush();
+		expect(agent.responseTo(permission)).toBeUndefined();
+		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
+		expect(latest()).toMatchObject({ id, status: "stale" });
+		await adapter.dispose();
+	});
+
+	it("leaves only the new turn's questions after a successful follow-up", async () => {
+		const { agent, adapter, requestId, events } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(true);
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(adapter.optionalQuestions().map((q) => q.title)).toEqual([
+			"Which project?",
+		]);
+		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
+		expect(agent.responseTo(9003)).toBeUndefined();
+		await adapter.dispose();
+	});
+
+	it("keeps a prior question open when the follow-up fails", async () => {
+		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "Try another project" }]);
+		await flush();
+		agent.failHeldPrompts(-32603, "failed");
+		await flush();
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		expect(latest()?.status).toBe("pending");
+		await adapter.dispose();
+	});
+
+	it("keeps sibling questions when a late answer starts a new turn", async () => {
+		const { agent, adapter, answer } = await openQuestion(1);
+		agent.requestElicitation(
+			{
+				_meta: { codex: { delivery: "async" } },
+				message: "Which project?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			},
+			9003,
+		);
+		agent.releasePrompts("end_turn");
+		await flush();
+		answer();
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(adapter.optionalQuestions().map((q) => q.title)).toEqual([
+			"Which database?",
+		]);
+		await adapter.dispose();
+	});
+
 	it("keeps a late v1 answer in one tracked prompt and ignores a repeated submission", async () => {
 		const { agent, adapter, events, requestId, latest, turns, answer } =
 			await openQuestion(1);
@@ -3107,6 +3182,7 @@ describe("AcpAdapter", () => {
 		});
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(false);
 		agent.cancelRequest(permissionId);
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("running");

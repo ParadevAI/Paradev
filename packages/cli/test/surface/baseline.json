@@ -3678,6 +3678,18 @@
 			],
 			"args": []
 		},
+		"sessions questions": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "withdraw",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				}
+			],
+			"args": []
+		},
 		"sessions read": {
 			"runnable": true,
 			"options": [

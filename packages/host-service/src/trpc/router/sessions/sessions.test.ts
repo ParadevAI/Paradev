@@ -146,6 +146,21 @@ afterEach(async () => {
 });
 
 describe("sessions router", () => {
+	test("routes questions only to the live chat in the given workspace and terminal", async () => {
+		const { terminalId } = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const target = { workspaceId: WORKSPACE, terminalId };
+		expect(await caller.questions(target)).toEqual({ questions: [] });
+		await expect(
+			caller.questions({ ...target, workspaceId: OTHER_WORKSPACE }),
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
+		await expect(
+			caller.questions({ ...target, withdraw: "unknown" }),
+		).rejects.toMatchObject({ code: "NOT_FOUND" });
+	});
+
 	test("uses the fallback model only when the previous chat is gone", async () => {
 		const input = {
 			workspaceId: WORKSPACE,

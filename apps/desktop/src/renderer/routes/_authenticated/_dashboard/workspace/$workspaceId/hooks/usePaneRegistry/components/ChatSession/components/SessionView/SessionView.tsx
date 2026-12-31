@@ -92,6 +92,7 @@ import {
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
+import { OptionalQuestions } from "./components/OptionalQuestions";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
@@ -792,7 +793,7 @@ export function SessionView({
 				booting ||
 				held !== undefined ||
 				runningTurnId !== null ||
-				approvals.length > 0 ||
+				approvals.some(isBlockingApproval) ||
 				outbox.length > 0,
 			canSwitchAgent: (agentSwitcher?.agents.length ?? 0) > 1,
 			configOptions,
@@ -962,6 +963,9 @@ export function SessionView({
 						sessionId={client.sessionId}
 						terminalId={terminalId}
 					/>
+				)}
+				{!focusedSubagentId && loaded && (
+					<OptionalQuestions approvals={sendApprovals} onRespond={onRespond} />
 				)}
 				{shownSetupNotice === "offer" && (
 					<EnvironmentSetupNotice

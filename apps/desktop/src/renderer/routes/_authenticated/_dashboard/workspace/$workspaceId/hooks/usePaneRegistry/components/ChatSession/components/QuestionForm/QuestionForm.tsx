@@ -22,7 +22,7 @@ import {
 	MessageCircleQuestion,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
+import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
 import { breakAtSeparators } from "./utils/breakAtSeparators";
 

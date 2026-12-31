@@ -931,6 +931,32 @@ export class AcpAdapter implements HarnessAdapter {
 			client.notify("session/cancel", { sessionId });
 	}
 
+	optionalQuestions() {
+		return [...this.pendingApprovals.values()].flatMap(({ item }) =>
+			!item.parentItemId && !isBlockingApproval(item)
+				? [{ id: item.id, title: item.title }]
+				: [],
+		);
+	}
+
+	withdrawQuestion(id: string): boolean {
+		const pending = this.pendingApprovals.get(id);
+		if (
+			!pending ||
+			pending.item.parentItemId ||
+			isBlockingApproval(pending.item)
+		)
+			return false;
+		// Codex turns a normal cancel or decline into a message attributed to the user.
+		this.client?.respondWithError(
+			pending.requestId,
+			-32800,
+			"Question withdrawn",
+		);
+		this.dropCancelledRequest({ requestId: pending.requestId });
+		return true;
+	}
+
 	respondToApproval(approvalId: string, requested: Decision): void {
 		const pending = this.pendingApprovals.get(approvalId);
 		if (!pending || !this.client) return;
@@ -1737,7 +1763,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 			const queued = this.queuedPrompts.splice(0, this.queuedPrompts.length);
 			for (const { content, turnId } of queued)
-				await this.runTurn(content, turnId);
+				await this.runTurn(content, { earlyTurnId: turnId });
 			this.syncGoalTurn();
 		} catch (error) {
 			const failure = this.turnError(error);
@@ -1798,7 +1824,10 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private async runTurn(
 		content: UserContent[],
-		earlyTurnId?: string,
+		{
+			earlyTurnId,
+			answeringQuestion,
+		}: { earlyTurnId?: string | undefined; answeringQuestion?: boolean } = {},
 	): Promise<void> {
 		if (!this.client || !this.sessionId) return;
 		this.refused = null;
@@ -1824,11 +1853,23 @@ export class AcpAdapter implements HarnessAdapter {
 			this.heldTurnId = null;
 			if (v2) this.v2Turn = { id: turnId, inserted: false };
 			this.resetTurnEvidence();
+			const priorQuestions = answeringQuestion ? [] : this.optionalQuestions();
 			const response = await client.request("session/prompt", {
 				sessionId,
 				prompt,
 			});
 			const parsed = acpPromptResponseSchema.safeParse(response).data;
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
+			if (
+				parsed &&
+				!failure &&
+				(parsed.stopReason === "end_turn" || parsed.stopReason === undefined)
+			) {
+				for (const { id } of priorQuestions) this.withdrawQuestion(id);
+			}
 			if (
 				v2 &&
 				parsed?.messageId !== undefined &&
@@ -1838,10 +1879,6 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
-			const failure =
-				parsed?.stopReason === "end_turn" && !parsed.usage
-					? this.failureFromReply()
-					: undefined;
 			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
 			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
@@ -3358,7 +3395,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const text = this.customAnswer;
 		if (!text) return;
 		this.customAnswer = null;
-		void this.runTurn([{ type: "text", text }]);
+		void this.runTurn([{ type: "text", text }], { answeringQuestion: true });
 	}
 
 	private approvePendingPermissions(): void {
@@ -3934,6 +3971,12 @@ export class AcpAdapter implements HarnessAdapter {
 		if (session.modeId) this.modeId = session.modeId;
 		if (session.modeId && session.modeId !== PLAN_MODE_ID)
 			this.replannedFrom = null;
+		if (session.status) {
+			session.awaitingOptionalInput =
+				session.status === "awaiting_input" &&
+				this.pendingApprovals.size > 0 &&
+				!this.hasBlockingApproval();
+		}
 		this.emit({ kind: "session", session });
 	}
 

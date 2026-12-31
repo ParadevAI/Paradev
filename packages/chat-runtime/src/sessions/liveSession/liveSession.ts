@@ -723,6 +723,14 @@ export class LiveSession {
 		this.options.adapter.cancelTurn();
 	}
 
+	optionalQuestions() {
+		return this.options.adapter.optionalQuestions?.() ?? [];
+	}
+
+	withdrawQuestion(id: string): boolean {
+		return this.options.adapter.withdrawQuestion?.(id) ?? false;
+	}
+
 	respondToApproval(
 		approvalId: string,
 		decision: Parameters<HarnessAdapter["respondToApproval"]>[1],

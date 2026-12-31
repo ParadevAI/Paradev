@@ -184,6 +184,10 @@ Old hosts produce an update instruction instead of falling back to `agents.run`.
 resolves to a preset with no chat harness (a Pi config that runs `omp`). `ACP_HARNESS_BY_PRESET` in `packages/chat/src/core/harness/harness.ts`
 is the list, and the host's copy in `acpCatalogue.ts` must match it.
 
+Inside a Paradev chat, `paradev sessions questions` lists the agent's open optional questions.
+When a question is no longer needed, run `paradev sessions questions --withdraw QUESTION_ID`.
+This expires the question without answering it. It cannot dismiss permission prompts.
+
 `sessions read --json` returns the newest page of events, in journal order, with a `nextBefore`
 cursor. To read older events, pass that cursor as JSON to `--before`. `nextBefore` is `null` on the
 oldest page.

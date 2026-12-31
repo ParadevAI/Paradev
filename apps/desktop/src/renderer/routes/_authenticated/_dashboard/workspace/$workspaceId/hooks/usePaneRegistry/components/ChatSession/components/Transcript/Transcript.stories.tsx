@@ -77,6 +77,47 @@ export const Empty: Story = {
 	args: { snapshot: emptyChat().snapshot() },
 };
 
+const questionChat = emptyChat().turn();
+questionChat.user("Prepare a walkthrough.");
+questionChat.approval({
+	title: "Which screenshots should I include?",
+	form: {
+		message: "Which screenshots should I include?",
+		nonBlocking: true,
+		fields: [{ id: "screens", input: "text" }],
+	},
+	status: "pending",
+});
+for (let i = 0; i < 12; i++) {
+	questionChat.turn().user(`Revise section ${i + 1}.`);
+	questionChat.agent("Updated the walkthrough.");
+}
+
+export const EarlierQuestion: Story = {
+	args: { snapshot: questionChat.snapshot(), width: 400, height: 420 },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const reply = within(canvasElement).getByRole("button", {
+			name: /Which screenshots.*Reply/,
+		});
+		await waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(100));
+		const atEnd = () =>
+			expect(
+				viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight,
+			).toBeLessThan(2);
+		await waitFor(atEnd);
+		await userEvent.click(reply);
+		const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+			"dialog",
+		);
+		await waitFor(() =>
+			expect(within(dialog).getByRole("textbox")).toBeVisible(),
+		);
+		await waitFor(atEnd);
+		await userEvent.keyboard("{Escape}");
+	},
+};
+
 const UPDATED_CHAT = interruptedChat(continuePrompt("after_update"));
 
 export const ResumedAfterUpdate: Story = {

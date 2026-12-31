@@ -18,6 +18,7 @@ import { LocalHostServiceContext } from "renderer/routes/_authenticated/provider
 import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
+import { OptionalQuestions } from "../SessionView/components/OptionalQuestions";
 import {
 	STORY_SESSION_ID,
 	STORY_WORKSPACE_ID,
@@ -221,6 +222,7 @@ export function TranscriptStage({
 							</SessionModeProvider>
 						</div>
 					</MessageScroller.Provider>
+					<OptionalQuestions approvals={approvals} onRespond={fn()} />
 				</div>
 			</ChatPaneActionsProvider>
 		</StoryWorkspaceTrpcProvider>
