@@ -34,6 +34,7 @@ const CURSOR = { epoch: "e1", seq: 1 };
 function chatHost({ lost = 0 } = {}) {
 	const requests: string[] = [];
 	const aborted: string[] = [];
+	let refuse = () => {};
 	const answers: Record<string, unknown> = {
 		getSession: {
 			live: true,
@@ -59,6 +60,7 @@ function chatHost({ lost = 0 } = {}) {
 					return Promise.resolve(answers[procedure]);
 				lost -= 1;
 				return new Promise((_, reject) => {
+					refuse = () => reject(new Error("refused"));
 					options?.signal?.addEventListener("abort", () => {
 						aborted.push(procedure);
 						reject(new Error("aborted"));
@@ -86,6 +88,7 @@ function chatHost({ lost = 0 } = {}) {
 		lose: (count: number) => {
 			lost = count;
 		},
+		refuseLost: () => refuse(),
 		sessionReads: () =>
 			requests.filter((procedure) => procedure === "getSession").length,
 	};
@@ -218,11 +221,11 @@ test("a lost session read holds the chat only until the retry of a re-open answe
 	try {
 		const host = chatHost({ lost: 1 });
 		const view = openChat(host, sessionId, queries);
-		await advance(9_999);
+		await advance(9_900);
 		expect(host.requests).toEqual(["getSession"]);
 		expect(view.shown.liveness.checking).toBe(true);
 
-		await advance(1);
+		await advance(100);
 		await advance(250);
 		expect(view.shown.chat.status).toBe("ready");
 		expect(view.shown.liveness).toMatchObject({
@@ -249,13 +252,39 @@ test("a lost session read does not hold a chat that its outline has opened", asy
 		expect(view.shown.chat.status).toBe("ready");
 		expect(view.shown.liveness.checking).toBe(true);
 
-		await advance(10_000);
-		await advance(2_000);
+		await advance(9_900);
+		expect(host.sessionReads()).toBe(1);
+		await advance(100);
+		expect(host.aborted).toEqual(["getSession"]);
 		expect(view.shown.liveness).toMatchObject({
 			checking: false,
 			check: { live: true },
 		});
+		await advance(60_000);
 		expect(host.sessionReads()).toBe(2);
+		view.unmount();
+	} finally {
+		queries.clear();
+		jest.useRealTimers();
+	}
+});
+
+test("a session read the host refuses is asked again after two seconds", async () => {
+	jest.useFakeTimers();
+	const queries = new QueryClient();
+	try {
+		const host = chatHost({ lost: 1 });
+		const view = openChat(host, crypto.randomUUID(), queries);
+		await advance(1_000);
+		expect(view.shown.chat.status).toBe("ready");
+		host.refuseLost();
+		await advance(0);
+		await advance(1_900);
+		expect(host.sessionReads()).toBe(1);
+		expect(view.shown.liveness.checking).toBe(true);
+		await advance(100);
+		expect(host.sessionReads()).toBe(2);
+		expect(view.shown.liveness.checking).toBe(false);
 		view.unmount();
 	} finally {
 		queries.clear();
@@ -272,10 +301,9 @@ test("a closed chat's read limit leaves the read of its next open alone", async 
 		openChat(host, sessionId, queries).unmount();
 		await advance(5_000);
 		const again = openChat(host, sessionId, queries);
-		await advance(9_999);
+		await advance(9_900);
 		expect(host.sessionReads()).toBe(1);
-		await advance(1);
-		await advance(2_000);
+		await advance(100);
 		expect(host.sessionReads()).toBe(2);
 		expect(again.shown.liveness.checking).toBe(false);
 		again.unmount();
@@ -332,7 +360,6 @@ test.each([
 
 		const before = host.sessionReads();
 		await advance(10_000);
-		await advance(2_000);
 		expect(view.shown.liveness).toMatchObject({
 			checking: false,
 			check: { live: true },

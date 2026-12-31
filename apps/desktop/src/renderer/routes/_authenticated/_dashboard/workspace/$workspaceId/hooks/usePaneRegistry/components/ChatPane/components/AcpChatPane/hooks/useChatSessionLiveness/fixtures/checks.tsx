@@ -78,6 +78,8 @@ const { act, cleanup, render, waitFor } = await import(
 	"@testing-library/react"
 );
 const { useEffect } = await import("react");
+const { createSessionClient } = await import("@superset/chat/client");
+const { useChatSession } = await import("@superset/chat/react");
 const { useChatSessionChecksFailing, useChatSessionLiveness } = await import(
 	"../useChatSessionLiveness"
 );
@@ -430,4 +432,90 @@ test("a session read that is under way answers the check, and a new request repl
 	render(pane());
 	await waitFor(() => expect(current.stored?.live).toBe(true));
 	expect(reads).toBe(1);
+});
+
+test("a check that the chat's load limit ends asks again at once, and one the host refuses waits", async () => {
+	jest.useFakeTimers();
+	const advance = async (ms: number) => {
+		await act(async () => jest.advanceTimersByTime(ms));
+		await act(async () => jest.advanceTimersByTime(0));
+	};
+	try {
+		for (const end of ["limit", "host"]) {
+			const host = makeHost();
+			const lost = Promise.withResolvers<Session>();
+			let reads = 0;
+			host.read = (signal) => {
+				reads++;
+				if (reads > 1) return Promise.resolve(live);
+				signal?.addEventListener("abort", () =>
+					lost.reject(new Error("aborted")),
+				);
+				return lost.promise;
+			};
+			hosts.set(hostUrl, host);
+			const chat = createSessionClient({
+				sessionId: `chat-${end}`,
+				transport: {
+					getOutline: async () => ({
+						ok: true,
+						outline: {
+							session: { status: "idle", harness: "claude" },
+							turns: [],
+							items: [],
+							cursor: { epoch: "e1", seq: 1 },
+						},
+					}),
+				} as unknown as ChatTransport,
+				streamBaseUrl: hostUrl,
+				createSocket: () => ({
+					onopen: null,
+					onmessage: null,
+					onclose: null,
+					onerror: null,
+					close() {},
+				}),
+			});
+			let status = "loading";
+			function View({ read }: { read: typeof current.read }) {
+				status = useChatSession({ client: chat, readSession: read }).status;
+				return null;
+			}
+			function Pane() {
+				current = useChatSessionLiveness({
+					hostUrl,
+					sessionId: "chat",
+					transport,
+				});
+				return <View read={current.read} />;
+			}
+			const queryClient = client();
+			const view = render(
+				<QueryClientProvider client={queryClient}>
+					<Pane />
+				</QueryClientProvider>,
+			);
+			await advance(9_900);
+			expect(status).toBe("ready");
+			expect(reads).toBe(1);
+			if (end === "limit") {
+				await advance(100);
+			} else {
+				lost.reject(new Error("refused"));
+				await advance(0);
+				await advance(1_900);
+				expect(reads).toBe(1);
+				expect(current.checking).toBe(true);
+				await advance(100);
+			}
+			expect(reads).toBe(2);
+			expect(current.checking).toBe(false);
+			view.unmount();
+			queryClient.clear();
+			chat.close();
+		}
+	} finally {
+		cleanup();
+		jest.useRealTimers();
+	}
 });

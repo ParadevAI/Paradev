@@ -770,12 +770,19 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		historyControlRef.current = historyControl;
 
 		const timed = timedWith(waitRef.current);
-		const readSession = (underWay?: Promise<SessionAnswer>) => {
+		const readSession = (
+			underWay?: Promise<SessionAnswer>,
+		): Promise<SessionAnswer> => {
 			const limit = new AbortController();
 			const read =
 				readSessionRef.current?.(limit.signal, underWay) ??
 				underWay ??
 				client.getSession(limit.signal);
+			// A loaded chat does not retry, but its caller still waits for the session.
+			read.catch(() => {
+				if (limit.signal.aborted && stream && readSessionRef.current)
+					readSession().catch(() => {});
+			});
 			return timed(read, () => {
 				if (!cancelled) limit.abort();
 			});

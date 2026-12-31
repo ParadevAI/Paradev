@@ -28,7 +28,11 @@ import type { ToolCall } from "../../protocol/items";
 import { createManualWait } from "../../testing/manualWait";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
 import { registerDom } from "../../testing/registerDom";
-import type { ChatSession, FrameScheduler } from "./useChatSession";
+import type {
+	ChatSession,
+	FrameScheduler,
+	ReadSession,
+} from "./useChatSession";
 import {
 	DEFAULT_DELTAS,
 	MAX_MISSED_EVENTS,
@@ -1394,6 +1398,41 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(session().status).toBe("ready"));
 		expect(signals.map((signal) => signal?.aborted)).toEqual([true, false]);
 		expect(host.reads).toEqual(["getSession"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test.each([
+		{ end: "the limit", reads: 2 },
+		{ end: "the host", reads: 1 },
+	])("a chat its outline has opened reads the session $reads time(s) when $end ends the first read", async ({
+		end,
+		reads,
+	}) => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const clock = createClock();
+		const client = stack.makeClient();
+		const signals: (AbortSignal | undefined)[] = [];
+		const first = Promise.withResolvers<never>();
+		const readSession: ReadSession = (signal) => {
+			signals.push(signal);
+			if (signals.length > 1) return client.getSession();
+			signal?.addEventListener("abort", () =>
+				first.reject(new Error("aborted")),
+			);
+			return first.promise;
+		};
+		const view = render(
+			<Probe client={client} wait={clock.wait} readSession={readSession} />,
+		);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		if (end === "the host") first.reject(new Error("refused"));
+		await clock.advanceTo(9_999);
+		expect(signals).toHaveLength(1);
+		await clock.advanceTo(10_000);
+		expect(signals).toHaveLength(reads);
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();
