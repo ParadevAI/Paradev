@@ -387,6 +387,8 @@ export async function discoverAgentCommands(
 			if (!reported)
 				await discover(db, ctx, "chat", signal, (commands) => {
 					reported = commands.catch(() => []);
+				}).catch((error) => {
+					if (!reported || !(error instanceof NoModelListing)) throw error;
 				});
 			const commands = (await reported) ?? [];
 			if (commands.length === 0) throw new NoCommands();

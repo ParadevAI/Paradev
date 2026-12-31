@@ -43,6 +43,10 @@ export type UseAppCommandsOptions = {
 	presetId?: string;
 	/** The project an automation made here belongs to. */
 	projectId?: string | null;
+	/** The configured agent an automation made here runs; the preset when absent. */
+	automationAgent?: string;
+	/** False where an automation would not run on the host shown. */
+	canCreateAutomation?: boolean;
 	configOptions?: SessionConfigOption[];
 	onSetConfigOption?: (configId: string, value: string) => unknown;
 	modes?: { id: string }[];
@@ -67,6 +71,8 @@ export function useAppCommands({
 	availableCommands,
 	presetId,
 	projectId,
+	automationAgent,
+	canCreateAutomation = true,
 	configOptions,
 	onSetConfigOption,
 	modes,
@@ -192,29 +198,44 @@ export function useAppCommands({
 			...(onOpenHistory ? { openHistory: leaveComposer(onOpenHistory) } : {}),
 			...(onOpenFind ? { openFind: leaveComposer(onOpenFind) } : {}),
 			...(openStatus ? { openStatus: leaveComposer(openStatus) } : {}),
-			createAutomation: (prompt: string) => {
-				void createAutomation({
-					prompt,
-					...(presetId ? { agent: presetId } : {}),
-					projectId,
-				}).then((created) => {
-					if (created) return;
-					restoreCommand(inputRef, `/automation ${prompt}`.trim(), (restore) =>
-						toast(
-							t({
-								message: "Add the /automation prompt back to your message?",
-							}),
-							{
-								action: { label: t({ message: "Add back" }), onClick: restore },
-								duration: 15_000,
-							},
-						),
-					);
-				});
-			},
+			...(canCreateAutomation
+				? {
+						createAutomation: (prompt: string) => {
+							void createAutomation({
+								prompt,
+								...((automationAgent ?? presetId)
+									? { agent: automationAgent ?? presetId }
+									: {}),
+								projectId,
+							}).then((created) => {
+								if (created) return;
+								restoreCommand(
+									inputRef,
+									`/automation ${prompt}`.trim(),
+									(restore) =>
+										toast(
+											t({
+												message:
+													"Add the /automation prompt back to your message?",
+											}),
+											{
+												action: {
+													label: t({ message: "Add back" }),
+													onClick: restore,
+												},
+												duration: 15_000,
+											},
+										),
+								);
+							});
+						},
+					}
+				: {}),
 		};
 	}, [
+		automationAgent,
 		availableCommands,
+		canCreateAutomation,
 		canForkToWorktree,
 		configOptions,
 		createAutomation,

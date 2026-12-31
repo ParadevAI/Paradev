@@ -1,5 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { acpStartModes } from "@superset/chat/core";
+import {
+	acpHarnessForPreset,
+	acpStartModes,
+	isSpeedOption,
+} from "@superset/chat/core";
 import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import {
 	draftText,
@@ -686,7 +690,10 @@ export function NewWorkspaceScreen({
 	const [planScope, setPlanScope] = useState<string | null>(null);
 	if (planScope !== null && planScope !== launchScope) setPlanScope(null);
 	const agentCommands = useLaunchAgentCommands({
-		hostUrl: startModes && !isCloudHost ? launchHostUrl : null,
+		hostUrl:
+			acpChatEnabled && acpHarnessForPreset(selectedPresetId) && !isCloudHost
+				? launchHostUrl
+				: null,
 		agent: selectedAgent,
 		projectId: projectId ?? undefined,
 	});
@@ -1153,11 +1160,19 @@ export function NewWorkspaceScreen({
 		[launchScope, setSelectedMode, startModes],
 	);
 	const openModelPicker = useCallback(() => setModelPickerOpen(true), []);
+	const speedOptions = useMemo(
+		() => launchOptions.filter(isSpeedOption),
+		[launchOptions],
+	);
 	const appCommands = useAppCommands({
 		inputRef: composerRef,
 		availableCommands: agentCommands,
 		projectId,
 		...(selectedPresetId ? { presetId: selectedPresetId } : {}),
+		...(selectedAgent !== "none" ? { automationAgent: selectedAgent } : {}),
+		canCreateAutomation: hostId === machineId,
+		configOptions: speedOptions,
+		onSetConfigOption: selectLaunchOption,
 		...(startModes
 			? {
 					modes: [...startModes.modes],
