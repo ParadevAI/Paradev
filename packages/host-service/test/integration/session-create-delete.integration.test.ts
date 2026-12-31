@@ -265,6 +265,11 @@ describe("workspaces.createSession + delete integration", () => {
 				},
 			},
 		);
+		expect(
+			(
+				await host?.trpc.settings.archivedWorkspaceRetention.get.query()
+			)?.skipped?.map((row) => row.reason),
+		).toEqual(["local-commits", "local-commits"]);
 		expect(destroyed).toEqual([]);
 	});
 

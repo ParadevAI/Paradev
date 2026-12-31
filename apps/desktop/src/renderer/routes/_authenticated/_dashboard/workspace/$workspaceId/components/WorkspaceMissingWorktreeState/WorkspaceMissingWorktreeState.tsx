@@ -6,6 +6,7 @@ import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-inten
 
 interface WorkspaceMissingWorktreeStateProps {
 	workspaceId: string;
+	canDelete: boolean;
 	workspaceName: string;
 	branch: string;
 	worktreePath?: string;
@@ -16,6 +17,7 @@ interface WorkspaceMissingWorktreeStateProps {
 export function WorkspaceMissingWorktreeState({
 	workspaceId,
 	workspaceName,
+	canDelete,
 	branch,
 	worktreePath,
 	onRefresh,
@@ -63,20 +65,22 @@ export function WorkspaceMissingWorktreeState({
 				) : null}
 
 				<div className="flex flex-wrap items-center gap-2">
-					<Button
-						size="sm"
-						variant="destructive"
-						className="h-7 gap-1.5 px-2.5 text-[13px]"
-						onClick={() =>
-							useDeleteWorkspaceIntent.getState().request({
-								workspaceId,
-								workspaceName: displayName,
-							})
-						}
-					>
-						<Trash2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
-						<Trans>Delete workspace</Trans>
-					</Button>
+					{canDelete && (
+						<Button
+							size="sm"
+							variant="destructive"
+							className="h-7 gap-1.5 px-2.5 text-[13px]"
+							onClick={() =>
+								useDeleteWorkspaceIntent.getState().request({
+									workspaceId,
+									workspaceName: displayName,
+								})
+							}
+						>
+							<Trash2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
+							<Trans>Delete workspace</Trans>
+						</Button>
+					)}
 					<Button
 						size="sm"
 						variant="ghost"

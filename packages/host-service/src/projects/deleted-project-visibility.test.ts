@@ -69,6 +69,7 @@ async function setUp() {
 		eventBus: new Proxy({}, { get: () => () => {} }),
 		git: async (path: string) => createUserSimpleGit(path),
 		isAuthenticated: true,
+		userId: "owner",
 		organizationId: "org-test",
 	} as unknown as HostServiceContext;
 	const repo = await createRepo();

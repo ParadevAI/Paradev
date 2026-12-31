@@ -14,6 +14,7 @@ export type ToolbarIconName =
 	| "fix"
 	| "jumpToFile"
 	| "link"
+	| "menu"
 	| "mic"
 	| "micOff"
 	| "more"

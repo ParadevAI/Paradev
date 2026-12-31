@@ -38,8 +38,10 @@ import { useRowAttention } from "@/screens/(authenticated)/(home)/hooks/useRowAt
 import { useScopeLabel } from "@/screens/(authenticated)/(home)/hooks/useScopeLabel";
 import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
 import { placeStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
+import { workspacePoolAnswer } from "@/screens/(authenticated)/(home)/utils/workspacePoolAnswer";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
@@ -61,11 +63,13 @@ import { useFirstPaint } from "./hooks/useFirstPaint";
 import { GRID_GAP, useHomeGrid } from "./hooks/useHomeGrid";
 import { useHostTagFolders } from "./hooks/useHostTagFolders";
 import { useHostsTerminals } from "./hooks/useHostTerminals";
+import { useProjectGroupActions } from "./hooks/useProjectGroupActions";
 import { useRefreshHostsPresence } from "./hooks/useRefreshHostsPresence";
 import { useRowPullRequests } from "./hooks/useRowPullRequests";
 import { useTagFolderActions } from "./hooks/useTagFolderActions";
 import { useCollapsedProjectsStore } from "./stores/collapsedProjectsStore";
 import { useComposerFocusStore } from "./stores/composerFocusStore";
+import { useProjectGroupsStore } from "./stores/projectGroupsStore";
 import {
 	SORT_OPTIONS,
 	useWorkspacesFilterStore,
@@ -166,11 +170,15 @@ export function HomeScreen() {
 		items: cloudItems,
 		cache: cloudCache,
 		isReady: cloudReady,
+		failed: cloudFailed,
 	} = useCloudWorkspaceItems();
 	const cloudFilters = useCloudFilters();
 	const showArchived = cloudScope && cloudFilters.status === "archived";
-	const { workspaces: archivedCloud, isReady: archivedReady } =
-		useArchivedCloudWorkspaces({ enabled: showArchived });
+	const {
+		workspaces: archivedCloud,
+		isReady: archivedReady,
+		failed: archivedFailed,
+	} = useArchivedCloudWorkspaces({ enabled: showArchived });
 	const viewerId = useSession().data?.user?.id ?? null;
 	// Only online machines are asked. No session marks for cloud rows: a
 	// request per sandbox keeps each one awake for as long as Home is on screen.
@@ -193,6 +201,9 @@ export function HomeScreen() {
 	);
 	const tagSettingsByHost = useHostTagFolders(scopeHosts);
 	const folderActionsFor = useTagFolderActions(scopeHosts, cache);
+	const projectGroups = useProjectGroupsStore((state) => state.groups);
+	const groupByProject = useProjectGroupsStore((state) => state.groupByProject);
+	const projectGroupActions = useProjectGroupActions();
 
 	// Mirrors the rows above onto the Lock Screen and Dynamic Island while the
 	// app is open. Foreground-only for now: nothing server-side knows an agent
@@ -289,6 +300,7 @@ export function HomeScreen() {
 		() => ({
 			noProject: t({ message: "No project" }),
 			pinned: t({ message: "Pinned" }),
+			projects: t({ message: "Projects" }),
 		}),
 		[t],
 	);
@@ -314,6 +326,7 @@ export function HomeScreen() {
 				sort,
 				pinnedAt,
 				collapsed: collapseHydrated ? collapsed : null,
+				projectGroups: { groups: projectGroups, groupByProject },
 				activityTs,
 				hostAttention: rowAttention.host,
 				cloudAttention: rowAttention.cloud,
@@ -334,6 +347,8 @@ export function HomeScreen() {
 			pinnedAt,
 			collapseHydrated,
 			collapsed,
+			projectGroups,
+			groupByProject,
 			activityTs,
 			rowAttention,
 			labels,
@@ -429,6 +444,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
+			projectGroups: projectGroupActions,
 			onCopied: handleCopied,
 			onRetryPresence: refreshPresence,
 			onTogglePlace: togglePlace,
@@ -449,6 +465,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
+			projectGroupActions,
 			handleCopied,
 			refreshPresence,
 			togglePlace,
@@ -491,6 +508,18 @@ export function HomeScreen() {
 
 	const showEmptyState =
 		contentReady && !allPlacesLoading && !(cloudScope && cloudPending);
+	const listsFailed =
+		workspacePoolAnswer({
+			roster: cloudScope ? null : hostsQuery,
+			cloud: showArchived
+				? { isReady: archivedReady, failed: archivedFailed }
+				: cloudScope || cloudInMulti
+					? { isReady: cloudReady, failed: cloudFailed }
+					: null,
+			// One unreachable machine among several is left out without a notice.
+			hosts: [],
+			presenceStatus,
+		}) === "failed";
 
 	// The native splash is still up until hideSplash() below; nothing to draw.
 	if (!hasPainted) return null;
@@ -660,7 +689,16 @@ export function HomeScreen() {
 						<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 					}
 					ListEmptyComponent={
-						showEmptyState ? (
+						showEmptyState && listsFailed ? (
+							<View className="grow items-center justify-center">
+								<LoadFailedNotice
+									message={t({ message: "Could not load workspaces" })}
+									onRetry={() =>
+										void queryClient.invalidateQueries({ queryKey: ["cloud"] })
+									}
+								/>
+							</View>
+						) : showEmptyState ? (
 							<HomeEmptyState
 								onNewWorkspace={
 									voiceActive

@@ -1,1 +1,1 @@
-export { filterWorkspaces, orderWorkspaces } from "./workspaceSearch";
+export { filterWorkspaces } from "./workspaceSearch";

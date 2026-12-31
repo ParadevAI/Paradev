@@ -1,8 +1,9 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, min } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import {
 	hostSettings,
 	projects,
+	userArchiveRetention,
 	workspaceArchiveDefaults,
 	workspaces,
 } from "../../db/schema";
@@ -18,6 +19,7 @@ import { ARCHIVE_STOP_GRACE_MS } from "../archived-workspace-stop/archived-works
 import {
 	archivedChangesMessage,
 	archivedChangesRef,
+	NESTED_REPO_CODE,
 } from "../git/save-uncommitted-changes";
 import { isMissingPath } from "../path-state";
 
@@ -34,50 +36,61 @@ export type ArchivedWorkspaceRetentionHours =
 	(typeof ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS)[number];
 const PREVIOUS_DEFAULT_HOURS = 72;
 
-// The settings column holds days, and 1 hour is no whole day. Hosts that only
-// know 0, 3 and 7 read -1 and 1 as unknown and keep the 3 day default.
-const ONE_HOUR_STORED_VALUE = -1;
-
-export function retentionHoursToStoredValue(
-	hours: ArchivedWorkspaceRetentionHours,
-): number {
-	return hours === 1 ? ONE_HOUR_STORED_VALUE : hours / 24;
-}
-
-export function storedValueToRetentionHours(
-	stored: number | null | undefined,
+// A host-wide setting has no known author. Honor longer windows, but never
+// apply a previous user's immediate or one-hour deletion to another user.
+export function legacyRetentionFloor(
+	db: HostDb,
 ): ArchivedWorkspaceRetentionHours {
-	if (stored === ONE_HOUR_STORED_VALUE) return 1;
-	if (stored === null || stored === undefined) {
-		return DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
-	}
-	return (
-		ARCHIVED_WORKSPACE_RETENTION_HOUR_OPTIONS.find(
-			(hours) => hours === stored * 24,
-		) ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS
-	);
-}
-
-export function readStoredRetention(db: HostDb) {
-	return db
-		.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+	const settings = db
+		.select({
+			days: hostSettings.archivedWorkspaceRetentionDays,
+			floor: hostSettings.legacyArchiveRetentionFloorHours,
+		})
 		.from(hostSettings)
 		.where(eq(hostSettings.id, 1))
-		.get()?.days;
+		.get();
+	const floor = settings?.floor;
+	if (floor === 24 || floor === 72 || floor === 168) return floor;
+	const days = settings?.days;
+	return days === 7
+		? 168
+		: days === 3
+			? 72
+			: DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
+}
+
+export function readStoredRetention(db: HostDb, userId: string) {
+	return db
+		.select()
+		.from(userArchiveRetention)
+		.where(eq(userArchiveRetention.userId, userId))
+		.get()?.hours;
 }
 
 export function getArchivedWorkspaceRetentionHours(db: HostDb) {
-	return storedValueToRetentionHours(readStoredRetention(db));
+	return (
+		db
+			.select({ hours: min(userArchiveRetention.hours) })
+			.from(userArchiveRetention)
+			.get()?.hours ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS
+	);
 }
 
-export function listArchiveDefaults(db: HostDb) {
+export function listArchiveDefaults(db: HostDb, userId?: string) {
+	const floor = legacyRetentionFloor(db);
 	return db
 		.select({
 			id: workspaces.id,
 			archivedAt: workspaces.archivedAt,
+			ownerId: workspaces.createdByUserId,
+			configured: userArchiveRetention.hours,
 			hours: workspaceArchiveDefaults.retentionHours,
 		})
 		.from(workspaces)
+		.leftJoin(
+			userArchiveRetention,
+			eq(userArchiveRetention.userId, workspaces.createdByUserId),
+		)
 		.leftJoin(projects, eq(projects.id, workspaces.projectId))
 		.leftJoin(
 			workspaceArchiveDefaults,
@@ -86,9 +99,27 @@ export function listArchiveDefaults(db: HostDb) {
 				eq(workspaceArchiveDefaults.archivedAt, workspaces.archivedAt),
 			),
 		)
-		.where(and(userArchived, isNull(projects.deletedAt)))
+		.where(
+			and(
+				userArchived,
+				isNull(projects.deletedAt),
+				userId ? eq(workspaces.createdByUserId, userId) : undefined,
+			),
+		)
 		.all()
-		.map((row) => ({ ...row, hours: row.hours ?? PREVIOUS_DEFAULT_HOURS }));
+		.flatMap(({ ownerId, hours, ...row }) =>
+			ownerId
+				? [
+						{
+							...row,
+							ownerId,
+							hours:
+								row.configured ??
+								Math.max(floor, hours ?? PREVIOUS_DEFAULT_HOURS),
+						},
+					]
+				: [],
+		);
 }
 
 // An older desktop must never promise more time to restore than the host allows.
@@ -121,12 +152,14 @@ interface ArchivedRow {
 	archivedAt: number;
 }
 
-export function selectExpiredArchivedWorkspaces(
-	rows: { id: string; archivedAt: number | null; hours?: number }[],
+export function selectExpiredArchivedWorkspaces<
+	T extends { id: string; archivedAt: number | null; hours?: number },
+>(
+	rows: T[],
 	now: number,
 	retentionHours: number | null = null,
-): ArchivedRow[] {
-	return rows.filter((row): row is ArchivedRow => {
+): (T & ArchivedRow)[] {
+	return rows.filter((row): row is T & ArchivedRow => {
 		const hours =
 			retentionHours ?? row.hours ?? DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS;
 		return (
@@ -136,19 +169,32 @@ export function selectExpiredArchivedWorkspaces(
 	});
 }
 
-/**
- * Saves a worktree's uncommitted changes, or checks that a session has none.
- * False keeps the workspace without starting a delete that would fail.
- */
+type CleanupSkipReason =
+	| "nested-repository"
+	| "uncommitted-changes"
+	| "local-commits"
+	| "failed";
+
+export interface SkippedArchive extends ArchivedRow {
+	reason: CleanupSkipReason;
+}
+
+const skippedArchives = new WeakMap<HostDb, Map<string, SkippedArchive[]>>();
+
+export function listSkippedArchives(db: HostDb, userId: string) {
+	return skippedArchives.get(db)?.get(userId);
+}
+
 export async function prepareArchivedWorkspaceForDelete(
 	ctx: HostServiceContext,
 	workspaceId: string,
-): Promise<boolean> {
+): Promise<"ready" | CleanupSkipReason> {
 	const { local, project, sharesProjectCheckout } =
 		await isLocalCheckoutWorkspace(ctx, workspaceId);
-	if (!local) return false;
-	if (sharesProjectCheckout) return true;
-	if (isMissingPath(local.worktreePath, { followSymlinks: false })) return true;
+	if (!local) return "failed";
+	if (sharesProjectCheckout) return "ready";
+	if (isMissingPath(local.worktreePath, { followSymlinks: false }))
+		return "ready";
 	try {
 		const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, local.worktreePath);
 		if (local.type === "session") {
@@ -157,29 +203,37 @@ export async function prepareArchivedWorkspaceForDelete(
 				gitEnv,
 				failOnUnknownCommits: true,
 			});
-			return !state.hasChanges && !state.hasUnpushedCommits;
+			if (state.hasChanges) return "uncommitted-changes";
+			return state.hasUnpushedCommits ? "local-commits" : "ready";
 		}
-		if (!project || isMissingPath(project.repoPath)) return false;
+		if (!project || isMissingPath(project.repoPath)) return "failed";
 		await cleanupGitOps.saveUncommittedChanges({
 			worktreePath: local.worktreePath,
 			gitEnv,
 			ref: archivedChangesRef(workspaceId),
 			message: archivedChangesMessage(local.branch),
 		});
-		return true;
+		return "ready";
 	} catch (err) {
+		if (
+			err instanceof Error &&
+			"code" in err &&
+			err.code === NESTED_REPO_CODE
+		) {
+			return "nested-repository";
+		}
 		console.warn("[archived-workspace-cleanup] kept an archived workspace", {
 			workspaceId,
 			err,
 		});
-		return false;
+		return "failed";
 	}
 }
 
 const runningHosts = new WeakSet<HostServiceContext>();
 
 /**
- * Deletes user-archived workspaces archived longer ago than the host's
+ * Deletes user-archived workspaces archived longer ago than the owner's
  * retention setting. Keeps the branch and saves uncommitted changes to
  * `archivedChangesRef(workspaceId)` first.
  */
@@ -198,16 +252,24 @@ export async function runArchivedWorkspaceCleanup(
 	if (runningHosts.has(ctx)) return 0;
 	runningHosts.add(ctx);
 	try {
-		const stored = readStoredRetention(ctx.db);
-		const configured =
-			stored == null ? null : storedValueToRetentionHours(stored);
 		let deleted = 0;
-		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
-			listArchiveDefaults(ctx.db),
-			now,
+		const skipped = new Map<string, SkippedArchive[]>();
+		for (const {
+			id,
+			archivedAt,
+			ownerId,
 			configured,
-		)) {
-			if (!(await prepare(ctx, id))) continue;
+		} of selectExpiredArchivedWorkspaces(listArchiveDefaults(ctx.db), now)) {
+			const recordSkip = (reason: CleanupSkipReason) => {
+				const rows = skipped.get(ownerId) ?? [];
+				rows.push({ id, archivedAt, reason });
+				skipped.set(ownerId, rows);
+			};
+			const result = await prepare(ctx, id);
+			if (result !== "ready") {
+				recordSkip(result);
+				continue;
+			}
 			try {
 				await destroy(ctx, {
 					workspaceId: id,
@@ -215,17 +277,21 @@ export async function runArchivedWorkspaceCleanup(
 					force: false,
 					teardownMode: "best-effort",
 					expectedArchivedAt: archivedAt,
-					retentionUnchanged: () => readStoredRetention(ctx.db) === stored,
+					retentionUnchanged: () =>
+						(readStoredRetention(ctx.db, ownerId) ?? null) === configured,
+					expectedOwnerId: ownerId,
 					keepUnsavedWork: true,
 				});
 				deleted++;
 			} catch (err) {
+				recordSkip("failed");
 				console.warn(
 					"[archived-workspace-cleanup] kept an archived workspace",
 					{ workspaceId: id, err },
 				);
 			}
 		}
+		skippedArchives.set(ctx.db, skipped);
 		if (deleted > 0) {
 			console.log(
 				`[archived-workspace-cleanup] deleted ${deleted} archived workspace(s)`,

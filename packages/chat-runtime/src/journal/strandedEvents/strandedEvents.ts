@@ -26,7 +26,7 @@ export const ACTIVE_STATUSES = new Set<SessionState["status"]>([
  * running or pending is settled, so no reader waits on it.
  */
 export function strandedEvents(
-	envelopes: readonly DurableEnvelope[],
+	envelopes: Iterable<DurableEnvelope>,
 	options: {
 		atMs: number;
 		error?: TurnError;
@@ -34,12 +34,16 @@ export function strandedEvents(
 		stoppedTurn?: StoppedTurn;
 	},
 ): DurableEvent[] {
-	const items = new Map<string, { item: Item; turnId: string }>();
+	const unsettled = new Map<string, { settled: Item; turnId: string } | null>();
 	const turns = new Map<string, Turn>();
 	let session: SessionState | null = null;
+	const stopped = options.stoppedTurn;
 	for (const { event } of envelopes) {
 		if (event.type === "item") {
-			items.set(event.item.id, { item: event.item, turnId: event.turnId });
+			const { item, turnId } = event;
+			const owed = !stopped || ownedBy(stopped, item, turnId);
+			const settled = owed ? settledItem(item, options.atMs) : null;
+			unsettled.set(item.id, settled && { settled, turnId });
 		} else if (event.type === "turn") {
 			turns.set(event.turn.id, event.turn);
 		} else {
@@ -48,11 +52,9 @@ export function strandedEvents(
 	}
 
 	const events: DurableEvent[] = [];
-	const stopped = options.stoppedTurn;
-	for (const { item, turnId } of items.values()) {
-		if (stopped && !ownedBy(stopped, item, turnId)) continue;
-		const settled = settledItem(item, options.atMs);
-		if (settled) events.push({ type: "item", item: settled, turnId });
+	for (const owed of unsettled.values()) {
+		if (!owed) continue;
+		events.push({ type: "item", item: owed.settled, turnId: owed.turnId });
 	}
 	if (stopped) return events;
 	for (const turn of turns.values()) {

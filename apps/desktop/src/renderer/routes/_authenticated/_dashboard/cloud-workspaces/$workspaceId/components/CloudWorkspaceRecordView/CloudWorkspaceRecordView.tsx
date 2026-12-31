@@ -137,8 +137,16 @@ export function CloudWorkspaceRecordView({
 					onCopyLink={onCopyLink}
 					onCopyId={onCopyId}
 					onSaveAsEnvironment={onSaveAsEnvironment}
-					onArchive={onArchive}
-					onUnarchive={onUnarchive}
+					onArchive={
+						viewerId && workspace.createdBy?.userId === viewerId
+							? onArchive
+							: undefined
+					}
+					onUnarchive={
+						viewerId && workspace.createdBy?.userId === viewerId
+							? onUnarchive
+							: undefined
+					}
 				/>
 			}
 			side={

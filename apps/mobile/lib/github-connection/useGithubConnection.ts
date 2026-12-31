@@ -1,5 +1,8 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as WebBrowser from "expo-web-browser";
+import { Alert } from "react-native";
+import { errorCopy } from "@/lib/errors";
 import { apiClient } from "@/lib/trpc/client";
 
 const GITHUB_CONNECTION_QUERY_KEY = ["cloud", "githubUser", "get"] as const;
@@ -10,6 +13,7 @@ const GITHUB_CONNECTION_QUERY_KEY = ["cloud", "githubUser", "get"] as const;
  * page tells them to come back, and closing it is when the answer is re-read.
  */
 export function useGithubConnection() {
+	const { t } = useLingui();
 	const queryClient = useQueryClient();
 	const status = useQuery({
 		queryKey: GITHUB_CONNECTION_QUERY_KEY,
@@ -24,10 +28,17 @@ export function useGithubConnection() {
 			const { url } = await apiClient.githubUser.connect.mutate();
 			await WebBrowser.openBrowserAsync(url);
 		},
+		onError: (error) =>
+			Alert.alert(t({ message: "Could not connect GitHub" }), errorCopy(error)),
 		onSettled: refresh,
 	});
 	const disconnect = useMutation({
 		mutationFn: () => apiClient.githubUser.disconnect.mutate(),
+		onError: (error) =>
+			Alert.alert(
+				t({ message: "Could not disconnect GitHub" }),
+				errorCopy(error),
+			),
 		onSettled: refresh,
 	});
 

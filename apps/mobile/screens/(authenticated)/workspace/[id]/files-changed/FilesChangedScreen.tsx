@@ -36,6 +36,7 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { HostReadState } from "../components/HostReadState";
 import {
 	type ChangesetFile,
 	useWorkspaceChangeset,
@@ -722,7 +723,13 @@ export function FilesChangedScreen() {
 							<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 						}
 						ListFooterComponent={
-							changeset.isReady && changeset.files.length === 0 ? (
+							changeset.status !== "ready" ? (
+								<HostReadState
+									message={t({ message: "Could not load the changes." })}
+									onRetry={changeset.refetch}
+									status={changeset.status}
+								/>
+							) : changeset.files.length === 0 ? (
 								<View className="items-center gap-2 px-10 py-20">
 									<Icon
 										as={FileDiff}

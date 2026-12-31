@@ -16,3 +16,4 @@ export { sheetScreenOptions } from "./sheetScreenOptions";
 export type { SheetScreenOptions } from "./sheetScreenOptions.types";
 export { toolbarIcon } from "./toolbarIcon";
 export type { ToolbarIconName } from "./toolbarIcon.types";
+export { WORKSPACE_ROUTE_NAME } from "./workspaceRouteName";

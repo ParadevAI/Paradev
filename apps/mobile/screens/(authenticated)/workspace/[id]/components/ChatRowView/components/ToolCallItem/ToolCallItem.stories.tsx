@@ -33,13 +33,101 @@ export const Read: Story = {};
 
 export const Search: Story = { args: { item: SEARCH_CALLERS } };
 
-/** A diff shows the path and the new text. */
+/** The row counts the lines; open it for the removed and added lines. */
 export const Edit: Story = { args: { item: EDIT_ROUTER } };
 
-/** Spinner while the command runs. */
-export const Running: Story = { args: { item: RUN_TESTS_RUNNING } };
+/** A name that does not fit is cut, and the line counts stay in view. */
+export const EditLongName: Story = {
+	args: {
+		item: toolCall("tool-edit-long-name", {
+			title: "Edit OrganizationNotificationPreferencesPanel.tsx",
+			toolKind: "edit",
+			content: [
+				{
+					type: "diff",
+					path: "packages/workspace-settings/src/components/OrganizationNotificationPreferencesPanel/OrganizationNotificationPreferencesPanel.tsx",
+					oldText: "if (!token) return null;",
+					newText: "if (!token) throw new AuthError(401);",
+				},
+			],
+		}),
+	},
+};
+
+/** Output the host has not sent yet: the plain title, and nothing to open. */
+export const OutputNotLoaded: Story = {
+	args: {
+		item: { ...TYPECHECK_FAILED, content: [], bodyOmitted: true },
+	},
+};
+
+/** Spinner and running time while the command runs. */
+export const Running: Story = {
+	args: { item: { ...RUN_TESTS_RUNNING, startedAtMs: Date.now() - 19_000 } },
+};
 
 export const Failed: Story = { args: { item: TYPECHECK_FAILED } };
+
+/** The person said no to the approval. */
+export const Declined: Story = {
+	args: {
+		item: toolCall("tool-declined", {
+			title: "rm -rf dist",
+			toolKind: "execute",
+			status: "declined",
+		}),
+	},
+};
+
+/** The turn stopped while the command ran. */
+export const Canceled: Story = {
+	args: {
+		item: toolCall("tool-canceled", {
+			title: "bun test --watch",
+			toolKind: "execute",
+			status: "canceled",
+		}),
+	},
+};
+
+/** A shell command that only searched is titled as a search. */
+export const ShellSearch: Story = {
+	args: {
+		item: toolCall("tool-shell-search", {
+			title: "/bin/zsh -lc 'rg archiveWorkspace apps/mobile'",
+			toolKind: "execute",
+			content: [
+				{
+					type: "terminal",
+					command: "rg archiveWorkspace apps/mobile",
+					output: "apps/mobile/hooks/useArchive.ts:52",
+					exitCode: 0,
+				},
+			],
+		}),
+	},
+};
+
+/** Opens on the last lines, with a button above them for the earlier ones. */
+export const LongOutput: Story = {
+	args: {
+		item: toolCall("tool-long-output", {
+			title: "bun test",
+			toolKind: "execute",
+			content: [
+				{
+					type: "terminal",
+					command: "bun test",
+					output: Array.from(
+						{ length: 300 },
+						(_, index) => `(pass) case ${index + 1}`,
+					).join("\n"),
+					exitCode: 0,
+				},
+			],
+		}),
+	},
+};
 
 /** No title: the tool name stands in, and there is nothing to open. */
 export const NoTitleNoOutput: Story = {

@@ -134,6 +134,23 @@ export function hostLaunchesChatWithEffort(
 	);
 }
 
+/** The last host whose Antigravity chats have no Full access mode. It rejects a launch that asks for one. */
+export const LAST_HOST_WITHOUT_AGY_FULL_ACCESS = "2.2.0";
+
+/** The start mode to send a host. One from before Antigravity's Full access gets `auto`, the widest mode it lists. */
+export function chatStartModeForHost(
+	presetId: string | null | undefined,
+	modeId: string | undefined,
+	hostVersion: string | null | undefined,
+): string | undefined {
+	if (presetId !== "agy" || modeId !== "bypassPermissions") return modeId;
+	const version = semver.coerce(hostVersion ?? "");
+	return version !== null &&
+		semver.gt(version, LAST_HOST_WITHOUT_AGY_FULL_ACCESS)
+		? modeId
+		: "auto";
+}
+
 /** The first host that remembers the model, effort and mode a user picks in a chat. */
 export const CHAT_SELECTIONS_MIN_HOST_VERSION = "2.0.6";
 

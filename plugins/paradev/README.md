@@ -167,6 +167,7 @@ Your agent can also:
 - `plugins`: Install plugins, connect their accounts, and call their MCP tools
 - `setup`: Make a repo Paradev-ready with .paradev/config.toml
 - `standup`: Digest of what your Paradev agents did and what needs you
+- `teleport`: Move a workspace and its chats to the cloud or another computer
 <!-- END bundled-skills -->
 
 ## How it works
@@ -174,7 +175,7 @@ Your agent can also:
 The plugin connects your agent to the Paradev MCP server, `https://api.paradev.com/mcp`:
 `.mcp.json` declares it for Claude Code and `mcp.json` for agents that read the Agent Plugins
 format. When your agent has the Paradev MCP tools, `10x`, `automate`, `environment`,
-`orchestrate`, `page`, and `standup` use them, and `doctor` and `feedback` use them for some
+`orchestrate`, `page`, `standup`, and `teleport` use them, and `doctor` and `feedback` use them for some
 steps. Otherwise they run the local `paradev` CLI through Bash. The other skills and the
 `paradev-automation` command work only on your machine.
 

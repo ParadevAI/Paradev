@@ -27,6 +27,7 @@ import type {
 } from "./archive-sources";
 import {
 	type ArchiveState,
+	assertWorkspaceOwner,
 	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
 	isTombstoned,
 	LIVE_ARCHIVE_STATE,
@@ -318,7 +319,7 @@ export function insertLocalWorkspace(
 				name: values.name,
 				type: values.type ?? "worktree",
 				taskId: values.taskId ?? null,
-				createdByUserId: values.createdByUserId ?? null,
+				createdByUserId: values.createdByUserId ?? ctx.userId ?? null,
 				createdAt: now,
 				updatedAt: now,
 			})
@@ -577,6 +578,7 @@ export function archiveLocalWorkspace(
 ): HostWorkspaceRow | undefined {
 	const existing = getLocalWorkspace(ctx.db, id);
 	if (!existing) return undefined;
+	assertWorkspaceOwner(existing, ctx.userId);
 	// Conditional write, not read-then-write: two archive requests landing in
 	// the same tick (hover button + hotkey, bulk + single) must broadcast and
 	// count exactly once.
@@ -623,6 +625,7 @@ export function unarchiveLocalWorkspace(
 ): HostWorkspaceRow | undefined {
 	const existing = getLocalWorkspace(ctx.db, id);
 	if (!existing) return undefined;
+	assertWorkspaceOwner(existing, ctx.userId);
 	const changed = ctx.db
 		.update(workspaces)
 		.set({ archivedAt: null, archiveReason: null, updatedAt: Date.now() })

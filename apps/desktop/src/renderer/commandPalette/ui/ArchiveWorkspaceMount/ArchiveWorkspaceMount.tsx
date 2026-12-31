@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
+import { authClient } from "renderer/lib/auth-client";
 import { useArchiveWorkspaceFlow } from "renderer/lib/workspaces/useArchiveWorkspaceFlow";
 import { useArchiveCloudWorkspace } from "renderer/routes/_authenticated/_dashboard/hooks/useArchiveCloudWorkspace";
+import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
+import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
 
 /**
  * Headless consumer of archive requests (see archive-workspace-intent): the
@@ -12,6 +15,9 @@ import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-int
  * dashboard level so it outlives every row and menu that can request it.
  */
 export function ArchiveWorkspaceMount() {
+	const { data: session } = authClient.useSession();
+	const userId = session?.user.id;
+	const { findWorkspace } = useHostWorkspaces();
 	const head = useArchiveWorkspaceIntent((s) => s.queue[0] ?? null);
 	const shift = useArchiveWorkspaceIntent((s) => s.shift);
 	const { archiveWorkspaces } = useArchiveWorkspaceFlow();
@@ -25,19 +31,45 @@ export function ArchiveWorkspaceMount() {
 		if (!head || startedRef.current === head.requestId) return;
 		startedRef.current = head.requestId;
 		shift(head.requestId);
-		const batchIds = new Set(head.workspaceIds);
-		const cloudIds = new Set(
-			cloudWorkspaces
-				.filter((row) => batchIds.has(row.id))
-				.map((row) => row.id),
-		);
+		if (!userId) return;
+		const batchIds = new Set<string>();
+		const cloudIds = new Set<string>();
+		const localIds: string[] = [];
+		const clouds = new Map(cloudWorkspaces.map((row) => [row.id, row]));
+		for (const id of head.workspaceIds) {
+			const cloud = clouds.get(id);
+			const local = findWorkspace(id);
+			if (
+				(cloud ? cloud.createdBy?.userId : local?.createdByUserId) !== userId
+			) {
+				if (head.source === "hotkey" && local)
+					useRemoveFromSidebarIntent.getState().request({
+						workspaceId: id,
+						workspaceName: local.name,
+						projectId: local.projectId,
+					});
+				continue;
+			}
+			batchIds.add(id);
+			if (cloud) cloudIds.add(id);
+			else localIds.push(id);
+		}
 		for (const id of cloudIds) archiveCloudWorkspace(id, batchIds);
-		void archiveWorkspaces({
-			workspaceIds: head.workspaceIds.filter((id) => !cloudIds.has(id)),
-			batchWorkspaceIds: batchIds,
-			source: head.source,
-		});
-	}, [head, shift, archiveWorkspaces, archiveCloudWorkspace, cloudWorkspaces]);
+		if (localIds.length)
+			void archiveWorkspaces({
+				workspaceIds: localIds,
+				batchWorkspaceIds: batchIds,
+				source: head.source,
+			});
+	}, [
+		head,
+		shift,
+		archiveWorkspaces,
+		archiveCloudWorkspace,
+		cloudWorkspaces,
+		userId,
+		findWorkspace,
+	]);
 
 	return null;
 }

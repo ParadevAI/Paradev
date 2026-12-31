@@ -34,6 +34,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Picks a row for a list item and needs Home's host and cloud data. The rows it draws have their own stories or entries.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/HostListRow`]:
 		"Passes host data to WorkspaceRow, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/ProjectGroupMenu`]:
+		"A native Link.Menu, which needs the router.",
+	[`${MOBILE_AUTHENTICATED}/(home)/home/components/HomeListItemView/components/ProjectHeaderMenu`]:
+		"A native Link.Menu, which needs the router.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow`]:
 		"Its Link.Menu needs the router. WorkspaceRowFrame, WorkspaceStatus and CloudStateGlyph have stories.",
 	[`${MOBILE_AUTHENTICATED}/(home)/home/components/CloudWorkspaceRow/components/ArchivedCloudRowMenu`]:
@@ -112,8 +116,16 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatRowView/components/UserMessageBubble/components/AutomationName`]:
 		"Reads the auth session and the automation's runs. UserMessageBubble shows its fallback.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/ArchiveWorkspaceButton`]:
+		"Its press archives the workspace through the API.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFilesGoneState`]:
+		"Its buttons create and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
+	[`${MOBILE_WORKSPACE}/components/LoadClockProvider`]:
+		"Renders no UI. It gives the wait views the time the open started.",
 	[`${MOBILE_WORKSPACE}/components/TerminalComposer`]:
 		"Draws the native composer in a window overlay and uploads attachments. The composer's parts have stories.",
+	[`${MOBILE_WORKSPACE}/components/WorkspaceWaitState/components/DelayedWait`]:
+		"Its delay needs the load clock. WorkspaceWaitState, which gives it one, has stories.",
 	[`${MOBILE_WORKSPACE}/components/TerminalWebView`]:
 		"A WebView with a live terminal socket to a host.",
 	[`${MOBILE_WORKSPACE}/files-changed/components/AnimatedCellContainer`]:
@@ -126,6 +138,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Renders Stack.Screen. CheckDetail has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ChecksSheet`]:
 		"Renders Stack.Screen. ChecksList has stories.",
+	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/PullRequestSheetState`]:
+		"Renders Stack.Screen. HostReadState has stories.",
 	[`${MOBILE_WORKSPACE}/pull-request/[pullRequestId]/components/ReviewersSheet`]:
 		"Renders Stack.Screen. ReviewersList has stories.",
 };

@@ -1,3 +1,4 @@
+import type { FileChangeKind } from "@superset/chat/core";
 import type { TurnChangedFile, TurnChanges } from "@superset/chat-runtime";
 import {
 	type FilePlace,
@@ -5,7 +6,6 @@ import {
 	rootPlace,
 } from "../../../../../../../../utils/filePlace";
 import type { DiffStats } from "../../../../../../utils/diffStats";
-import type { FileChangeKind } from "../../../../../../utils/fileChange";
 import type { TurnFileChange } from "../../../../../../utils/turnChangedFiles";
 
 export type CardFile = {

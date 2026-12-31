@@ -129,7 +129,7 @@ exists only in this worktree, read the from-source CLI with
 `bun run --cwd packages/cli dev schema 2>/dev/null | jq ...`; it can list commands the installed
 CLI does not have yet.
 
-`superset sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
+`superset sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`, `move`) is the
 chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
 cloud API instead. The host accepts only supported chat providers, with
 no fallback to `agents.run` or `terminal.*`; `superset agents` and

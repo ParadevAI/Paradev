@@ -32,6 +32,10 @@
 			"types": "./src/managed-agent-binaries.ts",
 			"default": "./src/managed-agent-binaries.ts"
 		},
+		"./codex-image-hook": {
+			"types": "./src/codex-image-hook.ts",
+			"default": "./src/codex-image-hook.ts"
+		},
 		"./config": {
 			"types": "./src/config.ts",
 			"default": "./src/config.ts"

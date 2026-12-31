@@ -45,6 +45,7 @@ describe("bug-hunt-v2: workspaceCleanup.destroy phase ordering", () => {
 			.insert(workspaces)
 			.values({
 				id: workspaceId,
+				createdByUserId: "owner",
 				projectId,
 				worktreePath: repo.repoPath,
 				branch: "main",

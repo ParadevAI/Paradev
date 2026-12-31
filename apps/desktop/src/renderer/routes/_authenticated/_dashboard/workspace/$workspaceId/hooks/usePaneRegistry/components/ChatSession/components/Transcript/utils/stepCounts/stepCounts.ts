@@ -1,10 +1,10 @@
-import type { ToolCall } from "@superset/chat/protocol";
-import { changedPaths } from "../fileChange";
 import {
+	changedPaths,
 	effectiveToolKind,
 	intentLocation,
 	toolCallIntent,
-} from "../shellIntent";
+} from "@superset/chat/core";
+import type { ToolCall } from "@superset/chat/protocol";
 
 /**
  * What a run of tool calls amounted to, by the concept a reader cares about
