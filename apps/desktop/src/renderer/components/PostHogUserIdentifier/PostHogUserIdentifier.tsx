@@ -26,7 +26,6 @@ export function PostHogUserIdentifier() {
 			desktop_version: window.App.appVersion,
 			surface: "v2",
 			...(createdAt ? { created_at: createdAt } : {}),
-			onboarded: Boolean(user.onboardedAt),
 			...(user.onboardedAt
 				? { onboarded_at: new Date(user.onboardedAt).toISOString() }
 				: {}),

@@ -5,11 +5,10 @@ import { posthog, registerSuperProperties } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 
-function onboardingProperties(onboardedAt: string | undefined) {
-	return {
-		onboarded: Boolean(onboardedAt),
-		...(onboardedAt ? { onboarded_at: onboardedAt } : {}),
-	};
+function onboardingProperties(
+	onboardedAt: string | undefined,
+): Record<string, string> {
+	return onboardedAt ? { onboarded_at: onboardedAt } : {};
 }
 
 export function PostHogUserIdentifier() {
