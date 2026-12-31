@@ -123,7 +123,7 @@ export function useMachineControls(workspaceId: string) {
 					size,
 					failedTitle: t({ message: "Couldn't change machine size" }),
 					run: async () => {
-						const result = await resize(workspaceId, size);
+						const result = await resize(workspaceId, size, { asleep });
 						onResized();
 						if (
 							!result.restarted ||
