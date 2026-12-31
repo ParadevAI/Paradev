@@ -54,7 +54,7 @@ export function SubagentView({
 					<MessageScroller.Viewport
 						aria-label={t({ message: "Messages" })}
 						className={cn(
-							"min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
+							"min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-gutter:stable_both-edges]",
 							CHAT_SCROLLER_GUTTER_CLASSNAME,
 						)}
 					>
