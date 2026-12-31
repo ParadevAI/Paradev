@@ -41,7 +41,6 @@ export function ActivitySheet() {
 								onOpenActivity={noop}
 								onRespond={respondNoop}
 								onRetryPrompt={noop}
-								isLastReply={false}
 								row={row}
 								text={row.kind === "item" ? (texts[row.item.id] ?? "") : ""}
 							/>

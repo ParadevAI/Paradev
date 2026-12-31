@@ -6,12 +6,7 @@ import {
 	type TurnGroup,
 } from "@superset/chat/core";
 import type { Item, Turn, TurnError } from "@superset/chat/protocol";
-import {
-	chatRows,
-	groupActivity,
-	groupPositions,
-	lastReplyKeys,
-} from "./chatRows";
+import { chatRows, groupActivity, groupPositions } from "./chatRows";
 
 const LIVE = { awaitingBackground: false, live: true };
 
@@ -467,20 +462,6 @@ describe("groupActivity", () => {
 
 	test("messages with no steps between them stay on screen", () => {
 		expect(keys([message("m1"), message("m2")])).toEqual(["m1", "m2"]);
-	});
-});
-
-describe("lastReplyKeys", () => {
-	test("the last reply of each agent turn, even with activity after it", () => {
-		const rows = [
-			{ kind: "item", key: "u1", item: { id: "u1", kind: "user_message" } },
-			{ kind: "item", key: "a1", item: { id: "a1", kind: "agent_message" } },
-			{ kind: "item", key: "a2", item: { id: "a2", kind: "agent_message" } },
-			{ kind: "activity", key: "act", rows: [] },
-			{ kind: "item", key: "u2", item: { id: "u2", kind: "user_message" } },
-			{ kind: "item", key: "a3", item: { id: "a3", kind: "agent_message" } },
-		] as unknown as Parameters<typeof lastReplyKeys>[0];
-		expect([...lastReplyKeys(rows)]).toEqual(["a2", "a3"]);
 	});
 });
 

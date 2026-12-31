@@ -42,7 +42,6 @@ const meta = {
 	args: {
 		text: SHORT_REPLY,
 		streaming: false,
-		showActions: false,
 	},
 } satisfies Meta<typeof AgentMessage>;
 
@@ -50,22 +49,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Not the last reply: holding it opens the menu; the web shows the action row. */
+/** A read-only view offers copy but no branching. */
 export const Default: Story = {};
 
-/** The last finished reply: copy and branch. */
-export const WithActions: Story = {
-	args: { showActions: true },
+export const WithBranch: Story = {
 	render: (args) => <AgentMessage {...args} onBranch={action("branch")} />,
 };
-
-/** A read-only view offers copy but no branching. */
-export const ReadOnly: Story = { args: { showActions: true } };
 
 export const Markdown: Story = {
 	args: {
 		text: MARKDOWN_REPLY,
-		showActions: true,
 	},
 	render: (args) => <AgentMessage {...args} onBranch={action("branch")} />,
 };

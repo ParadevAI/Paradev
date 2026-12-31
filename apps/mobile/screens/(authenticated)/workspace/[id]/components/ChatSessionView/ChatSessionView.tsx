@@ -275,14 +275,13 @@ export const ChatSessionView = forwardRef<
 				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
 		[chat.outbox, pendingPrompts, pendingIds],
 	);
-	const { groups, textRows, positions, replyEnds, openActivity } =
-		useChatTranscript(
-			shown,
-			outbox,
-			workspaceId,
-			live && chrome.clockRuns,
-			chat.requestItemBodies,
-		);
+	const { groups, textRows, positions, openActivity } = useChatTranscript(
+		shown,
+		outbox,
+		workspaceId,
+		live && chrome.clockRuns,
+		chat.requestItemBodies,
+	);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
@@ -645,7 +644,6 @@ export const ChatSessionView = forwardRef<
 			<ChatTranscriptRow
 				harness={harness}
 				hostUrl={hostUrl}
-				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
 				modeId={confirmedModeId}
 				onDiscardPrompt={chat.discardPrompt}
@@ -673,7 +671,6 @@ export const ChatSessionView = forwardRef<
 			canEdit,
 			showPlaceholder,
 			positions,
-			replyEnds,
 			openActivity,
 		],
 	);

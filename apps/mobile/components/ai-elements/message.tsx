@@ -466,7 +466,6 @@ export const MESSAGE_MARKDOWN_STYLE: MarkdownStyle = {
 export type MessageResponseProps = {
 	children: string;
 	markdownStyle?: MarkdownStyle;
-	selectable?: boolean;
 	streaming?: boolean;
 	onLinkLongPress?: () => void;
 };
@@ -475,7 +474,6 @@ export const MessageResponse = memo(
 	({
 		children,
 		markdownStyle,
-		selectable,
 		streaming,
 		onLinkLongPress,
 	}: MessageResponseProps) => (
@@ -483,14 +481,12 @@ export const MessageResponse = memo(
 			markdown={children}
 			markdownStyle={markdownStyle ?? MESSAGE_MARKDOWN_STYLE}
 			onLinkLongPress={onLinkLongPress}
-			selectable={selectable}
 			streaming={streaming}
 		/>
 	),
 	(prevProps, nextProps) =>
 		prevProps.children === nextProps.children &&
 		prevProps.markdownStyle === nextProps.markdownStyle &&
-		prevProps.selectable === nextProps.selectable &&
 		prevProps.streaming === nextProps.streaming &&
 		prevProps.onLinkLongPress === nextProps.onLinkLongPress,
 );

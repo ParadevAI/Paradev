@@ -76,7 +76,6 @@ const meta = {
 		},
 		text: "",
 		harness: "claude-code",
-		isLastReply: false,
 	},
 	render: (args) => (
 		<ChatRowView
@@ -138,7 +137,6 @@ export const AgentReply: Story = {
 	args: {
 		row: itemRow(AGENT_REPLY),
 		text: AGENT_REPLY.text,
-		isLastReply: true,
 	},
 };
 

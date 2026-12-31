@@ -17,14 +17,14 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../../../SystemLine";
 import { copyMessage } from "../../utils/copyMessage";
-import { menuOnLongPress } from "../../utils/menuOnLongPress";
 import { CopyMessageButton } from "../CopyMessageButton";
-import { MessageHoldArea } from "../MessageHoldArea";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { AutomationName } from "./components/AutomationName";
+import { MessageHoldArea } from "./components/MessageHoldArea";
 import { OutgoingBubble } from "./components/OutgoingBubble";
 import { PastedTextCard } from "./components/PastedTextCard";
+import { menuOnLongPress } from "./utils/menuOnLongPress";
 
 /** What the composer's native viewer can decode; UIImage has no SVG. */
 function isViewableImage(mimeType: string): boolean {

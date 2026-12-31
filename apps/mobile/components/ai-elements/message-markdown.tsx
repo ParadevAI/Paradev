@@ -62,7 +62,6 @@ function useClosedMarkdown(markdown: string, streaming: boolean): string {
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
-	selectable = true,
 	streaming = false,
 	onLinkLongPress,
 }) => {
@@ -76,7 +75,7 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 				flavor="github"
 				markdown={closed}
 				markdownStyle={markdownStyle}
-				selectable={selectable}
+				selectable
 				streamingAnimation={streaming}
 				{...links.props}
 			/>

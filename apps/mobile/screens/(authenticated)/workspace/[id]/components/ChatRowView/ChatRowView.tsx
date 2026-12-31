@@ -36,7 +36,6 @@ interface ChatRowViewProps {
 	/** The tool call an approval row waits on. */
 	approvalTarget?: Item | undefined;
 	modeId?: string | undefined;
-	isLastReply: boolean;
 	/** The streamed text for a message or thought, else its stored text. */
 	text: string;
 	harness: string | undefined;
@@ -94,7 +93,6 @@ export const ChatRowView = memo(
 		asker,
 		approvalTarget,
 		modeId,
-		isLastReply,
 		text,
 		harness,
 		hostUrl,
@@ -187,7 +185,6 @@ export const ChatRowView = memo(
 						onBranch={
 							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
 						}
-						showActions={isLastReply && item.completedAtMs !== undefined}
 						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
@@ -245,7 +242,6 @@ export const ChatRowView = memo(
 		prev.asker === next.asker &&
 		prev.approvalTarget === next.approvalTarget &&
 		prev.modeId === next.modeId &&
-		prev.isLastReply === next.isLastReply &&
 		prev.text === next.text &&
 		prev.harness === next.harness &&
 		prev.hostUrl === next.hostUrl &&
