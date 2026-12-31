@@ -434,6 +434,41 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
+	test("an optional question does not interrupt activity between queued prompts", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					{ kind: "turn", turn: turn("t1") },
+					{
+						kind: "turn",
+						turn: turn("t1", { status: "completed", completedAtMs: 2 }),
+					},
+					{
+						kind: "session",
+						session: { status: "awaiting_input", awaitingOptionalInput: true },
+					},
+				],
+				[
+					{ kind: "turn", turn: turn("t2") },
+					{
+						kind: "turn",
+						turn: turn("t2", { status: "completed", completedAtMs: 4 }),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		sendPrompt(runtime, sessionId, "second");
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		expect(sessionStatuses(journalEnvelopes(runtime, sessionId))).toEqual([
+			"starting",
+			"running",
+			"idle",
+		]);
+		await runtime.dispose();
+	});
+
 	test("a queued prompt does not hide that the agent awaits input", async () => {
 		const { runtime, sessionId } = startSession({
 			start: [{ kind: "session", session: { status: "idle" } }],

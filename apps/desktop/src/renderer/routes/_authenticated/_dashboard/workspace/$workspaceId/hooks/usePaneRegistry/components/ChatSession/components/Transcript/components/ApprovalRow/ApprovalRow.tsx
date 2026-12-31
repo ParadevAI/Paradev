@@ -11,8 +11,14 @@ import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import { ShieldQuestion, SquareTerminal } from "lucide-react";
+import {
+	MessageCircleQuestion,
+	ShieldQuestion,
+	SquareTerminal,
+} from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
+import { QuestionForm } from "../../../QuestionForm";
 import { useSessionMode } from "../../providers/SessionModeProvider";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
@@ -20,7 +26,6 @@ import { AskerLabel } from "./components/AskerLabel";
 import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
-import { QuestionForm } from "./components/QuestionForm";
 import type { ApprovalOption } from "./utils/optionRole";
 
 const DECISION_ANSWERED = msg({
@@ -70,6 +75,22 @@ export function ApprovalRow({
 }) {
 	const pending = item.status === "pending";
 	const unrestricted = isUnrestrictedMode(useSessionMode());
+	const { openQuestion } = useChatPaneActions();
+	if (pending && item.form?.nonBlocking && !item.parentItemId && openQuestion) {
+		return (
+			<div className="flex flex-col items-start gap-1.5 text-sm">
+				<p className="wrap-anywhere">{item.form.message}</p>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => openQuestion(item.id)}
+				>
+					<MessageCircleQuestion className="size-4" />
+					<Trans>Reply</Trans>
+				</Button>
+			</div>
+		);
+	}
 	const options = item.options ?? [];
 	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
 	const execute = tool?.toolKind === "execute";

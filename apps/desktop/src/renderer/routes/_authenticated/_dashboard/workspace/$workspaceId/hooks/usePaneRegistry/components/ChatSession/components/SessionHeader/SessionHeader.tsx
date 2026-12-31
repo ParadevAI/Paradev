@@ -1,7 +1,11 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import type { StreamStatus } from "@superset/chat/client";
-import type { SessionState, SessionStatus } from "@superset/chat/protocol";
+import {
+	type SessionState,
+	type SessionStatus,
+	sessionActivityStatus,
+} from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { cn } from "@superset/ui/utils";
 import type { ReactNode } from "react";
@@ -39,7 +43,7 @@ export function SessionHeader({
 	left?: ReactNode;
 	right?: ReactNode;
 }) {
-	const status = session?.status ?? null;
+	const status = session ? sessionActivityStatus(session) : null;
 	return (
 		// Plain text rather than chips: this sits directly under the pane's own
 		// header, and two rows of badges read louder than the transcript.
