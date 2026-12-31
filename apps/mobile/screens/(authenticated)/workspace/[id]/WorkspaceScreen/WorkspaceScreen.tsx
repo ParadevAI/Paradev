@@ -1978,7 +1978,7 @@ export function WorkspaceScreen() {
 								onPendingPromptsSent={clearPendingPrompts}
 								onPromptsReturned={returnFailedPrompts}
 								onQueuePrompt={queuePrompt}
-								onReplaced={(sessionId) => void openReplacement(sessionId)}
+								onReplaced={openReplacement}
 								onStartNew={startFresh}
 								pendingPrompts={pendingPrompts}
 								onOpenPullRequests={openPullRequests}

@@ -42,7 +42,7 @@ type ChatPaneProps = Omit<
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
-	onReplaced: (sessionId: string) => void;
+	onReplaced: (sessionId: string) => Promise<void>;
 	onStartNew: (chat: { harness: string; agentConfigId?: string }) => void;
 	notice?: ChatSessionViewProps["notice"];
 };
@@ -84,7 +84,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 				});
 				if (next === sessionId) return;
 				await holdReplacement(next);
-				onReplaced(next);
+				await onReplaced(next);
 			},
 			[
 				hostUrl,
