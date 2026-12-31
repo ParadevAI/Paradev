@@ -178,6 +178,58 @@ test("a report counts for the chat it was made in, before or after the screen ch
 	});
 });
 
+test("Resume on a stopped chat is an open of its own, timed from the press", () => {
+	const { tracker, events } = track();
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(
+		pressed,
+		{ ...drawn, ...promptable, stopped: true, rowsSource: "device" },
+		2_000,
+	);
+	expect(events).toHaveLength(1);
+	tracker.report(pressed, { resumed: true }, 10_000);
+	tracker.report(pressed, { promptsHeld: true, stopped: false }, 10_010);
+	tracker.screen(pressed, { ...cloudChat, sessionId: "b" }, 12_000);
+	tracker.report(pressed, { seedReady: true, streamOpen: false }, 12_100);
+	tracker.report(pressed, { streamOpen: true }, 12_300);
+	expect(events).toHaveLength(1);
+	tracker.report(pressed, { promptsHeld: false }, 12_500);
+	tracker.leave("closed", 20_000);
+	expect(events).toHaveLength(2);
+	expect(events[1]).toMatchObject({
+		started_from: "resume",
+		first_rows_ms: 0,
+		first_rows_source: "device",
+		prompt_ready_ms: 2_500,
+		chat_stopped: false,
+		auto_resumed: false,
+		session_replaced: true,
+		left_early: false,
+	});
+});
+
+test("a chat that stops after it opened sends an event for Resume, and none for an automatic resume", () => {
+	const { tracker, events } = track();
+	tracker.screen(pressed, cloudChat, 1_050);
+	tracker.report(pressed, { ...drawn, ...promptable }, 1_300);
+	tracker.report(pressed, { promptsHeld: true }, 5_000);
+	tracker.report(pressed, { resumed: true }, 5_010);
+	tracker.report(pressed, { promptsHeld: false }, 6_000);
+	expect(events).toHaveLength(1);
+	tracker.report(pressed, { stopped: true }, 8_000);
+	tracker.report(pressed, { resumed: true }, 9_000);
+	tracker.report(pressed, { promptsHeld: true, stopped: false }, 9_010);
+	tracker.report(pressed, { promptsHeld: false, stopped: true }, 9_500);
+	expect(events).toHaveLength(2);
+	expect(events[1]).toMatchObject({
+		started_from: "resume",
+		chat_stopped: true,
+		auto_resumed: false,
+		session_replaced: false,
+		duration_ms: 500,
+	});
+});
+
 test("a stopped chat and an empty chat settle without what they cannot reach", () => {
 	const stopped = track();
 	stopped.tracker.screen(pressed, cloudChat, 1_050);

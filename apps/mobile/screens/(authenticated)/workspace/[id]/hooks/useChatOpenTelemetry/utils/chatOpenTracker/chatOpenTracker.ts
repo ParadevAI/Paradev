@@ -1,6 +1,7 @@
 import type { LoadClock } from "../../../useLoadClock";
 
-type RowsSource = "memory" | "stored" | "live";
+/** A copy kept on this phone, the cloud's stored copy, or the session itself. */
+type RowsSource = "device" | "stored" | "live";
 type LeftBy = "closed" | "switched" | "background";
 
 /** What the chat views know. A report replaces only the facts it names. */
@@ -47,7 +48,10 @@ type Milestone = (typeof MILESTONES)[number];
 
 interface ChatOpen {
 	clock: LoadClock;
-	start: Pick<LoadClock, "mark" | "startedFrom">;
+	start: {
+		mark: number;
+		startedFrom: LoadClock["startedFrom"] | "resume";
+	};
 	screen: ChatOpenScreen | null;
 	cloudStatusAtOpen: string | null;
 	created: boolean;
@@ -68,6 +72,17 @@ function newOpen(clock: LoadClock): ChatOpen {
 		progress: {},
 		reached: {},
 		sent: false,
+	};
+}
+
+/** The view stays while the session is replaced, so what it shows still counts. */
+function resumedOpen(last: ChatOpen, now: number): ChatOpen {
+	return {
+		...newOpen(last.clock),
+		start: { mark: now, startedFrom: "resume" },
+		screen: last.screen,
+		cloudStatusAtOpen: last.screen?.cloudStatus ?? null,
+		progress: { ...last.progress, stopped: undefined, resumed: undefined },
 	};
 }
 
@@ -187,7 +202,13 @@ export function createChatOpenTracker(send: (event: ChatOpenEvent) => void) {
 		},
 		report(clock: LoadClock, progress: ChatOpenProgress, now: number) {
 			const open = openOf(clock, now);
-			if (!open || open.sent) return;
+			if (!open) return;
+			// Only a person can resume a chat that shows as stopped.
+			if (open.sent && open.progress.stopped && progress.resumed) {
+				current = resumedOpen(open, now);
+				advance(current, now);
+				return;
+			}
 			const rowsSource = open.progress.rowsSource ?? progress.rowsSource;
 			open.progress = { ...open.progress, ...progress, rowsSource };
 			advance(open, now);

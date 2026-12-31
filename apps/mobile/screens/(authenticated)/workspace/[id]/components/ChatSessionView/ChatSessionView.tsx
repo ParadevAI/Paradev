@@ -291,7 +291,7 @@ export const ChatSessionView = forwardRef<
 	const items = history.items.size;
 	const storedItems = stored.snapshot?.items.size ?? null;
 	const seedReady = chat.status === "ready";
-	const ownSource = seedReady ? "live" : "memory";
+	const ownSource = seedReady ? "live" : "device";
 	const rowsSource =
 		items === 0 ? null : chat.snapshot.items.size === 0 ? "stored" : ownSource;
 	const empty =
@@ -612,18 +612,20 @@ export const ChatSessionView = forwardRef<
 		});
 	};
 
+	const { retryPrompt } = chat;
+	const shownItems = shown.items;
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
 			<ChatTranscriptRow
 				harness={harness}
 				hostUrl={hostUrl ?? undefined}
 				isLastReply={replyEnds.has(row.key)}
-				items={shown.items}
-				onDiscardPrompt={chat.discardPrompt}
+				items={shownItems}
+				onDiscardPrompt={discardPrompt}
 				onLongPressMessage={canBranch ? branchFrom : undefined}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
-				onRetryPrompt={chat.retryPrompt}
+				onRetryPrompt={retryPrompt}
 				position={positions[index] ?? "single"}
 				row={row}
 				sessionId={sessionId}
@@ -634,8 +636,9 @@ export const ChatSessionView = forwardRef<
 			sessionId,
 			harness,
 			hostUrl,
-			chat,
-			shown,
+			shownItems,
+			discardPrompt,
+			retryPrompt,
 			onRespond,
 			branchFrom,
 			canBranch,
