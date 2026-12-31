@@ -2676,6 +2676,9 @@ msgstr "エージェント設定"
 msgid "Agent settings"
 msgstr "エージェント設定"
 
+msgid "Agent unavailable"
+msgstr "エージェント利用不可"
+
 msgid "Agent usage"
 msgstr "エージェントの使用量"
 
@@ -4002,6 +4005,9 @@ msgstr "お支払いのご質問？"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "請求によりクラウドワークスペースの起動が拒否されました。プランにクラウドワークスペースが含まれていないか、組織がこの期間のクラウド使用量をすべて使い切っています。設定の請求を確認するか、デバイスでオートメーションを実行してください。"
+
+msgid "Billing restriction"
+msgstr "請求に伴う制限"
 
 msgid "Binary"
 msgstr "バイナリ"
@@ -5332,6 +5338,9 @@ msgstr "1席あたりの毎月のクラウド GB 時間"
 
 msgid "Cloud is already set up."
 msgstr "クラウドはすでに設定されています。"
+
+msgid "Cloud not ready"
+msgstr "クラウドの準備未完了"
 
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
@@ -8151,6 +8160,12 @@ msgstr "開発者"
 msgid "Development build"
 msgstr "開発ビルド"
 
+msgid "Device offline"
+msgstr "デバイスがオフライン"
+
+msgid "Device timeout"
+msgstr "デバイス応答タイムアウト"
+
 msgid "Device: {selectedLabel}"
 msgstr "デバイス: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "環境が見つかりません"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境構築、不安定なテスト、認証情報の受け渡し。2025年に無人実行を潰していた退屈な失敗要因は、モデルの進歩ではなくエンジニアリングでほぼ取り除かれます。"
+
+msgid "Environment unavailable"
+msgstr "環境利用不可"
 
 msgid "Environment Variables"
 msgstr "環境変数"
@@ -14321,6 +14339,9 @@ msgstr "一致するアイコンはありません。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "チャットとして開けるエージェントがインストールされていません"
+
+msgid "No instructions"
+msgstr "指示なし"
 
 msgid "No Internet Connection"
 msgstr "インターネット接続がありません"

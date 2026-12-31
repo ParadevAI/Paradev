@@ -2676,6 +2676,9 @@ msgstr "cài đặt agent"
 msgid "Agent settings"
 msgstr "Cài đặt agent"
 
+msgid "Agent unavailable"
+msgstr "Agent không khả dụng"
+
 msgid "Agent usage"
 msgstr "Mức sử dụng agent"
 
@@ -4002,6 +4005,9 @@ msgstr "Câu hỏi về thanh toán?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Thanh toán đã từ chối khởi động không gian làm việc trên đám mây: gói không bao gồm không gian làm việc trên đám mây, hoặc tổ chức đã dùng hết mức sử dụng đám mây của kỳ này. Xem Cài đặt, Thanh toán, hoặc chạy tự động hóa trên một thiết bị."
+
+msgid "Billing restriction"
+msgstr "Hạn chế thanh toán"
 
 msgid "Binary"
 msgstr "Nhị phân"
@@ -5332,6 +5338,9 @@ msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
 msgid "Cloud is already set up."
 msgstr "Cloud đã được thiết lập."
+
+msgid "Cloud not ready"
+msgstr "Đám mây chưa sẵn sàng"
 
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
@@ -8151,6 +8160,12 @@ msgstr "Lập trình viên"
 msgid "Development build"
 msgstr "Bản dựng phát triển"
 
+msgid "Device offline"
+msgstr "Thiết bị ngoại tuyến"
+
+msgid "Device timeout"
+msgstr "Hết thời gian chờ thiết bị"
+
 msgid "Device: {selectedLabel}"
 msgstr "Thiết bị: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Không tìm thấy environment"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Thiết lập môi trường, test chập chờn và việc đấu nối thông tin đăng nhập, những kiểu hỏng buồn tẻ đã giết các lần chạy không giám sát năm 2025, phần lớn được xử lý bằng kỹ thuật chứ không phải bằng mô hình."
+
+msgid "Environment unavailable"
+msgstr "Môi trường không khả dụng"
 
 msgid "Environment Variables"
 msgstr "Biến môi trường"
@@ -14321,6 +14339,9 @@ msgstr "Không có biểu tượng phù hợp."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Không có tác tử nào đã cài có thể mở dưới dạng chat"
+
+msgid "No instructions"
+msgstr "Không có chỉ dẫn"
 
 msgid "No Internet Connection"
 msgstr "Không có kết nối internet"

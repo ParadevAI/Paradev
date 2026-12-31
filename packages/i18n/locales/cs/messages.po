@@ -2676,6 +2676,9 @@ msgstr "nastavení agenta"
 msgid "Agent settings"
 msgstr "Nastavení agentů"
 
+msgid "Agent unavailable"
+msgstr "Agent není dostupný"
+
 msgid "Agent usage"
 msgstr "Využití agentů"
 
@@ -4002,6 +4005,9 @@ msgstr "Dotazy k fakturaci?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Fakturace odmítla spustit cloudový pracovní prostor: plán nezahrnuje cloudové pracovní prostory, nebo organizace v tomto období vyčerpala veškeré využití cloudu. Podívejte se do Nastavení, Fakturace, nebo spusťte automatizaci na zařízení."
+
+msgid "Billing restriction"
+msgstr "Omezení fakturace"
 
 msgid "Binary"
 msgstr "Binární"
@@ -5332,6 +5338,9 @@ msgstr "Cloudové GB-hodiny na místo měsíčně"
 
 msgid "Cloud is already set up."
 msgstr "Cloud je už nastavený."
+
+msgid "Cloud not ready"
+msgstr "Cloud není připraven"
 
 msgid "Cloud sandboxes"
 msgstr "Cloudové sandboxy"
@@ -8151,6 +8160,12 @@ msgstr "Vývojáři"
 msgid "Development build"
 msgstr "Vývojové sestavení"
 
+msgid "Device offline"
+msgstr "Zařízení offline"
+
+msgid "Device timeout"
+msgstr "Časový limit zařízení vypršel"
+
 msgid "Device: {selectedLabel}"
 msgstr "Zařízení: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Prostředí nebylo nalezeno"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Příprava prostředí, nestabilní testy a rozvody přihlašovacích údajů — nudné příčiny selhání, které v roce 2025 zabíjely běhy bez dozoru — se většinou vyřeší inženýrsky, ne modelem."
+
+msgid "Environment unavailable"
+msgstr "Prostředí není dostupné"
 
 msgid "Environment Variables"
 msgstr "Proměnné prostředí"
@@ -14321,6 +14339,9 @@ msgstr "Žádné ikony neodpovídají."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Žádného nainstalovaného agenta nelze otevřít jako chat"
+
+msgid "No instructions"
+msgstr "Chybí pokyny"
 
 msgid "No Internet Connection"
 msgstr "Bez připojení k internetu"

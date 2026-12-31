@@ -2676,6 +2676,9 @@ msgstr "ajan ayarları"
 msgid "Agent settings"
 msgstr "Ajan ayarları"
 
+msgid "Agent unavailable"
+msgstr "Ajan kullanılamıyor"
+
 msgid "Agent usage"
 msgstr "Ajan kullanımı"
 
@@ -4002,6 +4005,9 @@ msgstr "Fatura sorunuz mu var?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: plan bulut çalışma alanlarını içermiyor veya kuruluş bu dönemdeki tüm bulut kullanımını tüketti. Ayarlar, Faturalandırma bölümüne bakın veya otomasyonu bir cihazda çalıştırın."
+
+msgid "Billing restriction"
+msgstr "Faturalandırma kısıtlaması"
 
 msgid "Binary"
 msgstr "İkili"
@@ -5332,6 +5338,9 @@ msgstr "Koltuk başına aylık bulut GB-saat"
 
 msgid "Cloud is already set up."
 msgstr "Bulut zaten ayarlandı."
+
+msgid "Cloud not ready"
+msgstr "Bulut hazır değil"
 
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
@@ -8151,6 +8160,12 @@ msgstr "Geliştiriciler"
 msgid "Development build"
 msgstr "Geliştirme derlemesi"
 
+msgid "Device offline"
+msgstr "Cihaz çevrimdışı"
+
+msgid "Device timeout"
+msgstr "Cihaz zaman aşımı"
+
 msgid "Device: {selectedLabel}"
 msgstr "Cihaz: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Ortam bulunamadı"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Ortam kurulumu, kararsız testler ve kimlik bilgisi tesisatı, yani 2025'te gözetimsiz çalıştırmaları öldüren sıkıcı hata biçimleri, modelleyerek değil mühendislikle büyük ölçüde ortadan kaldırılır."
+
+msgid "Environment unavailable"
+msgstr "Ortam kullanılamıyor"
 
 msgid "Environment Variables"
 msgstr "Ortam değişkenleri"
@@ -14321,6 +14339,9 @@ msgstr "Eşleşen simge yok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Yüklü hiçbir ajan sohbet olarak açılamıyor"
+
+msgid "No instructions"
+msgstr "Talimat yok"
 
 msgid "No Internet Connection"
 msgstr "İnternet bağlantısı yok"

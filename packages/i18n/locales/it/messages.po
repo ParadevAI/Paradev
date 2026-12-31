@@ -2676,6 +2676,9 @@ msgstr "impostazioni dell'agente"
 msgid "Agent settings"
 msgstr "Impostazioni agenti"
 
+msgid "Agent unavailable"
+msgstr "Agente non disponibile"
+
 msgid "Agent usage"
 msgstr "Utilizzo degli agenti"
 
@@ -4002,6 +4005,9 @@ msgstr "Domande sulla fatturazione?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "La fatturazione ha rifiutato di avviare un workspace cloud: il piano non include i workspace cloud, oppure l'organizzazione ha usato tutto il suo utilizzo cloud per questo periodo. Controlla Impostazioni, Fatturazione, oppure esegui l'automazione su un dispositivo."
+
+msgid "Billing restriction"
+msgstr "Limite di fatturazione"
 
 msgid "Binary"
 msgstr "Binario"
@@ -5332,6 +5338,9 @@ msgstr "GB-ore cloud per postazione al mese"
 
 msgid "Cloud is already set up."
 msgstr "Il cloud è già configurato."
+
+msgid "Cloud not ready"
+msgstr "Cloud non pronto"
 
 msgid "Cloud sandboxes"
 msgstr "Sandbox nel cloud"
@@ -8151,6 +8160,12 @@ msgstr "Sviluppatori"
 msgid "Development build"
 msgstr "Build di sviluppo"
 
+msgid "Device offline"
+msgstr "Dispositivo offline"
+
+msgid "Device timeout"
+msgstr "Timeout del dispositivo"
+
 msgid "Device: {selectedLabel}"
 msgstr "Dispositivo: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Ambiente non trovato"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "La preparazione dell'ambiente, i test instabili e la gestione delle credenziali, le noiose cause di fallimento che uccidevano le esecuzioni non presidiate nel 2025, vengono per lo più risolte con l'ingegneria più che con i modelli."
+
+msgid "Environment unavailable"
+msgstr "Ambiente non disponibile"
 
 msgid "Environment Variables"
 msgstr "Variabili d'ambiente"
@@ -14321,6 +14339,9 @@ msgstr "Nessuna icona corrisponde."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Nessun agente installato può essere aperto come chat"
+
+msgid "No instructions"
+msgstr "Nessuna istruzione"
 
 msgid "No Internet Connection"
 msgstr "Nessuna connessione a internet"

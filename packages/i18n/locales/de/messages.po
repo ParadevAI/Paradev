@@ -2676,6 +2676,9 @@ msgstr "Agenten-Einstellungen"
 msgid "Agent settings"
 msgstr "Agenten-Einstellungen"
 
+msgid "Agent unavailable"
+msgstr "Agent nicht verfügbar"
+
 msgid "Agent usage"
 msgstr "Agent-Nutzung"
 
@@ -4002,6 +4005,9 @@ msgstr "Fragen zur Abrechnung?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Die Abrechnung hat den Start eines Cloud-Workspaces abgelehnt: Der Plan enthält keine Cloud-Workspaces, oder die Organisation hat in diesem Zeitraum ihre gesamte Cloud-Nutzung verbraucht. Sehen Sie in Einstellungen, Abrechnung nach, oder führen Sie die Automatisierung auf einem Gerät aus."
+
+msgid "Billing restriction"
+msgstr "Abrechnungsbeschränkung"
 
 msgid "Binary"
 msgstr "Binär"
@@ -5332,6 +5338,9 @@ msgstr "Cloud-GB-Stunden pro Platz und Monat"
 
 msgid "Cloud is already set up."
 msgstr "Die Cloud ist bereits eingerichtet."
+
+msgid "Cloud not ready"
+msgstr "Cloud nicht bereit"
 
 msgid "Cloud sandboxes"
 msgstr "Cloud-Sandboxes"
@@ -8151,6 +8160,12 @@ msgstr "Entwickler"
 msgid "Development build"
 msgstr "Entwicklungs-Build"
 
+msgid "Device offline"
+msgstr "Gerät offline"
+
+msgid "Device timeout"
+msgstr "Zeitüberschreitung beim Gerät"
+
 msgid "Device: {selectedLabel}"
 msgstr "Gerät: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Umgebung nicht gefunden"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Umgebungs-Setup, flaky Tests und Zugangsdaten-Verkabelung — die langweiligen Fehlerquellen, die 2025 unbeaufsichtigte Läufe zerlegt haben — werden größtenteils wegkonstruiert statt wegmodelliert."
+
+msgid "Environment unavailable"
+msgstr "Umgebung nicht verfügbar"
 
 msgid "Environment Variables"
 msgstr "Umgebungsvariablen"
@@ -14321,6 +14339,9 @@ msgstr "Keine passenden Symbole."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Kein installierter Agent kann als Chat geöffnet werden"
+
+msgid "No instructions"
+msgstr "Keine Anweisungen"
 
 msgid "No Internet Connection"
 msgstr "Keine Internetverbindung"

@@ -2676,6 +2676,9 @@ msgstr "代理程式設定"
 msgid "Agent settings"
 msgstr "代理程式設定"
 
+msgid "Agent unavailable"
+msgstr "代理程式無法使用"
+
 msgid "Agent usage"
 msgstr "代理程式用量"
 
@@ -4002,6 +4005,9 @@ msgstr "帳單問題？"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "帳單拒絕啟動雲端工作區：方案不包含雲端工作區，或組織已用完本週期的全部雲端用量。請查看設定的帳單，或在裝置上執行此自動化。"
+
+msgid "Billing restriction"
+msgstr "計費限制"
 
 msgid "Binary"
 msgstr "二進位"
@@ -5332,6 +5338,9 @@ msgstr "每席位每月雲端 GB 小時"
 
 msgid "Cloud is already set up."
 msgstr "雲端已設定完成。"
+
+msgid "Cloud not ready"
+msgstr "雲端尚未就緒"
 
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
@@ -8151,6 +8160,12 @@ msgstr "開發者"
 msgid "Development build"
 msgstr "開發版本"
 
+msgid "Device offline"
+msgstr "裝置離線"
+
+msgid "Device timeout"
+msgstr "裝置回應逾時"
+
 msgid "Device: {selectedLabel}"
 msgstr "裝置：{selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "找不到環境"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境搭建、不穩定的測試、憑證串聯，這些在2025年讓無人值守執行折戟的無聊失敗模式，大多是被工程手段消除的，而不是被模型消除的。"
+
+msgid "Environment unavailable"
+msgstr "環境無法使用"
 
 msgid "Environment Variables"
 msgstr "環境變數"
@@ -14321,6 +14339,9 @@ msgstr "沒有符合的圖示。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "沒有已安裝的代理程式可以聊天形式開啟"
+
+msgid "No instructions"
+msgstr "未設定指示"
 
 msgid "No Internet Connection"
 msgstr "無網路連線"

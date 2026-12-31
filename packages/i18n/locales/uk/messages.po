@@ -2670,6 +2670,9 @@ msgstr "налаштування агента"
 msgid "Agent settings"
 msgstr "Налаштування агентів"
 
+msgid "Agent unavailable"
+msgstr "Агент недоступний"
+
 msgid "Agent usage"
 msgstr "Використання агентів"
 
@@ -3996,6 +3999,9 @@ msgstr "Питання щодо оплати?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не дозволила запустити хмарний робочий простір: тариф не містить хмарних робочих просторів, або організація використала все хмарне використання за цей період. Перегляньте Налаштування, Оплата або запустіть автоматизацію на пристрої."
+
+msgid "Billing restriction"
+msgstr "Обмеження оплати"
 
 msgid "Binary"
 msgstr "Двійковий"
@@ -5326,6 +5332,9 @@ msgstr "Хмарні ГБ-години на місце щомісяця"
 
 msgid "Cloud is already set up."
 msgstr "Хмару вже налаштовано."
+
+msgid "Cloud not ready"
+msgstr "Хмара не готова"
 
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
@@ -8145,6 +8154,12 @@ msgstr "Розробники"
 msgid "Development build"
 msgstr "Збірка для розробки"
 
+msgid "Device offline"
+msgstr "Пристрій не в мережі"
+
+msgid "Device timeout"
+msgstr "Час очікування пристрою вичерпано"
+
 msgid "Device: {selectedLabel}"
 msgstr "Пристрій: {selectedLabel}"
 
@@ -8989,6 +9004,9 @@ msgstr "Середовище не знайдено"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Налаштування середовища, нестабільні тести та морока з обліковими даними, нудні причини збоїв, що зривали автономні запуски у 2025-му, здебільшого усунено інженерними засобами, а не моделлю."
+
+msgid "Environment unavailable"
+msgstr "Середовище недоступне"
 
 msgid "Environment Variables"
 msgstr "Змінні середовища"
@@ -14315,6 +14333,9 @@ msgstr "Немає відповідних значків."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Жодного встановленого агента не можна відкрити як чат"
+
+msgid "No instructions"
+msgstr "Немає інструкцій"
 
 msgid "No Internet Connection"
 msgstr "Немає підключення до інтернету"

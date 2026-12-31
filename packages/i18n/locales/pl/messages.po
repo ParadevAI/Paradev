@@ -2676,6 +2676,9 @@ msgstr "ustawienia agenta"
 msgid "Agent settings"
 msgstr "Ustawienia agentów"
 
+msgid "Agent unavailable"
+msgstr "Agent niedostępny"
+
 msgid "Agent usage"
 msgstr "Zużycie agentów"
 
@@ -4002,6 +4005,9 @@ msgstr "Pytania o płatności?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Rozliczenia odmówiły uruchomienia chmurowej przestrzeni roboczej: plan nie obejmuje chmurowych przestrzeni roboczych albo organizacja wykorzystała całe użycie chmury w tym okresie. Sprawdź Ustawienia, Rozliczenia albo uruchom automatyzację na urządzeniu."
+
+msgid "Billing restriction"
+msgstr "Ograniczenie rozliczeń"
 
 msgid "Binary"
 msgstr "Binarny"
@@ -5332,6 +5338,9 @@ msgstr "GB-godziny w chmurze na miejsce miesięcznie"
 
 msgid "Cloud is already set up."
 msgstr "Chmura jest już skonfigurowana."
+
+msgid "Cloud not ready"
+msgstr "Chmura nie jest gotowa"
 
 msgid "Cloud sandboxes"
 msgstr "Piaskownice w chmurze"
@@ -8151,6 +8160,12 @@ msgstr "Programiści"
 msgid "Development build"
 msgstr "Kompilacja deweloperska"
 
+msgid "Device offline"
+msgstr "Urządzenie offline"
+
+msgid "Device timeout"
+msgstr "Limit czasu urządzenia"
+
 msgid "Device: {selectedLabel}"
 msgstr "Urządzenie: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Nie znaleziono środowiska"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Konfiguracja środowiska, niestabilne testy i hydraulika poświadczeń — nudne tryby awarii, które zabijały uruchomienia bez nadzoru w 2025 — zostają w większości rozwiązane inżyniersko, a nie modelowo."
+
+msgid "Environment unavailable"
+msgstr "Środowisko niedostępne"
 
 msgid "Environment Variables"
 msgstr "Zmienne środowiskowe"
@@ -14321,6 +14339,9 @@ msgstr "Brak pasujących ikon."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Żaden zainstalowany agent nie może zostać otwarty jako czat"
+
+msgid "No instructions"
+msgstr "Brak instrukcji"
 
 msgid "No Internet Connection"
 msgstr "Brak połączenia z internetem"

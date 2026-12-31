@@ -2676,6 +2676,9 @@ msgstr "agentinstellingen"
 msgid "Agent settings"
 msgstr "Agentinstellingen"
 
+msgid "Agent unavailable"
+msgstr "Agent niet beschikbaar"
+
 msgid "Agent usage"
 msgstr "Agentgebruik"
 
@@ -4002,6 +4005,9 @@ msgstr "Vragen over facturering?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Facturering weigerde een cloudwerkruimte te starten: het abonnement bevat geen cloudwerkruimtes, of de organisatie heeft al haar cloudgebruik voor deze periode verbruikt. Bekijk Instellingen, Facturering, of voer de automatisering uit op een apparaat."
+
+msgid "Billing restriction"
+msgstr "Factureringsbeperking"
 
 msgid "Binary"
 msgstr "Binair"
@@ -5332,6 +5338,9 @@ msgstr "Cloud-GB-uren per gebruiker per maand"
 
 msgid "Cloud is already set up."
 msgstr "De cloud is al ingesteld."
+
+msgid "Cloud not ready"
+msgstr "Cloud niet gereed"
 
 msgid "Cloud sandboxes"
 msgstr "Cloudsandboxen"
@@ -8151,6 +8160,12 @@ msgstr "Ontwikkelaars"
 msgid "Development build"
 msgstr "Ontwikkelbuild"
 
+msgid "Device offline"
+msgstr "Apparaat offline"
+
+msgid "Device timeout"
+msgstr "Time-out van apparaat"
+
 msgid "Device: {selectedLabel}"
 msgstr "Apparaat: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Omgeving niet gevonden"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Omgevingsopzet, flaky tests en credential-geknutsel — de saaie faalvormen die onbewaakte runs in 2025 om zeep hielpen — zijn grotendeels weggewerkt met engineering in plaats van met modellen."
+
+msgid "Environment unavailable"
+msgstr "Omgeving niet beschikbaar"
 
 msgid "Environment Variables"
 msgstr "Omgevingsvariabelen"
@@ -14321,6 +14339,9 @@ msgstr "Geen pictogrammen gevonden."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Geen geïnstalleerde agent kan als chat worden geopend"
+
+msgid "No instructions"
+msgstr "Geen instructies"
 
 msgid "No Internet Connection"
 msgstr "Geen internetverbinding"

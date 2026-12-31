@@ -2676,6 +2676,9 @@ msgstr "pengaturan agen"
 msgid "Agent settings"
 msgstr "Pengaturan agen"
 
+msgid "Agent unavailable"
+msgstr "Agen tidak tersedia"
+
 msgid "Agent usage"
 msgstr "Penggunaan agen"
 
@@ -4002,6 +4005,9 @@ msgstr "Pertanyaan tagihan?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Penagihan menolak memulai workspace cloud: paket tidak menyertakan workspace cloud, atau organisasi telah memakai seluruh penggunaan cloud untuk periode ini. Lihat Pengaturan, Penagihan, atau jalankan otomatisasi di perangkat."
+
+msgid "Billing restriction"
+msgstr "Batasan penagihan"
 
 msgid "Binary"
 msgstr "Biner"
@@ -5332,6 +5338,9 @@ msgstr "GB-jam cloud per kursi setiap bulan"
 
 msgid "Cloud is already set up."
 msgstr "Cloud sudah disiapkan."
+
+msgid "Cloud not ready"
+msgstr "Cloud belum siap"
 
 msgid "Cloud sandboxes"
 msgstr "Sandbox cloud"
@@ -8151,6 +8160,12 @@ msgstr "Developer"
 msgid "Development build"
 msgstr "Build pengembangan"
 
+msgid "Device offline"
+msgstr "Perangkat luring"
+
+msgid "Device timeout"
+msgstr "Waktu respons perangkat habis"
+
 msgid "Device: {selectedLabel}"
 msgstr "Perangkat: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Environment tidak ditemukan"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Penyiapan environment, tes flaky, dan urusan kredensial — mode kegagalan membosankan yang mematikan run tanpa pengawasan pada 2025 — sebagian besar diselesaikan lewat rekayasa, bukan lewat model."
+
+msgid "Environment unavailable"
+msgstr "Lingkungan tidak tersedia"
 
 msgid "Environment Variables"
 msgstr "Variabel Environment"
@@ -14321,6 +14339,9 @@ msgstr "Tidak ada ikon yang cocok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Tidak ada agen terpasang yang bisa dibuka sebagai chat"
+
+msgid "No instructions"
+msgstr "Tanpa instruksi"
 
 msgid "No Internet Connection"
 msgstr "Tidak Ada Koneksi Internet"

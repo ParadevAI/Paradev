@@ -2676,6 +2676,9 @@ msgstr "agent settings"
 msgid "Agent settings"
 msgstr "Agent settings"
 
+msgid "Agent unavailable"
+msgstr "Agent unavailable"
+
 msgid "Agent usage"
 msgstr "Agent usage"
 
@@ -4002,6 +4005,9 @@ msgstr "Billing questions?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
+
+msgid "Billing restriction"
+msgstr "Billing restriction"
 
 msgid "Binary"
 msgstr "Binary"
@@ -5332,6 +5338,9 @@ msgstr "Cloud GB-hours per seat each month"
 
 msgid "Cloud is already set up."
 msgstr "Cloud is already set up."
+
+msgid "Cloud not ready"
+msgstr "Cloud not ready"
 
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
@@ -8151,6 +8160,12 @@ msgstr "Developers"
 msgid "Development build"
 msgstr "Development build"
 
+msgid "Device offline"
+msgstr "Device offline"
+
+msgid "Device timeout"
+msgstr "Device timeout"
+
 msgid "Device: {selectedLabel}"
 msgstr "Device: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Environment not found"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
+
+msgid "Environment unavailable"
+msgstr "Environment unavailable"
 
 msgid "Environment Variables"
 msgstr "Environment Variables"
@@ -14321,6 +14339,9 @@ msgstr "No icons match."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "No installed agent can be opened as a chat"
+
+msgid "No instructions"
+msgstr "No instructions"
 
 msgid "No Internet Connection"
 msgstr "No Internet Connection"

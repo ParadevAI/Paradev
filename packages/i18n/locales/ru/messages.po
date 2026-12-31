@@ -2676,6 +2676,9 @@ msgstr "настройки агента"
 msgid "Agent settings"
 msgstr "Настройки агентов"
 
+msgid "Agent unavailable"
+msgstr "Агент недоступен"
+
 msgid "Agent usage"
 msgstr "Использование агентов"
 
@@ -4002,6 +4005,9 @@ msgstr "Вопросы об оплате?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не позволила запустить облачное рабочее пространство: план не включает облачные рабочие пространства, или организация израсходовала всё облачное использование за этот период. Откройте Настройки, Оплата или запустите автоматизацию на устройстве."
+
+msgid "Billing restriction"
+msgstr "Ограничение по оплате"
 
 msgid "Binary"
 msgstr "Бинарный"
@@ -5332,6 +5338,9 @@ msgstr "Облачные ГБ-часы на место в месяц"
 
 msgid "Cloud is already set up."
 msgstr "Облако уже настроено."
+
+msgid "Cloud not ready"
+msgstr "Облако не готово"
 
 msgid "Cloud sandboxes"
 msgstr "Облачные песочницы"
@@ -8151,6 +8160,12 @@ msgstr "Разработчики"
 msgid "Development build"
 msgstr "Сборка для разработки"
 
+msgid "Device offline"
+msgstr "Устройство не в сети"
+
+msgid "Device timeout"
+msgstr "Тайм-аут устройства"
+
 msgid "Device: {selectedLabel}"
 msgstr "Устройство: {selectedLabel}"
 
@@ -8995,6 +9010,9 @@ msgstr "Окружение не найдено"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Настройка окружения, нестабильные тесты и возня с учётными данными — скучные режимы отказа, которые убивали автономные прогоны в 2025-м, — по большей части решены инженерно, а не моделью."
+
+msgid "Environment unavailable"
+msgstr "Среда недоступна"
 
 msgid "Environment Variables"
 msgstr "Переменные окружения"
@@ -14321,6 +14339,9 @@ msgstr "Нет подходящих значков."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Ни один установленный агент нельзя открыть как чат"
+
+msgid "No instructions"
+msgstr "Нет инструкций"
 
 msgid "No Internet Connection"
 msgstr "Нет подключения к интернету"
