@@ -5,13 +5,15 @@ import {
 	type StoredItem,
 	type TurnGroup,
 } from "@superset/chat/core";
-import type { Item, TurnError } from "@superset/chat/protocol";
+import type { Item, Turn, TurnError } from "@superset/chat/protocol";
 import {
 	chatRows,
 	groupActivity,
 	groupPositions,
 	lastReplyKeys,
 } from "./chatRows";
+
+const LIVE = { awaitingBackground: false, live: true };
 
 const turn = (id: string, status: "running" | "completed") => ({
 	id,
@@ -37,9 +39,13 @@ const outbox = (clientId: string): OutboxEntry => ({
 });
 
 describe("chatRows", () => {
-	test("only a blocking question replaces the working line", () => {
-		const rows = (...questions: boolean[]) =>
-			chatRows(
+	test("the working line says whether the turn works, waits on the user or on background work", () => {
+		const working = (
+			questions: boolean[],
+			awaitingBackground = false,
+			live = true,
+		) => {
+			const row = chatRows(
 				[
 					{
 						turn: turn("t1", "running"),
@@ -59,10 +65,49 @@ describe("chatRows", () => {
 					},
 				],
 				[],
-			).map((row) => row.kind);
-		expect(rows(true)).toEqual(["item", "working"]);
-		expect(rows(false)).toEqual(["item"]);
-		expect(rows(false, true)).toEqual(["item", "item"]);
+				{ awaitingBackground, live },
+			).at(-1);
+			return row?.kind === "working" ? row.working : null;
+		};
+		const state = (phase: string, inputRequested = false, live = true) => ({
+			startedAtMs: 1,
+			live,
+			phase,
+			inputRequested,
+		});
+		expect(working([])).toEqual(state("working"));
+		expect(working([true])).toEqual(state("working", true));
+		expect(working([false, true])).toEqual(state("input"));
+		expect(working([], true)).toEqual(state("background"));
+		expect(working([false], true)).toEqual(state("input"));
+		expect(working([], false, false)).toEqual(state("working", false, false));
+	});
+
+	test("a finished turn ends with how long it took", () => {
+		const end = (over: Partial<Turn>) =>
+			chatRows(
+				[
+					{
+						turn: { ...turn("t1", "completed"), ...over },
+						turnId: "t1",
+						entries: [],
+					},
+				],
+				[],
+				LIVE,
+			);
+		expect(end({ completedAtMs: 8001 })).toEqual([
+			{ kind: "turn_end", key: "end:t1", durationMs: 8000, stopped: false },
+		]);
+		expect(end({ completedAtMs: 900 })).toEqual([]);
+		expect(end({})).toEqual([]);
+		expect(
+			end({
+				status: "failed",
+				completedAtMs: 8001,
+				error: { message: "Internal error" },
+			}).map((row) => row.kind),
+		).toEqual(["turn_end", "turn_status"]);
 	});
 
 	test("an echoed prompt replaces its outbox bubble under the same key", () => {
@@ -73,7 +118,11 @@ describe("chatRows", () => {
 				entries: [{ kind: "item", item: user("u1", "client-1") }],
 			},
 		];
-		const rows = chatRows(groups, [outbox("client-1"), outbox("client-2")]);
+		const rows = chatRows(
+			groups,
+			[outbox("client-1"), outbox("client-2")],
+			LIVE,
+		);
 		expect(rows.map((row) => [row.kind, row.key])).toEqual([
 			["item", "client-1"],
 			["outbox", "client-2"],
@@ -93,7 +142,7 @@ describe("chatRows", () => {
 				entries: [{ kind: "item", item: user("u2", "shared") }],
 			},
 		];
-		expect(chatRows(groups, []).map((row) => row.key)).toEqual([
+		expect(chatRows(groups, [], LIVE).map((row) => row.key)).toEqual([
 			"shared",
 			"u2",
 		]);
@@ -107,7 +156,7 @@ describe("chatRows", () => {
 				entries: [{ kind: "item", item: user("u1", "client-1") }],
 			},
 		];
-		expect(chatRows(groups, []).at(-1)?.kind).toBe("working");
+		expect(chatRows(groups, [], LIVE).at(-1)?.kind).toBe("working");
 	});
 
 	test("a streaming reply keeps the working line under it until the turn ends", () => {
@@ -124,7 +173,7 @@ describe("chatRows", () => {
 				entries: [{ kind: "item", item: reply }],
 			},
 		] as unknown as TurnGroup[];
-		expect(chatRows(groups, []).map((row) => row.kind)).toEqual([
+		expect(chatRows(groups, [], LIVE).map((row) => row.kind)).toEqual([
 			"item",
 			"working",
 		]);
@@ -152,16 +201,23 @@ describe("chatRows", () => {
 				],
 			},
 		];
-		expect(chatRows(groups, []).map((row) => [row.kind, row.key])).toEqual([
+		expect(
+			chatRows(groups, [], LIVE).map((row) => [row.kind, row.key]),
+		).toEqual([
 			["turn_status", "stop:s1"],
 			["item", "client-1"],
 		]);
 	});
 
 	test("a stopped turn whose stop the agent recorded says so once", () => {
-		const groups: TurnGroup[] = [
+		const groups = (completedAtMs?: number): TurnGroup[] => [
 			{
-				turn: { id: "t1", status: "interrupted", startedAtMs: 1 },
+				turn: {
+					id: "t1",
+					status: "interrupted",
+					startedAtMs: 1,
+					completedAtMs,
+				},
 				turnId: "t1",
 				entries: [
 					{ kind: "item", item: user("u1", "client-1") },
@@ -180,9 +236,10 @@ describe("chatRows", () => {
 				],
 			},
 		];
-		expect(
-			chatRows(groups, []).filter((row) => row.kind === "turn_status"),
-		).toHaveLength(1);
+		const kinds = (completedAtMs?: number) =>
+			chatRows(groups(completedAtMs), [], LIVE).map((row) => row.kind);
+		expect(kinds()).toEqual(["item", "turn_status"]);
+		expect(kinds(8001)).toEqual(["item", "turn_end"]);
 	});
 });
 
@@ -205,7 +262,7 @@ describe("a turn that ended without the user", () => {
 			turnId: "t1",
 			entries: [notice(error.message)],
 		};
-		expect(chatRows([failed], []).map((row) => row.kind)).toEqual([
+		expect(chatRows([failed], [], LIVE).map((row) => row.kind)).toEqual([
 			"turn_status",
 		]);
 		const retry: TurnGroup = {
@@ -213,18 +270,19 @@ describe("a turn that ended without the user", () => {
 			turnId: "t2",
 			entries: [{ kind: "item", item: user("u2", "client-2") }],
 		};
-		expect(chatRows([failed, retry], []).map((row) => row.kind)).toEqual([
+		expect(chatRows([failed, retry], [], LIVE).map((row) => row.kind)).toEqual([
 			"item",
 		]);
 	});
 
-	test("a turn Paradev's shutdown paused reads as paused, once, without the red notice", () => {
+	test("a turn Paradev's shutdown paused reads as paused, once, without the red notice or a duration", () => {
 		const groups: TurnGroup[] = [
 			{
 				turn: {
 					id: "t1",
 					status: "interrupted",
 					startedAtMs: 1,
+					completedAtMs: 36_120_001,
 					error: {
 						message: "Commands the agent was running were stopped.",
 						kind: "host_stopped",
@@ -238,7 +296,7 @@ describe("a turn that ended without the user", () => {
 			},
 		];
 		expect(
-			chatRows(groups, []).map((row) =>
+			chatRows(groups, [], LIVE).map((row) =>
 				row.kind === "turn_status" ? row.status : row.kind,
 			),
 		).toEqual(["item", "paused"]);
@@ -257,6 +315,7 @@ describe("a turn that ended without the user", () => {
 					},
 				],
 				[],
+				LIVE,
 			).map((row) => (row.kind === "turn_status" ? row.status : row.kind));
 
 		expect(statusOf({ message: limit, kind: "usage_limit" })).toEqual([
@@ -286,7 +345,7 @@ describe("a turn that ended without the user", () => {
 				entries: [notice("The agent exited\nexit code 1")],
 			},
 		];
-		expect(chatRows(groups, [])).toEqual([
+		expect(chatRows(groups, [], LIVE)).toEqual([
 			{
 				kind: "turn_status",
 				key: "status:t1",
@@ -337,7 +396,7 @@ describe("groupPositions", () => {
 				],
 			} as unknown as TurnGroup,
 		];
-		expect(groupPositions(chatRows(groups, []))).toEqual([
+		expect(groupPositions(chatRows(groups, [], LIVE))).toEqual([
 			"first",
 			"last",
 			"single",
@@ -382,6 +441,28 @@ describe("groupActivity", () => {
 				message("m3"),
 			]),
 		).toEqual(["u1", "activity:r1", "m2", "activity:r3", "u2", "m3"]);
+	});
+
+	test("a live step takes the working line, and a waiting turn keeps its own", () => {
+		const live = {
+			kind: "item" as const,
+			key: "tool",
+			item: { id: "tool", kind: "tool_call", status: "running" },
+		};
+		const working = (phase: string) => ({
+			kind: "working" as const,
+			key: "working",
+			working: { startedAtMs: 1, live: true, phase, inputRequested: false },
+		});
+		expect(keys([live, working("working")])).toEqual(["activity:tool"]);
+		expect(keys([live, working("background")])).toEqual([
+			"activity:tool",
+			"working",
+		]);
+		expect(keys([reasoning("r1"), working("working")])).toEqual([
+			"activity:r1",
+			"working",
+		]);
 	});
 
 	test("messages with no steps between them stay on screen", () => {
@@ -436,7 +517,7 @@ describe("subagent approvals", () => {
 			},
 			{ nestChildItems: true },
 		);
-		const rows = groupActivity(chatRows(groups, []));
+		const rows = groupActivity(chatRows(groups, [], LIVE));
 		expect(
 			rows.some(
 				(row) =>

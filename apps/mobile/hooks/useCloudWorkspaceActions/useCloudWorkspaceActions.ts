@@ -5,15 +5,22 @@ import {
 	type CloudWorkspaceRow,
 	getCloudWorkspacesQueryKey,
 } from "@/hooks/useCloudWorkspaces";
+import { SANDBOX_WAKE_QUERY_KEY } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import { clearSandboxAccess } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
-import { beginCloudMove, endCloudMove } from "./pendingCloudMoves";
+import {
+	beginCloudMove,
+	endCloudMove,
+	withPendingCloudMoves,
+} from "./pendingCloudMoves";
 
 const LIST_KEY = ["cloud", "cloudWorkspace", "list"];
+/** A restart answers only when the box is up; it must not hold a batch. */
+const ALONE = { context: { skipBatch: true } };
 
 /**
- * Rename, archive and unarchive for cloud workspaces go to the API, not the
+ * Every change to a cloud workspace goes to the API, not the
  * sandbox: the cloud row owns the name (the sandbox's copy is scratch), and the
  * API is what stops the sandbox and later deletes it.
  */
@@ -101,5 +108,70 @@ export function useCloudWorkspaceActions() {
 		[invalidate, move, queryClient],
 	);
 
-	return { rename, archive, unarchive };
+	/** A failed row can only start again from the archive, which keeps its name, base branch and drive. */
+	const retry = useCallback(
+		async (id: string) => {
+			await queryClient.cancelQueries({ queryKey: LIST_KEY });
+			const key = getCloudWorkspacesQueryKey(organizationId);
+			const row = queryClient
+				.getQueryData<CloudWorkspaceRow[]>(key)
+				?.find((candidate) => candidate.id === id);
+			if (row) {
+				const starting: CloudWorkspaceRow = {
+					...row,
+					status: "provisioning",
+					failureReason: null,
+					failedAt: null,
+				};
+				beginCloudMove("active", starting);
+				queryClient.setQueryData<CloudWorkspaceRow[]>(
+					key,
+					(rows) => rows && withPendingCloudMoves("active", rows),
+				);
+			}
+			try {
+				await apiClient.cloudWorkspace.delete.mutate({ id });
+				clearSandboxAccess(id);
+				await apiClient.cloudWorkspace.unarchive.mutate({ id });
+			} finally {
+				endCloudMove(id);
+				await invalidate();
+			}
+		},
+		[invalidate, organizationId, queryClient],
+	);
+
+	const sleep = useCallback(
+		async (id: string) => {
+			try {
+				await apiClient.cloudWorkspace.sleep.mutate({ id }, ALONE);
+			} finally {
+				await invalidate();
+			}
+		},
+		[invalidate],
+	);
+
+	/** The box can come back on a new address; the open workspace asks for it. */
+	const refreshAccess = useCallback(
+		(id: string) =>
+			queryClient.invalidateQueries({
+				queryKey: [...SANDBOX_WAKE_QUERY_KEY, id],
+			}),
+		[queryClient],
+	);
+
+	const restart = useCallback(
+		async (id: string) => {
+			try {
+				await apiClient.cloudWorkspace.restart.mutate({ id }, ALONE);
+				void refreshAccess(id);
+			} finally {
+				await invalidate();
+			}
+		},
+		[invalidate, refreshAccess],
+	);
+
+	return { rename, archive, unarchive, retry, sleep, restart };
 }

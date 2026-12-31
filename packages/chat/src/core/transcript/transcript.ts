@@ -31,6 +31,10 @@ export function transcriptTurnStatus(
 		: null;
 }
 
+export function stoppedByUser(turn: Turn): boolean {
+	return turn.status === "interrupted" && !turn.error?.kind;
+}
+
 export function runningTurnId(turns: ReadonlyMap<string, Turn>): string | null {
 	for (const turn of turns.values()) {
 		if (turn.status === "running") return turn.id;

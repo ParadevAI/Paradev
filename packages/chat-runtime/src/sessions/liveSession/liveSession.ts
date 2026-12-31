@@ -809,7 +809,11 @@ export class LiveSession {
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
 		this.clearPending({ keepQueued: false });
-		await this.options.adapter.dispose();
+		const exited = this.options.adapter.dispose();
+		// Before the wait: another agent can take this chat over while this one exits.
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
+		await exited;
 		await this.pump;
 		this.settleStranded();
 	}

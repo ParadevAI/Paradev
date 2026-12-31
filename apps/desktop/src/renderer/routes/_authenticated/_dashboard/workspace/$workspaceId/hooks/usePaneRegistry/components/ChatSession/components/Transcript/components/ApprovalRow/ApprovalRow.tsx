@@ -1,12 +1,13 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { toolCallCommand } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	Item,
-	ToolCall,
-} from "@superset/chat/protocol";
+import {
+	type ApprovalOption,
+	approvalCommand,
+	approvalDetail,
+	isUnrestrictedMode,
+	shellCall,
+} from "@superset/chat/core";
+import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
@@ -16,7 +17,6 @@ import {
 	ShieldQuestion,
 	SquareTerminal,
 } from "lucide-react";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { QuestionForm } from "../../../QuestionForm";
 import { useSessionMode } from "../../providers/SessionModeProvider";
@@ -26,7 +26,6 @@ import { AskerLabel } from "./components/AskerLabel";
 import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
-import type { ApprovalOption } from "./utils/optionRole";
 
 const DECISION_ANSWERED = msg({
 	message: "Answered",
@@ -92,17 +91,10 @@ export function ApprovalRow({
 		);
 	}
 	const options = item.options ?? [];
-	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
-	const execute = tool?.toolKind === "execute";
-	const terminal = item.detail?.find((entry) => entry.type === "terminal");
-	const command = execute
-		? (toolCallCommand(tool) ??
-			(terminal?.command.trim() ? terminal.command : undefined))
-		: undefined;
+	const execute = shellCall(target) !== undefined;
+	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
-	const detail = item.detail?.length
-		? item.detail
-		: tool?.content.filter((entry) => entry.type === "diff");
+	const detail = approvalDetail(item, target);
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons
