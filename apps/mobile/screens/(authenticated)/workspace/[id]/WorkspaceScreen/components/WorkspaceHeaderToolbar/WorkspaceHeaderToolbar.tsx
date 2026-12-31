@@ -10,6 +10,7 @@ import { menuTitle } from "./utils/menuTitle";
 export interface WorkspaceHeaderActions {
 	pickTerminal: (terminalId: string) => void;
 	newSession: () => void;
+	resumeChat: () => void;
 	launchSession: (config: AgentConfigSummary | null) => void;
 	renameSession: (terminalId: string) => void;
 	copySessionId: (terminalId: string) => void;
@@ -96,7 +97,7 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 							<HeaderToolbar.MenuSection>
 								<HeaderToolbar.MenuAction
 									icon="sessions"
-									onPress={() => actions.current?.newSession()}
+									onPress={() => actions.current?.resumeChat()}
 								>
 									{t({ message: "Resume a chat" })}
 								</HeaderToolbar.MenuAction>
