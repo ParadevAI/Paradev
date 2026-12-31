@@ -20028,6 +20028,9 @@ msgstr "Takımları seç"
 msgid "Select terminal script directory"
 msgstr "Terminal betiği dizinini seçin"
 
+msgid "Select text"
+msgstr "Metni seç"
+
 msgid "Select worktree location"
 msgstr "Worktree konumunu seçin"
 

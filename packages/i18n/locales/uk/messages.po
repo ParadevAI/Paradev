@@ -20022,6 +20022,9 @@ msgstr "Виберіть команди"
 msgid "Select terminal script directory"
 msgstr "Виберіть папку скрипта термінала"
 
+msgid "Select text"
+msgstr "Вибрати текст"
+
 msgid "Select worktree location"
 msgstr "Виберіть розташування worktree"
 

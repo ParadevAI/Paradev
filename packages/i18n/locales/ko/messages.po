@@ -20028,6 +20028,9 @@ msgstr "팀 선택"
 msgid "Select terminal script directory"
 msgstr "터미널 스크립트 디렉터리 선택"
 
+msgid "Select text"
+msgstr "텍스트 선택"
+
 msgid "Select worktree location"
 msgstr "worktree 위치 선택"
 

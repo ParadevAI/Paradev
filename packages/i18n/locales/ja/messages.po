@@ -20028,6 +20028,9 @@ msgstr "チームを選択"
 msgid "Select terminal script directory"
 msgstr "ターミナルスクリプトのディレクトリを選択"
 
+msgid "Select text"
+msgstr "テキストを選択"
+
 msgid "Select worktree location"
 msgstr "ワークツリーの場所を選択"
 

@@ -25,6 +25,7 @@ import { LinkedText } from "./components/LinkedText";
 import { MessageHoldArea } from "./components/MessageHoldArea";
 import { OutgoingBubble } from "./components/OutgoingBubble";
 import { PastedTextCard } from "./components/PastedTextCard";
+import { useSelectText } from "./hooks/useSelectText";
 import { menuOnLongPress } from "./utils/menuOnLongPress";
 
 /** What the composer's native viewer can decode; UIImage has no SVG. */
@@ -55,6 +56,7 @@ export function UserMessageBubble({
 	pending,
 }: UserMessageBubbleProps) {
 	const { t } = useLingui();
+	const selectText = useSelectText();
 	const failed = pending?.failed === true;
 	useFailureHaptic(failed);
 	const raw = userMessageText({ content });
@@ -101,6 +103,14 @@ export function UserMessageBubble({
 				},
 				...(onEdit
 					? [{ label: t({ message: "Edit message" }), onPress: onEdit }]
+					: []),
+				...(selectText
+					? [
+							{
+								label: t({ message: "Select text" }),
+								onPress: () => selectText(copyText),
+							},
+						]
 					: []),
 			]
 		: [];

@@ -20028,6 +20028,9 @@ msgstr "Seleziona i team"
 msgid "Select terminal script directory"
 msgstr "Seleziona la directory dello script del terminale"
 
+msgid "Select text"
+msgstr "Seleziona testo"
+
 msgid "Select worktree location"
 msgstr "Seleziona la posizione dei worktree"
 

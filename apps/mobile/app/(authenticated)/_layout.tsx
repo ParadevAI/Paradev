@@ -305,6 +305,15 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/select-text"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.75, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Select text" }),
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/finish-review"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.75]),

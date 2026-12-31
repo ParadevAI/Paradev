@@ -20028,6 +20028,9 @@ msgstr "Vyberte týmy"
 msgid "Select terminal script directory"
 msgstr "Vyberte adresář terminálového skriptu"
 
+msgid "Select text"
+msgstr "Vybrat text"
+
 msgid "Select worktree location"
 msgstr "Vyberte umístění worktree"
 
