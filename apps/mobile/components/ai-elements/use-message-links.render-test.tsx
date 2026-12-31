@@ -9,7 +9,6 @@ afterAll(unregisterDom);
 
 const routes: [string, unknown][] = [];
 const presented: string[] = [];
-const menus: string[] = [];
 const go = (how: string) => (href: unknown) => {
 	routes.push([how, href]);
 };
@@ -20,7 +19,10 @@ mockNative({
 		},
 	},
 	"@/lib/env": { env: { EXPO_PUBLIC_WEB_URL: "https://web.test" } },
-	"@/lib/link-menu": { showLinkMenu: (url: string) => menus.push(url) },
+	"@/lib/link-menu": {
+		linkContextMenuItems: () => ({}),
+		showLinkMenu: () => {},
+	},
 	"expo-router": {
 		useRouter: () => ({
 			push: go("push"),
@@ -44,8 +46,8 @@ const WORKSPACE: MessageWorkspace = {
 };
 
 let shown = WORKSPACE;
-function render(onLinkLongPress?: () => void) {
-	return renderHook(() => useMessageLinks({ onLinkLongPress }), {
+function render() {
+	return renderHook(() => useMessageLinks(), {
 		wrapper: ({ children }: { children: ReactNode }) => (
 			<MessageWorkspaceProvider value={shown}>
 				{children}
@@ -53,12 +55,9 @@ function render(onLinkLongPress?: () => void) {
 		),
 	});
 }
-function links(
-	workspace: Partial<MessageWorkspace> = {},
-	onLinkLongPress?: () => void,
-) {
+function links(workspace: Partial<MessageWorkspace> = {}) {
 	shown = { ...WORKSPACE, ...workspace };
-	return render(onLinkLongPress).result.current;
+	return render().result.current;
 }
 async function press(url: string, workspace?: Partial<MessageWorkspace>) {
 	const { props } = links(workspace);
@@ -82,7 +81,6 @@ const NO_IMAGE = { uri: "data:," };
 beforeEach(() => {
 	routes.length = 0;
 	presented.length = 0;
-	menus.length = 0;
 	alerts.length = 0;
 });
 afterEach(cleanup);
@@ -104,14 +102,6 @@ test("a link to a chat of this workspace goes back to it", async () => {
 			{ pathname: "/workspace/[id]", params: { id: "ws-1", tab: "s-1" } },
 		],
 	]);
-});
-
-test("holding a link opens its menu and tells the message", () => {
-	let held = 0;
-	links({}, () => {
-		held += 1;
-	}).props.onLinkLongPress?.({ url: "src/app.ts" });
-	expect([held, menus]).toEqual([1, ["src/app.ts"]]);
 });
 
 test("an image that cannot load is not looked for on the phone, and a tap says what is wrong", async () => {

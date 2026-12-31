@@ -21,6 +21,7 @@ import { CopyMessageButton } from "../CopyMessageButton";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { AutomationName } from "./components/AutomationName";
+import { LinkedText } from "./components/LinkedText";
 import { MessageHoldArea } from "./components/MessageHoldArea";
 import { OutgoingBubble } from "./components/OutgoingBubble";
 import { PastedTextCard } from "./components/PastedTextCard";
@@ -202,12 +203,12 @@ export function UserMessageBubble({
 						<PastedTextCard key={index} text={paste} />
 					))}
 					{text ? (
-						<Text
+						<LinkedText
 							className="text-foreground text-[17px] leading-[24px]"
 							selectable={!holdable}
 						>
 							{text}
-						</Text>
+						</LinkedText>
 					) : null}
 				</OutgoingBubble>
 			</MessageHoldArea>

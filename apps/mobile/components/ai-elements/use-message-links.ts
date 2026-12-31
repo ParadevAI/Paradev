@@ -1,15 +1,15 @@
 import { presentImage } from "@superset/composer";
 import { useEffect, useRef, useState } from "react";
 import type { EnrichedMarkdownTextProps } from "react-native-enriched-markdown";
-import { useOpenLink } from "@/hooks/useOpenLink";
 import { WORKSPACE_DEEP_LINK } from "@/lib/app-links";
 import { INLINE_CODE_FILE_PATH, isRemoteUrl } from "@/lib/file-links";
-import { showLinkMenu } from "@/lib/link-menu";
+import { linkContextMenuItems, showLinkMenu } from "@/lib/link-menu";
 import { useMessageWorkspace } from "./message-workspace";
-import { openMessageLink } from "./open-message-link";
+import { useOpenMessageLink } from "./use-open-message-link";
 
 type LinkProps = Pick<
 	EnrichedMarkdownTextProps,
+	| "linkContextMenuItems"
 	| "linkRecognition"
 	| "onImagePress"
 	| "onLinkLongPress"
@@ -24,18 +24,10 @@ const WORKSPACE_LINKS = { ...LINKS, inlineCode: INLINE_CODE_FILE_PATH };
 const NO_IMAGE = { uri: "data:," };
 
 /** The link and image behaviour of a reply, the same for every platform's renderer. */
-export function useMessageLinks({
-	onLinkLongPress,
-}: {
-	onLinkLongPress?: () => void;
-}): { key: number; props: LinkProps } {
+export function useMessageLinks(): { key: number; props: LinkProps } {
 	const workspace = useMessageWorkspace();
 	const hostStatus = workspace?.hostStatus;
-	const openLink = useOpenLink({
-		workspaceId: workspace?.workspaceId,
-		repo: workspace?.repo ?? null,
-		inSheet: workspace?.inSheet,
-	});
+	const openLink = useOpenMessageLink();
 
 	// The renderer asks for each image once, and a new key makes it ask again.
 	// Only a reply with an image that did not load asks again when the host changes.
@@ -54,12 +46,9 @@ export function useMessageLinks({
 		key,
 		props: {
 			linkRecognition: workspace ? WORKSPACE_LINKS : LINKS,
-			onLinkPress: ({ url }) =>
-				void openMessageLink(url, { workspace, openLink }),
-			onLinkLongPress: ({ url }) => {
-				onLinkLongPress?.();
-				showLinkMenu(url);
-			},
+			onLinkPress: ({ url }) => openLink(url),
+			linkContextMenuItems: linkContextMenuItems(),
+			onLinkLongPress: ({ url }) => showLinkMenu(url),
 			onImagePress: ({ url }) => {
 				if (isRemoteUrl(url)) void presentImage(url);
 				else
@@ -67,7 +56,7 @@ export function useMessageLinks({
 						(uri) => {
 							if (workspace.isFocused()) void presentImage(uri);
 						},
-						() => void openMessageLink(url, { workspace, openLink }),
+						() => openLink(url),
 					);
 			},
 			resolveImageSource: ({ url }) => {
