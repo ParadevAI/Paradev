@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { ApprovalRequest, ToolCall } from "../../protocol/items";
 import {
 	approvalCommand,
+	approvalDetail,
 	detailBesideCommand,
 	titleBesideCommand,
 } from "./approvalCommand";
@@ -67,4 +68,23 @@ test("drops the bare command from the detail and keeps what it printed", () => {
 			"git push",
 		),
 	).toEqual([failed, note]);
+});
+
+test("shows the diff of the call when the request has no detail of its own", () => {
+	const diff = {
+		type: "diff" as const,
+		path: "config.json",
+		oldText: "1",
+		newText: "3",
+	};
+	const edit: ToolCall = {
+		...shell,
+		toolKind: "edit",
+		content: [{ type: "text", text: "Updated" }, diff],
+	};
+	const own = [{ type: "text" as const, text: "Raise the retries" }];
+	expect(approvalDetail(approval, edit)).toEqual([diff]);
+	expect(approvalDetail({ ...approval, detail: [] }, edit)).toEqual([diff]);
+	expect(approvalDetail({ ...approval, detail: own }, edit)).toEqual(own);
+	expect(approvalDetail(approval, undefined)).toBeUndefined();
 });

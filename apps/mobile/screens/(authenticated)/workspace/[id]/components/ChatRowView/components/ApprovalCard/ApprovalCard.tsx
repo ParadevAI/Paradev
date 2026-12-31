@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import {
 	approvalCommand,
+	approvalDetail,
 	commandPreview,
 	detailBesideCommand,
 	isUnrestrictedMode,
@@ -60,17 +61,19 @@ export function ApprovalCard({
 	const link = approval.link?.url;
 	const shell = link === undefined ? shellCall(target) : undefined;
 	const command = approvalCommand(approval, shell);
-	// A reopened chat holds the call without its input, so without its command.
-	useItemBody(pending ? shell : undefined);
+	// A reopened chat holds the call without its body, so without its command or diff.
+	useItemBody(pending && link === undefined ? target : undefined);
 
 	const detail = useMemo(() => {
 		// A link's detail repeats its address for clients that cannot show links.
 		if (!pending || approval.form || link !== undefined) return "";
 		return detailText(
-			command ? detailBesideCommand(approval, command) : approval.detail,
+			command
+				? detailBesideCommand(approval, command)
+				: approvalDetail(approval, target),
 			expanded ? undefined : DETAIL_CHARS + 1,
 		);
-	}, [pending, approval, link, command, expanded]);
+	}, [pending, approval, target, link, command, expanded]);
 
 	const icon =
 		link !== undefined ? ExternalLink : shell ? SquareTerminal : ShieldQuestion;

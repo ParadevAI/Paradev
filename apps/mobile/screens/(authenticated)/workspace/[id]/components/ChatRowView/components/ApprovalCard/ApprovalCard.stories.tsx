@@ -177,6 +177,31 @@ export const LongDetail: Story = {
 	},
 };
 
+/** The request names only the file; the diff comes from the call it approves. */
+export const EditFromCall: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			title: "Edit apps/api/src/timeouts.ts",
+			detail: undefined,
+		},
+		target: toolCall("tool-edit", {
+			title: "Edit apps/api/src/timeouts.ts",
+			toolKind: "edit",
+			status: "running",
+			completedAtMs: undefined,
+			content: [
+				{
+					type: "diff",
+					path: "apps/api/src/timeouts.ts",
+					oldText: "export const TIMEOUT_MS = 5_000;\n",
+					newText: "export const TIMEOUT_MS = 30_000;\n",
+				},
+			],
+		}),
+	},
+};
+
 /** A read-only view draws the request without buttons. */
 export const ReadOnly: Story = {
 	args: { onRespond: undefined, target: shellCall(MIGRATE_COMMAND) },
