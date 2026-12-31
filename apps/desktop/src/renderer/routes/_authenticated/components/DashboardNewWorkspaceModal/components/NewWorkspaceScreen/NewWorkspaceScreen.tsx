@@ -682,7 +682,7 @@ export function NewWorkspaceScreen({
 		MODE_STORAGE_KEY,
 		pickerModes ? selectedPresetId : null,
 	);
-	const launchScope = `${resetKey}:${selectedPresetId}`;
+	const launchScope = `${resetKey}:${selectedAgent}:${selectedPresetId}`;
 	const [planScope, setPlanScope] = useState<string | null>(null);
 	if (planScope !== null && planScope !== launchScope) setPlanScope(null);
 	const agentCommands = useLaunchAgentCommands({
@@ -1199,6 +1199,10 @@ export function NewWorkspaceScreen({
 				draftHasAttachments,
 			);
 			if (typed === "not-app") handleSubmit();
+			if (typed === "ran") {
+				updateDraft({ promptDraft: [] });
+				setPromptSeed((seed) => seed + 1);
+			}
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
@@ -1209,6 +1213,7 @@ export function NewWorkspaceScreen({
 		runTypedCommand,
 		draft.promptDraft,
 		draftHasAttachments,
+		updateDraft,
 	]);
 
 	const headerActions = (

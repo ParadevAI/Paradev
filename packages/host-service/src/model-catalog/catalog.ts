@@ -43,11 +43,16 @@ import { hasTerminalCatalog, recordTerminalCatalog } from "./reported";
 const execFileAsync = promisify(execFile);
 const caches = new WeakMap<HostDb, ModelCatalogCache>();
 const COMMANDS_WAIT_MS = 10_000;
-/** Each chat probe's commands, by probe key. An empty answer is not kept, so a later probe can ask again. */
+/** The commands of the latest chat probe for each probe key, until a command query takes them. */
 const probedCommands = new WeakMap<
 	HostDb,
 	Map<string, Promise<AvailableCommand[]>>
 >();
+const commandCaches = new WeakMap<
+	HostDb,
+	ModelCatalogCache<AvailableCommand[]>
+>();
+class NoCommands extends Error {}
 
 function commandsOf(db: HostDb): Map<string, Promise<AvailableCommand[]>> {
 	let commands = probedCommands.get(db);
@@ -357,8 +362,13 @@ export async function discoverAgentCommands(
 	input: { agent: string; workspaceId?: string; projectId?: string },
 ): Promise<AvailableCommand[]> {
 	const signal = AbortSignal.timeout(DISCOVERY_DEADLINE_MS);
+	let cache = commandCaches.get(db);
+	if (!cache) {
+		cache = new ModelCatalogCache();
+		commandCaches.set(db, cache);
+	}
 	try {
-		const { key } = await abortable(
+		const ctx = await abortable(
 			context(
 				db,
 				input.agent,
@@ -369,15 +379,22 @@ export async function discoverAgentCommands(
 			),
 			signal,
 		);
-		if (!commandsOf(db).has(key))
+		return await cache.get(ctx.key, async () => {
 			await discoverAgentModels(db, { ...input, surface: "chat" });
-		const reported = commandsOf(db).get(key);
-		const commands = (await reported) ?? [];
-		if (commands.length === 0 && commandsOf(db).get(key) === reported)
-			commandsOf(db).delete(key);
-		return commands;
+			let reported = commandsOf(db).get(ctx.key);
+			commandsOf(db).delete(ctx.key);
+			// A cached model list ran no probe, so nothing was reported for this query.
+			if (!reported)
+				await discover(db, ctx, "chat", signal, (commands) => {
+					reported = commands.catch(() => []);
+				});
+			const commands = (await reported) ?? [];
+			if (commands.length === 0) throw new NoCommands();
+			return commands;
+		});
 	} catch (error) {
-		console.warn("[command-discovery] failed", { agent: input.agent, error });
+		if (!(error instanceof NoCommands))
+			console.warn("[command-discovery] failed", { agent: input.agent, error });
 		return [];
 	}
 }
