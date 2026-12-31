@@ -1,3 +1,4 @@
+import type { Item } from "@superset/chat/protocol";
 import { db, dbWs } from "@superset/db/client";
 import {
 	chatItems,
@@ -10,7 +11,7 @@ import {
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { anchorAttachments } from "../../lib/attachments";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { callMoves } from "../../lib/moves";
@@ -22,6 +23,7 @@ import {
 	chatEventsInputSchema,
 	chatsOfWorkspaceInputSchema,
 	createTranscriptUploadInputSchema,
+	itemBodiesInputSchema,
 	newestChatOfWorkspaceInputSchema,
 	pushInputSchema,
 	searchInputSchema,
@@ -38,6 +40,7 @@ import { isChatHistorySyncEnabled } from "./utils/isChatHistorySyncEnabled";
 import { listedOrMember } from "./utils/listedOrMember";
 import { loadChatHistory } from "./utils/loadChatHistory";
 import { loadLatestChatHistory } from "./utils/loadLatestChatHistory";
+import { outlineEvents } from "./utils/outlineEvents";
 import { searchChats } from "./utils/searchChats";
 
 type ProtectedCtx = Parameters<typeof requireActiveOrgMembership>[0] & {
@@ -413,11 +416,12 @@ export const chatHistoryRouter = {
 			}
 			const { events, nextBeforeSeq } = await loadLatestChatHistory(session, {
 				limit: input.limit,
+				outline: input.outline,
 			});
 			return {
 				chatSessionId: session.id,
 				epoch: session.epoch,
-				events,
+				events: input.outline ? outlineEvents(events) : events,
 				nextBeforeSeq,
 			};
 		}),
@@ -444,10 +448,11 @@ export const chatHistoryRouter = {
 				const { events, nextBeforeSeq } = await loadLatestChatHistory(session, {
 					beforeSeq: input.beforeSeq,
 					limit: input.limit,
+					outline: input.outline,
 				});
 				return {
 					epoch: session.epoch,
-					events,
+					events: input.outline ? outlineEvents(events) : events,
 					nextAfterSeq: null,
 					nextBeforeSeq,
 				};
@@ -458,10 +463,50 @@ export const chatHistoryRouter = {
 			});
 			return {
 				epoch: session.epoch,
-				events,
+				events: input.outline ? outlineEvents(events) : events,
 				nextAfterSeq:
 					events.length === input.limit ? (events.at(-1)?.seq ?? null) : null,
 				nextBeforeSeq: null,
+			};
+		}),
+
+	/**
+	 * Items of a stored chat whole, for a page read with `outline`. `seq` is the
+	 * version of each, as an event's `version` is; an item not stored is left out.
+	 */
+	itemBodies: personProcedure
+		.input(itemBodiesInputSchema)
+		.query(async ({ ctx, input }) => {
+			const caller = await callerOf(ctx);
+			const session = await loadAccessibleSession(caller, input.chatSessionId);
+			if (
+				!session.epoch ||
+				!session.v2WorkspaceId ||
+				!(await isCloudWorkspace(session.v2WorkspaceId))
+			) {
+				return { epoch: null, items: [] };
+			}
+			const rows = await db
+				.select({
+					seq: chatItems.seq,
+					turnId: chatItems.turnId,
+					body: chatItems.body,
+				})
+				.from(chatItems)
+				.where(
+					and(
+						eq(chatItems.sessionId, session.id),
+						eq(chatItems.epoch, session.epoch),
+						inArray(chatItems.itemId, input.itemIds),
+					),
+				);
+			return {
+				epoch: session.epoch,
+				items: rows.map(({ seq, turnId, body }) => ({
+					seq,
+					turnId,
+					item: body as Item,
+				})),
 			};
 		}),
 

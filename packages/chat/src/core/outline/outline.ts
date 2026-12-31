@@ -5,7 +5,7 @@ import {
 import type { Cursor } from "../../protocol/cursor";
 import type { SessionState, Turn } from "../../protocol/envelope";
 import type { Item, ToolCall, ToolContent } from "../../protocol/items";
-import { normalizeStoredItem } from "../mcpTool/mcpTool";
+import { normalizeMcpCall, normalizeStoredItem } from "../mcpTool/mcpTool";
 import {
 	emptySnapshot,
 	type SessionSnapshot,
@@ -45,6 +45,15 @@ function outlineToolCall(item: ToolCall): ToolCall {
 	};
 }
 
+/** An item without its tool body. An MCP call's status and error come from its output, so they are read first. */
+export function outlineItem(item: Item): Item {
+	if (item.kind !== "tool_call") return item;
+	const call = item as ToolCall;
+	return Array.isArray(call.content) && typeof call.title === "string"
+		? outlineToolCall(normalizeMcpCall(call))
+		: item;
+}
+
 export function hasOmittedBody(item: Item): boolean {
 	return item.kind === "tool_call" && item.bodyOmitted === true;
 }
@@ -53,11 +62,10 @@ export function outlineSnapshot(snapshot: SessionSnapshot): SessionOutline {
 	return {
 		session: snapshot.session,
 		turns: [...snapshot.turns.values()],
-		items: [...snapshot.items.values()].map((stored) =>
-			stored.item.kind === "tool_call"
-				? { ...stored, item: outlineToolCall(stored.item as ToolCall) }
-				: stored,
-		),
+		items: [...snapshot.items.values()].map((stored) => ({
+			...stored,
+			item: outlineItem(stored.item),
+		})),
 		cursor: snapshot.cursor,
 	};
 }
@@ -75,6 +83,25 @@ export function snapshotFromOutline(outline: SessionOutline): SessionSnapshot {
 		),
 		cursor: outline.cursor,
 	};
+}
+
+/** Bodies from another copy of the chat: only for a call that ended there as it did here. */
+export function withSettledBodies(
+	snapshot: SessionSnapshot,
+	bodies: readonly StoredItem[],
+): SessionSnapshot {
+	return withItemBodies(
+		snapshot,
+		bodies.filter(({ item }) => {
+			if (item.kind !== "tool_call" || hasOmittedBody(item)) return false;
+			const shown = snapshot.items.get(item.id)?.item;
+			return (
+				shown?.kind === "tool_call" &&
+				(shown as ToolCall).status !== "running" &&
+				(shown as ToolCall).status === (item as ToolCall).status
+			);
+		}),
+	);
 }
 
 export function withItemBodies(
