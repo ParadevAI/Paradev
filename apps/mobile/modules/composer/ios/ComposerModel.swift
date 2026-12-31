@@ -135,6 +135,9 @@ final class ComposerModel {
   /// is reported and the caller decides what to present.
   var headerChips: [ComposerMenuOption] = []
 
+  /// Pinned to the end of the header row. Nil draws nothing.
+  var cloudSettings: ComposerCloudSettings?
+
   /// Bumped to ask the composer to take or resign focus. A counter rather than
   /// a Bool so two consecutive requests of the same kind both land — the second
   /// would otherwise be a no-op change and never fire an observer.
@@ -173,6 +176,7 @@ final class ComposerModel {
   /// The control beside the quick keys was pressed. Where it goes is React
   /// Native's to know.
   @ObservationIgnored var onQuickKeysActionPress: (() -> Void)?
+  @ObservationIgnored var onCloudSettingsPress: (() -> Void)?
   /// Files and images pasted into the field, already written to disk. The tray
   /// lives in React Native, so the composer hands over URIs and lets it add
   /// them the same way the pickers do.

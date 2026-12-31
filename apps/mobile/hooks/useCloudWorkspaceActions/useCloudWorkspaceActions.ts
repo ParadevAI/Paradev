@@ -1,3 +1,4 @@
+import type { MachineSize } from "@superset/shared/billing";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getArchivedCloudWorkspacesQueryKey } from "@/hooks/useArchivedCloudWorkspaces";
@@ -173,5 +174,21 @@ export function useCloudWorkspaceActions() {
 		[invalidate, refreshAccess],
 	);
 
-	return { rename, archive, unarchive, retry, sleep, restart };
+	const resize = useCallback(
+		async (id: string, machineSize: MachineSize) => {
+			try {
+				const result = await apiClient.cloudWorkspace.setMachineSize.mutate(
+					{ id, machineSize },
+					ALONE,
+				);
+				if (result.restarted) void refreshAccess(id);
+				return result;
+			} finally {
+				await invalidate();
+			}
+		},
+		[invalidate, refreshAccess],
+	);
+
+	return { rename, archive, unarchive, retry, sleep, restart, resize };
 }

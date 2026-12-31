@@ -17,6 +17,7 @@ enum ComposerMetrics {
   /// Sized to the Claude app's composer controls: 32pt read as too small to hit
   /// on a phone. Keep `rowPadding` at 8 or the controls jam against the sides.
   static let controlDiameter: CGFloat = 38
+  static let touchTarget: CGFloat = 44
   static let rowSpacing: CGFloat = 8
   static let rowPadding: CGFloat = 8
   static let textInset: CGFloat = 8
@@ -59,6 +60,9 @@ enum ComposerMetrics {
   static let headerBottomGap: CGFloat = 5
   static let modelIconSize: CGFloat = 16
   static let chipSpacing: CGFloat = 12
+  /// Centres the cloud settings icon over the button at the end of the control row.
+  static let cloudSettingsInset: CGFloat =
+    rowPadding + (controlDiameter - touchTarget) / 2
   /// The quick-key strip, matching the gap the React Native composer used
   /// between its `above` cluster and the pill.
   static let quickKeyGap: CGFloat = 10
@@ -456,6 +460,8 @@ struct ComposerRootView: View {
         if !model.headerChips.isEmpty {
           headerRow
             .postHogMask()
+            // The cloud settings touch target reaches over the editor.
+            .zIndex(1)
             .transition(.composerContent)
         }
         if !model.attachments.isEmpty {
@@ -860,9 +866,22 @@ struct ComposerRootView: View {
         }
         .buttonStyle(.plain)
       }
+      // Last in line, or it takes a share of the width that a cut label needs.
       Spacer(minLength: 0)
+        .layoutPriority(-1)
+      if let settings = model.cloudSettings {
+        ComposerCloudSettingsButton(settings: settings) { model.onCloudSettingsPress?() }
+          // Keeps the touch target without making the row taller.
+          .frame(height: ComposerMetrics.modelIconSize)
+      }
     }
-    .padding(.horizontal, ComposerMetrics.textInset + ComposerMetrics.rowPadding)
+    .padding(.leading, ComposerMetrics.textInset + ComposerMetrics.rowPadding)
+    .padding(
+      .trailing,
+      model.cloudSettings == nil
+        ? ComposerMetrics.textInset + ComposerMetrics.rowPadding
+        : ComposerMetrics.cloudSettingsInset
+    )
     .padding(.bottom, ComposerMetrics.headerBottomGap)
   }
 }

@@ -1694,6 +1694,9 @@ msgstr "Wykorzystano {used} z {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Wykorzystano {used} z {held} (nadwyżka {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, zmienione"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Wtapianie stylu chipa w tooltip.tsx"
 msgid "Bar"
 msgstr "Kreska"
 
+msgid "Base branch"
+msgstr "Gałąź bazowa"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Katalog bazowy dla nowych obszarów roboczych opartych na worktree na tym hoście."
 
@@ -5361,6 +5367,15 @@ msgstr "Chmura nie jest gotowa"
 msgid "Cloud sandboxes"
 msgstr "Piaskownice w chmurze"
 
+msgid "Cloud settings"
+msgstr "Ustawienia chmury"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Ustawienia chmury: gałąź {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Ustawienia chmury: gałąź {branch}, rozmiar {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Konfiguracja chmury nie jest ukończona, więc prompt nie został wysłany. Nadal jest w polu wpisywania."
 
@@ -6507,6 +6522,9 @@ msgstr "Nie udało się załadować obrazu"
 msgid "Could not load invitations."
 msgstr "Nie udało się wczytać zaproszeń."
 
+msgid "Could not load machine sizes"
+msgstr "Nie udało się wczytać rozmiarów maszyny"
+
 msgid "Could not load members."
 msgstr "Nie udało się wczytać członków."
 
@@ -6783,6 +6801,9 @@ msgstr "Nie udało się rozgałęzić rozmowy"
 
 msgid "Couldn't cancel the move"
 msgstr "Nie udało się anulować przenoszenia"
+
+msgid "Couldn't change machine size"
+msgstr "Nie udało się zmienić rozmiaru maszyny"
 
 msgid "Couldn't change the group color"
 msgstr "Nie udało się zmienić koloru grupy"
@@ -10366,6 +10387,9 @@ msgstr "Często<0/>zadawane pytania"
 
 msgid "From"
 msgstr "Z"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Z {baseBranch}: co chcesz zrobić?"
 
 msgid "from {parentName}"
 msgstr "od {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "Lokalna usługa hosta nie działa, więc nic na tym urządzeniu nie obs�
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Lokalna usługa hosta właśnie wstała. Trwa ponowne łączenie."
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Maszynie zabrakło pamięci i przestała odpowiadać."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Maszynie zabrakło pamięci i przestała odpowiadać. Większy rozmiar uruchomi ją ponownie z większą ilością pamięci."
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Maszyna się uruchomiła, ale obszar roboczy nie odpowiedział na czas."

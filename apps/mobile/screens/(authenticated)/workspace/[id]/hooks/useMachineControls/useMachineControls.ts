@@ -1,32 +1,47 @@
 import { useLingui } from "@lingui/react/macro";
+import { useFormat } from "@superset/i18n/react";
+import type { MachineSize } from "@superset/shared/billing";
 import {
-	useIsMutating,
 	useMutation,
+	useMutationState,
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
+import type { MachineSizeOption } from "@/hooks/useMachineSizeOptions";
 import { errorCopy } from "@/lib/errors";
-import { isMachineBusy, machineJobKey } from "./utils/machineJobs";
+import {
+	isMachineBusy,
+	machineJobKey,
+	machineJobState,
+} from "./utils/machineJobs";
 
 interface MachineJob {
 	run: () => Promise<void>;
 	failedTitle: string;
+	size?: MachineSize;
 }
 
 /**
- * Sleep and restart for a cloud workspace's box, each behind a
+ * Sleep, restart and resize for a cloud workspace's box, each behind a
  * confirmation. They are mutations keyed by workspace, so a sheet that closes
  * while one runs still reports its failure and another cannot start over it.
  */
 export function useMachineControls(workspaceId: string) {
 	const { t } = useLingui();
+	const { formatNumber } = useFormat();
 	const router = useRouter();
-	const { sleep, restart } = useCloudWorkspaceActions();
+	const { sleep, restart, resize } = useCloudWorkspaceActions();
 	const queryClient = useQueryClient();
 	const mutationKey = machineJobKey(workspaceId);
-	const busy = useIsMutating({ mutationKey }) > 0;
+	const jobs = useMutationState({
+		filters: { mutationKey },
+		select: ({ state }) => ({
+			status: state.status,
+			size: (state.variables as MachineJob | undefined)?.size,
+		}),
+	});
 	const { mutate } = useMutation({
 		mutationKey,
 		networkMode: "always",
@@ -53,6 +68,11 @@ export function useMachineControls(workspaceId: string) {
 			},
 		]);
 
+	const restartNotice = t({
+		message:
+			"A running box restarts. Files and uncommitted changes are kept. The project's start services and agent sessions start again; anything else running in a terminal stops.",
+	});
+
 	const confirmSleep = () =>
 		confirm(
 			t({ message: "Put workspace to sleep?" }),
@@ -71,16 +91,13 @@ export function useMachineControls(workspaceId: string) {
 			},
 		);
 
-	const confirmRestart = (onConfirmed: () => void) =>
+	const confirmRestart = (onConfirmed?: () => void) =>
 		confirm(
 			t({ message: "Restart workspace" }),
-			t({
-				message:
-					"A running box restarts. Files and uncommitted changes are kept. The project's start services and agent sessions start again; anything else running in a terminal stops.",
-			}),
+			restartNotice,
 			t({ message: "Restart" }),
 			() => {
-				onConfirmed();
+				onConfirmed?.();
 				mutate({
 					run: () => restart(workspaceId),
 					failedTitle: t({ message: "Couldn't restart workspace" }),
@@ -88,5 +105,42 @@ export function useMachineControls(workspaceId: string) {
 			},
 		);
 
-	return { busy, confirmSleep, confirmRestart };
+	const confirmResize = (
+		{ size, name: pendingName }: MachineSizeOption,
+		onResized: () => void,
+	) =>
+		confirm(
+			t({ message: "Change machine size" }),
+			restartNotice,
+			t({ message: `Change to ${pendingName}` }),
+			() =>
+				mutate({
+					size,
+					failedTitle: t({ message: "Couldn't change machine size" }),
+					run: async () => {
+						const result = await resize(workspaceId, size);
+						onResized();
+						if (
+							!result.restarted ||
+							result.boxVcpus === null ||
+							result.boxVcpus === result.vcpus
+						)
+							return;
+						const actual = formatNumber(result.boxVcpus);
+						const wanted = formatNumber(result.vcpus);
+						Alert.alert(
+							t({
+								message: `The box came back at ${actual} vCPU instead of ${wanted}. Restart it to try again.`,
+							}),
+						);
+					},
+				}),
+		);
+
+	return {
+		...machineJobState(jobs),
+		confirmSleep,
+		confirmRestart,
+		confirmResize,
+	};
 }

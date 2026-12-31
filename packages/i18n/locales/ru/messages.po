@@ -1694,6 +1694,9 @@ msgstr "Использовано {used} из {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Использовано {used} из {held} (перерасход {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, изменены"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
@@ -3950,6 +3953,9 @@ msgstr "Вшиваем стиль чипа в tooltip.tsx"
 msgid "Bar"
 msgstr "Полоска"
 
+msgid "Base branch"
+msgstr "Базовая ветка"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базовая папка для новых рабочих областей с worktree на этом хосте."
 
@@ -5361,6 +5367,15 @@ msgstr "Облако не готово"
 msgid "Cloud sandboxes"
 msgstr "Облачные песочницы"
 
+msgid "Cloud settings"
+msgstr "Настройки облака"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Настройки облака: ветка {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Настройки облака: ветка {branch}, размер {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Настройка облака не завершена, поэтому промпт не отправлен. Он остался в поле ввода."
 
@@ -6507,6 +6522,9 @@ msgstr "Не удалось загрузить изображение"
 msgid "Could not load invitations."
 msgstr "Не удалось загрузить приглашения."
 
+msgid "Could not load machine sizes"
+msgstr "Не удалось загрузить размеры машины"
+
 msgid "Could not load members."
 msgstr "Не удалось загрузить участников."
 
@@ -6783,6 +6801,9 @@ msgstr "Не удалось ответвить разговор"
 
 msgid "Couldn't cancel the move"
 msgstr "Не удалось отменить перенос"
+
+msgid "Couldn't change machine size"
+msgstr "Не удалось изменить размер машины"
 
 msgid "Couldn't change the group color"
 msgstr "Не удалось изменить цвет группы"
@@ -10366,6 +10387,9 @@ msgstr "Частые<0/>вопросы"
 
 msgid "From"
 msgstr "Откуда"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "От {baseBranch}: что нужно сделать?"
 
 msgid "from {parentName}"
 msgstr "от {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "Локальная служба хоста не запущена, поэ
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальная служба хоста только что поднялась. Подключаемся к ней."
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Машине не хватило памяти, и она перестала отвечать."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Машине не хватило памяти, и она перестала отвечать. При большем размере она перезапустится с большим объёмом памяти."
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Машина запустилась, но рабочая область не ответила вовремя."

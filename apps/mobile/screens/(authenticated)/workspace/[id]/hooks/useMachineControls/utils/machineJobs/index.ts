@@ -1,1 +1,1 @@
-export { isMachineBusy, machineJobKey } from "./machineJobs";
+export { isMachineBusy, machineJobKey, machineJobState } from "./machineJobs";

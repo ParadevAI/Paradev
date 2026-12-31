@@ -2,6 +2,7 @@ export { Composer, fileThumbnail, presentImage } from "./Composer";
 export type {
 	ComposerAttachment,
 	ComposerBackdrop,
+	ComposerCloudSettings,
 	ComposerComponent,
 	ComposerEdit,
 	ComposerHandle,

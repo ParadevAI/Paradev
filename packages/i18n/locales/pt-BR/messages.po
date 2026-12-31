@@ -1694,6 +1694,9 @@ msgstr "{used} usado de {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} usado de {held} ({over} de excedente)"
 
+msgid "{values}, changed"
+msgstr "{values}, alteradas"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Incorporando o estilo de chip no tooltip.tsx"
 msgid "Bar"
 msgstr "Barra"
 
+msgid "Base branch"
+msgstr "Branch base"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Diretório base para novas áreas de trabalho com worktree neste host."
 
@@ -5361,6 +5367,15 @@ msgstr "Nuvem não está pronta"
 msgid "Cloud sandboxes"
 msgstr "Sandboxes na nuvem"
 
+msgid "Cloud settings"
+msgstr "Configurações da nuvem"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Configurações da nuvem: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Configurações da nuvem: branch {branch}, tamanho {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "A configuração na nuvem não foi concluída, então seu prompt não foi enviado. Ele continua no campo de texto."
 
@@ -6507,6 +6522,9 @@ msgstr "Não foi possível carregar a imagem"
 msgid "Could not load invitations."
 msgstr "Não foi possível carregar os convites."
 
+msgid "Could not load machine sizes"
+msgstr "Não foi possível carregar os tamanhos de máquina"
+
 msgid "Could not load members."
 msgstr "Não foi possível carregar os membros."
 
@@ -6783,6 +6801,9 @@ msgstr "Não foi possível ramificar a conversa"
 
 msgid "Couldn't cancel the move"
 msgstr "Não foi possível cancelar a movimentação"
+
+msgid "Couldn't change machine size"
+msgstr "Não foi possível alterar o tamanho da máquina"
 
 msgid "Couldn't change the group color"
 msgstr "Não foi possível alterar a cor do grupo"
@@ -10366,6 +10387,9 @@ msgstr "Perguntas<0/>frequentes"
 
 msgid "From"
 msgstr "De"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "A partir de {baseBranch}: o que você quer fazer?"
 
 msgid "from {parentName}"
 msgstr "de {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "O serviço do host local não está rodando, então nada neste dispositi
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "O serviço do host local acabou de subir. Reconectando a ele agora."
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "A máquina ficou sem memória e parou de responder."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "A máquina ficou sem memória e parou de responder. Um tamanho maior a reinicia com mais memória."
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "A máquina iniciou, mas a área de trabalho não respondeu a tempo."

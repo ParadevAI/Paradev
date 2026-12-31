@@ -24,6 +24,12 @@ export function WorkspaceMachine({ cloud }: { cloud: CloudWorkspaceRow }) {
 			)}
 			awake={isAwakeCloudWorkspaceStatus(cloud.status)}
 			busy={busy}
+			onResize={() =>
+				router.push({
+					pathname: "/(authenticated)/workspace/[id]/machine-size",
+					params: { id: cloud.id },
+				})
+			}
 			onRestart={() => confirmRestart(() => router.back())}
 			onSleep={confirmSleep}
 		/>

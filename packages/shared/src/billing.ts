@@ -842,3 +842,16 @@ export function workspaceMachineSize(
 ): MachineSize {
 	return isMachineSize(stored) ? stored : LEGACY_MACHINE_SIZE;
 }
+
+/** The next size up in `offered`, or `current` when nothing larger is offered. */
+export function nextMachineSize(
+	offered: readonly MachineSize[],
+	current: MachineSize,
+): MachineSize {
+	const vcpus = (size: MachineSize) => machineSpec(size).vcpus;
+	const larger = offered.filter((size) => vcpus(size) > vcpus(current));
+	return larger.reduce(
+		(smallest, size) => (vcpus(size) < vcpus(smallest) ? size : smallest),
+		larger[0] ?? current,
+	);
+}

@@ -161,6 +161,14 @@ export interface ComposerSessionTabLabels {
 	scrollToStart: string;
 }
 
+/** The cloud icon pinned to the end of the header row. */
+export interface ComposerCloudSettings {
+	/** Marks the icon with a dot. */
+	changed: boolean;
+	/** Accessibility label. Translated here; the composer has no catalog. */
+	label: string;
+}
+
 /**
  * One slash command or skill the active agent can run — the suggestion panel
  * above the composer. Data only, like the quick keys: selection replaces the
@@ -275,6 +283,8 @@ interface ComposerBaseProps {
 	canStop?: boolean;
 	/** Frame 4's header row. Empty on the session surface (frame 13). */
 	headerChips?: ComposerMenuOption[];
+	/** Omit for a session with no cloud settings, which draws no icon. */
+	cloudSettings?: ComposerCloudSettings;
 	/**
 	 * Keys above the card — the terminal's esc/tab/arrows. Rendered natively
 	 * rather than by the caller: as a React Native sibling the gap to the card
@@ -359,6 +369,7 @@ interface ComposerBaseProps {
 	 * that hears about it.
 	 */
 	onQuickKeysActionPress?: () => void;
+	onCloudSettingsPress?: () => void;
 	/**
 	 * How much room the composer occupies above the bottom safe area — the
 	 * session tabs, the card, the quick keys and the gaps between them.

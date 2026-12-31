@@ -1694,6 +1694,9 @@ msgstr "{used} terpakai dari {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} terpakai dari {held} (kelebihan {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, diubah"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Menanamkan gaya chip ke tooltip.tsx"
 msgid "Bar"
 msgstr "Batang"
 
+msgid "Base branch"
+msgstr "Branch dasar"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Direktori dasar untuk workspace worktree baru di host ini."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud belum siap"
 msgid "Cloud sandboxes"
 msgstr "Sandbox cloud"
 
+msgid "Cloud settings"
+msgstr "Pengaturan cloud"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Pengaturan cloud: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Pengaturan cloud: branch {branch}, ukuran {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Pengaturan cloud belum selesai, jadi prompt Anda tidak dikirim. Prompt masih ada di kolom penulisan."
 
@@ -6507,6 +6522,9 @@ msgstr "Gambar tidak dapat dimuat"
 msgid "Could not load invitations."
 msgstr "Tidak dapat memuat undangan."
 
+msgid "Could not load machine sizes"
+msgstr "Tidak dapat memuat ukuran mesin"
+
 msgid "Could not load members."
 msgstr "Tidak dapat memuat anggota."
 
@@ -6783,6 +6801,9 @@ msgstr "Tidak dapat mencabangkan percakapan"
 
 msgid "Couldn't cancel the move"
 msgstr "Tidak dapat membatalkan pemindahan"
+
+msgid "Couldn't change machine size"
+msgstr "Tidak dapat mengubah ukuran mesin"
 
 msgid "Couldn't change the group color"
 msgstr "Tidak dapat mengubah warna grup"
@@ -10366,6 +10387,9 @@ msgstr "Pertanyaan<0/>yang sering diajukan"
 
 msgid "From"
 msgstr "Dari"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Dari {baseBranch}: apa yang ingin Anda lakukan?"
 
 msgid "from {parentName}"
 msgstr "dari {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "Layanan host lokal tidak berjalan, jadi tidak ada yang bisa melayani wor
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Layanan host lokal baru saja aktif. Menyambungkan kembali sekarang."
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Mesin kehabisan memori dan berhenti merespons."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Mesin kehabisan memori dan berhenti merespons. Ukuran yang lebih besar memulai ulang mesin dengan memori lebih banyak."
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Mesin sudah berjalan, tetapi workspace tidak merespons tepat waktu."

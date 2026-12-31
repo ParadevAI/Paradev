@@ -1694,6 +1694,9 @@ msgstr "已使用 {used}／{held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超额 {over}）"
 
+msgid "{values}, changed"
+msgstr "{values}，已更改"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "把chip样式内置到tooltip.tsx"
 msgid "Bar"
 msgstr "竖线"
 
+msgid "Base branch"
+msgstr "基础分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主机上新建worktree工作区的基准目录。"
 
@@ -5361,6 +5367,15 @@ msgstr "云端尚未就绪"
 msgid "Cloud sandboxes"
 msgstr "云端沙箱"
 
+msgid "Cloud settings"
+msgstr "云端设置"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "云端设置：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "云端设置：分支 {branch}，规格 {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "云端设置尚未完成，因此未发送你的提示词。提示词仍在输入框中。"
 
@@ -6507,6 +6522,9 @@ msgstr "无法加载图片"
 msgid "Could not load invitations."
 msgstr "无法加载邀请。"
 
+msgid "Could not load machine sizes"
+msgstr "无法加载机器规格"
+
 msgid "Could not load members."
 msgstr "无法加载成员。"
 
@@ -6783,6 +6801,9 @@ msgstr "无法分叉对话"
 
 msgid "Couldn't cancel the move"
 msgstr "无法取消移动"
+
+msgid "Couldn't change machine size"
+msgstr "无法更改机器规格"
 
 msgid "Couldn't change the group color"
 msgstr "无法更改分组颜色"
@@ -10366,6 +10387,9 @@ msgstr "常见<0/>问题"
 
 msgid "From"
 msgstr "从"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "从 {baseBranch} 开始：你想做什么？"
 
 msgid "from {parentName}"
 msgstr "来自 {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "本地主机服务未运行，因此此设备上没有任何服务能提
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主机服务刚刚启动。正在重新连接。"
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "机器内存不足，已停止响应。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "机器内存不足，已停止响应。更大的规格会以更多内存重启机器。"
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "机器已启动，但工作区未及时响应。"

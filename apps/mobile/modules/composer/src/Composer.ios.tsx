@@ -3,6 +3,7 @@ import { forwardRef, type Ref, useImperativeHandle, useRef } from "react";
 import type {
 	ComposerAttachment,
 	ComposerBackdrop,
+	ComposerCloudSettings,
 	ComposerComponent,
 	ComposerEdit,
 	ComposerHandle,
@@ -40,6 +41,8 @@ interface NativeComposerViewProps {
 	selectedModeId?: string | null;
 	canStop?: boolean;
 	headerChips?: ComposerMenuOption[];
+	/** Null, never undefined, for the reason `quickKeysAction` has below. */
+	cloudSettings?: ComposerCloudSettings | null;
 	quickKeys?: ComposerQuickKey[];
 	sessionTabs?: ComposerSessionTab[];
 	sessionTabLabels?: ComposerSessionTabLabels;
@@ -69,6 +72,7 @@ interface NativeComposerViewProps {
 	onNewSessionPress?: () => void;
 	onAllSessionsPress?: () => void;
 	onQuickKeysActionPress?: () => void;
+	onCloudSettingsPress?: () => void;
 	onHeightChange?: (event: { nativeEvent: { height: number } }) => void;
 	onPaste?: (event: { nativeEvent: { items: ComposerPastedItem[] } }) => void;
 	onDraftChange?: (event: { nativeEvent: { text: string } }) => void;
@@ -107,6 +111,7 @@ export const Composer: ComposerComponent = forwardRef<
 		selectedModeId,
 		canStop = false,
 		headerChips,
+		cloudSettings,
 		quickKeys,
 		sessionTabs,
 		sessionTabLabels,
@@ -135,6 +140,7 @@ export const Composer: ComposerComponent = forwardRef<
 		onNewSessionPress,
 		onAllSessionsPress,
 		onQuickKeysActionPress,
+		onCloudSettingsPress,
 		onHeightChange,
 		onPaste,
 		onDraftChange,
@@ -167,6 +173,7 @@ export const Composer: ComposerComponent = forwardRef<
 			selectedModeId={selectedModeId ?? null}
 			canStop={canStop}
 			headerChips={headerChips}
+			cloudSettings={cloudSettings ?? null}
 			quickKeys={quickKeys}
 			sessionTabs={sessionTabs}
 			sessionTabLabels={sessionTabLabels}
@@ -204,6 +211,7 @@ export const Composer: ComposerComponent = forwardRef<
 			onNewSessionPress={onNewSessionPress}
 			onAllSessionsPress={onAllSessionsPress}
 			onQuickKeysActionPress={onQuickKeysActionPress}
+			onCloudSettingsPress={onCloudSettingsPress}
 			onHeightChange={(event) => onHeightChange?.(event.nativeEvent.height)}
 			onPaste={(event) => onPaste?.(event.nativeEvent.items)}
 			onDraftChange={(event) => onDraftChange?.(event.nativeEvent.text)}

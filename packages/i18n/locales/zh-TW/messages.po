@@ -1694,6 +1694,9 @@ msgstr "已使用 {used}／{held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超額 {over}）"
 
+msgid "{values}, changed"
+msgstr "{values}，已變更"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "把chip樣式內建到tooltip.tsx"
 msgid "Bar"
 msgstr "豎線"
 
+msgid "Base branch"
+msgstr "基礎分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主機上新建worktree工作區的基準目錄。"
 
@@ -5361,6 +5367,15 @@ msgstr "雲端尚未就緒"
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
 
+msgid "Cloud settings"
+msgstr "雲端設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "雲端設定：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "雲端設定：分支 {branch}，規格 {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
 
@@ -6507,6 +6522,9 @@ msgstr "無法載入圖片"
 msgid "Could not load invitations."
 msgstr "無法載入邀請。"
 
+msgid "Could not load machine sizes"
+msgstr "無法載入機器規格"
+
 msgid "Could not load members."
 msgstr "無法載入成員。"
 
@@ -6783,6 +6801,9 @@ msgstr "無法分叉對話"
 
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
+
+msgid "Couldn't change machine size"
+msgstr "無法變更機器規格"
 
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
@@ -10366,6 +10387,9 @@ msgstr "常見<0/>問題"
 
 msgid "From"
 msgstr "從"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "從 {baseBranch} 開始：你想做什麼？"
 
 msgid "from {parentName}"
 msgstr "來自 {parentName}"
@@ -22666,6 +22690,12 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "機器記憶體不足，已停止回應。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "機器記憶體不足，已停止回應。較大的規格會以更多記憶體重新啟動機器。"
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "機器已啟動，但工作區未及時回應。"

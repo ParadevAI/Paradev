@@ -1694,6 +1694,9 @@ msgstr "{used} 사용됨 / {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} 사용됨 / {held} (초과 {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, 변경됨"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "칩 스타일을 tooltip.tsx에 반영"
 msgid "Bar"
 msgstr "막대"
 
+msgid "Base branch"
+msgstr "기준 브랜치"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스가 만들어질 기준 디렉터리입니다."
 
@@ -5361,6 +5367,15 @@ msgstr "클라우드 준비 미완료"
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
 
+msgid "Cloud settings"
+msgstr "클라우드 설정"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "클라우드 설정: 브랜치 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "클라우드 설정: 브랜치 {branch}, 크기 {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
 
@@ -6507,6 +6522,9 @@ msgstr "이미지를 불러올 수 없음"
 msgid "Could not load invitations."
 msgstr "초대를 불러올 수 없습니다."
 
+msgid "Could not load machine sizes"
+msgstr "머신 크기를 불러오지 못했습니다"
+
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
 
@@ -6783,6 +6801,9 @@ msgstr "대화를 분기할 수 없습니다"
 
 msgid "Couldn't cancel the move"
 msgstr "옮기기를 취소하지 못했습니다"
+
+msgid "Couldn't change machine size"
+msgstr "머신 크기를 변경하지 못했습니다"
 
 msgid "Couldn't change the group color"
 msgstr "그룹 색상을 바꿀 수 없습니다"
@@ -10366,6 +10387,9 @@ msgstr "자주 묻는<0/>질문"
 
 msgid "From"
 msgstr "기존 위치"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch}에서 시작: 무엇을 하고 싶으신가요?"
 
 msgid "from {parentName}"
 msgstr "{parentName}에서"
@@ -22666,6 +22690,12 @@ msgstr "로컬 호스트 서비스가 실행 중이 아니어서 이 기기에�
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 연결하는 중입니다."
+
+msgid "The machine ran out of memory and stopped answering."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다. 더 큰 크기로 변경하면 더 많은 메모리로 다시 시작됩니다."
 
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "머신은 시작되었지만 워크스페이스가 제시간에 응답하지 않았습니다."
