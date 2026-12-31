@@ -130,7 +130,8 @@ export function QuestionPage({
 							}
 							onChange={(event) => onType(textField.id, event.target.value)}
 							onKeyDown={(event) => {
-								event.stopPropagation();
+								if (event.key !== "Escape" || isImeComposing(event))
+									event.stopPropagation();
 								if (event.key === "Enter" && !isImeComposing(event)) onEnter();
 							}}
 							placeholder={

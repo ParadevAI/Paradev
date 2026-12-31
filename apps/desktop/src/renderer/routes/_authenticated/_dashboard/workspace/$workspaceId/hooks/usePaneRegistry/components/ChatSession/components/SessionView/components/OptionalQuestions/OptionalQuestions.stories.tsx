@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ApprovalRequest } from "@superset/chat/protocol";
+import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { OptionalQuestions } from "./OptionalQuestions";
 
@@ -33,30 +34,71 @@ const meta = {
 			</div>
 		),
 	],
-	args: { approvals: [first], onRespond: fn() },
+	args: {
+		approvals: [first],
+		onRespond: fn(),
+		selectedId: null,
+		onSelect: fn(),
+		activeTurnId: null,
+		items: new Map(
+			[first, second].map((item) => [item.id, { item, turnId: "turn" }]),
+		),
+	},
+	render: function Example(args) {
+		const [selectedId, setSelectedId] = useState<string | null>(
+			args.selectedId,
+		);
+		return (
+			<OptionalQuestions
+				{...args}
+				selectedId={selectedId}
+				onSelect={setSelectedId}
+			/>
+		);
+	},
 } satisfies Meta<typeof OptionalQuestions>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Single: Story = {};
+
+export const Running: Story = {
+	args: { activeTurnId: "turn" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const trigger = canvas.getByRole("button", { name: first.title });
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
+		await userEvent.type(canvas.getByRole("textbox"), "Use the second draft");
+		await userEvent.keyboard("{Escape}");
+		await expect(trigger).toHaveFocus();
+		await expect(trigger).toHaveAttribute("aria-expanded", "false");
+		await userEvent.click(trigger);
+		await expect(canvas.getByRole("textbox")).toHaveValue(
+			"Use the second draft",
+		);
+	},
+};
+
 export const Multiple: Story = {
-	args: { approvals: [first, second] },
+	args: { approvals: [first, second], activeTurnId: "turn" },
 	play: async ({ canvasElement, args }) => {
 		const canvas = within(canvasElement);
+		await userEvent.type(canvas.getByRole("textbox"), "Blue");
 		await userEvent.click(
 			canvas.getByRole("button", { name: /Should I include/ }),
 		);
-		const dialog = within(
-			await within(canvasElement.ownerDocument.body).findByRole("dialog"),
-		);
-		await userEvent.type(dialog.getByRole("textbox"), "Keep local");
+		await expect(canvas.getAllByRole("textbox")).toHaveLength(1);
+		await userEvent.type(canvas.getByRole("textbox"), "Keep local");
 		await expect(args.onRespond).not.toHaveBeenCalled();
-		await userEvent.click(dialog.getByRole("button", { name: "Submit" }));
+		await userEvent.click(canvas.getByRole("button", { name: "Submit" }));
 		await expect(args.onRespond).toHaveBeenCalledWith("two", {
 			type: "form",
 			values: { note: "Keep local" },
 		});
-		await userEvent.keyboard("{Escape}");
+		await userEvent.click(canvas.getByRole("button", { name: first.title }));
+		await expect(canvas.getByRole("textbox")).toHaveValue("Blue");
+		await userEvent.click(canvas.getByRole("button", { name: first.title }));
+		await expect(canvas.queryByRole("textbox")).toBeNull();
 		const [skip] = canvas.getAllByRole("button", { name: "Skip" });
 		if (!skip) throw new Error("Missing Skip button");
 		await userEvent.click(skip);
@@ -67,6 +109,7 @@ export const Multiple: Story = {
 };
 export const OnlyOptional: Story = {
 	args: {
+		activeTurnId: "turn",
 		approvals: [
 			{ ...first, id: "permission", form: undefined },
 			{ ...first, id: "expired", status: "stale" },
@@ -75,6 +118,7 @@ export const OnlyOptional: Story = {
 		],
 	},
 	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).queryByRole("textbox")).toBeNull();
 		await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(
 			1,
 		);

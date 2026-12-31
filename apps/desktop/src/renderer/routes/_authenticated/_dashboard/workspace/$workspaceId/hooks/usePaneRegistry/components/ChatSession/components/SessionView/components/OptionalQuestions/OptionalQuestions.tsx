@@ -1,9 +1,11 @@
 import { Trans } from "@lingui/react/macro";
-import { isBlockingApproval } from "@superset/chat/core";
+import { isBlockingApproval, type SessionSnapshot } from "@superset/chat/core";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
+import { ComposerDisclosure } from "@superset/chat-ui/ComposerDisclosure";
 import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { cn } from "@superset/ui/utils";
 import { MessageCircleQuestion } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,
 	CHAT_GUTTER_CLASSNAME,
@@ -12,10 +14,18 @@ import { QuestionForm } from "../../../QuestionForm";
 
 export function OptionalQuestions({
 	approvals,
+	items,
+	activeTurnId,
 	onRespond,
+	selectedId,
+	onSelect,
 }: {
 	approvals: readonly ApprovalRequest[];
+	items: SessionSnapshot["items"];
+	activeTurnId: string | null;
 	onRespond: (id: string, decision: Decision) => void;
+	selectedId: string | null;
+	onSelect: (id: string | null) => void;
 }) {
 	const questions = approvals.filter(
 		(item) =>
@@ -23,60 +33,62 @@ export function OptionalQuestions({
 			!item.parentItemId &&
 			!isBlockingApproval(item),
 	);
+	const current = approvals.some(isBlockingApproval)
+		? undefined
+		: questions.find((item) => items.get(item.id)?.turnId === activeTurnId)?.id;
+	const [minimized, setMinimized] = useState<string>();
+	useEffect(() => {
+		if (!activeTurnId) setMinimized(undefined);
+	}, [activeTurnId]);
+	const expanded = questions.some((q) => q.id === selectedId)
+		? selectedId
+		: minimized === current
+			? undefined
+			: current;
 	if (!questions.length) return null;
 	return (
-		<div className={CHAT_GUTTER_CLASSNAME}>
-			<div className={CHAT_COLUMN_CLASSNAME}>
-				<ul className="mb-1.5 max-h-28 divide-y divide-border/50 overflow-y-auto rounded-xl border border-border/60 bg-muted/30">
-					{questions.map((item) => (
-						<li
-							className="flex items-center gap-1 py-1 pl-3 pr-1.5"
-							key={item.id}
-						>
-							<Popover>
-								<PopoverTrigger asChild>
-									<button
-										type="button"
-										className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left text-[13px] text-muted-foreground hover:text-foreground"
-										title={item.title}
-									>
-										<MessageCircleQuestion className="size-4 shrink-0" />
-										<span className="min-w-0 flex-1 truncate">
-											{item.title}
-										</span>
-										<span className="px-1 text-xs font-medium text-foreground">
-											<Trans>Reply</Trans>
-										</span>
-									</button>
-								</PopoverTrigger>
-								<PopoverContent
-									side="top"
-									align="start"
-									collisionPadding={12}
-									className="max-h-[var(--radix-popover-content-available-height)] w-[min(28rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border-0 p-0"
+		<div
+			className={cn(
+				CHAT_GUTTER_CLASSNAME,
+				"mb-1.5 max-h-[45%] shrink-0 overflow-y-auto overscroll-contain",
+			)}
+		>
+			<ul className={cn(CHAT_COLUMN_CLASSNAME, "flex flex-col gap-1.5")}>
+				{questions.map((item) => (
+					<li key={item.id}>
+						<ComposerDisclosure
+							title={item.title}
+							expandedTitle={<Trans>Question</Trans>}
+							icon={<MessageCircleQuestion className="size-4 shrink-0" />}
+							open={expanded === item.id}
+							onOpenChange={(open) => {
+								setMinimized(open ? undefined : current);
+								onSelect(open ? item.id : null);
+							}}
+							collapsedActions={
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									className="h-7 px-2 text-xs text-muted-foreground"
+									onClick={() => onRespond(item.id, { type: "decline" })}
 								>
-									{item.form && (
-										<QuestionForm
-											item={item}
-											form={item.form}
-											onRespond={onRespond}
-										/>
-									)}
-								</PopoverContent>
-							</Popover>
-							<Button
-								type="button"
-								size="sm"
-								variant="ghost"
-								className="h-7 px-2 text-xs text-muted-foreground"
-								onClick={() => onRespond(item.id, { type: "decline" })}
-							>
-								<Trans>Skip</Trans>
-							</Button>
-						</li>
-					))}
-				</ul>
-			</div>
+									<Trans>Skip</Trans>
+								</Button>
+							}
+						>
+							{item.form && (
+								<QuestionForm
+									item={item}
+									form={item.form}
+									onRespond={onRespond}
+									composer={{ onEdit: () => onSelect(item.id) }}
+								/>
+							)}
+						</ComposerDisclosure>
+					</li>
+				))}
+			</ul>
 		</div>
 	);
 }

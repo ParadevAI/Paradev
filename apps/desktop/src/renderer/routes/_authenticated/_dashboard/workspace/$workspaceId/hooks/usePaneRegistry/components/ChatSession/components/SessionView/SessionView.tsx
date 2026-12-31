@@ -306,6 +306,7 @@ export function SessionView({
 			previous.preview === next.preview,
 	);
 	const approvals = useApprovals(session.snapshot);
+	const [selectedQuestionId, selectQuestion] = useState<string | null>(null);
 	const harness = session.snapshot.session?.harness;
 	const history = useStableList(
 		useMemo(() => promptHistory(timeline, harness), [timeline, harness]),
@@ -850,6 +851,7 @@ export function SessionView({
 	// sizes to its content and leaves the right of the pane empty.
 	return (
 		<ChatPaneActionsProvider
+			openQuestion={loaded && !focusedSubagentId ? selectQuestion : undefined}
 			sessionId={client.sessionId}
 			editMessage={editMessage}
 			editableMessageIds={editableIds}
@@ -965,7 +967,14 @@ export function SessionView({
 					/>
 				)}
 				{!focusedSubagentId && loaded && (
-					<OptionalQuestions approvals={sendApprovals} onRespond={onRespond} />
+					<OptionalQuestions
+						approvals={sendApprovals}
+						items={session.snapshot.items}
+						activeTurnId={isActive ? runningTurnId : null}
+						onRespond={onRespond}
+						selectedId={selectedQuestionId}
+						onSelect={selectQuestion}
+					/>
 				)}
 				{shownSetupNotice === "offer" && (
 					<EnvironmentSetupNotice

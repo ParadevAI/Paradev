@@ -3,6 +3,7 @@ import {
 	derivePendingApprovals,
 	deriveTimeline,
 	type OutboxEntry,
+	runningTurnId,
 	type SessionSnapshot,
 } from "@superset/chat/core";
 import { MessageScroller } from "@superset/chat-ui/MessageScroller";
@@ -156,6 +157,7 @@ export function TranscriptStage({
 		[snapshot],
 	);
 	const approvals = useMemo(() => derivePendingApprovals(snapshot), [snapshot]);
+	const [selectedQuestionId, selectQuestion] = useState<string | null>(null);
 	const nestedItems = useMemo(
 		() => ({
 			snapshot,
@@ -170,6 +172,7 @@ export function TranscriptStage({
 	return (
 		<StoryWorkspaceTrpcProvider answers={answers}>
 			<ChatPaneActionsProvider
+				openQuestion={selectQuestion}
 				sessionId={STORY_SESSION_ID}
 				workspaceId={STORY_WORKSPACE_ID}
 				worktreePath={STORY_WORKTREE}
@@ -222,7 +225,14 @@ export function TranscriptStage({
 							</SessionModeProvider>
 						</div>
 					</MessageScroller.Provider>
-					<OptionalQuestions approvals={approvals} onRespond={fn()} />
+					<OptionalQuestions
+						approvals={approvals}
+						items={snapshot.items}
+						activeTurnId={runningTurnId(snapshot.turns)}
+						onRespond={fn()}
+						selectedId={selectedQuestionId}
+						onSelect={selectQuestion}
+					/>
 				</div>
 			</ChatPaneActionsProvider>
 		</StoryWorkspaceTrpcProvider>
