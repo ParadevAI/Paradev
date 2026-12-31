@@ -13,13 +13,11 @@ import type {
 	ComposerDraft,
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-	PromptInputCommand,
 	PromptInputHandle,
 	PromptInputSubmitPayload,
 } from "@superset/chat-ui/PromptInput";
 import { formatRelativeTime } from "@superset/i18n/format";
 import { usePaneFocus } from "@superset/panes";
-import { foldLegacyPluginCommands } from "@superset/shared/slash-commands";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
@@ -59,12 +57,12 @@ import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { useChatWiring } from "../../hooks/useSessionClient";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import type { ChatForkTarget } from "../../types";
-import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
 import {
-	commandChip,
-	isSigilSkill,
-	LEADING_COMMAND,
-} from "../../utils/commandChip";
+	HIDDEN_AGENT_COMMANDS,
+	toMenuCommands,
+} from "../../utils/agentMenuCommands";
+import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
+import { LEADING_COMMAND } from "../../utils/commandChip";
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
@@ -154,35 +152,6 @@ export type ComposerProps = {
 	terminalId?: string;
 	agentLabel?: string;
 };
-
-const HIDDEN_AGENT_COMMANDS = new Set(["rewind"]);
-
-/**
- * The agent's own slash commands, in the shape the composer's menu takes.
- * Selecting one inserts a chip that serializes back to `/name`, or `$name` for
- * an agent whose skills carry that sigil, so the agent receives what it
- * advertised. Such an agent's other commands only run at the message start.
- */
-function toMenuCommands(
-	commands: AvailableCommand[],
-	groups: { commands: string; mcp: string },
-): PromptInputCommand[] {
-	const sigilSkills = commands.some((command) => isSigilSkill(command.name));
-	return foldLegacyPluginCommands(commands).map(
-		({ command, legacyAliases }) => ({
-			id: command.name,
-			title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
-			...(legacyAliases.length > 0 ? { searchAliases: legacyAliases } : {}),
-			...(command.hint ? { hint: command.hint } : {}),
-			description: command.description ?? "",
-			group: command.category === "mcp" ? groups.mcp : groups.commands,
-			inline: !sigilSkills || isSigilSkill(command.name),
-			onSelect: (ctx) => {
-				ctx.insertChip(commandChip(command.name, command.description));
-			},
-		}),
-	);
-}
 
 const FOCUS_HANDOFF_MS = 1000;
 

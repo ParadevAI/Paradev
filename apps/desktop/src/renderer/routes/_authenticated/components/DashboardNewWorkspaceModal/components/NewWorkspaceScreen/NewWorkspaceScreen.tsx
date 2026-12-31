@@ -45,6 +45,10 @@ import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import {
+	HIDDEN_AGENT_COMMANDS,
+	toMenuCommands,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/utils/agentMenuCommands";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -105,6 +109,7 @@ import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
+import { useLaunchAgentCommands } from "./hooks/useLaunchAgentCommands";
 import { useLaunchPlanCommand } from "./hooks/useLaunchPlanCommand";
 import { useLaunchSelection } from "./hooks/useLaunchSelection";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
@@ -684,6 +689,28 @@ export function NewWorkspaceScreen({
 			startModes?.modes.some((mode) => mode.id === PLAN_MODE_ID) ?? false,
 		scope: `${resetKey}:${selectedPresetId}`,
 	});
+	const agentCommands = useLaunchAgentCommands({
+		hostUrl: startModes && !isCloudHost ? launchHostUrl : null,
+		agent: selectedAgent,
+		projectId: projectId ?? undefined,
+	});
+	const composerCommands = useMemo(() => {
+		const own = new Set(launchPlan.commands.map((command) => command.title));
+		return [
+			...launchPlan.commands,
+			...toMenuCommands(
+				agentCommands.filter(
+					(command) =>
+						!HIDDEN_AGENT_COMMANDS.has(command.name) &&
+						!own.has(`/${command.name}`),
+				),
+				{
+					commands: t({ message: "Commands" }),
+					mcp: t({ message: "MCP Server Commands" }),
+				},
+			),
+		];
+	}, [launchPlan.commands, agentCommands, t]);
 	const selectedMode = launchPlan.planning
 		? PLAN_MODE_ID
 		: savedMode && validModeIds?.includes(savedMode)
@@ -1461,7 +1488,7 @@ export function NewWorkspaceScreen({
 								})
 							}
 							onSubmit={submitPrompt}
-							commands={launchPlan.commands}
+							commands={composerCommands}
 							mentionProviders={mentionProviders}
 							pending={isStarting}
 							placeholder={t({ message: "Do anything in Paradev" })}
@@ -1559,7 +1586,7 @@ export function NewWorkspaceScreen({
 							})
 						}
 						onSubmit={submitPrompt}
-						commands={launchPlan.commands}
+						commands={composerCommands}
 						mentionProviders={mentionProviders}
 						pending={isStarting}
 						placeholder={promptPlaceholder}
