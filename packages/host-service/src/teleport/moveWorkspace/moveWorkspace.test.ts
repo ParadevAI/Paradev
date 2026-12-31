@@ -12,6 +12,9 @@ function fakes(options: {
 	cloudCreateReplyIsLost?: boolean;
 	statusAfterLostReply?: string;
 	endsWhilePreparing?: boolean;
+	chatCannotMove?: boolean;
+	importFails?: boolean;
+	chatMoveStatus?: string;
 }) {
 	const calls: Call[] = [];
 	const record =
@@ -86,6 +89,12 @@ function fakes(options: {
 			},
 			complete: { mutate: record("complete", () => ({ ok: true })) },
 			fail: { mutate: record("fail", () => ({ ok: true })) },
+			latest: {
+				query: record("chatLatest", () => ({
+					id: "chat-move-1",
+					status: options.chatMoveStatus ?? "failed",
+				})),
+			},
 		},
 	} as unknown as ApiClient;
 	const host = {
@@ -109,7 +118,12 @@ function fakes(options: {
 					return { branch: "superset/teleport-1" };
 				}),
 			},
-			importChat: { mutate: record("importChat", () => ({})) },
+			importChat: {
+				mutate: record("importChat", () => {
+					if (options.importFails) throw new Error("disk full");
+					return {};
+				}),
+			},
 			continueChat: { mutate: record("continueChat", () => ({})) },
 		},
 		workspaces: {
@@ -126,7 +140,7 @@ function fakes(options: {
 							data: { code: "NOT_FOUND" },
 						});
 					}
-					return { id: "new-ws" };
+					return { id: "new-ws", branch: "feature" };
 				}),
 			},
 		},
@@ -136,10 +150,13 @@ function fakes(options: {
 	};
 	const released: string[][] = [];
 	const reasons: (string | null)[] = [];
-	const prepared = {
-		branch: "superset/teleport-1",
-		chats: [{ chatSessionId: "chat-1" }, { chatSessionId: "chat-2" }],
-	};
+	const prepared = options.chatCannotMove
+		? { branch: "", chats: [], skipped: [{ reason: "unsupported_agent" }] }
+		: {
+				branch: "superset/teleport-1",
+				chats: [{ chatSessionId: "chat-1" }, { chatSessionId: "chat-2" }],
+				skipped: [],
+			};
 	const deps: WorkspaceMoveDeps = {
 		api,
 		organizationId: "org-1",
@@ -232,6 +249,79 @@ describe("beginWorkspaceMove", () => {
 			move: { workspaceMoveId: "move-1", chatSessionIds: ["chat-1", "chat-2"] },
 		});
 		expect(released).toEqual([["chat-2"]]);
+	});
+
+	test("moves chats into a workspace that exists, with no push and no new workspace", async () => {
+		const { deps, calls, names } = fakes({});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: {
+				kind: "workspace",
+				hostId: "this-host",
+				workspaceId: "ws-of-another-project",
+			},
+		});
+		await done;
+
+		expect(names()).toEqual([
+			"get",
+			"begin",
+			"attach",
+			"claim",
+			"events",
+			"importChat",
+			"complete",
+			"continueChat",
+		]);
+		expect(calls.find(([name]) => name === "begin")?.[1]).toEqual({
+			fromWorkspaceId: "ws-1",
+			fromHostId: "this-host",
+			toHostId: "this-host",
+			chatsOnly: true,
+		});
+		expect(calls.find(([name]) => name === "attach")?.[1]).toEqual({
+			workspaceMoveId: "move-1",
+			toWorkspaceId: "ws-of-another-project",
+			branch: "feature",
+			chatSessionIds: ["chat-1", "chat-2"],
+		});
+	});
+
+	test.each([
+		["failed", "disk full"],
+		["ready", null],
+	])("a chat whose move ends %s after the hand-off is released with %p", async (chatMoveStatus, reason) => {
+		const { deps, released, reasons } = fakes({
+			importFails: true,
+			chatMoveStatus,
+		});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "workspace", hostId: "host-b", workspaceId: "ws-9" },
+		});
+
+		await done;
+		expect(released).toEqual([["chat-2"], ["chat-1"]]);
+		expect(reasons).toEqual(["The destination did not take this chat", reason]);
+	});
+
+	test("a chat that cannot move into a workspace fails the move with the reason", async () => {
+		const { deps, names } = fakes({ chatCannotMove: true });
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: {
+				kind: "workspace",
+				hostId: "this-host",
+				workspaceId: "ws-of-another-project",
+			},
+		});
+
+		await expect(done).rejects.toThrow("Only Claude chats move");
+		expect(names()).not.toContain("attach");
+		expect(names()).toContain("abandon");
 	});
 
 	test("a failure after the move starts abandons it and releases every chat", async () => {

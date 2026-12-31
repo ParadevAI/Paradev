@@ -1992,6 +1992,12 @@ msgstr "チャットの途中で別のプロバイダーに切り替えること
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code、Codex、OpenCode、Pi のためのチャットインターフェース。Claude Code のセッションを引き継ぎます。"
 
+msgid "A chat is moving to another workspace…"
+msgstr "チャットを別のワークスペースに移動しています…"
+
+msgid "A chat moved to another workspace"
+msgstr "チャットは別のワークスペースに移動しました"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
 
@@ -13637,6 +13643,10 @@ msgstr "「未着手」に戻しました"
 msgid "Moving {name} to {destination}"
 msgstr "{name} を {destination} に移動しています"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "チャットセッションを移動中"
+
 msgid "Moving its terminals…"
 msgstr "ターミナルを移動しています…"
 
@@ -21441,6 +21451,10 @@ msgstr "開始"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "チャットセッションを開始しました"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "チャットセッションの移動を開始しました"
 
 msgid "Started it"
 msgstr "着手しました"

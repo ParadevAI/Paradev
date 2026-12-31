@@ -1992,6 +1992,12 @@ msgstr "채팅 도중에는 다른 제공자로 전환할 수 없습니다. 새 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode, Pi를 위한 채팅 인터페이스입니다. Claude Code 세션을 이어받습니다."
 
+msgid "A chat is moving to another workspace…"
+msgstr "채팅을 다른 워크스페이스로 옮기는 중…"
+
+msgid "A chat moved to another workspace"
+msgstr "채팅을 다른 워크스페이스로 옮겼습니다"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"
 
@@ -13637,6 +13643,10 @@ msgstr "'할 일'로 되돌림"
 msgid "Moving {name} to {destination}"
 msgstr "{name}을(를) {destination}(으)로 옮기는 중"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "채팅 세션 옮기는 중"
+
 msgid "Moving its terminals…"
 msgstr "터미널을 이동하는 중…"
 
@@ -21441,6 +21451,10 @@ msgstr "시작"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "채팅 세션 시작 완료"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "채팅 세션 이동 시작됨"
 
 msgid "Started it"
 msgstr "시작함"

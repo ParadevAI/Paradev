@@ -21,6 +21,7 @@ import {
 import {
 	beginWorkspaceMove,
 	createRelayHostClient,
+	type DestinationHost,
 } from "../../../teleport/moveWorkspace";
 import {
 	type BundleManifest,
@@ -29,6 +30,7 @@ import {
 	MAX_CONTINUATION_NOTE_LENGTH,
 	teleportProviderFor,
 } from "../../../teleport/providers";
+import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	gitPushSnapshotTask,
@@ -118,6 +120,33 @@ function requireChat(
 		});
 	}
 	return session;
+}
+
+/** This computer as the destination of a chat move. It needs no relay to reach itself. */
+function thisHost(ctx: HostServiceContext): DestinationHost {
+	const teleport = createTeleportCaller(ctx);
+	return {
+		workspace: {
+			get: {
+				query: async ({ id }: { id: string }) => {
+					const workspace = ctx.db.query.workspaces
+						.findFirst({ where: eq(workspaces.id, id) })
+						.sync();
+					if (!workspace) {
+						throw new TRPCError({
+							code: "NOT_FOUND",
+							message: "Workspace not found",
+						});
+					}
+					return workspace;
+				},
+			},
+		},
+		teleport: {
+			importChat: { mutate: teleport.importChat },
+			continueChat: { mutate: teleport.continueChat },
+		},
+	} as unknown as DestinationHost;
 }
 
 function busyError() {
@@ -304,6 +333,16 @@ export const teleportRouter = router({
 					.string()
 					.max(MAX_CONTINUATION_NOTE_LENGTH)
 					.optional(),
+				/**
+				 * Only these chats move, into a workspace that exists: no work is
+				 * pushed, so `branch` and `repositoryFullName` are empty, and the
+				 * other chats and the terminals are left alone.
+				 */
+				chatSessionIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_MOVED_CHATS)
+					.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input, signal }) => {
@@ -315,10 +354,18 @@ export const teleportRouter = router({
 					message: "Chat sync is not available on this host",
 				});
 			}
+			const only = input.chatSessionIds;
 			const sessions = chat.commands
 				.listSessions({ scopeId: input.workspaceId, limit: MAX_LISTED_CHATS })
 				// A chat closed here is gone for the person; moving it would open it again.
-				.filter((session) => !session.closedAt);
+				.filter((session) => !session.closedAt)
+				.filter((session) => !only || only.includes(session.sessionId));
+			if (only && sessions.length < new Set(only).size) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "This chat is not open in this workspace",
+				});
+			}
 			const skipped: SkippedChat[] = [];
 			const movable: MovableChat[] = [];
 			for (const [index, session] of sessions.entries()) {
@@ -353,9 +400,10 @@ export const teleportRouter = router({
 						requireChat(chat, input.workspaceId, sessionId).status,
 					),
 				);
-			const { movable: terminals, overflow } = input.moveTerminals
-				? listMovableTerminals(ctx, input.workspaceId)
-				: { movable: [], overflow: [] };
+			const { movable: terminals, overflow } =
+				input.moveTerminals && !only
+					? listMovableTerminals(ctx, input.workspaceId)
+					: { movable: [], overflow: [] };
 			const anyBusy =
 				busy().length > 0 || terminals.some((terminal) => terminal.busy);
 			if (anyBusy && !input.stopIfBusy) throw busyError();
@@ -375,8 +423,11 @@ export const teleportRouter = router({
 
 			const env = resolveDefaultAccountTerminalEnv(ctx.db);
 			const pool = getHostWorkerPool();
-			const { worktreePath, gitEnv, target, repository } =
-				await resolveSnapshotTarget(ctx, input.workspaceId);
+			const snapshot = only
+				? null
+				: await resolveSnapshotTarget(ctx, input.workspaceId);
+			const worktreePath =
+				snapshot?.worktreePath ?? resolveWorktreePath(ctx, input.workspaceId);
 
 			const cut = new Set<string>();
 			const continueHere = (sessionIds: Iterable<string>, reason?: string) => {
@@ -437,22 +488,25 @@ export const teleportRouter = router({
 			try {
 				signal?.throwIfAborted();
 				await stopTerminalsForMove(ctx, terminals, stopState);
-				await pool
-					.run(
-						gitPushSnapshotTask,
-						{
-							worktreePath,
-							remote: target.remote,
-							branch,
-							gitEnv,
-							aliasUrl: target.sshCommand ? target.pushUrls[0] : undefined,
-						},
-						{ timeoutMs: 150_000 },
-					)
-					.catch((error: unknown) => {
-						rethrowEnvironmentalGitError(error);
-						throw error;
-					});
+				if (snapshot) {
+					const { gitEnv, target } = snapshot;
+					await pool
+						.run(
+							gitPushSnapshotTask,
+							{
+								worktreePath,
+								remote: target.remote,
+								branch,
+								gitEnv,
+								aliasUrl: target.sshCommand ? target.pushUrls[0] : undefined,
+							},
+							{ timeoutMs: 150_000 },
+						)
+						.catch((error: unknown) => {
+							rethrowEnvironmentalGitError(error);
+							throw error;
+						});
+				}
 
 				for (const { terminal, sessionFile } of stopState.stopped) {
 					try {
@@ -530,6 +584,7 @@ export const teleportRouter = router({
 												...(input.continuationNote
 													? { note: input.continuationNote }
 													: {}),
+												...(only ? { chatOnly: true as const } : {}),
 											},
 										}
 									: {}),
@@ -585,8 +640,10 @@ export const teleportRouter = router({
 				"This chat could not be made ready for the move",
 			);
 			return {
-				branch,
-				repositoryFullName: `${repository.owner}/${repository.name}`,
+				branch: snapshot ? branch : "",
+				repositoryFullName: snapshot
+					? `${snapshot.repository.owner}/${snapshot.repository.name}`
+					: "",
 				chats: prepared,
 				continuedChatSessionIds: [...inTurn].filter((sessionId) =>
 					leaves.has(sessionId),
@@ -620,7 +677,19 @@ export const teleportRouter = router({
 						kind: z.literal("computer"),
 						hostId: z.string().min(1).max(200),
 					}),
+					/** A workspace that exists, of any project, here or on `hostId`: takes `chatSessionIds` and no files. */
+					z.object({
+						kind: z.literal("workspace"),
+						workspaceId: z.string().uuid(),
+						hostId: z.string().min(1).max(200).optional(),
+					}),
 				]),
+				/** The chats that move into a `workspace` destination; the rest of this workspace stays. */
+				chatSessionIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_MOVED_CHATS)
+					.optional(),
 				/** Agents that are in a turn when the move starts go on with their work: at the destination, or here when their chat stays. */
 				resumeStopped: z.boolean().optional(),
 				/** How long running turns get to end before the move stops them; see `prepareWorkspace`. */
@@ -653,8 +722,30 @@ export const teleportRouter = router({
 					message: "The workspace is already on this device",
 				});
 			}
+			if (
+				(destination.kind === "workspace") !==
+				Boolean(input.chatSessionIds)
+			) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"Chats move into a workspace, and a workspace takes only chats",
+				});
+			}
+			if (
+				destination.kind === "workspace" &&
+				destination.workspaceId === input.workspaceId
+			) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "The chat is already in that workspace",
+				});
+			}
 			const auth = ctx.apiAuth;
-			if (destination.kind === "computer" && !auth) {
+			const staysOnThisHost =
+				destination.kind === "workspace" &&
+				(destination.hostId ?? fromHostId) === fromHostId;
+			if (destination.kind !== "cloud" && !staysOnThisHost && !auth) {
 				throw new TRPCError({
 					code: "PRECONDITION_FAILED",
 					message: "This device cannot reach your other devices",
@@ -687,6 +778,7 @@ export const teleportRouter = router({
 								signal,
 							}).prepareWorkspace({
 								workspaceId,
+								chatSessionIds: input.chatSessionIds,
 								stopIfBusy: true,
 								resumeStopped: input.resumeStopped,
 								turnGraceMs: input.turnGraceMs,
@@ -711,6 +803,7 @@ export const teleportRouter = router({
 							);
 						},
 						destinationHost: async (hostId) => {
+							if (hostId === fromHostId) return thisHost(ctx);
 							const endpoint = await ctx.api.host.relayEndpoint.query();
 							if (!endpoint?.url || !auth) {
 								throw new Error("This device cannot reach the relay");
@@ -726,7 +819,10 @@ export const teleportRouter = router({
 					{
 						workspaceId: input.workspaceId,
 						name: input.name ?? (workspace.name || workspace.branch),
-						destination,
+						destination:
+							destination.kind === "workspace"
+								? { ...destination, hostId: destination.hostId ?? fromHostId }
+								: destination,
 					},
 				);
 				void done
@@ -741,6 +837,52 @@ export const teleportRouter = router({
 				throw error;
 			}
 		}),
+
+	/**
+	 * Moves one chat into a workspace that exists, of any project, on this
+	 * computer or another of the person's. Only the conversation moves: the
+	 * files of this workspace stay, and nothing is pushed.
+	 */
+	moveChat: machineOnlyProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				chatSessionId: z.string().uuid(),
+				toWorkspaceId: z.string().uuid(),
+				/** The computer `toWorkspaceId` is on; defaults to this one. */
+				toHostId: z.string().min(1).max(200).optional(),
+				resumeStopped: z.boolean().optional(),
+				turnGraceMs: z.number().int().min(0).max(600_000).optional(),
+				continuationNote: z
+					.string()
+					.max(MAX_CONTINUATION_NOTE_LENGTH)
+					.optional(),
+			}),
+		)
+		.mutation(
+			({
+				ctx,
+				input,
+			}): Promise<{ workspaceMoveId: string; resumesStopped: boolean }> => {
+				requireChat(
+					requireChatRuntime(ctx),
+					input.workspaceId,
+					input.chatSessionId,
+				);
+				return createTeleportCaller(ctx).moveWorkspace({
+					workspaceId: input.workspaceId,
+					chatSessionIds: [input.chatSessionId],
+					destination: {
+						kind: "workspace",
+						workspaceId: input.toWorkspaceId,
+						hostId: input.toHostId,
+					},
+					resumeStopped: input.resumeStopped,
+					turnGraceMs: input.turnGraceMs,
+					continuationNote: input.continuationNote,
+				});
+			},
+		),
 
 	/** The move of these chats failed or was abandoned: they stay here and stop being pushed for it. */
 	releaseChats: protectedProcedure
@@ -1024,10 +1166,12 @@ function whatNext(cut: boolean, note: string | undefined): string {
 	}`;
 }
 
-function movedPrompt({ cut, note }: ChatContinuation): string {
-	return `This workspace moved here from another machine while you were at work. You are now in the new workspace: its files, uncommitted changes included, came with you, but terminals and background processes did not.${
-		cut ? CUT_GUIDANCE : ""
-	} ${whatNext(cut === true, note)}`;
+function movedPrompt({ cut, note, chatOnly }: ChatContinuation): string {
+	return `${
+		chatOnly
+			? "This chat moved here from another workspace while you were at work. You are now in a different workspace, which can be of another project: the files of the workspace that you left did not come with you, and neither did its terminals or background processes. Check where you are before you act."
+			: "This workspace moved here from another machine while you were at work. You are now in the new workspace: its files, uncommitted changes included, came with you, but terminals and background processes did not."
+	}${cut ? CUT_GUIDANCE : ""} ${whatNext(cut === true, note)}`;
 }
 
 const MAX_REASON_LENGTH = 500;

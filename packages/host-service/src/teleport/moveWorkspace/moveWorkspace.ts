@@ -10,15 +10,18 @@ import type { RelayHostClient } from "./utils/createRelayHostClient";
 
 export type MoveDestination =
 	| { kind: "cloud"; environmentId: string; machineSize?: MachineSize }
-	| { kind: "computer"; hostId: string };
+	| { kind: "computer"; hostId: string }
+	/** A workspace that exists, on this computer or another: chats move into it, and no work is pushed. */
+	| { kind: "workspace"; hostId: string; workspaceId: string };
 
 /** What `teleport.prepareWorkspace` answers. */
 export type PreparedWorkspace = {
 	branch: string;
 	chats: { chatSessionId: string }[];
+	skipped: { reason: string }[];
 };
 
-type DestinationHost = Pick<
+export type DestinationHost = Pick<
 	RelayHostClient,
 	"teleport" | "workspaces" | "workspace" | "workspaceCleanup"
 >;
@@ -30,6 +33,12 @@ type Target =
 			hostId: string;
 			host: DestinationHost;
 			projectId: string;
+	  }
+	| {
+			kind: "workspace";
+			workspaceId: string;
+			host: DestinationHost;
+			branch: string;
 	  };
 
 export type WorkspaceMoveDeps = {
@@ -75,14 +84,19 @@ export async function beginWorkspaceMove(
 	input: { workspaceId: string; name: string; destination: MoveDestination },
 ): Promise<{ workspaceMoveId: string; done: Promise<void> }> {
 	const { destination } = input;
-	const repository = await deps.repositoryOf(input.workspaceId);
-	const target = await resolveTarget(deps, destination, repository);
+	const target =
+		destination.kind === "workspace"
+			? await existingWorkspace(deps, destination)
+			: await resolveTarget(
+					deps,
+					destination,
+					await deps.repositoryOf(input.workspaceId),
+				);
 	const { workspaceMoveId } = await deps.api.workspaceMove.begin.mutate({
 		fromWorkspaceId: input.workspaceId,
 		fromHostId: deps.fromHostId,
-		...(destination.kind === "computer"
-			? { toHostId: destination.hostId }
-			: {}),
+		...(destination.kind === "cloud" ? {} : { toHostId: destination.hostId }),
+		...(destination.kind === "workspace" ? { chatsOnly: true } : {}),
 	});
 	const done = carryOut(deps, { ...input, workspaceMoveId, target });
 	done.catch((error: unknown) =>
@@ -91,9 +105,30 @@ export async function beginWorkspaceMove(
 	return { workspaceMoveId, done };
 }
 
+async function existingWorkspace(
+	deps: WorkspaceMoveDeps,
+	destination: Extract<MoveDestination, { kind: "workspace" }>,
+): Promise<Target> {
+	const host = await deps.destinationHost(destination.hostId);
+	const workspace = await host.workspace.get
+		.query({ id: destination.workspaceId })
+		.catch((error: unknown) => {
+			if (codeOf(error) === "NOT_FOUND") {
+				throw cannotMove("That workspace is not on that device");
+			}
+			throw error;
+		});
+	return {
+		kind: "workspace",
+		workspaceId: destination.workspaceId,
+		host,
+		branch: workspace.branch,
+	};
+}
+
 async function resolveTarget(
 	deps: WorkspaceMoveDeps,
-	destination: MoveDestination,
+	destination: Exclude<MoveDestination, { kind: "workspace" }>,
 	repository: string,
 ): Promise<Target> {
 	if (destination.kind === "cloud") {
@@ -167,6 +202,22 @@ async function carryOut(
 					host: null,
 				};
 			}
+			if (target.kind === "workspace") {
+				if (chatSessionIds.length === 0) {
+					throw new Error(whyNoChat(prepared.skipped[0]?.reason));
+				}
+				const attached = await api.workspaceMove.attach.mutate({
+					workspaceMoveId,
+					toWorkspaceId: target.workspaceId,
+					branch: target.branch,
+					chatSessionIds,
+				});
+				return {
+					refused: attached.skipped.map((chat) => chat.chatSessionId),
+					chatMoves: attached.moves,
+					host: target.host,
+				};
+			}
 			const { host, projectId } = target;
 			await host.teleport.fetchBranch.mutate({
 				projectId,
@@ -201,7 +252,7 @@ async function carryOut(
 				});
 			return {
 				refused: attached.skipped.map((chat) => chat.chatSessionId),
-				chatMoves: attached.moves.map((move) => move.moveId),
+				chatMoves: attached.moves,
 				host,
 			};
 		},
@@ -232,9 +283,19 @@ async function carryOut(
 	);
 	const { host } = moved;
 	if (!host) return;
-	for (const moveId of moved.chatMoves) {
-		await carryOutChatMove({ api, host, moveId }).catch((error: unknown) =>
-			console.warn(`[workspace-move] chat move ${moveId} failed`, error),
+	for (const { moveId, chatSessionId } of moved.chatMoves) {
+		await carryOutChatMove({ api, host, moveId }).catch(
+			async (error: unknown) => {
+				console.warn(`[workspace-move] chat move ${moveId} failed`, error);
+				const stayed = await api.chatMove.latest.query({ chatSessionId }).then(
+					(latest) => latest?.id === moveId && latest.status === "failed",
+					() => false,
+				);
+				await deps.releaseChats(
+					[chatSessionId],
+					stayed ? abandonReason(error) : null,
+				);
+			},
 		);
 	}
 }
@@ -262,14 +323,22 @@ async function waitForWorkspace(
 	throw new Error("Timed out waiting for the device to create the workspace");
 }
 
+function whyNoChat(reason: string | undefined): string {
+	if (reason === "unsupported_agent") return "Only Claude chats move";
+	if (reason === "not_started") {
+		return "The chat's agent has not started a session, so there is nothing to move";
+	}
+	if (reason === "moved_away") return "The chat already moved away";
+	return "The chat could not be made ready to move";
+}
+
 function abandonReason(error: unknown): string {
 	const message = error instanceof Error ? error.message : String(error);
 	return message.slice(0, 2000) || "The move could not start";
 }
 
 function codeOf(error: unknown): string | undefined {
-	if (typeof error !== "object" || error === null || !("data" in error)) {
-		return undefined;
-	}
-	return (error as { data?: { code?: string } }).data?.code;
+	if (typeof error !== "object" || error === null) return undefined;
+	const { data, code } = error as { data?: { code?: string }; code?: unknown };
+	return data?.code ?? (typeof code === "string" ? code : undefined);
 }

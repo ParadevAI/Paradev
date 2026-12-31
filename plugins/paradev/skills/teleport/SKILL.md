@@ -1,8 +1,8 @@
 ---
 name: teleport
-description: Move (teleport) a Paradev (formerly Superset) workspace and its Claude chats from a computer to the cloud or to another computer, after the user agrees. Use when the user asks to move, teleport, or hand off a workspace or this session to the cloud or another machine, or when work must continue after their computer sleeps or closes.
-argument-hint: where the workspace goes (cloud, or a computer)
-allowed-tools: Bash(superset workspaces move-status:*) Bash(paradev workspaces move-status:*) Bash(superset workspaces get:*) Bash(paradev workspaces get:*) Bash(superset workspaces list:*) Bash(paradev workspaces list:*) Bash(superset hosts list:*) Bash(paradev hosts list:*) Bash(superset environments list:*) Bash(paradev environments list:*)
+description: Move (teleport) a Paradev (formerly Superset) workspace and its Claude chats from a computer to the cloud or to another computer, or move one chat into a workspace of another project, after the user agrees. Use when the user asks to move, teleport, or hand off a workspace or this session to the cloud, another machine, or another project or workspace, or when work must continue after their computer sleeps or closes.
+argument-hint: where the workspace or the chat goes (cloud, a computer, or a workspace)
+allowed-tools: Bash(superset workspaces move-status:*) Bash(paradev workspaces move-status:*) Bash(superset workspaces get:*) Bash(paradev workspaces get:*) Bash(superset workspaces list:*) Bash(paradev workspaces list:*) Bash(superset hosts list:*) Bash(paradev hosts list:*) Bash(superset environments list:*) Bash(paradev environments list:*) Bash(superset sessions list:*) Bash(paradev sessions list:*)
 ---
 
 # Teleport a workspace
@@ -20,6 +20,7 @@ Use the Paradev MCP tools when they are in your tool list, else the CLI:
 | Cloud environments | `environments_list` | `environments list` |
 | Move | `workspaces_move` with `confirm: true` | `workspaces move --yes` |
 | Follow the move | `workspaces_move_status` | `workspaces move-status` |
+| Move one chat to another workspace | `sessions_move` with `confirm: true` | `sessions move --yes` |
 
 ## What a move does
 
@@ -42,6 +43,7 @@ Tell the user these facts when you ask (step 2). Do not shorten them to "I will 
 - To the cloud: a repository that no cloud environment opens. The `paradev:environment` skill sets one up.
 - To a computer: a computer that is offline, or that does not have the repository as a project.
 - An account that does not have workspace moves yet. The command then fails with "Moving workspaces is not enabled for this account". Tell the user and stop.
+- A computer whose Paradev is too old. The command then fails with "Unknown command", or with the hint "Update Paradev on that computer". Tell the user to update Paradev there, and stop. Do not move the files or the chat in another way.
 
 ## 1. Find the workspace and the destination
 
@@ -57,6 +59,14 @@ paradev environments list --json            # cloud environments and their repos
 - To a computer, take its `id` from `hosts list`. Do not use an offline one.
 - If the user did not say where to move it, ask. Do not choose for them.
 
+Then look at what the move will push to GitHub. Do this for a move of the workspace, not for a move of one chat, which pushes nothing.
+
+```bash
+git status --short --untracked-files=all   # run it in the workspace that moves
+```
+
+Every file in that list goes to the new branch, untracked files included. Without `--untracked-files=all` a new folder shows as one line and hides the files in it. Look for files that must not go to GitHub: keys, tokens, credentials, database dumps, exports of customer data. If you find one, name it when you ask (step 2), and let the user decide: move it anyway, or first keep it out. To keep out an untracked file, remove it or add it to `.gitignore`. A file that git already tracks goes with the branch whatever `.gitignore` says, and a change that is already in a commit goes too: tell the user that the move cannot leave these out. Do not delete a file or change `.gitignore` for the move without the user's answer.
+
 ## 2. Ask the user
 
 Ask before every move. Give the workspace name, the destination, and the facts from "What a move does" that apply. Then wait for the answer.
@@ -64,6 +74,7 @@ Ask before every move. Give the workspace name, the destination, and the facts f
 ```text
 Move "<workspace name>" to <the cloud | computer name>?
 - Its files, uncommitted changes included, are pushed to a new branch on GitHub.
+- <If you found files that must not go to GitHub:> These files go there too: <names>. Move them, or leave them out?
 - <If you run in a chat of this workspace and the work goes on:> This chat stops here, and I continue the task there. A message that you send here before it moves cancels the move.
 - <If you run in a chat of this workspace and the work does not go on:> This chat stops here and waits there. Send a message in it to start me again.
 - <To the cloud:> The cloud workspace bills until it is archived.
@@ -155,3 +166,30 @@ If you do not run in a chat of the moved workspace (you run in a terminal, or yo
 - Report the new workspace and its link.
 - If the user wants an agent to continue there, start one with the `paradev:orchestrate` skill: `paradev agents create --workspace <toWorkspaceId> --agent claude --prompt "..."`, with `--host <toHostId>` for a computer.
 - Do not archive or delete the old workspace unless the user asks.
+
+## Move one chat to another workspace
+
+Use this when the user wants a conversation to continue in another project or another workspace, and the files must stay where they are. To move the files too, move the workspace (steps 1 to 7).
+
+What it does. Tell the user these facts when you ask:
+
+- One chat moves, with its history, into a workspace that exists. That workspace can be of another project, on the same computer or on another of the user's computers.
+- No files move, and nothing is pushed to GitHub. The other chats and the terminals of the workspace that the chat leaves go on.
+- The agent in the chat gets two minutes to end its turn, then the move stops it. A new message from the user in that time cancels the move. Subagents that are still at work make it fail.
+- The chat leaves the workspace that it was in. When it moves to another computer, a closed copy stays there, with a note that says where it went.
+
+What cannot move: a chat of an agent other than Claude, a chat in a cloud workspace, and a chat into a cloud workspace. The move does not make a workspace: if the user wants a new one, make it first with the `paradev:orchestrate` skill.
+
+```bash
+paradev sessions list --workspace <workspace-id> --local --json   # the chats of a workspace: id, title, status
+paradev workspaces list --local --json                            # workspaces to move into: id, name, projectName
+paradev sessions move --local --workspace <workspace-id> --session <session-id> --to-workspace <workspace-id> --continue-with "<what is left>" --yes
+paradev sessions move --local --workspace <workspace-id> --session <session-id> --to-workspace <workspace-id> --to-host <host-id> --yes
+```
+
+1. Find the chat and the workspace it goes to. Your own chat is in `sessions list` for `$SUPERSET_WORKSPACE_ID`. If you cannot tell which chat is yours, ask the user. If the user did not say which workspace it goes to, ask.
+2. Ask the user, as in step 2, with the facts above. Pass `--yes` (MCP: `confirm: true`) only after the answer.
+3. If the chat is yours, get to a safe point as in step 3, then run the command and end your turn as in step 4. `--continue` and `--continue-with` work as they do for a workspace.
+4. Follow the move with `paradev workspaces move-status <workspace-id>`, with the ID of the workspace that the chat left. A failed move leaves the chat where it was.
+
+When a message starts you again after your chat moved, you are in the other workspace. Its files are not the ones you worked on, and they can be of another project. Run `paradev workspaces get --local --json` and `git status` before you act. Do not continue with file paths from before the move unless you check that they are there. If the task needs changes from the workspace that you left, they must come through git: ask the user.

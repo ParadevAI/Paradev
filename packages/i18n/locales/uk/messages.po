@@ -1986,6 +1986,12 @@ msgstr "Чат не можна перемкнути на іншого прова
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Чат-інтерфейс для Claude Code, Codex, OpenCode і Pi. Підхоплює ваші сеанси Claude Code."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Чат переміщується до іншого робочого простору…"
+
+msgid "A chat moved to another workspace"
+msgstr "Чат переміщено до іншого робочого простору"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
 
@@ -13631,6 +13637,10 @@ msgstr "Повернув до «До виконання»"
 msgid "Moving {name} to {destination}"
 msgstr "Переміщення {name}: {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Переміщення сеансу чату"
+
 msgid "Moving its terminals…"
 msgstr "Перенесення терміналів…"
 
@@ -21435,6 +21445,10 @@ msgstr "Розпочато"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Запущено сеанс чату"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Розпочато переміщення сеансу чату"
 
 msgid "Started it"
 msgstr "Почав"

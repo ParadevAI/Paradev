@@ -1992,6 +1992,12 @@ msgstr "Chat nemůže uprostřed přejít k jinému poskytovateli. Začněte nov
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Chatové rozhraní pro Claude Code, Codex, OpenCode a Pi. Převezme vaše relace Claude Code."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Chat se přesouvá do jiného pracovního prostoru…"
+
+msgid "A chat moved to another workspace"
+msgstr "Chat byl přesunut do jiného pracovního prostoru"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní prostor"
 
@@ -13637,6 +13643,10 @@ msgstr "Vrátil do „K vyřízení“"
 msgid "Moving {name} to {destination}"
 msgstr "Přesouvání {name} do: {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Přesouvám chatovací relaci"
+
 msgid "Moving its terminals…"
 msgstr "Přesouvání terminálů…"
 
@@ -21441,6 +21451,10 @@ msgstr "Zahájeno"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Chatová relace spuštěna"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Přesun chatovací relace zahájen"
 
 msgid "Started it"
 msgstr "Začal"

@@ -1992,6 +1992,12 @@ msgstr "聊天进行中无法切换到其他提供方。请开始一个新的 {l
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "适用于 Claude Code、Codex、OpenCode 和 Pi 的聊天界面。可接续你的 Claude Code 会话。"
 
+msgid "A chat is moving to another workspace…"
+msgstr "正在将一个聊天移动到其他工作区…"
+
+msgid "A chat moved to another workspace"
+msgstr "一个聊天已移动到其他工作区"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "云端自动化需要一个环境或一个云端工作区"
 
@@ -13637,6 +13643,10 @@ msgstr "已移回“待办”"
 msgid "Moving {name} to {destination}"
 msgstr "正在将 {name} 移至{destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "正在移动聊天会话"
+
 msgid "Moving its terminals…"
 msgstr "正在移动其终端…"
 
@@ -21441,6 +21451,10 @@ msgstr "开始时间"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "已启动聊天会话"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "已开始移动聊天会话"
 
 msgid "Started it"
 msgstr "已开始"

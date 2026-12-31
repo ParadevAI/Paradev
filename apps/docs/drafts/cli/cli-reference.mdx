@@ -4,7 +4,8 @@ title: "CLI reference: workspace moves"
 
 Workspace moves are behind the `workspace-moves` flag. When they ship to
 everyone, put these commands in `content/docs/cli/cli-reference.mdx` after
-`paradev workspaces delete`, and the two rows in the workspaces table of
+`paradev workspaces delete`, `paradev sessions move` with the other session
+commands, and the rows in the workspaces and sessions tables of
 `content/docs/mcp-server.mdx`.
 
 <Command
@@ -73,9 +74,42 @@ paradev workspaces move-status ws_a --wait
 ```
 </Command>
 
+<Command
+	name="paradev sessions move"
+	options={[
+		{ flag: "--workspace <id>", description: "Workspace the chat is in." },
+		{ flag: "--session <id>", description: "Chat session to move." },
+		{ flag: "--to-workspace <id>", description: "Workspace it moves into. It must exist, and can be of another project." },
+		{ flag: "--to-host <id>", description: "Computer that workspace is on. Defaults to the one the chat is on." },
+		{ flag: "--host <id>", description: "Computer the chat's workspace is on." },
+		{ flag: "--local", description: "The chat is on this machine." },
+		{ flag: "--continue", description: "The agent goes on with its work in the other workspace, or where it was when the chat does not move. Without it, the chat waits for your next message." },
+		{ flag: "--continue-with <note>", description: "What is left to do, as a note for the agent that goes on. Implies `--continue`." },
+		{ flag: "--yes", description: "Move without asking. Required without a terminal." },
+	]}
+	output={`{ workspaceMoveId: string; sessionId: string; fromWorkspaceId: string; toWorkspaceId: string; continues: boolean }`}
+>
+Move one Claude chat, with its history, into another workspace: of the same
+project or another one, on the same computer or another of yours. Only the
+conversation moves. The files stay where they are, nothing is pushed, and the
+other chats and terminals of the workspace go on. The agent in the chat gets
+two minutes to end its turn, and a new message in the chat in that time
+cancels the move. A chat in a cloud workspace does not move, and a cloud
+workspace cannot take one.
+
+The command returns when the move is recorded. Follow it with
+`paradev workspaces move-status` and the ID of the workspace that the chat
+left.
+
+```bash
+paradev sessions move --local --workspace ws_a --session chat_1 --to-workspace ws_b --continue-with "Apply the same fix here." --yes
+```
+</Command>
+
 ## MCP tools
 
 | Tool | Description |
 | --- | --- |
 | `workspaces_move` | Move a workspace from a computer to the cloud or to another of your computers, with its Claude chats. The agent asks you first, then passes `confirm: true` |
 | `workspaces_move_status` | Show where a workspace move stands, or wait for it to end |
+| `sessions_move` | Move one Claude chat, with its history, into another workspace that exists, of any project. The agent asks you first, then passes `confirm: true` |

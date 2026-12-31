@@ -1992,6 +1992,12 @@ msgstr "Chat tidak bisa beralih ke penyedia lain di tengah jalan. Mulai chat {la
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Antarmuka chat untuk Claude Code, Codex, OpenCode, dan Pi. Melanjutkan sesi Claude Code Anda."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Sebuah obrolan sedang dipindahkan ke workspace lain…"
+
+msgid "A chat moved to another workspace"
+msgstr "Sebuah obrolan telah dipindahkan ke workspace lain"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
 
@@ -13637,6 +13643,10 @@ msgstr "Mengembalikannya ke Belum dikerjakan"
 msgid "Moving {name} to {destination}"
 msgstr "Memindahkan {name} ke {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Sedang memindahkan sesi chat"
+
 msgid "Moving its terminals…"
 msgstr "Memindahkan terminalnya…"
 
@@ -21441,6 +21451,10 @@ msgstr "Dimulai"
 msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sesi chat dimulai"
+
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Pemindahan sesi chat dimulai"
 
 msgid "Started it"
 msgstr "Memulainya"
