@@ -32,10 +32,11 @@ export function useLaunchPlanCommand({
 	planning: boolean;
 	setPlanning: (on: boolean) => void;
 	commands: PromptInputCommand[];
-	runTyped: (text: string) => TypedLaunchCommand;
+	runTyped: (text: string, withAttachments: boolean) => TypedLaunchCommand;
 } {
 	const { t } = useLingui();
 	const [planScope, setPlanScope] = useState<string | null>(null);
+	if (planScope !== null && planScope !== scope) setPlanScope(null);
 	const planning = available && planScope === scope;
 	const setPlanning = useCallback(
 		(on: boolean) => setPlanScope(on ? scope : null),
@@ -61,10 +62,14 @@ export function useLaunchPlanCommand({
 	}, [available, planning, setPlanning, t]);
 
 	const runTyped = useCallback(
-		(text: string): TypedLaunchCommand => {
+		(text: string, withAttachments: boolean): TypedLaunchCommand => {
 			const typed = available ? parseLaunchCommand(text) : null;
 			if (!typed) return "not-command";
 			const { name } = typed;
+			if (withAttachments) {
+				toast.error(t({ message: `/${name} doesn't take attachments` }));
+				return "kept";
+			}
 			if (typed.hasArgs) {
 				toast.error(t({ message: `/${name} doesn't take arguments` }));
 				return "kept";

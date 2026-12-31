@@ -1136,17 +1136,40 @@ export function NewWorkspaceScreen({
 			/>
 		) : null;
 
+	const runTypedCommand = launchPlan.runTyped;
+	const submitPrompt = useCallback(
+		({ text, files }: PromptInputSubmitPayload) => {
+			const typed = runTypedCommand(text, files.length > 0);
+			if (typed === "ran") return;
+			if (typed === "not-command") handleSubmit();
+			return false;
+		},
+		[handleSubmit, runTypedCommand],
+	);
+
+	const draftHasAttachments = draft.promptAttachments.length > 0;
 	useEffect(() => {
 		if (!isOpen || onboarding.steps) return;
 		const handler = (e: KeyboardEvent) => {
 			if (e.repeat || e.defaultPrevented) return;
 			if (!isEnterSubmit(e, { requireMod: true })) return;
 			e.preventDefault();
-			handleSubmit();
+			const typed = runTypedCommand(
+				draftText(draft.promptDraft),
+				draftHasAttachments,
+			);
+			if (typed === "not-command") handleSubmit();
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
-	}, [isOpen, onboarding.steps, handleSubmit]);
+	}, [
+		isOpen,
+		onboarding.steps,
+		handleSubmit,
+		runTypedCommand,
+		draft.promptDraft,
+		draftHasAttachments,
+	]);
 
 	const headerActions = (
 		<>
@@ -1329,16 +1352,6 @@ export function NewWorkspaceScreen({
 				</>
 			)}
 		</>
-	);
-	const runTypedCommand = launchPlan.runTyped;
-	const submitPrompt = useCallback(
-		({ text }: PromptInputSubmitPayload) => {
-			const typed = runTypedCommand(text);
-			if (typed === "ran") return;
-			if (typed === "not-command") handleSubmit();
-			return false;
-		},
-		[handleSubmit, runTypedCommand],
 	);
 	const modePicker = pickerModes && (
 		<ModePicker
