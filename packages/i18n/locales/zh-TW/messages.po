@@ -4006,6 +4006,9 @@ msgstr "帳單問題？"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "帳單拒絕啟動雲端工作區：方案不包含雲端工作區，或組織已用完本週期的全部雲端用量。請查看設定的帳單，或在裝置上執行此自動化。"
 
+msgid "Billing restriction"
+msgstr "計費限制"
+
 msgid "Binary"
 msgstr "二進位"
 
@@ -5336,14 +5339,14 @@ msgstr "每席位每月雲端 GB 小時"
 msgid "Cloud is already set up."
 msgstr "雲端已設定完成。"
 
+msgid "Cloud not ready"
+msgstr "雲端尚未就緒"
+
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
-
-msgid "Cloud timeout"
-msgstr "雲端回應逾時"
 
 msgid "Cloud usage"
 msgstr "雲端用量"

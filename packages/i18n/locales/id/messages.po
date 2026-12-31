@@ -4006,6 +4006,9 @@ msgstr "Pertanyaan tagihan?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Penagihan menolak memulai workspace cloud: paket tidak menyertakan workspace cloud, atau organisasi telah memakai seluruh penggunaan cloud untuk periode ini. Lihat Pengaturan, Penagihan, atau jalankan otomatisasi di perangkat."
 
+msgid "Billing restriction"
+msgstr "Batasan penagihan"
+
 msgid "Binary"
 msgstr "Biner"
 
@@ -5336,14 +5339,14 @@ msgstr "GB-jam cloud per kursi setiap bulan"
 msgid "Cloud is already set up."
 msgstr "Cloud sudah disiapkan."
 
+msgid "Cloud not ready"
+msgstr "Cloud belum siap"
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox cloud"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Pengaturan cloud belum selesai, jadi prompt Anda tidak dikirim. Prompt masih ada di kolom penulisan."
-
-msgid "Cloud timeout"
-msgstr "Waktu respons cloud habis"
 
 msgid "Cloud usage"
 msgstr "Penggunaan cloud"

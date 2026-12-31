@@ -4006,6 +4006,9 @@ msgstr "Billing questions?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 
+msgid "Billing restriction"
+msgstr "Billing restriction"
+
 msgid "Binary"
 msgstr "Binary"
 
@@ -5336,14 +5339,14 @@ msgstr "Cloud GB-hours per seat each month"
 msgid "Cloud is already set up."
 msgstr "Cloud is already set up."
 
+msgid "Cloud not ready"
+msgstr "Cloud not ready"
+
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
-
-msgid "Cloud timeout"
-msgstr "Cloud timeout"
 
 msgid "Cloud usage"
 msgstr "Cloud usage"

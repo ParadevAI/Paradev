@@ -235,6 +235,26 @@ export const RunHistory: Story = {
 	},
 };
 
+export const NarrowRunHistory: Story = {
+	args: RunHistory.args,
+	decorators: [
+		(Story) => (
+			<div className="w-[480px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const reason = await canvas.findByRole("button", {
+			name: "Device offline",
+		});
+		await expect(reason.clientWidth).toBeGreaterThanOrEqual(reason.scrollWidth);
+		const rows = canvas.getAllByRole("row").slice(1);
+		await expect(new Set(rows.map((row) => row.offsetHeight)).size).toBe(1);
+	},
+};
+
 export const Empty: Story = {
 	args: { path: "/automations" },
 	parameters: { empty: true },

@@ -4006,6 +4006,9 @@ msgstr "Pytania o płatności?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Rozliczenia odmówiły uruchomienia chmurowej przestrzeni roboczej: plan nie obejmuje chmurowych przestrzeni roboczych albo organizacja wykorzystała całe użycie chmury w tym okresie. Sprawdź Ustawienia, Rozliczenia albo uruchom automatyzację na urządzeniu."
 
+msgid "Billing restriction"
+msgstr "Ograniczenie rozliczeń"
+
 msgid "Binary"
 msgstr "Binarny"
 
@@ -5336,14 +5339,14 @@ msgstr "GB-godziny w chmurze na miejsce miesięcznie"
 msgid "Cloud is already set up."
 msgstr "Chmura jest już skonfigurowana."
 
+msgid "Cloud not ready"
+msgstr "Chmura nie jest gotowa"
+
 msgid "Cloud sandboxes"
 msgstr "Piaskownice w chmurze"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Konfiguracja chmury nie jest ukończona, więc prompt nie został wysłany. Nadal jest w polu wpisywania."
-
-msgid "Cloud timeout"
-msgstr "Limit czasu chmury"
 
 msgid "Cloud usage"
 msgstr "Użycie chmury"

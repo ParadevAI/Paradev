@@ -4006,6 +4006,9 @@ msgstr "Fatura sorunuz mu var?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: plan bulut çalışma alanlarını içermiyor veya kuruluş bu dönemdeki tüm bulut kullanımını tüketti. Ayarlar, Faturalandırma bölümüne bakın veya otomasyonu bir cihazda çalıştırın."
 
+msgid "Billing restriction"
+msgstr "Faturalandırma kısıtlaması"
+
 msgid "Binary"
 msgstr "İkili"
 
@@ -5336,14 +5339,14 @@ msgstr "Koltuk başına aylık bulut GB-saat"
 msgid "Cloud is already set up."
 msgstr "Bulut zaten ayarlandı."
 
+msgid "Cloud not ready"
+msgstr "Bulut hazır değil"
+
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
-
-msgid "Cloud timeout"
-msgstr "Bulut zaman aşımı"
 
 msgid "Cloud usage"
 msgstr "Bulut kullanımı"

@@ -139,7 +139,7 @@ export function RunRow({
 					</span>
 				</TableCell>
 
-				<TableCell className="pr-4">
+				<TableCell className="py-0 pr-4">
 					<span className="flex items-center justify-end gap-1">
 						{workspaceId && (
 							<Tooltip>

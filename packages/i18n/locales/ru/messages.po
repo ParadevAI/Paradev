@@ -4006,6 +4006,9 @@ msgstr "Вопросы об оплате?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не позволила запустить облачное рабочее пространство: план не включает облачные рабочие пространства, или организация израсходовала всё облачное использование за этот период. Откройте Настройки, Оплата или запустите автоматизацию на устройстве."
 
+msgid "Billing restriction"
+msgstr "Ограничение по оплате"
+
 msgid "Binary"
 msgstr "Бинарный"
 
@@ -5336,14 +5339,14 @@ msgstr "Облачные ГБ-часы на место в месяц"
 msgid "Cloud is already set up."
 msgstr "Облако уже настроено."
 
+msgid "Cloud not ready"
+msgstr "Облако не готово"
+
 msgid "Cloud sandboxes"
 msgstr "Облачные песочницы"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Настройка облака не завершена, поэтому промпт не отправлен. Он остался в поле ввода."
-
-msgid "Cloud timeout"
-msgstr "Тайм-аут облака"
 
 msgid "Cloud usage"
 msgstr "Использование облака"

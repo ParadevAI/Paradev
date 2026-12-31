@@ -4006,6 +4006,9 @@ msgstr "Une question de facturation ?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "La facturation a refusé de démarrer un espace de travail cloud : le forfait n'inclut pas d'espaces de travail cloud, ou l'organisation a utilisé tout son usage cloud pour cette période. Consultez Paramètres, Facturation, ou exécutez l'automatisation sur un appareil."
 
+msgid "Billing restriction"
+msgstr "Restriction de facturation"
+
 msgid "Binary"
 msgstr "Binaire"
 
@@ -5336,14 +5339,14 @@ msgstr "GB-heures cloud par siège et par mois"
 msgid "Cloud is already set up."
 msgstr "Le cloud est déjà configuré."
 
+msgid "Cloud not ready"
+msgstr "Cloud non prêt"
+
 msgid "Cloud sandboxes"
 msgstr "Bacs à sable cloud"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configuration cloud n'est pas terminée, votre prompt n'a donc pas été envoyé. Il est toujours dans la zone de saisie."
-
-msgid "Cloud timeout"
-msgstr "Délai dépassé côté cloud"
 
 msgid "Cloud usage"
 msgstr "Utilisation du cloud"

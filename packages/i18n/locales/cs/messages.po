@@ -4006,6 +4006,9 @@ msgstr "Dotazy k fakturaci?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Fakturace odmítla spustit cloudový pracovní prostor: plán nezahrnuje cloudové pracovní prostory, nebo organizace v tomto období vyčerpala veškeré využití cloudu. Podívejte se do Nastavení, Fakturace, nebo spusťte automatizaci na zařízení."
 
+msgid "Billing restriction"
+msgstr "Omezení fakturace"
+
 msgid "Binary"
 msgstr "Binární"
 
@@ -5336,14 +5339,14 @@ msgstr "Cloudové GB-hodiny na místo měsíčně"
 msgid "Cloud is already set up."
 msgstr "Cloud je už nastavený."
 
+msgid "Cloud not ready"
+msgstr "Cloud není připraven"
+
 msgid "Cloud sandboxes"
 msgstr "Cloudové sandboxy"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Nastavení cloudu není dokončené, proto se prompt neodeslal. Je stále v poli pro psaní."
-
-msgid "Cloud timeout"
-msgstr "Časový limit cloudu vypršel"
 
 msgid "Cloud usage"
 msgstr "Využití cloudu"

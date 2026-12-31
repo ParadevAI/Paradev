@@ -13,10 +13,10 @@ const RUN_ERROR_REASONS: Record<AutomationRunErrorCode, MessageDescriptor> = {
 	host_timeout: msg({ message: "Device timeout" }),
 	agent_not_found: msg({ message: "Agent unavailable" }),
 	workspace_not_found: msg({ message: "Workspace not found" }),
-	cloud_not_ready: msg({ message: "Cloud timeout" }),
+	cloud_not_ready: msg({ message: "Cloud not ready" }),
 	cloud_access_denied: msg({ message: "Access denied" }),
 	cloud_environment_unusable: msg({ message: "Environment unavailable" }),
-	cloud_usage_limit_reached: msg({ message: "Usage limit reached" }),
+	cloud_usage_limit_reached: msg({ message: "Billing restriction" }),
 	no_instructions: msg({ message: "No instructions" }),
 };
 

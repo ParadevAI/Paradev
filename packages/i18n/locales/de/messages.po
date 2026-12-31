@@ -4006,6 +4006,9 @@ msgstr "Fragen zur Abrechnung?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Die Abrechnung hat den Start eines Cloud-Workspaces abgelehnt: Der Plan enthält keine Cloud-Workspaces, oder die Organisation hat in diesem Zeitraum ihre gesamte Cloud-Nutzung verbraucht. Sehen Sie in Einstellungen, Abrechnung nach, oder führen Sie die Automatisierung auf einem Gerät aus."
 
+msgid "Billing restriction"
+msgstr "Abrechnungsbeschränkung"
+
 msgid "Binary"
 msgstr "Binär"
 
@@ -5336,14 +5339,14 @@ msgstr "Cloud-GB-Stunden pro Platz und Monat"
 msgid "Cloud is already set up."
 msgstr "Die Cloud ist bereits eingerichtet."
 
+msgid "Cloud not ready"
+msgstr "Cloud nicht bereit"
+
 msgid "Cloud sandboxes"
 msgstr "Cloud-Sandboxes"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Die Cloud-Einrichtung ist nicht abgeschlossen, daher wurde dein Prompt nicht gesendet. Er ist noch im Eingabefeld."
-
-msgid "Cloud timeout"
-msgstr "Cloud-Zeitüberschreitung"
 
 msgid "Cloud usage"
 msgstr "Cloud-Nutzung"

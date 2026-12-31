@@ -4006,6 +4006,9 @@ msgstr "Dúvidas de cobrança?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "A cobrança recusou iniciar um workspace na nuvem: o plano não inclui workspaces na nuvem, ou a organização usou todo o uso na nuvem deste período. Veja Configurações, Cobrança, ou execute a automação em um dispositivo."
 
+msgid "Billing restriction"
+msgstr "Restrição de cobrança"
+
 msgid "Binary"
 msgstr "Binário"
 
@@ -5336,14 +5339,14 @@ msgstr "GB-horas na nuvem por assento ao mês"
 msgid "Cloud is already set up."
 msgstr "A nuvem já está configurada."
 
+msgid "Cloud not ready"
+msgstr "Nuvem não está pronta"
+
 msgid "Cloud sandboxes"
 msgstr "Sandboxes na nuvem"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "A configuração na nuvem não foi concluída, então seu prompt não foi enviado. Ele continua no campo de texto."
-
-msgid "Cloud timeout"
-msgstr "Nuvem sem resposta"
 
 msgid "Cloud usage"
 msgstr "Uso da nuvem"

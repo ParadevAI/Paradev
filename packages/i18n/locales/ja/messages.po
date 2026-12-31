@@ -4006,6 +4006,9 @@ msgstr "お支払いのご質問？"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "請求によりクラウドワークスペースの起動が拒否されました。プランにクラウドワークスペースが含まれていないか、組織がこの期間のクラウド使用量をすべて使い切っています。設定の請求を確認するか、デバイスでオートメーションを実行してください。"
 
+msgid "Billing restriction"
+msgstr "請求に伴う制限"
+
 msgid "Binary"
 msgstr "バイナリ"
 
@@ -5336,14 +5339,14 @@ msgstr "1席あたりの毎月のクラウド GB 時間"
 msgid "Cloud is already set up."
 msgstr "クラウドはすでに設定されています。"
 
+msgid "Cloud not ready"
+msgstr "クラウドの準備未完了"
+
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "クラウドの設定が完了していないため、プロンプトは送信されませんでした。プロンプトは入力欄に残っています。"
-
-msgid "Cloud timeout"
-msgstr "クラウド応答タイムアウト"
 
 msgid "Cloud usage"
 msgstr "クラウド使用量"

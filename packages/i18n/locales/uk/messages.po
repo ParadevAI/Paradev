@@ -4000,6 +4000,9 @@ msgstr "Питання щодо оплати?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не дозволила запустити хмарний робочий простір: тариф не містить хмарних робочих просторів, або організація використала все хмарне використання за цей період. Перегляньте Налаштування, Оплата або запустіть автоматизацію на пристрої."
 
+msgid "Billing restriction"
+msgstr "Обмеження оплати"
+
 msgid "Binary"
 msgstr "Двійковий"
 
@@ -5330,14 +5333,14 @@ msgstr "Хмарні ГБ-години на місце щомісяця"
 msgid "Cloud is already set up."
 msgstr "Хмару вже налаштовано."
 
+msgid "Cloud not ready"
+msgstr "Хмара не готова"
+
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
-
-msgid "Cloud timeout"
-msgstr "Час очікування хмари вичерпано"
 
 msgid "Cloud usage"
 msgstr "Використання хмари"
