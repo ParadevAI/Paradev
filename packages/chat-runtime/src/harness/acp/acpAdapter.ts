@@ -81,6 +81,12 @@ import {
 	isSubagentControlCall,
 	isTerminalAirState,
 } from "./air";
+import {
+	type ApprovalOption,
+	isApprovalOptionKind,
+	kindFromLabel,
+	pickApprovalOption,
+} from "./approvalOption";
 import { type AcpImageSource, imageSourceOf } from "./imageBlocks";
 import { imageDimensions } from "./imageDimensions";
 import { mapToolBody } from "./itemMapping";
@@ -425,13 +431,6 @@ type AcpSessionModes = NonNullable<
  * round trip; ACP `session/update` notifications stream into chat items and
  * deltas; `session/request_permission` becomes an approval item.
  */
-const APPROVAL_OPTION_KINDS = new Set([
-	"allow_once",
-	"allow_always",
-	"reject_once",
-	"reject_always",
-]);
-
 const MAIN_AGENT_ACTIVITY = new Set([
 	"agent_message_chunk",
 	"agent_thought_chunk",
@@ -446,12 +445,6 @@ const MAIN_AGENT_ACTIVITY = new Set([
 	"compaction_update",
 	"compaction_summary_chunk",
 ]);
-
-function isApprovalOptionKind(
-	kind: string | undefined,
-): kind is "allow_once" | "allow_always" | "reject_once" | "reject_always" {
-	return kind !== undefined && APPROVAL_OPTION_KINDS.has(kind);
-}
 
 type AcpEnumOption = { const: string; title?: string; description?: string };
 
@@ -925,9 +918,12 @@ export class AcpAdapter implements HarnessAdapter {
 			client.notify("session/cancel", { sessionId });
 	}
 
-	respondToApproval(approvalId: string, decision: Decision): void {
+	respondToApproval(approvalId: string, requested: Decision): void {
 		const pending = this.pendingApprovals.get(approvalId);
 		if (!pending || !this.client) return;
+		const decision: Decision = isUnfitGrant(pending.item, requested)
+			? { type: "cancel" }
+			: requested;
 		if (
 			decision.type === "form" &&
 			pending.item.form &&
@@ -3125,8 +3121,20 @@ export class AcpAdapter implements HarnessAdapter {
 			);
 			return;
 		}
-		const allow = parsed.data.options.find((option) =>
+		const offersAllow = parsed.data.options.some((option) =>
 			/^allow\b/i.test(option.name),
+		);
+		const options = this.planExitOptions(parsed.data.options).map(
+			({ optionId, name, kind: declared }): ApprovalOption => {
+				const kind = this.options.clientApprovalModes
+					? kindFromLabel(name)
+					: declared;
+				return {
+					optionId,
+					label: name,
+					...(isApprovalOptionKind(kind) ? { kind } : {}),
+				};
+			},
 		);
 		const title =
 			parsed.data.title ??
@@ -3152,15 +3160,16 @@ export class AcpAdapter implements HarnessAdapter {
 		const asking = [...this.main.allToolCalls()].some(
 			(call) => call.status === "running" && call.title === "ask_user_question",
 		);
-		const permission = !asking && Boolean(allow) && /^allow\b/i.test(title);
+		const permission = !asking && offersAllow && /^allow\b/i.test(title);
+		const once = pickApprovalOption(options, "accept");
 		if (
 			this.options.clientApprovalModes &&
 			permission &&
-			allow &&
+			once &&
 			autoApproves(this.modeId)
 		) {
 			this.client?.respond(request.id, {
-				outcome: { outcome: "selected", optionId: allow.optionId },
+				outcome: { outcome: "selected", optionId: once.optionId },
 			});
 			return;
 		}
@@ -3177,7 +3186,10 @@ export class AcpAdapter implements HarnessAdapter {
 			parsed.data.sessionId,
 			parsed.data.toolCall?.toolCallId,
 		);
-		const approvalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const targetApprovalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const approvalId = this.pendingApprovals.has(targetApprovalId)
+			? `${targetApprovalId}:${this.mintId()}`
+			: targetApprovalId;
 		const item: ApprovalRequest = {
 			id: approvalId,
 			kind: "approval_request",
@@ -3214,19 +3226,7 @@ export class AcpAdapter implements HarnessAdapter {
 							],
 						},
 					}
-				: {
-						options: this.planExitOptions(parsed.data.options).map(
-							(option) => ({
-								optionId: option.optionId,
-								label: option.name,
-								...(this.options.clientApprovalModes
-									? { kind: optionKindFromLabel(option.name) }
-									: isApprovalOptionKind(option.kind)
-										? { kind: option.kind }
-										: {}),
-							}),
-						),
-					}),
+				: { options }),
 		};
 		this.raiseApproval({
 			requestId: request.id,
@@ -3287,9 +3287,10 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private approvePendingPermissions(): void {
 		for (const [approvalId, pending] of this.pendingApprovals) {
-			if (!pending.item.form && !pending.item.link) {
-				this.respondToApproval(approvalId, { type: "accept" });
-			}
+			const { form, link } = pending.item;
+			if (form || link || isUnfitGrant(pending.item, { type: "accept" }))
+				continue;
+			this.respondToApproval(approvalId, { type: "accept" });
 		}
 	}
 
@@ -3415,18 +3416,10 @@ export class AcpAdapter implements HarnessAdapter {
 		if (decision.type === "option") {
 			return { outcome: { outcome: "selected", optionId: decision.optionId } };
 		}
-		// accept / accept_for_session / decline: pick the option whose id best
-		// matches the intent, else the first option.
-		const reject = decision.type === "decline";
-		const options = pending.item.options ?? [];
-		const match = options.find((option) =>
-			reject
-				? /reject|deny|no/i.test(option.optionId) ||
-					/reject|deny|no/i.test(option.label)
-				: /allow|accept|yes|approve/i.test(option.optionId) ||
-					/allow|accept|yes|approve/i.test(option.label),
-		);
-		const optionId = match?.optionId ?? options[0]?.optionId;
+		const optionId = pickApprovalOption(
+			pending.item.options ?? [],
+			decision.type,
+		)?.optionId;
 		return optionId
 			? { outcome: { outcome: "selected", optionId } }
 			: { outcome: { outcome: "cancelled" } };
@@ -3885,12 +3878,11 @@ function autoApproves(modeId: string | undefined): boolean {
 	return modeId === "auto" || modeId === "bypassPermissions";
 }
 
-function optionKindFromLabel(
-	label: string,
-): "allow_once" | "allow_always" | "reject_once" {
-	if (/^(deny|reject|no)\b/i.test(label)) return "reject_once";
-	if (/always|session/i.test(label)) return "allow_always";
-	return "allow_once";
+function isUnfitGrant(item: ApprovalRequest, decision: Decision): boolean {
+	if (item.form || item.link) return false;
+	if (decision.type !== "accept" && decision.type !== "accept_for_session")
+		return false;
+	return !pickApprovalOption(item.options ?? [], decision.type);
 }
 
 const piShellDetailsSchema = z.looseObject({
