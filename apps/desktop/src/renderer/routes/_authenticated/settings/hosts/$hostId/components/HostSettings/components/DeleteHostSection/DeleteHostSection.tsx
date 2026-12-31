@@ -141,11 +141,11 @@ export function DeleteHostSection({
 							</Trans>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
-					<div className="space-y-2">
+					<div className="min-w-0 space-y-2">
 						<Label htmlFor={confirmationInputId} className="text-xs">
 							<Trans>
 								Type{" "}
-								<span className="font-mono font-medium text-foreground">
+								<span className="min-w-0 font-mono font-medium text-foreground [overflow-wrap:anywhere]">
 									{hostName}
 								</span>{" "}
 								to confirm

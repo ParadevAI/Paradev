@@ -20,8 +20,9 @@ describe("alertDialogContentClassName", () => {
 		expect(alertDialogContentClassName).toMatch(/\boverflow-y-(auto|scroll)\b/);
 	});
 
-	test("prevents horizontal overflow from pushing footer actions out of view", () => {
-		expect(alertDialogContentClassName).toMatch(/\boverflow-x-hidden\b/);
+	test("constrains the grid column without clipping horizontal overflow", () => {
+		expect(alertDialogContentClassName).toContain("grid-cols-[minmax(0,1fr)]");
+		expect(alertDialogContentClassName).not.toMatch(/\boverflow-x-hidden\b/);
 	});
 });
 
