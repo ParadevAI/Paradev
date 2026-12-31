@@ -7020,6 +7020,9 @@ msgstr "Nepodařilo se odeslat odpověď"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Využití se nepodařilo zveřejnit v žebříčku. Zkusíme to znovu automaticky."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Pracovní prostor se nepodařilo uspat"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Nepodařilo se spojit s {vendor}. Zkontrolujte připojení k internetu a zkuste to znovu."
 
@@ -7067,6 +7070,9 @@ msgstr "Nepodařilo se restartovat host service"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Pracovní prostor se nepodařilo restartovat: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Pracovní prostor se nepodařilo restartovat"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "„{projectName}“ se nepodařilo obnovit"
@@ -9160,6 +9166,9 @@ msgstr "Vše z Ultra a navíc GB-hodiny v cloudu na míru, SSO a SAML, zřizová
 
 msgid "Everything moved."
 msgstr "Vše bylo přesunuto."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Vše, co v něm běží, se zastaví. Soubory a necommitnuté změny zůstanou zachovány. Probudí se, když ho otevřete."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Vše, co jsme postavili nad primitivy — originály Paradev, sada"
@@ -12953,6 +12962,9 @@ msgstr "Nízká"
 msgid "Low severity"
 msgstr "Nízká závažnost"
 
+msgid "Machine"
+msgstr "Stroj"
+
 msgid "Machine resources"
 msgstr "Prostředky počítače"
 
@@ -14962,8 +14974,8 @@ msgstr "Nic tu není."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Zatím nic není nainstalované. Spusťte agenta později nebo napište instalační skript."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Nic neběží. Archivujte ho a vytvořte nový."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Nic neběží. Zkuste to znovu, nebo ho archivujte."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Na {pathname} nic není."
@@ -17463,9 +17475,15 @@ msgstr "Pushování…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Naplánujte opakující se práci podle rozvrhu nebo události. Agenti běží sami a výsledek skončí v pracovním prostoru, kde ho zkontrolujete."
 
+msgid "Put to sleep"
+msgstr "Uspat"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Pracovní prostor uspán"
+
+msgid "Put workspace to sleep?"
+msgstr "Uspat pracovní prostor?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22413,6 +22431,9 @@ msgstr "Chat zůstane, jak je. Soubory, které kdokoli upravil od tohoto tahu, z
 msgid "the cloud"
 msgstr "cloud"
 
+msgid "The cloud machine could not be created."
+msgstr "Cloudový stroj se nepodařilo vytvořit."
+
 msgid "The cloud workspace could not start"
 msgstr "Cloudový pracovní prostor se nepodařilo spustit"
 
@@ -22623,6 +22644,9 @@ msgstr "Místní host service neběží, takže pracovní prostor nemá na tomto
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Místní host service právě naběhla. Připojuji se k ní."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Stroj se spustil, ale pracovní prostor včas neodpověděl."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Většina sloučených PR od agentů potřebuje jen revizi, bez jediné lidské úpravy."
