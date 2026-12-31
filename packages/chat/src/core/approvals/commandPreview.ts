@@ -13,7 +13,13 @@ function excerpt(text: string, limit: number) {
 	return `${first} … ${last}`;
 }
 
-export function commandPreview(command: string, reason?: string) {
+/** Where in the command the deletion that a warning is about starts. */
+export type CommandDeletion = { start: number; text: string };
+
+export function commandPreview(
+	command: string,
+	reason?: string,
+): { preview: string; deletion?: CommandDeletion } {
 	const match = reason?.match(VARIABLE_PATH_WARNING);
 	const path = match?.[1];
 	const text = match?.[2];

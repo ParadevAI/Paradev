@@ -21,6 +21,7 @@ export interface ActiveChat {
 	currentModeId: string | undefined;
 	/** The model, effort and other settings the agent lists for this chat. */
 	configOptions: SessionConfigOption[];
+	/** A turn runs that Stop can end; one that only waits on background work cannot. */
 	running: boolean;
 	queued: UserMessage[];
 	queuePaused: boolean;

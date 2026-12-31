@@ -78,6 +78,7 @@ export function StoredChatView({
 		snapshot,
 		outbox,
 		workspaceId,
+		false,
 	);
 	useTranscriptCommitLog("stored", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);
@@ -93,6 +94,7 @@ export function StoredChatView({
 				hostUrl={hostUrl}
 				isLastReply={replyEnds.has(row.key)}
 				items={snapshot.items}
+				modeId={snapshot.session?.modeId}
 				onDiscardPrompt={ignore}
 				onOpenActivity={openActivity}
 				onRetryPrompt={ignore}

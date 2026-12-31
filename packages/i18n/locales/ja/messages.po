@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#件のファイルを変更} other {#件のファイルを変更}}"
@@ -19295,6 +19296,9 @@ msgstr "コーディングエージェントの並列実行"
 
 msgid "Running now"
 msgstr "実行中"
+
+msgid "Running tasks"
+msgstr "実行中のタスク"
 
 msgid "Running…"
 msgstr "実行中…"

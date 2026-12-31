@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# selhalo} few {# selhalo} many {# selhalo} other {# se
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# selhává} few {# selhávají} many {# selhává} other {# selhává}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# změněný soubor} few {# změněné soubory} many {# změněného souboru} other {# změněných souborů}}"
@@ -19295,6 +19296,9 @@ msgstr "Paralelní spouštění kódovacích agentů"
 
 msgid "Running now"
 msgstr "Spouštím"
+
+msgid "Running tasks"
+msgstr "Spuštěné úlohy"
 
 msgid "Running…"
 msgstr "Běží…"

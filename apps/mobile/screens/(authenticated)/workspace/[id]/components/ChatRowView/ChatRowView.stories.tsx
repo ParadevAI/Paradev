@@ -63,7 +63,16 @@ const meta = {
 		),
 	],
 	args: {
-		row: { kind: "working", key: "working:turn-1" },
+		row: {
+			kind: "working",
+			key: "working:turn-1",
+			working: {
+				startedAtMs: STARTED_AT_MS,
+				phase: "input",
+				live: true,
+				inputRequested: false,
+			},
+		},
 		text: "",
 		harness: "claude-code",
 		isLastReply: false,
@@ -86,8 +95,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A running turn whose newest row does not animate on its own. */
-export const Working: Story = {};
+/** A running turn that waits for an answer. */
+export const WaitingForInput: Story = {};
 
 export const UserMessage: Story = {
 	args: {
@@ -188,6 +197,12 @@ export const CompactionNotice: Story = {
 };
 
 export const ErrorNotice: Story = { args: { row: itemRow(ERROR_NOTICE) } };
+
+export const TurnEnd: Story = {
+	args: {
+		row: { kind: "turn_end", key: "end:1", durationMs: 95_000, stopped: false },
+	},
+};
 
 export const TurnStopped: Story = {
 	args: {
