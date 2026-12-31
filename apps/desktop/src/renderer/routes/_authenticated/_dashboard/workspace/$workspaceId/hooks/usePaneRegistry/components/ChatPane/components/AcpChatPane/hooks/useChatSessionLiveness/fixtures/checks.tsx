@@ -390,3 +390,44 @@ test("a hung shared read that is given up no longer holds the chat once the next
 	await waitFor(() => expect(current.checking).toBe(false));
 	expect(current.stored?.live).toBe(true);
 });
+
+test("a session read that is under way answers the check, and a new request replaces it when it fails", async () => {
+	const host = makeHost();
+	let reads = 0;
+	host.read = async () => {
+		reads++;
+		return live;
+	};
+	hosts.set(hostUrl, host);
+	const queryClient = client();
+	queryClient.setQueryDefaults(["acp-chat-session"], {
+		retry: 2,
+		retryDelay: 0,
+	});
+	let underWay: Promise<Session> = Promise.resolve(stopped);
+	function Reader({ read }: { read: typeof current.read }) {
+		useEffect(() => {
+			void read?.(undefined, underWay);
+		}, [read]);
+		return null;
+	}
+	function Pane() {
+		current = useChatSessionLiveness({ hostUrl, sessionId: "chat", transport });
+		return <Reader read={current.read} />;
+	}
+	const pane = () => (
+		<QueryClientProvider client={queryClient}>
+			<Pane />
+		</QueryClientProvider>
+	);
+	const view = render(pane());
+	await waitFor(() => expect(current.stored?.live).toBe(false));
+	expect(reads).toBe(0);
+	view.unmount();
+	queryClient.clear();
+
+	underWay = Promise.reject(new Error("offline"));
+	render(pane());
+	await waitFor(() => expect(current.stored?.live).toBe(true));
+	expect(reads).toBe(1);
+});

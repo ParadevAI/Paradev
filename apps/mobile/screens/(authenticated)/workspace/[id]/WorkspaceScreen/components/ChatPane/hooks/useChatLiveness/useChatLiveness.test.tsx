@@ -5,7 +5,7 @@ import type {
 	StreamSocket,
 } from "@superset/chat/client";
 import { createSessionClient } from "@superset/chat/client";
-import { useChatSession } from "@superset/chat/react";
+import { prefetchChatSession, useChatSession } from "@superset/chat/react";
 import {
 	environmentManager,
 	isServer,
@@ -78,7 +78,29 @@ function chatHost({ lost = 0 } = {}) {
 		queueMicrotask(() => act(() => void socket.onopen?.()));
 		return socket;
 	};
-	return { requests, aborted, transport, createSocket };
+	return {
+		requests,
+		aborted,
+		transport,
+		createSocket,
+		lose: (count: number) => {
+			lost = count;
+		},
+		sessionReads: () =>
+			requests.filter((procedure) => procedure === "getSession").length,
+	};
+}
+
+function clientOf(
+	host: ReturnType<typeof chatHost>,
+	sessionId: string,
+): SessionClient {
+	return createSessionClient({
+		sessionId,
+		transport: host.transport,
+		streamBaseUrl: HOST_URL,
+		createSocket: host.createSocket,
+	});
 }
 
 function openChat(
@@ -86,12 +108,7 @@ function openChat(
 	sessionId: string,
 	queries: QueryClient,
 ) {
-	const client: SessionClient = createSessionClient({
-		sessionId,
-		transport: host.transport,
-		streamBaseUrl: HOST_URL,
-		createSocket: host.createSocket,
-	});
+	const client = clientOf(host, sessionId);
 	const shown = {} as {
 		chat: ReturnType<typeof useChatSession>;
 		liveness: ReturnType<typeof useChatLiveness>;
@@ -238,9 +255,7 @@ test("a lost session read does not hold a chat that its outline has opened", asy
 			checking: false,
 			check: { live: true },
 		});
-		expect(host.requests.filter((name) => name === "getSession")).toHaveLength(
-			2,
-		);
+		expect(host.sessionReads()).toBe(2);
 		view.unmount();
 	} finally {
 		queries.clear();
@@ -257,14 +272,73 @@ test("a closed chat's read limit leaves the read of its next open alone", async 
 		openChat(host, sessionId, queries).unmount();
 		await advance(5_000);
 		const again = openChat(host, sessionId, queries);
-		const reads = () => host.requests.filter((name) => name === "getSession");
 		await advance(9_999);
-		expect(reads()).toHaveLength(1);
+		expect(host.sessionReads()).toBe(1);
 		await advance(1);
 		await advance(2_000);
-		expect(reads()).toHaveLength(2);
+		expect(host.sessionReads()).toBe(2);
 		expect(again.shown.liveness.checking).toBe(false);
 		again.unmount();
+	} finally {
+		queries.clear();
+		jest.useRealTimers();
+	}
+});
+
+test("a chat that joins a prefetch is checked with the session the prefetch read", async () => {
+	const host = chatHost();
+	const queries = new QueryClient();
+	const sessionId = crypto.randomUUID();
+	const prefetched = prefetchChatSession(clientOf(host, sessionId));
+	const view = openChat(host, sessionId, queries);
+	await waitFor(() => {
+		expect(view.shown.chat.connection).toBe("open");
+		expect(view.shown.liveness).toMatchObject({
+			checking: false,
+			check: { live: true },
+		});
+	});
+	expect(await prefetched).toBe(true);
+	expect([...host.requests].sort()).toEqual([
+		"getOutline",
+		"getSession",
+		"stream",
+	]);
+	view.unmount();
+	queries.clear();
+});
+
+test.each([
+	"under way",
+	"finished",
+])("a session read lost with a prefetch %s holds the chat no longer than any other", async (prefetch) => {
+	jest.useFakeTimers();
+	const queries = new QueryClient();
+	try {
+		const host = chatHost();
+		const sessionId = crypto.randomUUID();
+		if (prefetch === "under way") host.lose(1);
+		const prefetched = prefetchChatSession(clientOf(host, sessionId));
+		if (prefetch === "finished") {
+			await prefetched;
+			host.lose(1);
+		}
+		const sent = host.sessionReads();
+		const view = openChat(host, sessionId, queries);
+		await advance(0);
+		expect(view.shown.chat.status).toBe("ready");
+		expect(view.shown.liveness.checking).toBe(true);
+		expect(host.sessionReads()).toBe(prefetch === "finished" ? sent + 1 : sent);
+
+		const before = host.sessionReads();
+		await advance(10_000);
+		await advance(2_000);
+		expect(view.shown.liveness).toMatchObject({
+			checking: false,
+			check: { live: true },
+		});
+		expect(host.sessionReads()).toBe(before + 1);
+		view.unmount();
 	} finally {
 		queries.clear();
 		jest.useRealTimers();

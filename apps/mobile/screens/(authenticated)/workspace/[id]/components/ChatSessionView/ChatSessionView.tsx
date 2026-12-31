@@ -1,6 +1,5 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { SessionClient } from "@superset/chat/client";
 import {
 	composerApprovals,
 	promptSteer,
@@ -13,6 +12,7 @@ import {
 	type UserContent,
 } from "@superset/chat/protocol";
 import {
+	type ReadSession,
 	useApprovals,
 	useChatSession,
 	usePendingPrompts,
@@ -103,7 +103,7 @@ export interface ChatSessionViewProps {
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
 	/** Set when the caller reads the session too, so that both share one request. */
-	readSession?: SessionClient["getSession"];
+	readSession?: ReadSession;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */

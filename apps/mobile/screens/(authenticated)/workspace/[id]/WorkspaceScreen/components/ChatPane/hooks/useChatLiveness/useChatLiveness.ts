@@ -1,4 +1,5 @@
-import type { ChatTransport, SessionClient } from "@superset/chat/client";
+import type { ChatTransport } from "@superset/chat/client";
+import type { ReadSession } from "@superset/chat/react";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
@@ -19,7 +20,6 @@ const FAILED_RECHECK_MS = 2_000;
 /**
  * The box's answer for one chat, as desktop's useChatSessionLiveness asks it; `check` is undefined while unanswered.
  * `read` sends the check, or joins the one on its way: given to useChatSession, an open asks the box once.
- * When its signal aborts, the check has failed, so the next one is a new request and not the hung one.
  * `connection` changes when the box comes back from a wake, so an answer from before it is not used, as desktop keys its check on the connection.
  */
 export function useChatLiveness({
@@ -38,7 +38,7 @@ export function useChatLiveness({
 	checking: boolean;
 	checkedAt: number;
 	recheck: () => void;
-	read: SessionClient["getSession"] | undefined;
+	read: ReadSession | undefined;
 } {
 	const queryClient = useQueryClient();
 	const request = useMemo(
@@ -68,9 +68,10 @@ export function useChatLiveness({
 		void queryClient.invalidateQueries({ queryKey: request.queryKey });
 	}, [queryClient, request]);
 	const read = useMemo(
-		() =>
+		(): ReadSession | undefined =>
 			ask
-				? (signal?: AbortSignal) => {
+				? (signal, underWay) => {
+						let sent = underWay;
 						signal?.addEventListener(
 							"abort",
 							() =>
@@ -82,7 +83,11 @@ export function useChatLiveness({
 						);
 						return queryClient.fetchQuery({
 							...request,
-							queryFn: () => ask(signal),
+							queryFn: () => {
+								const answer = sent ?? ask(signal);
+								sent = undefined;
+								return answer;
+							},
 							staleTime: 0,
 						});
 					}

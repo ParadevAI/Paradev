@@ -21,6 +21,7 @@ import type {
 } from "@superset/chat/protocol";
 import { notRunningSessionId } from "@superset/chat/protocol";
 import {
+	type ReadSession,
 	useApprovals,
 	useChatSession,
 	usePendingPrompts,
@@ -218,7 +219,7 @@ export function SessionView({
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
 	hostReady?: boolean;
-	readSession?: SessionClient["getSession"];
+	readSession?: ReadSession;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();

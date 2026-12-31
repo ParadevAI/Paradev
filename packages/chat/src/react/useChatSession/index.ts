@@ -2,6 +2,7 @@ export type {
 	ChatSession,
 	ChatSessionStatus,
 	FrameScheduler,
+	ReadSession,
 	UseChatSessionOptions,
 } from "./useChatSession";
 export {

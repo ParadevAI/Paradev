@@ -220,13 +220,23 @@ function cacheTranscript(
 
 export type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
 
+/**
+ * Reads the session for `useChatSession` and for its caller with one request.
+ * It takes `underWay`, a request that a prefetch has sent, as that request.
+ * When `signal` aborts, the read must fail for the caller too, so that the next one sends a new request.
+ */
+export type ReadSession = (
+	signal?: AbortSignal,
+	underWay?: Promise<SessionAnswer>,
+) => Promise<SessionAnswer>;
+
 type InitialLoad =
 	| { seed: Seed; answer: null }
 	| { seed: Seed | null; answer: SessionAnswer };
 
 type InitialLoadOptions = {
 	client: SessionClient;
-	readSession: () => Promise<SessionAnswer>;
+	readSession: (underWay?: Promise<SessionAnswer>) => Promise<SessionAnswer>;
 	cached: SessionSnapshot | undefined;
 	pageSize: number | undefined;
 	timed: Timed;
@@ -270,6 +280,7 @@ function withCachedBodies(
 }
 
 type Prefetch = {
+	session: Promise<SessionAnswer>;
 	load: Promise<InitialLoad>;
 	cached: Promise<boolean>;
 };
@@ -284,14 +295,16 @@ export function prefetchChatSession(
 	const { sessionId } = client;
 	const underWay = prefetches.get(sessionId);
 	if (underWay) return underWay.cached;
+	const session = client.getSession();
 	const load = fetchInitialLoad({
 		client,
-		readSession: client.getSession,
+		readSession: () => session,
 		cached: cachedSnapshot(sessionId),
 		pageSize,
 		timed: untimed,
 	});
 	const prefetch: Prefetch = {
+		session,
 		load,
 		cached: cachePrefetched(sessionId, load).finally(() => {
 			if (prefetches.get(sessionId) === prefetch) prefetches.delete(sessionId);
@@ -330,6 +343,7 @@ async function joinInitialLoad(
 	const prefetch = prefetches.get(sessionId);
 	if (!prefetch) return fetchInitialLoad(options);
 	prefetches.delete(sessionId);
+	options.readSession(prefetch.session).catch(() => {});
 	const joined = await options.timed(prefetch.load).catch(() => null);
 	return joined?.seed ? joined : fetchInitialLoad(options);
 }
@@ -357,11 +371,8 @@ export type UseChatSessionOptions = ChatSessionSource & {
 	mintId?: () => string;
 	/** Turning true cuts a waiting first-load retry short. */
 	hostReady?: boolean;
-	/**
-	 * Set when the caller reads the session too, so that both share one request.
-	 * `signal` aborts when the answer takes too long: the shared read must then fail for the caller also, so that the next call sends a new request.
-	 */
-	readSession?: SessionClient["getSession"];
+	/** Set when the caller reads the session too. */
+	readSession?: ReadSession;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -759,10 +770,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		historyControlRef.current = historyControl;
 
 		const timed = timedWith(waitRef.current);
-		const readSession = () => {
+		const readSession = (underWay?: Promise<SessionAnswer>) => {
 			const limit = new AbortController();
-			const read = readSessionRef.current ?? client.getSession;
-			return timed(read(limit.signal), () => {
+			const read =
+				readSessionRef.current?.(limit.signal, underWay) ??
+				underWay ??
+				client.getSession(limit.signal);
+			return timed(read, () => {
 				if (!cancelled) limit.abort();
 			});
 		};
@@ -830,6 +844,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			setLoaded({ client, missedEvents: false });
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? null);
+			if (readSessionRef.current) readSession().catch(() => {});
 		} else {
 			void seed(0);
 		}

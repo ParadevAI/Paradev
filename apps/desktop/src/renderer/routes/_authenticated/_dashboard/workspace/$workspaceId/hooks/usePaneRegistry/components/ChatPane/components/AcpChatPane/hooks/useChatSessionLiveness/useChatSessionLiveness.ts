@@ -1,4 +1,5 @@
 import type { ChatTransport } from "@superset/chat/client";
+import type { ReadSession } from "@superset/chat/react";
 import { type Query, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
@@ -90,9 +91,9 @@ export function useChatSessionLiveness({
 	});
 
 	const queryClient = useQueryClient();
-	/** When `signal` aborts, the check has failed, so the next one is a new request and not the hung one. */
-	const read = useCallback(
-		(signal?: AbortSignal) => {
+	const read = useCallback<ReadSession>(
+		(signal, underWay) => {
+			let sent = underWay;
 			signal?.addEventListener(
 				"abort",
 				() =>
@@ -104,7 +105,11 @@ export function useChatSessionLiveness({
 			);
 			return queryClient.fetchQuery({
 				...request,
-				queryFn: () => ask(signal),
+				queryFn: () => {
+					const answer = sent ?? ask(signal);
+					sent = undefined;
+					return answer;
+				},
 				staleTime: 0,
 			});
 		},
