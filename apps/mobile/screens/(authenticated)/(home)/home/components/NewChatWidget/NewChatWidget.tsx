@@ -23,6 +23,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
 import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
@@ -136,6 +137,7 @@ export function NewChatWidget({
 	const createTerminalWorkspace = useCreateTerminalWorkspace();
 	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	const createCloudWorkspace = useCreateCloudWorkspace();
+	const alertCloudFailure = useCloudFailureAlert();
 	const { data: agentConfigs } = useHostAgentConfigs({
 		machineId: selectedTarget?.machineId ?? null,
 		hostUrl: selectedTarget?.hostUrl ?? null,
@@ -257,10 +259,17 @@ export function NewChatWidget({
 			return;
 		}
 		if (readiness === "environmentsFailed") {
-			Alert.alert(
+			alertCloudFailure(
 				t({ message: "Could not load environments" }),
-				errorCopy(environmentsQuery.error),
+				environmentsQuery.error,
 			);
+			return;
+		}
+		if (selectedTarget.kind === "cloud" && !selectedEnvironment) {
+			router.push({
+				pathname: "/(authenticated)/settings/environments/new",
+				params: { forNewSession: "1" },
+			});
 			return;
 		}
 		// Before the create is recorded, so the failed screen's retry replays
@@ -281,11 +290,11 @@ export function NewChatWidget({
 			);
 			return;
 		}
-		if (selectedTarget.kind === "cloud") {
+		if (selectedEnvironment && selectedTarget.kind === "cloud") {
 			await createCloudWorkspace
 				.mutateAsync({
 					branch: null,
-					environmentId: selectedEnvironment?.id ?? null,
+					environmentId: selectedEnvironment.id,
 					agent: effectiveAgentId,
 					model,
 					effort,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import {
 	deriveQueuedPrompts,
@@ -10,7 +10,7 @@ import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
 import { ClaudeAdapter } from "../../harness/claude/claudeAdapter";
-import type { FakeHarnessScript } from "../../harness/fake";
+import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
 import {
 	agentMessage,
@@ -133,6 +133,132 @@ describe("LiveSession", () => {
 		expect(snapshot.items.get(result.itemId)?.turnId).toBe("t1");
 		expect(snapshot.items.size).toBe(2);
 		expect(snapshot.session?.status).toBe("idle");
+		await runtime.dispose();
+	});
+
+	test("closing a chat ends the background tasks that ran in its agent", async () => {
+		const { runtime, sessionId } = startSession({
+			start: [
+				{
+					kind: "session",
+					session: {
+						status: "idle",
+						backgroundTasks: [
+							{
+								id: "b1",
+								kind: "process",
+								name: "bun run dev",
+								canStop: true,
+								startedAtMs: 1,
+							},
+						],
+					},
+				},
+			],
+			turns: [],
+		});
+		const tasks = () =>
+			reduceMany(emptySnapshot(), journalEnvelopes(runtime, sessionId)).session
+				?.backgroundTasks;
+		await waitFor(() => tasks()?.length === 1);
+
+		await runtime.commands.closeSession({ sessionId });
+		expect(tasks()).toEqual([]);
+		await runtime.dispose();
+	});
+
+	test("a slow close does not clear the tasks of the agent that took over the chat", async () => {
+		const slowExit = Promise.withResolvers<void>();
+		const withTask = (id: string) =>
+			new FakeHarness({
+				start: [
+					{
+						kind: "session",
+						session: {
+							status: "idle",
+							backgroundTasks: [
+								{
+									id,
+									kind: "process",
+									name: "bun run dev",
+									canStop: true,
+									startedAtMs: 1,
+								},
+							],
+						},
+					},
+				],
+				turns: [],
+			});
+		const closing = withTask("old");
+		const exit = closing.dispose.bind(closing);
+		closing.dispose = () => slowExit.promise.then(exit);
+		const agents = [closing, withTask("new")];
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[FAKE_HARNESS, () => agents.shift() ?? withTask("extra")],
+			]),
+		});
+		const { sessionId } = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		const taskIds = () =>
+			reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			).session?.backgroundTasks?.map((task) => task.id);
+		await waitFor(() => taskIds()?.[0] === "old");
+
+		const closed = runtime.commands.closeSession({ sessionId });
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "conversation-1",
+		});
+		await waitFor(() => taskIds()?.[0] === "new");
+		slowExit.resolve();
+		await closed;
+		expect(taskIds()).toEqual(["new"]);
+		await runtime.dispose();
+	});
+
+	test("a close that cannot write the journal still ends the agent", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			start: [
+				{
+					kind: "session",
+					session: {
+						status: "idle",
+						backgroundTasks: [
+							{
+								id: "b1",
+								kind: "process",
+								name: "bun run dev",
+								canStop: true,
+								startedAtMs: 1,
+							},
+						],
+					},
+				},
+			],
+			turns: [],
+		});
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const [adapter] = adapters;
+		if (!adapter) throw new Error("no agent started");
+		const dispose = spyOn(adapter, "dispose");
+		runtime.db.run(
+			"CREATE TRIGGER disk_full BEFORE INSERT ON chat_journal BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+		);
+
+		await expect(
+			runtime.commands.closeSession({ sessionId }),
+		).rejects.toThrow();
+		expect(dispose).toHaveBeenCalledTimes(1);
+		runtime.db.run("DROP TRIGGER disk_full");
 		await runtime.dispose();
 	});
 
@@ -431,6 +557,41 @@ describe("LiveSession", () => {
 		const snapshot = reduceMany(emptySnapshot(), envelopes);
 		expect(snapshot.items.get(second.itemId)?.turnId).toBe("t2");
 		expect(runtime.sessions.get(sessionId)?.queuedCount).toBe(0);
+		await runtime.dispose();
+	});
+
+	test("an optional question does not interrupt activity between queued prompts", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					{ kind: "turn", turn: turn("t1") },
+					{
+						kind: "turn",
+						turn: turn("t1", { status: "completed", completedAtMs: 2 }),
+					},
+					{
+						kind: "session",
+						session: { status: "awaiting_input", awaitingOptionalInput: true },
+					},
+				],
+				[
+					{ kind: "turn", turn: turn("t2") },
+					{
+						kind: "turn",
+						turn: turn("t2", { status: "completed", completedAtMs: 4 }),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		sendPrompt(runtime, sessionId, "second");
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		expect(sessionStatuses(journalEnvelopes(runtime, sessionId))).toEqual([
+			"starting",
+			"running",
+			"idle",
+		]);
 		await runtime.dispose();
 	});
 

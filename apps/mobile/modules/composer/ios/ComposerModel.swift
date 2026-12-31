@@ -20,6 +20,28 @@ final class ComposerModel {
   var placeholder = ""
   var draft = ""
 
+  /// The sent message being edited. The draft waits untouched beside it, so
+  /// dictated words and prompts React Native returns still reach the draft.
+  private(set) var edit: ComposerEdit?
+  private var editText = ""
+
+  /// What the field shows.
+  var text: String { edit == nil ? draft : editText }
+
+  func setEdit(_ next: ComposerEdit?) {
+    if let next, next.id != edit?.id {
+      editText = next.text
+      MainActor.assumeIsolated { dictation.stop() }
+    }
+    edit = next
+  }
+
+  func setText(_ text: String) {
+    guard let edit else { return setDraft(text) }
+    withAnimation(ComposerMetrics.typingGrowth) { editText = text }
+    onEditChange?(edit.id, text)
+  }
+
   /// Shrinks the expanded editor's floor by two lines. Opt-in because the
   /// generous floor is what the reference frames show; the terminal screen
   /// asks for the shorter one to leave more of the transcript on screen. See
@@ -64,7 +86,7 @@ final class ComposerModel {
   /// mirror of the React Native hook.
   let dictation = ComposerDictation()
 
-  var isDictating: Bool { dictation.isActive }
+  var isDictating: Bool { dictation.isActive && edit == nil }
 
   /// The terminal's quick keys, above the card. Empty on every other surface.
   var quickKeys: [ComposerQuickKey] = []
@@ -89,7 +111,8 @@ final class ComposerModel {
   /// The panel's contents, derived from the draft. Nil while the draft is
   /// anything other than a bare trigger token.
   var slashSuggestions: ComposerSlashSuggestionState? {
-    ComposerSlashMatching.suggestions(draft: draft, commands: slashCommands)
+    guard edit == nil else { return nil }
+    return ComposerSlashMatching.suggestions(draft: draft, commands: slashCommands)
   }
 
   /// Selection is textual: the draft becomes the committed token and the
@@ -124,6 +147,9 @@ final class ComposerModel {
   /// Set by `ComposerAnchorView` to forward into Expo's `EventDispatcher`s.
   /// Not `@ObservationIgnored`-worthy noise: they are assigned once at attach.
   @ObservationIgnored var onSubmit: ((String) -> Void)?
+  @ObservationIgnored var onEditChange: ((String, String) -> Void)?
+  @ObservationIgnored var onEditSubmit: ((String) -> Void)?
+  @ObservationIgnored var onEditCancel: (() -> Void)?
   @ObservationIgnored var onAttachmentsPress: (() -> Void)?
   /// Surfaced so the caller can show its own alert; dictation itself needs no
   /// round trip.
@@ -203,7 +229,7 @@ final class ComposerModel {
   var isUploading: Bool { attachments.contains(where: \.isUploading) }
 
   var hasDraft: Bool {
-    !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 
   /// The composer does not clear itself. React Native clears through the view
@@ -259,6 +285,10 @@ final class ComposerModel {
 
   func submit() {
     guard hasContent, !isSending, !isUploading else { return }
-    onSubmit?(draft)
+    if edit != nil {
+      onEditSubmit?(editText)
+    } else {
+      onSubmit?(draft)
+    }
   }
 }

@@ -7,7 +7,8 @@ import {
 	XIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DndProvider, type DndProviderProps } from "react-dnd";
+import { DndProvider } from "react-dnd";
+import { HTML5Backend } from "react-dnd-html5-backend";
 import type { StoreApi } from "zustand/vanilla";
 import { createWorkspaceStore, type WorkspaceStore } from "../../../core/store";
 import type {
@@ -36,25 +37,8 @@ export type StoryPaneKind = "terminal" | "file" | "browser";
 
 const STORY_CREATED_AT = Date.UTC(2026, 0, 12, 9, 30);
 
-type DndBackendFactory = Extract<
-	DndProviderProps<unknown, unknown>,
-	{ backend: unknown }
->["backend"];
-
-const disconnect = () => {};
-
-// The HTML5 backend is not a dependency of this package. Stories do not drag, so nothing is connected.
-const inertDndBackend: DndBackendFactory = () => ({
-	setup: () => {},
-	teardown: () => {},
-	connectDragSource: () => disconnect,
-	connectDragPreview: () => disconnect,
-	connectDropTarget: () => disconnect,
-	profile: () => ({}),
-});
-
 export const withPaneContexts: Decorator = (Story, { parameters }) => (
-	<DndProvider backend={inertDndBackend}>
+	<DndProvider backend={HTML5Backend}>
 		<PaneAppearanceContext.Provider
 			value={parameters.paneAppearance ?? "default"}
 		>
@@ -339,7 +323,7 @@ export function StoryWorkspace({
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [closeHotkeys, store]);
 	return (
-		<DndProvider backend={inertDndBackend}>
+		<DndProvider backend={HTML5Backend}>
 			<Workspace store={store} registry={registry} {...props} />
 		</DndProvider>
 	);

@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# failed} other {# failed}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# failing} other {# failing}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file changed} other {# files changed}}"
@@ -1992,6 +1993,12 @@ msgstr "A chat can't switch to another provider partway through. Start a fresh {
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 
+msgid "A chat is moving to another workspace…"
+msgstr "A chat is moving to another workspace…"
+
+msgid "A chat moved to another workspace"
+msgstr "A chat moved to another workspace"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "A cloud automation needs an environment or a cloud workspace"
 
@@ -2675,6 +2682,9 @@ msgstr "agent settings"
 
 msgid "Agent settings"
 msgstr "Agent settings"
+
+msgid "Agent unavailable"
+msgstr "Agent unavailable"
 
 msgid "Agent usage"
 msgstr "Agent usage"
@@ -4003,6 +4013,9 @@ msgstr "Billing questions?"
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 
+msgid "Billing restriction"
+msgstr "Billing restriction"
+
 msgid "Binary"
 msgstr "Binary"
 
@@ -4467,6 +4480,9 @@ msgstr "Cancel"
 
 msgid "Cancel download"
 msgstr "Cancel download"
+
+msgid "Cancel edit"
+msgstr "Cancel edit"
 
 msgid "Cancel edits"
 msgstr "Cancel edits"
@@ -5032,6 +5048,9 @@ msgstr "Clear list"
 msgid "Clear notice preview"
 msgstr "Clear notice preview"
 
+msgid "Clear queued messages?"
+msgstr "Clear queued messages?"
+
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -5327,11 +5346,17 @@ msgstr "Cloud environments are not included in your plan."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud GB-hours per seat each month"
 
 msgid "Cloud is already set up."
 msgstr "Cloud is already set up."
+
+msgid "Cloud not ready"
+msgstr "Cloud not ready"
 
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
@@ -6467,8 +6492,8 @@ msgstr "Could not load billing."
 msgid "Could not load branches"
 msgstr "Could not load branches"
 
-msgid "Could not load chats"
-msgstr "Could not load chats"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Could not load chats from {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Could not load environments"
@@ -6499,6 +6524,9 @@ msgstr "Could not load presets from the host"
 
 msgid "Could not load projects"
 msgstr "Could not load projects"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Could not load repositories from GitHub."
 
 msgid "Could not load repositories."
 msgstr "Could not load repositories."
@@ -7002,6 +7030,9 @@ msgstr "Couldn't post reply"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Couldn’t publish leaderboard usage. We’ll retry automatically."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Couldn't put workspace to sleep"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Couldn't reach {vendor}. Check your internet connection and try again."
 
@@ -7049,6 +7080,9 @@ msgstr "Couldn't restart the host service"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Couldn't restart the workspace: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Couldn't restart workspace"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Couldn't restore \"{projectName}\""
@@ -8151,6 +8185,12 @@ msgstr "Developers"
 msgid "Development build"
 msgstr "Development build"
 
+msgid "Device offline"
+msgstr "Device offline"
+
+msgid "Device timeout"
+msgstr "Device timeout"
+
 msgid "Device: {selectedLabel}"
 msgstr "Device: {selectedLabel}"
 
@@ -8996,6 +9036,9 @@ msgstr "Environment not found"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 
+msgid "Environment unavailable"
+msgstr "Environment unavailable"
+
 msgid "Environment Variables"
 msgstr "Environment Variables"
 
@@ -9133,6 +9176,9 @@ msgstr "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisi
 
 msgid "Everything moved."
 msgstr "Everything moved."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Everything we built on top of the primitives — Paradev originals, the"
@@ -10115,6 +10161,9 @@ msgstr "Folder links"
 
 msgid "Folder view"
 msgstr "Folder view"
+
+msgid "Folders can't be opened here."
+msgstr "Folders can't be opened here."
 
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
@@ -12926,6 +12975,9 @@ msgstr "Low"
 msgid "Low severity"
 msgstr "Low severity"
 
+msgid "Machine"
+msgstr "Machine"
+
 msgid "Machine resources"
 msgstr "Machine resources"
 
@@ -13619,6 +13671,10 @@ msgstr "Moved it back to To do"
 msgid "Moving {name} to {destination}"
 msgstr "Moving {name} to {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Moving chat session"
+
 msgid "Moving its terminals…"
 msgstr "Moving its terminals…"
 
@@ -13627,6 +13683,10 @@ msgstr "Moving this chat here"
 
 msgid "Moving this workspace…"
 msgstr "Moving this workspace…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Moving workspace"
 
 msgid "Multi-select"
 msgstr "Multi-select"
@@ -14243,9 +14303,6 @@ msgstr "No emoji found"
 msgid "No environment variables yet"
 msgstr "No environment variables yet"
 
-msgid "No environments available"
-msgstr "No environments available"
-
 msgid "No environments found."
 msgstr "No environments found."
 
@@ -14317,6 +14374,9 @@ msgstr "No icons match."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "No installed agent can be opened as a chat"
+
+msgid "No instructions"
+msgstr "No instructions"
 
 msgid "No Internet Connection"
 msgstr "No Internet Connection"
@@ -14924,8 +14984,8 @@ msgstr "Nothing here."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Nothing installed yet. Start the agent later or write the install script."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Nothing is running. Archive it and create a new one."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Nothing is running. Try again, or archive it."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Nothing lives at {pathname}."
@@ -17425,9 +17485,15 @@ msgstr "Pushing..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 
+msgid "Put to sleep"
+msgstr "Put to sleep"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Put workspace to sleep"
+
+msgid "Put workspace to sleep?"
+msgstr "Put workspace to sleep?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17730,6 +17796,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Read workspace activity"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Read workspace move"
+
 msgid "Read your browsing history"
 msgstr "Read your browsing history"
 
@@ -17792,6 +17862,10 @@ msgstr "Reading workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Reading workspace activity"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Reading workspace move"
 
 msgid "Reading your local usage…"
 msgstr "Reading your local usage…"
@@ -19232,6 +19306,9 @@ msgstr "Running coding agents in parallel"
 msgid "Running now"
 msgstr "Running now"
 
+msgid "Running tasks"
+msgstr "Running tasks"
+
 msgid "Running…"
 msgstr "Running…"
 
@@ -19312,6 +19389,9 @@ msgstr "Save as view"
 
 msgid "Save checkpoint"
 msgstr "Save checkpoint"
+
+msgid "Save edit"
+msgstr "Save edit"
 
 msgid "Save edits"
 msgstr "Save edits"
@@ -19870,6 +19950,9 @@ msgstr "Select an organization"
 msgid "Select at least one repository"
 msgstr "Select at least one repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+
 msgid "Select base branch…"
 msgstr "Select base branch…"
 
@@ -19950,6 +20033,9 @@ msgstr "Select teams"
 
 msgid "Select terminal script directory"
 msgstr "Select terminal script directory"
+
+msgid "Select text"
+msgstr "Select text"
 
 msgid "Select worktree location"
 msgstr "Select worktree location"
@@ -21409,8 +21495,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Started chat session"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Started chat session move"
+
 msgid "Started it"
 msgstr "Started it"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Started workspace move"
 
 msgid "starting"
 msgstr "starting"
@@ -22275,6 +22369,9 @@ msgstr "the active organization"
 msgid "The address is unreachable"
 msgstr "The address is unreachable"
 
+msgid "The agent already has this message."
+msgstr "The agent already has this message."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "The agent clicks and types in the same pane to test the change. You watch it happen."
 
@@ -22310,6 +22407,9 @@ msgstr "The agent uses its skills and tools. The issue lands in Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "The agent watching the page reads each comment. It updates the page and replies in the thread."
+
+msgid "The agent will not get them."
+msgstr "The agent will not get them."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
@@ -22352,6 +22452,9 @@ msgstr "The chat stays as it is. Files edited since this turn, by anyone, are le
 
 msgid "the cloud"
 msgstr "the cloud"
+
+msgid "The cloud machine could not be created."
+msgstr "The cloud machine could not be created."
 
 msgid "The cloud workspace could not start"
 msgstr "The cloud workspace could not start"
@@ -22564,6 +22667,9 @@ msgstr "The local host service isn't running, so nothing on this device can serv
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "The local host service just came up. Reconnecting to it now."
 
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "The machine started, but the workspace did not answer in time."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "The majority of merged agent PRs need review only, with zero human edits."
 
@@ -22647,6 +22753,9 @@ msgstr "The Paradev GitHub app can see only 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "The Paradev GitHub app cannot see any repositories yet."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "The Paradev GitHub app could not read your repositories."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
@@ -24731,6 +24840,9 @@ msgstr "Wait for the limit to reset, or switch account"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wait for workspace setup before starting agents"
+
+msgid "Wait until the chat has loaded."
+msgstr "Wait until the chat has loaded."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

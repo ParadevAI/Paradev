@@ -11,6 +11,7 @@ import { ApprovalRow } from "./ApprovalRow";
 import {
 	ACP_OPTIONS,
 	approval,
+	editCall,
 	LONG_COMMAND,
 	LONG_TITLE,
 	RISKY_COMMAND,
@@ -235,6 +236,19 @@ export const PendingWithDetail: Story = {
 				},
 			],
 		}),
+	},
+};
+
+export const PendingEditShowsTheDiff: Story = {
+	args: {
+		item: approval({ title: "Write slugify.ts", options: ACP_OPTIONS }),
+		target: editCall(),
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() =>
+			expect(canvasElement.textContent).toContain("slugify.ts"),
+		);
+		await expect(canvasElement.querySelector("diffs-container")).not.toBeNull();
 	},
 };
 
@@ -510,4 +524,27 @@ export const NarrowPendingGerman: Story = {
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },
+};
+
+export const OptionalWithoutComposer: Story = {
+	args: {
+		item: {
+			...approval(),
+			form: {
+				message: "Which screenshots should I include?",
+				nonBlocking: true,
+				fields: [{ id: "screens", input: "text" }],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button", { name: "Reply" })).toBeNull();
+		await userEvent.type(canvas.getByRole("textbox"), "Only the summary");
+		await userEvent.click(canvas.getByRole("button", { name: "Submit" }));
+		await expect(args.onRespond).toHaveBeenCalledWith(args.item.id, {
+			type: "form",
+			values: { screens: "Only the summary" },
+		});
+	},
 };

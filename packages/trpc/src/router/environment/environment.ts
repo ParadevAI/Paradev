@@ -13,6 +13,7 @@ import {
 	type SelectEnvironmentBuild,
 } from "@superset/db/schema";
 import { isCloudUsageRefusal, MACHINE_SIZES } from "@superset/shared/billing";
+import { MAX_ENVIRONMENT_REPOSITORIES } from "@superset/shared/cloud-environments";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import { parseProjectConfig } from "@superset/shared/project-config";
@@ -464,7 +465,10 @@ export const environmentRouter = {
 			z.object({
 				organizationId: z.string().uuid(),
 				name: z.string().min(1).max(100),
-				repositoryIds: z.array(z.string().uuid()).min(1).max(20),
+				repositoryIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_ENVIRONMENT_REPOSITORIES),
 				/** The repository a workspace opens on; its Paradev config runs. */
 				primaryRepositoryId: z.string().uuid(),
 				scope: z.enum(environmentScopeValues).default("organization"),
@@ -996,7 +1000,11 @@ export const environmentRouter = {
 			z.object({
 				id: z.string().uuid(),
 				name: z.string().min(1).max(100).optional(),
-				repositoryIds: z.array(z.string().uuid()).min(1).max(20).optional(),
+				repositoryIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_ENVIRONMENT_REPOSITORIES)
+					.optional(),
 				primaryRepositoryId: z.string().uuid().optional(),
 				scope: z.enum(environmentScopeValues).optional(),
 				/** Null goes back to the organization's default. */

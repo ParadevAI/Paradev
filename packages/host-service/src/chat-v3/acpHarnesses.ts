@@ -53,6 +53,9 @@ export function acpHarnessFactory(
 				: {}),
 			startModelMeta: entry.startModelMeta,
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
+			...(entry.fullAccessOverModeIds
+				? { fullAccessOverModeIds: entry.fullAccessOverModeIds }
+				: {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
 				? { protocolVersion: entry.protocolVersion }

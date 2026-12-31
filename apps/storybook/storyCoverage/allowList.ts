@@ -90,6 +90,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"A WebView of a published page, which is a network request.",
 	[`${MOBILE_AUTHENTICATED}/pages/[slug]/components/PagePresence`]:
 		"Holds a live presence socket. PresenceAvatars has stories.",
+	[`${MOBILE_AUTHENTICATED}/settings/environments/new/components/EnvironmentLimitNotice`]:
+		"Reads the plan and the auth session. SetupNotice has stories.",
+	[`${MOBILE_AUTHENTICATED}/settings/environments/new/components/NewEnvironmentFlow`]:
+		"Needs the router and tRPC. InstallGithubApp and PickRepositories show its steps.",
 	[`${MOBILE_AUTHENTICATED}/voice/VoiceEntryScreen`]:
 		"Renders no UI. It starts a voice session and leaves.",
 	[`${MOBILE_AUTHENTICATED}/voice/VoiceLayer`]:
@@ -100,6 +104,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Checks and resumes a live chat on a host. StoredChatView shows the transcript states.",
 	[`${MOBILE_WORKSPACE}/WorkspaceScreen/components/WorkspaceHeaderToolbar`]:
 		"Renders into HeaderToolbar, which needs the router.",
+	[`${MOBILE_WORKSPACE}/actions/components/WorkspaceMachine`]:
+		"Its rows restart and stop a box through the API. MachineActions has stories.",
 	[`${MOBILE_WORKSPACE}/actions/components/WorkspacePages`]:
 		"Reads the pages list. PageCard has stories.",
 	[`${MOBILE_WORKSPACE}/actions/components/WorkspacePullRequests`]:
@@ -112,12 +118,16 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Picks a notice from a live chat session. TurnFailureNotice and UsageLimitNotice have stories.",
 	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/ScrollToBottom`]:
 		"Shows only after a scroll away from the end. ScrollToBottomButton has stories.",
+	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/RevealEditedMessage`]:
+		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatSessionView/components/StickToBottom`]:
 		"Renders no UI.",
 	[`${MOBILE_WORKSPACE}/components/ChatRowView/components/UserMessageBubble/components/AutomationName`]:
 		"Reads the auth session and the automation's runs. UserMessageBubble shows its fallback.",
 	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/ArchiveWorkspaceButton`]:
 		"Its press archives the workspace through the API.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFailedState`]:
+		"Its buttons restart and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFilesGoneState`]:
 		"Its buttons create and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/LoadClockProvider`]:

@@ -192,6 +192,20 @@ export interface ComposerPastedItem {
 	kind: "image" | "file";
 }
 
+/**
+ * A sent message open in the composer. The draft waits beside it, untouched:
+ * `clear`, `appendDraft` and `onDraftChange` never reach the edited text.
+ */
+export interface ComposerEdit {
+	/** A new id starts from `text`; the same id keeps what was typed. */
+	id: string;
+	text: string;
+	title: string;
+	note: string;
+	cancelLabel: string;
+	saveLabel: string;
+}
+
 export interface ComposerHandle {
 	/** Empties the draft. */
 	clear: () => void;
@@ -235,6 +249,11 @@ interface ComposerBaseProps {
 	 * here on. There is deliberately no `value` prop — see `onDraftChange`.
 	 */
 	initialDraft?: string;
+	/** Send becomes save, a bar names the edit, and dictation is not offered. */
+	edit?: ComposerEdit;
+	onEditChange?: (id: string, text: string) => void;
+	onEditSubmit?: (text: string) => void;
+	onEditCancel?: () => void;
 	backdrop?: ComposerBackdrop;
 	attachments?: ComposerAttachment[];
 	/**

@@ -53,6 +53,8 @@ export type WorkspaceMove = {
 	toHostId: string | null;
 	/** The snapshot branch the new workspace starts from; null until it is pushed. */
 	branch: string | null;
+	/** Chats move into a workspace that already exists, and the workspace itself stays. */
+	chatsOnly: boolean;
 	status: WorkspaceMoveStatus;
 	error: string | null;
 	createdAt: number;
@@ -110,6 +112,7 @@ export type MoveBookRequest =
 			fromWorkspaceId: string;
 			fromHostId: string | null;
 			toHostId: string | null;
+			chatsOnly?: boolean;
 	  }
 	| {
 			op: "attach";

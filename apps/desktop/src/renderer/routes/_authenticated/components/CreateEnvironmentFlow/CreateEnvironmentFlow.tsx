@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { environmentSetupAgentPrompt } from "@superset/shared/environment-setup-prompt";
 import { Dialog, DialogContent } from "@superset/ui/dialog";
 import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
@@ -9,7 +10,6 @@ import { env } from "renderer/env.renderer";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
-import { environmentSetupAgentPrompt } from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { PickRepositoriesStep } from "./components/PickRepositoriesStep";
 import type { PickedRepository } from "./components/PickRepositoriesStep/types";
 import { useStartSetupAgent } from "./hooks/useStartSetupAgent";

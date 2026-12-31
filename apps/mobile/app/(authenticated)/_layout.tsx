@@ -33,6 +33,7 @@ const PARENT_SCREENS = [
 	"pages/index",
 	"pages/[slug]/index",
 	"settings/index",
+	"settings/environments/index",
 ];
 
 const pageScreenOptions = {
@@ -236,6 +237,14 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "Hosts" }))}
 				/>
 				<Stack.Screen
+					name="settings/environments/index"
+					options={settingsScreenOptions(t({ message: "Environments" }))}
+				/>
+				<Stack.Screen
+					name="settings/environments/new"
+					options={settingsScreenOptions(t({ message: "New environment" }))}
+				/>
+				<Stack.Screen
 					name={WORKSPACE_ROUTE_NAME}
 					options={{
 						headerShown: true,
@@ -287,6 +296,15 @@ export default function AuthenticatedLayout() {
 					})}
 				/>
 				<Stack.Screen
+					name="workspace/[id]/select-text"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.75, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Select text" }),
+					})}
+				/>
+				<Stack.Screen
 					name="workspace/[id]/finish-review"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.75]),
@@ -330,6 +348,14 @@ export default function AuthenticatedLayout() {
 				/>
 				<Stack.Screen
 					name="workspace/[id]/queued"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/running-tasks"
 					options={sheetScreenOptions({
 						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
 						sheetGrabberVisible: true,

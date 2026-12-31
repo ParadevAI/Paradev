@@ -26,6 +26,8 @@ function chat(overrides: Partial<ActiveChat> = {}): ActiveChat {
 		stop: noop,
 		steerQueued: noop,
 		removeQueued: noop,
+		updateQueued: async () => true,
+		clearQueued: noop,
 		resumeQueue: noop,
 		...overrides,
 	};

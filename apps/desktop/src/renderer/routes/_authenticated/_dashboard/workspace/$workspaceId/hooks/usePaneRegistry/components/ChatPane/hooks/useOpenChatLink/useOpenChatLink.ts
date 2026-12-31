@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { RendererContext } from "@superset/panes";
+import { parseFileHref } from "@superset/shared/file-links";
 import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useRef } from "react";
@@ -26,7 +27,6 @@ import {
 } from "../../../../utils/runTerminalLinkAction";
 import type { OpenLink } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 import { locateChatLink } from "./utils/locateChatLink";
-import { parseFileHref } from "./utils/parseFileHref";
 
 const WEB_URL = /^https?:\/\//i;
 

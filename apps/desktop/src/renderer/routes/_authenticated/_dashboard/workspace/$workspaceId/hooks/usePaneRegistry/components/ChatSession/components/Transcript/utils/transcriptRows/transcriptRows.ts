@@ -1,8 +1,9 @@
 import {
 	continuationKind,
-	isBlockingApproval,
-	isPendingApproval,
+	type InputState,
 	type OutboxEntry,
+	pendingInput,
+	stoppedByUser,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
@@ -29,8 +30,6 @@ import {
 	turnChangedFiles,
 } from "../turnChangedFiles";
 import { turnPageLinks } from "../turnPageLinks";
-
-type InputState = "requested" | "waiting";
 
 export type TranscriptRow =
 	| {
@@ -124,20 +123,6 @@ function repeatedTurnFailure(
 	if (text === message) return { extra: "" };
 	if (message === "" || !text.startsWith(`${message}\n`)) return null;
 	return { extra: text.slice(message.length).trim() };
-}
-
-function stoppedByUser(turn: Turn): boolean {
-	return turn.status === "interrupted" && !turn.error?.kind;
-}
-
-function pendingInput(entries: TurnGroup["entries"]): InputState | undefined {
-	let state: InputState | undefined;
-	for (const entry of entries) {
-		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
-		if (isBlockingApproval(entry.item)) return "waiting";
-		state = "requested";
-	}
-	return state;
 }
 
 function inFlight(item: Item): boolean {
@@ -366,7 +351,7 @@ export function transcriptRows(
 		}
 		if (turn) {
 			const running = turn.status === "running";
-			const inputState = running ? pendingInput(group.entries) : undefined;
+			const inputState = running ? pendingInput(group) : undefined;
 			const thinkingSinceMs =
 				running && !inputState ? thinkingSince(turn, group.entries) : undefined;
 			push({

@@ -1,7 +1,7 @@
 import { chatWorkspacePath } from "@superset/chat/core";
+import { workspaceMediaSource } from "@superset/shared/file-links";
 import { isPreviewableVideoFile } from "shared/file-types";
 import type { ChatPaneActions } from "../../providers/ChatPaneActionsProvider";
-import { workspaceMediaSource } from "../../utils/workspaceSource";
 
 const MAX_VIDEO_PATH_LENGTH = 4096;
 const MAX_VIDEO_PATH_SEGMENTS = 64;

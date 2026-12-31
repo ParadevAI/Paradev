@@ -22,7 +22,9 @@ export function teleportProviderForAgent(
 
 export {
 	type BundleManifest,
+	type ChatContinuation,
 	isPlainSessionId,
+	MAX_CONTINUATION_NOTE_LENGTH,
 	parseBundleManifest,
 	type TeleportProvider,
 } from "./types";
