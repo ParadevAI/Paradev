@@ -63,6 +63,7 @@ import {
 } from "../chat-move/utils/createWorkspaceMove";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
+import { moveInventorySchema } from "../workspace-move/schema";
 import {
 	canOpenWorkspace,
 	isListed,
@@ -451,8 +452,8 @@ export const cloudWorkspaceRouter = {
 				 * history and session bundles must be in `chatHistory` first;
 				 * `workspaceMove.latest` tracks the move.
 				 */
-				move: z
-					.object({
+				move: moveInventorySchema
+					.extend({
 						workspaceMoveId: z.string().uuid(),
 						chatSessionIds: z
 							.array(z.string().uuid())
@@ -543,6 +544,8 @@ export const cloudWorkspaceRouter = {
 									toWorkspaceId: workspaceId,
 									branch: input.branch as string,
 									chatSessionIds: move.chatSessionIds,
+									snapshots: move.snapshots,
+									skippedCount: move.skippedCount,
 									organizationId: input.organizationId,
 									userId: ctx.principal.userId,
 								}).catch(async (error: unknown) => {

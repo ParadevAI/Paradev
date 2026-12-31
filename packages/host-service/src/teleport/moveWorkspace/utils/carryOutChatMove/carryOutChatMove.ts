@@ -38,7 +38,19 @@ export async function carryOutChatMove({
 			afterSeq = page.nextAfterSeq;
 		}
 		await host.teleport.importChat.mutate({ ...claimed, events });
-		await api.chatMove.complete.mutate({ moveId, attemptId });
+		await api.chatMove.complete
+			.mutate({ moveId, attemptId })
+			.catch(async (error: unknown) => {
+				const latest = await api.chatMove.latest
+					.query({ chatSessionId: claimed.chatSessionId })
+					.catch(() => null);
+				if (
+					latest?.id !== moveId ||
+					latest.status !== "ready" ||
+					latest.toWorkspaceId !== claimed.workspaceId
+				)
+					throw error;
+			});
 	} catch (error) {
 		await recordFailure(api, moveId, attemptId, error);
 		throw error;

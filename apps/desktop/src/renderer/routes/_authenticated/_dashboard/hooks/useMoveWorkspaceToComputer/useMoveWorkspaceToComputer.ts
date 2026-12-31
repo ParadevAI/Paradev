@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import { keepMoveAlive, moveInventory } from "@superset/shared/move-book";
 import { useCallback } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
@@ -16,6 +16,7 @@ import { sandboxAccess } from "renderer/routes/_authenticated/utils/sandboxAcces
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 import { seedMovedChat } from "renderer/stores/workspace-creates/seedMovedChat";
 import { abandonWorkspaceMove } from "../../utils/abandonWorkspaceMove";
+import { groupMoveChats } from "../../utils/groupMoveChats";
 import {
 	handOffTerminals,
 	type MovingTerminal,
@@ -81,12 +82,16 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 			const fromCloud = cloudWorkspaces.some((row) => row.id === workspace.id);
 			const requireProject = (repositoryName: string) => {
 				const repository = repositoryName.toLowerCase();
-				const found = projects.find(
+				const matches = projects.filter(
 					(row) =>
 						row.hostIds.includes(destination.hostId) &&
 						`${row.repoOwner}/${row.repoName}`.toLowerCase() === repository,
 				);
-				if (found) return found;
+				if (matches.length > 1)
+					throw new Error(
+						t`Multiple projects match this repository on the destination device.`,
+					);
+				if (matches[0]) return matches[0];
 				const computer = destination.name;
 				throw new Error(
 					computer
@@ -95,7 +100,9 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 				);
 			};
 			const sourceProject = projects.find(
-				(row) => row.id === workspace.projectId,
+				(row) =>
+					row.projectKey === workspace.projectId ||
+					row.id === workspace.projectId,
 			);
 			if (sourceProject?.repoOwner && sourceProject.repoName) {
 				requireProject(`${sourceProject.repoOwner}/${sourceProject.repoName}`);
@@ -130,9 +137,15 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 							: hostUrlOf(workspace.hostId);
 						const source = getHostServiceClientByUrl(sourceUrl);
 						leaving.source = source;
+						moveSignal.throwIfAborted();
 						const prepared = await source.teleport.prepareWorkspace.mutate({
 							workspaceId: workspace.id,
 							stopIfBusy,
+							leaseTerminals: true,
+							expectedRepository:
+								sourceProject?.repoOwner && sourceProject.repoName
+									? `${sourceProject.repoOwner}/${sourceProject.repoName}`
+									: undefined,
 							moveTerminals: true,
 						});
 						leaving.chats = prepared.chats.map((chat) => chat.chatSessionId);
@@ -156,7 +169,9 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 						await target.teleport.fetchBranch.mutate({
 							projectId: project.id,
 							branch: prepared.branch,
+							expectedCommit: prepared.commit,
 						});
+						moveSignal.throwIfAborted();
 						const handle = submit({
 							hostId: destination.hostId,
 							snapshot: {
@@ -169,27 +184,17 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 						});
 						const created = await handle.completed;
 						if (!created.ok) throw new Error(created.error);
+						moveSignal.throwIfAborted();
 						const { moves, skipped } =
-							await cloudTrpcClient.workspaceMove.attach
-								.mutate({
-									workspaceMoveId,
-									toWorkspaceId: created.workspaceId,
-									branch: prepared.branch,
-									chatSessionIds: prepared.chats.map(
-										(chat) => chat.chatSessionId,
-									),
-								})
-								.catch(async (error: unknown) => {
-									await target.workspaceCleanup.destroy
-										.mutate({ workspaceId: created.workspaceId, force: true })
-										.catch((destroyError: unknown) =>
-											console.warn(
-												"[workspace-move] could not remove the unused destination workspace",
-												destroyError,
-											),
-										);
-									throw error;
-								});
+							await cloudTrpcClient.workspaceMove.attach.mutate({
+								workspaceMoveId,
+								toWorkspaceId: created.workspaceId,
+								branch: prepared.branch,
+								...moveInventory(prepared),
+								chatSessionIds: prepared.chats.map(
+									(chat) => chat.chatSessionId,
+								),
+							});
 						return { prepared, project, created, moves, skipped };
 					},
 				}).catch(async (error: unknown) => {
@@ -213,17 +218,9 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 					}
 					throw error;
 				});
-			const refused = new Set(skipped.map((chat) => chat.chatSessionId));
-			if (leaving.source) {
-				void releaseSourceChats(
-					leaving.source,
-					prepared.chats
-						.map((chat) => chat.chatSessionId)
-						.filter((id) => refused.has(id)),
-				);
-			}
-			for (const chat of prepared.chats) {
-				if (refused.has(chat.chatSessionId)) continue;
+			const { stayed, panes, release } = groupMoveChats(prepared, skipped);
+			if (leaving.source) void releaseSourceChats(leaving.source, release);
+			for (const chat of panes) {
 				seedMovedChat({
 					collections,
 					workspaceId: created.workspaceId,
@@ -262,10 +259,7 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 				: Promise.resolve(skippedTerminals);
 			return {
 				toWorkspaceId: created.workspaceId,
-				stayed: [
-					...prepared.skipped.filter((chat) => chat.reason !== "not_started"),
-					...prepared.chats.filter((chat) => refused.has(chat.chatSessionId)),
-				].map((chat) => chat.title ?? t({ message: "Untitled chat" })),
+				stayed,
 				terminalHandoff,
 				movingTerminals: terminals.length > 0,
 			};

@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# Chat geschlossen} other {# Chats geschlossen}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# Chat konnte nicht verschoben werden. Öffne ihn, um es erneut zu versuchen.} other {# Chats konnten nicht verschoben werden. Öffne sie, um es erneut zu versuchen.}}"
 
@@ -400,10 +401,6 @@ msgstr "{0, plural, one {# Arbeitsbereich ausführen} other {# Arbeitsbereiche a
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# weitere Zeile anzeigen} other {# weitere Zeilen anzeigen}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Dieser Arbeitsbereich wurde verschoben. Sein # Chat ist hier geblieben.} other {Dieser Arbeitsbereich wurde verschoben. Seine # Chats sind hier geblieben.}}"
 
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
@@ -896,8 +893,8 @@ msgstr "{cookieCount} Cookies · diese Website vergessen"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# Automatisierung} other {# Automatisierungen}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# Chat ist im alten Arbeitsbereich geblieben.} other {# Chats sind im alten Arbeitsbereich geblieben.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# Chat ist noch im ursprünglichen Arbeitsbereich.} other {# Chats sind noch im ursprünglichen Arbeitsbereich.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {# Prüfung fehlgeschlagen} other {# Prüfungen fehlgeschlagen}}"
@@ -928,9 +925,6 @@ msgstr "{count, plural, one {# Schritt} other {# Schritte}}"
 
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# Terminal ist im alten Arbeitsbereich geblieben.} other {# Terminals sind im alten Arbeitsbereich geblieben.}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# Terminal wurde gestoppt und ließ sich nicht neu starten.} other {# Terminals wurden gestoppt und ließen sich nicht neu starten.}}"
 
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# Arbeitsbereich} other {# Arbeitsbereiche}}"
@@ -1315,12 +1309,6 @@ msgstr "{name} überschreitet das Limit von {MAX_ATTACHMENT_MB} MB"
 
 msgid "{name} is still working on this turn."
 msgstr "{name} arbeitet noch an diesem Zug."
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} ist unverändert. Falls ein Agent gearbeitet hat, wurde er möglicherweise gestoppt."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} ist unverändert. Falls ein Agent gearbeitet hat, wurde er gestoppt."
 
 msgid "{name} is waking up…"
 msgstr "{name} wacht auf…"
@@ -3049,8 +3037,8 @@ msgstr "Betrag"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Ein Agent führt Änderungen über mehrere Dateien vollständig durch."
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Ein Agent arbeitet hier noch. Versuche es erneut, um ihn zu stoppen und zu verschieben."
+msgid "An agent is still working."
+msgstr "Ein Agent arbeitet noch."
 
 msgid "An agent is watching"
 msgstr "Ein Agent beobachtet"
@@ -4777,6 +4765,9 @@ msgstr "Ressourcen prüfen"
 
 msgid "Check Resources"
 msgstr "Ressourcen prüfen"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Überprüfe diese Terminals auf beiden Geräten, bevor du sie neu startest."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "Prüfe deinen Zugriff auf dem Gerät unter Einstellungen > Sicherheit."
@@ -7014,6 +7005,9 @@ msgstr "Kommentar konnte nicht gepostet werden"
 msgid "Couldn't post reply"
 msgstr "Antwort konnte nicht gesendet werden"
 
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Dieser Chat konnte nicht für die Übertragung vorbereitet werden."
+
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Die Nutzung konnte nicht in der Rangliste veröffentlicht werden. Wir versuchen es automatisch erneut."
 
@@ -9154,9 +9148,6 @@ msgstr "Alles aus Ultra"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Alles aus Ultra plus individuelle Cloud-GB-Stunden, SSO & SAML, SCIM-Provisionierung, IP-Beschränkungen, Audit-Logs, ein individuelles SLA, dedizierter Support und individuelle Verträge. Die Preise werden auf Ihre Organisation zugeschnitten. Melden Sie sich, und wir finden etwas Passendes."
-
-msgid "Everything moved."
-msgstr "Alles wurde verschoben."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Alles, was wir auf den Primitives aufgebaut haben — Paradev-Originale, die"
@@ -13663,6 +13654,9 @@ msgstr "Arbeitsbereich wird verschoben"
 msgid "Multi-select"
 msgstr "Mehrfachauswahl"
 
+msgid "Multiple projects match this repository on the destination device."
+msgstr "Auf dem Zielgerät entsprechen mehrere Projekte diesem Repository."
+
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
 msgstr "Mehrere Projekte nutzen dieses Repository ({0}). Wähle das Projekt in den Einstellungen, um es auf diesem Gerät einzurichten."
@@ -15676,6 +15670,9 @@ msgstr "Menü öffnen"
 
 msgid "Open navigation"
 msgstr "Navigation öffnen"
+
+msgid "Open new workspace"
+msgstr "Neuen Arbeitsbereich öffnen"
 
 msgid "Open on GitHub"
 msgstr "Auf GitHub öffnen"
@@ -21596,6 +21593,9 @@ msgstr "{label} stoppen"
 msgid "Stop {name}"
 msgstr "{name} stoppen"
 
+msgid "Stop and move"
+msgstr "Anhalten und verschieben"
+
 msgid "Stop dictation"
 msgstr "Diktat beenden"
 
@@ -22934,6 +22934,9 @@ msgstr "Dieser Agent kann nicht in einem Cloud-Arbeitsbereich laufen"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Dieser Agent lässt dich seinen Subagents keine Nachrichten senden."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Dieser Agent unterstützt keine Chatübertragungen."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Diesen Agenten gibt es auf dem gewählten Gerät nicht mehr (seine Agenten wurden möglicherweise zurückgesetzt). Läufe schlagen fehl, bis du einen neuen auswählst."
 
@@ -22980,8 +22983,14 @@ msgstr "Das lässt sich nicht rückgängig machen."
 msgid "This channel is archived"
 msgstr "Dieser Kanal ist archiviert"
 
+msgid "This chat already moved."
+msgstr "Dieser Chat wurde bereits verschoben."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Dieser Chat und neue {providerLabel}-Agenten versuchen es zuerst mit {accountLabel}. Auch andere Konten können verwendet und belastet werden."
+
+msgid "This chat changed during the move."
+msgstr "Dieser Chat hat sich beim Verschieben geändert."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Dieser Chat konnte nicht hierher verschoben werden. Er ist noch im Arbeitsbereich, aus dem er kam."
@@ -23161,6 +23170,9 @@ msgstr "Dieser Microsoft-Tenant ist bereits mit einer anderen Paradev-Organisati
 
 msgid "This model isn't available"
 msgstr "Dieses Modell ist nicht verfügbar"
+
+msgid "This move reached the chat limit."
+msgstr "Die Höchstzahl an Chats pro Verschiebung wurde erreicht."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Dieses Verschieben wurde gestoppt. Der Chat ist noch im alten Arbeitsbereich."

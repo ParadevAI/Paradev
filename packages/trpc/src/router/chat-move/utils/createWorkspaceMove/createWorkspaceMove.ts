@@ -6,7 +6,7 @@ import {
 	v2Workspaces,
 } from "@superset/db/schema";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import type { NewChatMove } from "@superset/shared/move-book";
+import type { ChatSnapshot, NewChatMove } from "@superset/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import {
@@ -69,6 +69,8 @@ export async function attachWorkspaceMove(
 		toWorkspaceId: string;
 		branch: string;
 		chatSessionIds: string[];
+		snapshots?: (ChatSnapshot & { chatSessionId: string })[];
+		skippedCount?: number;
 	},
 ): Promise<{ moves: SelectChatMove[]; skipped: SkippedChat[] }> {
 	const parent = await loadOwnWorkspaceMove(args, args.workspaceMoveId);
@@ -108,6 +110,22 @@ export async function attachWorkspaceMove(
 			},
 		);
 		if (!chat) continue;
+		const snapshot = args.snapshots?.find(
+			(entry) => entry.chatSessionId === chatSessionId,
+		);
+		if (
+			args.snapshots &&
+			(!snapshot ||
+				snapshot.transcriptId !== chat.transcript.id ||
+				snapshot.epoch !== chat.session.epoch ||
+				snapshot.seq !== chat.session.lastSeq)
+		) {
+			skipped.push({
+				chatSessionId,
+				reason: "The chat changed after it was packed",
+			});
+			continue;
+		}
 		if (chat.session.v2WorkspaceId !== parent.fromWorkspaceId) {
 			skipped.push({
 				chatSessionId,
@@ -129,6 +147,7 @@ export async function attachWorkspaceMove(
 		toWorkspaceId: args.toWorkspaceId,
 		branch: args.branch,
 		chats,
+		skippedCount: (args.skippedCount ?? 0) + skipped.length,
 	});
 	return { moves, skipped };
 }
@@ -230,6 +249,8 @@ async function newChatMove(
 		fromHostId: sides.fromHostId,
 		toWorkspaceId: sides.toWorkspaceId,
 		toHostId: sides.toHostId,
+		sourceEpoch: retryOf?.sourceEpoch ?? session.epoch ?? undefined,
+		sourceSeq: retryOf?.sourceSeq ?? session.lastSeq ?? undefined,
 		sourceTurnSeq:
 			retryOf?.transcriptId === transcript.id && retryOf.sourceTurnSeq !== null
 				? retryOf.sourceTurnSeq

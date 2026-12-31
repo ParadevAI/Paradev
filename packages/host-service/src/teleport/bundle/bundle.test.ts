@@ -11,7 +11,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { assertPlainEntries, gunzipBounded, putBundle } from "./bundle";
+import {
+	assertPlainEntries,
+	gunzipBounded,
+	packStage,
+	putBundle,
+} from "./bundle";
 
 describe("gunzipBounded", () => {
 	let root: string;
@@ -21,6 +26,18 @@ describe("gunzipBounded", () => {
 	});
 	afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+	test("rejects a compressible session that would be too large to unpack", async () => {
+		const manifest = {
+			version: 1 as const,
+			harnessSessionId: "agent",
+			sourceCwd: "/src",
+			sourceDir: "/agent",
+		};
+		writeFileSync(join(root, "session"), Buffer.alloc(64 * 1024));
+		await expect(packStage(manifest, root, 32768)).rejects.toThrow("too large");
+		const packed = await packStage(manifest, root);
+		expect(packed.size).toBeLessThan(32768);
+	});
 	test("unzips within the bound and fails past it", async () => {
 		const archive = join(root, "a.gz");
 		writeFileSync(archive, gzipSync(Buffer.alloc(10_000)));

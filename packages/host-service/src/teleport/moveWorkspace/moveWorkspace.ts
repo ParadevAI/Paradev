@@ -2,7 +2,11 @@ import { randomUUID } from "node:crypto";
 import type { MachineSize } from "@superset/shared/billing";
 import { environmentOpensRepository } from "@superset/shared/cloud-environments";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import {
+	type ChatSnapshot,
+	keepMoveAlive,
+	moveInventory,
+} from "@superset/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import type { ApiClient } from "../../types";
 import { carryOutChatMove } from "./utils/carryOutChatMove";
@@ -17,13 +21,14 @@ export type MoveDestination =
 /** What `teleport.prepareWorkspace` answers. */
 export type PreparedWorkspace = {
 	branch: string;
-	chats: { chatSessionId: string }[];
+	commit?: string;
+	chats: { chatSessionId: string; snapshot?: ChatSnapshot }[];
 	skipped: { reason: string }[];
 };
 
 export type DestinationHost = Pick<
 	RelayHostClient,
-	"teleport" | "workspaces" | "workspace" | "workspaceCleanup"
+	"teleport" | "workspaces" | "workspace"
 >;
 
 type Target =
@@ -51,6 +56,7 @@ export type WorkspaceMoveDeps = {
 	prepare: (
 		workspaceId: string,
 		signal: AbortSignal,
+		expectedRepository?: string,
 	) => Promise<PreparedWorkspace>;
 	/**
 	 * The move did not take these chats. `reason` is null when the move may
@@ -84,21 +90,26 @@ export async function beginWorkspaceMove(
 	input: { workspaceId: string; name: string; destination: MoveDestination },
 ): Promise<{ workspaceMoveId: string; done: Promise<void> }> {
 	const { destination } = input;
+	const repository =
+		destination.kind === "workspace"
+			? undefined
+			: await deps.repositoryOf(input.workspaceId);
 	const target =
 		destination.kind === "workspace"
 			? await existingWorkspace(deps, destination)
-			: await resolveTarget(
-					deps,
-					destination,
-					await deps.repositoryOf(input.workspaceId),
-				);
+			: await resolveTarget(deps, destination, repository ?? "");
 	const { workspaceMoveId } = await deps.api.workspaceMove.begin.mutate({
 		fromWorkspaceId: input.workspaceId,
 		fromHostId: deps.fromHostId,
 		...(destination.kind === "cloud" ? {} : { toHostId: destination.hostId }),
 		...(destination.kind === "workspace" ? { chatsOnly: true } : {}),
 	});
-	const done = carryOut(deps, { ...input, workspaceMoveId, target });
+	const done = carryOut(deps, {
+		...input,
+		workspaceMoveId,
+		target,
+		repository,
+	});
 	done.catch((error: unknown) =>
 		console.warn(`[workspace-move] move ${workspaceMoveId} failed`, error),
 	);
@@ -168,6 +179,7 @@ async function carryOut(
 		workspaceId: string;
 		name: string;
 		target: Target;
+		repository?: string;
 	},
 ): Promise<void> {
 	const { api, organizationId } = deps;
@@ -179,7 +191,12 @@ async function carryOut(
 		heartbeat: (id) =>
 			api.workspaceMove.heartbeat.mutate({ workspaceMoveId: id }),
 		work: async (signal) => {
-			const prepared = await deps.prepare(input.workspaceId, signal);
+			signal.throwIfAborted();
+			const prepared = await deps.prepare(
+				input.workspaceId,
+				signal,
+				input.repository,
+			);
 			const chatSessionIds = prepared.chats.map((chat) => chat.chatSessionId);
 			if (signal.aborted) {
 				// The move ended while this host prepared, and the handler below ran before these chats were known.
@@ -194,7 +211,7 @@ async function carryOut(
 					machineSize: target.machineSize,
 					name: input.name,
 					branch: prepared.branch,
-					move: { workspaceMoveId, chatSessionIds },
+					move: { workspaceMoveId, chatSessionIds, ...moveInventory(prepared) },
 				});
 				return {
 					refused: created.skippedChats.map((chat) => chat.chatSessionId),
@@ -210,6 +227,7 @@ async function carryOut(
 					workspaceMoveId,
 					toWorkspaceId: target.workspaceId,
 					branch: target.branch,
+					...moveInventory(prepared),
 					chatSessionIds,
 				});
 				return {
@@ -222,7 +240,9 @@ async function carryOut(
 			await host.teleport.fetchBranch.mutate({
 				projectId,
 				branch: prepared.branch,
+				expectedCommit: prepared.commit,
 			});
+			signal.throwIfAborted();
 			const toWorkspaceId = (deps.newWorkspaceId ?? randomUUID)();
 			await host.workspaces.createEnqueued.mutate({
 				id: toWorkspaceId,
@@ -232,24 +252,14 @@ async function carryOut(
 				name: input.name,
 			});
 			await waitForWorkspace(host, toWorkspaceId, signal, deps);
-			const attached = await api.workspaceMove.attach
-				.mutate({
-					workspaceMoveId,
-					toWorkspaceId,
-					branch: prepared.branch,
-					chatSessionIds,
-				})
-				.catch(async (error: unknown) => {
-					await host.workspaceCleanup.destroy
-						.mutate({ workspaceId: toWorkspaceId, force: true })
-						.catch((destroyError: unknown) =>
-							console.warn(
-								"[workspace-move] could not remove the unused destination workspace",
-								destroyError,
-							),
-						);
-					throw error;
-				});
+			signal.throwIfAborted();
+			const attached = await api.workspaceMove.attach.mutate({
+				workspaceMoveId,
+				toWorkspaceId,
+				branch: prepared.branch,
+				chatSessionIds,
+				...moveInventory(prepared),
+			});
 			return {
 				refused: attached.skipped.map((chat) => chat.chatSessionId),
 				chatMoves: attached.moves,
@@ -258,11 +268,15 @@ async function carryOut(
 		},
 	}).catch(async (error: unknown) => {
 		const reason = abandonReason(error);
+		const moved = new Set<string>();
 		const ended = await api.workspaceMove.abandon
 			.mutate({ workspaceMoveId, error: reason })
-			.then(() =>
-				api.workspaceMove.latest.query({ workspaceId: input.workspaceId }),
-			)
+			.then(({ movedChatSessionIds }) => {
+				for (const id of movedChatSessionIds ?? []) moved.add(id);
+				return api.workspaceMove.latest.query({
+					workspaceId: input.workspaceId,
+				});
+			})
 			.then(
 				(latest) =>
 					latest?.id === workspaceMoveId && latest.status === "failed",
@@ -274,7 +288,10 @@ async function carryOut(
 					return false;
 				},
 			);
-		await deps.releaseChats(leaving, ended ? reason : null);
+		await deps.releaseChats(
+			leaving.filter((id) => !moved.has(id)),
+			ended ? reason : null,
+		);
 		throw error;
 	});
 	await deps.releaseChats(

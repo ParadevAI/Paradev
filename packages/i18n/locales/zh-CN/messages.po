@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {已关闭 # 个聊天}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {# 个聊天未能移动。打开后重试。}}"
 
@@ -400,10 +401,6 @@ msgstr "{0, plural, one {运行#个工作区} other {运行#个工作区}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {再显示#行} other {再显示#行}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {此工作区已移动。它的 # 个聊天留在了这里。} other {此工作区已移动。它的 # 个聊天留在了这里。}}"
 
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
@@ -896,8 +893,8 @@ msgstr "{cookieCount}个cookie · 忘记此站点"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# 个自动化} other {# 个自动化}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# 个聊天留在了原工作区。} other {# 个聊天留在了原工作区。}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# 个聊天仍在原工作区。} other {# 个聊天仍在原工作区。}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {#项检查失败} other {#项检查失败}}"
@@ -928,9 +925,6 @@ msgstr "{count, plural, other {# 个步骤}}"
 
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# 个终端留在了原工作区。} other {# 个终端留在了原工作区。}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# 个终端已停止，无法重新启动。} other {# 个终端已停止，无法重新启动。}}"
 
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {#个工作区} other {#个工作区}}"
@@ -1315,12 +1309,6 @@ msgstr "{name} 超过了 {MAX_ATTACHMENT_MB} MB 的限制"
 
 msgid "{name} is still working on this turn."
 msgstr "{name} 仍在处理这一轮。"
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} 未改变。如果智能体正在工作，它可能已被停止。"
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} 未改变。如果智能体正在工作，它已被停止。"
 
 msgid "{name} is waking up…"
 msgstr "{name} 正在唤醒…"
@@ -3049,8 +3037,8 @@ msgstr "金额"
 msgid "An agent completes multi-file changes end to end."
 msgstr "智能体能端到端完成跨文件改动。"
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "这里有智能体仍在工作。重试即可停止它并移动。"
+msgid "An agent is still working."
+msgstr "有一个智能体仍在工作。"
 
 msgid "An agent is watching"
 msgstr "有智能体正在关注"
@@ -4777,6 +4765,9 @@ msgstr "检查资源"
 
 msgid "Check Resources"
 msgstr "查看资源"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "重新启动这些终端前，请先在两台设备上检查它们的状态。"
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "请在该设备的“设置 > 安全”中检查你的访问权限。"
@@ -7014,6 +7005,9 @@ msgstr "无法发布评论"
 msgid "Couldn't post reply"
 msgstr "无法发布回复"
 
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "无法完成此聊天的转移准备。"
+
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "无法将用量发布到排行榜。系统将自动重试。"
 
@@ -9154,9 +9148,6 @@ msgstr "Ultra 的全部功能"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Ultra 的全部功能，外加定制云 GB 小时、SSO 与 SAML、SCIM 配置、IP 限制、审计日志、定制 SLA、专属支持和定制合同。价格根据您的组织定制。联系我们，我们会为您制定合适的方案。"
-
-msgid "Everything moved."
-msgstr "已全部移动。"
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我们在基础组件之上构建的一切——Paradev原创组件、面向智能体界面的"
@@ -13663,6 +13654,9 @@ msgstr "正在移动工作区"
 msgid "Multi-select"
 msgstr "多选"
 
+msgid "Multiple projects match this repository on the destination device."
+msgstr "目标设备上有多个项目与此仓库匹配。"
+
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
 msgstr "有多个项目使用此仓库（{0}）。请在设置中选择要在此设备上配置的项目。"
@@ -15676,6 +15670,9 @@ msgstr "打开菜单"
 
 msgid "Open navigation"
 msgstr "打开导航"
+
+msgid "Open new workspace"
+msgstr "打开新工作区"
 
 msgid "Open on GitHub"
 msgstr "在GitHub上打开"
@@ -21596,6 +21593,9 @@ msgstr "停止 {label}"
 msgid "Stop {name}"
 msgstr "停止 {name}"
 
+msgid "Stop and move"
+msgstr "停止并移动"
+
 msgid "Stop dictation"
 msgstr "停止语音输入"
 
@@ -22934,6 +22934,9 @@ msgstr "此智能体无法在云端工作区中运行"
 msgid "This agent doesn't let you message its subagents."
 msgstr "此智能体不允许你向其子智能体发送消息。"
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "此智能体不支持转移聊天。"
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "所选设备上已不存在这个智能体（它的智能体可能被重置过）。在你选择新的智能体之前，运行都会失败。"
 
@@ -22980,8 +22983,14 @@ msgstr "此操作无法撤销。"
 msgid "This channel is archived"
 msgstr "此频道已归档"
 
+msgid "This chat already moved."
+msgstr "此聊天已转移。"
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "此对话和新的 {providerLabel} 智能体会先尝试使用 {accountLabel}，也可能使用其他账号并向其收费。"
+
+msgid "This chat changed during the move."
+msgstr "转移期间，此聊天发生了变化。"
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "无法将此聊天移到这里。它仍在原来的工作区中。"
@@ -23161,6 +23170,9 @@ msgstr "这个Microsoft租户已被另一个Paradev组织连接。"
 
 msgid "This model isn't available"
 msgstr "此模型不可用"
+
+msgid "This move reached the chat limit."
+msgstr "已达到单次可转移的聊天数量上限。"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移动已停止。聊天仍在原来的工作区中。"

@@ -1,6 +1,7 @@
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import type { SkippedMoveChat } from "renderer/routes/_authenticated/_dashboard/utils/groupMoveChats";
 import { WorkspaceMoveToast } from "../../components/WorkspaceMoveToast";
 import {
 	useWorkspaceMoveProgressStore,
@@ -31,14 +32,15 @@ export interface WorkspaceMoveProgressHandle {
 		toWorkspaceId: string,
 		destination: {
 			open: () => void;
-			stayed: string[];
+			openOriginal: () => void;
+			stayed: SkippedMoveChat[];
 			/** The terminals' handoff, which can outlast the chats' move. */
 			terminals?: Promise<TerminalHandoff>;
 			/** Terminals are still moving, so the move is not done when the chats are. */
 			terminalsPending?: boolean;
 		},
 	) => void;
-	fail: (message: string) => void;
+	fail: (message: string, stopAndMove?: () => void) => void;
 }
 
 /** Shows a move's progress in a toast at the bottom until it ends. */
@@ -92,17 +94,34 @@ export function startWorkspaceMoveProgress(args: {
 	const stillViewingSource = () =>
 		window.location.hash.includes(`/workspace/${args.sourceWorkspaceId}`);
 	let terminalsSettled: Promise<void> = Promise.resolve();
-	const finish = (stage: WorkspaceMoveProgressStage, land: () => void) => {
+	const finish = (
+		stage: WorkspaceMoveProgressStage,
+		destination: { open: () => void; openOriginal: () => void },
+	) => {
 		if (stage === "failed") return;
 		const landed = stillViewingSource();
 		if (landed) {
-			land();
-			update(id, { open: null });
+			destination.open();
+			update(id, {
+				open: null,
+				openOriginal: () => {
+					destination.openOriginal();
+					dismiss();
+				},
+			});
 		}
 		if (stage === "ready") {
-			void terminalsSettled.then(() =>
-				setTimeout(dismiss, landed ? SUCCESS_LINGER_MS : OPEN_LINGER_MS),
-			);
+			void terminalsSettled.then(() => {
+				const move = current();
+				if (
+					!move ||
+					move.stayed.length ||
+					move.stayedTerminals.length ||
+					move.notRestartedTerminals.length
+				)
+					return;
+				setTimeout(dismiss, landed ? SUCCESS_LINGER_MS : OPEN_LINGER_MS);
+			});
 		}
 	};
 
@@ -113,7 +132,7 @@ export function startWorkspaceMoveProgress(args: {
 			update(id, { stage });
 		},
 		begun: (workspaceMoveId) => update(id, { workspaceMoveId }),
-		fail: (message) => {
+		fail: (message, stopAndMove) => {
 			const move = current();
 			if (!move || move.stage === "cancelled") return;
 			if (message === MOVE_CANCELLED) {
@@ -124,6 +143,12 @@ export function startWorkspaceMoveProgress(args: {
 				stage: "failed",
 				error: message,
 				failedDuring: move.stage,
+				stopAndMove: stopAndMove
+					? () => {
+							dismiss();
+							stopAndMove();
+						}
+					: undefined,
 				cancel: null,
 			});
 		},
@@ -163,7 +188,11 @@ export function startWorkspaceMoveProgress(args: {
 						);
 						return undefined;
 					});
-				if (latest && latest.toWorkspaceId === toWorkspaceId) {
+				if (
+					latest &&
+					latest.id === current()?.workspaceMoveId &&
+					latest.toWorkspaceId === toWorkspaceId
+				) {
 					missed = 0;
 					const ended = endedStage(latest.status);
 					update(id, {
@@ -177,7 +206,7 @@ export function startWorkspaceMoveProgress(args: {
 							: {}),
 					});
 					if (ended) {
-						finish(ended, destination.open);
+						finish(ended, destination);
 						return;
 					}
 				} else {

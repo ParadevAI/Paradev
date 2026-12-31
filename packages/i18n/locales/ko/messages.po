@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {채팅 #개를 닫았습니다}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {채팅 #개를 옮기지 못했습니다. 열어서 다시 시도하세요.}}"
 
@@ -400,10 +401,6 @@ msgstr "{0, plural, one {워크스페이스 #개 실행} other {워크스페이�
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {#줄 더 보기} other {#줄 더 보기}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {이 워크스페이스를 옮겼습니다. 채팅 #개는 여기에 남았습니다.} other {이 워크스페이스를 옮겼습니다. 채팅 #개는 여기에 남았습니다.}}"
 
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
@@ -896,8 +893,8 @@ msgstr "쿠키 {cookieCount}개 · 이 사이트 잊기"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {자동화 #개} other {자동화 #개}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {채팅 #개가 이전 워크스페이스에 남았습니다.} other {채팅 #개가 이전 워크스페이스에 남았습니다.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {채팅 #개가 원래 워크스페이스에 남아 있습니다.} other {채팅 #개가 원래 워크스페이스에 남아 있습니다.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {검사 #개 실패} other {검사 #개 실패}}"
@@ -928,9 +925,6 @@ msgstr "{count, plural, other {#단계}}"
 
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {터미널 #개가 이전 워크스페이스에 남았습니다.} other {터미널 #개가 이전 워크스페이스에 남았습니다.}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {터미널 #개가 중지되었고 다시 시작할 수 없었습니다.} other {터미널 #개가 중지되었고 다시 시작할 수 없었습니다.}}"
 
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {워크스페이스 #개} other {워크스페이스 #개}}"
@@ -1315,12 +1309,6 @@ msgstr "{name} 파일이 {MAX_ATTACHMENT_MB}MB 한도를 초과했습니다"
 
 msgid "{name} is still working on this turn."
 msgstr "{name}이(가) 아직 이 턴을 처리하고 있습니다."
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name}은(는) 변경되지 않았습니다. 에이전트가 작업 중이었다면 중지되었을 수 있습니다."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name}은(는) 변경되지 않았습니다. 에이전트가 작업 중이었다면 중지되었습니다."
 
 msgid "{name} is waking up…"
 msgstr "{name} 깨우는 중…"
@@ -3049,8 +3037,8 @@ msgstr "금액"
 msgid "An agent completes multi-file changes end to end."
 msgstr "에이전트가 여러 파일에 걸친 변경을 처음부터 끝까지 완료합니다."
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하면 중지하고 이동합니다."
+msgid "An agent is still working."
+msgstr "에이전트가 아직 작업 중입니다."
 
 msgid "An agent is watching"
 msgstr "에이전트가 지켜보는 중"
@@ -4777,6 +4765,9 @@ msgstr "리소스 확인"
 
 msgid "Check Resources"
 msgstr "리소스 확인"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "다시 시작하기 전에 두 기기에서 이 터미널의 상태를 확인하세요."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "해당 기기의 설정 > 보안에서 접근 권한을 확인해 주세요."
@@ -7014,6 +7005,9 @@ msgstr "댓글을 게시할 수 없습니다"
 msgid "Couldn't post reply"
 msgstr "답글을 게시하지 못했습니다"
 
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "이 채팅의 전송을 준비하지 못했습니다."
+
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "리더보드에 사용량을 게시하지 못했습니다. 자동으로 다시 시도합니다."
 
@@ -9154,9 +9148,6 @@ msgstr "Ultra의 모든 기능"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Ultra의 모든 기능에 더해 맞춤 클라우드 GB 시간, SSO 및 SAML, SCIM 프로비저닝, IP 제한, 감사 로그, 맞춤 SLA, 전담 지원, 맞춤 계약을 제공합니다. 가격은 조직에 맞게 정해집니다. 문의해 주시면 알맞은 구성을 제안해 드립니다."
-
-msgid "Everything moved."
-msgstr "모두 옮겼습니다."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "프리미티브 위에 우리가 만든 모든 것 — Paradev 오리지널, 에이전트 UI용"
@@ -13663,6 +13654,9 @@ msgstr "워크스페이스 옮기는 중"
 msgid "Multi-select"
 msgstr "다중 선택"
 
+msgid "Multiple projects match this repository on the destination device."
+msgstr "대상 기기에서 이 저장소와 일치하는 프로젝트가 여러 개 있습니다."
+
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
 msgstr "여러 프로젝트가 이 리포지토리({0})를 사용합니다. 설정에서 프로젝트를 선택해 이 기기에 설정하세요."
@@ -15676,6 +15670,9 @@ msgstr "메뉴 열기"
 
 msgid "Open navigation"
 msgstr "내비게이션 열기"
+
+msgid "Open new workspace"
+msgstr "새 워크스페이스 열기"
 
 msgid "Open on GitHub"
 msgstr "GitHub에서 열기"
@@ -21596,6 +21593,9 @@ msgstr "{label} 중지"
 msgid "Stop {name}"
 msgstr "{name} 중지"
 
+msgid "Stop and move"
+msgstr "중지하고 이동"
+
 msgid "Stop dictation"
 msgstr "받아쓰기 중지"
 
@@ -22934,6 +22934,9 @@ msgstr "이 에이전트는 클라우드 워크스페이스에서 실행할 수 
 msgid "This agent doesn't let you message its subagents."
 msgstr "이 에이전트에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "이 에이전트는 채팅 전송을 지원하지 않습니다."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "이 에이전트는 선택한 기기에 더 이상 존재하지 않습니다 (에이전트가 초기화되었을 수 있습니다). 새 에이전트를 선택할 때까지 실행이 실패합니다."
 
@@ -22980,8 +22983,14 @@ msgstr "되돌릴 수 없습니다."
 msgid "This channel is archived"
 msgstr "이 채널은 보관되었습니다"
 
+msgid "This chat already moved."
+msgstr "이 채팅은 이미 이동했습니다."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "이 채팅과 새 {providerLabel} 에이전트는 {accountLabel} 계정을 먼저 시도합니다. 다른 계정이 사용되고 해당 계정에 요금이 청구될 수 있습니다."
+
+msgid "This chat changed during the move."
+msgstr "이동 중에 이 채팅이 변경되었습니다."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "이 채팅을 여기로 옮기지 못했습니다. 채팅은 원래 워크스페이스에 그대로 있습니다."
@@ -23161,6 +23170,9 @@ msgstr "이 Microsoft 테넌트는 이미 다른 Paradev 조직이 연결했습�
 
 msgid "This model isn't available"
 msgstr "이 모델은 사용할 수 없습니다"
+
+msgid "This move reached the chat limit."
+msgstr "한 번에 이동할 수 있는 채팅 수의 한도에 도달했습니다."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "이 옮기기가 중지되었습니다. 채팅은 이전 워크스페이스에 그대로 있습니다."

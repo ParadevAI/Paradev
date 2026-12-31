@@ -60,6 +60,59 @@ function begin(ok: ReturnType<typeof newBook>["ok"]) {
 }
 
 describe("MoveBook", () => {
+	it("refuses to attach a chat-only move that skipped its only chat", () => {
+		const { ok } = newBook();
+		const { move } = ok({
+			op: "begin",
+			createdBy: "user",
+			fromWorkspaceId: "source",
+			fromHostId: "host",
+			toHostId: "host",
+			chatsOnly: true,
+		});
+		expect(() =>
+			ok({
+				op: "attach",
+				workspaceMoveId: move.id,
+				toWorkspaceId: "destination",
+				branch: "",
+				chats: [],
+				skippedCount: 1,
+			}),
+		).toThrow("No chat");
+		expect(
+			ok({ op: "workspaceMove", id: move.id }).move?.toWorkspaceId,
+		).toBeNull();
+	});
+
+	it("keeps skipped chats and the source cursor across reopen", () => {
+		const db = new Database(":memory:");
+		const { ok } = newBook(db);
+		const parent = begin(ok);
+		const { moves } = ok({
+			op: "attach",
+			workspaceMoveId: parent.id,
+			toWorkspaceId: "cloud",
+			branch: "snapshot",
+			chats: [{ ...chat("one"), sourceEpoch: "epoch", sourceSeq: 7 }],
+			skippedCount: 3,
+		});
+		const read = newBook(db).ok;
+		expect(
+			read({
+				op: "latestWorkspaceMove",
+				workspaceId: "laptop",
+				createdBy: "user-1",
+			}).chats,
+		).toEqual({ total: 1, skipped: 3, ready: 0, failed: 0 });
+		if (!moves[0]) throw new Error("move missing");
+		expect(read({ op: "chatMove", id: moves[0].id }).move).toMatchObject({
+			sourceEpoch: "epoch",
+			sourceSeq: 7,
+		});
+		db.close();
+	});
+
 	it("refuses a second move out of a workspace while one is in flight", () => {
 		const { book, ok } = newBook();
 		begin(ok);

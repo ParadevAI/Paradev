@@ -5,6 +5,7 @@ import { releaseSourceTerminals } from "../releaseSourceTerminals";
 /** A terminal agent `teleport.prepareWorkspace` stopped and uploaded. */
 export type MovingTerminal = {
 	terminalId: string;
+	leaseId?: string;
 	agent: string;
 	agentId: string;
 	harnessSessionId: string;
@@ -24,6 +25,21 @@ const RETRYABLE_CODES = new Set([
 	"TIMEOUT",
 ]);
 
+function isRefusal(error: unknown) {
+	const code = (error as { data?: { code?: string } } | null)?.data?.code;
+	return (
+		!!code &&
+		[
+			"PRECONDITION_FAILED",
+			"BAD_REQUEST",
+			"NOT_FOUND",
+			"FORBIDDEN",
+			"UNAUTHORIZED",
+			"METHOD_NOT_SUPPORTED",
+		].includes(code)
+	);
+}
+
 /** A host that answered with a refusal will answer the same again; one that did not answer, or was not up, may not. */
 function isRetryable(error: unknown): boolean {
 	const code =
@@ -36,8 +52,7 @@ function isRetryable(error: unknown): boolean {
 /**
  * Starts each moved terminal's agent in the workspace it moved to. `connect`
  * is tried up to `attempts` times for a destination that is still starting;
- * an answer that retrying will not change ends the wait at once. A terminal
- * that does not arrive starts again where it was.
+ * an answer that retrying will not change ends the wait at once. Only a confirmed refusal can restart a terminal at the source.
  */
 export async function handOffTerminals({
 	terminals,
@@ -65,6 +80,7 @@ export async function handOffTerminals({
 	if (terminals.length === 0) return { stayed: [], notRestarted: [] };
 	let remaining = [...terminals];
 	const refused: MovingTerminal[] = [];
+	const uncertain: MovingTerminal[] = [];
 	try {
 		const urls = new Map<string, string>();
 		for (let index = 0; index < terminals.length; index += MAX_ATTACHMENTS) {
@@ -87,6 +103,24 @@ export async function handOffTerminals({
 						settled.add(terminal);
 						continue;
 					}
+					if (terminal.leaseId) {
+						const claim = await source.teleport.claimTerminal
+							.mutate({
+								terminalId: terminal.terminalId,
+								leaseId: terminal.leaseId,
+							})
+							.catch(() => null);
+						if (!claim) {
+							refused.push(terminal);
+							settled.add(terminal);
+							continue;
+						}
+						if (!claim.claimed) {
+							uncertain.push(terminal);
+							settled.add(terminal);
+							continue;
+						}
+					}
 					await host.teleport.importTerminalSession
 						.mutate({
 							workspaceId: toWorkspaceId,
@@ -99,8 +133,8 @@ export async function handOffTerminals({
 							() => settled.add(terminal),
 							(error: unknown) => {
 								lastError = error;
-								if (isRetryable(error)) return;
-								refused.push(terminal);
+								if (isRefusal(error)) refused.push(terminal);
+								else uncertain.push(terminal);
 								settled.add(terminal);
 							},
 						);
@@ -141,9 +175,10 @@ export async function handOffTerminals({
 		stayed: stayed
 			.filter((terminal) => !failedIds.has(terminal.terminalId))
 			.map((terminal) => terminal.title),
-		notRestarted: stayed
-			.filter((terminal) => failedIds.has(terminal.terminalId))
-			.map((terminal) => terminal.title),
+		notRestarted: [
+			...uncertain,
+			...stayed.filter((terminal) => failedIds.has(terminal.terminalId)),
+		].map((terminal) => terminal.title),
 	};
 }
 

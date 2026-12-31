@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# чат закрыт} few {# чата закрыто} many {# чатов закрыто} other {# чата закрыто}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# чат не удалось перенести. Откройте его, чтобы попробовать снова.} few {# чата не удалось перенести. Откройте их, чтобы попробовать снова.} many {# чатов не удалось перенести. Откройте их, чтобы попробовать снова.} other {# чата не удалось перенести. Откройте их, чтобы попробовать снова.}}"
 
@@ -400,10 +401,6 @@ msgstr "{0, plural, one {Запустить # рабочую область} few
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Показать ещё # строку} few {Показать ещё # строки} many {Показать ещё # строк} other {Показать ещё # строки}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Эта рабочая область перенесена. Её # чат остался здесь.} few {Эта рабочая область перенесена. Её # чата остались здесь.} many {Эта рабочая область перенесена. Её # чатов остались здесь.} other {Эта рабочая область перенесена. Её # чата остались здесь.}}"
 
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
@@ -896,8 +893,8 @@ msgstr "{cookieCount} cookies · забыть этот сайт"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# автоматизация} few {# автоматизации} many {# автоматизаций} other {# автоматизации}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# чат остался в старой рабочей области.} few {# чата остались в старой рабочей области.} many {# чатов остались в старой рабочей области.} other {# чата остались в старой рабочей области.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# чат по-прежнему в исходной рабочей области.} few {# чата по-прежнему в исходной рабочей области.} many {# чатов по-прежнему в исходной рабочей области.} other {# чата по-прежнему в исходной рабочей области.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {# проверка не пройдена} few {# проверки не пройдено} many {# проверок не пройдено} other {# проверки не пройдено}}"
@@ -928,9 +925,6 @@ msgstr "{count, plural, one {# шаг} few {# шага} many {# шагов} othe
 
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# терминал остался в старой рабочей области.} few {# терминала остались в старой рабочей области.} many {# терминалов остались в старой рабочей области.} other {# терминала остались в старой рабочей области.}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# терминал остановлен, и его не удалось запустить снова.} few {# терминала остановлены, и их не удалось запустить снова.} many {# терминалов остановлены, и их не удалось запустить снова.} other {# терминала остановлены, и их не удалось запустить снова.}}"
 
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# рабочая область} few {# рабочие области} many {# рабочих областей} other {# рабочей области}}"
@@ -1315,12 +1309,6 @@ msgstr "{name} превышает лимит {MAX_ATTACHMENT_MB} МБ"
 
 msgid "{name} is still working on this turn."
 msgstr "{name} всё ещё работает над этим ходом."
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} без изменений. Если агент работал, он мог быть остановлен."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} без изменений. Если агент работал, он был остановлен."
 
 msgid "{name} is waking up…"
 msgstr "{name} просыпается…"
@@ -3049,8 +3037,8 @@ msgstr "Сумма"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент выполняет изменения в нескольких файлах от начала до конца."
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Здесь ещё работает агент. Повторите, чтобы остановить его и перенести."
+msgid "An agent is still working."
+msgstr "Агент ещё работает."
 
 msgid "An agent is watching"
 msgstr "Агент отслеживает"
@@ -4777,6 +4765,9 @@ msgstr "Проверить ресурсы"
 
 msgid "Check Resources"
 msgstr "Проверить ресурсы"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Перед перезапуском проверьте эти терминалы на обоих устройствах."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "Проверьте свой доступ в разделе «Настройки» > «Безопасность» на этом устройстве."
@@ -7014,6 +7005,9 @@ msgstr "Не удалось опубликовать комментарий"
 msgid "Couldn't post reply"
 msgstr "Не удалось отправить ответ"
 
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Не удалось подготовить этот чат к переносу."
+
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не удалось опубликовать данные об использовании в рейтинге. Мы автоматически повторим попытку."
 
@@ -9154,9 +9148,6 @@ msgstr "Всё из Ultra"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Всё из Ultra, а также индивидуальные облачные ГБ-часы, SSO и SAML, SCIM-провижининг, ограничения по IP, журналы аудита, индивидуальный SLA, выделенная поддержка и индивидуальные договоры. Цена подбирается под вашу организацию. Свяжитесь с нами, и мы подберём подходящий вариант."
-
-msgid "Everything moved."
-msgstr "Всё перенесено."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Всё, что мы построили поверх примитивов, — оригиналы Paradev, набор"
@@ -13663,6 +13654,9 @@ msgstr "Перенос рабочей области"
 msgid "Multi-select"
 msgstr "Множественный выбор"
 
+msgid "Multiple projects match this repository on the destination device."
+msgstr "На целевом устройстве этому репозиторию соответствуют несколько проектов."
+
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
 msgstr "Этот репозиторий используют несколько проектов ({0}). Выберите проект в настройках, чтобы настроить его на этом устройстве."
@@ -15676,6 +15670,9 @@ msgstr "Открыть меню"
 
 msgid "Open navigation"
 msgstr "Открыть навигацию"
+
+msgid "Open new workspace"
+msgstr "Открыть новую рабочую область"
 
 msgid "Open on GitHub"
 msgstr "Открыть на GitHub"
@@ -21596,6 +21593,9 @@ msgstr "Остановить {label}"
 msgid "Stop {name}"
 msgstr "Остановить {name}"
 
+msgid "Stop and move"
+msgstr "Остановить и переместить"
+
 msgid "Stop dictation"
 msgstr "Остановить диктовку"
 
@@ -22934,6 +22934,9 @@ msgstr "Этот агент не может работать в облачной
 msgid "This agent doesn't let you message its subagents."
 msgstr "Этот агент не позволяет отправлять сообщения своим субагентам."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Этот агент не поддерживает перенос чатов."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Этого агента больше нет на выбранном устройстве (возможно, его агенты были сброшены). Запуски будут падать, пока не выберете нового."
 
@@ -22980,8 +22983,14 @@ msgstr "Это нельзя отменить."
 msgid "This channel is archived"
 msgstr "Этот канал архивирован"
 
+msgid "This chat already moved."
+msgstr "Этот чат уже перенесён."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Этот чат и новые агенты {providerLabel} сначала попробуют использовать аккаунт {accountLabel}. Могут использоваться и другие аккаунты с оплатой за их счёт."
+
+msgid "This chat changed during the move."
+msgstr "Этот чат изменился во время переноса."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Не удалось перенести этот чат сюда. Он по-прежнему в рабочей области, откуда пришёл."
@@ -23161,6 +23170,9 @@ msgstr "Этот тенант Microsoft уже подключён другой �
 
 msgid "This model isn't available"
 msgstr "Эта модель недоступна"
+
+msgid "This move reached the chat limit."
+msgstr "Достигнут лимит чатов для одного переноса."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Этот перенос остановлен. Чат всё ещё в прежней рабочей области."

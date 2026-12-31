@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { useNavigate } from "@tanstack/react-router";
+import type { SkippedMoveChat } from "renderer/routes/_authenticated/_dashboard/utils/groupMoveChats";
 import { useMoveWorkspaceToCloud } from "../../../../hooks/useMoveWorkspaceToCloud";
 import { useMoveWorkspaceToComputer } from "../../../../hooks/useMoveWorkspaceToComputer";
 import type { MovableWorkspace } from "../../../../hooks/useWorkspaceMoveDirections";
@@ -14,27 +15,11 @@ import { navigateToWorkspace } from "../../../../utils/workspace-navigation";
 
 type MoveResult = {
 	toWorkspaceId: string;
-	stayed: string[];
+	stayed: SkippedMoveChat[];
 	terminalHandoff: Promise<TerminalHandoff>;
 	movingTerminals: boolean;
 };
 
-function isAgentBusyError(error: unknown): boolean {
-	return (
-		error instanceof Error &&
-		"data" in error &&
-		(error.data as { code?: string } | undefined)?.code ===
-			"PRECONDITION_FAILED" &&
-		/wait for the agent to finish/i.test(error.message)
-	);
-}
-
-/**
- * Starts a move as soon as its destination is picked. A working agent is
- * only stopped after the move failed for it once and the person tried again
- * from the toast. Progress, cancel and retry live in the move toast. A cloud
- * move takes its machine size from the environment.
- */
 export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -48,6 +33,7 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		progress.follow(toWorkspaceId, {
 			stayed,
 			open: () => void navigateToWorkspace(toWorkspaceId, navigate),
+			openOriginal: () => void navigateToWorkspace(workspace.id, navigate),
 			terminals: terminalHandoff,
 			terminalsPending: movingTerminals,
 		});
@@ -56,16 +42,19 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		(
 			progress: WorkspaceMoveProgressHandle,
 			updateHint: string,
-			onBusy: () => void,
+			stopAndMove: () => void,
 		) =>
 		(error: unknown) => {
-			if (isAgentBusyError(error)) {
-				onBusy();
+			if (
+				error instanceof Error &&
+				"data" in error &&
+				(error.data as { code?: string } | undefined)?.code ===
+					"PRECONDITION_FAILED" &&
+				/wait for the agent to finish/i.test(error.message)
+			) {
 				progress.fail(
-					t({
-						message:
-							"An agent here is still working. Try again to stop it and move.",
-					}),
+					t({ message: "An agent is still working." }),
+					stopAndMove,
 				);
 				return;
 			}
@@ -80,14 +69,13 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		id: string;
 		repositoryFullName: string | null;
 	}) => {
-		const start = (stopIfBusy: boolean) => {
-			let stopNextTime = false;
+		const start = (stopIfBusy = false) => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: t({ message: "the cloud" }),
 				toCloud: true,
 				sourceWorkspaceId: workspace.id,
-				retry: () => start(stopNextTime),
+				retry: () => start(),
 			});
 			void moveWorkspaceToCloud({
 				environment,
@@ -104,24 +92,21 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 						t({
 							message: "Update the host service on this device and try again.",
 						}),
-						() => {
-							stopNextTime = true;
-						},
+						() => start(true),
 					),
 				);
 		};
-		start(false);
+		start();
 	};
 
 	const toComputer = (destination: { hostId: string; name: string | null }) => {
-		const start = (stopIfBusy: boolean) => {
-			let stopNextTime = false;
+		const start = (stopIfBusy = false) => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: destination.name ?? t({ message: "this device" }),
 				toCloud: false,
 				sourceWorkspaceId: workspace.id,
-				retry: () => start(stopNextTime),
+				retry: () => start(),
 			});
 			void moveWorkspaceToComputer({
 				destination,
@@ -138,13 +123,11 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 							message:
 								"Update the host service on both computers and try again.",
 						}),
-						() => {
-							stopNextTime = true;
-						},
+						() => start(true),
 					),
 				);
 		};
-		start(false);
+		start();
 	};
 
 	return { toCloud, toComputer };

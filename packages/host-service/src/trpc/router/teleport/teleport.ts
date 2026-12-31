@@ -7,6 +7,7 @@ import type { ChatRuntime } from "@superset/chat-runtime";
 import { MACHINE_SIZES } from "@superset/shared/billing";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
 import { getHostId } from "@superset/shared/host-info";
+import type { ChatSnapshot } from "@superset/shared/move-book";
 import { resolveCommand } from "@superset/shared/resolve-command";
 import { TRPCError } from "@trpc/server";
 import { eq, isNull } from "drizzle-orm";
@@ -55,6 +56,8 @@ import {
 	requireProjectRepoPath,
 } from "../workspace-creation/shared/local-project";
 import { resolveGithubRepo } from "../workspace-creation/shared/project-helpers";
+import { assertChatImportTarget } from "./chat-import-target";
+import { TerminalLeases } from "./terminal-leases";
 import {
 	importTerminalSession,
 	listMovableTerminals,
@@ -66,14 +69,13 @@ import {
 	stopTerminalsForMove,
 } from "./terminal-sessions";
 
+const terminalLeases = new TerminalLeases();
 const execFileAsync = promisify(execFile);
 const BUSY_STATUSES = new Set(["starting", "running", "awaiting_input"]);
 const STOP_TIMEOUT_MS = 20_000;
 const STOP_POLL_MS = 200;
 /** As many chats as `workspaceMove.attach` takes in one workspace move. */
 const MAX_MOVED_CHATS = 50;
-/** The most `listSessions` returns at once. */
-const MAX_LISTED_CHATS = 200;
 
 type MovableChat = {
 	sessionId: string;
@@ -84,6 +86,7 @@ type MovableChat = {
 };
 
 type PreparedChat = {
+	snapshot: ChatSnapshot;
 	chatSessionId: string;
 	harnessSessionId: string;
 	title: string | null;
@@ -149,6 +152,10 @@ function thisHost(ctx: HostServiceContext): DestinationHost {
 	} as unknown as DestinationHost;
 }
 
+function cannotPrepare(message: string) {
+	return new TRPCError({ code: "PRECONDITION_FAILED", message });
+}
+
 function busyError() {
 	return new TRPCError({
 		code: "PRECONDITION_FAILED",
@@ -172,6 +179,8 @@ async function resolveSnapshotTarget(
 	// A previously built host worker can still return only push URLs in development.
 	const repositories =
 		target?.repositories ?? target?.pushUrls.map(parseGitHubRemote) ?? [];
+	if (target && target.pushUrls.length !== 1)
+		throw cannotPrepare("Moving a workspace needs exactly one push URL");
 	const repository = repositories[0];
 	if (!target || !repository || repositories.some((repo) => !repo)) {
 		throw new TRPCError({
@@ -343,6 +352,8 @@ export const teleportRouter = router({
 					.min(1)
 					.max(MAX_MOVED_CHATS)
 					.optional(),
+				leaseTerminals: z.boolean().optional(),
+				expectedRepository: z.string().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input, signal }) => {
@@ -355,9 +366,8 @@ export const teleportRouter = router({
 				});
 			}
 			const only = input.chatSessionIds;
-			const sessions = chat.commands
-				.listSessions({ scopeId: input.workspaceId, limit: MAX_LISTED_CHATS })
-				// A chat closed here is gone for the person; moving it would open it again.
+			const sessions = chat.sessions
+				.listByScope(input.workspaceId)
 				.filter((session) => !session.closedAt)
 				.filter((session) => !only || only.includes(session.sessionId));
 			if (only && sessions.length < new Set(only).size) {
@@ -368,21 +378,21 @@ export const teleportRouter = router({
 			}
 			const skipped: SkippedChat[] = [];
 			const movable: MovableChat[] = [];
-			for (const [index, session] of sessions.entries()) {
-				if (index >= MAX_MOVED_CHATS) {
-					skipped.push({
-						chatSessionId: session.sessionId,
-						title: session.title,
-						reason: "too_many",
-					});
-					continue;
-				}
+			for (const session of sessions) {
 				const provider = teleportProviderFor(session.harness);
 				if (!provider || !session.harnessSessionId) {
 					skipped.push({
 						chatSessionId: session.sessionId,
 						title: session.title,
 						reason: provider ? "not_started" : "unsupported_agent",
+					});
+					continue;
+				}
+				if (movable.length >= MAX_MOVED_CHATS) {
+					skipped.push({
+						chatSessionId: session.sessionId,
+						title: session.title,
+						reason: "too_many",
 					});
 					continue;
 				}
@@ -404,8 +414,9 @@ export const teleportRouter = router({
 				input.moveTerminals && !only
 					? listMovableTerminals(ctx, input.workspaceId)
 					: { movable: [], overflow: [] };
+			const active = busy();
 			const anyBusy =
-				busy().length > 0 || terminals.some((terminal) => terminal.busy);
+				active.length > 0 || terminals.some((terminal) => terminal.busy);
 			if (anyBusy && !input.stopIfBusy) throw busyError();
 			const inTurn = new Set(
 				busy()
@@ -438,7 +449,24 @@ export const teleportRouter = router({
 					note: input.continuationNote,
 				});
 			};
+			if (
+				snapshot &&
+				input.expectedRepository &&
+				input.expectedRepository.toLowerCase() !==
+					`${snapshot.repository.owner}/${snapshot.repository.name}`.toLowerCase()
+			)
+				throw cannotPrepare(
+					"The push repository does not match the selected project.",
+				);
+			const assertNoPendingWork = () => {
+				assertNoNewMessage(chat, promptsAtStart);
+				if (
+					movable.some(({ sessionId }) => hasSubagentsAtWork(chat, sessionId))
+				)
+					throw cannotPrepare(SUBAGENTS_AT_WORK);
+			};
 			const assertIdle = () => {
+				assertNoPendingWork();
 				if (busy().length > 0) throw busyError();
 			};
 			try {
@@ -449,18 +477,11 @@ export const teleportRouter = router({
 						input.turnGraceMs,
 						signal,
 					);
-					if (
-						movable.some(({ sessionId }) => hasSubagentsAtWork(chat, sessionId))
-					) {
-						throw new TRPCError({
-							code: "PRECONDITION_FAILED",
-							message: SUBAGENTS_AT_WORK,
-						});
-					}
 				}
-				assertNoNewMessage(chat, promptsAtStart);
+				assertNoPendingWork();
 				for (const { sessionId } of busy()) {
 					signal?.throwIfAborted();
+					assertNoPendingWork();
 					if (await stopRunningTurn(chat, sessionId)) cut.add(sessionId);
 				}
 				assertIdle();
@@ -469,6 +490,23 @@ export const teleportRouter = router({
 				throw error;
 			}
 
+			const cursors = new Map(
+				movable.map(({ sessionId }) => [
+					sessionId,
+					chat.journal.cursor(sessionId),
+				]),
+			);
+			function unchanged(sessionId: string) {
+				const original = cursors.get(sessionId);
+				const now = chat.journal.cursor(sessionId);
+				if (
+					!original ||
+					original.epoch !== now.epoch ||
+					original.seq !== now.seq
+				)
+					throw cannotPrepare("The chat changed during the move. Try again.");
+				return original;
+			}
 			const stopState: StopState = {
 				stopped: [],
 				skipped: overflow.map(
@@ -485,12 +523,13 @@ export const teleportRouter = router({
 			const prepared: PreparedChat[] = [];
 			const followed: string[] = [];
 			let firstFailure: unknown = null;
+			let commit: string | undefined;
 			try {
 				signal?.throwIfAborted();
 				await stopTerminalsForMove(ctx, terminals, stopState);
 				if (snapshot) {
 					const { gitEnv, target } = snapshot;
-					await pool
+					const pushed = await pool
 						.run(
 							gitPushSnapshotTask,
 							{
@@ -498,7 +537,7 @@ export const teleportRouter = router({
 								remote: target.remote,
 								branch,
 								gitEnv,
-								aliasUrl: target.sshCommand ? target.pushUrls[0] : undefined,
+								aliasUrl: target.pushUrls[0],
 							},
 							{ timeoutMs: 150_000 },
 						)
@@ -506,6 +545,7 @@ export const teleportRouter = router({
 							rethrowEnvironmentalGitError(error);
 							throw error;
 						});
+					commit = pushed.commit;
 				}
 
 				for (const { terminal, sessionFile } of stopState.stopped) {
@@ -538,6 +578,7 @@ export const teleportRouter = router({
 
 				assertIdle();
 				for (const session of movable) {
+					const cursor = unchanged(session.sessionId);
 					try {
 						await chatSync.syncSession(session.sessionId);
 					} catch (error) {
@@ -569,7 +610,7 @@ export const teleportRouter = router({
 								}),
 						});
 						if (!manifest) return "not_started" as const;
-						await uploadBundle({
+						const transcriptId = await uploadBundle({
 							api: ctx.api,
 							chatSessionId: session.sessionId,
 							harness: session.harness,
@@ -591,7 +632,7 @@ export const teleportRouter = router({
 							},
 							stageDir,
 						});
-						return "uploaded" as const;
+						return { transcriptId, ...cursor };
 					}).catch((error: unknown) => {
 						console.warn(
 							`[teleport] could not pack chat ${session.sessionId}; it stays here`,
@@ -600,7 +641,7 @@ export const teleportRouter = router({
 						firstFailure ??= error;
 						return "failed" as const;
 					});
-					if (outcome !== "uploaded") {
+					if (typeof outcome === "string") {
 						chatSync.forget(session.sessionId);
 						followed.pop();
 						skipped.push({
@@ -611,11 +652,14 @@ export const teleportRouter = router({
 						continue;
 					}
 					prepared.push({
+						snapshot: outcome,
 						chatSessionId: session.sessionId,
 						harnessSessionId: session.harnessSessionId,
 						title: session.title,
 					});
 				}
+				assertIdle();
+				for (const { chatSessionId } of prepared) unchanged(chatSessionId);
 				// Every chat failing is the move failing (an upload outage, say), not a choice to leave them.
 				if (prepared.length === 0 && firstFailure) throw firstFailure;
 			} catch (error) {
@@ -644,13 +688,27 @@ export const teleportRouter = router({
 				repositoryFullName: snapshot
 					? `${snapshot.repository.owner}/${snapshot.repository.name}`
 					: "",
+				commit,
 				chats: prepared,
 				continuedChatSessionIds: [...inTurn].filter((sessionId) =>
 					leaves.has(sessionId),
 				),
 				cutChatSessionIds: [...cut],
 				skipped,
-				terminals: movedTerminals,
+				terminals: movedTerminals.map((terminal) => {
+					if (!input.leaseTerminals) return terminal;
+					const leaseId = terminalLeases.hold(terminal.terminalId, () => {
+						void resumeStoppedTerminals(ctx, input.workspaceId, [
+							terminal.terminalId,
+						]).catch((error) =>
+							console.warn(
+								"[teleport] could not recover stopped terminal",
+								error,
+							),
+						);
+					});
+					return { ...terminal, leaseId };
+				}),
 				skippedTerminals,
 			};
 		}),
@@ -773,13 +831,14 @@ export const teleportRouter = router({
 							);
 							return `${repository.owner}/${repository.name}`;
 						},
-						prepare: async (workspaceId, signal) => {
+						prepare: async (workspaceId, signal, expectedRepository) => {
 							const prepared = await createTeleportCaller(ctx, {
 								signal,
 							}).prepareWorkspace({
 								workspaceId,
 								chatSessionIds: input.chatSessionIds,
 								stopIfBusy: true,
+								expectedRepository,
 								resumeStopped: input.resumeStopped,
 								turnGraceMs: input.turnGraceMs,
 								continuationNote: input.continuationNote,
@@ -893,10 +952,19 @@ export const teleportRouter = router({
 		)
 		.mutation(({ ctx, input }) => {
 			for (const sessionId of input.chatSessionIds) {
+				localImports.get(ctx.runtime)?.delete(sessionId);
 				ctx.runtime.chatSync?.forget(sessionId);
 			}
 			return { ok: true };
 		}),
+
+	claimTerminal: protectedProcedure
+		.input(
+			z.object({ terminalId: z.string().min(1), leaseId: z.string().uuid() }),
+		)
+		.mutation(({ input }) => ({
+			claimed: terminalLeases.take(input.terminalId, input.leaseId),
+		})),
 
 	/** The move of these terminals failed or was abandoned: their agents start here again. */
 	releaseTerminals: protectedProcedure
@@ -907,6 +975,8 @@ export const teleportRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
+			for (const terminalId of input.terminalIds)
+				terminalLeases.release(terminalId);
 			const { resumed, failed } = await resumeStoppedTerminals(
 				ctx,
 				input.workspaceId,
@@ -948,11 +1018,24 @@ export const teleportRouter = router({
 				workspaceId: z.string(),
 				chatSessionId: z.string().uuid(),
 				destination: z.enum(["cloud", "computer"]),
+				toWorkspaceId: z.string().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			const chat = requireChatRuntime(ctx);
 			requireChat(chat, input.workspaceId, input.chatSessionId);
+			const pending = localImports.get(ctx.runtime)?.get(input.chatSessionId);
+			if (
+				input.destination === "computer" &&
+				pending?.source === input.workspaceId
+			) {
+				if (input.toWorkspaceId === undefined) return { ok: true };
+				if (input.toWorkspaceId === pending.workspaceId) {
+					await finishLocalImport(ctx, chat, pending);
+					return { ok: true };
+				}
+				localImports.get(ctx.runtime)?.delete(input.chatSessionId);
+			}
 			await chat.commands.closeSession({ sessionId: input.chatSessionId });
 			chat.journal.append(input.chatSessionId, {
 				type: "item",
@@ -981,20 +1064,31 @@ export const teleportRouter = router({
 				.from(projects)
 				.where(isNull(projects.deletedAt))
 				.all();
+			let projectId: string | null = null;
 			for (const { id } of rows) {
 				const repo = await resolveGithubRepo(ctx, id, {
 					originOnly: true,
 				}).catch(() => null);
 				if (repo && `${repo.owner}/${repo.name}`.toLowerCase() === wanted) {
-					return { projectId: id };
+					if (projectId)
+						throw cannotPrepare(
+							"Multiple projects match this repository on the destination device.",
+						);
+					projectId = id;
 				}
 			}
-			return { projectId: null };
+			return { projectId };
 		}),
 
 	/** Makes a branch another host pushed available to create a worktree from. */
 	fetchBranch: machineOnlyProcedure
-		.input(z.object({ projectId: z.string(), branch: z.string().min(1) }))
+		.input(
+			z.object({
+				projectId: z.string(),
+				branch: z.string().min(1),
+				expectedCommit: z.string().optional(),
+			}),
+		)
 		.mutation(async ({ ctx, input }) => {
 			const repoPath = requireProjectRepoPath(
 				requireLocalProject(ctx, input.projectId),
@@ -1015,6 +1109,23 @@ export const teleportRouter = router({
 				rethrowEnvironmentalGitError(error);
 				throw error;
 			});
+			if (input.expectedCommit) {
+				const { stdout } = await execFileAsync(
+					resolveCommand("git", { env }),
+					[
+						"-C",
+						repoPath,
+						"rev-parse",
+						"--verify",
+						`refs/remotes/origin/${input.branch}`,
+					],
+					{ env },
+				);
+				if (stdout.trim() !== input.expectedCommit)
+					throw cannotPrepare(
+						"The destination fetched a different commit. Try the move again.",
+					);
+			}
 			return { branch: input.branch };
 		}),
 
@@ -1056,6 +1167,11 @@ export const teleportRouter = router({
 				});
 			}
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const local = assertChatImportTarget(chat, input);
+			const assertReplaceable = () => {
+				if (assertChatImportTarget(chat, input) !== local)
+					throw cannotPrepare("The chat changed during the move. Try again.");
+			};
 			const { selections, continuation } = await withStage(async (stageDir) => {
 				const manifest = await downloadBundle({
 					bundle: {
@@ -1064,6 +1180,7 @@ export const teleportRouter = router({
 					},
 					stageDir,
 				});
+				assertReplaceable();
 				await getHostWorkerPool().run(
 					harnessPlaceSessionTask,
 					{
@@ -1077,9 +1194,24 @@ export const teleportRouter = router({
 				);
 				return manifest;
 			});
-			if (chat.live.get(input.chatSessionId)) {
-				await chat.commands.closeSession({ sessionId: input.chatSessionId });
+			assertReplaceable();
+			if (local) {
+				const source = chat.sessions.get(input.chatSessionId);
+				if (!source)
+					throw cannotPrepare("The chat changed during the move. Try again.");
+				const pending =
+					localImports.get(ctx.runtime) ?? new Map<string, LocalImport>();
+				pending.set(input.chatSessionId, {
+					source: source.scopeId,
+					workspaceId: input.workspaceId,
+					chatSessionId: input.chatSessionId,
+					session: input.session,
+					continuation,
+				});
+				localImports.set(ctx.runtime, pending);
+				return { sessionId: input.chatSessionId };
 			}
+			localImports.get(ctx.runtime)?.delete(input.chatSessionId);
 			chat.journal.importSession({
 				session: {
 					sessionId: input.chatSessionId,
@@ -1092,6 +1224,7 @@ export const teleportRouter = router({
 				},
 				events: input.events as { seq: number; event: DurableEvent }[],
 				replace: true,
+				closed: true,
 			});
 			if (selections) {
 				const outline = chat.commands.getOutline({
@@ -1123,9 +1256,18 @@ export const teleportRouter = router({
 				harnessSessionId: z.string().min(1),
 			}),
 		)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const chat = requireChatRuntime(ctx);
-			requireChat(chat, input.workspaceId, input.chatSessionId);
+			const pending = localImports.get(ctx.runtime)?.get(input.chatSessionId);
+			if (
+				pending?.workspaceId === input.workspaceId &&
+				pending.session.harnessSessionId === input.harnessSessionId
+			) {
+				await finishLocalImport(ctx, chat, pending);
+			}
+			const current = requireChat(chat, input.workspaceId, input.chatSessionId);
+			if (current.harnessSessionId !== input.harnessSessionId)
+				throw cannotPrepare("This agent session has changed.");
 			chat.commands.continueSession({
 				sessionId: input.chatSessionId,
 				cwd: resolveWorktreePath(ctx, input.workspaceId),
@@ -1144,6 +1286,61 @@ export const teleportRouter = router({
 			};
 		}),
 });
+
+type LocalImport = Parameters<typeof assertChatImportTarget>[1] & {
+	finishing?: Promise<void>;
+	source: string;
+	continuation?: ChatContinuation;
+};
+
+// Two workspaces on this host share one journal. Keep the source live until the ownership switch succeeds.
+const localImports = new WeakMap<
+	HostServiceContext["runtime"],
+	Map<string, LocalImport>
+>();
+
+async function finishLocalImport(
+	ctx: HostServiceContext,
+	chat: ChatRuntime,
+	pending: LocalImport,
+) {
+	if (pending.finishing) return pending.finishing;
+	const { chatSessionId: id, source, workspaceId, continuation } = pending;
+	const current = requireChat(chat, source, id);
+	const { session } = pending;
+	if (
+		current.harnessSessionId !== session.harnessSessionId ||
+		current.harness !== session.harness
+	)
+		throw cannotPrepare("This agent session has changed.");
+	const closed = chat.sessions.get(id)?.closedAt && !chat.live.get(id);
+	if (!closed) {
+		if (!assertChatImportTarget(chat, pending))
+			throw cannotPrepare("The chat changed during the move. Try again.");
+		// Closing an idle agent can settle outstanding tool calls. Include only those synchronous writes in the checked cursor.
+		chat.journal.settleStranded(id, { atMs: Date.now() });
+		session.lastSeq = chat.journal.cursor(id).seq;
+	}
+	const shutdown = closed
+		? Promise.resolve()
+		: chat.commands.closeSession({ sessionId: id });
+	pending.finishing = shutdown
+		.then(() => {
+			chat.journal.moveClosedSession(id, source, workspaceId, {
+				epoch: session.epoch,
+				seq: session.lastSeq,
+			});
+			const imports = localImports.get(ctx.runtime);
+			if (imports?.get(id) === pending) imports.delete(id);
+			ctx.runtime.chatSync?.forget(id);
+			if (continuation) chatsToContinue.set(id, continuation);
+			else chatsToContinue.delete(id);
+		})
+		.finally(() => {
+			pending.finishing = undefined;
+		});
+	return pending.finishing;
+}
 
 /** Workspaces whose move this host is carrying out. */
 const movesInFlight = new Set<string>();

@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import {
@@ -23,8 +24,11 @@ import type {
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
+import { authClient } from "@/lib/auth/client";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { isMissingProcedureError } from "@/lib/host-service/errors";
+import { apiClient } from "@/lib/trpc/client";
+import { trackWorkspaceMove } from "./trackWorkspaceMove";
 
 type Destination =
 	| { kind: "cloud"; environmentId: string }
@@ -82,10 +86,56 @@ export function useWorkspaceMove(
 	const send = async (target: Destination, destination: string) => {
 		const url = sourceUrl();
 		if (!url) return;
+		const currentSession = () =>
+			authClient.$store.atoms.session.get().data?.session;
+		const session = currentSession();
+		const stillActive = () =>
+			!!session &&
+			session.id === currentSession()?.id &&
+			session.activeOrganizationId === currentSession()?.activeOrganizationId;
 		try {
-			await getHostServiceClientByUrl(url).teleport.moveWorkspace.mutate({
+			const { workspaceMoveId } = await getHostServiceClientByUrl(
+				url,
+			).teleport.moveWorkspace.mutate({
 				workspaceId: workspace.id,
 				destination: target,
+			});
+			if (!stillActive()) return;
+			trackWorkspaceMove({
+				workspaceId: workspace.id,
+				moveId: workspaceMoveId,
+				stillActive,
+				latest: (signal) =>
+					apiClient.workspaceMove.latest.query(
+						{ workspaceId: workspace.id },
+						{ signal },
+					),
+				onEnd: (move) => {
+					if (!move) {
+						Alert.alert(t({ message: "Couldn't check the move" }), name);
+						return;
+					}
+					if (move.status === "failed") {
+						Alert.alert(
+							t({ message: `Couldn't move ${name}` }),
+							move.error ?? t({ message: "Unknown error" }),
+						);
+						return;
+					}
+					const count =
+						move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
+					Alert.alert(
+						t({ message: `Moved ${name} to ${destination}` }),
+						count
+							? t({
+									message: plural(count, {
+										one: "# chat is still in the original workspace.",
+										other: "# chats are still in the original workspace.",
+									}),
+								})
+							: undefined,
+					);
+				},
 			});
 			Alert.alert(
 				t({

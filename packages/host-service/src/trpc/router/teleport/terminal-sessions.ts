@@ -160,6 +160,20 @@ export async function stopTerminalsForMove(
 			});
 			continue;
 		}
+		const latest = ctx.terminalAgentStore.get(terminal.terminalId);
+		if (
+			!latest ||
+			latest.endedAt ||
+			latest.agentSessionId !== terminal.harnessSessionId ||
+			(!terminal.busy && BUSY_EVENT_TYPES.has(latest.lastEventType))
+		) {
+			state.skipped.push({
+				terminalId: terminal.terminalId,
+				title: terminal.title,
+				reason: "failed",
+			});
+			continue;
+		}
 		// Disposed before the kill: the exit would otherwise make it a resume candidate here.
 		ctx.terminalAgentStore.markTerminalDisposed(terminal.terminalId);
 		const closed = await disposeSessionAndWait(
@@ -221,6 +235,11 @@ export async function packStoppedTerminal(
 	};
 }
 
+const resuming = new WeakMap<
+	HostServiceContext["db"],
+	Map<string, Promise<string>>
+>();
+
 /**
  * Starts the agents of terminals stopped for a move that did not take them,
  * each in a new terminal here. Panes on the old terminal follow it. The
@@ -232,6 +251,7 @@ export async function resumeStoppedTerminals(
 	ctx: HostServiceContext,
 	workspaceId: string,
 	terminalIds: readonly string[],
+	launch = runAgentInWorkspace,
 ): Promise<{ resumed: string[]; failed: string[] }> {
 	const resumed: string[] = [];
 	const failed: string[] = [];
@@ -252,23 +272,35 @@ export async function resumeStoppedTerminals(
 			continue;
 		}
 		const { binding } = found;
+		let launches = resuming.get(ctx.db);
+		if (!launches) {
+			launches = new Map();
+			resuming.set(ctx.db, launches);
+		}
+		let pending = launches.get(terminalId);
+		if (!pending) {
+			pending = (async () => {
+				const result = await launch(ctx, {
+					workspaceId,
+					agent: binding.definitionId ?? binding.agentId,
+					prompt: "",
+					resumeSessionId: binding.agentSessionId,
+				});
+				markMoveStoppedBindingResumedInto(ctx.db, terminalId, result.sessionId);
+				ctx.eventBus.broadcastTerminalLifecycle({
+					workspaceId,
+					terminalId,
+					eventType: "resumed",
+					resumedTerminalId: result.sessionId,
+					label: result.label,
+					occurredAt: Date.now(),
+				});
+				return result.sessionId;
+			})().finally(() => launches.delete(terminalId));
+			launches.set(terminalId, pending);
+		}
 		try {
-			const result = await runAgentInWorkspace(ctx, {
-				workspaceId,
-				agent: binding.definitionId ?? binding.agentId,
-				prompt: "",
-				resumeSessionId: binding.agentSessionId,
-			});
-			markMoveStoppedBindingResumedInto(ctx.db, terminalId, result.sessionId);
-			ctx.eventBus.broadcastTerminalLifecycle({
-				workspaceId,
-				terminalId,
-				eventType: "resumed",
-				resumedTerminalId: result.sessionId,
-				label: result.label,
-				occurredAt: Date.now(),
-			});
-			resumed.push(result.sessionId);
+			resumed.push(await pending);
 		} catch (error) {
 			console.warn(
 				`[teleport] could not resume terminal ${terminalId} after its move ended`,
