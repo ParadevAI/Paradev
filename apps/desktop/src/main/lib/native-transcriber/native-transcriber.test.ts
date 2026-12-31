@@ -80,6 +80,20 @@ describe("transcribeNatively", () => {
 		expect(existsSync(seen?.path ?? "")).toBe(false);
 	});
 
+	test("asks the helper for the chosen language", async () => {
+		let seen: string[] = [];
+		await transcribeNatively({
+			binary: "/bin/transcriber",
+			wav: new Uint8Array([1]),
+			locale: "nl-NL",
+			run: async (_file, args) => {
+				seen = args;
+				return { stdout: '{"text":"hallo"}' };
+			},
+		});
+		expect(seen.slice(1)).toEqual(["nl-NL"]);
+	});
+
 	test("reports a helper that crashed or timed out as a failure", async () => {
 		const result = await transcribeNatively({
 			binary: "/bin/transcriber",

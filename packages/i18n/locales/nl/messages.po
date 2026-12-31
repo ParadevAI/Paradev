@@ -15136,6 +15136,9 @@ msgstr "Bij vensterwijziging"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Op je eigen computer. Repo’s, worktrees, terminaluitvoer en agentsessies blijven standaard lokaal; cloudsynchronisatie omvat alleen metadata van je account en organisatie. Modelaanroepen gaan naar je AI-provider en lopen via de router van Paradev als je een agentaccount van het type ‘Beheerd’ gebruikt."
 
+msgid "On-device dictation language"
+msgstr "Taal voor dicteren op het apparaat"
+
 msgid "On-screen Keyboard"
 msgstr "Schermtoetsenbord"
 
@@ -21953,6 +21956,9 @@ msgstr "Synchroniseert als @{syncsAs}"
 msgid "System"
 msgstr "Systeem"
 
+msgid "System default"
+msgstr "Systeemstandaard"
+
 msgid "System design"
 msgstr "Systeemontwerp"
 
@@ -22581,6 +22587,9 @@ msgstr "De installatie reageert niet meer."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "De functieomschrijving verschuift. Engineers zijn geen typisten met smaak meer, maar dispatchers met smaak: werk opdelen, het naar vloten routeren, en conflicten beslechten tussen agents die dezelfde module aanraakten."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "De taal die je Mac transcribeert. ChatGPT en de servers van Paradev gebruiken deze instelling niet."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "De nieuwste updates, verbeteringen en functies in Paradev. Wekelijks bijgewerkt. Voor uitgebreide release notes, zie <0>GitHub Releases<1/></0>"
@@ -25857,6 +25866,9 @@ msgstr "Je GitHub-link komt van het account waarmee je bent ingelogd, daarom sta
 
 msgid "Your last payment failed."
 msgstr "Je laatste betaling is mislukt."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Je Mac kan deze taal nog niet transcriberen. Voeg de taal toe in Systeeminstellingen > Toetsenbord > Dictee."
 
 msgid "Your name"
 msgstr "Je naam"

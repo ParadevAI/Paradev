@@ -15136,6 +15136,9 @@ msgstr "Al cambio di finestra"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Sul tuo computer. Repository, worktree, output del terminale e sessioni degli agenti restano in locale per impostazione predefinita; la sincronizzazione cloud riguarda solo i metadati dell’account e dell’organizzazione. Le chiamate ai modelli vanno al tuo provider di IA e passano dal router di Paradev se usi un account agente «Gestita»."
 
+msgid "On-device dictation language"
+msgstr "Lingua di dettatura sul dispositivo"
+
 msgid "On-screen Keyboard"
 msgstr "Tastiera su schermo"
 
@@ -21953,6 +21956,9 @@ msgstr "Sincronizza come @{syncsAs}"
 msgid "System"
 msgstr "Sistema"
 
+msgid "System default"
+msgstr "Predefinita di sistema"
+
 msgid "System design"
 msgstr "Progettazione di sistemi"
 
@@ -22581,6 +22587,9 @@ msgstr "L'installazione non risponde più."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "La descrizione del lavoro cambia. Gli ingegneri smettono di essere dattilografi con gusto e diventano dispatcher con gusto: scompongono il lavoro, lo instradano alle flotte, arbitrano i conflitti tra agenti che hanno toccato lo stesso modulo."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "La lingua trascritta dal tuo Mac. ChatGPT e i server di Paradev non usano questa impostazione."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Gli ultimi aggiornamenti, i miglioramenti e le nuove funzioni di Paradev. Aggiornato ogni settimana. Per le note di rilascio dettagliate, vedi <0>GitHub Releases<1/></0>"
@@ -25857,6 +25866,9 @@ msgstr "Il tuo link GitHub proviene dall'account con cui hai effettuato l'access
 
 msgid "Your last payment failed."
 msgstr "L'ultimo pagamento non è andato a buon fine."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Il tuo Mac non può ancora trascrivere questa lingua. Aggiungila in Impostazioni di Sistema > Tastiera > Dettatura."
 
 msgid "Your name"
 msgstr "Il tuo nome"

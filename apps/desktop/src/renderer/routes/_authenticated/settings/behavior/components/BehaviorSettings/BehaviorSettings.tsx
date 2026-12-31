@@ -21,6 +21,7 @@ import {
 import { AcpChatSetting } from "./components/AcpChatSetting";
 import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacementSetting";
 import { ChatSendModeSetting } from "./components/ChatSendModeSetting";
+import { DictationLanguageSetting } from "./components/DictationLanguageSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
 import { TelemetrySetting } from "./components/TelemetrySetting";
 
@@ -321,6 +322,7 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 									/>
 								</div>
 							)}
+							{showDictation && <DictationLanguageSetting />}
 						</div>
 					</SettingsSection>
 				)}

@@ -15136,6 +15136,9 @@ msgstr "При смене окна"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "На вашем компьютере. Репозитории, рабочие деревья, вывод терминала и сессии агентов по умолчанию остаются локальными; облачная синхронизация охватывает только метаданные аккаунта и организации. Вызовы моделей идут к вашему ИИ-провайдеру и проходят через маршрутизатор Paradev, если вы используете аккаунт агента с типом «Управляемый»."
 
+msgid "On-device dictation language"
+msgstr "Язык диктовки на устройстве"
+
 msgid "On-screen Keyboard"
 msgstr "Экранная клавиатура"
 
@@ -21953,6 +21956,9 @@ msgstr "Синхронизируется как @{syncsAs}"
 msgid "System"
 msgstr "Системная"
 
+msgid "System default"
+msgstr "Как в системе"
+
 msgid "System design"
 msgstr "Системный дизайн"
 
@@ -22581,6 +22587,9 @@ msgstr "Установка перестала отвечать."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Описание работы меняется. Инженеры перестают быть машинистками со вкусом и становятся диспетчерами со вкусом: декомпозируют работу, раздают её флотам, разрешают конфликты между агентами, которые оба тронули один модуль."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Язык, который распознаёт ваш Mac. ChatGPT и серверы Paradev не используют эту настройку."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Свежие обновления, улучшения и новые возможности Paradev. Обновляется еженедельно. Подробные release notes — в <0>GitHub Releases<1/></0>"
@@ -25857,6 +25866,9 @@ msgstr "Ссылка на GitHub берётся из аккаунта, чере�
 
 msgid "Your last payment failed."
 msgstr "Последний платёж не прошёл."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Ваш Mac пока не может распознать этот язык. Добавьте его в разделе «Системные настройки > Клавиатура > Диктовка»."
 
 msgid "Your name"
 msgstr "Ваше имя"

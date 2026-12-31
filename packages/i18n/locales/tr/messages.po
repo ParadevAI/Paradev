@@ -15136,6 +15136,9 @@ msgstr "Pencere değiştiğinde"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Makinenizde. Depolar, worktree’ler, terminal çıktısı ve ajan oturumları varsayılan olarak yerelde kalır; bulut eşitlemesi yalnızca hesap ve kuruluş meta verilerini kapsar. Model çağrıları yapay zekâ sağlayıcınıza gider ve “Yönetilen” bir ajan hesabı kullanıyorsanız Paradev yönlendiricisinden geçer."
 
+msgid "On-device dictation language"
+msgstr "Cihaz üzerinde dikte dili"
+
 msgid "On-screen Keyboard"
 msgstr "Ekran Klavyesi"
 
@@ -21953,6 +21956,9 @@ msgstr "@{syncsAs} olarak eşitlenir"
 msgid "System"
 msgstr "Sistem"
 
+msgid "System default"
+msgstr "Sistem varsayılanı"
+
 msgid "System design"
 msgstr "Sistem tasarımı"
 
@@ -22581,6 +22587,9 @@ msgstr "Yükleme yanıt vermiyor."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "İş tanımı değişir. Mühendisler zevk sahibi daktilocular olmayı bırakıp zevk sahibi dağıtıcılar olur: işi parçalara ayırır, filolara yönlendirir ve aynı modüle dokunan iki ajan arasındaki çakışmalara hakemlik eder."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Mac’inizin yazıya döktüğü dil. ChatGPT ve Paradev sunucuları bu ayarı kullanmaz."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradev'deki en son güncellemeler, iyileştirmeler ve yeni özellikler. Haftalık güncellenir. Ayrıntılı sürüm notları için <0>GitHub Releases<1/></0> sayfasına bakın"
@@ -25857,6 +25866,9 @@ msgstr "GitHub bağlantın oturum açtığın hesaptan gelir, bu yüzden doğrul
 
 msgid "Your last payment failed."
 msgstr "Son ödemeniz başarısız oldu."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Mac’iniz bu dili henüz yazıya dökemiyor. Sistem Ayarları > Klavye > Dikte bölümünden ekleyin."
 
 msgid "Your name"
 msgstr "Adınız"

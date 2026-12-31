@@ -15136,6 +15136,9 @@ msgstr "Khi thay đổi cửa sổ"
 msgid "On your machine. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Model calls go to your AI provider, and pass through the Paradev router if you use a Managed agent account."
 msgstr "Trên máy của bạn. Kho mã nguồn, worktree, đầu ra terminal và phiên của tác nhân mặc định được giữ cục bộ; đồng bộ đám mây chỉ bao gồm siêu dữ liệu tài khoản và tổ chức. Lệnh gọi mô hình đi đến nhà cung cấp AI của bạn, và đi qua bộ định tuyến của Paradev nếu bạn dùng tài khoản tác nhân “Được quản lý”."
 
+msgid "On-device dictation language"
+msgstr "Ngôn ngữ đọc chính tả trên thiết bị"
+
 msgid "On-screen Keyboard"
 msgstr "Bàn phím ảo"
 
@@ -21953,6 +21956,9 @@ msgstr "Đồng bộ dưới tên @{syncsAs}"
 msgid "System"
 msgstr "Hệ thống"
 
+msgid "System default"
+msgstr "Mặc định của hệ thống"
+
 msgid "System design"
 msgstr "Thiết kế hệ thống"
 
@@ -22581,6 +22587,9 @@ msgstr "Quá trình cài đặt đã ngừng phản hồi."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "Mô tả công việc thay đổi. Kỹ sư thôi làm thợ gõ phím có gu và trở thành người điều phối có gu: chia nhỏ công việc, phân về các đội agent, phân xử xung đột giữa những agent cùng chạm vào một module."
+
+msgid "The language your Mac transcribes. ChatGPT and Paradev's servers do not use this setting."
+msgstr "Ngôn ngữ mà máy Mac của bạn chép lại. ChatGPT và máy chủ của Paradev không dùng cài đặt này."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Các cập nhật, cải tiến và tính năng mới nhất trong Paradev. Cập nhật hằng tuần. Xem ghi chú phát hành chi tiết tại <0>GitHub Releases<1/></0>"
@@ -25857,6 +25866,9 @@ msgstr "Liên kết GitHub của bạn lấy từ tài khoản bạn đã đăng
 
 msgid "Your last payment failed."
 msgstr "Lần thanh toán gần nhất không thành công."
+
+msgid "Your Mac can't transcribe this language yet. Add it in System Settings > Keyboard > Dictation."
+msgstr "Máy Mac của bạn chưa thể chép lại ngôn ngữ này. Hãy thêm trong Cài đặt hệ thống > Bàn phím > Đọc chính tả."
 
 msgid "Your name"
 msgstr "Tên của bạn"

@@ -23,6 +23,8 @@ interface Settings {
 	 * split the current tab, or focus/create a dedicated tab. */
 	changesOpenTarget: ChangesOpenTarget;
 	dictationEnabled: boolean;
+	/** BCP-47 locale for on-device dictation; null follows the system. */
+	dictationLanguage: string | null;
 	showParadevAnywhereButton: boolean;
 	showRailUsage: boolean;
 	railUsage: RailUsagePreferences;
@@ -40,6 +42,7 @@ export const useSettings = create<SettingsStore>()(
 			expandUnchanged: false,
 			changesOpenTarget: "pane",
 			dictationEnabled: true,
+			dictationLanguage: null,
 			showParadevAnywhereButton: true,
 			showRailUsage: true,
 			railUsage: DEFAULT_RAIL_USAGE,
