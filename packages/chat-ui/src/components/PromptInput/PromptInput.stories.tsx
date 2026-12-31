@@ -1005,6 +1005,26 @@ export const BrowseMenu: Story = {
 	},
 };
 
+export const CommandMenuAfterOutsidePress: Story = {
+	args: { mentionProviders: [], commands: COMMANDS },
+	render: () => <ComposerOnly />,
+	play: async ({ canvasElement }) => {
+		const body = within(canvasElement.ownerDocument.body);
+		const prompt = within(canvasElement).getByRole("textbox");
+		await userEvent.click(prompt);
+		await userEvent.keyboard("/");
+		await body.findByRole("option", { name: /Compact/ });
+		await userEvent.keyboard("{Backspace}");
+		await userEvent.pointer({
+			keys: "[MouseLeft]",
+			target: canvasElement.ownerDocument.body,
+		});
+		await userEvent.click(prompt);
+		await userEvent.keyboard("/");
+		await body.findByRole("option", { name: /Compact/ });
+	},
+};
+
 async function dropAttachments(canvasElement: HTMLElement) {
 	const canvas = document.createElement("canvas");
 	canvas.width = 64;

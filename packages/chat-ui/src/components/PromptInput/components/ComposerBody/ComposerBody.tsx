@@ -1296,6 +1296,7 @@ export function ComposerBody({
 				onQueryChange={setCommandQuery}
 				onClose={() => {
 					commandMenuRef.current = null;
+					setCommandQuery(null);
 				}}
 				onSelectOption={(option, nodeToReplace, closeMenu) => {
 					editor.update(() => {
