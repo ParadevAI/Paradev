@@ -3,7 +3,7 @@ import {
 	type OutboxEntry,
 	type SessionSnapshot,
 } from "@superset/chat/core";
-import { useTimeline } from "@superset/chat/react";
+import { type RequestItemBodies, useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useChatActivityStore } from "../../stores/chatActivityStore";
@@ -41,6 +41,7 @@ export function useChatTranscript(
 	snapshot: SessionSnapshot,
 	outbox: readonly OutboxEntry[],
 	workspaceId: string,
+	requestItemBodies: RequestItemBodies | null = null,
 ): ChatTranscript {
 	const groups = useTimeline(snapshot);
 	const rows = useMemo(
@@ -65,8 +66,8 @@ export function useChatTranscript(
 	const replyEnds = useMemo(() => lastReplyKeys(rows), [rows]);
 
 	const router = useRouter();
-	const latest = useRef({ rows, snapshot });
-	latest.current = { rows, snapshot };
+	const latest = useRef({ rows, snapshot, requestItemBodies });
+	latest.current = { rows, snapshot, requestItemBodies };
 	const openActivity = useCallback(
 		(key: string) => {
 			const { rows: current, snapshot: shown } = latest.current;
@@ -74,7 +75,12 @@ export function useChatTranscript(
 			if (row?.kind !== "activity") return;
 			useChatActivityStore
 				.getState()
-				.open(key, row.rows, activityTexts(row.rows, shown));
+				.open(
+					key,
+					row.rows,
+					activityTexts(row.rows, shown),
+					latest.current.requestItemBodies,
+				);
 			router.push(`/(authenticated)/workspace/${workspaceId}/activity`);
 		},
 		[router, workspaceId],
@@ -86,8 +92,8 @@ export function useChatTranscript(
 		if (row?.kind !== "activity") return;
 		useChatActivityStore
 			.getState()
-			.publish(row.rows, activityTexts(row.rows, snapshot));
-	}, [openActivityKey, rows, snapshot]);
+			.publish(row.rows, activityTexts(row.rows, snapshot), requestItemBodies);
+	}, [openActivityKey, rows, snapshot, requestItemBodies]);
 
 	return { textRows, positions, replyEnds, openActivity };
 }

@@ -1,4 +1,4 @@
-import type { ToolCall, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolKind } from "../../protocol/items";
 
 export type ShellVerb = "read" | "search" | "list" | "write" | "edit";
 
@@ -242,6 +242,13 @@ export function unwrapShellCommand(command: string): string {
 		current = script;
 	}
 	return current;
+}
+
+/** `title` without the shell wrapper, when it ends in the command itself. */
+export function commandTitle(title: string, command: string): string {
+	return title.endsWith(command)
+		? title.slice(0, -command.length) + unwrapShellCommand(command)
+		: title;
 }
 
 function shellInput(item: ToolCall): Record<string, unknown> {
