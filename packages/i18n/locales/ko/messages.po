@@ -892,8 +892,8 @@ msgstr "쿠키 {cookieCount}개 · 이 사이트 잊기"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {자동화 #개} other {자동화 #개}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {채팅 #개가 이전 워크스페이스에 남았습니다.} other {채팅 #개가 이전 워크스페이스에 남았습니다.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {채팅 #개가 원래 워크스페이스에 남아 있습니다.} other {채팅 #개가 원래 워크스페이스에 남아 있습니다.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {검사 #개 실패} other {검사 #개 실패}}"
@@ -1589,9 +1589,6 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {자동화 #개를 시작했습니다} other {자동화 #개를 시작했습니다}}"
-
-msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{stayed, plural, one {이 워크스페이스를 옮겼습니다. 채팅 #개는 여기에 남았습니다.} other {이 워크스페이스를 옮겼습니다. 채팅 #개는 여기에 남았습니다.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {서브 에이전트 #개 실행 중}}"
@@ -15666,6 +15663,9 @@ msgstr "메뉴 열기"
 
 msgid "Open navigation"
 msgstr "내비게이션 열기"
+
+msgid "Open new workspace"
+msgstr "새 워크스페이스 열기"
 
 msgid "Open on GitHub"
 msgstr "GitHub에서 열기"

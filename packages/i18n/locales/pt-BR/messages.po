@@ -892,8 +892,8 @@ msgstr "{cookieCount} cookies · esquecer este site"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# automação} other {# automações}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# chat ficou na área de trabalho antiga.} other {# chats ficaram na área de trabalho antiga.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# chat continua na área de trabalho original.} other {# chats continuam na área de trabalho original.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {# verificação falhou} other {# verificações falharam}}"
@@ -1589,9 +1589,6 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# automação iniciada} other {# automações iniciadas}}"
-
-msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{stayed, plural, one {Esta área de trabalho foi movida. O # chat dela ficou aqui.} other {Esta área de trabalho foi movida. Os # chats dela ficaram aqui.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagente em execução} other {# subagentes em execução}}"
@@ -15666,6 +15663,9 @@ msgstr "Abrir menu"
 
 msgid "Open navigation"
 msgstr "Abrir navegação"
+
+msgid "Open new workspace"
+msgstr "Abrir a nova área de trabalho"
 
 msgid "Open on GitHub"
 msgstr "Abrir no GitHub"

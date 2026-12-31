@@ -892,8 +892,8 @@ msgstr "{cookieCount} cookie · lupakan situs ini"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# otomatisasi} other {# otomatisasi}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# chat tetap di workspace lama.} other {# chat tetap di workspace lama.}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# chat masih ada di workspace asal.} other {# chat masih ada di workspace asal.}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {# Check Gagal} other {# Check Gagal}}"
@@ -1589,9 +1589,6 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomatisasi dimulai} other {# otomatisasi dimulai}}"
-
-msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{stayed, plural, one {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.} other {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# subagen berjalan}}"
@@ -15666,6 +15663,9 @@ msgstr "Buka menu"
 
 msgid "Open navigation"
 msgstr "Buka navigasi"
+
+msgid "Open new workspace"
+msgstr "Buka workspace baru"
 
 msgid "Open on GitHub"
 msgstr "Buka di GitHub"

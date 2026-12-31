@@ -892,8 +892,8 @@ msgstr "{cookieCount}件のCookie · このサイトを削除"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {#件のオートメーション} other {#件のオートメーション}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {#件のチャットが元のワークスペースに残りました。} other {#件のチャットが元のワークスペースに残りました。}}"
+msgid "{count, plural, one {# chat is still in the original workspace.} other {# chats are still in the original workspace.}}"
+msgstr "{count, plural, one {# 件のチャットが元のワークスペースに残っています。} other {# 件のチャットが元のワークスペースに残っています。}}"
 
 msgid "{count, plural, one {# Check Failed} other {# Checks Failed}}"
 msgstr "{count, plural, one {#件のチェックが失敗} other {#件のチェックが失敗}}"
@@ -1589,9 +1589,6 @@ msgstr "{start}～{end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {#件のオートメーションを開始しました} other {#件のオートメーションを開始しました}}"
-
-msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{stayed, plural, one {このワークスペースは移動しました。#件のチャットはここに残りました。} other {このワークスペースは移動しました。#件のチャットはここに残りました。}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 件のサブエージェントが実行中}}"
@@ -15666,6 +15663,9 @@ msgstr "メニューを開く"
 
 msgid "Open navigation"
 msgstr "ナビゲーションを開く"
+
+msgid "Open new workspace"
+msgstr "新しいワークスペースを開く"
 
 msgid "Open on GitHub"
 msgstr "GitHubで開く"

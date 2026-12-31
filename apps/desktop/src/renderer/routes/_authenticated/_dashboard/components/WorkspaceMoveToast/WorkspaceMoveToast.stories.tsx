@@ -37,7 +37,12 @@ export const UnconfirmedTerminal: Story = {
 	args: { moveId: "uncertain" },
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		await expect(
+			canvas.getByRole("button", { name: "Open new workspace" }),
+		).toBeVisible();
 		await expect(canvas.getByText(/both devices.*Claude/)).toBeVisible();
-		await expect(canvas.getByText(/1 chat stayed/)).toBeVisible();
+		await expect(
+			canvas.getByText(/1 chat is still in the original workspace/),
+		).toBeVisible();
 	},
 };

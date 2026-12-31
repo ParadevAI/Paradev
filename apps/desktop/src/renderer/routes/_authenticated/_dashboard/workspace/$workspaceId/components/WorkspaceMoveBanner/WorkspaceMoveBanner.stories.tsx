@@ -53,7 +53,12 @@ export const SkippedChats: Story = {
 	args: { workspaceId: "skipped" },
 	play: async ({ canvasElement }) => {
 		await expect(
-			await within(canvasElement).findByText(/3 chats stayed/),
+			await within(canvasElement).findByText(
+				"3 chats are still in the original workspace.",
+			),
+		).toBeVisible();
+		await expect(
+			within(canvasElement).getByRole("button", { name: "Open new workspace" }),
 		).toBeVisible();
 	},
 };

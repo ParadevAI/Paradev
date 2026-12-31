@@ -117,7 +117,11 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 					)}
 					{openable && move.open && (
 						<Button size="sm" onClick={move.open}>
-							<Trans>Open</Trans>
+							{move.stayed.length > 0 ? (
+								<Trans>Open new workspace</Trans>
+							) : (
+								<Trans>Open</Trans>
+							)}
 						</Button>
 					)}
 				</div>
@@ -206,8 +210,8 @@ function stayedSentence(count: number, i18n: I18n): string {
 	return i18n._(
 		msg({
 			message: plural(count, {
-				one: "# chat stayed in the old workspace.",
-				other: "# chats stayed in the old workspace.",
+				one: "# chat is still in the original workspace.",
+				other: "# chats are still in the original workspace.",
 			}),
 		}),
 	);

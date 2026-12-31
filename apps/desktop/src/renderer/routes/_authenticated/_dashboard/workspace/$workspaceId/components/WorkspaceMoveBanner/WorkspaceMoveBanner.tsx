@@ -61,8 +61,7 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 	const cancellable = isMine && move.status === "pending" && !destination;
 	const cancel = () =>
 		abandon.mutate({ workspaceMoveId: move.id, error: MOVE_CANCELLED });
-	const stayed =
-		move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
+	const count = move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
 	let label: ReactNode;
 	if (move.chatsOnly) {
 		label = inFlight ? (
@@ -76,14 +75,14 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 		) : (
 			<Trans>Someone is moving this workspace…</Trans>
 		);
-	} else if (stayed === 0) {
+	} else if (count === 0) {
 		label = <Trans>This workspace moved</Trans>;
 	} else {
 		label = (
 			<Plural
-				value={stayed}
-				one="This workspace moved. Its # chat stayed here."
-				other="This workspace moved. Its # chats stayed here."
+				value={count}
+				one="# chat is still in the original workspace."
+				other="# chats are still in the original workspace."
 			/>
 		);
 	}
@@ -92,15 +91,17 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 		<div className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center px-4">
 			<div
 				aria-live="polite"
-				className="pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-3 text-sm text-popover-foreground shadow-lg"
+				className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-2xl border border-border bg-popover py-1.5 pr-1.5 pl-3 text-sm text-popover-foreground shadow-lg"
 			>
-				<span className="truncate font-medium">{label}</span>
+				<span className="min-w-0 flex-1 basis-auto text-balance font-medium">
+					{label}
+				</span>
 				{cancellable ? (
 					<button
 						type="button"
 						disabled={abandon.isPending}
 						onClick={cancel}
-						className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 font-medium hover:bg-accent/70 disabled:opacity-50"
+						className="max-w-full rounded-full bg-accent px-2.5 py-0.5 font-medium hover:bg-accent/70 disabled:opacity-50"
 					>
 						<Trans>Cancel move</Trans>
 					</button>
@@ -109,9 +110,13 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 					<button
 						type="button"
 						onClick={() => void navigateToWorkspace(destination, navigate)}
-						className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 font-medium hover:bg-accent/70"
+						className="max-w-full rounded-full bg-accent px-2.5 py-0.5 font-medium hover:bg-accent/70"
 					>
-						<Trans>Open</Trans>
+						{!move.chatsOnly && count > 0 ? (
+							<Trans>Open new workspace</Trans>
+						) : (
+							<Trans>Open</Trans>
+						)}
 					</button>
 				) : null}
 				{inFlight ? null : (

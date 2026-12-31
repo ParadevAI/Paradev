@@ -117,8 +117,8 @@ export function useWorkspaceMove(
 					count
 						? t({
 								message: plural(count, {
-									one: "# chat stayed in the old workspace.",
-									other: "# chats stayed in the old workspace.",
+									one: "# chat is still in the original workspace.",
+									other: "# chats are still in the original workspace.",
 								}),
 							})
 						: undefined,
