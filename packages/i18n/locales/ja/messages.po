@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# 件のチャットを閉じました}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {#件のチャットを移動できませんでした。開いてもう一度お試しください。}}"
 
@@ -7000,6 +7001,9 @@ msgstr "コメントを投稿できませんでした"
 
 msgid "Couldn't post reply"
 msgstr "返信を投稿できませんでした"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "このチャットを転送する準備ができませんでした。"
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "使用状況をランキングに公開できませんでした。自動的に再試行します。"
@@ -22924,6 +22928,9 @@ msgstr "このエージェントはクラウドワークスペースで実行で
 msgid "This agent doesn't let you message its subagents."
 msgstr "このエージェントでは、サブエージェントにメッセージを送れません。"
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "このエージェントはチャットの転送に対応していません。"
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "選択したデバイスにこのエージェントは存在しません(エージェントがリセットされた可能性があります)。新しいエージェントを選ぶまで実行は失敗します。"
 
@@ -22970,8 +22977,14 @@ msgstr "この操作は元に戻せません。"
 msgid "This channel is archived"
 msgstr "このチャンネルはアーカイブされています"
 
+msgid "This chat already moved."
+msgstr "このチャットはすでに移動済みです。"
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "このチャットと新しい {providerLabel} エージェントは、まず {accountLabel} を試します。他のアカウントが使用され、課金される場合があります。"
+
+msgid "This chat changed during the move."
+msgstr "移動中にこのチャットが変更されました。"
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "このチャットをここに移動できませんでした。チャットは移動元のワークスペースに残っています。"
@@ -23151,6 +23164,9 @@ msgstr "このMicrosoftテナントは別のParadev組織がすでに接続し�
 
 msgid "This model isn't available"
 msgstr "このモデルは利用できません"
+
+msgid "This move reached the chat limit."
+msgstr "一度に移動できるチャット数の上限に達しました。"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "この移動は停止しました。チャットは元のワークスペースにあります。"

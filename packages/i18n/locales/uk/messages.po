@@ -135,6 +135,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {Закрито # чат} few {Закрито # чати} many {Закрито # чатів} other {Закрито # чату}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# чат не вдалося перемістити. Відкрийте його, щоб спробувати ще раз.} few {# чати не вдалося перемістити. Відкрийте їх, щоб спробувати ще раз.} many {# чатів не вдалося перемістити. Відкрийте їх, щоб спробувати ще раз.} other {# чату не вдалося перемістити. Відкрийте їх, щоб спробувати ще раз.}}"
 
@@ -6994,6 +6995,9 @@ msgstr "Не вдалося опублікувати коментар"
 
 msgid "Couldn't post reply"
 msgstr "Не вдалося опублікувати відповідь"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Не вдалося підготувати цей чат до перенесення."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не вдалося опублікувати дані про використання в рейтингу. Ми автоматично повторимо спробу."
@@ -22918,6 +22922,9 @@ msgstr "Цей агент не може працювати в хмарному �
 msgid "This agent doesn't let you message its subagents."
 msgstr "Цей агент не дозволяє надсилати повідомлення своїм субагентам."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Цей агент не підтримує перенесення чатів."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Цього агента більше немає на вибраному пристрої (можливо, агентів пристрою скинули). Запуски завершуватимуться помилкою, доки ви не виберете іншого."
 
@@ -22964,8 +22971,14 @@ msgstr "Цю дію неможливо скасувати."
 msgid "This channel is archived"
 msgstr "Цей канал архівовано"
 
+msgid "This chat already moved."
+msgstr "Цей чат уже перенесено."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Цей чат і нові агенти {providerLabel} спочатку спробують скористатися обліковим записом {accountLabel}. Можуть використовуватися й інші облікові записи зі стягненням плати."
+
+msgid "This chat changed during the move."
+msgstr "Цей чат змінився під час перенесення."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Не вдалося перенести цей чат сюди. Він і далі в робочому просторі, звідки прийшов."
@@ -23145,6 +23158,9 @@ msgstr "Цей тенант Microsoft уже підключено до іншо�
 
 msgid "This model isn't available"
 msgstr "Ця модель недоступна"
+
+msgid "This move reached the chat limit."
+msgstr "Досягнуто ліміту чатів для одного перенесення."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Це перенесення зупинено. Чат досі в попередньому робочому просторі."

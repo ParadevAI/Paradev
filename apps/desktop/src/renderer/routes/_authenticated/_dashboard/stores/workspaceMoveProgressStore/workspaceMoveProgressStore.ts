@@ -1,3 +1,4 @@
+import type { SkippedMoveChat } from "renderer/routes/_authenticated/_dashboard/utils/groupMoveChats";
 import { create } from "zustand";
 
 export type WorkspaceMoveProgressStage =
@@ -18,7 +19,7 @@ export interface WorkspaceMoveProgress {
 	destination: string;
 	/** A new cloud workspace boots before any chat can copy into it. */
 	toCloud: boolean;
-	stayed: string[];
+	stayed: SkippedMoveChat[];
 	/** Terminals that did not move and run again at the source. */
 	stayedTerminals: string[];
 	/** Terminals whose restart could not be confirmed. */
@@ -26,6 +27,7 @@ export interface WorkspaceMoveProgress {
 	/** Moving the terminals goes on after the chats have moved. */
 	terminalsPending: boolean;
 	open: (() => void) | null;
+	openOriginal?: () => void;
 	stage: WorkspaceMoveProgressStage;
 	chats: { total: number; ready: number; failed: number } | null;
 	error: string | null;

@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat gesloten} other {# chats gesloten}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# chat kon niet worden verplaatst. Open hem om het opnieuw te proberen.} other {# chats konden niet worden verplaatst. Open ze om het opnieuw te proberen.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "Kon reactie niet plaatsen"
 
 msgid "Couldn't post reply"
 msgstr "Kan antwoord niet plaatsen"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Deze chat kon niet worden voorbereid voor de overdracht."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Het publiceren van het gebruik op de ranglijst is mislukt. We proberen het automatisch opnieuw."
@@ -22924,6 +22928,9 @@ msgstr "Deze agent kan niet in een cloudwerkruimte draaien"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Met deze agent kun je geen berichten naar subagents sturen."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Deze agent ondersteunt geen chatoverdracht."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Deze agent bestaat niet meer op het gekozen apparaat (de agents zijn mogelijk gereset). Runs mislukken totdat je een nieuwe kiest."
 
@@ -22970,8 +22977,14 @@ msgstr "Dit kan niet ongedaan worden gemaakt."
 msgid "This channel is archived"
 msgstr "Dit kanaal is gearchiveerd"
 
+msgid "This chat already moved."
+msgstr "Deze chat is al verplaatst."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Deze chat en nieuwe {providerLabel}-agents proberen eerst {accountLabel}. Ook andere accounts kunnen worden gebruikt en belast."
+
+msgid "This chat changed during the move."
+msgstr "Deze chat is tijdens het verplaatsen gewijzigd."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Deze chat kon niet hierheen worden verplaatst. Hij staat nog in de werkruimte waar hij vandaan kwam."
@@ -23151,6 +23164,9 @@ msgstr "Deze Microsoft-tenant is al gekoppeld door een andere Paradev-organisati
 
 msgid "This model isn't available"
 msgstr "Dit model is niet beschikbaar"
+
+msgid "This move reached the chat limit."
+msgstr "Het maximumaantal chats per verplaatsing is bereikt."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Dit verplaatsen is gestopt. De chat staat nog in de oude werkruimte."

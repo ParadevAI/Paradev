@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# sohbet kapatıldı}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# sohbet taşınamadı. Yeniden denemek için açın.} other {# sohbet taşınamadı. Yeniden denemek için açın.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "Yorum gönderilemedi"
 
 msgid "Couldn't post reply"
 msgstr "Yanıt gönderilemedi"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Bu sohbet aktarım için hazırlanamadı."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Kullanım verileri liderlik tablosunda yayımlanamadı. Otomatik olarak yeniden deneyeceğiz."
@@ -22924,6 +22928,9 @@ msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Bu ajan, alt ajanlarına mesaj göndermenize izin vermiyor."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Bu ajan sohbet aktarımını desteklemiyor."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Bu ajan seçili cihazda artık yok (ajanları sıfırlanmış olabilir). Yeni bir tane seçene kadar çalıştırmalar başarısız olacak."
 
@@ -22970,8 +22977,14 @@ msgstr "Bu geri alınamaz."
 msgid "This channel is archived"
 msgstr "Bu kanal arşivlendi"
 
+msgid "This chat already moved."
+msgstr "Bu sohbet zaten taşındı."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Bu sohbet ve yeni {providerLabel} aracıları önce {accountLabel} hesabını deneyecek. Diğer hesaplar da kullanılabilir ve ücretlendirilebilir."
+
+msgid "This chat changed during the move."
+msgstr "Bu sohbet taşınırken değişti."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Bu sohbet buraya taşınamadı. Geldiği çalışma alanında duruyor."
@@ -23151,6 +23164,9 @@ msgstr "Bu Microsoft kiracısı başka bir Paradev kuruluşu tarafından zaten b
 
 msgid "This model isn't available"
 msgstr "Bu model kullanılamıyor"
+
+msgid "This move reached the chat limit."
+msgstr "Tek seferde taşınabilecek sohbet sayısı sınırına ulaşıldı."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Bu taşıma durdu. Sohbet hâlâ eski çalışma alanında."

@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {채팅 #개를 닫았습니다}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {채팅 #개를 옮기지 못했습니다. 열어서 다시 시도하세요.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "댓글을 게시할 수 없습니다"
 
 msgid "Couldn't post reply"
 msgstr "답글을 게시하지 못했습니다"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "이 채팅의 전송을 준비하지 못했습니다."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "리더보드에 사용량을 게시하지 못했습니다. 자동으로 다시 시도합니다."
@@ -22924,6 +22928,9 @@ msgstr "이 에이전트는 클라우드 워크스페이스에서 실행할 수 
 msgid "This agent doesn't let you message its subagents."
 msgstr "이 에이전트에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "이 에이전트는 채팅 전송을 지원하지 않습니다."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "이 에이전트는 선택한 기기에 더 이상 존재하지 않습니다 (에이전트가 초기화되었을 수 있습니다). 새 에이전트를 선택할 때까지 실행이 실패합니다."
 
@@ -22970,8 +22977,14 @@ msgstr "되돌릴 수 없습니다."
 msgid "This channel is archived"
 msgstr "이 채널은 보관되었습니다"
 
+msgid "This chat already moved."
+msgstr "이 채팅은 이미 이동했습니다."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "이 채팅과 새 {providerLabel} 에이전트는 {accountLabel} 계정을 먼저 시도합니다. 다른 계정이 사용되고 해당 계정에 요금이 청구될 수 있습니다."
+
+msgid "This chat changed during the move."
+msgstr "이동 중에 이 채팅이 변경되었습니다."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "이 채팅을 여기로 옮기지 못했습니다. 채팅은 원래 워크스페이스에 그대로 있습니다."
@@ -23151,6 +23164,9 @@ msgstr "이 Microsoft 테넌트는 이미 다른 Paradev 조직이 연결했습�
 
 msgid "This model isn't available"
 msgstr "이 모델은 사용할 수 없습니다"
+
+msgid "This move reached the chat limit."
+msgstr "한 번에 이동할 수 있는 채팅 수의 한도에 도달했습니다."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "이 옮기기가 중지되었습니다. 채팅은 이전 워크스페이스에 그대로 있습니다."

@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat chiusa} other {# chat chiuse}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {# chat non è stata spostata. Aprila per riprovare.} other {# chat non sono state spostate. Aprile per riprovare.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "Impossibile pubblicare il commento"
 
 msgid "Couldn't post reply"
 msgstr "Impossibile pubblicare la risposta"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Impossibile preparare questa chat per il trasferimento."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Impossibile pubblicare i dati di utilizzo in classifica. Riproveremo automaticamente."
@@ -22924,6 +22928,9 @@ msgstr "Questo agente non può essere eseguito in un workspace cloud"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Questo agente non ti permette di inviare messaggi ai suoi sottoagenti."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Questo agente non supporta il trasferimento delle chat."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Questo agente non esiste più sul dispositivo selezionato (i suoi agenti potrebbero essere stati reimpostati). Le esecuzioni falliranno finché non ne scegli uno nuovo."
 
@@ -22970,8 +22977,14 @@ msgstr "L'operazione non può essere annullata."
 msgid "This channel is archived"
 msgstr "Questo canale è archiviato"
 
+msgid "This chat already moved."
+msgstr "Questa chat è già stata spostata."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Questa chat e i nuovi agenti {providerLabel} proveranno prima con {accountLabel}. Potrebbero essere usati altri account con relativi addebiti."
+
+msgid "This chat changed during the move."
+msgstr "Questa chat è cambiata durante lo spostamento."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Non è stato possibile spostare qui questa chat. È ancora nel workspace da cui proveniva."
@@ -23151,6 +23164,9 @@ msgstr "Questo tenant Microsoft è già collegato da un'altra organizzazione Par
 
 msgid "This model isn't available"
 msgstr "Questo modello non è disponibile"
+
+msgid "This move reached the chat limit."
+msgstr "È stato raggiunto il limite di chat per trasferimento."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Questo spostamento si è interrotto. La chat è ancora nel workspace precedente."

@@ -13,6 +13,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { sandboxAccess } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { seedMovedChat } from "renderer/stores/workspace-creates/seedMovedChat";
 import { abandonWorkspaceMove } from "../../utils/abandonWorkspaceMove";
+import { groupMoveChats } from "../../utils/groupMoveChats";
 import {
 	handOffTerminals,
 	type MovingTerminal,
@@ -156,17 +157,12 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 				await releaseSourceTerminals(source, workspace.id, leaving.terminals);
 				throw error;
 			});
-			const refused = new Set(
-				created.skippedChats.map((chat) => chat.chatSessionId),
+			const { stayed, panes, release } = groupMoveChats(
+				prepared,
+				created.skippedChats,
 			);
-			void releaseSourceChats(
-				source,
-				prepared.chats
-					.map((chat) => chat.chatSessionId)
-					.filter((id) => refused.has(id)),
-			);
-			for (const chat of prepared.chats) {
-				if (refused.has(chat.chatSessionId)) continue;
+			void releaseSourceChats(source, release);
+			for (const chat of panes) {
 				seedMovedChat({
 					collections,
 					workspaceId: created.id,
@@ -194,10 +190,7 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 			}).then((handoff) => mergeHandoffs(skippedTerminals, handoff));
 			return {
 				toWorkspaceId: created.id,
-				stayed: [
-					...prepared.skipped.filter((chat) => chat.reason !== "not_started"),
-					...prepared.chats.filter((chat) => refused.has(chat.chatSessionId)),
-				].map((chat) => chat.title ?? t({ message: "Untitled chat" })),
+				stayed,
 				terminalHandoff,
 				movingTerminals: terminals.length > 0,
 			};

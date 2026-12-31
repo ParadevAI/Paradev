@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# chat ditutup}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {# obrolan tidak dapat dipindahkan. Buka untuk mencoba lagi.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "Tidak dapat memposting komentar"
 
 msgid "Couldn't post reply"
 msgstr "Tidak bisa mengirim balasan"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Chat ini tidak dapat disiapkan untuk ditransfer."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Gagal memublikasikan penggunaan di papan peringkat. Kami akan mencoba lagi secara otomatis."
@@ -22924,6 +22928,9 @@ msgstr "Agen ini tidak bisa berjalan di workspace cloud"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Agen ini tidak mengizinkan Anda mengirim pesan ke subagennya."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Agen ini tidak mendukung transfer chat."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Agen ini sudah tidak ada di perangkat yang dipilih (agennya mungkin telah direset). Run akan gagal sampai Anda memilih yang baru."
 
@@ -22970,8 +22977,14 @@ msgstr "Ini tidak bisa dibatalkan."
 msgid "This channel is archived"
 msgstr "Kanal ini diarsipkan"
 
+msgid "This chat already moved."
+msgstr "Chat ini sudah dipindahkan."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Obrolan ini dan agen {providerLabel} baru akan mencoba {accountLabel} terlebih dahulu. Akun lain mungkin digunakan dan dikenai biaya."
+
+msgid "This chat changed during the move."
+msgstr "Chat ini berubah saat dipindahkan."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Chat ini tidak dapat dipindahkan ke sini. Chat masih berada di workspace asalnya."
@@ -23151,6 +23164,9 @@ msgstr "Tenant Microsoft ini sudah terhubung oleh organisasi Paradev lain."
 
 msgid "This model isn't available"
 msgstr "Model ini tidak tersedia"
+
+msgid "This move reached the chat limit."
+msgstr "Batas jumlah chat untuk sekali pemindahan tercapai."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Pemindahan ini berhenti. Chat masih ada di workspace lamanya."

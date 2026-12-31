@@ -1,6 +1,7 @@
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import type { SkippedMoveChat } from "renderer/routes/_authenticated/_dashboard/utils/groupMoveChats";
 import { WorkspaceMoveToast } from "../../components/WorkspaceMoveToast";
 import {
 	useWorkspaceMoveProgressStore,
@@ -31,7 +32,8 @@ export interface WorkspaceMoveProgressHandle {
 		toWorkspaceId: string,
 		destination: {
 			open: () => void;
-			stayed: string[];
+			openOriginal: () => void;
+			stayed: SkippedMoveChat[];
 			/** The terminals' handoff, which can outlast the chats' move. */
 			terminals?: Promise<TerminalHandoff>;
 			/** Terminals are still moving, so the move is not done when the chats are. */
@@ -92,12 +94,21 @@ export function startWorkspaceMoveProgress(args: {
 	const stillViewingSource = () =>
 		window.location.hash.includes(`/workspace/${args.sourceWorkspaceId}`);
 	let terminalsSettled: Promise<void> = Promise.resolve();
-	const finish = (stage: WorkspaceMoveProgressStage, land: () => void) => {
+	const finish = (
+		stage: WorkspaceMoveProgressStage,
+		destination: { open: () => void; openOriginal: () => void },
+	) => {
 		if (stage === "failed") return;
 		const landed = stillViewingSource();
 		if (landed) {
-			land();
-			update(id, { open: null });
+			destination.open();
+			update(id, {
+				open: null,
+				openOriginal: () => {
+					destination.openOriginal();
+					dismiss();
+				},
+			});
 		}
 		if (stage === "ready") {
 			void terminalsSettled.then(() => {
@@ -189,7 +200,7 @@ export function startWorkspaceMoveProgress(args: {
 							: {}),
 					});
 					if (ended) {
-						finish(ended, destination.open);
+						finish(ended, destination);
 						return;
 					}
 				} else {

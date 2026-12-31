@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# czat zamknięty} few {# czaty zamknięte} many {# czatów zamkniętych} other {# czatu zamkniętego}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, one {Nie udało się przenieść # czatu. Otwórz go, aby spróbować ponownie.} few {Nie udało się przenieść # czatów. Otwórz je, aby spróbować ponownie.} many {Nie udało się przenieść # czatów. Otwórz je, aby spróbować ponownie.} other {Nie udało się przenieść # czatu. Otwórz je, aby spróbować ponownie.}}"
 
@@ -7000,6 +7001,9 @@ msgstr "Nie udało się opublikować komentarza"
 
 msgid "Couldn't post reply"
 msgstr "Nie udało się opublikować odpowiedzi"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "Nie udało się przygotować tego czatu do przeniesienia."
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Nie udało się opublikować danych o użyciu w rankingu. Spróbujemy ponownie automatycznie."
@@ -22924,6 +22928,9 @@ msgstr "Ten agent nie może działać w obszarze roboczym w chmurze"
 msgid "This agent doesn't let you message its subagents."
 msgstr "Ten agent nie pozwala wysyłać wiadomości do swoich subagentów."
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "Ten agent nie obsługuje przenoszenia czatów."
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "Ten agent już nie istnieje na wybranym urządzeniu (jego agenci mogli zostać zresetowani). Uruchomienia będą kończyć się błędem, dopóki nie wybierzesz nowego."
 
@@ -22970,8 +22977,14 @@ msgstr "Tej operacji nie można cofnąć."
 msgid "This channel is archived"
 msgstr "Ten kanał jest zarchiwizowany"
 
+msgid "This chat already moved."
+msgstr "Ten czat został już przeniesiony."
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "Ten czat i nowi agenci {providerLabel} najpierw spróbują użyć konta {accountLabel}. Mogą też zostać użyte i obciążone inne konta."
+
+msgid "This chat changed during the move."
+msgstr "Ten czat zmienił się podczas przenoszenia."
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "Nie udało się przenieść tego czatu tutaj. Nadal jest w obszarze roboczym, z którego pochodzi."
@@ -23151,6 +23164,9 @@ msgstr "Ten tenant Microsoft jest już połączony z inną organizacją Paradev.
 
 msgid "This model isn't available"
 msgstr "Ten model jest niedostępny"
+
+msgid "This move reached the chat limit."
+msgstr "Osiągnięto limit czatów, które można przenieść jednocześnie."
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "To przenoszenie zostało zatrzymane. Czat nadal jest w poprzednim obszarze roboczym."

@@ -35,6 +35,8 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 			: null;
 	const retry = failure ? move.retry : null;
 	const openable = move.open !== null && !failure && ended;
+	const showSkipped = ended && !failure && move.stayed.length > 0;
+	const openOriginal = showSkipped ? move.openOriginal : undefined;
 
 	const title =
 		move.stage === "failed"
@@ -78,12 +80,32 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 					<p className="mt-1 font-mono break-words">{failure.details}</p>
 				</details>
 			)}
-			{ended && !failure && move.stayed.length > 0 && (
-				<p className="mt-1 truncate text-xs text-muted-foreground/70">
-					{move.stage === "ready"
-						? move.stayed.join(", ")
-						: `${stayedSentence(move.stayed.length, i18n)} ${move.stayed.join(", ")}`}
-				</p>
+			{showSkipped && (
+				<>
+					{move.stage !== "ready" && (
+						<p className="mt-1 text-xs text-muted-foreground">
+							{stayedSentence(move.stayed.length, i18n)}
+						</p>
+					)}
+					<details
+						className="mt-2 text-xs text-muted-foreground"
+						open={move.stayed.length <= 3}
+					>
+						<summary className="cursor-pointer select-none">
+							<Trans>Details</Trans>
+						</summary>
+						<ul className="mt-1 max-h-40 space-y-1.5 overflow-y-auto">
+							{move.stayed.map((chat) => (
+								<li className="break-words" key={chat.chatSessionId}>
+									<span className="font-medium text-popover-foreground">
+										{chat.title || t({ message: "Untitled chat" })}
+									</span>
+									<p>{skipReason(chat.reason, i18n)}</p>
+								</li>
+							))}
+						</ul>
+					</details>
+				</>
 			)}
 			{ended && !failure && move.stayedTerminals.length > 0 && (
 				<p className="mt-1 truncate text-xs text-muted-foreground/70">
@@ -103,7 +125,10 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 			{!ended && (
 				<Progress className="mt-3 h-1.5" value={progressPercent(move)} />
 			)}
-			{((move.cancel && CANCELLABLE.has(move.stage)) || retry || openable) && (
+			{((move.cancel && CANCELLABLE.has(move.stage)) ||
+				retry ||
+				openable ||
+				openOriginal) && (
 				<div className="mt-3 flex justify-end gap-2">
 					{move.cancel && CANCELLABLE.has(move.stage) && (
 						<Button size="sm" variant="outline" onClick={move.cancel}>
@@ -115,9 +140,14 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 							<Trans>Try again</Trans>
 						</Button>
 					)}
+					{openOriginal && (
+						<Button size="sm" variant="outline" onClick={openOriginal}>
+							<Trans>Open the original workspace</Trans>
+						</Button>
+					)}
 					{openable && move.open && (
 						<Button size="sm" onClick={move.open}>
-							{move.stayed.length > 0 ? (
+							{move.stayed.length > 0 || move.chats?.failed ? (
 								<Trans>Open new workspace</Trans>
 							) : (
 								<Trans>Open</Trans>
@@ -203,6 +233,28 @@ function describe(move: WorkspaceMoveProgress, i18n: I18n): string {
 						"Its chats didn't move and are still in the original workspace. Open the new workspace to see why and try again.",
 				}),
 			);
+	}
+}
+
+function skipReason(reason: string, i18n: I18n): string {
+	switch (reason) {
+		case "unsupported_agent":
+			return i18n._(
+				msg({ message: "This agent doesn’t support chat transfers." }),
+			);
+		case "too_many":
+			return i18n._(msg({ message: "This move reached the chat limit." }));
+		case "moved_away":
+		case "This chat is not in the workspace that moves":
+			return i18n._(msg({ message: "This chat already moved." }));
+		case "failed":
+			return i18n._(
+				msg({ message: "Couldn’t prepare this chat for transfer." }),
+			);
+		case "The chat changed after it was packed":
+			return i18n._(msg({ message: "This chat changed during the move." }));
+		default:
+			return describeMoveError(reason).reason;
 	}
 }
 

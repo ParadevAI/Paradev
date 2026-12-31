@@ -141,6 +141,7 @@ msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {已關閉 # 個聊天}}"
 
 #. placeholder {0}: chats?.failed ?? 0
+#. placeholder {0}: move.chats.failed
 msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
 msgstr "{0, plural, other {# 個聊天無法移動。開啟後再試一次。}}"
 
@@ -7000,6 +7001,9 @@ msgstr "無法發佈留言"
 
 msgid "Couldn't post reply"
 msgstr "無法釋出回覆"
+
+msgid "Couldn’t prepare this chat for transfer."
+msgstr "無法完成此聊天的移轉準備。"
 
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "無法將用量發佈至排行榜。系統會自動重試。"
@@ -22924,6 +22928,9 @@ msgstr "此代理程式無法在雲端工作區中執行"
 msgid "This agent doesn't let you message its subagents."
 msgstr "此代理程式不允許你傳送訊息給其子代理程式。"
 
+msgid "This agent doesn’t support chat transfers."
+msgstr "此代理程式不支援移轉聊天。"
+
 msgid "This agent no longer exists on the selected device (its agents may have been reset). Runs will fail until you pick a new one."
 msgstr "所選裝置上已不存在這個代理程式（它的代理程式可能被重置過）。在你選擇新的代理程式之前，執行都會失敗。"
 
@@ -22970,8 +22977,14 @@ msgstr "此操作無法復原。"
 msgid "This channel is archived"
 msgstr "此頻道已封存"
 
+msgid "This chat already moved."
+msgstr "此聊天已移轉。"
+
 msgid "This chat and new {providerLabel} agents will try {accountLabel} first. Other accounts may be used and billed."
 msgstr "此對話和新的 {providerLabel} 代理程式會先嘗試使用 {accountLabel}，也可能使用其他帳號並向其收費。"
+
+msgid "This chat changed during the move."
+msgstr "移轉期間，此聊天發生了變化。"
 
 msgid "This chat couldn't move here. It is still in the workspace it came from."
 msgstr "無法將此聊天移到這裡。它仍在原本的工作區中。"
@@ -23151,6 +23164,9 @@ msgstr "這個Microsoft租戶已被另一個Paradev組織連線。"
 
 msgid "This model isn't available"
 msgstr "此模型無法使用"
+
+msgid "This move reached the chat limit."
+msgstr "已達單次可移轉的聊天數量上限。"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"

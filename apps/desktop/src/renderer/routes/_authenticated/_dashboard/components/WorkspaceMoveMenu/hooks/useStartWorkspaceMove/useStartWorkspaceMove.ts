@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { useNavigate } from "@tanstack/react-router";
+import type { SkippedMoveChat } from "renderer/routes/_authenticated/_dashboard/utils/groupMoveChats";
 import { useMoveWorkspaceToCloud } from "../../../../hooks/useMoveWorkspaceToCloud";
 import { useMoveWorkspaceToComputer } from "../../../../hooks/useMoveWorkspaceToComputer";
 import type { MovableWorkspace } from "../../../../hooks/useWorkspaceMoveDirections";
@@ -14,7 +15,7 @@ import { navigateToWorkspace } from "../../../../utils/workspace-navigation";
 
 type MoveResult = {
 	toWorkspaceId: string;
-	stayed: string[];
+	stayed: SkippedMoveChat[];
 	terminalHandoff: Promise<TerminalHandoff>;
 	movingTerminals: boolean;
 };
@@ -32,6 +33,7 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		progress.follow(toWorkspaceId, {
 			stayed,
 			open: () => void navigateToWorkspace(toWorkspaceId, navigate),
+			openOriginal: () => void navigateToWorkspace(workspace.id, navigate),
 			terminals: terminalHandoff,
 			terminalsPending: movingTerminals,
 		});

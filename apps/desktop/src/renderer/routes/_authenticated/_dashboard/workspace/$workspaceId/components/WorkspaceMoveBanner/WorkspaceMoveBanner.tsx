@@ -57,11 +57,15 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 	if (move.fromWorkspaceId !== workspaceId) return null;
 	if (inFlight && isMine && trackedHere) return null;
 	if (!inFlight && !destination) return null;
-	if (move.status === "failed" && move.chats.ready === 0) return null;
+	if (move.status === "failed" && (move.chatsOnly || !move.chats.failed))
+		return null;
 	const cancellable = isMine && move.status === "pending" && !destination;
 	const cancel = () =>
 		abandon.mutate({ workspaceMoveId: move.id, error: MOVE_CANCELLED });
-	const count = move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
+	const canRetryChats = isMine && !move.chatsOnly && move.chats.failed > 0;
+	const count =
+		(canRetryChats ? 0 : move.chats.total - move.chats.ready) +
+		(move.chats.skipped ?? 0);
 	let label: ReactNode;
 	if (move.chatsOnly) {
 		label = inFlight ? (
@@ -74,6 +78,26 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 			<Trans>Moving this workspace…</Trans>
 		) : (
 			<Trans>Someone is moving this workspace…</Trans>
+		);
+	} else if (canRetryChats) {
+		label = (
+			<>
+				<Plural
+					value={move.chats.failed}
+					one="# chat could not move. Open it to try again."
+					other="# chats could not move. Open them to try again."
+				/>
+				{count > 0 && (
+					<>
+						{" "}
+						<Plural
+							value={count}
+							one="# chat is still in the original workspace."
+							other="# chats are still in the original workspace."
+						/>
+					</>
+				)}
+			</>
 		);
 	} else if (count === 0) {
 		label = <Trans>This workspace moved</Trans>;
@@ -112,7 +136,7 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 						onClick={() => void navigateToWorkspace(destination, navigate)}
 						className="max-w-full rounded-full bg-accent px-2.5 py-0.5 font-medium hover:bg-accent/70"
 					>
-						{!move.chatsOnly && count > 0 ? (
+						{!move.chatsOnly && (count > 0 || canRetryChats) ? (
 							<Trans>Open new workspace</Trans>
 						) : (
 							<Trans>Open</Trans>

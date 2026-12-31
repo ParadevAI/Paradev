@@ -16,6 +16,7 @@ import { sandboxAccess } from "renderer/routes/_authenticated/utils/sandboxAcces
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 import { seedMovedChat } from "renderer/stores/workspace-creates/seedMovedChat";
 import { abandonWorkspaceMove } from "../../utils/abandonWorkspaceMove";
+import { groupMoveChats } from "../../utils/groupMoveChats";
 import {
 	handOffTerminals,
 	type MovingTerminal,
@@ -214,17 +215,9 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 					}
 					throw error;
 				});
-			const refused = new Set(skipped.map((chat) => chat.chatSessionId));
-			if (leaving.source) {
-				void releaseSourceChats(
-					leaving.source,
-					prepared.chats
-						.map((chat) => chat.chatSessionId)
-						.filter((id) => refused.has(id)),
-				);
-			}
-			for (const chat of prepared.chats) {
-				if (refused.has(chat.chatSessionId)) continue;
+			const { stayed, panes, release } = groupMoveChats(prepared, skipped);
+			if (leaving.source) void releaseSourceChats(leaving.source, release);
+			for (const chat of panes) {
 				seedMovedChat({
 					collections,
 					workspaceId: created.workspaceId,
@@ -263,10 +256,7 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 				: Promise.resolve(skippedTerminals);
 			return {
 				toWorkspaceId: created.workspaceId,
-				stayed: [
-					...prepared.skipped.filter((chat) => chat.reason !== "not_started"),
-					...prepared.chats.filter((chat) => refused.has(chat.chatSessionId)),
-				].map((chat) => chat.title ?? t({ message: "Untitled chat" })),
+				stayed,
 				terminalHandoff,
 				movingTerminals: terminals.length > 0,
 			};

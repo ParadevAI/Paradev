@@ -16,18 +16,25 @@ const meta = {
 					{ workspaceId, anyone: true },
 					{
 						id: "move",
-						isMine: true,
+						isMine: workspaceId !== "viewer",
 						chatsOnly: false,
-						status: workspaceId === "pending" ? "pending" : "ready",
+						status:
+							workspaceId === "failed" || workspaceId === "viewer"
+								? "failed"
+								: workspaceId === "pending"
+									? "pending"
+									: "ready",
 						error: null,
 						fromWorkspaceId: workspaceId,
 						toWorkspaceId: workspaceId === "pending" ? null : "destination",
 						toHostId: null,
 						branch: null,
 						chats: {
-							total: 0,
+							total:
+								workspaceId === "failed" || workspaceId === "viewer" ? 1 : 0,
 							ready: 0,
-							failed: 0,
+							failed:
+								workspaceId === "failed" || workspaceId === "viewer" ? 1 : 0,
 							skipped: workspaceId === "skipped" ? 3 : 0,
 						},
 						createdAt: new Date(),
@@ -60,5 +67,26 @@ export const SkippedChats: Story = {
 		await expect(
 			within(canvasElement).getByRole("button", { name: "Open new workspace" }),
 		).toBeVisible();
+	},
+};
+
+export const FailedTransfer: Story = {
+	args: { workspaceId: "failed" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText(/Open it to try again/)).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Open new workspace" }),
+		).toBeVisible();
+	},
+};
+export const SomeoneElsesMove: Story = {
+	args: { workspaceId: "viewer" },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(/1 chat is still in the original workspace/),
+		).toBeVisible();
+		await expect(canvas.queryByText(/try again/)).toBeNull();
 	},
 };
