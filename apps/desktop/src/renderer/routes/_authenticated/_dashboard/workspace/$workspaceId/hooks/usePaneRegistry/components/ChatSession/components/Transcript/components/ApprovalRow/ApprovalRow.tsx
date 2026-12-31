@@ -79,6 +79,9 @@ export function ApprovalRow({
 			(terminal?.command.trim() ? terminal.command : undefined))
 		: undefined;
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
+	const detail = item.detail?.length
+		? item.detail
+		: tool?.content.filter((entry) => entry.type === "diff");
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons
@@ -190,8 +193,10 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && item.detail && (
-				<ToolContentList itemId={item.id} items={item.detail} />
+			{pending && detail && detail.length > 0 && (
+				<div className="max-h-96 min-w-0 overflow-y-auto">
+					<ToolContentList itemId={item.id} items={detail} />
+				</div>
 			)}
 			{pending && actions}
 		</div>

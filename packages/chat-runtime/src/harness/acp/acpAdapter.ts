@@ -3156,6 +3156,8 @@ export class AcpAdapter implements HarnessAdapter {
 			)
 		)
 			detail.unshift({ type: "text", text: description });
+		const plan = planOfInput(toolCall?.rawInput);
+		if (plan && !detail.length) detail.push({ type: "text", text: plan });
 		const reason = airPermissionReason(request.params);
 		const asking = [...this.main.allToolCalls()].some(
 			(call) => call.status === "running" && call.title === "ask_user_question",
@@ -3868,6 +3870,12 @@ export class AcpAdapter implements HarnessAdapter {
 	private mintId(): string {
 		return (this.options.mintId ?? randomUUID)();
 	}
+}
+
+function planOfInput(rawInput: unknown): string | undefined {
+	if (!rawInput || typeof rawInput !== "object") return undefined;
+	const plan = (rawInput as { plan?: unknown }).plan;
+	return typeof plan === "string" && plan.trim() ? plan.trim() : undefined;
 }
 
 function isClientApprovalMode(modeId: string | undefined): modeId is string {
