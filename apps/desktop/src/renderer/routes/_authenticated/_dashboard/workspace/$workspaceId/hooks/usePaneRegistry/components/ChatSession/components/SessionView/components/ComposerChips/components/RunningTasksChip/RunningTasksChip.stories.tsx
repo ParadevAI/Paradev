@@ -46,7 +46,19 @@ const pane = (canvasElement: HTMLElement) =>
 
 export const Subagents: Story = {};
 
-export const Shells: Story = { args: { kind: "shell", work: work(SHELLS) } };
+export const Shells: Story = {
+	args: { kind: "shell", work: work(SHELLS), onOpen: undefined },
+};
+
+export const OpenShells: Story = {
+	args: { kind: "shell", work: work(SHELLS), onOpen: undefined },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByRole("button"));
+		const dialog = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialog).toBeVisible());
+		expectInsideBox(dialog);
+	},
+};
 
 export const Open: Story = {
 	play: async ({ canvasElement }) => {

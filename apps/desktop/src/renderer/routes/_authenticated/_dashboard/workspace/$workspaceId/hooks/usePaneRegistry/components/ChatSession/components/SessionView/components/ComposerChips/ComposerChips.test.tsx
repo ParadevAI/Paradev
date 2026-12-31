@@ -31,13 +31,14 @@ const chips = (
 	backgroundTasks: BackgroundTask[],
 	onStopTask: (taskId: string) => Promise<void> = async () => {},
 	hiddenSubagents?: ReadonlySet<string>,
+	onOpenSubagent: (taskId: string) => void = () => {},
 ) => (
 	<ComposerChips
 		backgroundTasks={backgroundTasks}
 		hiddenSubagents={hiddenSubagents}
 		liveRefreshKey={0}
 		onMoveToBackground={() => {}}
-		onOpenSubagent={() => {}}
+		onOpenSubagent={onOpenSubagent}
 		onStopTask={onStopTask}
 		runningTurnId={null}
 		sessionId="session"
@@ -113,4 +114,40 @@ test("an earlier background subagent keeps its chip while a foreground one runs"
 	});
 	expect(screen.queryByText("lint")).not.toBeNull();
 	expect(screen.queryByText("review")).toBeNull();
+});
+
+test("a background shell row is plain text, and its stop button is not hidden", () => {
+	render(chips([shell("dev")]));
+	openList();
+	expect(screen.getByText("npm run dev").closest("button")).toBeNull();
+	const stop = screen.getByRole("button", { name: "Stop npm run dev" });
+	expect(stop.parentElement?.classList.contains("hidden")).toBe(false);
+});
+
+test("a background shell row shows move to background only while in use", () => {
+	render(chips([{ ...shell("dev"), canBackground: true }]));
+	openList();
+	const move = screen.getByRole("button", {
+		name: "Move npm run dev to background",
+	});
+	expect(move.classList.contains("hidden")).toBe(true);
+	expect(move.classList.contains("flex")).toBe(false);
+	expect(move.classList.contains("group-hover:flex")).toBe(true);
+	expect(move.classList.contains("group-focus-within:flex")).toBe(true);
+});
+
+test("clicking a subagent row opens that subagent", () => {
+	const opened: string[] = [];
+	render(
+		chips([subagent("review")], undefined, undefined, (taskId) => {
+			opened.push(taskId);
+		}),
+	);
+	act(() => {
+		fireEvent.click(screen.getByRole("button", { name: /Subagents/ }));
+	});
+	act(() => {
+		fireEvent.click(screen.getByText("review"));
+	});
+	expect(opened).toEqual(["review"]);
 });
