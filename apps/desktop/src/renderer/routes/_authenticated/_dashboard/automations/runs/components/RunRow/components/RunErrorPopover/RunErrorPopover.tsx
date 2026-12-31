@@ -52,7 +52,10 @@ export function RunErrorPopover({
 					{reason ? i18n._(reason) : <Trans>Details</Trans>}
 				</button>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-96 space-y-3 text-xs">
+			<PopoverContent
+				align="start"
+				className="max-h-(--radix-popover-content-available-height) w-96 space-y-3 overflow-y-auto text-xs"
+			>
 				<p className="select-text cursor-text whitespace-pre-wrap break-words">
 					{summary}
 				</p>
