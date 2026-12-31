@@ -835,3 +835,10 @@ export function machineSpec(size: MachineSize): {
 	const vcpus = MACHINE_SIZE_VCPUS[size];
 	return { vcpus, memoryGb: vcpus * MEMORY_GB_PER_VCPU };
 }
+
+/** The size a cloud workspace runs at; a row without one runs at the size used before sizes existed. */
+export function workspaceMachineSize(
+	stored: string | null | undefined,
+): MachineSize {
+	return isMachineSize(stored) ? stored : LEGACY_MACHINE_SIZE;
+}

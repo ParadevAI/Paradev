@@ -7014,6 +7014,9 @@ msgstr "Не вдалося опублікувати відповідь"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не вдалося опублікувати дані про використання в рейтингу. Ми автоматично повторимо спробу."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Не вдалося перевести робочий простір у режим сну"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не вдалося під’єднатися до {vendor}. Перевірте підключення до інтернету й спробуйте ще раз."
 
@@ -7061,6 +7064,9 @@ msgstr "Не вдалося перезапустити службу хоста"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Не вдалося перезапустити робочий простір: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Не вдалося перезапустити робочий простір"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
@@ -9154,6 +9160,9 @@ msgstr "Усе з Ultra, а також індивідуальні хмарні �
 
 msgid "Everything moved."
 msgstr "Усе переміщено."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Усе, що в ньому працює, зупиниться. Файли й незакомічені зміни збережуться. Він прокинеться, коли ви його відкриєте."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Усе, що ми збудували поверх примітивів — власні компоненти Paradev, а також"
@@ -12947,6 +12956,9 @@ msgstr "Низький"
 msgid "Low severity"
 msgstr "Низький рівень серйозності"
 
+msgid "Machine"
+msgstr "Машина"
+
 msgid "Machine resources"
 msgstr "Ресурси машини"
 
@@ -14956,8 +14968,8 @@ msgstr "Тут нічого немає."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Поки нічого не встановлено. Запустіть агента пізніше або напишіть скрипт встановлення."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Нічого не запущено. Заархівуйте його й створіть новий."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Нічого не запущено. Спробуйте ще раз або архівуйте його."
 
 msgid "Nothing lives at {pathname}."
 msgstr "За адресою {pathname} нічого немає."
@@ -17457,9 +17469,15 @@ msgstr "Пуш..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Запускайте регулярну роботу за розкладом або за подією. Агенти працюють самостійно, а результат з'являється в робочому просторі для вашого рев'ю."
 
+msgid "Put to sleep"
+msgstr "Перевести в режим сну"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Переведено робочий простір у сплячий режим"
+
+msgid "Put workspace to sleep?"
+msgstr "Перевести робочий простір у режим сну?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22407,6 +22425,9 @@ msgstr "Чат залишиться без змін. Файли, які будь
 msgid "the cloud"
 msgstr "хмара"
 
+msgid "The cloud machine could not be created."
+msgstr "Не вдалося створити хмарну машину."
+
 msgid "The cloud workspace could not start"
 msgstr "Не вдалося запустити хмарний робочий простір"
 
@@ -22617,6 +22638,9 @@ msgstr "Локальна служба хоста не працює, тож ні�
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальна служба хоста щойно запустилася. Під'єднуємося до неї."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Машина запустилася, але робочий простір не відповів вчасно."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Більшість злитих PR від агентів потребують лише рев'ю, без жодної правки людиною."

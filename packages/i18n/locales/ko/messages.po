@@ -7020,6 +7020,9 @@ msgstr "답글을 게시하지 못했습니다"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "리더보드에 사용량을 게시하지 못했습니다. 자동으로 다시 시도합니다."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "워크스페이스를 절전 모드로 전환하지 못했습니다"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor}에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
 
@@ -7067,6 +7070,9 @@ msgstr "호스트 서비스를 다시 시작하지 못했습니다"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "워크스페이스를 다시 시작하지 못했습니다"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
@@ -9160,6 +9166,9 @@ msgstr "Ultra의 모든 기능에 더해 맞춤 클라우드 GB 시간, SSO 및 
 
 msgid "Everything moved."
 msgstr "모두 옮겼습니다."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "실행 중인 모든 작업이 중지됩니다. 파일과 커밋하지 않은 변경 사항은 유지됩니다. 워크스페이스를 열면 절전 모드가 해제됩니다."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "프리미티브 위에 우리가 만든 모든 것 — Paradev 오리지널, 에이전트 UI용"
@@ -12953,6 +12962,9 @@ msgstr "낮음"
 msgid "Low severity"
 msgstr "심각도 낮음"
 
+msgid "Machine"
+msgstr "머신"
+
 msgid "Machine resources"
 msgstr "머신 리소스"
 
@@ -14962,8 +14974,8 @@ msgstr "아무것도 없습니다."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "아직 아무것도 설치되지 않았습니다. 나중에 에이전트를 시작하거나 설치 스크립트를 작성하세요."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "실행 중인 작업이 없습니다. 다시 시도하거나 보관하세요."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}에는 아무것도 없습니다."
@@ -17463,9 +17475,15 @@ msgstr "푸시 중…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "반복되는 작업을 일정이나 이벤트에 맡기세요. 에이전트가 알아서 실행되고 결과는 검토할 수 있도록 워크스페이스에 도착합니다."
 
+msgid "Put to sleep"
+msgstr "절전 모드로 전환"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "워크스페이스 절전 완료"
+
+msgid "Put workspace to sleep?"
+msgstr "워크스페이스를 절전 모드로 전환할까요?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22413,6 +22431,9 @@ msgstr "채팅은 그대로 유지됩니다. 이 턴 이후 누군가 편집한 
 msgid "the cloud"
 msgstr "클라우드"
 
+msgid "The cloud machine could not be created."
+msgstr "클라우드 머신을 만들지 못했습니다."
+
 msgid "The cloud workspace could not start"
 msgstr "클라우드 워크스페이스를 시작할 수 없습니다"
 
@@ -22623,6 +22644,9 @@ msgstr "로컬 호스트 서비스가 실행 중이 아니어서 이 기기에�
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 연결하는 중입니다."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "머신은 시작되었지만 워크스페이스가 제시간에 응답하지 않았습니다."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "머지된 에이전트 PR의 대부분이 사람의 수정 없이 리뷰만으로 끝납니다."
