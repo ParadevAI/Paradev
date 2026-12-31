@@ -5343,6 +5343,9 @@ msgstr "Cloudomgevingen zijn niet inbegrepen in je plan."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloudomgevingen halen je repositories op van GitHub. Verbind deze eerst; dat doe je maar één keer."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloudomgevingen halen je repositories op van GitHub. Installeer eerst de Paradev GitHub App; dat doe je maar één keer."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud-GB-uren per gebruiker per maand"
 
@@ -6518,6 +6521,9 @@ msgstr "Kan presets van de host niet laden"
 
 msgid "Could not load projects"
 msgstr "Kan projecten niet laden"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Repository's konden niet van GitHub worden geladen."
 
 msgid "Could not load repositories."
 msgstr "Repository's konden niet worden geladen."
@@ -14294,9 +14300,6 @@ msgstr "Geen emoji gevonden"
 msgid "No environment variables yet"
 msgstr "Nog geen omgevingsvariabelen"
 
-msgid "No environments available"
-msgstr "Geen omgevingen beschikbaar"
-
 msgid "No environments found."
 msgstr "Geen omgevingen gevonden."
 
@@ -19941,6 +19944,9 @@ msgstr "Kies een organisatie"
 msgid "Select at least one repository"
 msgstr "Selecteer minstens één repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Selecteer maximaal {MAX_ENVIRONMENT_REPOSITORIES} repository's"
+
 msgid "Select base branch…"
 msgstr "Kies basisbranch…"
 
@@ -22738,6 +22744,9 @@ msgstr "De Paradev GitHub-app ziet maar 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "De Paradev GitHub-app ziet nog geen repository's."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "De Paradev GitHub-app kon je repository's niet lezen."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Paradev-hostservice voor {organization} is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."

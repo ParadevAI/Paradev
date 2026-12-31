@@ -5343,6 +5343,9 @@ msgstr "Środowiska w chmurze nie są objęte Twoim planem."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Środowiska w chmurze pobierają Twoje repozytoria z GitHuba. Najpierw je połącz; robisz to tylko raz."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Środowiska w chmurze pobierają Twoje repozytoria z GitHuba. Najpierw zainstaluj aplikację GitHub Paradev; robisz to tylko raz."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-godziny w chmurze na miejsce miesięcznie"
 
@@ -6518,6 +6521,9 @@ msgstr "Nie udało się wczytać presetów z hosta"
 
 msgid "Could not load projects"
 msgstr "Nie udało się wczytać projektów"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Nie udało się wczytać repozytoriów z GitHuba."
 
 msgid "Could not load repositories."
 msgstr "Nie udało się wczytać repozytoriów."
@@ -14294,9 +14300,6 @@ msgstr "Nie znaleziono emoji"
 msgid "No environment variables yet"
 msgstr "Brak zmiennych środowiskowych"
 
-msgid "No environments available"
-msgstr "Brak dostępnych środowisk"
-
 msgid "No environments found."
 msgstr "Nie znaleziono środowisk."
 
@@ -19941,6 +19944,9 @@ msgstr "Wybierz organizację"
 msgid "Select at least one repository"
 msgstr "Wybierz co najmniej jedno repozytorium"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Wybierz maksymalnie {MAX_ENVIRONMENT_REPOSITORIES} repozytoriów"
+
 msgid "Select base branch…"
 msgstr "Wybierz gałąź bazową…"
 
@@ -22738,6 +22744,9 @@ msgstr "Aplikacja Paradev dla GitHuba widzi tylko 1 repozytorium."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Aplikacja Paradev dla GitHuba nie widzi jeszcze żadnych repozytoriów."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Aplikacja Paradev dla GitHuba nie mogła odczytać Twoich repozytoriów."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Usługa hosta Paradev dla {organization} zatrzymała się nieoczekiwanie ({cause}) i nie udało się jej automatycznie uruchomić ponownie."

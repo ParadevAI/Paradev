@@ -5343,6 +5343,9 @@ msgstr "Os ambientes na nuvem não estão incluídos no seu plano."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Ambientes na nuvem obtêm seus repositórios do GitHub. Conecte estes primeiro; você só faz isso uma vez."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Ambientes na nuvem obtêm seus repositórios do GitHub. Instale primeiro o GitHub App do Paradev; você só faz isso uma vez."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-horas na nuvem por assento ao mês"
 
@@ -6518,6 +6521,9 @@ msgstr "Não foi possível carregar os presets do host"
 
 msgid "Could not load projects"
 msgstr "Não foi possível carregar os projetos"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Não foi possível carregar os repositórios do GitHub."
 
 msgid "Could not load repositories."
 msgstr "Não foi possível carregar os repositórios."
@@ -14294,9 +14300,6 @@ msgstr "Nenhum emoji encontrado"
 msgid "No environment variables yet"
 msgstr "Ainda não há variáveis de ambiente"
 
-msgid "No environments available"
-msgstr "Nenhum ambiente disponível"
-
 msgid "No environments found."
 msgstr "Nenhum ambiente encontrado."
 
@@ -19941,6 +19944,9 @@ msgstr "Selecione uma organização"
 msgid "Select at least one repository"
 msgstr "Selecione pelo menos um repositório"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Selecione no máximo {MAX_ENVIRONMENT_REPOSITORIES} repositórios"
+
 msgid "Select base branch…"
 msgstr "Selecionar branch base…"
 
@@ -22738,6 +22744,9 @@ msgstr "O app do GitHub do Paradev só consegue ver 1 repositório."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "O app do GitHub do Paradev ainda não consegue ver nenhum repositório."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "O app do GitHub do Paradev não conseguiu ler seus repositórios."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "O serviço do host do Paradev de {organization} parou inesperadamente ({cause}) e não pôde ser reiniciado automaticamente."

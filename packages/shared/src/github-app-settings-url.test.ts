@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { githubAppSettingsUrl } from "./githubAppSettingsUrl";
+import { githubAppSettingsUrl } from "./github-app-settings-url";
 
 describe("githubAppSettingsUrl", () => {
 	it("points an organization installation at the organization's settings", () => {

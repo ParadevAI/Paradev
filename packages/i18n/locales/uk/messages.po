@@ -5337,6 +5337,9 @@ msgstr "Хмарні середовища не входять у ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу підключіть їх; це потрібно зробити лише один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу встановіть GitHub App Paradev; це потрібно зробити лише один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
 
@@ -6512,6 +6515,9 @@ msgstr "Не вдалося завантажити пресети з хоста"
 
 msgid "Could not load projects"
 msgstr "Не вдалося завантажити проєкти"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Не вдалося завантажити репозиторії з GitHub."
 
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
@@ -14288,9 +14294,6 @@ msgstr "Емодзі не знайдено"
 msgid "No environment variables yet"
 msgstr "Змінних середовища ще немає"
 
-msgid "No environments available"
-msgstr "Немає доступних середовищ"
-
 msgid "No environments found."
 msgstr "Середовищ не знайдено."
 
@@ -19935,6 +19938,9 @@ msgstr "Виберіть організацію"
 msgid "Select at least one repository"
 msgstr "Виберіть принаймні один репозиторій"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Виберіть не більше {MAX_ENVIRONMENT_REPOSITORIES} репозиторіїв"
+
 msgid "Select base branch…"
 msgstr "Виберіть базову гілку…"
 
@@ -22732,6 +22738,9 @@ msgstr "Застосунок Paradev для GitHub бачить лише 1 ре�
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Застосунок Paradev для GitHub поки не бачить жодного репозиторію."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Застосунок Paradev для GitHub не зміг прочитати ваші репозиторії."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."

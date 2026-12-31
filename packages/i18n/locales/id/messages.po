@@ -5343,6 +5343,9 @@ msgstr "Lingkungan cloud tidak termasuk dalam paket Anda."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Environment cloud mengambil repositori Anda dari GitHub. Hubungkan ini dulu; Anda hanya melakukannya sekali."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Environment cloud mengambil repositori Anda dari GitHub. Pasang Paradev GitHub App dulu; Anda hanya melakukannya sekali."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-jam cloud per kursi setiap bulan"
 
@@ -6518,6 +6521,9 @@ msgstr "Tidak bisa memuat preset dari host"
 
 msgid "Could not load projects"
 msgstr "Tidak dapat memuat proyek"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Tidak dapat memuat repositori dari GitHub."
 
 msgid "Could not load repositories."
 msgstr "Tidak dapat memuat repositori."
@@ -14294,9 +14300,6 @@ msgstr "Emoji tidak ditemukan"
 msgid "No environment variables yet"
 msgstr "Belum ada variabel environment"
 
-msgid "No environments available"
-msgstr "Tidak ada environment yang tersedia"
-
 msgid "No environments found."
 msgstr "Environment tidak ditemukan."
 
@@ -19941,6 +19944,9 @@ msgstr "Pilih sebuah organisasi"
 msgid "Select at least one repository"
 msgstr "Pilih setidaknya satu repositori"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Pilih paling banyak {MAX_ENVIRONMENT_REPOSITORIES} repositori"
+
 msgid "Select base branch…"
 msgstr "Pilih branch dasar…"
 
@@ -22738,6 +22744,9 @@ msgstr "Aplikasi GitHub Paradev hanya dapat melihat 1 repositori."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Aplikasi GitHub Paradev belum dapat melihat repositori apa pun."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Aplikasi GitHub Paradev tidak dapat membaca repositori Anda."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Paradev untuk {organization} berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."

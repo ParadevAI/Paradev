@@ -1,6 +1,7 @@
 import type { RouterOutputs } from "@superset/trpc";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth/client";
+import { retryUnlessForbidden } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 
 export type CloudEnvironmentRow = RouterOutputs["environment"]["list"][number];
@@ -20,6 +21,7 @@ export function useCloudEnvironments() {
 	return useQuery({
 		queryKey: getCloudEnvironmentsQueryKey(organizationId),
 		enabled: organizationId !== null,
+		retry: retryUnlessForbidden,
 		queryFn: () =>
 			apiClient.environment.list.query({
 				organizationId: organizationId as string,

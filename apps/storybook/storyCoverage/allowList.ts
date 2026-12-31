@@ -90,6 +90,10 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"A WebView of a published page, which is a network request.",
 	[`${MOBILE_AUTHENTICATED}/pages/[slug]/components/PagePresence`]:
 		"Holds a live presence socket. PresenceAvatars has stories.",
+	[`${MOBILE_AUTHENTICATED}/settings/environments/new/components/EnvironmentLimitNotice`]:
+		"Reads the plan and the auth session. SetupNotice has stories.",
+	[`${MOBILE_AUTHENTICATED}/settings/environments/new/components/NewEnvironmentFlow`]:
+		"Needs the router and tRPC. InstallGithubApp and PickRepositories show its steps.",
 	[`${MOBILE_AUTHENTICATED}/voice/VoiceEntryScreen`]:
 		"Renders no UI. It starts a voice session and leaves.",
 	[`${MOBILE_AUTHENTICATED}/voice/VoiceLayer`]:

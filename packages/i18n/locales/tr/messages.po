@@ -5343,6 +5343,9 @@ msgstr "Bulut ortamları planınıza dahil değil."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce bunları bağlayın; bunu yalnızca bir kez yaparsınız."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce Paradev GitHub App'i kurun; bunu yalnızca bir kez yaparsınız."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Koltuk başına aylık bulut GB-saat"
 
@@ -6518,6 +6521,9 @@ msgstr "Host'tan hazır ayarlar yüklenemedi"
 
 msgid "Could not load projects"
 msgstr "Projeler yüklenemedi"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Depolar GitHub'dan yüklenemedi."
 
 msgid "Could not load repositories."
 msgstr "Depolar yüklenemedi."
@@ -14294,9 +14300,6 @@ msgstr "Emoji bulunamadı"
 msgid "No environment variables yet"
 msgstr "Henüz ortam değişkeni yok"
 
-msgid "No environments available"
-msgstr "Kullanılabilir ortam yok"
-
 msgid "No environments found."
 msgstr "Ortam bulunamadı."
 
@@ -19941,6 +19944,9 @@ msgstr "Bir kuruluş seçin"
 msgid "Select at least one repository"
 msgstr "En az bir depo seçin"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "En fazla {MAX_ENVIRONMENT_REPOSITORIES} depo seçin"
+
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
 
@@ -22738,6 +22744,9 @@ msgstr "Paradev GitHub uygulaması yalnızca 1 depo görebiliyor."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub uygulaması henüz hiç depo göremiyor."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub uygulaması depolarınızı okuyamadı."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."

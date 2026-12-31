@@ -144,6 +144,10 @@
 			"types": "./src/public-env.ts",
 			"default": "./src/public-env.ts"
 		},
+		"./environment-setup-prompt": {
+			"types": "./src/environment-setup-prompt.ts",
+			"default": "./src/environment-setup-prompt.ts"
+		},
 		"./environment-secrets": {
 			"types": "./src/environment-secrets.ts",
 			"default": "./src/environment-secrets.ts"
@@ -587,6 +591,10 @@
 		"./host-version": {
 			"types": "./src/host-version.ts",
 			"default": "./src/host-version.ts"
+		},
+		"./github-app-settings-url": {
+			"types": "./src/github-app-settings-url.ts",
+			"default": "./src/github-app-settings-url.ts"
 		},
 		"./github-remote": {
 			"types": "./src/github-remote.ts",

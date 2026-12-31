@@ -5343,6 +5343,9 @@ msgstr "您的方案不包含雲端環境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先連結這些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先安裝 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月雲端 GB 小時"
 
@@ -6518,6 +6521,9 @@ msgstr "無法從主機載入預設"
 
 msgid "Could not load projects"
 msgstr "無法載入專案"
+
+msgid "Could not load repositories from GitHub."
+msgstr "無法從 GitHub 載入儲存庫。"
 
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
@@ -14294,9 +14300,6 @@ msgstr "未找到表情"
 msgid "No environment variables yet"
 msgstr "尚無環境變數"
 
-msgid "No environments available"
-msgstr "沒有可用的環境"
-
 msgid "No environments found."
 msgstr "找不到環境。"
 
@@ -19941,6 +19944,9 @@ msgstr "選擇一個組織"
 msgid "Select at least one repository"
 msgstr "請至少選擇一個儲存庫"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多選擇 {MAX_ENVIRONMENT_REPOSITORIES} 個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -22738,6 +22744,9 @@ msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 應用程式無法讀取你的儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"

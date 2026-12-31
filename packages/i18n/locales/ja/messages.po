@@ -5343,6 +5343,9 @@ msgstr "クラウド環境はご利用のプランに含まれていません。
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まずこれらを接続してください。一度だけで済みます。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まず Paradev GitHub App をインストールしてください。一度だけで済みます。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "1席あたりの毎月のクラウド GB 時間"
 
@@ -6518,6 +6521,9 @@ msgstr "ホストからプリセットを読み込めませんでした"
 
 msgid "Could not load projects"
 msgstr "プロジェクトを読み込めませんでした"
+
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub からリポジトリを読み込めませんでした。"
 
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
@@ -14294,9 +14300,6 @@ msgstr "絵文字が見つかりません"
 msgid "No environment variables yet"
 msgstr "環境変数はまだありません"
 
-msgid "No environments available"
-msgstr "利用可能な環境はありません"
-
 msgid "No environments found."
 msgstr "環境が見つかりません。"
 
@@ -19941,6 +19944,9 @@ msgstr "組織を選択"
 msgid "Select at least one repository"
 msgstr "リポジトリを 1 つ以上選択してください"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "選択できるリポジトリは {MAX_ENVIRONMENT_REPOSITORIES} 個までです"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
@@ -22738,6 +22744,9 @@ msgstr "Paradev GitHub アプリが参照できるリポジトリは 1 件だけ
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub アプリが参照できるリポジトリはまだありません。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub アプリがリポジトリを読み取れませんでした。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のParadevホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"

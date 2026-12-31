@@ -5343,6 +5343,9 @@ msgstr "Gói của bạn không bao gồm môi trường đám mây."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Environment đám mây lấy các repository của bạn từ GitHub. Hãy kết nối những thứ này trước; bạn chỉ làm một lần."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Environment đám mây lấy các repository của bạn từ GitHub. Hãy cài Paradev GitHub App trước; bạn chỉ làm một lần."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
@@ -6518,6 +6521,9 @@ msgstr "Không thể tải preset từ host"
 
 msgid "Could not load projects"
 msgstr "Không thể tải dự án"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Không tải được repository từ GitHub."
 
 msgid "Could not load repositories."
 msgstr "Không tải được kho mã."
@@ -14294,9 +14300,6 @@ msgstr "Không tìm thấy emoji"
 msgid "No environment variables yet"
 msgstr "Chưa có biến môi trường nào"
 
-msgid "No environments available"
-msgstr "Không có environment nào"
-
 msgid "No environments found."
 msgstr "Không tìm thấy environment nào."
 
@@ -19941,6 +19944,9 @@ msgstr "Chọn một tổ chức"
 msgid "Select at least one repository"
 msgstr "Chọn ít nhất một repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Chọn tối đa {MAX_ENVIRONMENT_REPOSITORIES} repository"
+
 msgid "Select base branch…"
 msgstr "Chọn nhánh gốc…"
 
@@ -22738,6 +22744,9 @@ msgstr "Ứng dụng GitHub của Paradev chỉ thấy 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Ứng dụng GitHub của Paradev chưa thấy repository nào."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Ứng dụng GitHub của Paradev không đọc được repository của bạn."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Paradev cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."

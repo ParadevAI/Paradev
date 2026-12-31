@@ -5343,6 +5343,9 @@ msgstr "Облачные окружения не входят в ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала подключите их; это нужно сделать один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала установите GitHub App Paradev; это нужно сделать один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Облачные ГБ-часы на место в месяц"
 
@@ -6518,6 +6521,9 @@ msgstr "Не удалось загрузить пресеты с хоста"
 
 msgid "Could not load projects"
 msgstr "Не удалось загрузить проекты"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Не удалось загрузить репозитории с GitHub."
 
 msgid "Could not load repositories."
 msgstr "Не удалось загрузить репозитории."
@@ -14294,9 +14300,6 @@ msgstr "Эмодзи не найдены"
 msgid "No environment variables yet"
 msgstr "Переменных окружения пока нет"
 
-msgid "No environments available"
-msgstr "Нет доступных окружений"
-
 msgid "No environments found."
 msgstr "Окружения не найдены."
 
@@ -19941,6 +19944,9 @@ msgstr "Выберите организацию"
 msgid "Select at least one repository"
 msgstr "Выберите хотя бы один репозиторий"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Выберите не более {MAX_ENVIRONMENT_REPOSITORIES} репозиториев"
+
 msgid "Select base branch…"
 msgstr "Выберите базовую ветку…"
 
@@ -22738,6 +22744,9 @@ msgstr "Приложение Paradev для GitHub видит только 1 р�
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Приложение Paradev для GitHub пока не видит ни одного репозитория."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Приложение Paradev для GitHub не смогло прочитать ваши репозитории."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."

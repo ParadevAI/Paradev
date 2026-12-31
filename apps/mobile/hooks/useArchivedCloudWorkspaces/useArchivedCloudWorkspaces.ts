@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useSession } from "@/lib/auth/client";
+import { retryUnlessForbidden } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import { withPendingCloudMoves } from "../useCloudWorkspaceActions/pendingCloudMoves";
 import type { CloudWorkspaceRow } from "../useCloudWorkspaces";
@@ -37,9 +38,7 @@ export function useArchivedCloudWorkspaces({
 		queryKey: getArchivedCloudWorkspacesQueryKey(organizationId),
 		enabled: enabled && organizationId !== null,
 		networkMode: "always" as const,
-		retry: (count, error) =>
-			!(error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") &&
-			count < 2,
+		retry: retryUnlessForbidden,
 		select: reviveCloudWorkspaceRows,
 		queryFn: async (): Promise<CloudWorkspaceRow[]> => {
 			if (!organizationId) return NO_ROWS;
