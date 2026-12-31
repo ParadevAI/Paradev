@@ -1,7 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { acpStartModes } from "@superset/chat/core";
 import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
-import { draftText } from "@superset/chat-ui/PromptInput";
+import {
+	draftText,
+	type PromptInputSubmitPayload,
+} from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
 	getAgentModeSupport,
@@ -102,6 +105,7 @@ import { useBaseBranchReset } from "./hooks/useBaseBranchReset";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
+import { useLaunchPlanCommand } from "./hooks/useLaunchPlanCommand";
 import { useLaunchSelection } from "./hooks/useLaunchSelection";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
@@ -125,6 +129,7 @@ import {
 
 const NO_HIDDEN_MODES: ReadonlySet<string> = new Set();
 const DIRECT_MODE_ID = "direct";
+const PLAN_MODE_ID = "plan";
 
 const SAMPLE_PROMPT_COUNT = 3;
 
@@ -674,8 +679,16 @@ export function NewWorkspaceScreen({
 		MODE_STORAGE_KEY,
 		pickerModes ? selectedPresetId : null,
 	);
-	const selectedMode =
-		savedMode && validModeIds?.includes(savedMode) ? savedMode : null;
+	const launchPlan = useLaunchPlanCommand({
+		available:
+			startModes?.modes.some((mode) => mode.id === PLAN_MODE_ID) ?? false,
+		scope: `${resetKey}:${selectedPresetId}`,
+	});
+	const selectedMode = launchPlan.planning
+		? PLAN_MODE_ID
+		: savedMode && validModeIds?.includes(savedMode)
+			? savedMode
+			: null;
 	const modeForLaunch = pickerModes ? selectedMode : null;
 	const launchOptions = useMemo(
 		() =>
@@ -1317,6 +1330,16 @@ export function NewWorkspaceScreen({
 			)}
 		</>
 	);
+	const runTypedCommand = launchPlan.runTyped;
+	const submitPrompt = useCallback(
+		({ text }: PromptInputSubmitPayload) => {
+			const typed = runTypedCommand(text);
+			if (typed === "ran") return;
+			if (typed === "not-command") handleSubmit();
+			return false;
+		},
+		[handleSubmit, runTypedCommand],
+	);
 	const modePicker = pickerModes && (
 		<ModePicker
 			currentModeId={
@@ -1324,13 +1347,14 @@ export function NewWorkspaceScreen({
 			}
 			hiddenModeIds={startModes ? undefined : NO_HIDDEN_MODES}
 			modes={pickerModes}
-			onSelect={(modeId) =>
+			onSelect={(modeId) => {
+				launchPlan.setPlanning(false);
 				setSelectedMode(
 					modeId === DIRECT_MODE_ID || modeId === startModes?.defaultModeId
 						? null
 						: modeId,
-				)
-			}
+				);
+			}}
 		/>
 	);
 	const setupButton = needsSetup && (
@@ -1423,10 +1447,8 @@ export function NewWorkspaceScreen({
 									promptAttachments: attachments,
 								})
 							}
-							onSubmit={() => {
-								handleSubmit();
-								return false;
-							}}
+							onSubmit={submitPrompt}
+							commands={launchPlan.commands}
 							mentionProviders={mentionProviders}
 							pending={isStarting}
 							placeholder={t({ message: "Do anything in Paradev" })}
@@ -1523,10 +1545,8 @@ export function NewWorkspaceScreen({
 								promptAttachments: attachments,
 							})
 						}
-						onSubmit={() => {
-							handleSubmit();
-							return false;
-						}}
+						onSubmit={submitPrompt}
+						commands={launchPlan.commands}
 						mentionProviders={mentionProviders}
 						pending={isStarting}
 						placeholder={promptPlaceholder}
