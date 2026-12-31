@@ -71,10 +71,7 @@ export function CommandBox({
 				className="p-2.5 active:opacity-60"
 				hitSlop={8}
 				onPress={() =>
-					void Clipboard.setStringAsync(command).then(
-						() => setCopied(true),
-						() => {},
-					)
+					void Clipboard.setStringAsync(command).then(setCopied, () => {})
 				}
 			>
 				<Icon
