@@ -94,7 +94,6 @@ const CLI_ONLY = new Set([
 	"scripts edit",
 	"scripts list",
 	"sessions open",
-	"sessions questions",
 	"settings get",
 	"settings list",
 	"settings reset",

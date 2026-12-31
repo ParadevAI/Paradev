@@ -2915,24 +2915,6 @@ describe("AcpAdapter", () => {
 		return { agent, adapter, events, requestId, latest, turns, answer };
 	}
 
-	it("withdraws only the agent's own optional question without attributing a reply to the user", async () => {
-		const { agent, adapter, requestId, latest } = await openQuestion(1);
-		const id = latest()?.id ?? "";
-		const permission = agent.requestPermission("sess-1", "tc-1");
-		await flush();
-		expect(adapter.optionalQuestions()).toEqual([
-			{ id, title: "Which database?" },
-		]);
-		expect(adapter.withdrawQuestion(latest()?.id ?? "")).toBe(false);
-		expect(adapter.withdrawQuestion(id)).toBe(true);
-		expect(adapter.withdrawQuestion(id)).toBe(false);
-		await flush();
-		expect(agent.responseTo(permission)).toBeUndefined();
-		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
-		expect(latest()).toMatchObject({ id, status: "stale" });
-		await adapter.dispose();
-	});
-
 	it("leaves only the new turn's questions after a successful follow-up", async () => {
 		const { agent, adapter, requestId, events } = await openQuestion(1);
 		agent.releasePrompts("end_turn");
@@ -2947,9 +2929,14 @@ describe("AcpAdapter", () => {
 		await flush();
 		agent.releasePrompts("end_turn");
 		await flush();
-		expect(adapter.optionalQuestions().map((q) => q.title)).toEqual([
-			"Which project?",
-		]);
+		expect(
+			itemsOf(events)
+				.filter(
+					(item) =>
+						item.kind === "approval_request" && item.title === "Which project?",
+				)
+				.at(-1),
+		).toMatchObject({ status: "pending" });
 		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
 		expect(agent.responseTo(9003)).toBeUndefined();
 		await adapter.dispose();
@@ -2991,7 +2978,7 @@ describe("AcpAdapter", () => {
 	});
 
 	it("keeps sibling questions when a late answer starts a new turn", async () => {
-		const { agent, adapter, answer } = await openQuestion(1);
+		const { agent, adapter, answer, requestId } = await openQuestion(1);
 		agent.requestElicitation(
 			{
 				_meta: { codex: { delivery: "async" } },
@@ -3006,9 +2993,8 @@ describe("AcpAdapter", () => {
 		await flush();
 		agent.releasePrompts("end_turn");
 		await flush();
-		expect(adapter.optionalQuestions().map((q) => q.title)).toEqual([
-			"Which database?",
-		]);
+		expect(agent.responseTo(9003)?.result).toEqual({ action: "cancel" });
+		expect(agent.responseTo(requestId)).toBeUndefined();
 		await adapter.dispose();
 	});
 

@@ -110,45 +110,6 @@ export const sessionsRouter = router({
 				before: input.before,
 			});
 		}),
-	questions: protectedProcedure
-		.input(
-			z
-				.object({
-					workspaceId: z.string().uuid(),
-					terminalId: z.string().min(1),
-					withdraw: z.string().min(1).optional(),
-				})
-				.strict(),
-		)
-		.mutation(({ ctx, input }) => {
-			const binding = ctx.terminalAgentStore.getChat(input.terminalId);
-			if (!binding?.chatSessionId || binding.workspaceId !== input.workspaceId)
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "No chat in this terminal.",
-				});
-			const { chat } = requireChatSession(
-				ctx,
-				input.workspaceId,
-				binding.chatSessionId,
-			);
-			const session = chat.live.get(binding.chatSessionId);
-			if (
-				!session ||
-				session.terminalId !== input.terminalId ||
-				session.state.status === "dead"
-			)
-				throw new TRPCError({
-					code: "CONFLICT",
-					message: "This chat is no longer live.",
-				});
-			if (input.withdraw && !session.withdrawQuestion(input.withdraw))
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: "No open optional question with this ID.",
-				});
-			return { questions: session.optionalQuestions() };
-		}),
 	send: protectedProcedure
 		.input(
 			sessionInput.extend({

@@ -70,8 +70,6 @@ export interface HarnessAdapter {
 	canSteer?(): boolean;
 	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
 	steer?(content: UserContent[]): Promise<boolean>;
-	optionalQuestions?(): { id: string; title: string }[];
-	withdrawQuestion?(id: string): boolean;
 	respondToApproval(approvalId: string, decision: Decision): void;
 	/** Resolves false when the agent refused the mode. */
 	setMode(modeId: string): Promise<boolean>;

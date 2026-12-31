@@ -249,7 +249,7 @@ type AcpStateUpdate = z.infer<typeof acpStateUpdateSchema>;
 type AgentError = { code?: number | undefined; data?: unknown };
 
 type V2Turn = {
-	priorQuestionIds: string[];
+	priorQuestions: PendingApproval[];
 	id: string;
 	inserted: boolean;
 	idle?: AcpStateUpdate & { seq: number };
@@ -930,32 +930,6 @@ export class AcpAdapter implements HarnessAdapter {
 			this.currentTurn.status === "running"
 		)
 			client.notify("session/cancel", { sessionId });
-	}
-
-	optionalQuestions() {
-		return [...this.pendingApprovals.values()].flatMap(({ item }) =>
-			!item.parentItemId && !isBlockingApproval(item)
-				? [{ id: item.id, title: item.title }]
-				: [],
-		);
-	}
-
-	withdrawQuestion(id: string): boolean {
-		const pending = this.pendingApprovals.get(id);
-		if (
-			!pending ||
-			pending.item.parentItemId ||
-			isBlockingApproval(pending.item)
-		)
-			return false;
-		// Codex turns a normal cancel or decline into a message attributed to the user.
-		this.client?.respondWithError(
-			pending.requestId,
-			-32800,
-			"Question withdrawn",
-		);
-		this.dropCancelledRequest({ requestId: pending.requestId });
-		return true;
 	}
 
 	respondToApproval(approvalId: string, requested: Decision): void {
@@ -1853,19 +1827,17 @@ export class AcpAdapter implements HarnessAdapter {
 			if (this.heldTurnId !== turnId || this.dead || this.disposed) return;
 			this.heldTurnId = null;
 			this.resetTurnEvidence();
-			const priorQuestionIds = answeringQuestion
+			const priorQuestions = answeringQuestion
 				? []
-				: this.optionalQuestions().map(({ id }) => id);
-			if (v2) this.v2Turn = { id: turnId, inserted: false, priorQuestionIds };
+				: [...this.pendingApprovals.values()].filter(
+						({ item }) => !item.parentItemId && !isBlockingApproval(item),
+					);
+			if (v2) this.v2Turn = { id: turnId, inserted: false, priorQuestions };
 			const response = await client.request("session/prompt", {
 				sessionId,
 				prompt,
 			});
 			const parsed = acpPromptResponseSchema.safeParse(response).data;
-			const failure =
-				parsed?.stopReason === "end_turn" && !parsed.usage
-					? this.failureFromReply()
-					: undefined;
 			if (
 				v2 &&
 				parsed?.messageId !== undefined &&
@@ -1875,12 +1847,16 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
 			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
 			else
 				this.finishTurn(
 					turnId,
 					parsed?.stopReason,
-					parsed ? priorQuestionIds : [],
+					parsed ? priorQuestions : [],
 					parsed?.usage,
 				);
 		} catch (error) {
@@ -1947,11 +1923,11 @@ export class AcpAdapter implements HarnessAdapter {
 		this.resetTurnEvidence();
 		this.emitTurn({ id, status: "running", startedAtMs: this.now() });
 		this.emitSession({ status: this.statusAfterApprovals() });
-		this.v2Turn = { id, inserted: true, priorQuestionIds: [] };
+		this.v2Turn = { id, inserted: true, priorQuestions: [] };
 	}
 
 	private endV2Turn(
-		{ id: turnId, priorQuestionIds }: V2Turn,
+		{ id: turnId, priorQuestions }: V2Turn,
 		idle: AcpStateUpdate,
 	): void {
 		this.v2Turn = null;
@@ -1963,19 +1939,27 @@ export class AcpAdapter implements HarnessAdapter {
 				),
 				idle.error ?? undefined,
 			);
-		else
-			this.finishTurn(turnId, idle.stopReason ?? undefined, priorQuestionIds);
+		else this.finishTurn(turnId, idle.stopReason ?? undefined, priorQuestions);
 	}
 
 	private finishTurn(
 		turnId: string,
 		stopReason: string | undefined,
-		priorQuestionIds: string[],
+		priorQuestions: PendingApproval[],
 		usage?: AcpPromptUsage,
 	): void {
 		const completed = stopReason === "end_turn" || stopReason === undefined;
 		if (completed) {
-			for (const id of priorQuestionIds) this.withdrawQuestion(id);
+			for (const question of priorQuestions) {
+				if (this.pendingApprovals.get(question.item.id) !== question) continue;
+				// Codex attributes a normal cancel or decline to the user.
+				this.client?.respondWithError(
+					question.requestId,
+					-32800,
+					"Question superseded",
+				);
+				this.dropCancelledRequest({ requestId: question.requestId });
+			}
 		}
 		this.endCompactions();
 		this.picksBeforeContextReset = null;
