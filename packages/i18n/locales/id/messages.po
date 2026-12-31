@@ -5044,6 +5044,9 @@ msgstr "Bersihkan daftar"
 msgid "Clear notice preview"
 msgstr "Hapus pratinjau pemberitahuan"
 
+msgid "Clear queued messages?"
+msgstr "Hapus pesan dalam antrean?"
+
 msgid "Clear search"
 msgstr "Bersihkan pencarian"
 
@@ -6482,8 +6485,8 @@ msgstr "Tidak dapat memuat penagihan."
 msgid "Could not load branches"
 msgstr "Tidak dapat memuat branch"
 
-msgid "Could not load chats"
-msgstr "Tidak dapat memuat obrolan"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Tidak dapat memuat obrolan dari {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
@@ -22326,6 +22329,9 @@ msgstr "organisasi aktif"
 msgid "The address is unreachable"
 msgstr "Alamatnya tidak bisa dijangkau"
 
+msgid "The agent already has this message."
+msgstr "Agen sudah menerima pesan ini."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agen mengklik dan mengetik di panel yang sama untuk menguji perubahan. Anda bisa melihatnya."
 
@@ -22361,6 +22367,9 @@ msgstr "Agen memakai skill dan tool-nya. Issue-nya masuk ke Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agen yang memantau halaman membaca setiap komentar. Agen memperbarui halaman dan membalas di utas."
+
+msgid "The agent will not get them."
+msgstr "Agen tidak akan menerimanya."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Aplikasi berada di {appVersion} tetapi terhubung ke layanan host yang dimulai oleh hal lain, kemungkinan CLI lama atau build Paradev lain. Memulai ulang akan menggantinya dengan salinan dari aplikasi ini."

@@ -14,6 +14,7 @@ import {
 	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
+	promptNotQueuedMessage,
 	type SessionState,
 	sessionFailureKind,
 	sessionStateSchema,
@@ -1383,7 +1384,7 @@ export class LiveSession {
 
 	private requireQueuedIndex(itemId: string): number {
 		const index = this.queue.findIndex((pending) => pending.item.id === itemId);
-		if (index === -1) throw new Error(`prompt ${itemId} is not queued`);
+		if (index === -1) throw new Error(promptNotQueuedMessage(itemId));
 		return index;
 	}
 

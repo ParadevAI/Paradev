@@ -8,6 +8,7 @@ import {
 	resolveAgentBinary,
 } from "@superset/agent-setup/agent-binary";
 import { getBinDir } from "@superset/agent-setup/paths";
+import { agentNotFoundMessage } from "@superset/chat/protocol";
 import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { UNGATED_VERSION } from "./acpCatalogue";
 
@@ -110,7 +111,7 @@ export function agentCliUnsupported(options: {
 		const command = options.install ?? options.upgrade;
 		const install = command ? ` Install with: ${command}` : "";
 		return (
-			`${options.binary} was not found, so this chat cannot start. Install` +
+			`${agentNotFoundMessage(options.binary)} Install` +
 			` ${options.binary}${wanted} and make sure it is on your PATH.${install}`
 		);
 	}

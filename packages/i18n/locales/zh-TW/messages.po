@@ -5044,6 +5044,9 @@ msgstr "清空列表"
 msgid "Clear notice preview"
 msgstr "清除通知預覽"
 
+msgid "Clear queued messages?"
+msgstr "清除佇列中的訊息？"
+
 msgid "Clear search"
 msgstr "清除搜尋"
 
@@ -6482,8 +6485,8 @@ msgstr "無法載入帳單。"
 msgid "Could not load branches"
 msgstr "無法載入分支"
 
-msgid "Could not load chats"
-msgstr "無法載入聊天"
+msgid "Could not load chats from {failedAgents}."
+msgstr "無法載入 {failedAgents} 的聊天。"
 
 msgid "Could not load environments"
 msgstr "無法載入環境"
@@ -22326,6 +22329,9 @@ msgstr "目前組織"
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
 
+msgid "The agent already has this message."
+msgstr "代理程式已收到這則訊息。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
 
@@ -22361,6 +22367,9 @@ msgstr "代理程式使用其技能和工具，問題會出現在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "關注該頁面的代理程式會讀取每則留言，更新頁面並在討論串中回覆。"
+
+msgid "The agent will not get them."
+msgstr "代理程式不會收到這些訊息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "應用程式版本為 {appVersion}，但連接的是由其他程式（可能是舊版 CLI 或另一個 Paradev 版本）啟動的主機服務。重新啟動會將其替換為此應用程式自帶的副本。"

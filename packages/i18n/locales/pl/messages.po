@@ -5044,6 +5044,9 @@ msgstr "Wyczyść listę"
 msgid "Clear notice preview"
 msgstr "Wyczyść podgląd powiadomienia"
 
+msgid "Clear queued messages?"
+msgstr "Wyczyścić wiadomości w kolejce?"
+
 msgid "Clear search"
 msgstr "Wyczyść wyszukiwanie"
 
@@ -6482,8 +6485,8 @@ msgstr "Nie udało się wczytać rozliczeń."
 msgid "Could not load branches"
 msgstr "Nie udało się wczytać gałęzi"
 
-msgid "Could not load chats"
-msgstr "Nie udało się wczytać czatów"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Nie udało się wczytać czatów z: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Nie udało się wczytać środowisk"
@@ -22326,6 +22329,9 @@ msgstr "aktywnej organizacji"
 msgid "The address is unreachable"
 msgstr "Adres jest nieosiągalny"
 
+msgid "The agent already has this message."
+msgstr "Agent ma już tę wiadomość."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent klika i pisze w tym samym panelu, aby przetestować zmianę. Ty to obserwujesz."
 
@@ -22361,6 +22367,9 @@ msgstr "Agent korzysta ze swoich umiejętności i narzędzi. Zgłoszenie trafia 
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agent, który obserwuje stronę, czyta każdy komentarz. Aktualizuje stronę i odpowiada w wątku."
+
+msgid "The agent will not get them."
+msgstr "Agent ich nie otrzyma."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Aplikacja jest w wersji {appVersion}, ale podłączona do usługi hosta uruchomionej przez coś innego, prawdopodobnie starszą CLI lub inną kompilację Paradev. Ponowne uruchomienie zastąpi ją kopią z tej aplikacji."

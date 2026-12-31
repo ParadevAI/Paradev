@@ -1377,6 +1377,8 @@ export function WorkspaceScreen() {
 	headerActions.current = {
 		pickTerminal,
 		newSession: openAddMenu,
+		resumeChat: () =>
+			router.push(`/(authenticated)/workspace/${id}/new-session?resume=1`),
 		launchSession: (config) =>
 			void launchSession(config).then((launched) => {
 				if (!launched) return;
