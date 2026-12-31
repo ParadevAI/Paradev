@@ -617,9 +617,10 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The user picked Full access, which the agent runs as one of `fullAccessOverModeIds`. */
 	private fullAccessPicked = false;
 	private agentModeIds: readonly string[] = [];
-	/** The mode before the mode requests that have no answer yet. A rejected request goes back to it. */
+	/** The last mode that the agent took or reported. */
 	private settledModeId: string | undefined;
-	private modeRequests = 0;
+	/** The modes of the requests that have no answer yet, oldest first. */
+	private pendingModeIds: string[] = [];
 	private replanning = false;
 	/** The mode a replan left, while the session stays in the plan mode it entered. */
 	private replannedFrom: string | null = null;
@@ -988,8 +989,11 @@ export class AcpAdapter implements HarnessAdapter {
 		this.pickMode(modeId);
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
-		if (this.modeRequests === 0) this.settledModeId = previous;
-		this.modeRequests += 1;
+		if (this.pendingModeIds.length === 0) this.settledModeId = previous;
+		this.pendingModeIds.push(modeId);
+		const answered = () => {
+			this.pendingModeIds.splice(this.pendingModeIds.indexOf(modeId), 1);
+		};
 		if (this.fullAccessPicked && previous !== PLAN_MODE_ID)
 			this.grantPendingPermissions();
 		const pending =
@@ -997,27 +1001,26 @@ export class AcpAdapter implements HarnessAdapter {
 				? this.replan(previous)
 				: this.requestMode(this.agentModeId(modeId));
 		this.trackSelection(pending);
-		void pending
-			.then(
-				() => {
-					this.settledModeId = modeId;
-				},
-				(error: Error) => {
-					if (error instanceof AcpTimeoutError) {
-						this.emitNotice("error", unconfirmedSelectionMessage(error));
-						return;
-					}
-					const settled = this.settledModeId;
-					if (settled && this.modeId === modeId) {
-						this.pickMode(settled);
-						this.emitSession({ modeId: settled });
-					}
-					this.emitNotice("error", error.message);
-				},
-			)
-			.finally(() => {
-				this.modeRequests -= 1;
-			});
+		void pending.then(
+			() => {
+				answered();
+				this.settledModeId = modeId;
+			},
+			(error: Error) => {
+				answered();
+				if (error instanceof AcpTimeoutError) {
+					this.emitNotice("error", unconfirmedSelectionMessage(error));
+					return;
+				}
+				// An earlier request with no answer yet is the pick that stands.
+				const restored = this.pendingModeIds.at(-1) ?? this.settledModeId;
+				if (restored && this.modeId === modeId) {
+					this.pickMode(restored);
+					this.emitSession({ modeId: restored });
+				}
+				this.emitNotice("error", error.message);
+			},
+		);
 		return pending.then(
 			() => true,
 			() => false,
@@ -2174,6 +2177,7 @@ export class AcpAdapter implements HarnessAdapter {
 				if (update.data.currentModeId && !this.options.clientApprovalModes) {
 					const previous = this.modeId;
 					this.emitSession({ modeId: update.data.currentModeId });
+					this.settledModeId = this.modeId;
 					this.replanAfterAgent(previous);
 				}
 				return;
@@ -2922,6 +2926,7 @@ export class AcpAdapter implements HarnessAdapter {
 					}
 				: {}),
 		});
+		if (mode?.currentValue) this.settledModeId = this.modeId;
 		this.replanAfterAgent(previousModeId);
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);

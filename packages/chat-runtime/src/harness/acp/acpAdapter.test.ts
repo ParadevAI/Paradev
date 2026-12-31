@@ -4340,6 +4340,64 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("takes an earlier mode change that the agent accepts after it rejects a later one", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.holdSelections = true;
+		agent.rejectModes.add("accept-edits");
+		const earlier = adapter.setMode("default");
+		await adapter.setMode("accept-edits");
+		agent.releaseSelections();
+		await earlier;
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("default");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
+	it("goes back to the mode the agent reported between two mode changes it rejects", async () => {
+		const agent = agentWithoutFullAccess([
+			"default",
+			"accept-edits",
+			"auto",
+			"plan",
+		]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		const first = adapter.setMode("default");
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		const second = adapter.setMode("accept-edits");
+		await Promise.all([first, second]);
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("plan");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
 	it("keeps Full access when the agent rejects a change of its mode option", async () => {
 		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
 		const { adapter, events } = startAdapter(
