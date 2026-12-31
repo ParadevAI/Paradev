@@ -123,6 +123,8 @@ const client = new Paradev({
 
 The client retries automatically on network errors and 429/5xx responses.
 
+Calls that add something each time (`tasks.create`, `workspaces.create`, `agents.create`, `terminals.create` and `terminals.send`) are not retried after a timeout, a dropped connection or a 5xx, because the first request may have worked. Check with the matching `list` or `read` call before you send one again.
+
 ## Handling errors
 
 The SDK throws typed errors for any non-success response:

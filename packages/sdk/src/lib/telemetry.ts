@@ -32,6 +32,11 @@ export type TelemetryRuntime =
 export interface TRPCCall {
 	method: string;
 	procedure: string;
+	/**
+	 * Each run adds something (a workspace, an agent, a prompt), so the client
+	 * must not repeat a request that the server may have handled.
+	 */
+	runsOnce?: true;
 }
 
 export interface MethodCalledEvent {

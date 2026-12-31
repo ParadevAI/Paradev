@@ -7,6 +7,8 @@ import type { HTTPMethod, MergedRequestInit } from "./types";
 export type FinalRequestOptions = RequestOptions & {
 	method: HTTPMethod;
 	path: string;
+	/** Retry only when the server did not handle the request. Set by the resource, not the caller. */
+	runsOnce?: boolean;
 };
 
 export type RequestOptions = {
