@@ -10153,6 +10153,9 @@ msgstr "フォルダリンク"
 msgid "Folder view"
 msgstr "フォルダ表示"
 
+msgid "Folders can't be opened here."
+msgstr "ここではフォルダを開けません。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "新しいワークツリーにチェックアウトするフォルダを、リポジトリルートからの相対パスで1行に1つずつ。ルートのファイルは常に含まれます。空欄ですべてをチェックアウトします。"
 

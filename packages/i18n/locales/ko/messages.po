@@ -10153,6 +10153,9 @@ msgstr "폴더 링크"
 msgid "Folder view"
 msgstr "폴더 보기"
 
+msgid "Folders can't be opened here."
+msgstr "여기에서는 폴더를 열 수 없습니다."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "새 worktree에 체크아웃할 폴더를 리포지토리 루트 기준으로 한 줄에 하나씩 적습니다. 루트에 있는 파일은 항상 포함됩니다. 비워 두면 전체를 체크아웃합니다."
 

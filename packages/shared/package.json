@@ -52,6 +52,14 @@
 			"types": "./src/machine-size-names.ts",
 			"default": "./src/machine-size-names.ts"
 		},
+		"./bare-web-url": {
+			"types": "./src/bare-web-url/index.ts",
+			"default": "./src/bare-web-url/index.ts"
+		},
+		"./file-links": {
+			"types": "./src/file-links/index.ts",
+			"default": "./src/file-links/index.ts"
+		},
 		"./html-preview": {
 			"types": "./src/html-preview.ts",
 			"default": "./src/html-preview.ts"
@@ -690,6 +698,7 @@
 		"semver": "7.8.6",
 		"shell-quote": "1.11.0",
 		"smol-toml": "1.9.1",
+		"tldts": "7.0.28",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {

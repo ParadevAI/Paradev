@@ -10153,6 +10153,9 @@ msgstr "Links de pasta"
 msgid "Folder view"
 msgstr "Visualização por pastas"
 
+msgid "Folders can't be opened here."
+msgstr "Não é possível abrir pastas aqui."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Pastas a incluir nas novas worktrees, uma por linha, relativas à raiz do repositório. Os arquivos da raiz sempre entram. Vazio inclui tudo."
 

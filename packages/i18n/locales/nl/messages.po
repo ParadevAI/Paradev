@@ -10153,6 +10153,9 @@ msgstr "Maplinks"
 msgid "Folder view"
 msgstr "Mapweergave"
 
+msgid "Folders can't be opened here."
+msgstr "Mappen kunnen hier niet worden geopend."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Mappen die in nieuwe worktrees worden uitgecheckt, één per regel, relatief aan de repo-root. Bestanden in de root worden altijd meegenomen. Leeg checkt alles uit."
 
