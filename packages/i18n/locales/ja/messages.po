@@ -7017,6 +7017,9 @@ msgstr "返信を投稿できませんでした"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "使用状況をランキングに公開できませんでした。自動的に再試行します。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "ワークスペースをスリープできませんでした"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} に接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
 
@@ -7064,6 +7067,9 @@ msgstr "ホストサービスを再起動できませんでした"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "ワークスペースを再起動できませんでした: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "ワークスペースを再起動できませんでした"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "「{projectName}」を復元できませんでした"
@@ -9157,6 +9163,9 @@ msgstr "Ultra のすべてに加えて、カスタムのクラウド GB 時間�
 
 msgid "Everything moved."
 msgstr "すべて移動しました。"
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "実行中のものはすべて停止します。ファイルと未コミットの変更は保持されます。開くとスリープが解除されます。"
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "プリミティブの上に作ったもの一式 — Paradev独自のコンポーネント、エージェントUI向けの"
@@ -12950,6 +12959,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "重要度: 低"
 
+msgid "Machine"
+msgstr "マシン"
+
 msgid "Machine resources"
 msgstr "マシンリソース"
 
@@ -14959,8 +14971,8 @@ msgstr "何もありません。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "まだ何もインストールされていません。あとでエージェントを開始するか、インストールスクリプトを書いてください。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "何も実行されていません。アーカイブして新しく作成してください。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "実行中のものはありません。もう一度試すか、アーカイブしてください。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}には何もありません。"
@@ -17460,9 +17472,15 @@ msgstr "プッシュ中…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "繰り返しの作業をスケジュールやイベントで実行しましょう。エージェントは自動で動き、結果はレビュー用のワークスペースに入ります。"
 
+msgid "Put to sleep"
+msgstr "スリープ"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "ワークスペースをスリープさせました"
+
+msgid "Put workspace to sleep?"
+msgstr "ワークスペースをスリープしますか？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22404,6 +22422,9 @@ msgstr "チャットはそのまま残ります。このターンの後に誰か
 msgid "the cloud"
 msgstr "クラウド"
 
+msgid "The cloud machine could not be created."
+msgstr "クラウドマシンを作成できませんでした。"
+
 msgid "The cloud workspace could not start"
 msgstr "クラウドワークスペースを起動できませんでした"
 
@@ -22614,6 +22635,9 @@ msgstr "ローカルのホストサービスが実行されていないため、
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "ローカルのホストサービスが起動しました。今すぐ再接続します。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "マシンは起動しましたが、ワークスペースが時間内に応答しませんでした。"
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "マージされたエージェントのPRの過半数が、レビューのみで済み、人間の編集がゼロである。"

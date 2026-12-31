@@ -100,6 +100,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Checks and resumes a live chat on a host. StoredChatView shows the transcript states.",
 	[`${MOBILE_WORKSPACE}/WorkspaceScreen/components/WorkspaceHeaderToolbar`]:
 		"Renders into HeaderToolbar, which needs the router.",
+	[`${MOBILE_WORKSPACE}/actions/components/WorkspaceMachine`]:
+		"Its rows restart and stop a box through the API. MachineActions has stories.",
 	[`${MOBILE_WORKSPACE}/actions/components/WorkspacePages`]:
 		"Reads the pages list. PageCard has stories.",
 	[`${MOBILE_WORKSPACE}/actions/components/WorkspacePullRequests`]:
@@ -118,6 +120,8 @@ export const MOBILE_NO_STORY_ALLOWED: Record<string, string> = {
 		"Reads the auth session and the automation's runs. UserMessageBubble shows its fallback.",
 	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/ArchiveWorkspaceButton`]:
 		"Its press archives the workspace through the API.",
+	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFailedState`]:
+		"Its buttons restart and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/CloudWorkspaceProvisioningState/components/CloudWorkspaceFilesGoneState`]:
 		"Its buttons create and archive a workspace through the API. Frame, Heading and BranchLine have stories.",
 	[`${MOBILE_WORKSPACE}/components/LoadClockProvider`]:

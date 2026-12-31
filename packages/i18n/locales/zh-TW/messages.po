@@ -7017,6 +7017,9 @@ msgstr "無法釋出回覆"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "無法將用量發佈至排行榜。系統會自動重試。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "無法讓工作區休眠"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 
@@ -7064,6 +7067,9 @@ msgstr "無法重啟主機服務"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "無法重新啟動工作區：{0}"
+
+msgid "Couldn't restart workspace"
+msgstr "無法重新啟動工作區"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
@@ -9157,6 +9163,9 @@ msgstr "Ultra 的全部功能，再加上客製雲端 GB 小時、SSO 與 SAML�
 
 msgid "Everything moved."
 msgstr "已全部移動。"
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "其中執行的所有內容都會停止。檔案和未提交的變更會保留。開啟工作區時會將其喚醒。"
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我們在基礎元件之上構建的一切——Paradev原創元件、面向代理程式介面的"
@@ -12950,6 +12959,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "低嚴重性"
 
+msgid "Machine"
+msgstr "機器"
+
 msgid "Machine resources"
 msgstr "機器資源"
 
@@ -14959,8 +14971,8 @@ msgstr "這裡沒有內容。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "尚未安裝任何內容。稍後啟動代理程式，或撰寫安裝指令碼。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "沒有任何東西在執行。封存它，再建一個。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "目前沒有任何內容在執行。請再試一次，或將其封存。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下沒有任何內容。"
@@ -17460,9 +17472,15 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
 
+msgid "Put to sleep"
+msgstr "休眠"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
+
+msgid "Put workspace to sleep?"
+msgstr "讓工作區休眠？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22404,6 +22422,9 @@ msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保
 msgid "the cloud"
 msgstr "雲端"
 
+msgid "The cloud machine could not be created."
+msgstr "無法建立雲端機器。"
+
 msgid "The cloud workspace could not start"
 msgstr "雲端工作區無法啟動"
 
@@ -22614,6 +22635,9 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "機器已啟動，但工作區未及時回應。"
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多數已合併的代理程式PR只需審查，無需任何人工修改。"

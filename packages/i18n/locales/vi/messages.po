@@ -7017,6 +7017,9 @@ msgstr "Không thể đăng trả lời"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Không thể đăng dữ liệu sử dụng lên bảng xếp hạng. Chúng tôi sẽ tự động thử lại."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Không thể chuyển workspace sang chế độ ngủ"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Không thể kết nối với {vendor}. Hãy kiểm tra kết nối internet rồi thử lại."
 
@@ -7064,6 +7067,9 @@ msgstr "Không thể khởi động lại dịch vụ host"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Không thể khởi động lại workspace: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Không thể khởi động lại workspace"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Không thể khôi phục \"{projectName}\""
@@ -9157,6 +9163,9 @@ msgstr "Mọi thứ trong Ultra, cùng GB-giờ đám mây tùy chỉnh, SSO và
 
 msgid "Everything moved."
 msgstr "Đã chuyển xong tất cả."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Mọi thứ đang chạy trong đó sẽ dừng. Tệp và các thay đổi chưa commit được giữ nguyên. Workspace sẽ thức dậy khi bạn mở."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Mọi thứ chúng tôi dựng trên nền các primitive — thành phần riêng của Paradev, bộ"
@@ -12950,6 +12959,9 @@ msgstr "Thấp"
 msgid "Low severity"
 msgstr "Mức độ nghiêm trọng thấp"
 
+msgid "Machine"
+msgstr "Máy"
+
 msgid "Machine resources"
 msgstr "Tài nguyên máy"
 
@@ -14959,8 +14971,8 @@ msgstr "Không có gì ở đây."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Chưa cài đặt gì. Hãy bắt đầu agent sau hoặc viết script cài đặt."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Không có gì đang chạy. Hãy lưu trữ nó và tạo cái mới."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Không có gì đang chạy. Hãy thử lại hoặc lưu trữ workspace."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Không có gì ở {pathname}."
@@ -17460,9 +17472,15 @@ msgstr "Đang push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Đặt công việc lặp lại theo lịch hoặc sự kiện. Agent tự chạy và kết quả nằm trong một workspace để bạn xem lại."
 
+msgid "Put to sleep"
+msgstr "Chuyển sang chế độ ngủ"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Đã cho workspace ngủ"
+
+msgid "Put workspace to sleep?"
+msgstr "Chuyển workspace sang chế độ ngủ?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -22404,6 +22422,9 @@ msgstr "Chat vẫn giữ nguyên. Các tệp đã được bất kỳ ai sửa k
 msgid "the cloud"
 msgstr "cloud"
 
+msgid "The cloud machine could not be created."
+msgstr "Không thể tạo máy trên cloud."
+
 msgid "The cloud workspace could not start"
 msgstr "Không thể khởi động không gian làm việc trên cloud"
 
@@ -22614,6 +22635,9 @@ msgstr "Dịch vụ host cục bộ không chạy nên không có gì trên thi�
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Dịch vụ host cục bộ vừa khởi động. Đang kết nối lại tới nó."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Máy đã khởi động nhưng workspace không phản hồi kịp thời."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Phần lớn PR của agent được merge chỉ cần review, không có chỉnh sửa của con người."

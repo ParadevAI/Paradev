@@ -28,6 +28,7 @@ import {
 	seatPriceOf,
 	seatPricePerMonth,
 	subscriptionIsYearly,
+	workspaceMachineSize,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -501,6 +502,11 @@ describe("machine sizes", () => {
 	test("memory scales with vCPUs", () => {
 		expect(machineSpec("small")).toEqual({ vcpus: 2, memoryGb: 4 });
 		expect(machineSpec("2xlarge")).toEqual({ vcpus: 32, memoryGb: 64 });
+	});
+
+	test("a workspace without a stored size runs at the size used before sizes existed", () => {
+		expect(workspaceMachineSize("small")).toBe("small");
+		expect(workspaceMachineSize(null)).toBe("large");
 	});
 });
 
