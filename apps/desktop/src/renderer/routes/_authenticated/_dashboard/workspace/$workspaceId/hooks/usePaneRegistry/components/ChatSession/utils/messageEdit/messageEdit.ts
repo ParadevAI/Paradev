@@ -6,7 +6,7 @@ import {
 	type TurnGroup,
 	userMessageText,
 } from "@superset/chat/core";
-import type { ToolCall, UserMessage } from "@superset/chat/protocol";
+import type { Item, ToolCall, UserMessage } from "@superset/chat/protocol";
 import { parseAttachmentTags } from "../attachmentTags";
 import { buildChatHandoffTranscript } from "../chatHandoffTranscript";
 
@@ -57,23 +57,26 @@ export function filesChangedFrom(
 	items: SessionSnapshot["items"],
 ): number {
 	const after = new Set<string>();
+	const paths = new Set<string>();
+	const count = (item: Item) => {
+		after.add(item.id);
+		if (item.kind !== "tool_call") return;
+		for (const path of changedPaths(item as ToolCall)) paths.add(path);
+	};
 	let reached = false;
 	for (const group of groups) {
 		for (const entry of group.entries) {
 			if (entry.kind === "tool_run") {
-				if (reached) for (const call of entry.items) after.add(call.id);
+				if (reached) for (const call of entry.items) count(call);
 			} else if (entry.item.id === itemId) reached = true;
-			else if (reached) after.add(entry.item.id);
+			else if (reached) count(entry.item);
 		}
 	}
-	const isAfter = (id: string | undefined): boolean =>
+	const isNested = (id: string | undefined): boolean =>
 		id !== undefined &&
-		(after.has(id) || isAfter(items.get(id)?.item.parentItemId));
-	const paths = new Set<string>();
-	for (const { item } of items.values()) {
-		if (item.kind !== "tool_call" || !isAfter(item.id)) continue;
-		for (const path of changedPaths(item as ToolCall)) paths.add(path);
-	}
+		(after.has(id) || isNested(items.get(id)?.item.parentItemId));
+	for (const { item } of items.values())
+		if (!after.has(item.id) && isNested(item.parentItemId)) count(item);
 	return paths.size;
 }
 

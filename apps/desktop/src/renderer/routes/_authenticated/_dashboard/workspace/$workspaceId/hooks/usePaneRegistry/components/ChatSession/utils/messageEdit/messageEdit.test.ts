@@ -88,9 +88,6 @@ describe("messageEdit", () => {
 			},
 		] as unknown as TurnGroup[];
 		const calls = [
-			editCall("c1", "a.ts"),
-			editCall("c2", "b.ts"),
-			editCall("c3", "b.ts", "c.ts"),
 			editCall("c4"),
 			{ ...editCall("child", "d.ts"), parentItemId: "c4" },
 		];
