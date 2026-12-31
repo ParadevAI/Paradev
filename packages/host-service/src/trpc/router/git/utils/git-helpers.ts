@@ -120,6 +120,22 @@ export function parseNumstat(
 	return result;
 }
 
+/** `git diff` rewrites a stat-dirty index under `index.lock`, and
+ * GIT_OPTIONAL_LOCKS does not stop it. With this, `--name-only` and
+ * `--name-status` also list files whose content did not change. */
+export const NO_INDEX_REFRESH_ARGS = ["-c", "diff.autoRefreshIndex=false"];
+
+export async function readUnstagedNumstat(
+	git: SimpleGit,
+	diffArgs: string[] = [],
+): Promise<ReturnType<typeof parseNumstat>> {
+	return parseNumstat(
+		await git
+			.raw([...NO_INDEX_REFRESH_ARGS, "diff", "--numstat", "-z", ...diffArgs])
+			.catch(() => ""),
+	);
+}
+
 /**
  * Parse `git diff --name-status -z`. Each record is the status letter
  * followed by one path (regular) or two paths (rename/copy), with NUL

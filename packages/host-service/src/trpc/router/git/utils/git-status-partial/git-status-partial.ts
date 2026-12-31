@@ -6,7 +6,7 @@ import {
 	countUntrackedFileLines,
 	expandUntrackedDirectories,
 	mapGitStatus,
-	parseNumstat,
+	readUnstagedNumstat,
 } from "../git-helpers";
 import {
 	type GitStatusSnapshot,
@@ -84,11 +84,9 @@ export async function getGitStatusPartial({
 		...new Set(scope.map((path) => path.split("/")[0] ?? path)),
 	];
 
-	const [status, numstatRaw, ignoredRaw] = await Promise.all([
+	const [status, numstat, ignoredRaw] = await Promise.all([
 		git.status(["--untracked-files=normal", "--", ...pathspecs]),
-		git
-			.raw(["diff", "--numstat", "-z", "-M", "--", ...pathspecs])
-			.catch(() => ""),
+		readUnstagedNumstat(git, ["-M", "--", ...pathspecs]),
 		git
 			.raw([
 				"ls-files",
@@ -104,7 +102,6 @@ export async function getGitStatusPartial({
 			// merge would evict every entry under the scope.
 			.catch(() => null),
 	]);
-	const numstat = parseNumstat(numstatRaw);
 	const ignoredPaths =
 		ignoredRaw === null ? undefined : parseIgnoredPaths(ignoredRaw);
 

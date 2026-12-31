@@ -4,6 +4,7 @@ import {
 	type DiffCategory,
 	type DiffCategoryRefs,
 	mapWithConcurrency,
+	NO_INDEX_REFRESH_ARGS,
 } from "./git-helpers.ts";
 
 /** Context lines each hunk carries. The renderer expands beyond this by
@@ -70,6 +71,7 @@ const BASE_ARGS = [
  * `noprefix` are the only two knobs that exist.
  */
 const CONFIG_ARGS = [
+	...NO_INDEX_REFRESH_ARGS,
 	"-c",
 	"diff.mnemonicPrefix=false",
 	"-c",
