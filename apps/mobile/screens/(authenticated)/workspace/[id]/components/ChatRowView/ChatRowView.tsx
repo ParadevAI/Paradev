@@ -47,7 +47,7 @@ interface ChatRowViewProps {
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
 	/** Absent in read-only views, which offer no branching. */
-	onLongPressMessage?: (itemId: string) => void;
+	onBranchMessage?: (itemId: string) => void;
 	/** Absent while the chat cannot rewind. */
 	onEditMessage?: (message: UserMessage) => void;
 	onOpenActivity: (key: string) => void;
@@ -102,7 +102,7 @@ export const ChatRowView = memo(
 		onRespond,
 		onRetryPrompt,
 		onDiscardPrompt,
-		onLongPressMessage,
+		onBranchMessage,
 		onEditMessage,
 		onOpenActivity,
 	}: ChatRowViewProps) {
@@ -187,7 +187,7 @@ export const ChatRowView = memo(
 				return (
 					<AgentMessage
 						onBranch={
-							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
+							onBranchMessage ? () => onBranchMessage(item.id) : undefined
 						}
 						streaming={item.completedAtMs === undefined}
 						text={text}
@@ -253,7 +253,7 @@ export const ChatRowView = memo(
 		prev.onRespond === next.onRespond &&
 		prev.onRetryPrompt === next.onRetryPrompt &&
 		prev.onDiscardPrompt === next.onDiscardPrompt &&
-		prev.onLongPressMessage === next.onLongPressMessage &&
+		prev.onBranchMessage === next.onBranchMessage &&
 		prev.onEditMessage === next.onEditMessage &&
 		prev.onOpenActivity === next.onOpenActivity,
 );

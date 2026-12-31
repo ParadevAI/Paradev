@@ -46,7 +46,7 @@ const ERROR_NOTICE: Notice = {
 type ChatRowArgs = Omit<
 	ComponentProps<typeof ChatRowView>,
 	| "onDiscardPrompt"
-	| "onLongPressMessage"
+	| "onBranchMessage"
 	| "onEditMessage"
 	| "onOpenActivity"
 	| "onRespond"
@@ -81,7 +81,7 @@ const meta = {
 		<ChatRowView
 			{...args}
 			onDiscardPrompt={action("discard prompt")}
-			onLongPressMessage={action("long press message")}
+			onBranchMessage={action("branch message")}
 			onEditMessage={action("edit message")}
 			onOpenActivity={action("open activity")}
 			onRespond={async (approvalId, decision) =>

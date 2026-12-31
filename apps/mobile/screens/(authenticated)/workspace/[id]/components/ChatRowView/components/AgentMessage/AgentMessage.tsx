@@ -3,7 +3,6 @@ import { Split } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { Icon } from "@/components/ui/icon";
-import { useMessageMenu } from "../../hooks/useMessageMenu";
 import { CopyMessageButton } from "../CopyMessageButton";
 import { AGENT_MARKDOWN_STYLE } from "./constants";
 
@@ -17,7 +16,6 @@ export function AgentMessage({
 	onBranch?: () => void;
 }) {
 	const { t } = useLingui();
-	const openMenu = useMessageMenu();
 	return (
 		<View className="w-full gap-1">
 			<MessageResponse
@@ -34,14 +32,7 @@ export function AgentMessage({
 							accessibilityLabel={t({ message: "Branch from here" })}
 							accessibilityRole="button"
 							className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
-							onPress={() =>
-								openMenu([
-									{
-										label: t({ message: "Branch from here" }),
-										onPress: onBranch,
-									},
-								])
-							}
+							onPress={onBranch}
 						>
 							<View style={{ transform: [{ rotate: "90deg" }] }}>
 								<Icon as={Split} className="text-muted-foreground size-5" />

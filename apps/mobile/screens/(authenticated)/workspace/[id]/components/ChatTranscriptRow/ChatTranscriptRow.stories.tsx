@@ -44,7 +44,7 @@ const meta = {
 			action("respond")(approvalId, decision),
 		onRetryPrompt: action("retry prompt"),
 		onDiscardPrompt: action("discard prompt"),
-		onLongPressMessage: action("long press message"),
+		onBranchMessage: action("branch message"),
 		onOpenActivity: action("open activity"),
 	},
 } satisfies Meta<typeof ChatTranscriptRow>;

@@ -22,7 +22,7 @@ export function ChatTranscriptRow({
 	onRespond,
 	onRetryPrompt,
 	onDiscardPrompt,
-	onLongPressMessage,
+	onBranchMessage,
 	onEditMessage,
 	onOpenActivity,
 }: {
@@ -39,7 +39,7 @@ export function ChatTranscriptRow({
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
-	onLongPressMessage?: (itemId: string) => void;
+	onBranchMessage?: (itemId: string) => void;
 	onEditMessage?: (message: UserMessage) => void;
 	onOpenActivity: (key: string) => void;
 }) {
@@ -62,7 +62,7 @@ export function ChatTranscriptRow({
 				hostUrl={hostUrl}
 				editing={editing}
 				onDiscardPrompt={onDiscardPrompt}
-				onLongPressMessage={onLongPressMessage}
+				onBranchMessage={onBranchMessage}
 				onEditMessage={onEditMessage}
 				onOpenActivity={onOpenActivity}
 				onRespond={onRespond}
