@@ -18,6 +18,7 @@ export function ChatTranscriptRow({
 	harness,
 	modeId,
 	hostUrl,
+	editing = false,
 	onRespond,
 	onRetryPrompt,
 	onDiscardPrompt,
@@ -33,6 +34,8 @@ export function ChatTranscriptRow({
 	harness: string | undefined;
 	modeId?: string | undefined;
 	hostUrl?: string;
+	/** The message is open in the composer. */
+	editing?: boolean;
 	onRespond?: (approvalId: string, decision: Decision) => Promise<void>;
 	onRetryPrompt: (clientId: string) => void;
 	onDiscardPrompt: (clientId: string) => void;
@@ -57,6 +60,7 @@ export function ChatTranscriptRow({
 				sessionId={sessionId}
 				harness={harness}
 				hostUrl={hostUrl}
+				editing={editing}
 				onDiscardPrompt={onDiscardPrompt}
 				onLongPressMessage={onLongPressMessage}
 				onEditMessage={onEditMessage}

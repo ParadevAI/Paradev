@@ -38,6 +38,8 @@ interface UserMessageBubbleProps {
 	sessionId?: string | undefined;
 	harness: string | undefined;
 	hostUrl?: string;
+	/** The message is open in the composer. */
+	editing?: boolean;
 	/** Absent where the message cannot be edited. */
 	onEdit?: () => void;
 	pending?: {
@@ -52,6 +54,7 @@ export function UserMessageBubble({
 	sessionId,
 	harness,
 	hostUrl,
+	editing = false,
 	onEdit,
 	pending,
 }: UserMessageBubbleProps) {
@@ -180,6 +183,7 @@ export function UserMessageBubble({
 				<OutgoingBubble
 					className={wide ? "w-[82%] gap-2 px-[13px] pt-[11px]" : undefined}
 					dimmed={pending !== undefined}
+					highlighted={editing}
 				>
 					{attachments.length > 0 ? (
 						<ScrollView

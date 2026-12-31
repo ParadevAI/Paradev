@@ -179,6 +179,7 @@ enum ComposerMetrics {
   /// still sits where frames 6 and 9 put it — only the hit area moves.
   static let removeBadgeTouchPadding: CGFloat = 9
   static let carouselSpacing: CGFloat = 8
+  static let disabledOpacity: Double = 0.4
   /// Frames 7/9/11. `+N` is plain white text centred on the thumbnail, not a
   /// badge in a corner chip.
   static let miniThumbnailSize: CGFloat = 34
@@ -257,7 +258,7 @@ struct ComposerRootView: View {
   /// Things the composer itself put on screen that take first responder away
   /// from the editor. While one is up, losing focus is not the user dismissing
   /// the composer, and closing underneath them would be wrong.
-  private var holdsOpen: Bool { model.dictation.isActive || viewing != nil }
+  private var holdsOpen: Bool { model.isDictating || viewing != nil }
 
   private func expand() {
     withAnimation(.snappy(duration: 0.3, extraBounce: 0.05)) { isExpanded = true }
@@ -424,6 +425,17 @@ struct ComposerRootView: View {
     VStack(spacing: 0) {
       if isExpanded {
         grabber
+      }
+      if let edit = model.edit {
+        ComposerEditBar(
+          edit: edit,
+          isSaving: model.isSending,
+          onCancel: { model.onEditCancel?() }
+        )
+        .padding(.top, isExpanded ? 0 : ComposerMetrics.rowPadding)
+        .transition(.composerContent)
+      }
+      if isExpanded {
         if !model.headerChips.isEmpty {
           headerRow
             .postHogMask()
@@ -524,9 +536,9 @@ struct ComposerRootView: View {
         dictationPreview
       } else {
         TextField(model.placeholder, text: Binding(
-          get: { model.draft },
+          get: { model.text },
           set: { text in
-            model.setDraft(text)
+            model.setText(text)
           }
         ), axis: .vertical)
           .lineLimit(1...ComposerMetrics.maxLines)
@@ -623,13 +635,15 @@ struct ComposerRootView: View {
 
       // The trigger slot: mic, or whatever dictation has turned it into.
       // Hidden while busy — the spinner should be the only thing moving.
-      if !isBusy {
+      if !isBusy && (model.edit == nil || model.dictation.isActive) {
         voiceControl
       }
 
       // Dictation owns the row while it runs, so send stays out of the way
       // rather than competing with the recording pill.
-      if model.hasContent && !model.isDictating {
+      if model.edit != nil {
+        saveButton
+      } else if model.hasContent && !model.isDictating {
         sendButton
       } else if model.canStop && !model.isDictating {
         stopButton
@@ -710,6 +724,23 @@ struct ComposerRootView: View {
     .transition(.opacity)
   }
 
+  private var saveButton: some View {
+    let isOff = !model.hasDraft && !isBusy
+    return Button { model.submit() } label: {
+      if isBusy {
+        ComposerSpinner()
+      } else {
+        Image(systemName: "checkmark")
+          .font(.system(size: 17, weight: .semibold))
+      }
+    }
+    .buttonStyle(isBusy ? .composerControl : .composerSend)
+    .disabled(isBusy || isOff)
+    .opacity(isOff ? ComposerMetrics.disabledOpacity : 1)
+    .accessibilityLabel(isBusy ? sendLabel : model.edit?.saveLabel ?? "")
+    .transition(.opacity)
+  }
+
   private var stopButton: some View {
     Button { model.onStop?() } label: {
       Image(systemName: "stop.fill")
@@ -754,7 +785,7 @@ struct ComposerRootView: View {
           .truncationMode(.head)
           .contentTransition(.identity)
       } else {
-        Text(model.hasDraft ? model.draft : model.placeholder)
+        Text(model.hasDraft ? model.text : model.placeholder)
           .foregroundStyle(model.hasDraft ? .primary : .secondary)
           .truncationMode(.tail)
       }

@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { Image } from "expo-image";
 import {
 	ArrowUp,
+	Check,
 	ChevronDown,
 	ClipboardPaste,
 	Mic,
@@ -37,6 +38,7 @@ import type {
 } from "./Composer.types";
 import { ComposerAttachmentTray } from "./components/ComposerAttachmentTray";
 import { ComposerDictationPill } from "./components/ComposerDictationPill";
+import { ComposerEditBar } from "./components/ComposerEditBar";
 import {
 	ComposerImageViewer,
 	showImage,
@@ -71,6 +73,7 @@ export const Composer: ComposerComponent = forwardRef<
 	{
 		placeholder = "",
 		initialDraft = "",
+		edit,
 		backdrop = "dim",
 		attachments = [],
 		selectedModel,
@@ -89,6 +92,9 @@ export const Composer: ComposerComponent = forwardRef<
 		compactEditor = false,
 		isSending = false,
 		onSubmit,
+		onEditChange,
+		onEditSubmit,
+		onEditCancel,
 		onAttachmentsPress,
 		onDictationError,
 		onModelPress,
@@ -116,6 +122,12 @@ export const Composer: ComposerComponent = forwardRef<
 	const { t } = useLingui();
 	const inputRef = useRef<TextInputInstance>(null);
 	const [draft, setDraftState] = useState(initialDraft);
+	const [editing, setEditing] = useState({
+		id: edit?.id,
+		text: edit?.text ?? "",
+	});
+	if (editing.id !== edit?.id)
+		setEditing({ id: edit?.id, text: edit?.text ?? "" });
 	const [expanded, setExpanded] = useState(false);
 	// Android keeps focus when Back lowers the keyboard; iOS collapses there.
 	const keyboardHeight = useKeyboardHeight(() => inputRef.current?.blur());
@@ -137,8 +149,19 @@ export const Composer: ComposerComponent = forwardRef<
 		setDraft,
 		onError: onDictationError,
 	});
-	const isDictating = dictation.state !== "idle";
-	const typeDraft = (text: string) => {
+	const isDictating = !edit && dictation.state !== "idle";
+	const stopDictation = useRef(dictation.stop);
+	stopDictation.current = dictation.stop;
+	const editId = edit?.id;
+	useEffect(() => {
+		if (editId) stopDictation.current();
+	}, [editId]);
+	const typeText = (text: string) => {
+		if (edit) {
+			setEditing({ id: edit.id, text });
+			onEditChange?.(edit.id, text);
+			return;
+		}
 		dictation.rebase(text);
 		setDraft(text);
 	};
@@ -165,7 +188,8 @@ export const Composer: ComposerComponent = forwardRef<
 		onExpandedChangeRef.current?.(expanded);
 	}, [expanded]);
 
-	const hasDraft = draft.trim().length > 0;
+	const text = edit ? editing.text : draft;
+	const hasDraft = text.trim().length > 0;
 	const hasContent = hasDraft || attachments.length > 0;
 	const isUploading = attachments.some(
 		(item) => item.progress !== undefined && !item.failed,
@@ -173,7 +197,8 @@ export const Composer: ComposerComponent = forwardRef<
 	const isBusy = isSending || isUploading;
 	const submit = () => {
 		if (!hasContent || isSending || isUploading) return;
-		onSubmit?.(draft);
+		if (edit) onEditSubmit?.(text);
+		else onSubmit?.(text);
 	};
 	const onKeyPress = composerKeyHandler({
 		onSubmit: submit,
@@ -186,7 +211,9 @@ export const Composer: ComposerComponent = forwardRef<
 	};
 
 	const suggestions =
-		expanded && slashCommands ? slashSuggestions(draft, slashCommands) : null;
+		expanded && slashCommands && !edit
+			? slashSuggestions(draft, slashCommands)
+			: null;
 
 	const editorLines = compactEditor
 		? COMPOSER_METRICS.compactEditorLines
@@ -271,6 +298,13 @@ export const Composer: ComposerComponent = forwardRef<
 								<View style={styles.grabber} />
 							</View>
 						) : null}
+						{edit ? (
+							<ComposerEditBar
+								edit={edit}
+								disabled={isSending}
+								onCancel={onEditCancel}
+							/>
+						) : null}
 						{expanded && headerChips && headerChips.length > 0 ? (
 							<View style={styles.chips}>
 								{headerChips.map((chip) => (
@@ -299,8 +333,8 @@ export const Composer: ComposerComponent = forwardRef<
 						>
 							<TextInput
 								ref={inputRef}
-								value={draft}
-								onChangeText={typeDraft}
+								value={text}
+								onChangeText={typeText}
 								onFocus={() => setExpanded(true)}
 								onBlur={() => setExpanded(false)}
 								onKeyPress={onKeyPress}
@@ -372,11 +406,13 @@ export const Composer: ComposerComponent = forwardRef<
 											!hasDraft && { color: COMPOSER_COLORS.muted },
 										]}
 									>
-										{hasDraft ? draft.trim() : placeholder}
+										{hasDraft ? text.trim() : placeholder}
 									</Text>
 								</Pressable>
 							)}
-							{dictation.available && !isBusy ? (
+							{dictation.available &&
+							!isBusy &&
+							(!edit || dictation.state !== "idle") ? (
 								dictation.state === "recording" ? (
 									<ComposerDictationPill
 										level={dictation.level}
@@ -400,6 +436,19 @@ export const Composer: ComposerComponent = forwardRef<
 								<View style={styles.round}>
 									<ActivityIndicator color={COMPOSER_COLORS.muted} />
 								</View>
+							) : edit ? (
+								<RoundButton
+									filled
+									disabled={!hasDraft}
+									label={edit.saveLabel}
+									onPress={submit}
+								>
+									<Check
+										color={COMPOSER_COLORS.card}
+										size={20}
+										strokeWidth={2.5}
+									/>
+								</RoundButton>
 							) : hasContent ? (
 								<RoundButton
 									filled

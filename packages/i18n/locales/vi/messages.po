@@ -4481,6 +4481,9 @@ msgstr "Hủy"
 msgid "Cancel download"
 msgstr "Hủy tải xuống"
 
+msgid "Cancel edit"
+msgstr "Hủy chỉnh sửa"
+
 msgid "Cancel edits"
 msgstr "Hủy chỉnh sửa"
 
@@ -19387,6 +19390,9 @@ msgstr "Lưu thành chế độ xem"
 msgid "Save checkpoint"
 msgstr "Lưu checkpoint"
 
+msgid "Save edit"
+msgstr "Lưu chỉnh sửa"
+
 msgid "Save edits"
 msgstr "Lưu chỉnh sửa"
 
@@ -24834,6 +24840,9 @@ msgstr "Hãy chờ giới hạn được đặt lại, hoặc chuyển tài kho�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
+
+msgid "Wait until the chat has loaded."
+msgstr "Hãy đợi cuộc trò chuyện tải xong."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

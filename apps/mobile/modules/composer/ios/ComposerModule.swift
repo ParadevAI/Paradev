@@ -41,6 +41,9 @@ public final class ComposerModule: Module {
     View(ComposerAnchorView.self) {
       Events(
         "onSubmit",
+        "onEditChange",
+        "onEditSubmit",
+        "onEditCancel",
         "onAttachmentsPress",
         "onDictationError",
         "onModelPress",
@@ -72,6 +75,13 @@ public final class ComposerModule: Module {
       /// see `ComposerModel.applyInitialDraft`.
       Prop("initialDraft") { (view: ComposerAnchorView, text: String) in
         view.overlay.model.applyInitialDraft(text)
+      }
+
+      Prop("edit") { (view: ComposerAnchorView, edit: ComposerEdit?) in
+        guard view.overlay.model.edit != edit else { return }
+        placing(view.overlay.model, ComposerMetrics.growth) {
+          view.overlay.model.setEdit(edit)
+        }
       }
 
       Prop("backdrop") { (view: ComposerAnchorView, backdrop: String) in
@@ -255,6 +265,9 @@ final class ComposerAnchorView: ExpoView {
   let overlay = ComposerOverlayController()
 
   private let onSubmit = EventDispatcher()
+  private let onEditChange = EventDispatcher()
+  private let onEditSubmit = EventDispatcher()
+  private let onEditCancel = EventDispatcher()
   private let onAttachmentsPress = EventDispatcher()
   private let onDictationError = EventDispatcher()
   private let onModelPress = EventDispatcher()
@@ -281,6 +294,11 @@ final class ComposerAnchorView: ExpoView {
     super.init(appContext: appContext)
     isUserInteractionEnabled = false
     overlay.model.onSubmit = { [weak self] text in self?.onSubmit(["text": text]) }
+    overlay.model.onEditChange = { [weak self] id, text in
+      self?.onEditChange(["id": id, "text": text])
+    }
+    overlay.model.onEditSubmit = { [weak self] text in self?.onEditSubmit(["text": text]) }
+    overlay.model.onEditCancel = { [weak self] in self?.onEditCancel([:]) }
     overlay.model.onAttachmentsPress = { [weak self] in self?.onAttachmentsPress([:]) }
     overlay.model.onDictationError = { [weak self] message in
       self?.onDictationError(["message": message])

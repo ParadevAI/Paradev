@@ -4481,6 +4481,9 @@ msgstr "Batal"
 msgid "Cancel download"
 msgstr "Batalkan unduhan"
 
+msgid "Cancel edit"
+msgstr "Batalkan edit"
+
 msgid "Cancel edits"
 msgstr "Batalkan suntingan"
 
@@ -19387,6 +19390,9 @@ msgstr "Simpan sebagai tampilan"
 msgid "Save checkpoint"
 msgstr "Simpan checkpoint"
 
+msgid "Save edit"
+msgstr "Simpan edit"
+
 msgid "Save edits"
 msgstr "Simpan suntingan"
 
@@ -24834,6 +24840,9 @@ msgstr "Tunggu hingga batas direset, atau ganti akun"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Tunggu setup workspace sebelum menjalankan agen"
+
+msgid "Wait until the chat has loaded."
+msgstr "Tunggu hingga obrolan selesai dimuat."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

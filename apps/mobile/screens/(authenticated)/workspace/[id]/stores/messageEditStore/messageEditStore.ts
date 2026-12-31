@@ -1,3 +1,5 @@
+import { parseAttachmentTags, userMessageText } from "@superset/chat/core";
+import type { UserMessage } from "@superset/chat/protocol";
 import { create } from "zustand";
 import {
 	savedTab,
@@ -5,28 +7,64 @@ import {
 } from "../../../../stores/lastSessionTabStore";
 
 export interface MessageEdit {
+	message: UserMessage;
 	text: string;
-	/** Resolves to false when the edit was not sent; the reason is already shown. */
-	send: (text: string) => Promise<boolean>;
 }
 
+export interface EditAttempt extends MessageEdit {
+	commandId: string;
+}
+
+/** Every record is keyed by the edited chat, and outlives that chat's screen. */
 interface MessageEditStore {
-	edit: MessageEdit | null;
-	open: (edit: MessageEdit) => void;
-	close: () => void;
-	/** The chat that an edit made, by the edited chat, until the workspace screen opens it. */
+	edits: Record<string, MessageEdit>;
+	sending: Record<string, true>;
+	/** An edit that was sent and got no answer: the host may have made its chat. */
+	unanswered: Record<string, EditAttempt>;
+	/** The chat that an edit made, until the workspace screen opens it. */
 	nextChat: Record<string, string>;
-	opened: (editedId: string) => void;
+	start: (chatId: string, message: UserMessage) => void;
+	setText: (chatId: string, text: string) => void;
+	cancel: (chatId: string) => void;
+	opened: (chatId: string) => void;
 }
 
-/** The message the edit sheet is open on. */
+export function without<T>(
+	record: Record<string, T>,
+	key: string,
+): Record<string, T> {
+	const { [key]: _, ...rest } = record;
+	return rest;
+}
+
 export const useMessageEditStore = create<MessageEditStore>()((set) => ({
-	edit: null,
-	open: (edit) => set({ edit }),
-	close: () => set({ edit: null }),
+	edits: {},
+	sending: {},
+	unanswered: {},
 	nextChat: {},
-	opened: (editedId) =>
-		set(({ nextChat: { [editedId]: _, ...nextChat } }) => ({ nextChat })),
+	start: (chatId, message) =>
+		set(({ edits }) => ({
+			edits: {
+				...edits,
+				[chatId]: {
+					message,
+					text: parseAttachmentTags(userMessageText(message)).text,
+				},
+			},
+		})),
+	setText: (chatId, text) =>
+		set((state) => {
+			const edit = state.edits[chatId];
+			return edit
+				? { edits: { ...state.edits, [chatId]: { ...edit, text } } }
+				: state;
+		}),
+	cancel: (chatId) =>
+		set((state) =>
+			state.sending[chatId] ? state : { edits: without(state.edits, chatId) },
+		),
+	opened: (chatId) =>
+		set(({ nextChat }) => ({ nextChat: without(nextChat, chatId) })),
 }));
 
 /**

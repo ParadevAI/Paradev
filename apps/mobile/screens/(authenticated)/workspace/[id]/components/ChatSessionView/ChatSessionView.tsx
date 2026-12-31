@@ -83,6 +83,7 @@ import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
 import { DockRow } from "./components/DockRow";
 import { LiveChangesPill } from "./components/LiveChangesPill";
+import { RevealEditedMessage } from "./components/RevealEditedMessage";
 import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -100,6 +101,8 @@ export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
 export interface ChatSessionViewHandle {
 	send: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
+	/** Resolves to the chat that replaces this one, or null when nothing was sent. */
+	saveEdit: () => Promise<string | null>;
 }
 
 export interface ChatSessionViewProps {
@@ -395,21 +398,20 @@ export const ChatSessionView = forwardRef<
 		},
 		[hostUrl, sessionId, workspaceId, onOpenSession, failAlert, t],
 	);
-	const { editMessage, sending: sendingEdit } = useMessageEdit({
+	const { editingId, editMessage, saveEdit } = useMessageEdit({
 		sessionId,
 		workspaceId,
 		hostUrl,
 		snapshot: history,
 		running: turnId !== null,
+		onStop: stop,
+		ready:
+			loaded &&
+			chat.history === "loaded" &&
+			!chat.hasOlder &&
+			!showPlaceholder &&
+			!holdPendingPrompts,
 	});
-	// An edit hands the agent the messages before it, so all of them must be here.
-	const wholeHistory = chat.history === "loaded" && !chat.hasOlder;
-	const canEdit =
-		loaded &&
-		wholeHistory &&
-		!showPlaceholder &&
-		!holdPendingPrompts &&
-		!sendingEdit;
 
 	const availableModes = session?.availableModes;
 	const modes = useMemo(() => availableModes ?? [], [availableModes]);
@@ -617,8 +619,9 @@ export const ChatSessionView = forwardRef<
 					}),
 				);
 			},
+			saveEdit,
 		}),
-		[chat, approvals, loaded, turnId, steerByDefault],
+		[chat, approvals, loaded, turnId, steerByDefault, saveEdit],
 	);
 
 	const router = useRouter();
@@ -648,7 +651,8 @@ export const ChatSessionView = forwardRef<
 				modeId={confirmedModeId}
 				onDiscardPrompt={chat.discardPrompt}
 				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
-				onEditMessage={canEdit ? editMessage : undefined}
+				editing={row.kind === "item" && row.item.id === editingId}
+				onEditMessage={editMessage}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -668,13 +672,17 @@ export const ChatSessionView = forwardRef<
 			onRespond,
 			branchFrom,
 			editMessage,
-			canEdit,
+			editingId,
 			showPlaceholder,
 			positions,
 			openActivity,
 		],
 	);
 
+	const rowState = useMemo(
+		() => ({ editMessage, editingId }),
+		[editMessage, editingId],
+	);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -713,7 +721,7 @@ export const ChatSessionView = forwardRef<
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
-						extraData={canEdit}
+						extraData={rowState}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
@@ -746,6 +754,13 @@ export const ChatSessionView = forwardRef<
 					>
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
+						<RevealEditedMessage
+							editingId={editingId}
+							index={textRows.findIndex(
+								({ row }) => row.kind === "item" && row.item.id === editingId,
+							)}
+							top={headerHeight + 16}
+						/>
 					</Conversation>
 					{opening ? (
 						<View className="absolute inset-0" pointerEvents="none">

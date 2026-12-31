@@ -3,81 +3,106 @@ import type { SessionSnapshot } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
 import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { randomUUID } from "expo-crypto";
-import { useRouter } from "expo-router";
 import { useCallback, useRef } from "react";
 import { Alert } from "react-native";
 import { getChatTransport } from "@/lib/chat";
-import { errorCopy, isTransportError } from "@/lib/errors";
+import { isTransportError } from "@/lib/errors";
 import {
 	followEditedChat,
 	useMessageEditStore,
 } from "../../../../stores/messageEditStore";
 import { rewindChat } from "../../utils/rewindChat";
-import { useEditAttempts } from "./hooks/useEditAttempts";
+import { sendEdit } from "./utils/sendEdit";
 
-/** Opens the edit sheet on a sent message and rewinds the chat when it sends. */
-export function useMessageEdit({
-	sessionId,
-	workspaceId,
-	hostUrl,
-	snapshot,
-	running,
-}: {
+/** Opens a sent message in the composer, and rewinds the chat when it is saved. */
+export function useMessageEdit(options: {
 	sessionId: string;
 	workspaceId: string;
 	hostUrl: string;
 	snapshot: SessionSnapshot;
 	running: boolean;
-}): { editMessage: (message: UserMessage) => void; sending: boolean } {
+	onStop: () => void;
+	/** An edit hands the agent the messages before it, so all of them must be here. */
+	ready: boolean;
+}): {
+	editingId: string | undefined;
+	editMessage: ((message: UserMessage) => void) | undefined;
+	/** Resolves to the chat that replaces this one, or null when the agent works. */
+	saveEdit: () => Promise<string | null>;
+} {
 	const { t } = useLingui();
-	const router = useRouter();
-	const transport = getChatTransport(hostUrl);
-	const { draft, send, sending } = useEditAttempts({
-		sessionId,
-		running,
-		rewind: (edit) =>
-			rewindChat({ ...edit, transport, workspaceId, sessionId, snapshot }),
-		closeSession: (id) =>
-			void transport
-				.closeSession({ sessionId: id })
-				.catch((error: unknown) =>
-					console.warn("[chat] could not close the edited chat", error),
-				),
-		onEdited: (editedId, nextId) =>
-			followEditedChat({ workspaceId, editedId, nextId }),
-		isAnswerLost: isTransportError,
-		mintId: randomUUID,
-	});
-	const runningRef = useRef(running);
-	runningRef.current = running;
+	const { sessionId, ready } = options;
+	const latest = useRef(options);
+	latest.current = options;
+	const editingId = useMessageEditStore(
+		(state) => state.edits[sessionId]?.message.id,
+	);
+	const sending = useMessageEditStore(
+		(state) => state.sending[sessionId] === true,
+	);
+
+	const askToStop = useCallback(
+		() =>
+			Alert.alert(
+				t({ message: "Stop the agent before you edit a message" }),
+				undefined,
+				[
+					{ text: t({ message: "Cancel" }), style: "cancel" },
+					{
+						text: t({ message: "Stop" }),
+						onPress: () => latest.current.onStop(),
+					},
+				],
+			),
+		[t],
+	);
 
 	const editMessage = useCallback(
 		(message: UserMessage) => {
-			const askToStop = () =>
-				Alert.alert(t({ message: "Stop the agent before you edit a message" }));
-			if (runningRef.current) {
-				askToStop();
-				return;
-			}
-			useMessageEditStore.getState().open({
-				text: draft(message),
-				send: async (text) => {
-					const result = await send(message, text);
-					if (result.status === "running") askToStop();
-					if (result.status === "failed")
-						Alert.alert(
-							t({ message: "Couldn't edit the message" }),
-							isMissingProcedureError(result.error)
-								? t({ message: "This host needs an update" })
-								: errorCopy(result.error),
-						);
-					return result.status === "sent";
-				},
-			});
-			router.navigate(`/(authenticated)/workspace/${workspaceId}/edit-message`);
+			if (latest.current.running) askToStop();
+			else useMessageEditStore.getState().start(sessionId, message);
 		},
-		[draft, send, router, workspaceId, t],
+		[sessionId, askToStop],
 	);
 
-	return { editMessage, sending };
+	const saveEdit = useCallback(async () => {
+		const { workspaceId, hostUrl, snapshot, running, ready } = latest.current;
+		if (!ready && !running)
+			throw new Error(t({ message: "Wait until the chat has loaded." }));
+		const transport = getChatTransport(hostUrl);
+		const result = await sendEdit({
+			sessionId,
+			running,
+			rewind: (attempt) =>
+				rewindChat({
+					...attempt,
+					transport,
+					workspaceId,
+					sessionId,
+					snapshot,
+				}),
+			closeSession: (id) =>
+				void transport
+					.closeSession({ sessionId: id })
+					.catch((error: unknown) =>
+						console.warn("[chat] could not close the edited chat", error),
+					),
+			onEdited: (nextId) =>
+				followEditedChat({ workspaceId, editedId: sessionId, nextId }),
+			isAnswerLost: isTransportError,
+			mintId: randomUUID,
+		});
+		if (result.status === "running") askToStop();
+		if (result.status === "failed")
+			throw isMissingProcedureError(result.error)
+				? new Error(t({ message: "This host needs an update" }))
+				: result.error;
+		return result.status === "sent" ? result.nextSessionId : null;
+	}, [sessionId, askToStop, t]);
+
+	return {
+		editingId,
+		editMessage: ready && !sending ? editMessage : undefined,
+		saveEdit,
+	};
 }
