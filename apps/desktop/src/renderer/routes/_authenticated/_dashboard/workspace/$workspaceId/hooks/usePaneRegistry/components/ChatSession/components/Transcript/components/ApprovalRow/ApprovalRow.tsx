@@ -194,7 +194,9 @@ export function ApprovalRow({
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
 			{pending && detail && detail.length > 0 && (
-				<ToolContentList itemId={item.id} items={detail} />
+				<div className="max-h-96 min-w-0 overflow-y-auto">
+					<ToolContentList itemId={item.id} items={detail} />
+				</div>
 			)}
 			{pending && actions}
 		</div>
