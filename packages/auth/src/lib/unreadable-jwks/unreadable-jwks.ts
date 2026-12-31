@@ -9,6 +9,8 @@ const neonBranchSchema = z.object({
 	parent_id: z.string().nullish(),
 });
 
+const TIMEOUT_MS = 30_000;
+
 type NeonBranch = z.infer<typeof neonBranchSchema>;
 
 interface SigningKey {
@@ -25,6 +27,7 @@ export interface SigningKeyDatabase {
 interface DropUnreadableJwksInput {
 	env: {
 		NODE_ENV?: string;
+		BETTER_AUTH_SECRET?: string;
 		NEON_BRANCH_ID?: string;
 		NEON_PROJECT_ID?: string;
 		SUPERSET_WORKSPACE_NAME?: string;
@@ -32,22 +35,50 @@ interface DropUnreadableJwksInput {
 	fetchNeonBranch: (branchId: string, projectId: string) => Promise<unknown>;
 	database: SigningKeyDatabase;
 	secret: string | SecretConfig;
+	timeoutMs?: number;
+}
+
+interface DropUnreadableJwksResult {
+	branch: NeonBranch;
+	removed: number;
+	total: number;
 }
 
 export async function dropUnreadableJwks({
+	timeoutMs = TIMEOUT_MS,
+	...input
+}: DropUnreadableJwksInput): Promise<DropUnreadableJwksResult> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<never>((_, reject) => {
+		timer = setTimeout(
+			() => reject(new Error(`Neon did not answer in ${timeoutMs} ms`)),
+			timeoutMs,
+		);
+	});
+	try {
+		return await Promise.race([checkAndDrop(input), timeout]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+async function checkAndDrop({
 	env,
 	fetchNeonBranch,
 	database,
 	secret,
-}: DropUnreadableJwksInput): Promise<{
-	branch: NeonBranch;
-	removed: number;
-	total: number;
-}> {
+}: Omit<
+	DropUnreadableJwksInput,
+	"timeoutMs"
+>): Promise<DropUnreadableJwksResult> {
 	if (env.NODE_ENV !== "development") {
 		throw new Error(
 			"drop-unreadable-jwks is local-dev only; run with NODE_ENV=development",
 		);
+	}
+	// Better Auth falls back to a public default secret, which no key matches.
+	if (!env.BETTER_AUTH_SECRET) {
+		throw new Error("BETTER_AUTH_SECRET is required");
 	}
 	if (
 		!env.NEON_BRANCH_ID ||

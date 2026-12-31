@@ -17,6 +17,7 @@ const own = { id: "own", privateKey: await encryptedWith(SECRET) };
 
 const workspaceEnv = {
 	NODE_ENV: "development",
+	BETTER_AUTH_SECRET: SECRET,
 	NEON_BRANCH_ID: "br-workspace",
 	NEON_PROJECT_ID: "project",
 	SUPERSET_WORKSPACE_NAME: "workspace",
@@ -35,11 +36,15 @@ function setup({
 	branch = {},
 	connectedBranchId = "br-workspace",
 	keys = [inherited, own],
+	signingKeys = async () => keys,
+	timeoutMs,
 }: {
 	env?: Partial<Record<keyof typeof workspaceEnv, string | undefined>>;
 	branch?: Record<string, unknown>;
 	connectedBranchId?: string | null;
 	keys?: { id: string; privateKey: string }[];
+	signingKeys?: () => Promise<{ id: string; privateKey: string }[]>;
+	timeoutMs?: number;
 } = {}) {
 	const deletes: string[][] = [];
 	const run = () =>
@@ -48,12 +53,13 @@ function setup({
 			fetchNeonBranch: async () => ({ ...workspaceBranch, ...branch }),
 			database: {
 				connectedBranchId: async () => connectedBranchId,
-				signingKeys: async () => keys,
+				signingKeys,
 				deleteSigningKeys: async (ids) => {
 					deletes.push(ids);
 				},
 			},
 			secret: SECRET,
+			timeoutMs,
 		});
 	return { run, deletes };
 }
@@ -83,9 +89,23 @@ describe("dropUnreadableJwks", () => {
 		expect(deletes).toEqual([["corrupt"]]);
 	});
 
+	test("stops and deletes nothing when the database never answers", async () => {
+		const { run, deletes } = setup({
+			signingKeys: () => new Promise(() => {}),
+			timeoutMs: 1,
+		});
+
+		await expect(run()).rejects.toThrow("did not answer");
+		expect(deletes).toEqual([]);
+	});
+
 	test.each([
 		["NODE_ENV is production", { env: { NODE_ENV: "production" } }],
 		["NODE_ENV is not set", { env: { NODE_ENV: undefined } }],
+		[
+			"BETTER_AUTH_SECRET is not set",
+			{ env: { BETTER_AUTH_SECRET: undefined } },
+		],
 		["NEON_BRANCH_ID is not set", { env: { NEON_BRANCH_ID: undefined } }],
 		["NEON_PROJECT_ID is not set", { env: { NEON_PROJECT_ID: undefined } }],
 		[
