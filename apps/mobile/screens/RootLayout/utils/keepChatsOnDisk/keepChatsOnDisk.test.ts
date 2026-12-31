@@ -72,6 +72,7 @@ test("a chat that closes after sign-out is not there for the next account", asyn
 	session(SIGNED_OUT);
 	await prefetchChatSession({
 		sessionId: "s1",
+		getSession: async () => ({ session: null, cursor: null }),
 		getOutline: async () => ({
 			ok: true,
 			outline: { session: null, turns: [], items: [], cursor: null },

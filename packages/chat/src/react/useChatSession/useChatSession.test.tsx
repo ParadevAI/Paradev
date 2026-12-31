@@ -1816,26 +1816,43 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test.each([
+		"finished",
+		"under way",
+	])("a prefetch of a saved chat at the head, %s when it mounts, reads only the session", async (prefetch) => {
+		const stack = await openedOnce();
+		const host = recordedReads(stack.transport);
+		const prefetcher = stack.makeClient({ transport: host.transport });
+		const prefetched = prefetchChatSession(prefetcher);
+		if (prefetch === "finished") await prefetched;
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(await prefetched).toBe(true);
+		expect(host.reads).toEqual(["getSession"]);
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		prefetcher.close();
+		await stack.runtime.dispose();
+	});
+
 	test("a chat reads for itself when the prefetch it joined fails", async () => {
 		const stack = await startStack();
 		await promptAndSettle(stack, "hello");
-		let fail = () => {};
+		const offline = Promise.withResolvers<never>();
 		const failing = new Proxy(stack.transport, {
-			get: (_target, prop) => () =>
-				prop === "getOutline"
-					? new Promise((_resolve, reject) => {
-							fail = () => reject(new Error("offline"));
-						})
-					: Promise.reject(new Error("offline")),
+			get: () => () => offline.promise,
 		});
 		const prefetcher = stack.makeClient({ transport: failing });
 		const prefetched = prefetchChatSession(prefetcher);
 		const host = recordedReads(stack.transport);
 		const client = stack.makeClient({ transport: host.transport });
 		const view = render(<Probe client={client} />);
-		await domWaitFor(() => expect(host.reads).toEqual(["getSession"]));
+		await act(async () => {});
+		expect(host.reads).toEqual([]);
 
-		await act(async () => fail());
+		await act(async () => offline.reject(new Error("offline")));
 		expect(await prefetched).toBe(false);
 		await domWaitFor(() => expect(session().status).toBe("ready"));
 		expect(host.reads).toEqual(["getSession", "getOutline"]);

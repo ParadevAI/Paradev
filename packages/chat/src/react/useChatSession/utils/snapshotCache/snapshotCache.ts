@@ -62,7 +62,7 @@ function holdSnapshot(sessionId: string, snapshot: SessionSnapshot): void {
 	}
 }
 
-/** A whole outline, fresh from the host: the next mount seeds from it instead of fetching. */
+/** A whole transcript, just read from the host: the next mount seeds from it instead of fetching. */
 export function primeSnapshot(
 	sessionId: string,
 	snapshot: SessionSnapshot,

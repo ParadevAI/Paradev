@@ -220,8 +220,59 @@ function cacheTranscript(
 	cacheSnapshot(sessionId, complete ? snapshot : { ...snapshot, cursor: null });
 }
 
+export type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
+
+type InitialLoad =
+	| { seed: Seed; answer: null }
+	| { seed: Seed | null; answer: SessionAnswer };
+
+type InitialLoadOptions = {
+	client: SessionClient;
+	readSession: () => Promise<SessionAnswer>;
+	cached: SessionSnapshot | undefined;
+	pageSize: number | undefined;
+	timed: Timed;
+};
+
+/** Rejects when the host does not answer for the session, however slow the outline is. */
+async function fetchInitialLoad({
+	client,
+	readSession,
+	cached,
+	pageSize,
+	timed,
+}: InitialLoadOptions): Promise<InitialLoad> {
+	const session = timed(readSession());
+	if (cached?.cursor) {
+		const answer = await session;
+		const seed = await fetchMissed(client, cached, answer.cursor, timed);
+		if (seed) return { seed, answer };
+	}
+	const outlined = fetchOutline(client, timed).then(
+		(seed) => seed && withCachedBodies(seed, cached),
+	);
+	const outline = await Promise.race([outlined, session.then(() => outlined)]);
+	if (outline?.snapshot.cursor) return { seed: outline, answer: null };
+	const [answer, seed] = await Promise.all([
+		session,
+		outline ?? fetchPage(client, pageSize, timed),
+	]);
+	return { seed, answer };
+}
+
+function withCachedBodies(
+	seed: WholeSeed,
+	cached: SessionSnapshot | undefined,
+): WholeSeed {
+	if (!cached) return seed;
+	return {
+		kind: "whole",
+		snapshot: withSettledBodies(seed.snapshot, [...cached.items.values()]),
+	};
+}
+
 type Prefetch = {
-	outline: Promise<WholeSeed | null>;
+	load: Promise<InitialLoad>;
 	cached: Promise<boolean>;
 };
 
@@ -235,10 +286,16 @@ export function prefetchChatSession(
 	const { sessionId } = client;
 	const underWay = prefetches.get(sessionId);
 	if (underWay) return underWay.cached;
-	const outline = fetchOutline(client, untimed);
+	const load = fetchInitialLoad({
+		client,
+		readSession: client.getSession,
+		cached: cachedSnapshot(sessionId),
+		pageSize,
+		timed: untimed,
+	});
 	const prefetch: Prefetch = {
-		outline,
-		cached: cachePrefetched(client, outline, pageSize).finally(() => {
+		load,
+		cached: cachePrefetched(sessionId, load).finally(() => {
 			if (prefetches.get(sessionId) === prefetch) prefetches.delete(sessionId);
 		}),
 	};
@@ -247,19 +304,19 @@ export function prefetchChatSession(
 }
 
 async function cachePrefetched(
-	client: SessionClient,
-	outline: Promise<WholeSeed | null>,
-	pageSize: number | undefined,
+	sessionId: string,
+	load: Promise<InitialLoad>,
 ): Promise<boolean> {
-	const seed = await outline
-		.then((whole) => whole ?? fetchPage(client, pageSize, untimed))
-		.catch(() => null);
+	const seed = await load.then(
+		(initial) => initial.seed,
+		() => null,
+	);
 	if (!seed) return false;
 	if (seed.kind === "whole") {
-		primeSnapshot(client.sessionId, seed.snapshot);
+		primeSnapshot(sessionId, seed.snapshot);
 	} else {
 		cacheTranscript(
-			client.sessionId,
+			sessionId,
 			reduceMany(emptySnapshot(), seed.envelopes),
 			seed.nextBefore === null,
 		);
@@ -268,62 +325,15 @@ async function cachePrefetched(
 }
 
 /** Joins a prefetch only once, so a retry does not wait for a read that hangs. */
-async function fetchFirstOutline(
-	client: SessionClient,
-	timed: Timed,
-): Promise<WholeSeed | null> {
-	const prefetch = prefetches.get(client.sessionId);
-	if (!prefetch) return fetchOutline(client, timed);
-	prefetches.delete(client.sessionId);
-	return timed(
-		prefetch.outline.then(
-			(outline) => outline ?? fetchOutline(client, untimed),
-		),
-	).catch(() => null);
-}
-
-export type SessionAnswer = Awaited<ReturnType<SessionClient["getSession"]>>;
-
-type InitialLoad =
-	| { seed: Seed; answer: null }
-	| { seed: Seed | null; answer: SessionAnswer };
-
-/** Rejects when the host does not answer for the session, however slow the outline is. */
-async function fetchInitialLoad({
-	client,
-	readSession,
-	cached,
-	pageSize,
-	timed,
-}: {
-	client: SessionClient;
-	readSession: () => Promise<SessionAnswer>;
-	cached: SessionSnapshot | undefined;
-	pageSize: number | undefined;
-	timed: Timed;
-}): Promise<InitialLoad> {
-	const session = timed(readSession());
-	if (cached?.cursor) {
-		const answer = await session;
-		const seed = await fetchMissed(client, cached, answer.cursor, timed);
-		if (seed) return { seed, answer };
-	}
-	const outlined = fetchFirstOutline(client, timed);
-	const outline = await Promise.race([outlined, session.then(() => outlined)]);
-	if (outline?.snapshot.cursor) return { seed: outline, answer: null };
-	const [answer, seed] = await Promise.all([
-		session,
-		outline ?? fetchPage(client, pageSize, timed),
-	]);
-	return { seed, answer };
-}
-
-function withCachedBodies(seed: Seed, cached: SessionSnapshot): Seed {
-	if (seed.kind !== "whole") return seed;
-	return {
-		kind: "whole",
-		snapshot: withSettledBodies(seed.snapshot, [...cached.items.values()]),
-	};
+async function joinInitialLoad(
+	options: InitialLoadOptions,
+): Promise<InitialLoad> {
+	const { sessionId } = options.client;
+	const prefetch = prefetches.get(sessionId);
+	if (!prefetch) return fetchInitialLoad(options);
+	prefetches.delete(sessionId);
+	const joined = await options.timed(prefetch.load).catch(() => null);
+	return joined?.seed ? joined : fetchInitialLoad(options);
 }
 
 export const DEFAULT_DELTAS: readonly DeltaChannel[] = [
@@ -754,7 +764,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			countAttempt();
 			let initial: InitialLoad;
 			try {
-				initial = await fetchInitialLoad({
+				initial = await joinInitialLoad({
 					client,
 					readSession:
 						(sharedReadHangs ? null : readSessionRef.current) ??
@@ -774,10 +784,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			const { seed: loadedSeed, answer } = initial;
 			let seeded: SessionSnapshot | null = null;
 			if (loadedSeed) {
-				seeded = applySeed(
-					cached ? withCachedBodies(loadedSeed, cached) : loadedSeed,
-					false,
-				);
+				seeded = applySeed(loadedSeed, false);
 			} else if (!answer?.session) {
 				forgetSnapshot(client.sessionId);
 				setSnapshot(emptySnapshot());
