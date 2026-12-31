@@ -1,1 +1,5 @@
-export { editableMessageIds, rewindTranscript } from "./messageEdit";
+export {
+	editableMessageIds,
+	filesChangedFrom,
+	rewindTranscript,
+} from "./messageEdit";

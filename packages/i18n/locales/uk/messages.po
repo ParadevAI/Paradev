@@ -15298,6 +15298,9 @@ msgstr "Лише автор може змінити коментар"
 msgid "Only the author can edit a comment"
 msgstr "Лише автор може редагувати коментар"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Відкочено лише чат. Файли не змінено."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
 

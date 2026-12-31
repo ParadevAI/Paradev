@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { TurnGroup } from "@superset/chat/core";
-import { timelineBefore } from "./messageEdit";
+import { filesChangedFrom, timelineBefore } from "./messageEdit";
 
 function userItem(id: string, text: string, startedAtMs: number) {
 	return {
@@ -18,6 +18,19 @@ function agentItem(id: string) {
 	return {
 		kind: "item" as const,
 		item: { id, kind: "agent_message" as const, startedAtMs: 0 },
+	};
+}
+
+function editCall(id: string, ...paths: string[]) {
+	return {
+		id,
+		kind: "tool_call" as const,
+		startedAtMs: 0,
+		content: paths.map((path) => ({
+			type: "diff" as const,
+			path,
+			newText: "x",
+		})),
 	};
 }
 
@@ -49,5 +62,33 @@ describe("messageEdit", () => {
 				(entry) => entry.kind === "item" && entry.item.id,
 			),
 		).toEqual(["u2", "a2"]);
+	});
+
+	it("counts the files changed from the chosen message on, once each", () => {
+		const edited = [
+			{
+				turnId: "t1",
+				turn: null,
+				entries: [
+					userItem("u1", "first", 1),
+					{ kind: "item", item: editCall("c1", "a.ts") },
+				],
+			},
+			{
+				turnId: "t2",
+				turn: null,
+				entries: [
+					userItem("u2", "second", 2),
+					{ kind: "item", item: editCall("c2", "b.ts") },
+					{
+						kind: "tool_run",
+						items: [editCall("c3", "b.ts", "c.ts"), editCall("c4")],
+					},
+				],
+			},
+		] as unknown as TurnGroup[];
+		expect(filesChangedFrom(edited, "u1")).toBe(3);
+		expect(filesChangedFrom(edited, "u2")).toBe(2);
+		expect(filesChangedFrom(groups, "u1")).toBe(0);
 	});
 });

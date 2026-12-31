@@ -15304,6 +15304,9 @@ msgstr "コメントを変更できるのは作成者だけです"
 msgid "Only the author can edit a comment"
 msgstr "コメントを編集できるのは投稿者のみです"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "チャットのみを巻き戻しました。ファイルは変更されていません。"
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "最初の {MAX_ATTACHMENTS} 件のファイルのみ送信されました"
 

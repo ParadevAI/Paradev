@@ -57,7 +57,11 @@ import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsPr
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
 import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
-import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
+import {
+	editableMessageIds,
+	filesChangedFrom,
+	rewindTranscript,
+} from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
@@ -520,6 +524,7 @@ export function SessionView({
 								snapshotRef.current,
 								agentLabel ?? "Agent",
 							),
+							filesLeftChanged: filesChangedFrom(timelineRef.current, itemId),
 						});
 					}
 				: undefined,

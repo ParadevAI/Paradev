@@ -15304,6 +15304,9 @@ msgstr "Somente o autor pode alterar um comentário"
 msgid "Only the author can edit a comment"
 msgstr "Só a pessoa autora pode editar um comentário"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Somente o chat foi revertido. Os arquivos não foram alterados."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Apenas os primeiros {MAX_ATTACHMENTS} arquivos foram enviados"
 

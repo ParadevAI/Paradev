@@ -15304,6 +15304,9 @@ msgstr "Изменить комментарий может только авто
 msgid "Only the author can edit a comment"
 msgstr "Изменить комментарий может только автор"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Откат выполнен только для чата. Файлы не изменены."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Отправлены только первые {MAX_ATTACHMENTS} файлов"
 

@@ -15304,6 +15304,9 @@ msgstr "只有作者可以修改留言"
 msgid "Only the author can edit a comment"
 msgstr "只有作者才能編輯評論"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "僅回溯了聊天，檔案未變更。"
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "僅傳送了前 {MAX_ATTACHMENTS} 個檔案"
 

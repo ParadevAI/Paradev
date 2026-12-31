@@ -15304,6 +15304,9 @@ msgstr "Komentář může upravit jen jeho autor"
 msgid "Only the author can edit a comment"
 msgstr "Komentář může upravit jen jeho autor"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Vrátil se jen chat. Soubory se nezměnily."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Odesláno bylo jen prvních {MAX_ATTACHMENTS} souborů"
 
