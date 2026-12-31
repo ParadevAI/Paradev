@@ -496,6 +496,8 @@ export function buildTerminalAgentLaunch(
  * user has not prompted yet would carry no id — and dying again would leave
  * its restored conversation with no resume candidate. `codex resume <id>`
  * keeps the same rollout id, so the id we launched with is the id to bind.
+ * After a provider change the wrapper forks instead: the original stays bound
+ * until the fork's first turn reports its id.
  * Forks are excluded: they mint a new session id we cannot know here.
  */
 export function bindResumedSession(

@@ -822,7 +822,9 @@ echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
 		expect(wrapper).not.toContain("_superset_sessions_dir");
-		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}/sessions");
+		expect(wrapper.match(/tail [^|]*-F [^|]*/g)).toEqual([
+			'tail -n +1 -F "$_superset_session_log" 2>/dev/null ',
+		]);
 		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
 		expect(wrapper).toContain("_superset_cleanup_session_watcher");

@@ -5,6 +5,7 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -185,7 +186,10 @@ describe("buildClaudeRouterBlock", () => {
 });
 
 describe("Codex wrapper router provider", () => {
-	function codexArgs(env: Record<string, string>): string[] {
+	function codexArgs(
+		env: Record<string, string>,
+		args: string[] = [],
+	): string[] {
 		const dir = mkdtempSync(join(tmpdir(), "superset-codex-"));
 		const fake = join(dir, "codex");
 		writeFileSync(fake, `#!/bin/bash\nprintf '%s\\n' "$@"\n`, { mode: 0o755 });
@@ -194,6 +198,8 @@ describe("Codex wrapper router provider", () => {
 			[
 				"-c",
 				`REAL_BIN=${fake}\n${buildCodexWrapperExecLine(join(dir, "missing-notify.sh"), BIN)}`,
+				"codex",
+				...args,
 			],
 			{
 				env: {
@@ -289,6 +295,53 @@ describe("Codex wrapper router provider", () => {
 			}),
 		).not.toContain('model_provider="paradev-router"');
 	});
+
+	const SESSION = "019b6f0a-1c2d-7e3f-8a4b-5c6d7e8f9a0b";
+
+	function codexHomeWith(provider: string): string {
+		const codexHome = mkdtempSync(join(tmpdir(), "codex-home-"));
+		const shared = mkdtempSync(join(tmpdir(), "codex-sessions-"));
+		symlinkSync(shared, join(codexHome, "sessions"));
+		const day = join(shared, "2026", "12", "29");
+		mkdirSync(day, { recursive: true });
+		writeFileSync(
+			join(day, `rollout-2026-12-29T10-00-00-${SESSION}.jsonl`),
+			`${JSON.stringify({ type: "session_meta", payload: { id: SESSION, model_provider: provider } })}\n`,
+		);
+		return codexHome;
+	}
+
+	function relaunch(provider: string, routed: boolean, args: string[]) {
+		return codexArgs(
+			{
+				SUPERSET_HOME_DIR: routerHome(routed ? "https://router.test" : ""),
+				CODEX_HOME: codexHomeWith(provider),
+			},
+			args,
+		).slice(-args.length);
+	}
+
+	it.each([
+		["chatgpt", true],
+		["openai", true],
+		["paradev-router", false],
+	])("forks a %s session when the launch is on the other side of the router (routed: %p)", (provider, routed) => {
+		expect(
+			relaunch(provider, routed, ["-m", "gpt-5", "resume", SESSION, "go on"]),
+		).toEqual(["-m", "gpt-5", "fork", SESSION, "go on"]);
+	});
+
+	it.each([
+		["paradev-router", true, ["resume", SESSION]],
+		["chatgpt", false, ["resume", SESSION]],
+		["chatgpt", true, ["resume", "--last"]],
+		["chatgpt", true, ["exec", "resume", SESSION]],
+		["chatgpt", true, ["--", "resume", SESSION]],
+		["chatgpt", true, ["resume", "019b6f0a-0000-7000-8000-000000000000"]],
+	])("keeps the arguments of a %s launch (routed: %p): %j", (provider, routed, args) => {
+		expect(relaunch(provider, routed, args)).toEqual(args);
+	});
+
 	it("adds nothing without a router account", () => {
 		expect(
 			codexArgs({ SUPERSET_HOME_DIR: routerHome("") }).some((arg) =>
