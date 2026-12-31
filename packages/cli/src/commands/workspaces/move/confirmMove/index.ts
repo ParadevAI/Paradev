@@ -1,0 +1,1 @@
+export { confirmMove } from "./confirmMove";

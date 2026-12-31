@@ -13628,6 +13628,10 @@ msgstr "Przenoszenie tego czatu tutaj"
 msgid "Moving this workspace…"
 msgstr "Przenoszenie tego obszaru roboczego…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Przenoszenie obszaru roboczego"
+
 msgid "Multi-select"
 msgstr "Wielokrotny wybór"
 
@@ -17730,6 +17734,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Odczytano aktywność obszaru roboczego"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Odczytano przenoszenie obszaru roboczego"
+
 msgid "Read your browsing history"
 msgstr "Odczytywać historię przeglądania"
 
@@ -17792,6 +17800,10 @@ msgstr "Odczytywanie obszaru roboczego"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Odczytywanie aktywności obszaru roboczego"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Odczytywanie przenoszenia obszaru roboczego"
 
 msgid "Reading your local usage…"
 msgstr "Odczytywanie lokalnego zużycia…"
@@ -21411,6 +21423,10 @@ msgstr "Uruchomiono sesję czatu"
 
 msgid "Started it"
 msgstr "Rozpoczął"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Rozpoczęto przenoszenie obszaru roboczego"
 
 msgid "starting"
 msgstr "uruchamia się"

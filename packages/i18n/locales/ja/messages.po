@@ -13628,6 +13628,10 @@ msgstr "このチャットをここに移動しています"
 msgid "Moving this workspace…"
 msgstr "このワークスペースを移動しています…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "ワークスペースを移動中"
+
 msgid "Multi-select"
 msgstr "複数選択"
 
@@ -17730,6 +17734,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "ワークスペースのアクティビティを読み取りました"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "ワークスペースの移動状況を読み取りました"
+
 msgid "Read your browsing history"
 msgstr "閲覧履歴の読み取り"
 
@@ -17792,6 +17800,10 @@ msgstr "ワークスペースを読み取り中"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "ワークスペースのアクティビティを読み取り中"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "ワークスペースの移動状況を読み取り中"
 
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
@@ -21411,6 +21423,10 @@ msgstr "チャットセッションを開始しました"
 
 msgid "Started it"
 msgstr "着手しました"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "ワークスペースの移動を開始しました"
 
 msgid "starting"
 msgstr "起動中"

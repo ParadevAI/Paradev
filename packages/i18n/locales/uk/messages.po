@@ -13622,6 +13622,10 @@ msgstr "Перенесення цього чату сюди"
 msgid "Moving this workspace…"
 msgstr "Цей робочий простір переміщується…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Переміщення робочого простору"
+
 msgid "Multi-select"
 msgstr "Множинний вибір"
 
@@ -17724,6 +17728,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Прочитано активність робочого простору"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Прочитано переміщення робочого простору"
+
 msgid "Read your browsing history"
 msgstr "Читати історію переглядів"
 
@@ -17786,6 +17794,10 @@ msgstr "Читання робочого простору"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Читання активності робочого простору"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Читання переміщення робочого простору"
 
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
@@ -21405,6 +21417,10 @@ msgstr "Запущено сеанс чату"
 
 msgid "Started it"
 msgstr "Почав"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Розпочато переміщення робочого простору"
 
 msgid "starting"
 msgstr "запускається"

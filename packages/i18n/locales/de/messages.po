@@ -13628,6 +13628,10 @@ msgstr "Dieser Chat wird hierher verschoben"
 msgid "Moving this workspace…"
 msgstr "Dieser Arbeitsbereich wird verschoben…"
 
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Arbeitsbereich wird verschoben"
+
 msgid "Multi-select"
 msgstr "Mehrfachauswahl"
 
@@ -17730,6 +17734,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Arbeitsbereich-Aktivität gelesen"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Verschiebung des Arbeitsbereichs gelesen"
+
 msgid "Read your browsing history"
 msgstr "Browserverlauf lesen"
 
@@ -17792,6 +17800,10 @@ msgstr "Arbeitsbereich wird gelesen"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Arbeitsbereich-Aktivität wird gelesen"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Verschiebung des Arbeitsbereichs wird gelesen"
 
 msgid "Reading your local usage…"
 msgstr "Lokale Nutzungsdaten werden gelesen…"
@@ -21411,6 +21423,10 @@ msgstr "Chat-Sitzung gestartet"
 
 msgid "Started it"
 msgstr "Begonnen"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Verschieben des Arbeitsbereichs gestartet"
 
 msgid "starting"
 msgstr "startet"

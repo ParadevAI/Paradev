@@ -6,6 +6,8 @@ import { workspacesDelete } from "./delete";
 import { workspacesDescriptionSet } from "./description-set";
 import { workspacesGet } from "./get";
 import { workspacesList } from "./list";
+import { workspacesMove } from "./move";
+import { workspacesMoveStatus } from "./move-status";
 import { workspacesOpen } from "./open";
 import { workspacesPullRequests } from "./pull-requests";
 import { workspacesRestart } from "./restart";
@@ -26,6 +28,8 @@ export const WORKSPACES_OPERATIONS: AnyOperation[] = [
 	workspacesUnarchive,
 	workspacesSleep,
 	workspacesRestart,
+	workspacesMove,
+	workspacesMoveStatus,
 	workspacesOpen,
 	workspacesActivity,
 	workspacesPullRequests,

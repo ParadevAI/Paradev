@@ -407,6 +407,20 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Reading workspace", context: "Paradev tool" }),
 		settled: msg({ message: "Read workspace", context: "Paradev tool" }),
 	},
+	workspaces_move: {
+		running: msg({ message: "Moving workspace", context: "Paradev tool" }),
+		settled: msg({
+			message: "Started workspace move",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_move_status: {
+		running: msg({
+			message: "Reading workspace move",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Read workspace move", context: "Paradev tool" }),
+	},
 	workspaces_open: {
 		running: msg({
 			message: "Getting workspace link",
