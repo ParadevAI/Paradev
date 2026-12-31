@@ -1,9 +1,19 @@
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
 import type { MessageMarkdownComponent } from "./message-markdown.types";
+import { useMessageLinks } from "./use-message-links";
 
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
-}) => (
-	<EnrichedMarkdownText markdown={markdown} markdownStyle={markdownStyle} />
-);
+	onLinkLongPress,
+}) => {
+	const links = useMessageLinks({ onLinkLongPress });
+	return (
+		<EnrichedMarkdownText
+			key={links.key}
+			markdown={markdown}
+			markdownStyle={markdownStyle}
+			{...links.props}
+		/>
+	);
+};

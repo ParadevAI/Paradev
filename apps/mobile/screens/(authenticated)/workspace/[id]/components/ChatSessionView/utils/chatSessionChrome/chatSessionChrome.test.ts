@@ -37,8 +37,30 @@ test.each([
 		null,
 	],
 ])("%s", (_, change, launch, banner) => {
-	expect(chatSessionChrome({ ...attaching, ...change })).toEqual({
+	expect(chatSessionChrome({ ...attaching, ...change })).toMatchObject({
 		launch,
 		banner,
 	});
+});
+
+test.each([
+	["open", { connection: "open" as const }, true],
+	["first attach", { connection: "connecting" as const }, false],
+	["dropped", { connection: "closed" as const }, false],
+	[
+		"open behind a launch placeholder",
+		{ connection: "open" as const, hasPlaceholder: true, historyShown: false },
+		false,
+	],
+])("the turn clock runs only on a live copy: %s", (_, change, clockRuns) => {
+	const running = {
+		...attaching,
+		hasPlaceholder: false,
+		historyShown: true,
+		sessionStatus: "running" as const,
+		settled: true,
+	};
+	expect(chatSessionChrome({ ...running, ...change }).clockRuns).toBe(
+		clockRuns,
+	);
 });

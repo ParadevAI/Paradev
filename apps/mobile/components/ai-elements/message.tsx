@@ -467,20 +467,28 @@ export type MessageResponseProps = {
 	children: string;
 	markdownStyle?: MarkdownStyle;
 	streaming?: boolean;
+	onLinkLongPress?: () => void;
 };
 
 export const MessageResponse = memo(
-	({ children, markdownStyle, streaming }: MessageResponseProps) => (
+	({
+		children,
+		markdownStyle,
+		streaming,
+		onLinkLongPress,
+	}: MessageResponseProps) => (
 		<MessageMarkdown
 			markdown={children}
 			markdownStyle={markdownStyle ?? MESSAGE_MARKDOWN_STYLE}
+			onLinkLongPress={onLinkLongPress}
 			streaming={streaming}
 		/>
 	),
 	(prevProps, nextProps) =>
 		prevProps.children === nextProps.children &&
 		prevProps.markdownStyle === nextProps.markdownStyle &&
-		prevProps.streaming === nextProps.streaming,
+		prevProps.streaming === nextProps.streaming &&
+		prevProps.onLinkLongPress === nextProps.onLinkLongPress,
 );
 
 MessageResponse.displayName = "MessageResponse";

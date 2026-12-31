@@ -20,10 +20,10 @@ export function ItemBodiesProvider({
 	);
 }
 
-export function useItemBody(item: Item): void {
+export function useItemBody(item: Item | undefined): void {
 	const requestItemBodies = useContext(ItemBodiesContext);
-	const omitted = hasOmittedBody(item);
+	const omittedId = item && hasOmittedBody(item) ? item.id : undefined;
 	useEffect(() => {
-		if (omitted) requestItemBodies?.([item.id]);
-	}, [omitted, item.id, requestItemBodies]);
+		if (omittedId !== undefined) requestItemBodies?.([omittedId]);
+	}, [omittedId, requestItemBodies]);
 }

@@ -4,7 +4,11 @@ import type {
 	SessionGoal,
 	SessionStatus,
 } from "@superset/chat/protocol";
-import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
+import {
+	isDeltaEnvelope,
+	isDurableEnvelope,
+	sessionActivityStatus,
+} from "@superset/chat/protocol";
 import type {
 	HarnessFactoryOptions,
 	LiveSession,
@@ -371,7 +375,7 @@ export function createChatAgentBridge(
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
-			onStatus(chat, event.session.status, event.session.goal);
+			onStatus(chat, sessionActivityStatus(event.session), event.session.goal);
 		},
 
 		closedMidTurn(closed) {

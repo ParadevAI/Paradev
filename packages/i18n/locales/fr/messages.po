@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# en échec} other {# en échec}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# en échec} other {# en échec}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# fichier modifié} other {# fichiers modifiés}}"
@@ -7026,6 +7027,9 @@ msgstr "Impossible de publier la réponse"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Impossible de publier l’utilisation dans le classement. Une nouvelle tentative sera effectuée automatiquement."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Impossible de mettre l'espace de travail en veille"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Impossible de joindre {vendor}. Vérifiez votre connexion Internet et réessayez."
 
@@ -7073,6 +7077,9 @@ msgstr "Impossible de redémarrer le service hôte"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Impossible de redémarrer l'espace de travail : {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Impossible de redémarrer l'espace de travail"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Impossible de restaurer « {projectName} »"
@@ -9167,6 +9174,9 @@ msgstr "Tout Ultra, plus des Go-heures cloud sur mesure, SSO et SAML, le provisi
 msgid "Everything moved."
 msgstr "Tout a été déplacé."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Tout ce qui s’y exécute s’arrête. Les fichiers et les modifications non validées sont conservés. Il se réveille quand vous l’ouvrez."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Tout ce que nous avons construit par-dessus les primitives — les originaux Paradev, la"
 
@@ -10148,6 +10158,9 @@ msgstr "Liens vers des dossiers"
 
 msgid "Folder view"
 msgstr "Vue par dossiers"
+
+msgid "Folders can't be opened here."
+msgstr "Les dossiers ne peuvent pas être ouverts ici."
 
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Dossiers à extraire dans les nouveaux worktrees, un par ligne, relatifs à la racine du dépôt. Les fichiers à la racine sont toujours inclus. Vide, tout est extrait."
@@ -12959,6 +12972,9 @@ msgstr "Faible"
 msgid "Low severity"
 msgstr "Gravité faible"
 
+msgid "Machine"
+msgstr "Machine"
+
 msgid "Machine resources"
 msgstr "Ressources de la machine"
 
@@ -14965,8 +14981,8 @@ msgstr "Rien ici."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Rien n'est encore installé. Lancez l'agent plus tard ou écrivez le script d'installation."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Rien ne tourne. Archivez-le et créez-en un nouveau."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Rien n’est en cours d’exécution. Réessayez ou archivez-le."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Il n'y a rien à l'emplacement {pathname}."
@@ -17466,9 +17482,15 @@ msgstr "Push en cours…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Planifiez le travail récurrent selon un horaire ou un événement. Les agents s'exécutent seuls et le résultat arrive dans un espace de travail à passer en revue."
 
+msgid "Put to sleep"
+msgstr "Mettre en veille"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Espace de travail mis en veille"
+
+msgid "Put workspace to sleep?"
+msgstr "Mettre l’espace de travail en veille ?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19280,6 +19302,9 @@ msgstr "Exécuter des agents de code en parallèle"
 
 msgid "Running now"
 msgstr "Exécution en cours"
+
+msgid "Running tasks"
+msgstr "Tâches en cours"
 
 msgid "Running…"
 msgstr "En cours…"
@@ -22419,6 +22444,9 @@ msgstr "Le chat reste tel quel. Les fichiers modifiés depuis ce tour, par qui q
 msgid "the cloud"
 msgstr "le cloud"
 
+msgid "The cloud machine could not be created."
+msgstr "La machine cloud n’a pas pu être créée."
+
 msgid "The cloud workspace could not start"
 msgstr "L'espace de travail cloud n'a pas pu démarrer"
 
@@ -22629,6 +22657,9 @@ msgstr "Le service hôte local n'est pas en cours d'exécution, donc rien sur ce
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Le service hôte local vient de démarrer. Reconnexion en cours."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "La machine a démarré, mais l’espace de travail n’a pas répondu à temps."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "La majorité des PR d'agents fusionnées ne demandent qu'une revue, sans aucune retouche humaine."

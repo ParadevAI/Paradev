@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Check, Copy, Split } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { Icon } from "@/components/ui/icon";
@@ -10,6 +10,8 @@ import { AGENT_MARKDOWN_STYLE } from "./constants";
 import { branchOnLongPress } from "./utils/branchOnLongPress";
 
 const COPIED_MS = 1500;
+// iOS reports a held link after about half a second and does not cancel this touch.
+const BRANCH_HOLD_MS = 700;
 
 export function AgentMessage({
 	text,
@@ -37,8 +39,17 @@ export function AgentMessage({
 		setCopied(true);
 	};
 
+	const linkHeld = useRef(false);
+	const onLinkLongPress = useCallback(() => {
+		linkHeld.current = true;
+	}, []);
+
 	const response = (
-		<MessageResponse markdownStyle={AGENT_MARKDOWN_STYLE} streaming={streaming}>
+		<MessageResponse
+			markdownStyle={AGENT_MARKDOWN_STYLE}
+			onLinkLongPress={onLinkLongPress}
+			streaming={streaming}
+		>
 			{text}
 		</MessageResponse>
 	);
@@ -47,8 +58,12 @@ export function AgentMessage({
 		<View className="w-full gap-1">
 			{branchOnLongPress && onBranch ? (
 				<Pressable
-					delayLongPress={300}
+					delayLongPress={BRANCH_HOLD_MS}
+					onPressIn={() => {
+						linkHeld.current = false;
+					}}
 					onLongPress={() => {
+						if (linkHeld.current) return;
 						void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 						onBranch();
 					}}

@@ -6,7 +6,7 @@ import LiveActivity, {
 } from "@superset/live-activity";
 import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
-import { minuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
+import { minuteClock } from "@/screens/(authenticated)/hooks/useMinuteClock";
 import type { TerminalAttention, TerminalRowData } from "../useHostTerminals";
 import { requestCardPermission } from "./utils/requestCardPermission";
 

@@ -6,6 +6,8 @@ export interface MessageMarkdownProps {
 	markdownStyle: MarkdownStyle;
 	/** Text still arriving fades in; finished text shows at once. */
 	streaming?: boolean;
+	/** Holding a link opened its menu, so the same touch must do nothing else. */
+	onLinkLongPress?: () => void;
 }
 
 /** Markdown that may still be streaming in. */

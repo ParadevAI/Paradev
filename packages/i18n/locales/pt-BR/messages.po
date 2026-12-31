@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# falhou} other {# falharam}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# falhando} other {# falhando}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# arquivo alterado} other {# arquivos alterados}}"
@@ -7026,6 +7027,9 @@ msgstr "Não foi possível publicar a resposta"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Não foi possível publicar o uso no ranking. Tentaremos novamente de forma automática."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Não foi possível colocar a área de trabalho em repouso"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Não foi possível acessar {vendor}. Verifique sua conexão com a internet e tente novamente."
 
@@ -7073,6 +7077,9 @@ msgstr "Não foi possível reiniciar o serviço do host"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Não foi possível reiniciar a área de trabalho: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Não foi possível reiniciar a área de trabalho"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Não foi possível restaurar \"{projectName}\""
@@ -9167,6 +9174,9 @@ msgstr "Tudo do Ultra mais GB-horas na nuvem sob medida, SSO e SAML, provisionam
 msgid "Everything moved."
 msgstr "Tudo foi movido."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Tudo o que está em execução nela para. Os arquivos e as alterações não confirmadas são mantidos. Ela volta do repouso quando você a abre."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Tudo o que construímos em cima dos primitivos — os originais do Paradev, a suíte"
 
@@ -10148,6 +10158,9 @@ msgstr "Links de pasta"
 
 msgid "Folder view"
 msgstr "Visualização por pastas"
+
+msgid "Folders can't be opened here."
+msgstr "Não é possível abrir pastas aqui."
 
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Pastas a incluir nas novas worktrees, uma por linha, relativas à raiz do repositório. Os arquivos da raiz sempre entram. Vazio inclui tudo."
@@ -12959,6 +12972,9 @@ msgstr "Baixa"
 msgid "Low severity"
 msgstr "Gravidade baixa"
 
+msgid "Machine"
+msgstr "Máquina"
+
 msgid "Machine resources"
 msgstr "Recursos da máquina"
 
@@ -14965,8 +14981,8 @@ msgstr "Nada aqui."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Nada instalado ainda. Inicie o agente depois ou escreva o script de instalação."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Nada está rodando. Arquive e crie outra."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Nada está em execução. Tente novamente ou arquive-a."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Não há nada em {pathname}."
@@ -17466,9 +17482,15 @@ msgstr "Fazendo push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Coloque o trabalho recorrente em um agendamento ou evento. Os agentes rodam sozinhos e o resultado chega em uma área de trabalho para você revisar."
 
+msgid "Put to sleep"
+msgstr "Colocar em repouso"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Área de trabalho suspensa"
+
+msgid "Put workspace to sleep?"
+msgstr "Colocar a área de trabalho em repouso?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19280,6 +19302,9 @@ msgstr "Executar agentes de código em paralelo"
 
 msgid "Running now"
 msgstr "Executando agora"
+
+msgid "Running tasks"
+msgstr "Tarefas em execução"
 
 msgid "Running…"
 msgstr "Em execução…"
@@ -22419,6 +22444,9 @@ msgstr "O chat continua como está. Arquivos editados desde este turno, por qual
 msgid "the cloud"
 msgstr "a nuvem"
 
+msgid "The cloud machine could not be created."
+msgstr "Não foi possível criar a máquina na nuvem."
+
 msgid "The cloud workspace could not start"
 msgstr "Não foi possível iniciar a área de trabalho na nuvem"
 
@@ -22629,6 +22657,9 @@ msgstr "O serviço do host local não está rodando, então nada neste dispositi
 
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "O serviço do host local acabou de subir. Reconectando a ele agora."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "A máquina iniciou, mas a área de trabalho não respondeu a tempo."
 
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "A maioria dos PRs de agentes mesclados precisa só de revisão, sem nenhuma edição humana."
