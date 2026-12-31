@@ -641,6 +641,54 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("while a prompt is being sent, a steer waits its turn and a stop goes at once", async () => {
+		const stack = await startStack();
+		const calls: string[] = [];
+		let accept = () => {};
+		const accepted = new Promise<void>((resolve) => {
+			accept = resolve;
+		});
+		const answers: Partial<ChatTransport> = {
+			prompt: async (input) => {
+				calls.push(`prompt steer=${input.steer?.expectedTurnId ?? "none"}`);
+				if (calls.length === 1) await accepted;
+				return { itemId: input.commandId, queued: false };
+			},
+			cancelTurn: async (input) => {
+				calls.push(`stop ${input.turnId}`);
+			},
+		};
+		const client = stack.makeClient({
+			transport: new Proxy(stack.transport, {
+				get: (target, key) =>
+					Reflect.get(answers, key) ?? Reflect.get(target, key),
+			}),
+		});
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "first" }]);
+			session().sendPrompt([{ type: "text", text: "steer" }], {
+				expectedTurnId: "t1",
+			});
+		});
+		await act(() => session().cancelTurn("t1"));
+		expect(calls).toEqual(["prompt steer=none", "stop t1"]);
+
+		await act(async () => accept());
+		await domWaitFor(() =>
+			expect(calls).toEqual([
+				"prompt steer=none",
+				"stop t1",
+				"prompt steer=t1",
+			]),
+		);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("asks the host to snapshot the worktree for each prompt when told to", async () => {
 		const stack = await startStack();
 		const asked: (boolean | undefined)[] = [];

@@ -51,6 +51,8 @@ export class Outbox {
 	private readonly canSend: () => boolean;
 	private readonly mintId: () => string;
 	private readonly maxAttempts: number;
+	private flushing = false;
+	private readonly tried = new Set<string>();
 
 	constructor(options: OutboxOptions) {
 		this.send = options.send;
@@ -80,28 +82,46 @@ export class Outbox {
 		return entry;
 	}
 
+	/** One send at a time, oldest first. A flush during another leaves its prompts to that one. */
 	async flush(): Promise<void> {
-		for (const clientId of [...this.entries.keys()]) {
-			if (!this.canSend()) break;
-			const entry = this.entries.get(clientId);
-			if (!entry || entry.state === "inflight") continue;
-			if (entry.attempts >= this.maxAttempts) continue;
-			this.update(entry.clientId, {
-				state: "inflight",
-				attempts: entry.attempts + 1,
-			});
-			try {
-				await this.send(this.entries.get(entry.clientId) ?? entry);
-				const current = this.entries.get(entry.clientId);
-				if (current && current.state === "inflight") {
-					this.update(entry.clientId, { state: "queued", lastError: null });
-				}
-			} catch (error) {
-				this.update(entry.clientId, {
-					state: "failed",
-					lastError: error instanceof Error ? error.message : String(error),
-				});
+		if (this.flushing) return;
+		this.flushing = true;
+		this.tried.clear();
+		try {
+			for (
+				let entry = this.nextUntried();
+				entry && this.canSend();
+				entry = this.nextUntried()
+			) {
+				this.tried.add(entry.clientId);
+				await this.attempt(entry);
 			}
+		} finally {
+			this.flushing = false;
+		}
+	}
+
+	private nextUntried(): OutboxEntry | undefined {
+		return [...this.entries.values()].find(
+			({ clientId, attempts }) =>
+				!this.tried.has(clientId) && attempts < this.maxAttempts,
+		);
+	}
+
+	private async attempt({ clientId, attempts }: OutboxEntry): Promise<void> {
+		this.update(clientId, { state: "inflight", attempts: attempts + 1 });
+		const entry = this.entries.get(clientId);
+		if (!entry) return;
+		try {
+			await this.send(entry);
+			if (this.entries.get(clientId)?.state === "inflight") {
+				this.update(clientId, { state: "queued", lastError: null });
+			}
+		} catch (error) {
+			this.update(clientId, {
+				state: "failed",
+				lastError: error instanceof Error ? error.message : String(error),
+			});
 		}
 	}
 
@@ -115,6 +135,7 @@ export class Outbox {
 		const entry = this.entries.get(clientId);
 		if (entry && entry.state === "failed") {
 			this.update(clientId, { state: "queued", attempts: 0 });
+			this.tried.delete(clientId);
 		}
 	}
 

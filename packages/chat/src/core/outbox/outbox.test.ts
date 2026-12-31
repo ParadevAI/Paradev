@@ -101,3 +101,59 @@ test("a client id already in the outbox is not reused", () => {
 	);
 	expect(second.clientId).not.toBe("c1");
 });
+
+test("a prompt retried while another send is pending goes in the same flush", async () => {
+	const sent: string[] = [];
+	let release = () => {};
+	const outbox = new Outbox({
+		send: async (entry) => {
+			sent.push(entry.clientId);
+			if (sent.length === 1) throw new Error("refused");
+			if (sent.length === 2)
+				await new Promise<void>((resolve) => {
+					release = resolve;
+				});
+			outbox.confirm(entry.clientId);
+		},
+	});
+	outbox.enqueue([{ type: "text", text: "first" }], undefined, "c1");
+	outbox.enqueue([{ type: "text", text: "second" }], undefined, "c2");
+	const flushing = outbox.flush();
+	await new Promise((resolve) => setImmediate(resolve));
+	expect(sent).toEqual(["c1", "c2"]);
+	outbox.retry("c1");
+	void outbox.flush();
+	release();
+	await flushing;
+	expect(sent).toEqual(["c1", "c2", "c1"]);
+	expect(outbox.snapshot()).toEqual([]);
+});
+
+test.each([
+	["fails", new TypeError("fetch failed")],
+	["times out", new DOMException("no response", "TimeoutError")],
+])("a prompt whose request %s releases the next one", async (_how, error) => {
+	const sent: string[] = [];
+	let endFirst = () => {};
+	const outbox = new Outbox({
+		send: ({ clientId }) => {
+			sent.push(clientId);
+			if (clientId !== "c1") return Promise.resolve();
+			return new Promise<void>((_resolve, reject) => {
+				endFirst = () => reject(error);
+			});
+		},
+	});
+	outbox.enqueue([{ type: "text", text: "first" }], undefined, "c1");
+	const flushing = outbox.flush();
+	outbox.enqueue([{ type: "text", text: "second" }], undefined, "c2");
+	void outbox.flush();
+	expect(sent).toEqual(["c1"]);
+	endFirst();
+	await flushing;
+	expect(sent).toEqual(["c1", "c2"]);
+	expect(outbox.snapshot()).toMatchObject([
+		{ clientId: "c1", state: "failed", lastError: error.message },
+		{ clientId: "c2", state: "queued" },
+	]);
+});

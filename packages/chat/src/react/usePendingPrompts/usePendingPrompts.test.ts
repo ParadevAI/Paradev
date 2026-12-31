@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
+import { Outbox } from "../../core";
 import type { UserContent } from "../../protocol";
 import { registerDom } from "../../testing/registerDom";
 import { usePendingPrompts } from "./usePendingPrompts";
@@ -154,4 +155,70 @@ test("ids come from the given maker, never from a global that React Native lacks
 	expect(result.current.clientIds).toEqual(["own-id"]);
 	expect(global).not.toHaveBeenCalled();
 	global.mockRestore();
+});
+
+/** Drains prompts named by their text through a real outbox; each send waits to be answered. */
+function drain(names: string[]) {
+	const sent: string[] = [];
+	const answers = new Map<string, { accept: () => void; refuse: () => void }>();
+	const nameOf = (content: UserContent[]) =>
+		content.map((part) => (part.type === "text" ? part.text : "")).join("");
+	const outbox = new Outbox({
+		send: ({ content }) =>
+			new Promise<void>((resolve, reject) => {
+				const name = nameOf(content);
+				sent.push(name);
+				answers.set(name, {
+					accept: resolve,
+					refuse: () => reject(new Error("refused")),
+				});
+			}),
+	});
+	const prompts: UserContent[][] = names.map((text) => [
+		{ type: "text", text },
+	]);
+	renderHook(() =>
+		usePendingPrompts({
+			held: false,
+			onSent: () => {},
+			prompts,
+			ready: true,
+			sendPrompt: (content, steer, clientId) => {
+				outbox.enqueue(content, steer, clientId);
+				void outbox.flush();
+			},
+		}),
+	);
+	const answer = async (name: string, how: "accept" | "refuse") => {
+		answers.get(name)?.[how]();
+		await new Promise((resolve) => setImmediate(resolve));
+	};
+	const failed = () =>
+		outbox
+			.snapshot()
+			.filter(({ state }) => state === "failed")
+			.map(({ content }) => nameOf(content));
+	return { sent, answer, failed };
+}
+
+test.each([
+	[["one", "two"]],
+	[["one", "two", "three"]],
+])("prompts %p go in the order typed, each after the one before is accepted", async (names) => {
+	const { sent, answer } = drain(names);
+	for (const [index, name] of names.entries()) {
+		expect(sent).toEqual(names.slice(0, index + 1));
+		await answer(name, "accept");
+	}
+	expect(sent).toEqual(names);
+});
+
+test("a refused prompt fails alone; the ones after it still go, in order", async () => {
+	const { sent, answer, failed } = drain(["one", "two", "three"]);
+	await answer("one", "refuse");
+	expect(sent).toEqual(["one", "two"]);
+	await answer("two", "accept");
+	await answer("three", "accept");
+	expect(sent).toEqual(["one", "two", "three"]);
+	expect(failed()).toEqual(["one"]);
 });
