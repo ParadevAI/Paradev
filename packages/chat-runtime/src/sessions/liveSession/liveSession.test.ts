@@ -10,7 +10,7 @@ import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
 import { ClaudeAdapter } from "../../harness/claude/claudeAdapter";
-import type { FakeHarnessScript } from "../../harness/fake";
+import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";
 import {
 	agentMessage,
@@ -164,6 +164,64 @@ describe("LiveSession", () => {
 
 		await runtime.commands.closeSession({ sessionId });
 		expect(tasks()).toEqual([]);
+		await runtime.dispose();
+	});
+
+	test("a slow close does not clear the tasks of the agent that took over the chat", async () => {
+		const slowExit = Promise.withResolvers<void>();
+		const withTask = (id: string) =>
+			new FakeHarness({
+				start: [
+					{
+						kind: "session",
+						session: {
+							status: "idle",
+							backgroundTasks: [
+								{
+									id,
+									kind: "process",
+									name: "bun run dev",
+									canStop: true,
+									startedAtMs: 1,
+								},
+							],
+						},
+					},
+				],
+				turns: [],
+			});
+		const closing = withTask("old");
+		const exit = closing.dispose.bind(closing);
+		closing.dispose = () => slowExit.promise.then(exit);
+		const agents = [closing, withTask("new")];
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[FAKE_HARNESS, () => agents.shift() ?? withTask("extra")],
+			]),
+		});
+		const { sessionId } = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		const taskIds = () =>
+			reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			).session?.backgroundTasks?.map((task) => task.id);
+		await waitFor(() => taskIds()?.[0] === "old");
+
+		const closed = runtime.commands.closeSession({ sessionId });
+		runtime.commands.continueSession({
+			sessionId,
+			cwd: "/tmp/workspace",
+			harnessSessionId: "conversation-1",
+		});
+		await waitFor(() => taskIds()?.[0] === "new");
+		slowExit.resolve();
+		await closed;
+		expect(taskIds()).toEqual(["new"]);
 		await runtime.dispose();
 	});
 

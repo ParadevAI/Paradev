@@ -808,11 +808,12 @@ export class LiveSession {
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
 		this.clearPending({ keepQueued: false });
+		// Before the wait: another agent can take this chat over while this one exits.
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
 		await this.options.adapter.dispose();
 		await this.pump;
 		this.settleStranded();
-		if (this.sessionState.backgroundTasks?.length)
-			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
 	}
 
 	private async run(stream: AsyncIterable<AdapterEvent>): Promise<void> {
