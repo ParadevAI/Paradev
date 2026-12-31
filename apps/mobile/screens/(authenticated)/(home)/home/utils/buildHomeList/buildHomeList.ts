@@ -33,6 +33,10 @@ import {
 	withPinnedSection,
 } from "../pinnedSection";
 import { withNeighbourFlags } from "../withNeighbourFlags";
+import {
+	type ProjectGroupsOptions,
+	withProjectGroups,
+} from "../withProjectGroups";
 
 export interface HomeListHost {
 	machineId: string;
@@ -49,6 +53,8 @@ export interface HomeListHost {
 export interface HomeListLabels {
 	noProject: string;
 	pinned: string;
+	/** Heads the projects in no section. */
+	projects: string;
 }
 
 export interface HomeListInput {
@@ -64,6 +70,7 @@ export interface HomeListInput {
 	pinnedAt: Readonly<Record<string, number>>;
 	/** Null until the collapse store has loaded: everything reads expanded. */
 	collapsed: Readonly<Record<string, true>> | null;
+	projectGroups: Pick<ProjectGroupsOptions, "groups" | "groupByProject">;
 	activityTs: (workspace: HostWorkspaceItem) => number;
 	hostAttention: (workspace: HostWorkspaceItem) => TerminalAttention | null;
 	cloudAttention: (row: CloudWorkspaceRow) => TerminalAttention | null;
@@ -240,11 +247,18 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		];
 	};
 
-	const built = placeItems();
+	const built = withProjectGroups(placeItems(), {
+		...input.projectGroups,
+		ungroupedLabel: labels.projects,
+		hostAttention,
+		cloudAttention,
+	});
 	const [head, ...rest] = built;
 	// A section label at the top sits close to the chips, as a first host header does.
 	const headed =
-		head?.kind === "sectionLabel" ? [{ ...head, first: true }, ...rest] : built;
+		head?.kind === "sectionLabel" || head?.kind === "projectGroupHeader"
+			? [{ ...head, first: true }, ...rest]
+			: built;
 	const items = withNeighbourFlags(
 		withPinnedSection(headed, {
 			label: labels.pinned,

@@ -299,8 +299,36 @@
     {
       "idx": 42,
       "version": "6",
-      "when": 1798641062720,
-      "tag": "0042_terminal_session_role",
+      "when": 1798413132645,
+      "tag": "0042_user_archive_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1798417980243,
+      "tag": "0043_archive_downgrade_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1798418746247,
+      "tag": "0044_protect_personal_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1798674258762,
+      "tag": "0045_agents_full_access_launch_args",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 1798726359005,
+      "tag": "0046_terminal_session_role",
       "breakpoints": true
     }
   ]

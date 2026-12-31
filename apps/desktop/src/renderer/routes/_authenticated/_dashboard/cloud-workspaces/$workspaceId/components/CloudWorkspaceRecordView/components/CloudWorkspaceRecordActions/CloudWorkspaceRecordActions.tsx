@@ -11,8 +11,8 @@ interface CloudWorkspaceRecordActionsProps {
 	onCopyLink: () => void;
 	onCopyId: () => void;
 	onSaveAsEnvironment?: () => void;
-	onArchive: () => void;
-	onUnarchive: () => void;
+	onArchive?: () => void;
+	onUnarchive?: () => void;
 }
 
 export function CloudWorkspaceRecordActions({
@@ -48,10 +48,12 @@ export function CloudWorkspaceRecordActions({
 				/>
 			</ButtonGroup>
 			{archivedAt ? (
-				<Button variant="outline" size="sm" onClick={onUnarchive}>
-					<LuArchiveRestore className="size-3.5" />
-					<Trans>Unarchive</Trans>
-				</Button>
+				onUnarchive && (
+					<Button variant="outline" size="sm" onClick={onUnarchive}>
+						<LuArchiveRestore className="size-3.5" />
+						<Trans>Unarchive</Trans>
+					</Button>
+				)
 			) : (
 				<Button
 					variant="outline"

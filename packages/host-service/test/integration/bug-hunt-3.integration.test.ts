@@ -53,6 +53,7 @@ describe("bug-hunt-3: workspace.delete + dirty worktree", () => {
 			.insert(workspaces)
 			.values({
 				id: workspaceId,
+				createdByUserId: "owner",
 				projectId,
 				worktreePath,
 				branch: "feature/dirty",

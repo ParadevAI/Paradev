@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { DurableEnvelope, DurableEvent } from "@superset/chat/protocol";
-import { type ChatRuntime, chatSyncState } from "@superset/chat-runtime";
+import {
+	type ChatRuntime,
+	chatJournal,
+	chatSyncState,
+} from "@superset/chat-runtime";
 import { createTestRuntime } from "@superset/chat-runtime/testing";
+import { MAX_PUSH_EVENTS } from "@superset/trpc/chat-history-schema";
+import { eq } from "drizzle-orm";
 import type { ApiClient } from "../types";
 import { createChatSync } from "./chatSync";
 
@@ -369,6 +375,18 @@ describe("createChatSync", () => {
 		expect(pushes.flatMap((push) => push.events.map((e) => e.seq))).toEqual([
 			1, 3,
 		]);
+	});
+
+	test("a damaged event does not hold back the full batch before it", async () => {
+		const { runtime, sync, pushes, say } = setup();
+		for (let i = 0; i <= MAX_PUSH_EVENTS; i++) say(`m${i}`);
+		runtime.db
+			.update(chatJournal)
+			.set({ eventJson: "{" })
+			.where(eq(chatJournal.seq, MAX_PUSH_EVENTS + 1))
+			.run();
+		await sync.syncSession(CHAT).catch(() => {});
+		expect(seqs(pushes).flat()).toHaveLength(MAX_PUSH_EVENTS);
 	});
 
 	test("a chat the API cannot take as a whole is not marked pushed", async () => {

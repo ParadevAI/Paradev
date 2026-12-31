@@ -83,6 +83,19 @@ describe("buildChatAgentEnv", () => {
 			...(agentConfigId ? { agentConfigId } : {}),
 		});
 
+	it("gives the host-service address to the image hook, not to the status hooks", async () => {
+		const previousPort = process.env.HOST_SERVICE_PORT;
+		process.env.HOST_SERVICE_PORT = "4879";
+		try {
+			const env = await build(createTestDb());
+			expect(env.SUPERSET_CODEX_IMAGE_ENDPOINT).toBe("http://127.0.0.1:4879");
+			expect(env.SUPERSET_HOST_AGENT_HOOK_URL).toBeUndefined();
+		} finally {
+			if (previousPort === undefined) delete process.env.HOST_SERVICE_PORT;
+			else process.env.HOST_SERVICE_PORT = previousPort;
+		}
+	});
+
 	it("runs a chat without an agent config on the default account", async () => {
 		const db = createTestDb();
 		seed(db);

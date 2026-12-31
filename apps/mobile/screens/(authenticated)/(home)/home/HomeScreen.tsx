@@ -63,11 +63,13 @@ import { useFirstPaint } from "./hooks/useFirstPaint";
 import { GRID_GAP, useHomeGrid } from "./hooks/useHomeGrid";
 import { useHostTagFolders } from "./hooks/useHostTagFolders";
 import { useHostsTerminals } from "./hooks/useHostTerminals";
+import { useProjectGroupActions } from "./hooks/useProjectGroupActions";
 import { useRefreshHostsPresence } from "./hooks/useRefreshHostsPresence";
 import { useRowPullRequests } from "./hooks/useRowPullRequests";
 import { useTagFolderActions } from "./hooks/useTagFolderActions";
 import { useCollapsedProjectsStore } from "./stores/collapsedProjectsStore";
 import { useComposerFocusStore } from "./stores/composerFocusStore";
+import { useProjectGroupsStore } from "./stores/projectGroupsStore";
 import {
 	SORT_OPTIONS,
 	useWorkspacesFilterStore,
@@ -199,6 +201,9 @@ export function HomeScreen() {
 	);
 	const tagSettingsByHost = useHostTagFolders(scopeHosts);
 	const folderActionsFor = useTagFolderActions(scopeHosts, cache);
+	const projectGroups = useProjectGroupsStore((state) => state.groups);
+	const groupByProject = useProjectGroupsStore((state) => state.groupByProject);
+	const projectGroupActions = useProjectGroupActions();
 
 	// Mirrors the rows above onto the Lock Screen and Dynamic Island while the
 	// app is open. Foreground-only for now: nothing server-side knows an agent
@@ -295,6 +300,7 @@ export function HomeScreen() {
 		() => ({
 			noProject: t({ message: "No project" }),
 			pinned: t({ message: "Pinned" }),
+			projects: t({ message: "Projects" }),
 		}),
 		[t],
 	);
@@ -320,6 +326,7 @@ export function HomeScreen() {
 				sort,
 				pinnedAt,
 				collapsed: collapseHydrated ? collapsed : null,
+				projectGroups: { groups: projectGroups, groupByProject },
 				activityTs,
 				hostAttention: rowAttention.host,
 				cloudAttention: rowAttention.cloud,
@@ -340,6 +347,8 @@ export function HomeScreen() {
 			pinnedAt,
 			collapseHydrated,
 			collapsed,
+			projectGroups,
+			groupByProject,
 			activityTs,
 			rowAttention,
 			labels,
@@ -435,6 +444,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
+			projectGroups: projectGroupActions,
 			onCopied: handleCopied,
 			onRetryPresence: refreshPresence,
 			onTogglePlace: togglePlace,
@@ -455,6 +465,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
+			projectGroupActions,
 			handleCopied,
 			refreshPresence,
 			togglePlace,

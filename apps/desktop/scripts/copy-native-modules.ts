@@ -13,16 +13,20 @@
  * This is safe because bun install will recreate the symlinks on next install.
  */
 
+import { execFileSync } from "node:child_process";
 import {
 	cpSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
+	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	realpathSync,
 	rmSync,
+	writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { requiredMaterializedNodeModules } from "../runtime-dependencies";
 
@@ -176,6 +180,54 @@ function copyParcelWatcherPlatformPackages(nodeModulesDir: string): void {
 	}
 }
 
+/** Bun installs only this machine's packages, and CI builds the x64 Mac app on arm64. */
+function downloadPlatformPackage(name: string, version: string): string {
+	const dir = mkdtempSync(join(tmpdir(), "native-package-"));
+	writeFileSync(
+		join(dir, "package.json"),
+		JSON.stringify({ dependencies: { [name]: version } }),
+	);
+	execFileSync(
+		"bun",
+		[
+			"install",
+			"--ignore-scripts",
+			`--os=${TARGET_PLATFORM}`,
+			`--cpu=${TARGET_ARCH}`,
+		],
+		{ cwd: dir, stdio: "inherit" },
+	);
+	return join(dir, "node_modules", name);
+}
+
+/** sharp loads its binding from `@img/`, and the binding loads libvips from the folder next to it. */
+function copySharpPlatformPackages(nodeModulesDir: string): void {
+	console.log("\nPreparing sharp platform packages...");
+	const { optionalDependencies } = JSON.parse(
+		readFileSync(join(nodeModulesDir, "sharp", "package.json"), "utf8"),
+	) as { optionalDependencies: Record<string, string> };
+	const target = `${TARGET_PLATFORM}-${TARGET_ARCH}`;
+
+	for (const name of [`@img/sharp-${target}`, `@img/sharp-libvips-${target}`]) {
+		const version = optionalDependencies[name];
+		if (!version) continue;
+		const storePath = join(
+			getBunStoreDir(nodeModulesDir),
+			`${name.replace("/", "+")}@${version}`,
+			"node_modules",
+			name,
+		);
+		const sourcePath = existsSync(storePath)
+			? storePath
+			: downloadPlatformPackage(name, version);
+		const destPath = join(nodeModulesDir, name);
+		rmSync(destPath, { recursive: true, force: true });
+		mkdirSync(dirname(destPath), { recursive: true });
+		cpSync(realpathSync(sourcePath), destPath, { recursive: true });
+		console.log(`  ${name}@${version}: copied from ${sourcePath}`);
+	}
+}
+
 function prepareNativeModules() {
 	console.log("Preparing external runtime modules for electron-builder...");
 	console.log(
@@ -191,6 +243,7 @@ function prepareNativeModules() {
 	}
 
 	copyParcelWatcherPlatformPackages(nodeModulesDir);
+	if (TARGET_PLATFORM !== "linux") copySharpPlatformPackages(nodeModulesDir);
 
 	console.log("\nDone!");
 }

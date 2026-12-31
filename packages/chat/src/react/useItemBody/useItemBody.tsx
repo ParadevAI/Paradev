@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useContext, useEffect } from "react";
 import { hasOmittedBody } from "../../core";
 import type { Item } from "../../protocol/items";
 
-type RequestItemBodies = (itemIds: readonly string[]) => void;
+export type RequestItemBodies = (itemIds: readonly string[]) => void;
 
 const ItemBodiesContext = createContext<RequestItemBodies | null>(null);
 

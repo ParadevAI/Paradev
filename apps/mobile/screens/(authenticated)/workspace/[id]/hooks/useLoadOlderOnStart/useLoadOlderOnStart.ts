@@ -16,6 +16,7 @@ export function useLoadOlderOnStart({
 	const [loading, setLoading] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const busy = useRef(false);
+	if (failed && !hasOlder) setFailed(false);
 
 	const load = useCallback(() => {
 		if (busy.current) return;

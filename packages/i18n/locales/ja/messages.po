@@ -323,10 +323,6 @@ msgstr "{0, plural, one {#件のワークスペースを削除できませんで
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {#件のワークスペースを作成中...} other {#件のワークスペースを作成中...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {アーカイブ済みのワークスペース#件を今すぐ削除しますか？} other {アーカイブ済みのワークスペース#件を今すぐ削除しますか？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {#件のオートメーションを完全に削除しますか？} other {#件のオートメーションを完全に削除しますか？}}"
@@ -992,6 +988,9 @@ msgstr "{count, plural, other {# 件のプルリクエストをマージしま�
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {#件のオートメーションを {group} へ移動しました} other {#件のオートメーションを {group} へ移動しました}}"
+
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {{device}上の自分のアーカイブのうち # 件がすでにこの期限に達しています。数分以内にフォルダーが削除される可能性があります。}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {#件のコマンドを実行} other {#件のコマンドを実行}}"
@@ -1993,6 +1992,12 @@ msgstr "チャットの途中で別のプロバイダーに切り替えること
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code、Codex、OpenCode、Pi のためのチャットインターフェース。Claude Code のセッションを引き継ぎます。"
 
+msgid "A chat is moving to another workspace…"
+msgstr "チャットを別のワークスペースに移動しています…"
+
+msgid "A chat moved to another workspace"
+msgstr "チャットは別のワークスペースに移動しました"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
 
@@ -2497,8 +2502,14 @@ msgstr "辞書に追加"
 msgid "Add to favorites"
 msgstr "お気に入りに追加"
 
+msgid "Add to group"
+msgstr "グループに追加"
+
 msgid "Add to merge queue"
 msgstr "マージキューに追加"
+
+msgid "Add to new group"
+msgstr "新規グループに追加"
 
 msgid "Add to project"
 msgstr "プロジェクトに追加"
@@ -2602,6 +2613,9 @@ msgstr "1日後"
 msgid "After 1 hour"
 msgstr "1時間後"
 
+msgid "After 1 minute"
+msgstr "1分後"
+
 msgid "After 3 days"
 msgstr "3日後"
 
@@ -2667,6 +2681,9 @@ msgstr "エージェント設定"
 
 msgid "Agent settings"
 msgstr "エージェント設定"
+
+msgid "Agent unavailable"
+msgstr "エージェント利用不可"
 
 msgid "Agent usage"
 msgstr "エージェントの使用量"
@@ -3333,6 +3350,9 @@ msgstr "ページメニューと、ターミナル・チャット・他のペー
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "ターミナル、チャットメッセージ、タスクのブラウザ内のURLに適用されます。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "{selectedHostName}上の既存および今後の自分のアーカイブに適用されます。ワークスペースをアーカイブした時点から時間を計算します。"
+
 msgid "Apply"
 msgstr "適用"
 
@@ -3529,6 +3549,9 @@ msgstr "これらの行についてAIに質問…"
 
 msgid "Ask the AI…"
 msgstr "AIに質問…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "所有者にこのワークスペースのアーカイブを依頼してください。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "この接続の管理をワークスペースの所有者に依頼してください。"
@@ -3748,8 +3771,14 @@ msgstr "タスクを自動化"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName}のワークスペースのセットアップを自動化"
 
+msgid "Automatic deletion skipped"
+msgstr "自動削除をスキップしました"
+
 msgid "Automatic installation requires macOS."
 msgstr "自動インストールには macOS が必要です。"
+
+msgid "Automatically delete my archives"
+msgstr "自分のアーカイブを自動削除"
 
 msgid "Automation"
 msgstr "オートメーション"
@@ -3982,6 +4011,9 @@ msgstr "お支払いのご質問？"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "請求によりクラウドワークスペースの起動が拒否されました。プランにクラウドワークスペースが含まれていないか、組織がこの期間のクラウド使用量をすべて使い切っています。設定の請求を確認するか、デバイスでオートメーションを実行してください。"
+
+msgid "Billing restriction"
+msgstr "請求に伴う制限"
 
 msgid "Binary"
 msgstr "バイナリ"
@@ -4546,6 +4578,9 @@ msgstr "証明書エラー"
 msgid "Chain of Thought"
 msgstr "思考プロセス"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "自動削除までの時間を{duration}に変更しますか？"
+
 msgid "Change avatar"
 msgstr "アバターを変更"
 
@@ -4645,9 +4680,6 @@ msgstr "変更を保存しました"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "環境設定を変更中"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "この設定の変更は、アーカイブ済みのワークスペースにも適用されます。「すぐに」を選んでも、1 分以内なら取り消せます。削除時にはブランチが保持され、未コミットの変更が保存されます。"
 
 msgid "Changing to {label}…"
 msgstr "{label} に変更中…"
@@ -4964,6 +4996,12 @@ msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
 
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
+
+msgid "Cleanup failed"
+msgstr "クリーンアップに失敗"
+
+msgid "Cleanup pending"
+msgstr "クリーンアップ待ち"
 
 msgid "Clear"
 msgstr "クリア"
@@ -5306,6 +5344,9 @@ msgstr "1席あたりの毎月のクラウド GB 時間"
 
 msgid "Cloud is already set up."
 msgstr "クラウドはすでに設定されています。"
+
+msgid "Cloud not ready"
+msgstr "クラウドの準備未完了"
 
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
@@ -7771,12 +7812,6 @@ msgstr "それでも削除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「それでも削除」はティアダウンスクリプトを完全にスキップします。"
 
-msgid "Delete archived workspaces"
-msgstr "アーカイブしたワークスペースを削除"
-
-msgid "Delete archived workspaces on this device"
-msgstr "このデバイスのアーカイブ済みワークスペースを削除"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "コマンド{0}を削除"
@@ -7811,6 +7846,9 @@ msgstr "画像を削除"
 
 msgid "Delete message"
 msgstr "メッセージを削除"
+
+msgid "Delete mine…"
+msgstr "自分のものを削除…"
 
 msgid "Delete organization"
 msgstr "組織を削除"
@@ -8127,6 +8165,12 @@ msgstr "開発者"
 
 msgid "Development build"
 msgstr "開発ビルド"
+
+msgid "Device offline"
+msgstr "デバイスがオフライン"
+
+msgid "Device timeout"
+msgstr "デバイス応答タイムアウト"
 
 msgid "Device: {selectedLabel}"
 msgstr "デバイス: {selectedLabel}"
@@ -8972,6 +9016,9 @@ msgstr "環境が見つかりません"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境構築、不安定なテスト、認証情報の受け渡し。2025年に無人実行を潰していた退屈な失敗要因は、モデルの進歩ではなくエンジニアリングでほぼ取り除かれます。"
+
+msgid "Environment unavailable"
+msgstr "環境利用不可"
 
 msgid "Environment Variables"
 msgstr "環境変数"
@@ -10481,11 +10528,17 @@ msgstr "Gitとワークツリー"
 msgid "Git author name"
 msgstr "Gitの作成者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git ブランチは残ります。Git の管理対象から除外されたファイルは失われます。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "この場所では Git を実行できません。別の場所を選んで、もう一度お試しください。"
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode のライセンスに同意するまで Git を実行できません。ターミナルで sudo xcodebuild -license を実行してから、もう一度お試しください。"
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git はネストされたリポジトリやサブモジュールを、このワークスペースの他の内容と一緒に保存できません。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "この Mac にはまだ Git がインストールされていません。Apple の Command Line Tools をインストールしてから、もう一度お試しください。"
@@ -11190,10 +11243,6 @@ msgstr "{0}の画像プレビュー。プラスとマイナスでズーム、矢
 
 msgid "Images"
 msgstr "画像"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "すぐに"
 
 msgid "Impersonates someone"
 msgstr "他人へのなりすまし"
@@ -12797,6 +12846,9 @@ msgstr "ローカルアカウントはこのホストでのみ使えます。ク
 msgid "Local and cloud"
 msgstr "ローカルとクラウド"
 
+msgid "Local commits"
+msgstr "ローカルコミット"
+
 msgid "Local Device"
 msgstr "ローカルデバイス"
 
@@ -13546,6 +13598,9 @@ msgstr "移動先"
 msgid "Move to {companyName} in minutes."
 msgstr "数分で {companyName} に移行できます。"
 
+msgid "Move to another machine"
+msgstr "別のマシンに移動"
+
 msgid "Move to background"
 msgstr "バックグラウンドに移動"
 
@@ -13588,6 +13643,10 @@ msgstr "「未着手」に戻しました"
 msgid "Moving {name} to {destination}"
 msgstr "{name} を {destination} に移動しています"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "チャットセッションを移動中"
+
 msgid "Moving its terminals…"
 msgstr "ターミナルを移動しています…"
 
@@ -13596,6 +13655,10 @@ msgstr "このチャットをここに移動しています"
 
 msgid "Moving this workspace…"
 msgstr "このワークスペースを移動しています…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "ワークスペースを移動中"
 
 msgid "Multi-select"
 msgstr "複数選択"
@@ -13743,6 +13806,9 @@ msgstr "要対応"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "ネストされたリポジトリ"
+
 msgid "Network"
 msgstr "ネットワーク"
 
@@ -13828,9 +13894,6 @@ msgstr "新規フォルダ..."
 
 msgid "New group"
 msgstr "新規グループ"
-
-msgid "New group from workspace"
-msgstr "ワークスペースから新規グループ"
 
 msgid "New group name…"
 msgstr "新しいグループ名…"
@@ -14286,6 +14349,9 @@ msgstr "一致するアイコンはありません。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "チャットとして開けるエージェントがインストールされていません"
+
+msgid "No instructions"
+msgstr "指示なし"
 
 msgid "No Internet Connection"
 msgstr "インターネット接続がありません"
@@ -17699,6 +17765,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "ワークスペースのアクティビティを読み取りました"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "ワークスペースの移動状況を読み取りました"
+
 msgid "Read your browsing history"
 msgstr "閲覧履歴の読み取り"
 
@@ -17761,6 +17831,10 @@ msgstr "ワークスペースを読み取り中"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "ワークスペースのアクティビティを読み取り中"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "ワークスペースの移動状況を読み取り中"
 
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
@@ -18818,9 +18892,6 @@ msgstr "チャットセッションを再開中"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds}秒後に再開します"
 
-msgid "Retention expired"
-msgstr "保存期間終了"
-
 msgid "Retry"
 msgstr "再試行"
 
@@ -19302,6 +19373,9 @@ msgstr "設定を保存"
 
 msgid "Save profile"
 msgstr "プロフィールを保存"
+
+msgid "Save setting"
+msgstr "設定を保存"
 
 msgid "save the agent"
 msgstr "エージェントを保存する"
@@ -21378,8 +21452,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "チャットセッションを開始しました"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "チャットセッションの移動を開始しました"
+
 msgid "Started it"
 msgstr "着手しました"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "ワークスペースの移動を開始しました"
 
 msgid "starting"
 msgstr "起動中"
@@ -22805,9 +22887,6 @@ msgstr "これらのフォルダにはファイルが残っていますが、新
 msgid "These ports are still in use"
 msgstr "これらのポートはまだ使用中です"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "新しい期限を過ぎているため、このデバイスは数分以内にフォルダを削除します。ブランチは残り、未コミットの変更は保存されます。git が無視するファイルは失われます。"
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "お持ちのサブスクリプションとキーでそのまま動きます。"
 
@@ -22967,6 +23046,9 @@ msgstr "このデバイス"
 
 msgid "this device ({id})"
 msgstr "このデバイス ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "このデバイスでクリーンアップが完了しませんでした。後でもう一度試行します。"
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "このデバイスはParadevリレーに接続されていないため、オートメーションの実行はスキップされます。"
@@ -23205,6 +23287,12 @@ msgstr "このスケジュールは無効です。"
 
 msgid "This screen doesn't exist"
 msgstr "この画面は存在しません"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "このセッションにはローカルコミットがあります。初回のコミットも含まれます。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "このセッションには未コミットの変更があります。復元して確認してください。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "このSlackワークスペースは{owner}がすでに接続しています。先に接続を解除してもらってください。"

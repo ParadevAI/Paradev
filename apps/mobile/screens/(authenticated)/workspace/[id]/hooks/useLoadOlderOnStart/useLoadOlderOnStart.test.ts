@@ -14,8 +14,9 @@ function setup() {
 		new Promise<boolean>((resolve) => {
 			pages.push(resolve);
 		});
-	const view = renderHook(() =>
-		useLoadOlderOnStart({ hasOlder: true, onLoadOlder }),
+	const view = renderHook(
+		({ hasOlder }) => useLoadOlderOnStart({ hasOlder, onLoadOlder }),
+		{ initialProps: { hasOlder: true } },
 	);
 	const settle = (loaded: boolean) => act(async () => pages.at(-1)?.(loaded));
 	return { pages, settle, view };
@@ -43,5 +44,18 @@ test("a page that did not load waits for a retry", async () => {
 	act(() => view.result.current.retry());
 	expect(pages).toHaveLength(2);
 	expect(view.result.current).toMatchObject({ loading: true, failed: false });
+	await settle(true);
+});
+
+test("a failure is dropped once nothing older is left, and stays dropped for the next session", async () => {
+	const { pages, settle, view } = setup();
+	act(() => view.result.current.onStartReached());
+	await settle(false);
+	view.rerender({ hasOlder: false });
+	expect(view.result.current.failed).toBe(false);
+	view.rerender({ hasOlder: true });
+	expect(view.result.current.failed).toBe(false);
+	act(() => view.result.current.onStartReached());
+	expect(pages).toHaveLength(2);
 	await settle(true);
 });

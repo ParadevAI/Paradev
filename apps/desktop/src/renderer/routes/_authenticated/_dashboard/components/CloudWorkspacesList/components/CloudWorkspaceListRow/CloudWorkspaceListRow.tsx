@@ -55,7 +55,7 @@ export function CloudWorkspaceListRow({
 	const { t } = useLingui();
 	const { workspace, repos, pullRequests, isInSidebar } = item;
 	const isArchived = isArchivedCloudWorkspaceStatus(workspace.status);
-	const canUnarchive = isArchived && onUnarchive !== undefined;
+	const canUnarchive = item.isMine && isArchived && onUnarchive !== undefined;
 	return (
 		<tr
 			onClick={onOpen}

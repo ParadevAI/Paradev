@@ -7,7 +7,10 @@ import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
+import { useSession } from "@/lib/auth/client";
+import { pullRequestFromUrl } from "@/lib/pull-request-links";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
+import { pullRequestParams } from "@/screens/(authenticated)/workspace/[id]/pull-request/[pullRequestId]/utils/pullRequestParams";
 import {
 	PULL_REQUEST_STATUS,
 	pullRequestStatus,
@@ -57,6 +60,8 @@ export function WorkspaceRow({
 	group?: { color: string | null; bar: GroupBarSpan | null };
 	disabled?: boolean;
 }) {
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
@@ -93,10 +98,8 @@ export function WorkspaceRow({
 	return (
 		<RowLink href={href}>
 			<WorkspaceRowMenu
-				// Deleting a local workspace retires the record and leaves the
-				// checkout alone, so every row on a host is deletable.
 				canRename
-				canDelete
+				canDelete={!!viewerId && workspace.createdByUserId === viewerId}
 				isCloud={false}
 				isUnread={isUnread}
 				onToggleUnread={toggleUnread}
@@ -119,9 +122,14 @@ export function WorkspaceRow({
 									ink: prIcon.ink,
 									label: pullRequestLabel,
 									onPress: () =>
-										router.push(
-											`/(authenticated)/workspace/${workspace.id}/pull-request/${pullRequest.prNumber}`,
-										),
+										router.push({
+											pathname: "/workspace/[id]/pull-request/[pullRequestId]",
+											params: pullRequestParams({
+												workspaceId: workspace.id,
+												pullNumber: pullRequest.prNumber,
+												...pullRequestFromUrl(pullRequest.url),
+											}),
+										}),
 								}
 							: null
 					}

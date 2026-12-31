@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { WorkspaceWaitState } from "../../../components/WorkspaceWaitState";
 import {
 	useListTimingLog,
 	useRowsDrawnLog,
@@ -35,6 +36,7 @@ export function StoredChatView({
 	snapshot,
 	pendingPrompts,
 	history,
+	loading = false,
 	truncated = false,
 	hasOlder = false,
 	onLoadOlder = noOlder,
@@ -49,6 +51,7 @@ export function StoredChatView({
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	history: "loaded" | "failed" | "retrying";
+	loading?: boolean;
 	truncated?: boolean;
 	hasOlder?: boolean;
 	onLoadOlder?: () => Promise<boolean>;
@@ -153,6 +156,11 @@ export function StoredChatView({
 						refreshing={refreshing}
 						renderItem={renderRow}
 					/>
+					{loading && textRows.length === 0 ? (
+						<View className="absolute inset-0" pointerEvents="none">
+							<WorkspaceWaitState label={t({ message: "Loading chat" })} />
+						</View>
+					) : null}
 				</View>
 			</ItemBodiesProvider>
 			{notice ? <ChatNotice {...notice} /> : null}

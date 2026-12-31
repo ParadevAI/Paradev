@@ -4,7 +4,13 @@ import { ArchivedWorkspaceRetentionSelect } from "./ArchivedWorkspaceRetentionSe
 
 const meta = {
 	component: ArchivedWorkspaceRetentionSelect,
-	args: { value: 24, supportsHours: true, disabled: false, onChange: fn() },
+	args: {
+		selectedHostName: "this device",
+		value: 24,
+		supportsHours: true,
+		disabled: false,
+		onChange: fn(),
+	},
 } satisfies Meta<typeof ArchivedWorkspaceRetentionSelect>;
 
 export default meta;
@@ -27,7 +33,13 @@ export const PreviousDefaults: Story = {
 	play: async ({ args, canvasElement }) => {
 		const trigger = within(canvasElement).getByRole("combobox");
 		await expect(trigger).toHaveTextContent("After 1 day");
+		await userEvent.hover(trigger);
+		await within(document.body).findByRole("tooltip");
 		await userEvent.click(trigger);
+		const listbox = await within(document.body).findByRole("listbox");
+		await waitFor(() =>
+			expect(listbox.contains(document.activeElement)).toBe(true),
+		);
 		await userEvent.keyboard("{Escape}");
 		await waitFor(() =>
 			expect(within(document.body).queryByRole("listbox")).toBeNull(),

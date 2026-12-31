@@ -1,6 +1,7 @@
 import { cn } from "@superset/ui/utils";
 import type { IconType } from "react-icons";
 import {
+	LuArrowRightLeft,
 	LuBookOpen,
 	LuCloud,
 	LuColumns2,
@@ -41,6 +42,7 @@ const DEFAULT_SKILL_ICONS: Record<string, IconType> = {
 	plugins: LuPuzzle,
 	setup: LuWrench,
 	standup: LuListChecks,
+	teleport: LuArrowRightLeft,
 };
 
 interface SkillIconProps {

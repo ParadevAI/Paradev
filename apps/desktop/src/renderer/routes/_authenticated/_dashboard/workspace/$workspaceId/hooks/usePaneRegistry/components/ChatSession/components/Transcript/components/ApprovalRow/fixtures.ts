@@ -44,6 +44,24 @@ export const shellCall = (command: string): ToolCall => ({
 	content: [],
 });
 
+export const editCall = (): ToolCall => ({
+	id: "tool-1",
+	kind: "tool_call",
+	startedAtMs: 1_765_000_000_000,
+	title: "Write slugify.ts",
+	toolKind: "edit",
+	toolName: "Write",
+	status: "running",
+	content: [
+		{
+			type: "diff",
+			path: "/work/slugify.ts",
+			oldText: null,
+			newText: "export const slugify = (input: string) => input.trim();\n",
+		},
+	],
+});
+
 export const ACP_OPTIONS: NonNullable<ApprovalRequest["options"]> = [
 	{ optionId: "reject", label: "Reject", kind: "reject_once" },
 	{ optionId: "always", label: "Always allow", kind: "allow_always" },

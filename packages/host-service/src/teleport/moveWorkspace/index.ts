@@ -1,5 +1,6 @@
 export {
 	beginWorkspaceMove,
+	type DestinationHost,
 	type MoveDestination,
 	type PreparedWorkspace,
 	type WorkspaceMoveDeps,

@@ -17,7 +17,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { FastForward, Settings2 } from "lucide-react";
+import { FastForward } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { LuBrain, LuCheck, LuChevronDown, LuZap } from "react-icons/lu";
 import {
@@ -204,16 +204,12 @@ export function ModelPicker({
 					>
 						{pillLabel}
 					</span>
-					{effortLabel && hideEffortLabel ? (
-						<>
-							<Settings2
-								aria-hidden="true"
-								className="size-3.5 shrink-0 text-muted-foreground"
-							/>
-							<span className="sr-only">{effortLabel}</span>
-						</>
-					) : effortLabel ? (
-						<span className="shrink-0 text-muted-foreground">
+					{effortLabel ? (
+						<span
+							className={
+								hideEffortLabel ? "sr-only" : "shrink-0 text-muted-foreground"
+							}
+						>
 							{effortLabel}
 						</span>
 					) : null}

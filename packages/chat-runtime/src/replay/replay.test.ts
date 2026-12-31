@@ -5,7 +5,7 @@ import type { ChatRuntime } from "../index";
 import { ChatJournal } from "../journal";
 import { agentMessage } from "../testing/fixtures";
 import { createTestRuntime } from "../testing/testRuntime";
-import { readPage, readSince } from "./replay";
+import { journalRowsSince, readPage, readSince } from "./replay";
 
 const SESSION = "session-1";
 
@@ -51,6 +51,62 @@ describe("readSince", () => {
 			4, 5,
 		]);
 		expect(replay.envelopes[0]).toMatchObject({ v: 1, sessionId: SESSION });
+	});
+
+	test("reads a chat longer than one batch in order", () => {
+		const opened = runtime.journal.open(init());
+		for (let i = 1; i <= 25; i++) {
+			runtime.journal.append(SESSION, {
+				type: "item",
+				item: agentMessage(`m${i}`, `m${i}`),
+				turnId: "turn-1",
+			});
+		}
+		const replay = readSince(runtime.db, SESSION, {
+			epoch: opened.epoch,
+			seq: 3,
+		});
+		expect(
+			replay.ok && replay.envelopes.map((envelope) => envelope.cursor.seq),
+		).toEqual(Array.from({ length: 22 }, (_, i) => i + 4));
+	});
+
+	test("reads rows only when they are asked for", () => {
+		const { epoch } = runtime.journal.open(init());
+		seed(runtime, 10);
+		const rows = journalRowsSince(runtime.db, SESSION, { epoch, seq: 0 });
+		rows.next();
+		seed(runtime, 5);
+		expect([...rows].at(-1)?.seq).toBe(runtime.journal.cursor(SESSION).seq);
+	});
+
+	test("cuts a tool result stored before results had a limit", () => {
+		const opened = runtime.journal.open(init());
+		const text = "x".repeat(1_000_000);
+		runtime.journal.append(SESSION, {
+			type: "item",
+			turnId: "turn-1",
+			item: {
+				id: "call-1",
+				kind: "tool_call",
+				title: "neon: run_sql",
+				toolKind: "other",
+				toolName: "neon/run_sql",
+				status: "completed",
+				startedAtMs: 1,
+				content: [{ type: "text", text }],
+				rawOutput: { content: [{ type: "text", text }] },
+			},
+		});
+		const replay = readSince(runtime.db, SESSION, {
+			epoch: opened.epoch,
+			seq: 0,
+		});
+		expect(replay).toMatchObject({
+			ok: true,
+			envelopes: [{ event: { item: { id: "call-1", status: "completed" } } }],
+		});
+		expect(JSON.stringify(replay).length).toBeLessThan(110_000);
 	});
 
 	test("signals session_not_found for an unknown session", () => {

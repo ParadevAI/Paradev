@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { directoryOf, type FileChange } from "@superset/chat/core";
 import type { ToolCall, ToolContent } from "@superset/chat/protocol";
 import {
 	HoverCard,
@@ -14,7 +15,6 @@ import {
 	type PreviewLine,
 } from "../../../../utils/diffPreview";
 import type { DiffStats } from "../../../../utils/diffStats";
-import { directoryOf, type FileChange } from "../../../../utils/fileChange";
 import { TruncateStart } from "../../../TruncateStart";
 
 const OPEN_DELAY_MS = 300;

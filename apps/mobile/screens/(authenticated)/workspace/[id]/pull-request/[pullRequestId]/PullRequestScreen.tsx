@@ -34,6 +34,7 @@ import { useMergePullRequest } from "./hooks/useMergePullRequest";
 import { usePullRequestActions } from "./hooks/usePullRequestActions";
 import { usePullRequestViewMessage } from "./hooks/usePullRequestViewMessage";
 import { usePullRequestRoute } from "./usePullRequestRoute";
+import { pullRequestParams } from "./utils/pullRequestParams";
 import { type ActionId, isAgentAction } from "./utils/pullRequestState";
 
 const NOTICE_MS = 1500;
@@ -166,7 +167,7 @@ export function PullRequestScreen() {
 		);
 	}
 
-	const params = { id: workspaceId ?? "", pullRequestId: String(pullNumber) };
+	const params = pullRequestParams({ workspaceId, pullNumber, owner, repo });
 
 	const onAction = (action: ActionId) => {
 		if (action === "merge") {

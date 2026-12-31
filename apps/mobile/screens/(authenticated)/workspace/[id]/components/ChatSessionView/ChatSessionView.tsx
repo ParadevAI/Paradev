@@ -72,12 +72,14 @@ import {
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
 import { DockRow } from "./components/DockRow";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
+import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
 const BANNER_SPACE = 36;
@@ -254,6 +256,7 @@ export const ChatSessionView = forwardRef<
 		shown,
 		outbox,
 		workspaceId,
+		chat.requestItemBodies,
 	);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
@@ -595,6 +598,13 @@ export const ChatSessionView = forwardRef<
 			: chrome.banner === "reconnecting"
 				? t({ message: "Reconnecting…" })
 				: null;
+	const opening = isChatOpening({
+		status: chat.status,
+		hasRows: textRows.length > 0,
+		fresh,
+		launchWaiting: showPlaceholder,
+		explained: banner !== null || notice !== undefined,
+	});
 
 	return (
 		<View className="flex-1">
@@ -647,6 +657,11 @@ export const ChatSessionView = forwardRef<
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
+					{opening ? (
+						<View className="absolute inset-0" pointerEvents="none">
+							<WorkspaceWaitState label={t({ message: "Loading chat" })} />
+						</View>
+					) : null}
 				</View>
 			</ItemBodiesProvider>
 			<View

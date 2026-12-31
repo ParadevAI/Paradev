@@ -1,1 +1,1 @@
-export { sendReadiness } from "./sendReadiness";
+export { type SendReadiness, sendReadiness } from "./sendReadiness";

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { toolCallCommand, unwrapShellCommand } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
 import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
@@ -18,7 +19,6 @@ import {
 	paradevToolChips,
 	paradevToolLabel,
 } from "../../utils/paradevToolDisplay";
-import { toolCallCommand, unwrapShellCommand } from "../../utils/shellIntent";
 import { toolTitle } from "../../utils/toolTitle";
 import { PluginRecoveryCards } from "../PluginRecoveryCards";
 import { ToolContentList } from "../ToolContentList";

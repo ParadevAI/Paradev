@@ -51,8 +51,10 @@ export function WorkspaceMoreMenuItems({
 					state.isCloudWorkspace && isMine
 						? undefined
 						: actions.handleRemoveFromSidebar,
-				onArchive: () => actions.requestArchive("workspace-menu"),
-				onDelete: actions.requestDelete,
+				onArchive: isMine
+					? () => actions.requestArchive("workspace-menu")
+					: undefined,
+				onDelete: isMine ? actions.requestDelete : undefined,
 			}}
 			move={
 				moveDirections.length > 0

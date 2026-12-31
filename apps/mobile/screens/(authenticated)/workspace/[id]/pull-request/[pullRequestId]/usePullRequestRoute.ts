@@ -39,6 +39,7 @@ export function usePullRequestRoute() {
 		isLoading: detail.isLoading,
 		access: githubAccessFailure(detail.error),
 		pullNumber,
+		hasNoRepo: !hasExplicitRepo && workspaceRepo.hasNoRepo,
 	});
 	return { workspaceId, pullNumber, owner, repo, view, ...detail };
 }

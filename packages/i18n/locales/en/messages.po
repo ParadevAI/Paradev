@@ -323,10 +323,6 @@ msgstr "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
@@ -992,6 +988,9 @@ msgstr "{count, plural, one {Merge # pull request?} other {Merge # pull requests
 
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
+
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
 
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {ran # command} other {ran # commands}}"
@@ -1993,6 +1992,12 @@ msgstr "A chat can't switch to another provider partway through. Start a fresh {
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 
+msgid "A chat is moving to another workspace…"
+msgstr "A chat is moving to another workspace…"
+
+msgid "A chat moved to another workspace"
+msgstr "A chat moved to another workspace"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "A cloud automation needs an environment or a cloud workspace"
 
@@ -2497,8 +2502,14 @@ msgstr "Add to Dictionary"
 msgid "Add to favorites"
 msgstr "Add to favorites"
 
+msgid "Add to group"
+msgstr "Add to group"
+
 msgid "Add to merge queue"
 msgstr "Add to merge queue"
+
+msgid "Add to new group"
+msgstr "Add to new group"
 
 msgid "Add to project"
 msgstr "Add to project"
@@ -2602,6 +2613,9 @@ msgstr "After 1 day"
 msgid "After 1 hour"
 msgstr "After 1 hour"
 
+msgid "After 1 minute"
+msgstr "After 1 minute"
+
 msgid "After 3 days"
 msgstr "After 3 days"
 
@@ -2667,6 +2681,9 @@ msgstr "agent settings"
 
 msgid "Agent settings"
 msgstr "Agent settings"
+
+msgid "Agent unavailable"
+msgstr "Agent unavailable"
 
 msgid "Agent usage"
 msgstr "Agent usage"
@@ -3333,6 +3350,9 @@ msgstr "Applies to the Pages menu and page links in terminals, chat, and other p
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Applies to URLs in terminals, chat messages, and task browsers."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+
 msgid "Apply"
 msgstr "Apply"
 
@@ -3529,6 +3549,9 @@ msgstr "Ask the AI about these lines…"
 
 msgid "Ask the AI…"
 msgstr "Ask the AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Ask the owner to archive this workspace."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Ask the workspace owner to manage this connection."
@@ -3748,8 +3771,14 @@ msgstr "Automate Tasks"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Automate workspace setup for {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Automatic deletion skipped"
+
 msgid "Automatic installation requires macOS."
 msgstr "Automatic installation requires macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Automatically delete my archives"
 
 msgid "Automation"
 msgstr "Automation"
@@ -3982,6 +4011,9 @@ msgstr "Billing questions?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
+
+msgid "Billing restriction"
+msgstr "Billing restriction"
 
 msgid "Binary"
 msgstr "Binary"
@@ -4546,6 +4578,9 @@ msgstr "Certificate Error"
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Change automatic deletion to {duration}?"
+
 msgid "Change avatar"
 msgstr "Change avatar"
 
@@ -4645,9 +4680,6 @@ msgstr "Changes saved"
 msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Changing environment config"
-
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
 
 msgid "Changing to {label}…"
 msgstr "Changing to {label}…"
@@ -4964,6 +4996,12 @@ msgstr "Claude is now running in workspace component-showcase."
 
 msgid "Clean up stale TODOs…"
 msgstr "Clean up stale TODOs…"
+
+msgid "Cleanup failed"
+msgstr "Cleanup failed"
+
+msgid "Cleanup pending"
+msgstr "Cleanup pending"
 
 msgid "Clear"
 msgstr "Clear"
@@ -5306,6 +5344,9 @@ msgstr "Cloud GB-hours per seat each month"
 
 msgid "Cloud is already set up."
 msgstr "Cloud is already set up."
+
+msgid "Cloud not ready"
+msgstr "Cloud not ready"
 
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
@@ -7771,12 +7812,6 @@ msgstr "Delete anyway"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Delete anyway will skip the teardown script entirely."
 
-msgid "Delete archived workspaces"
-msgstr "Delete archived workspaces"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Delete archived workspaces on this device"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Delete command {0}"
@@ -7811,6 +7846,9 @@ msgstr "Delete image"
 
 msgid "Delete message"
 msgstr "Delete message"
+
+msgid "Delete mine…"
+msgstr "Delete mine…"
 
 msgid "Delete organization"
 msgstr "Delete organization"
@@ -8127,6 +8165,12 @@ msgstr "Developers"
 
 msgid "Development build"
 msgstr "Development build"
+
+msgid "Device offline"
+msgstr "Device offline"
+
+msgid "Device timeout"
+msgstr "Device timeout"
 
 msgid "Device: {selectedLabel}"
 msgstr "Device: {selectedLabel}"
@@ -8972,6 +9016,9 @@ msgstr "Environment not found"
 
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
+
+msgid "Environment unavailable"
+msgstr "Environment unavailable"
 
 msgid "Environment Variables"
 msgstr "Environment Variables"
@@ -10481,11 +10528,17 @@ msgstr "Git & Worktrees"
 msgid "Git author name"
 msgstr "Git author name"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git branches are kept. Files ignored by Git will be lost."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git can't run in this location. Choose a different location and try again."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git can’t save a nested repository or submodule with the rest of this workspace."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
@@ -11190,10 +11243,6 @@ msgstr "Image preview of {0}. Zoom with plus and minus, pan with arrow keys, pre
 
 msgid "Images"
 msgstr "Images"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Immediately"
 
 msgid "Impersonates someone"
 msgstr "Impersonates someone"
@@ -12797,6 +12846,9 @@ msgstr "Local accounts work on this host only. Use Managed for cloud workspaces.
 msgid "Local and cloud"
 msgstr "Local and cloud"
 
+msgid "Local commits"
+msgstr "Local commits"
+
 msgid "Local Device"
 msgstr "Local Device"
 
@@ -13546,6 +13598,9 @@ msgstr "Move to"
 msgid "Move to {companyName} in minutes."
 msgstr "Move to {companyName} in minutes."
 
+msgid "Move to another machine"
+msgstr "Move to another machine"
+
 msgid "Move to background"
 msgstr "Move to background"
 
@@ -13588,6 +13643,10 @@ msgstr "Moved it back to To do"
 msgid "Moving {name} to {destination}"
 msgstr "Moving {name} to {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Moving chat session"
+
 msgid "Moving its terminals…"
 msgstr "Moving its terminals…"
 
@@ -13596,6 +13655,10 @@ msgstr "Moving this chat here"
 
 msgid "Moving this workspace…"
 msgstr "Moving this workspace…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Moving workspace"
 
 msgid "Multi-select"
 msgstr "Multi-select"
@@ -13743,6 +13806,9 @@ msgstr "Needs you"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
+msgid "Nested repository"
+msgstr "Nested repository"
+
 msgid "Network"
 msgstr "Network"
 
@@ -13828,9 +13894,6 @@ msgstr "New Folder..."
 
 msgid "New group"
 msgstr "New group"
-
-msgid "New group from workspace"
-msgstr "New group from workspace"
 
 msgid "New group name…"
 msgstr "New group name…"
@@ -14286,6 +14349,9 @@ msgstr "No icons match."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "No installed agent can be opened as a chat"
+
+msgid "No instructions"
+msgstr "No instructions"
 
 msgid "No Internet Connection"
 msgstr "No Internet Connection"
@@ -17699,6 +17765,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Read workspace activity"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Read workspace move"
+
 msgid "Read your browsing history"
 msgstr "Read your browsing history"
 
@@ -17761,6 +17831,10 @@ msgstr "Reading workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Reading workspace activity"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Reading workspace move"
 
 msgid "Reading your local usage…"
 msgstr "Reading your local usage…"
@@ -18818,9 +18892,6 @@ msgstr "Resuming chat session"
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Resuming in {resumeSeconds}s"
 
-msgid "Retention expired"
-msgstr "Retention expired"
-
 msgid "Retry"
 msgstr "Retry"
 
@@ -19302,6 +19373,9 @@ msgstr "Save preferences"
 
 msgid "Save profile"
 msgstr "Save profile"
+
+msgid "Save setting"
+msgstr "Save setting"
 
 msgid "save the agent"
 msgstr "save the agent"
@@ -21378,8 +21452,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Started chat session"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Started chat session move"
+
 msgid "Started it"
 msgstr "Started it"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Started workspace move"
 
 msgid "starting"
 msgstr "starting"
@@ -22805,9 +22887,6 @@ msgstr "These folders still have your files, but they did not come over to the n
 msgid "These ports are still in use"
 msgstr "These ports are still in use"
 
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-
 msgid "They run on the subscriptions and keys you already have."
 msgstr "They run on the subscriptions and keys you already have."
 
@@ -22967,6 +23046,9 @@ msgstr "This device"
 
 msgid "this device ({id})"
 msgstr "this device ({id})"
+
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "This device couldn’t finish cleanup. It will try again."
 
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "This device isn't connected to the Paradev relay, so automation runs will be skipped."
@@ -23205,6 +23287,12 @@ msgstr "This schedule isn't valid."
 
 msgid "This screen doesn't exist"
 msgstr "This screen doesn't exist"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "This session has local commits. Even the initial commit counts."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "This session has uncommitted changes. Restore it to review them."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "This Slack workspace is already connected by {owner}. Ask them to disconnect first."

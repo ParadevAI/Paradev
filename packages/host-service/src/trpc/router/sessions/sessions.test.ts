@@ -66,6 +66,7 @@ beforeEach(() => {
 		db.insert(schema.workspaces)
 			.values({
 				id,
+				createdByUserId: "owner",
 				projectId: "project",
 				worktreePath: "/repo",
 				branch: "main",
@@ -136,6 +137,7 @@ beforeEach(() => {
 		runtime: { chat: () => runtime },
 		terminalAgentStore,
 		isAuthenticated: true,
+		userId: "owner",
 	} as unknown as HostServiceContext;
 	caller = sessionsRouter.createCaller(ctx);
 });
@@ -351,6 +353,52 @@ describe("sessions router", () => {
 		});
 		expect(continued.sessionId).toBe(created.sessionId);
 		expect(launches).toHaveLength(2);
+	});
+	test("an owner launching a chat reactivates an archive made during launch", async () => {
+		(ctx as unknown as { eventBus: unknown }).eventBus = {
+			broadcastWorkspaceChanged: () => {},
+		};
+		const commands = runtime.commands;
+		const create = commands.createSession.bind(commands);
+		commands.createSession = (input) => {
+			db.update(schema.workspaces)
+				.set({ archivedAt: 1, archiveReason: "user" })
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.run();
+			return create(input);
+		};
+		await caller.create({ workspaceId: WORKSPACE, agent: "claude" });
+		expect(
+			db
+				.select()
+				.from(schema.workspaces)
+				.where(eq(schema.workspaces.id, WORKSPACE))
+				.get()?.archivedAt,
+		).toBeNull();
+	});
+	test("a teammate archive during chat setup stops launch before creating the chat", async () => {
+		const started = createChatSessionInWorkspace(ctx, {
+			workspaceId: WORKSPACE,
+			agent: "claude",
+			continueSessionId: "missing",
+			prompt: "",
+		});
+		db.update(schema.workspaces)
+			.set({ createdByUserId: "other", archivedAt: 1, archiveReason: "user" })
+			.where(eq(schema.workspaces.id, WORKSPACE))
+			.run();
+		await expect(started).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(await caller.list({ workspaceId: WORKSPACE })).toHaveLength(0);
+	});
+	test("does not start a chat in a teammate's archive", async () => {
+		db.update(schema.workspaces)
+			.set({ createdByUserId: "other", archivedAt: 1, archiveReason: "user" })
+			.where(eq(schema.workspaces.id, WORKSPACE))
+			.run();
+		await expect(
+			caller.create({ workspaceId: WORKSPACE, agent: "claude" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(await caller.list({ workspaceId: WORKSPACE })).toHaveLength(0);
 	});
 	test("creating, sending to or resuming a chat in an archived workspace unarchives it", async () => {
 		(ctx as unknown as { eventBus: unknown }).eventBus = {
