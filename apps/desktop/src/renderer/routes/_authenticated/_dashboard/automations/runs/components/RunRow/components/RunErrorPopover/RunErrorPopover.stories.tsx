@@ -27,5 +27,8 @@ export const LongError: Story = {
 		await waitFor(() => expect(dialog).toBeVisible());
 		await expect(dialog.clientHeight).toBeLessThan(window.innerHeight);
 		await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+		await expect(["auto", "scroll"]).toContain(
+			getComputedStyle(dialog).overflowY,
+		);
 	},
 };
