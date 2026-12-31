@@ -1,0 +1,10 @@
+diff --git a/dist/TunnelMcpServerProxy.js b/dist/TunnelMcpServerProxy.js
+--- a/dist/TunnelMcpServerProxy.js
++++ b/dist/TunnelMcpServerProxy.js
+@@ -1,5 +1,5 @@
+ import { z } from 'zod';
+-import { zodToJsonSchema } from 'zod-to-json-schema';
++const zodToJsonSchema = (schema) => z.toJSONSchema(schema, { target: 'draft-7', io: 'input' });
+ import { ReverseTunnelClientTransport } from './ReverseTunnelClientTransport.js';
+ import { JSON_RPC_VERSION, WS_METHOD_MCP_PROMPTS_GET, WS_METHOD_MCP_RESOURCES_READ, WS_METHOD_MCP_TOOLS_CALL, WS_METHOD_REGISTER_MCP_PROMPT, WS_METHOD_REGISTER_MCP_RESOURCE, WS_METHOD_REGISTER_MCP_TOOL, } from './constants.js';
+ /**

@@ -83,6 +83,7 @@
 		"@earendil-works/pi-codemode": "1.8.0",
 		"@earendil-works/pi-telemetry": "1.8.0",
 		"@earendil-works/pi-tui": "1.8.0",
+		"@esbuild-kit/core-utils>esbuild": "0.28.2",
 		"@modelcontextprotocol/sdk": "1.32.0",
 		"@tiptap/extension-dropcursor": "3.30.5",
 		"@tiptap/extension-floating-menu": "3.30.5",
@@ -94,13 +95,21 @@
 		"@xmldom/xmldom": "0.8.15",
 		"adm-zip": "0.6.1",
 		"axios": "1.22.0",
+		"css-select": "7.0.0",
+		"glob@>=10 <15": "15.0.17",
 		"happy-dom": "20.11.2",
 		"hono": "4.13.27",
+		"htmlparser2": "12.0.0",
+		"katex": "0.18.2",
 		"kysely": "0.28.17",
 		"mdast-util-to-markdown": "2.1.2",
+		"minimatch@>=9 <11.0.26": "11.0.28",
 		"next": "16.4.5",
 		"rollup": "4.62.3",
-		"shell-quote": "1.11.0"
+		"semver@>=7 <7.8.6": "7.8.6",
+		"shell-quote": "1.11.0",
+		"uuid@>=7 <10": "11.1.1",
+		"zod@>=3 <4.6.6": "4.6.7"
 	},
 	"trustedDependencies": [
 		"better-sqlite3",
@@ -137,6 +146,7 @@
 		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
 		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
 		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch",
-		"@trpc/server@11.16.0": "patches/@trpc%2Fserver@11.16.0.patch"
+		"@trpc/server@11.16.0": "patches/@trpc%2Fserver@11.16.0.patch",
+		"@expo/mcp-tunnel@0.2.4": "patches/@expo%2Fmcp-tunnel@0.2.4.patch"
 	}
 }
