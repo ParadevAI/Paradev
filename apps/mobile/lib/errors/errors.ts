@@ -82,7 +82,7 @@ function isExpoNativeError(error: unknown): boolean {
 const TRANSPORT_COPY: Record<TransportFailureKind, MessageDescriptor> = {
 	offline: msg({ message: "No internet connection." }),
 	unreachable: msg({
-		message: "Could not reach the server. Check your connection and try again.",
+		message: "Could not reach the server. Check your connection.",
 	}),
 };
 

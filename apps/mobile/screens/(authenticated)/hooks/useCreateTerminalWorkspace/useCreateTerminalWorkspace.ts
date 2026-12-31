@@ -269,10 +269,7 @@ export function useCreateTerminalWorkspace() {
 				if (kind && createRequested) startChatOnPhone?.();
 				failPending(workspaceId, {
 					outcome: kind && createRequested ? "unknown" : "failed",
-					message:
-						kind === "unreachable" && createRequested
-							? t({ message: "The host hasn't answered." })
-							: errorCopy(error),
+					message: errorCopy(error),
 				});
 				posthog.capture("workspace_create_failed", {
 					project_id: target.projectId,
