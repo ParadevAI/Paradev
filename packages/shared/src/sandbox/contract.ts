@@ -59,6 +59,8 @@ export const SANDBOX_PATHS = {
 	driveHome: "/mnt/superset-drive/home",
 	driveState: "/mnt/superset-drive/state",
 	driveDocker: "/mnt/superset-drive/docker",
+	/** On an overlay root, the upper and work directories of the overlay over the box's own disk. */
+	driveOverlay: "/mnt/superset-drive/root",
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
