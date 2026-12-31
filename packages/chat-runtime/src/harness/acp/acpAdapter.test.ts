@@ -644,6 +644,7 @@ function startAdapter(
 		| "startupTimeoutMs"
 		| "startOptionsGraceMs"
 		| "launch"
+		| "startModelMeta"
 		| "protocolVersion"
 		| "resolveAttachment"
 	> = {},
@@ -10254,6 +10255,96 @@ describe("AcpAdapter when the agent fails", () => {
 		});
 		expect(sessionsOf(events).some((s) => s.status === "dead")).toBe(false);
 
+		await adapter.dispose();
+	});
+
+	it("opens every session with the launch's session metadata", async () => {
+		const sessionMeta = { claudeCode: { options: { executableArgs: ["-x"] } } };
+		const launch = async () => ({ command: "fake", sessionMeta });
+		const metaOf = (agent: FakeAcpAgent, method: string) =>
+			agent.sent
+				.filter((frame) => frame.method === method)
+				.map((frame) => (frame.params as { _meta?: unknown })._meta);
+		const open = () => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			return agent;
+		};
+
+		const fresh = open();
+		const started = startAdapter(fresh, undefined, {}, { launch });
+		await flush();
+		expect(metaOf(fresh, "session/new")).toEqual([sessionMeta]);
+		await started.adapter.dispose();
+
+		const discovered = open();
+		const discovery = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => discovered.transport(handlers),
+			launch,
+			startOptionsGraceMs: 1,
+		});
+		await discovery.discoverModels("/work");
+		expect(metaOf(discovered, "session/new")).toEqual([sessionMeta]);
+		await discovery.dispose();
+
+		const missing = open();
+		missing.loadFails = true;
+		const replaced = startAdapter(missing, "sess-old", {}, { launch });
+		await flush(40);
+		expect(metaOf(missing, "session/load")).toEqual([sessionMeta]);
+		expect(metaOf(missing, "session/new")).toEqual([sessionMeta]);
+		await replaced.adapter.dispose();
+
+		const forked = open();
+		const forking = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => forked.transport(handlers),
+			launch,
+			forkAtMessage: true,
+		});
+		void collect(
+			forking.start({
+				cwd: "/work",
+				fork: {
+					harnessSessionId: "sess-source",
+					cut: { upToMessageId: "msg_1" },
+				},
+			}),
+			[],
+		);
+		await flush(40);
+		expect(metaOf(forked, "session/fork")).toEqual([
+			{
+				...sessionMeta,
+				jetbrains: { air: { fork: { version: 1, messageId: "msg_1" } } },
+			},
+		]);
+		expect(metaOf(forked, "session/load")).toEqual([sessionMeta]);
+		await forking.dispose();
+	});
+
+	it("keeps the launch's session metadata when a start model adds its own", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startAdapter(
+			agent,
+			undefined,
+			{ modelId: "acme/fast" },
+			{
+				launch: async () => ({
+					command: "fake",
+					sessionMeta: { claudeCode: { options: { executableArgs: ["-x"] } } },
+				}),
+				startModelMeta: (model) => ({ claudeCode: { options: { model } } }),
+			},
+		);
+		await flush();
+		const created = agent.sent.find((frame) => frame.method === "session/new");
+		expect((created?.params as { _meta?: unknown })._meta).toEqual({
+			claudeCode: {
+				options: { executableArgs: ["-x"], model: "acme/fast" },
+			},
+		});
 		await adapter.dispose();
 	});
 

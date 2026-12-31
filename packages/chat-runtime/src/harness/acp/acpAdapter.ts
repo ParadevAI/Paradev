@@ -90,6 +90,7 @@ import {
 import { type AcpImageSource, imageSourceOf } from "./imageBlocks";
 import { imageDimensions } from "./imageDimensions";
 import { mapToolBody } from "./itemMapping";
+import { mergeRecords } from "./mergeRecords";
 import type {
 	AcpNotification,
 	AcpServerRequest,
@@ -339,6 +340,7 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	launch?: () => Promise<
 		Pick<SpawnAcpOptions, "command" | "args" | "env"> & {
 			loginCommand?: string;
+			sessionMeta?: Record<string, unknown>;
 		}
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
@@ -664,6 +666,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private stderrTail = "";
 	private turnStderr = "";
 	private loginCommand: string | undefined;
+	private sessionMeta: Record<string, unknown> | undefined;
 	private customAnswer: string | null = null;
 	private heldTurnId: string | null = null;
 	private steeringTarget: symbol | null = null;
@@ -726,7 +729,7 @@ export class AcpAdapter implements HarnessAdapter {
 		// ACP exposes models on session/new; no prompt or mode change is sent.
 		const response = await this.client.request(
 			"session/new",
-			{ cwd, mcpServers: [] },
+			{ cwd, mcpServers: [], _meta: this.sessionMeta },
 			this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS,
 		);
 		const session = acpNewSessionResponseSchema.parse(response);
@@ -1412,7 +1415,9 @@ export class AcpAdapter implements HarnessAdapter {
 				sessionId,
 				cwd: this.cwd,
 				mcpServers: [],
-				...(cut ? { _meta: airForkPointMeta(cut.upToMessageId) } : {}),
+				_meta: cut
+					? { ...this.sessionMeta, ...airForkPointMeta(cut.upToMessageId) }
+					: this.sessionMeta,
 			},
 			timeoutMs,
 		);
@@ -1495,6 +1500,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const launch = await this.options.launch?.();
 		if (this.disposed) return;
 		this.loginCommand = launch?.loginCommand;
+		this.sessionMeta = launch?.sessionMeta;
 		const client = new AcpRpcClient({
 			createTransport: (handlers) => {
 				const transport = (this.options.createTransport ?? spawnAcpTransport)(
@@ -1572,9 +1578,13 @@ export class AcpAdapter implements HarnessAdapter {
 			const client = this.client;
 			const startupTimeoutMs =
 				this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS;
-			const _meta = startOptions.modelId
+			const modelMeta = startOptions.modelId
 				? this.options.startModelMeta?.(startOptions.modelId)
 				: undefined;
+			const _meta =
+				this.sessionMeta && modelMeta
+					? mergeRecords(this.sessionMeta, modelMeta)
+					: (modelMeta ?? this.sessionMeta);
 
 			const resume = startOptions.fork
 				? await this.startFork(client, startOptions.fork, startupTimeoutMs)

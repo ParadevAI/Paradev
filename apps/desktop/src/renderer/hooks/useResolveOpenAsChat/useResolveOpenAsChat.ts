@@ -3,14 +3,21 @@ import { useCallback } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 
 interface AgentPresetSource {
+	chatPresetId?: string | null;
 	launchPresetId?: string | null;
 	presetId?: string | null;
 	iconId?: string | null;
 }
 
-/** The preset an agent choice runs; agent ids are per-user config ids. */
+/** The preset an agent choice opens in chat as; agent ids are per-user config ids. */
 export function agentLaunchPreset(agent: AgentPresetSource): string | null {
-	return agent.launchPresetId ?? agent.presetId ?? agent.iconId ?? null;
+	return (
+		agent.chatPresetId ??
+		agent.launchPresetId ??
+		agent.presetId ??
+		agent.iconId ??
+		null
+	);
 }
 
 /** A new agent opens in chat when its preset has a chat harness and the user opens agents in chat. */

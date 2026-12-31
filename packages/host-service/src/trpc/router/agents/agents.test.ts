@@ -906,11 +906,11 @@ describe("validateAgentModeSelection", () => {
 });
 
 describe("validateAgentLaunchOptions", () => {
-	function seedClaude(db: HostDb) {
+	function seedClaude(db: HostDb, presetId = "claude") {
 		db.insert(schema.hostAgentConfigs)
 			.values({
 				id: "00000000-0000-0000-0000-00000000000d",
-				presetId: "claude",
+				presetId,
 				label: "Claude",
 				command: "claude",
 				argsJson: "[]",
@@ -934,6 +934,18 @@ describe("validateAgentLaunchOptions", () => {
 				}),
 			).not.toThrow();
 		}
+	});
+
+	it("offers a custom claude agent the chat modes in a chat only", () => {
+		const db = createTestDb();
+		seedClaude(db, "custom");
+		const launch = { agent: "custom", mode: "plan" };
+		expect(() =>
+			validateAgentLaunchOptions(db, { ...launch, surface: "chat" }),
+		).not.toThrow();
+		expect(() => validateAgentLaunchOptions(db, launch)).toThrow(
+			"does not support a launch mode override",
+		);
 	});
 
 	it("rejects a mode the chat does not offer", () => {

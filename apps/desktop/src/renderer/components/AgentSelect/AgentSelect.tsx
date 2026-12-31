@@ -26,6 +26,8 @@ export interface AgentSelectAgent {
 	presetId?: string;
 	/** Executable-aware launch capability id; differs from presetId for OMP. */
 	launchPresetId?: string;
+	/** The preset it chats as; differs from launchPresetId for a custom agent that runs claude or codex. */
+	chatPresetId?: string;
 }
 
 interface AgentSelectProps<T extends string> {

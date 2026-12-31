@@ -369,15 +369,14 @@ export function validateAgentLaunchOptions(
 		config.presetId,
 		config.command,
 	);
-	const chat =
-		input.surface === "chat" &&
-		!!acpHarnessForPreset(chatLaunchPresetId(config));
+	const chatPresetId = chatLaunchPresetId(config);
+	const chat = input.surface === "chat" && !!acpHarnessForPreset(chatPresetId);
 	if (!chat)
 		validateAgentModelSelection(launchPresetId, config.label, input.model);
 	if (!chat)
 		validateAgentEffortSelection(launchPresetId, config.label, input.effort);
 	validateAgentModeSelection(
-		launchPresetId,
+		chat ? chatPresetId : launchPresetId,
 		config.label,
 		input.mode,
 		input.surface,
@@ -751,8 +750,8 @@ export function chatLaunchTarget(
 /**
  * A custom agent that runs the `claude` or `codex` CLI, typically with its own
  * account env, can chat as that agent. Terminal launches keep its preset.
- * A chat takes only the config's env: its args and executable path apply to
- * terminal launches, and the chat runs the CLI the ACP harness resolves.
+ * A chat takes the config's env and args. Its executable path applies to
+ * terminal launches only: the chat runs the CLI the ACP harness resolves.
  */
 export { chatLaunchPresetId } from "../../../terminal-agents/agent-config";
 

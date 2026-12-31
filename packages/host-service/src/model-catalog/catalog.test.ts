@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { fromConfigOptions } from "./catalog";
+import { fromConfigOptions, withPinnedReleases } from "./catalog";
 
 const model = (currentValue: string) => ({
 	id: "model",
@@ -52,4 +52,12 @@ test("independently selectable models are not effort levels", () => {
 			availableModels: [{ modelId: "sonnet-high", name: "Sonnet High" }],
 		}).models,
 	).toEqual(option.options);
+});
+
+test("a custom agent lists only the models its CLI reports", () => {
+	const reported = [{ id: "acme/large", label: "Acme Large" }];
+	expect(withPinnedReleases(reported, "custom", "claude")).toEqual(reported);
+	expect(
+		withPinnedReleases(reported, "claude", "claude").map(({ id }) => id),
+	).toContain("claude-opus-5-5");
 });
