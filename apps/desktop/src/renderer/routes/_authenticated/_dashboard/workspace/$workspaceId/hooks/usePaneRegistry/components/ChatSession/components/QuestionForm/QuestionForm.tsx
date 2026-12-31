@@ -22,7 +22,7 @@ import {
 	MessageCircleQuestion,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
-import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
+import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
 import { breakAtSeparators } from "./utils/breakAtSeparators";
 
@@ -37,7 +37,9 @@ export function QuestionForm({
 	item,
 	form,
 	onRespond,
+	composer,
 }: {
+	composer?: { onEdit: () => void };
 	item: ApprovalRequest;
 	form: NonNullable<ApprovalRequest["form"]>;
 	onRespond: (approvalId: string, decision: Decision) => void;
@@ -55,10 +57,17 @@ export function QuestionForm({
 	const page = pages[index];
 	const last = index >= pages.length - 1;
 	const several = pages.length > 1;
+	const embedded = !!composer;
+	const showFieldHeader =
+		!embedded ||
+		several ||
+		page?.field.required ||
+		(page?.field.title &&
+			page.field.title !== (page.field.description ?? form.message));
 
 	useEffect(() => {
-		if (pending) focusIfLost(cardRef.current);
-	}, [pending]);
+		if (pending && !embedded) focusIfLost(cardRef.current);
+	}, [pending, embedded]);
 
 	const choicesFor = (field: FormField) =>
 		field.input === "boolean"
@@ -163,6 +172,7 @@ export function QuestionForm({
 
 	const pick = (value: string) => {
 		if (!page) return;
+		composer?.onEdit();
 		const { field } = page;
 		if (field.input === "multi") {
 			setValues((current) => {
@@ -200,7 +210,10 @@ export function QuestionForm({
 
 	return (
 		<fieldset
-			className="@container/question flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
+			className={cn(
+				"@container/question flex min-w-0 flex-col gap-4 p-4 outline-none",
+				embedded ? "pt-1" : "rounded-xl border border-border bg-card shadow-sm",
+			)}
 			onKeyDown={onKeyDown}
 			ref={cardRef}
 			tabIndex={-1}
@@ -233,33 +246,36 @@ export function QuestionForm({
 					))}
 				</div>
 			)}
-			<div className="flex items-center gap-2 text-xs">
-				<MessageCircleQuestion className="size-3.5 shrink-0 text-muted-foreground" />
-				<span className="min-w-0 flex-1 truncate font-medium uppercase tracking-wider text-muted-foreground">
-					{page?.field.title ?? <Trans>Question</Trans>}
-					{page?.field.required && (
-						<span className="ml-1.5 normal-case tracking-normal text-muted-foreground/70">
-							<Trans>Required</Trans>
+			{showFieldHeader && (
+				<div className="flex items-center gap-2 text-xs">
+					<MessageCircleQuestion className="size-3.5 shrink-0 text-muted-foreground" />
+					<span className="min-w-0 flex-1 truncate font-medium uppercase tracking-wider text-muted-foreground">
+						{page?.field.title ?? <Trans>Question</Trans>}
+						{page?.field.required && (
+							<span className="ml-1.5 normal-case tracking-normal text-muted-foreground/70">
+								<Trans>Required</Trans>
+							</span>
+						)}
+					</span>
+					{several && (
+						<span className="shrink-0 tabular-nums text-muted-foreground">
+							<Trans context="question progress">
+								{index + 1} of {pages.length}
+							</Trans>
 						</span>
 					)}
-				</span>
-				{several && (
-					<span className="shrink-0 tabular-nums text-muted-foreground">
-						<Trans context="question progress">
-							{index + 1} of {pages.length}
-						</Trans>
-					</span>
-				)}
-			</div>
+				</div>
+			)}
 			{page ? (
 				<QuestionPage
 					choices={choices}
 					key={page.field.id}
 					onEnter={next}
 					onPick={pick}
-					onType={(fieldId, text) =>
-						setValues((current) => ({ ...current, [fieldId]: text }))
-					}
+					onType={(fieldId, text) => {
+						composer?.onEdit();
+						setValues((current) => ({ ...current, [fieldId]: text }));
+					}}
 					page={page}
 					question={page.field.description ?? form.message}
 					values={values}

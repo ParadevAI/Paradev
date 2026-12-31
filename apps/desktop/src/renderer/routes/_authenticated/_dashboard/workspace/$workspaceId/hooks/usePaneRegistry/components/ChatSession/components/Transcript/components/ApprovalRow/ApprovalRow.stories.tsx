@@ -525,3 +525,26 @@ export const NarrowPendingGerman: Story = {
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },
 };
+
+export const OptionalWithoutComposer: Story = {
+	args: {
+		item: {
+			...approval(),
+			form: {
+				message: "Which screenshots should I include?",
+				nonBlocking: true,
+				fields: [{ id: "screens", input: "text" }],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button", { name: "Reply" })).toBeNull();
+		await userEvent.type(canvas.getByRole("textbox"), "Only the summary");
+		await userEvent.click(canvas.getByRole("button", { name: "Submit" }));
+		await expect(args.onRespond).toHaveBeenCalledWith(args.item.id, {
+			type: "form",
+			values: { screens: "Only the summary" },
+		});
+	},
+};

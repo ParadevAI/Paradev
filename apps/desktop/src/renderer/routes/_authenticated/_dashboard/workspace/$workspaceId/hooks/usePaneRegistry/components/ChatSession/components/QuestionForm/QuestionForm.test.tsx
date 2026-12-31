@@ -7,7 +7,7 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { QuestionForm } = await import("./QuestionForm");
 const { ChatPaneActionsProvider } = await import(
-	"../../../../../../providers/ChatPaneActionsProvider"
+	"../../providers/ChatPaneActionsProvider"
 );
 const { forgetQuestionDrafts } = await import("@superset/chat/react");
 
