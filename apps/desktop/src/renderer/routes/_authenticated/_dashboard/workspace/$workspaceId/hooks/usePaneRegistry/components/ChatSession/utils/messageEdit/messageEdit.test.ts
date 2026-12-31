@@ -87,8 +87,18 @@ describe("messageEdit", () => {
 				],
 			},
 		] as unknown as TurnGroup[];
-		expect(filesChangedFrom(edited, "u1")).toBe(3);
-		expect(filesChangedFrom(edited, "u2")).toBe(2);
-		expect(filesChangedFrom(groups, "u1")).toBe(0);
+		const calls = [
+			editCall("c1", "a.ts"),
+			editCall("c2", "b.ts"),
+			editCall("c3", "b.ts", "c.ts"),
+			editCall("c4"),
+			{ ...editCall("child", "d.ts"), parentItemId: "c4" },
+		];
+		const items = new Map(
+			calls.map((item) => [item.id, { item }]),
+		) as unknown as Parameters<typeof filesChangedFrom>[2];
+		expect(filesChangedFrom(edited, "u1", items)).toBe(4);
+		expect(filesChangedFrom(edited, "u2", items)).toBe(3);
+		expect(filesChangedFrom(groups, "u1", new Map())).toBe(0);
 	});
 });

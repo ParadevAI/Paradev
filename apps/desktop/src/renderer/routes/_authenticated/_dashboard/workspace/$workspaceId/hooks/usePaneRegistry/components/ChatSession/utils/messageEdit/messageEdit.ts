@@ -51,26 +51,28 @@ export function timelineBefore(
 }
 
 /** How many files the agent changed from `itemId` on: a rewind leaves them as they are. */
-export function filesChangedFrom(groups: TurnGroup[], itemId: string): number {
-	const paths = new Set<string>();
+export function filesChangedFrom(
+	groups: TurnGroup[],
+	itemId: string,
+	items: SessionSnapshot["items"],
+): number {
+	const after = new Set<string>();
 	let reached = false;
 	for (const group of groups) {
 		for (const entry of group.entries) {
 			if (entry.kind === "tool_run") {
-				if (reached)
-					for (const call of entry.items)
-						for (const path of changedPaths(call)) paths.add(path);
-				continue;
-			}
-			if (entry.item.id === itemId) reached = true;
-			else if (
-				reached &&
-				entry.kind === "item" &&
-				entry.item.kind === "tool_call"
-			)
-				for (const path of changedPaths(entry.item as ToolCall))
-					paths.add(path);
+				if (reached) for (const call of entry.items) after.add(call.id);
+			} else if (entry.item.id === itemId) reached = true;
+			else if (reached) after.add(entry.item.id);
 		}
+	}
+	const isAfter = (id: string | undefined): boolean =>
+		id !== undefined &&
+		(after.has(id) || isAfter(items.get(id)?.item.parentItemId));
+	const paths = new Set<string>();
+	for (const { item } of items.values()) {
+		if (item.kind !== "tool_call" || !isAfter(item.id)) continue;
+		for (const path of changedPaths(item as ToolCall)) paths.add(path);
 	}
 	return paths.size;
 }

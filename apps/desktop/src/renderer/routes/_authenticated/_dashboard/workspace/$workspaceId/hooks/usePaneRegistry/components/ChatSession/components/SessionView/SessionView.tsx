@@ -524,7 +524,11 @@ export function SessionView({
 								snapshotRef.current,
 								agentLabel ?? "Agent",
 							),
-							filesLeftChanged: filesChangedFrom(timelineRef.current, itemId),
+							filesLeftChanged: filesChangedFrom(
+								timelineRef.current,
+								itemId,
+								snapshotRef.current.items,
+							),
 						});
 					}
 				: undefined,
