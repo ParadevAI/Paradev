@@ -1,4 +1,4 @@
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport, SessionClient } from "@superset/chat/client";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
@@ -19,6 +19,7 @@ const FAILED_RECHECK_MS = 2_000;
 /**
  * The box's answer for one chat, as desktop's useChatSessionLiveness asks it; `check` is undefined while unanswered.
  * `read` sends the check, or joins the one on its way: given to useChatSession, an open asks the box once.
+ * When its signal aborts, the check has failed, so the next one is a new request and not the hung one.
  * `connection` changes when the box comes back from a wake, so an answer from before it is not used, as desktop keys its check on the connection.
  */
 export function useChatLiveness({
@@ -37,7 +38,7 @@ export function useChatLiveness({
 	checking: boolean;
 	checkedAt: number;
 	recheck: () => void;
-	read: (() => ReturnType<ChatTransport["getSession"]>) | undefined;
+	read: SessionClient["getSession"] | undefined;
 } {
 	const queryClient = useQueryClient();
 	const request = useMemo(
@@ -50,13 +51,14 @@ export function useChatLiveness({
 	const ask = useMemo(
 		() =>
 			transport && sessionId !== null
-				? () => transport.getSession({ sessionId })
+				? (signal?: AbortSignal) =>
+						transport.getSession({ sessionId }, { signal })
 				: null,
 		[transport, sessionId],
 	);
 	const query = useQuery({
 		...request,
-		queryFn: ask ?? skipToken,
+		queryFn: ask ? () => ask() : skipToken,
 		staleTime: 5_000,
 		refetchOnMount: "always",
 		refetchInterval: (query) =>
@@ -68,8 +70,22 @@ export function useChatLiveness({
 	const read = useMemo(
 		() =>
 			ask
-				? () =>
-						queryClient.fetchQuery({ ...request, queryFn: ask, staleTime: 0 })
+				? (signal?: AbortSignal) => {
+						signal?.addEventListener(
+							"abort",
+							() =>
+								void queryClient.cancelQueries(
+									{ queryKey: request.queryKey, exact: true },
+									{ revert: false },
+								),
+							{ once: true },
+						);
+						return queryClient.fetchQuery({
+							...request,
+							queryFn: () => ask(signal),
+							staleTime: 0,
+						});
+					}
 				: undefined,
 		[queryClient, request, ask],
 	);

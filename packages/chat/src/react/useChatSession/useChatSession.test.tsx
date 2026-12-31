@@ -1373,22 +1373,26 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
-	test("a retry asks for the session itself when the caller's read hangs", async () => {
+	test("a caller's read that hangs is aborted at the limit, and the retry asks the caller again", async () => {
 		const stack = await openedOnce();
 		const host = recordedReads(stack.transport);
 		const clock = createClock();
 		const client = stack.makeClient({ transport: host.transport });
+		const signals: (AbortSignal | undefined)[] = [];
+		const readSession: SessionClient["getSession"] = (signal) => {
+			signals.push(signal);
+			return signals.length === 1 ? new Promise(() => {}) : client.getSession();
+		};
 		const view = render(
-			<Probe
-				client={client}
-				wait={clock.wait}
-				readSession={() => new Promise(() => {})}
-			/>,
+			<Probe client={client} wait={clock.wait} readSession={readSession} />,
 		);
+		await clock.advanceTo(9_999);
+		expect(signals.map((signal) => signal?.aborted)).toEqual([false]);
 		await clock.advanceTo(10_000);
-		expect(host.reads).toEqual([]);
+		expect(signals.map((signal) => signal?.aborted)).toEqual([true]);
 		await clock.advanceTo(10_250);
 		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(signals.map((signal) => signal?.aborted)).toEqual([true, false]);
 		expect(host.reads).toEqual(["getSession"]);
 		view.unmount();
 		client.close();

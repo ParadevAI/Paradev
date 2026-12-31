@@ -83,8 +83,6 @@ export const MAX_MISSED_EVENTS = 200;
 const MAX_HISTORY_ATTEMPTS = 8;
 const MAX_BODIES_PER_REQUEST = 100;
 
-class TimedOutError extends Error {}
-
 class NoHostError extends Error {
 	constructor() {
 		super("The chat has no host yet");
@@ -94,12 +92,12 @@ class NoHostError extends Error {
 const refuseWithoutHost = () => Promise.reject(new NoHostError());
 
 function timedWith(wait: Wait) {
-	return <T>(request: Promise<T>) =>
+	return <T>(request: Promise<T>, onTimeout?: () => void) =>
 		new Promise<T>((resolve, reject) => {
-			const cancelTimeout = wait(
-				() => reject(new TimedOutError("timed out")),
-				SEED_TIMEOUT_MS,
-			);
+			const cancelTimeout = wait(() => {
+				reject(new Error("timed out"));
+				onTimeout?.();
+			}, SEED_TIMEOUT_MS);
 			request.then(
 				(value) => {
 					cancelTimeout();
@@ -132,7 +130,7 @@ type Seed =
 	| { kind: "whole"; snapshot: SessionSnapshot }
 	| { kind: "page"; envelopes: Envelope[]; nextBefore: Cursor | null };
 
-type Timed = <T>(request: Promise<T>) => Promise<T>;
+type Timed = <T>(request: Promise<T>, onTimeout?: () => void) => Promise<T>;
 
 const untimed: Timed = (request) => request;
 
@@ -242,7 +240,7 @@ async function fetchInitialLoad({
 	pageSize,
 	timed,
 }: InitialLoadOptions): Promise<InitialLoad> {
-	const session = timed(readSession());
+	const session = readSession();
 	if (cached?.cursor) {
 		const answer = await session;
 		const seed = await fetchMissed(client, cached, answer.cursor, timed);
@@ -359,8 +357,11 @@ export type UseChatSessionOptions = ChatSessionSource & {
 	mintId?: () => string;
 	/** Turning true cuts a waiting first-load retry short. */
 	hostReady?: boolean;
-	/** Set when the caller reads the session too, so that both share one request. */
-	readSession?: () => Promise<SessionAnswer>;
+	/**
+	 * Set when the caller reads the session too, so that both share one request.
+	 * `signal` aborts when the answer takes too long: the shared read must then fail for the caller also, so that the next call sends a new request.
+	 */
+	readSession?: SessionClient["getSession"];
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -758,7 +759,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		historyControlRef.current = historyControl;
 
 		const timed = timedWith(waitRef.current);
-		let sharedReadHangs = false;
+		const readSession = () => {
+			const limit = new AbortController();
+			const read = readSessionRef.current ?? client.getSession;
+			return timed(read(limit.signal), () => {
+				if (!cancelled) limit.abort();
+			});
+		};
 
 		const seed = async (attempt: number) => {
 			countAttempt();
@@ -766,16 +773,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			try {
 				initial = await joinInitialLoad({
 					client,
-					readSession:
-						(sharedReadHangs ? null : readSessionRef.current) ??
-						client.getSession,
+					readSession,
 					cached,
 					pageSize,
 					timed,
 				});
-			} catch (error) {
+			} catch {
 				if (cancelled) return;
-				if (error instanceof TimedOutError) sharedReadHangs = true;
 				setConnection("closed");
 				retry(attempt);
 				return;

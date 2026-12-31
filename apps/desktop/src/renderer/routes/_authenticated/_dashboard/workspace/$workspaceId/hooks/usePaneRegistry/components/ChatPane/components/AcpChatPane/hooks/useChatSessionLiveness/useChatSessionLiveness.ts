@@ -66,12 +66,17 @@ export function useChatSessionLiveness({
 		() => ({
 			queryKey: livenessKey(sessionId, hostUrl, connection),
 			networkMode: "always" as const,
-			queryFn: () => transport.getSession({ sessionId: sessionId as string }),
 		}),
-		[sessionId, hostUrl, connection, transport],
+		[sessionId, hostUrl, connection],
+	);
+	const ask = useCallback(
+		(signal?: AbortSignal) =>
+			transport.getSession({ sessionId: sessionId as string }, { signal }),
+		[transport, sessionId],
 	);
 	const query = useQuery({
 		...request,
+		queryFn: () => ask(),
 		enabled,
 		staleTime: 5_000,
 		refetchOnMount: "always",
@@ -85,9 +90,25 @@ export function useChatSessionLiveness({
 	});
 
 	const queryClient = useQueryClient();
+	/** When `signal` aborts, the check has failed, so the next one is a new request and not the hung one. */
 	const read = useCallback(
-		() => queryClient.fetchQuery({ ...request, staleTime: 0 }),
-		[queryClient, request],
+		(signal?: AbortSignal) => {
+			signal?.addEventListener(
+				"abort",
+				() =>
+					void queryClient.cancelQueries(
+						{ queryKey: request.queryKey, exact: true },
+						{ revert: false },
+					),
+				{ once: true },
+			);
+			return queryClient.fetchQuery({
+				...request,
+				queryFn: () => ask(signal),
+				staleTime: 0,
+			});
+		},
+		[queryClient, request, ask],
 	);
 
 	const checking =

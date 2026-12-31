@@ -1,4 +1,4 @@
-import { afterAll, afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, jest, test } from "bun:test";
 import type {
 	ChatTransport,
 	SessionClient,
@@ -6,13 +6,23 @@ import type {
 } from "@superset/chat/client";
 import { createSessionClient } from "@superset/chat/client";
 import { useChatSession } from "@superset/chat/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	environmentManager,
+	isServer,
+	QueryClient,
+	QueryClientProvider,
+} from "@tanstack/react-query";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 import type { ChatSessionViewProps } from "../../../../../components/ChatSessionView";
 import { useChatLiveness } from "./useChatLiveness";
 
 registerDom();
-afterAll(unregisterDom);
+// React Query loads before the DOM does, and on a server it does not check again after a failure.
+environmentManager.setIsServer(() => false);
+afterAll(() => {
+	environmentManager.setIsServer(() => isServer);
+	unregisterDom();
+});
 const { act, cleanup, render, waitFor } = await import(
 	"@testing-library/react"
 );
@@ -21,8 +31,9 @@ afterEach(cleanup);
 const HOST_URL = "http://host.test";
 const CURSOR = { epoch: "e1", seq: 1 };
 
-function chatHost() {
+function chatHost({ lost = 0 } = {}) {
 	const requests: string[] = [];
+	const aborted: string[] = [];
 	const answers: Record<string, unknown> = {
 		getSession: {
 			live: true,
@@ -40,10 +51,20 @@ function chatHost() {
 		},
 	};
 	const transport = new Proxy({} as ChatTransport, {
-		get: (_, procedure: string) => async () => {
-			requests.push(procedure);
-			return answers[procedure];
-		},
+		get:
+			(_, procedure: string) =>
+			(_input: unknown, options?: { signal?: AbortSignal }) => {
+				requests.push(procedure);
+				if (procedure !== "getSession" || lost === 0)
+					return Promise.resolve(answers[procedure]);
+				lost -= 1;
+				return new Promise((_, reject) => {
+					options?.signal?.addEventListener("abort", () => {
+						aborted.push(procedure);
+						reject(new Error("aborted"));
+					});
+				});
+			},
 	});
 	const createSocket = (): StreamSocket => {
 		requests.push("stream");
@@ -57,7 +78,7 @@ function chatHost() {
 		queueMicrotask(() => act(() => void socket.onopen?.()));
 		return socket;
 	};
-	return { requests, transport, createSocket };
+	return { requests, aborted, transport, createSocket };
 }
 
 function openChat(
@@ -161,4 +182,91 @@ test("a chat open asks for the session once, and a wake asks again", async () =>
 	expect(host.requests).toEqual(["getSession"]);
 	again.unmount();
 	queries.clear();
+});
+
+async function advance(ms: number) {
+	await act(async () => void jest.advanceTimersByTime(ms));
+	await act(async () => void jest.advanceTimersByTime(0));
+}
+
+test("a lost session read holds the chat only until the retry of a re-open answers", async () => {
+	const queries = new QueryClient();
+	const sessionId = crypto.randomUUID();
+	const first = openChat(chatHost(), sessionId, queries);
+	await waitFor(() => expect(first.shown.chat.status).toBe("ready"));
+	first.unmount();
+	queries.clear();
+
+	jest.useFakeTimers();
+	try {
+		const host = chatHost({ lost: 1 });
+		const view = openChat(host, sessionId, queries);
+		await advance(9_999);
+		expect(host.requests).toEqual(["getSession"]);
+		expect(view.shown.liveness.checking).toBe(true);
+
+		await advance(1);
+		await advance(250);
+		expect(view.shown.chat.status).toBe("ready");
+		expect(view.shown.liveness).toMatchObject({
+			checking: false,
+			check: { live: true },
+		});
+		expect(host.aborted).toEqual(["getSession"]);
+		await advance(60_000);
+		expect(host.requests).toEqual(["getSession", "getSession", "stream"]);
+		view.unmount();
+	} finally {
+		queries.clear();
+		jest.useRealTimers();
+	}
+});
+
+test("a lost session read does not hold a chat that its outline has opened", async () => {
+	jest.useFakeTimers();
+	const queries = new QueryClient();
+	try {
+		const host = chatHost({ lost: 1 });
+		const view = openChat(host, crypto.randomUUID(), queries);
+		await advance(0);
+		expect(view.shown.chat.status).toBe("ready");
+		expect(view.shown.liveness.checking).toBe(true);
+
+		await advance(10_000);
+		await advance(2_000);
+		expect(view.shown.liveness).toMatchObject({
+			checking: false,
+			check: { live: true },
+		});
+		expect(host.requests.filter((name) => name === "getSession")).toHaveLength(
+			2,
+		);
+		view.unmount();
+	} finally {
+		queries.clear();
+		jest.useRealTimers();
+	}
+});
+
+test("a closed chat's read limit leaves the read of its next open alone", async () => {
+	jest.useFakeTimers();
+	const queries = new QueryClient();
+	try {
+		const host = chatHost({ lost: 1 });
+		const sessionId = crypto.randomUUID();
+		openChat(host, sessionId, queries).unmount();
+		await advance(5_000);
+		const again = openChat(host, sessionId, queries);
+		const reads = () => host.requests.filter((name) => name === "getSession");
+		await advance(9_999);
+		expect(reads()).toHaveLength(1);
+		await advance(1);
+		await advance(2_000);
+		expect(reads()).toHaveLength(2);
+		expect(again.shown.liveness.checking).toBe(false);
+		again.unmount();
+	} finally {
+		queries.clear();
+		jest.useRealTimers();
+	}
 });

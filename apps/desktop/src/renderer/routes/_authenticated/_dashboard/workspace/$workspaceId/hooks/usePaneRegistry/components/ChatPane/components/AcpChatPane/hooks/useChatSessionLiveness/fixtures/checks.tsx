@@ -33,7 +33,7 @@ function makeHost() {
 	let refs = 0;
 	const listeners = new Set<(status: HostConnectionStatus) => void>();
 	return {
-		read: async (): Promise<Session> => live,
+		read: async (_signal?: AbortSignal): Promise<Session> => live,
 		getConnectionStatus: () => status,
 		subscribeConnectionStatus(
 			callback: (status: HostConnectionStatus) => void,
@@ -77,14 +77,15 @@ if (!registered) {
 const { act, cleanup, render, waitFor } = await import(
 	"@testing-library/react"
 );
+const { useEffect } = await import("react");
 const { useChatSessionChecksFailing, useChatSessionLiveness } = await import(
 	"../useChatSessionLiveness"
 );
 const transport = {
-	getSession: async () => {
+	getSession: async (_input: unknown, options?: { signal?: AbortSignal }) => {
 		const host = hosts.get(hostUrl);
 		if (!host) throw new Error(`Missing host ${hostUrl}`);
-		return host.read();
+		return host.read(options?.signal);
 	},
 };
 let current: ReturnType<typeof useChatSessionLiveness>;
@@ -345,4 +346,47 @@ test("a launching pane asks again until the box has made the chat", async () => 
 		cleanup();
 		jest.useRealTimers();
 	}
+});
+
+test("a hung shared read that is given up no longer holds the chat once the next read answers", async () => {
+	const host = makeHost();
+	const signals: (AbortSignal | undefined)[] = [];
+	host.read = (signal) => {
+		signals.push(signal);
+		return signals.length === 1
+			? new Promise<Session>(() => {})
+			: Promise.resolve(live);
+	};
+	hosts.set(hostUrl, host);
+	const queryClient = client();
+	queryClient.setQueryDefaults(["acp-chat-session"], { retry: 2 });
+	const limit = new AbortController();
+	let hung: Promise<unknown> = Promise.resolve();
+	function Reader({ read }: { read: typeof current.read }) {
+		useEffect(() => {
+			hung = read?.(limit.signal).catch(() => "given up") ?? hung;
+		}, [read]);
+		return null;
+	}
+	function Pane() {
+		current = useChatSessionLiveness({ hostUrl, sessionId: "chat", transport });
+		return <Reader read={current.read} />;
+	}
+	render(
+		<QueryClientProvider client={queryClient}>
+			<Pane />
+		</QueryClientProvider>,
+	);
+	expect(signals).toHaveLength(1);
+	expect(current.checking).toBe(true);
+
+	await act(async () => limit.abort());
+	expect(await hung).toBe("given up");
+	expect(signals[0]?.aborted).toBe(true);
+	await act(async () => {
+		await current.read?.(new AbortController().signal);
+	});
+	expect(signals).toHaveLength(2);
+	await waitFor(() => expect(current.checking).toBe(false));
+	expect(current.stored?.live).toBe(true);
 });
