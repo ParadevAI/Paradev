@@ -5,6 +5,15 @@ import { getDefaultTerminalColors, type Theme } from "./types";
 
 export const MAX_THEME_CSS_LENGTH = 64 * 1024;
 
+// A unitless 0 would break the `calc(var(--radius) - 4px)` that sizes derive from.
+const radiusSchema = z
+	.string()
+	.regex(
+		/^(0|(\d*\.)?\d+(px|rem|em))$/,
+		'ui.radius must be a length such as "0", "4px" or "0.5rem"',
+	)
+	.transform((value) => (value === "0" ? "0px" : value));
+
 const uiColorsSchema = z
 	.object({
 		background: z.string().optional(),
@@ -47,6 +56,7 @@ const uiColorsSchema = z
 		highlightActive: z.string().optional(),
 		highlight: z.string().optional(),
 		highlightForeground: z.string().optional(),
+		radius: radiusSchema.optional(),
 	})
 	.passthrough();
 

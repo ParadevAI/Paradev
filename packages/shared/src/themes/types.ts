@@ -170,6 +170,9 @@ export interface UIColors {
 	// fallback value.
 	highlight?: string;
 	highlightForeground?: string;
+
+	// Corner radius as a CSS length. Not a colour, but themed the same way.
+	radius?: string;
 }
 
 /**

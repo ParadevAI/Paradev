@@ -166,3 +166,16 @@ it("rejects oversized stylesheets", () => {
 	);
 	expect(oversized.ok).toBe(false);
 });
+
+it("imports a corner radius and rejects one that is not a length", () => {
+	const radiusOf = (radius: string) => {
+		const result = parseThemeConfigFile(
+			JSON.stringify({ name: "Square", ui: { radius } }),
+		);
+		return result.ok ? result.themes[0]?.ui.radius : result.error;
+	};
+	expect(radiusOf("4px")).toBe("4px");
+	expect(radiusOf("0.5rem")).toBe("0.5rem");
+	expect(radiusOf("0")).toBe("0px");
+	expect(radiusOf("red")).toContain("ui.radius");
+});
