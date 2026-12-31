@@ -6521,6 +6521,9 @@ msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 msgid "Could not load projects"
 msgstr "프로젝트를 불러오지 못했습니다"
 
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub에서 리포지토리를 불러오지 못했습니다."
+
 msgid "Could not load repositories."
 msgstr "저장소를 불러오지 못했습니다."
 
@@ -22710,6 +22713,9 @@ msgstr "Paradev GitHub 앱은 리포지토리 1개만 볼 수 있습니다."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 앱이 아직 어떤 리포지토리도 볼 수 없습니다."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 앱이 리포지토리를 읽지 못했습니다."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."

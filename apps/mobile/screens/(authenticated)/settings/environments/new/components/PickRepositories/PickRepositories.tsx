@@ -9,23 +9,26 @@ import { Text } from "@/components/ui/text";
 import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 import { arrangeRepositories } from "../../utils/arrangeRepositories";
+import type { SyncAnswer } from "../../utils/syncAnswer";
 import { RepositoryRow } from "../RepositoryRow";
 
 export function PickRepositories<T extends { id: string; fullName: string }>({
 	repositories,
 	source,
-	isLoading,
+	sync,
 	isStarting,
+	onRetry,
 	onSetUp,
 	onSave,
 }: {
 	repositories: readonly T[];
 	/** Where the list comes from, shown under it. */
 	source: ReactNode;
-	/** The first sync from GitHub has not finished. */
-	isLoading: boolean;
+	sync: SyncAnswer;
 	isStarting: boolean;
+	onRetry: () => void;
 	/** The primary repository comes first. */
 	onSetUp: (repositories: readonly [T, ...T[]]) => void;
 	onSave: (repositories: readonly [T, ...T[]]) => void;
@@ -144,12 +147,19 @@ export function PickRepositories<T extends { id: string; fullName: string }>({
 				keyboardShouldPersistTaps="handled"
 				keyExtractor={(repository) => repository.id}
 				ListEmptyComponent={
-					isLoading || repositories.length > 0 ? (
+					sync === "failed" ? (
+						<LoadFailedNotice
+							message={t({
+								message: "Could not load repositories from GitHub.",
+							})}
+							onRetry={onRetry}
+						/>
+					) : sync === "loading" || repositories.length > 0 ? (
 						<Text
 							className="py-6 text-center text-sm"
 							style={{ color: theme.mutedForeground }}
 						>
-							{isLoading ? (
+							{sync === "loading" ? (
 								<Trans>Loading repositories...</Trans>
 							) : (
 								<Trans>No repositories found.</Trans>

@@ -6521,6 +6521,9 @@ msgstr "Không thể tải preset từ host"
 msgid "Could not load projects"
 msgstr "Không thể tải dự án"
 
+msgid "Could not load repositories from GitHub."
+msgstr "Không tải được repository từ GitHub."
+
 msgid "Could not load repositories."
 msgstr "Không tải được kho mã."
 
@@ -22710,6 +22713,9 @@ msgstr "Ứng dụng GitHub của Paradev chỉ thấy 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Ứng dụng GitHub của Paradev chưa thấy repository nào."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Ứng dụng GitHub của Paradev không đọc được repository của bạn."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Paradev cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."

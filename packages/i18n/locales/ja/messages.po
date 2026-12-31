@@ -6521,6 +6521,9 @@ msgstr "ホストからプリセットを読み込めませんでした"
 msgid "Could not load projects"
 msgstr "プロジェクトを読み込めませんでした"
 
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub からリポジトリを読み込めませんでした。"
+
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
 
@@ -22710,6 +22713,9 @@ msgstr "Paradev GitHub アプリが参照できるリポジトリは 1 件だけ
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub アプリが参照できるリポジトリはまだありません。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub アプリがリポジトリを読み取れませんでした。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のParadevホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"

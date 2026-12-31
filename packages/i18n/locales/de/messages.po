@@ -6521,6 +6521,9 @@ msgstr "Presets konnten nicht vom Host geladen werden"
 msgid "Could not load projects"
 msgstr "Projekte konnten nicht geladen werden"
 
+msgid "Could not load repositories from GitHub."
+msgstr "Repositorys konnten nicht von GitHub geladen werden."
+
 msgid "Could not load repositories."
 msgstr "Repositorys konnten nicht geladen werden."
 
@@ -22710,6 +22713,9 @@ msgstr "Die Paradev-GitHub-App sieht nur 1 Repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Die Paradev-GitHub-App sieht noch keine Repositorys."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Die Paradev-GitHub-App konnte deine Repositorys nicht lesen."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Der Paradev-Host-Dienst für {organization} wurde unerwartet beendet ({cause}) und konnte nicht automatisch neu gestartet werden."

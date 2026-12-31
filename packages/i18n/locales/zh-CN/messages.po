@@ -6521,6 +6521,9 @@ msgstr "无法从主机加载预设"
 msgid "Could not load projects"
 msgstr "无法加载项目"
 
+msgid "Could not load repositories from GitHub."
+msgstr "无法从 GitHub 加载仓库。"
+
 msgid "Could not load repositories."
 msgstr "无法加载仓库。"
 
@@ -22710,6 +22713,9 @@ msgstr "Paradev GitHub 应用只能看到 1 个仓库。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 应用还看不到任何仓库。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 应用无法读取你的仓库。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主机服务意外停止（{cause}），且无法自动重启。"

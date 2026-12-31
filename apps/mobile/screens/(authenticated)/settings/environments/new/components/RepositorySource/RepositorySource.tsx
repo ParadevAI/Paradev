@@ -12,12 +12,13 @@ export function RepositorySource({
 	onAddMore,
 	onRefresh,
 }: {
-	/** Null while the list loads. */
+	/** Null until a sync has answered. */
 	count: number | null;
 	isOpening: boolean;
 	isRefreshing: boolean;
 	onAddMore: () => void;
-	onRefresh: () => void;
+	/** Null when the failure notice offers it. */
+	onRefresh: (() => void) | null;
 }) {
 	const theme = useTheme();
 	return (
@@ -51,17 +52,19 @@ export function RepositorySource({
 						<Trans>Add repositories on GitHub</Trans>
 					</Text>
 				</Button>
-				<Button
-					disabled={isRefreshing}
-					className="h-auto min-h-9 py-1 sm:h-auto"
-					size="sm"
-					variant="ghost"
-					onPress={onRefresh}
-				>
-					<Text>
-						<Trans>Refresh repositories</Trans>
-					</Text>
-				</Button>
+				{onRefresh ? (
+					<Button
+						disabled={isRefreshing}
+						className="h-auto min-h-9 py-1 sm:h-auto"
+						size="sm"
+						variant="ghost"
+						onPress={onRefresh}
+					>
+						<Text>
+							<Trans>Refresh repositories</Trans>
+						</Text>
+					</Button>
+				) : null}
 			</View>
 		</View>
 	);

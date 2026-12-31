@@ -1,6 +1,8 @@
 export {
 	type AwaitedSync,
 	awaitSync,
-	isFirstSyncRunning,
+	GIVE_UP_MS,
+	isStillAwaited,
+	type SyncedInstallation,
 	syncPollMs,
 } from "./syncPollMs";

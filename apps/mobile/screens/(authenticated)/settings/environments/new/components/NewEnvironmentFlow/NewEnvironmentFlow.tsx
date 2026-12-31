@@ -90,6 +90,7 @@ export function NewEnvironmentFlow({
 		// This screen's own save can use the last one while it closes.
 		usage: createEnvironment.isSuccess ? NO_LIMIT : usage,
 		github: app.github,
+		awaited: app.awaited,
 		syncAllowed: app.syncAllowed,
 	});
 
@@ -131,20 +132,21 @@ export function NewEnvironmentFlow({
 		case "pick":
 			return (
 				<PickRepositories
-					isLoading={step.isFirstSync}
+					sync={step.sync}
 					isStarting={
 						createEnvironment.isPending || createEnvironment.isSuccess
 					}
 					repositories={step.repositories}
 					source={
 						<RepositorySource
-							count={step.isFirstSync ? null : step.repositories.length}
+							count={step.sync === "synced" ? step.repositories.length : null}
 							isOpening={app.isOpening}
 							isRefreshing={app.isSyncing}
 							onAddMore={app.configure}
-							onRefresh={app.sync}
+							onRefresh={step.sync === "failed" ? null : app.sync}
 						/>
 					}
+					onRetry={app.sync}
 					onSave={(picked) => void create(picked, { startAgent: false })}
 					onSetUp={(picked) => void create(picked, { startAgent: true })}
 				/>

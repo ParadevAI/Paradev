@@ -57,23 +57,29 @@ export function useGithubApp(organizationId: string) {
 	});
 
 	const refresh = () => queryClient.invalidateQueries({ queryKey });
-	const awaitChange = () => setAwaited(awaitSync(installations, Date.now()));
 	const open = useMutation({
 		mutationFn: (url: string) => WebBrowser.openBrowserAsync(url),
 		// GitHub reports a change to the API on its own, often after this page closes.
-		onSuccess: awaitChange,
+		onSuccess: () => setAwaited(awaitSync(installations, Date.now(), null)),
 		onError: (error) => Alert.alert(errorCopy(error)),
 		onSettled: refresh,
 	});
 	const sync = useMutation({
 		mutationFn: () =>
-			apiClient.integration.github.triggerSync.mutate({ organizationId }),
-		onSuccess: awaitChange,
-		onError: (error) =>
+			apiClient.integration.github.triggerSync.mutate({
+				organizationId,
+				checkAccess: true,
+			}),
+		// The sync can finish before this request does.
+		onMutate: () => setAwaited(awaitSync(installations, Date.now(), "sent")),
+		onError: (error) => {
+			setAwaited((sent) => sent && { ...sent, request: "failed" });
+			if (!github.data?.repositories.length) return;
 			Alert.alert(
 				t({ message: "Could not load repositories." }),
 				errorCopy(error),
-			),
+			);
+		},
 		onSettled: refresh,
 	});
 
@@ -101,6 +107,7 @@ export function useGithubApp(organizationId: string) {
 
 	return {
 		github,
+		awaited,
 		syncAllowed,
 		install: () => open.mutate(githubAppInstallUrl(organizationId)),
 		configure,

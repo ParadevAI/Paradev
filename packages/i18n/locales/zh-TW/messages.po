@@ -6521,6 +6521,9 @@ msgstr "無法從主機載入預設"
 msgid "Could not load projects"
 msgstr "無法載入專案"
 
+msgid "Could not load repositories from GitHub."
+msgstr "無法從 GitHub 載入儲存庫。"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
@@ -22710,6 +22713,9 @@ msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 應用程式無法讀取你的儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"

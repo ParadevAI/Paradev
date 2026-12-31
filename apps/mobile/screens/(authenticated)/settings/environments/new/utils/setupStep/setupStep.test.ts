@@ -6,30 +6,42 @@ const pending = { data: undefined, errorUpdateCount: 0 };
 const failed = { data: undefined, errorUpdateCount: 1 };
 const read = <T>(data: T) => ({ data, errorUpdateCount: 0 });
 const github = (
-	installations: { lastSyncedAt: Date | null; createdAt: Date }[],
+	installations: { id: string; lastSyncedAt: Date | null; createdAt: Date }[],
 	repositories: string[],
-) => ({ ...read({ installations, repositories }), dataUpdatedAt: now });
+) => ({
+	...read({ installations, repositories }),
+	dataUpdatedAt: now,
+	isError: false,
+});
 
-const synced = { lastSyncedAt: new Date(1_000), createdAt: new Date(0) };
-const syncing = { lastSyncedAt: null, createdAt: new Date(now - 1_000) };
-const syncFailed = { lastSyncedAt: null, createdAt: new Date(0) };
+const synced = {
+	id: "a",
+	lastSyncedAt: new Date(1_000),
+	createdAt: new Date(0),
+};
+const syncing = {
+	id: "b",
+	lastSyncedAt: null,
+	createdAt: new Date(now - 1_000),
+};
 const ready = {
 	usage: read({ used: 0, limit: 5 }),
 	github: github([synced], ["acme/web"]),
+	awaited: null,
 	syncAllowed: pending,
 };
 const noInstallation = { ...ready, github: github([], []) };
 
 test("waits for each answer it needs", () => {
 	const loading = { kind: "loading" } as const;
-	const unread = { ...pending, dataUpdatedAt: 0 };
+	const unread = { ...pending, dataUpdatedAt: 0, isError: false };
 	expect(setupStep({ ...ready, usage: pending })).toEqual(loading);
 	expect(setupStep({ ...ready, github: unread })).toEqual(loading);
 	expect(setupStep(noInstallation)).toEqual(loading);
 });
 
 test("names the read that failed, and never offers an install it could not check", () => {
-	const unread = { ...failed, dataUpdatedAt: 0 };
+	const unread = { ...failed, dataUpdatedAt: 0, isError: true };
 	expect(setupStep({ ...ready, github: unread })).toEqual({
 		kind: "failed",
 		read: "github",
@@ -42,8 +54,8 @@ test("names the read that failed, and never offers an install it could not check
 
 test("a list already read stays when a later read fails", () => {
 	expect(
-		setupStep({ ...ready, github: { ...ready.github, errorUpdateCount: 1 } }),
-	).toMatchObject({ kind: "pick", repositories: ["acme/web"] });
+		setupStep({ ...ready, github: { ...ready.github, isError: true } }),
+	).toEqual({ kind: "pick", repositories: ["acme/web"], sync: "synced" });
 });
 
 test("a limit that could not be read holds nothing back; a reached one does", () => {
@@ -67,13 +79,12 @@ test("without an installation it asks to connect, or says the plan does not allo
 	}
 });
 
-test("an empty list is still loading only while a first sync runs", () => {
-	const isFirstSync = (...on: Parameters<typeof github>) => {
-		const step = setupStep({ ...ready, github: github(...on) });
-		return step.kind === "pick" && step.isFirstSync;
-	};
-	expect(isFirstSync([syncing], [])).toBe(true);
-	expect(isFirstSync([syncing], ["acme/web"])).toBe(false);
-	expect(isFirstSync([synced], [])).toBe(false);
-	expect(isFirstSync([syncFailed], [])).toBe(false);
+test("a failed read ends the wait for a sync", () => {
+	const waiting = github([syncing], []);
+	const step = (read: typeof waiting) => setupStep({ ...ready, github: read });
+	expect(step(waiting)).toMatchObject({ kind: "pick", sync: "loading" });
+	expect(step({ ...waiting, isError: true })).toMatchObject({
+		kind: "pick",
+		sync: "failed",
+	});
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { awaitSync, isFirstSyncRunning, syncPollMs } from "./syncPollMs";
+import { awaitSync, syncPollMs } from "./syncPollMs";
 
 const now = 10 * 60 * 60_000;
 const createdAt = new Date(0);
@@ -14,12 +14,10 @@ test("asks through a first sync, and gives up on one that failed", () => {
 	expect(syncPollMs([first], null, now)).toBe(false);
 	expect(syncPollMs([first, running], null, now)).toBe(3_000);
 	expect(syncPollMs([first, failed], null, now)).toBe(false);
-	expect(isFirstSyncRunning(running, now)).toBe(true);
-	expect(isFirstSyncRunning(failed, now)).toBe(false);
 });
 
 test("asks after a change on GitHub until every account has synced again", () => {
-	const awaited = awaitSync([first, second], now);
+	const awaited = awaitSync([first, second], now, null);
 	const firstAgain = { ...first, lastSyncedAt: new Date(now + 1) };
 	const secondAgain = { ...second, lastSyncedAt: new Date(now + 2) };
 	expect(syncPollMs([first, second], awaited, now)).toBe(3_000);
@@ -28,6 +26,6 @@ test("asks after a change on GitHub until every account has synced again", () =>
 });
 
 test("stops asking for a sync that never finishes", () => {
-	const awaited = awaitSync([first], now);
+	const awaited = awaitSync([first], now, "sent");
 	expect(syncPollMs([first], awaited, awaited.until)).toBe(false);
 });

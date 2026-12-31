@@ -1,5 +1,6 @@
 import { neverLoaded } from "@/lib/query";
-import { isFirstSyncRunning } from "../syncPollMs";
+import { type SyncAnswer, syncAnswer } from "../syncAnswer";
+import type { AwaitedSync, SyncedInstallation } from "../syncPollMs";
 
 interface Read<T> {
 	data: T | undefined;
@@ -14,8 +15,8 @@ export type SetupStep<Repository> =
 	| {
 			kind: "pick";
 			repositories: readonly Repository[];
-			/** The first sync is still running, so an empty list is not an answer yet. */
-			isFirstSync: boolean;
+			/** Whether an empty list is an answer. */
+			sync: SyncAnswer;
 	  };
 
 /**
@@ -27,13 +28,15 @@ export type SetupStep<Repository> =
 export function setupStep<Repository>({
 	usage,
 	github,
+	awaited,
 	syncAllowed,
 }: {
 	usage: Read<{ used: number; limit: number | null } | null>;
 	github: Read<{
-		installations: readonly { lastSyncedAt: Date | null; createdAt: Date }[];
+		installations: readonly SyncedInstallation[];
 		repositories: readonly Repository[];
-	}> & { dataUpdatedAt: number };
+	}> & { dataUpdatedAt: number; isError: boolean };
+	awaited: AwaitedSync | null;
 	syncAllowed: Read<boolean>;
 }): SetupStep<Repository> {
 	const limit = usage.data?.limit ?? null;
@@ -46,6 +49,8 @@ export function setupStep<Repository>({
 	}
 	const { installations, repositories } = github.data;
 	if (installations.length === 0) {
+		// The App may be installed since the last answer.
+		if (github.isError) return { kind: "failed", read: "github" };
 		if (neverLoaded(syncAllowed)) {
 			return { kind: "failed", read: "syncAllowed" };
 		}
@@ -53,13 +58,10 @@ export function setupStep<Repository>({
 			? { kind: "loading" }
 			: { kind: "connect", inPlan: syncAllowed.data };
 	}
-	return {
-		kind: "pick",
-		repositories,
-		isFirstSync:
-			repositories.length === 0 &&
-			installations.some((installation) =>
-				isFirstSyncRunning(installation, github.dataUpdatedAt),
-			),
-	};
+	if (repositories.length > 0) {
+		return { kind: "pick", repositories, sync: "synced" };
+	}
+	const sync = syncAnswer(installations, awaited, github.dataUpdatedAt);
+	const cannotFinish = sync === "loading" && github.isError;
+	return { kind: "pick", repositories, sync: cannotFinish ? "failed" : sync };
 }

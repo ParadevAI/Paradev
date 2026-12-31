@@ -12,13 +12,16 @@ const repositories = [
 	"acme/infrastructure",
 ].map((fullName) => ({ id: fullName, fullName }));
 
-const source = (count: number | null) => (
+const source = (
+	count: number | null,
+	onRefresh: (() => void) | null = action("refresh"),
+) => (
 	<RepositorySource
 		count={count}
 		isOpening={false}
 		isRefreshing={false}
 		onAddMore={action("add more")}
-		onRefresh={action("refresh")}
+		onRefresh={onRefresh}
 	/>
 );
 
@@ -29,8 +32,9 @@ const meta = {
 	args: {
 		repositories,
 		source: source(repositories.length),
-		isLoading: false,
+		sync: "synced",
 		isStarting: false,
+		onRetry: action("retry"),
 		onSetUp: action("set up"),
 		onSave: action("save"),
 	},
@@ -52,7 +56,11 @@ export const NoRepositories: Story = {
 };
 
 export const FirstSync: Story = {
-	args: { repositories: [], source: source(null), isLoading: true },
+	args: { repositories: [], source: source(null), sync: "loading" },
+};
+
+export const SyncFailed: Story = {
+	args: { repositories: [], source: source(null, null), sync: "failed" },
 };
 
 export const Starting: Story = { args: { isStarting: true } };

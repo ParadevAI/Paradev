@@ -6521,6 +6521,9 @@ msgstr "Nepodařilo se načíst přednastavení z hosta"
 msgid "Could not load projects"
 msgstr "Nepodařilo se načíst projekty"
 
+msgid "Could not load repositories from GitHub."
+msgstr "Repozitáře se nepodařilo načíst z GitHubu."
+
 msgid "Could not load repositories."
 msgstr "Repozitáře se nepodařilo načíst."
 
@@ -22710,6 +22713,9 @@ msgstr "Aplikace Paradev pro GitHub vidí jen 1 repozitář."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Aplikace Paradev pro GitHub zatím nevidí žádné repozitáře."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Aplikace Paradev pro GitHub nemohla přečíst vaše repozitáře."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Paradev pro {organization} se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."

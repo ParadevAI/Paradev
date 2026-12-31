@@ -6521,6 +6521,9 @@ msgstr "Impossible de charger les préréglages depuis l'hôte"
 msgid "Could not load projects"
 msgstr "Impossible de charger les projets"
 
+msgid "Could not load repositories from GitHub."
+msgstr "Impossible de charger les dépôts depuis GitHub."
+
 msgid "Could not load repositories."
 msgstr "Impossible de charger les dépôts."
 
@@ -22710,6 +22713,9 @@ msgstr "L'application GitHub Paradev ne voit qu'un seul dépôt."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "L'application GitHub Paradev ne voit encore aucun dépôt."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "L'application GitHub Paradev n'a pas pu lire vos dépôts."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Le service hôte Paradev pour {organization} s'est arrêté de façon inattendue ({cause}) et n'a pas pu être redémarré automatiquement."

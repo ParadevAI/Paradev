@@ -6521,6 +6521,9 @@ msgstr "Host'tan hazır ayarlar yüklenemedi"
 msgid "Could not load projects"
 msgstr "Projeler yüklenemedi"
 
+msgid "Could not load repositories from GitHub."
+msgstr "Depolar GitHub'dan yüklenemedi."
+
 msgid "Could not load repositories."
 msgstr "Depolar yüklenemedi."
 
@@ -22710,6 +22713,9 @@ msgstr "Paradev GitHub uygulaması yalnızca 1 depo görebiliyor."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub uygulaması henüz hiç depo göremiyor."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub uygulaması depolarınızı okuyamadı."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."

@@ -19,8 +19,12 @@ const repository = (name: string) => ({
 const installation = {
 	id: "i1",
 	suspended: false,
-	lastSyncedAt: new Date(1),
+	lastSyncedAt: new Date(1) as Date | null,
 	createdAt: new Date(0),
+};
+const answer = async (): Promise<void> => {};
+const refuse = async () => {
+	throw new Error("Internal server error");
 };
 
 const phone = {
@@ -28,6 +32,8 @@ const phone = {
 	role: "owner",
 	installations: [installation],
 	repositories: [repository("web"), repository("api")],
+	readGithub: answer,
+	sync: answer,
 	create: async (_input: object): Promise<object> => ({ id: "e1" }),
 };
 const events: string[] = [];
@@ -77,7 +83,13 @@ mockNative({
 			integration: {
 				syncAllowed: { query: async () => true },
 				github: {
-					listInstallations: { query: async () => phone.installations },
+					listInstallations: {
+						query: async () => {
+							await phone.readGithub();
+							return phone.installations;
+						},
+					},
+					triggerSync: { mutate: async () => phone.sync() },
 					listRepositories: { query: async () => phone.repositories },
 				},
 			},
@@ -124,6 +136,8 @@ beforeEach(() => {
 	phone.role = "owner";
 	phone.installations = [installation];
 	phone.repositories = [repository("web"), repository("api")];
+	phone.readGithub = answer;
+	phone.sync = answer;
 	phone.create = async () => ({ id: "e1" });
 });
 afterEach(cleanup);
@@ -212,5 +226,36 @@ test("only an owner or admin is offered the install", async () => {
 	phone.role = "member";
 	open();
 	expect(await screen.findByText("Check again")).toBeTruthy();
+	expect(screen.queryByText("Install GitHub App")).toBeNull();
+});
+
+test("a sync that fails says so at once, and only one that finished says there are no repositories", async () => {
+	const failure = "Could not load repositories from GitHub.";
+	const none = "The Paradev GitHub app cannot see any repositories yet.";
+	phone.installations = [
+		{ ...installation, lastSyncedAt: null, createdAt: new Date() },
+	];
+	phone.repositories = [];
+	phone.sync = refuse;
+	open();
+	await tap("Refresh repositories");
+	expect(await screen.findByText(failure)).toBeTruthy();
+	expect(screen.queryByText(none)).toBeNull();
+
+	phone.sync = async () => {
+		phone.installations = [installation];
+	};
+	await tap("Try again");
+	expect(await screen.findByText(none)).toBeTruthy();
+	expect(screen.queryByText(failure)).toBeNull();
+});
+
+test("a check for the install that fails does not ask to install again", async () => {
+	phone.installations = [];
+	open();
+	await screen.findByText("Install GitHub App");
+	phone.readGithub = refuse;
+	await tap("Check again");
+	expect(await screen.findByText("Could not load repositories.")).toBeTruthy();
 	expect(screen.queryByText("Install GitHub App")).toBeNull();
 });
