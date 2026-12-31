@@ -280,7 +280,7 @@ export const ChatSessionView = forwardRef<
 			shown,
 			outbox,
 			workspaceId,
-			live && !showPlaceholder,
+			live && chrome.clockRuns,
 			chat.requestItemBodies,
 		);
 	useTranscriptCommitLog("live", textRows.length);
