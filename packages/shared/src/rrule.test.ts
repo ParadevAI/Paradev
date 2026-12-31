@@ -185,6 +185,7 @@ describe("describeSchedule / BYDAY limits", () => {
 		"FREQ=DAILY;INTERVAL=2;BYDAY=MO,TU;BYHOUR=9",
 		"FREQ=MONTHLY;BYDAY=MO,WE;BYHOUR=9",
 		"FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13",
+		"FREQ=DAILY;BYDAY=FR;BYMONTHDAY=13;BYHOUR=9",
 	])("returns Custom when the label cannot name the days: %s", (rrule) => {
 		expect(describeSchedule(rrule, US)).toBe("Custom");
 	});

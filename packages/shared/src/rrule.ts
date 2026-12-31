@@ -238,13 +238,17 @@ export function describeSchedule(
 		? parts.BYDAY.split(",").map((d) => d.trim().toUpperCase())
 		: [];
 	const byDay = dayLimits.filter((d) => d in DAY_LONG);
-	// "Every day, on these weekdays" is the same schedule as "every week, on these weekdays".
-	const freq =
-		parts.FREQ === "DAILY" && interval === 1 && byDay.length > 0
-			? "WEEKLY"
-			: parts.FREQ;
 	const byMonth = parseIntOrNull(parts.BYMONTH);
 	const byMonthDay = parseIntOrNull(parts.BYMONTHDAY);
+	// "Every day, on these weekdays" is the same schedule as "every week, on these weekdays",
+	// unless the day of the month is limited too (Friday the 13th).
+	const freq =
+		parts.FREQ === "DAILY" &&
+		interval === 1 &&
+		byDay.length > 0 &&
+		!parts.BYMONTHDAY
+			? "WEEKLY"
+			: parts.FREQ;
 
 	// Anything that references sub-patterns we don't generate → Custom.
 	if (
