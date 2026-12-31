@@ -41,7 +41,9 @@ export function PostHogUserIdentifier() {
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
-				onboarded: Boolean(user.onboardedAt),
+				...(user.onboardedAt
+					? { onboarded_at: new Date(user.onboardedAt).toISOString() }
+					: {}),
 				...(planTier ? { plan_tier: planTier } : {}),
 			});
 		}

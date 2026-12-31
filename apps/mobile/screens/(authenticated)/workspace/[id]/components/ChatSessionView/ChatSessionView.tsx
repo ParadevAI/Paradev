@@ -2,15 +2,19 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
 	composerApprovals,
+	editedPromptContent,
 	promptSteer,
+	removeQueuedPrompts,
 	runningTurnId,
 	type SessionSnapshot,
 	settledToolCalls,
 } from "@superset/chat/core";
 import {
 	type Decision,
+	isPromptNotQueued,
 	notRunningSessionId,
 	type UserContent,
+	type UserMessage,
 } from "@superset/chat/protocol";
 import {
 	ItemBodiesProvider,
@@ -20,6 +24,7 @@ import {
 	useQueuedPrompts,
 	useStoredHistory,
 } from "@superset/chat/react";
+import { rawErrorMessage } from "@superset/i18n/errors";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -453,6 +458,33 @@ export const ChatSessionView = forwardRef<
 				.catch(failAlert(t({ message: "Could not delete" }))),
 		[chat, failAlert, t],
 	);
+	const updateQueued = useCallback(
+		async (prompt: UserMessage, text: string) => {
+			try {
+				await chat.updateQueuedPrompt(
+					prompt.id,
+					editedPromptContent(prompt.content, text),
+				);
+				return true;
+			} catch (cause) {
+				Alert.alert(
+					t({ message: "Couldn't update the queue" }),
+					isPromptNotQueued(rawErrorMessage(cause))
+						? t({ message: "The agent already has this message." })
+						: errorCopy(cause),
+				);
+				return false;
+			}
+		},
+		[chat, t],
+	);
+	const clearQueued = useCallback(
+		(prompts: readonly UserMessage[]) =>
+			void removeQueuedPrompts(prompts, chat.removeQueuedPrompt).catch(
+				failAlert(t({ message: "Couldn't update the queue" })),
+			),
+		[chat, failAlert, t],
+	);
 	const resumeQueue = useCallback(
 		() =>
 			void chat
@@ -484,6 +516,8 @@ export const ChatSessionView = forwardRef<
 		stop,
 		steerQueued,
 		removeQueued,
+		updateQueued,
+		clearQueued,
 		resumeQueue,
 	};
 	const actionsRef = useRef(actions);
@@ -516,6 +550,9 @@ export const ChatSessionView = forwardRef<
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
+			updateQueued: (prompt, text) =>
+				actionsRef.current.updateQueued(prompt, text),
+			clearQueued: (prompts) => actionsRef.current.clearQueued(prompts),
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [

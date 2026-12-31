@@ -35,6 +35,9 @@ export interface ActiveChat {
 	stop: () => void;
 	steerQueued: (itemId: string) => void;
 	removeQueued: (itemId: string) => void;
+	/** Resolves to whether the host took the new text; the user was told why not. */
+	updateQueued: (prompt: UserMessage, text: string) => Promise<boolean>;
+	clearQueued: (prompts: readonly UserMessage[]) => void;
 	resumeQueue: () => void;
 }
 
@@ -56,6 +59,8 @@ const EMPTY: ActiveChat = {
 	stop: noop,
 	steerQueued: noop,
 	removeQueued: noop,
+	updateQueued: async () => false,
+	clearQueued: noop,
 	resumeQueue: noop,
 };
 

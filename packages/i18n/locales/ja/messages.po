@@ -5045,6 +5045,9 @@ msgstr "リストをクリア"
 msgid "Clear notice preview"
 msgstr "通知プレビューをクリア"
 
+msgid "Clear queued messages?"
+msgstr "キュー内のメッセージをクリアしますか？"
+
 msgid "Clear search"
 msgstr "検索をクリア"
 
@@ -6483,8 +6486,8 @@ msgstr "請求情報を読み込めませんでした。"
 msgid "Could not load branches"
 msgstr "ブランチを読み込めませんでした"
 
-msgid "Could not load chats"
-msgstr "チャットを読み込めませんでした"
+msgid "Could not load chats from {failedAgents}."
+msgstr "{failedAgents} のチャットを読み込めませんでした。"
 
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
@@ -22330,6 +22333,9 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
+msgid "The agent already has this message."
+msgstr "エージェントはすでにこのメッセージを受け取っています。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
 
@@ -22365,6 +22371,9 @@ msgstr "エージェントがスキルとツールを使い、IssueがLinearに�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "ページを見ているエージェントが各コメントを読み、ページを更新してスレッドで返信します。"
+
+msgid "The agent will not get them."
+msgstr "エージェントには送信されません。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "アプリは{appVersion}ですが、別のもの（古いCLIや別のParadevビルドの可能性）が起動したホストサービスに接続しています。再起動するとこのアプリのコピーに置き換わります。"
