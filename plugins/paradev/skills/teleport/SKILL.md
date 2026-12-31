@@ -62,10 +62,10 @@ paradev environments list --json            # cloud environments and their repos
 Then look at what the move will push to GitHub. Do this for a move of the workspace, not for a move of one chat, which pushes nothing.
 
 ```bash
-git status --short       # run it in the workspace that moves
+git status --short --untracked-files=all   # run it in the workspace that moves
 ```
 
-Every file in that list goes to the new branch, untracked files included. Look for files that must not go to GitHub: keys, tokens, credentials, database dumps, exports of customer data. If you find one, name it when you ask (step 2), and let the user decide: move it anyway, or first remove it or add it to `.gitignore`. Do not delete a file or change `.gitignore` for the move without the user's answer.
+Every file in that list goes to the new branch, untracked files included. Without `--untracked-files=all` a new folder shows as one line and hides the files in it. Look for files that must not go to GitHub: keys, tokens, credentials, database dumps, exports of customer data. If you find one, name it when you ask (step 2), and let the user decide: move it anyway, or first keep it out. To keep out an untracked file, remove it or add it to `.gitignore`. A file that git already tracks goes with the branch whatever `.gitignore` says, and a change that is already in a commit goes too: tell the user that the move cannot leave these out. Do not delete a file or change `.gitignore` for the move without the user's answer.
 
 ## 2. Ask the user
 
