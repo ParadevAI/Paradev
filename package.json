@@ -137,6 +137,7 @@
 		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
 		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
 		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch",
-		"@trpc/server@11.16.0": "patches/@trpc%2Fserver@11.16.0.patch"
+		"@trpc/server@11.16.0": "patches/@trpc%2Fserver@11.16.0.patch",
+		"@agentclientprotocol/claude-agent-acp@0.107.0": "patches/@agentclientprotocol%2Fclaude-agent-acp@0.107.0.patch"
 	}
 }
