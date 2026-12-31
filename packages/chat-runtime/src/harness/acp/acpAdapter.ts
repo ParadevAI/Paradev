@@ -1017,6 +1017,8 @@ export class AcpAdapter implements HarnessAdapter {
 				if (restored && this.modeId === modeId) {
 					this.pickMode(restored);
 					this.emitSession({ modeId: restored });
+					if (this.fullAccessPicked && modeId !== PLAN_MODE_ID)
+						this.grantPendingPermissions();
 				}
 				this.emitNotice("error", error.message);
 			},

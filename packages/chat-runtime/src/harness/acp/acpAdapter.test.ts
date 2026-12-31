@@ -4398,6 +4398,30 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("approves a request that arrived during a mode change the agent then rejects", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		const rejected = adapter.setMode("default");
+		agent.requestPermission("sess-1", "tc-1");
+		await rejected;
+		await flush();
+
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
 	it("keeps Full access when the agent rejects a change of its mode option", async () => {
 		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
 		const { adapter, events } = startAdapter(
