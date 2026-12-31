@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { alertDialogContentClassName } from "./alert-dialog";
+import {
+	alertDialogContentClassName,
+	alertDialogHeaderClassName,
+	alertDialogTitleClassName,
+} from "./alert-dialog";
 
 // Reproduces github.com/superset/issues/4605: a long workspace name (e.g. a
 // pasted Claude Code conversation) makes the close-workspace modal grow taller
@@ -14,5 +18,23 @@ describe("alertDialogContentClassName", () => {
 
 	test("scrolls overflowing content instead of clipping it", () => {
 		expect(alertDialogContentClassName).toMatch(/\boverflow-y-(auto|scroll)\b/);
+	});
+
+	test("prevents horizontal overflow from pushing footer actions out of view", () => {
+		expect(alertDialogContentClassName).toMatch(/\boverflow-x-hidden\b/);
+	});
+});
+
+// Reproduces ParadevAI/Paradev#7682: AlertDialogContent is a CSS grid, so
+// without min-w-0 on the header/title items, an unbreakable workspace name can
+// expand the implicit grid track past the dialog width and clip the dialog.
+describe("alertDialog wrapping classes", () => {
+	test("header shrinks within the dialog grid column", () => {
+		expect(alertDialogHeaderClassName).toMatch(/\bmin-w-0\b/);
+	});
+
+	test("title shrinks and wraps unbreakable tokens", () => {
+		expect(alertDialogTitleClassName).toMatch(/\bmin-w-0\b/);
+		expect(alertDialogTitleClassName).toContain("[overflow-wrap:anywhere]");
 	});
 });
