@@ -158,6 +158,38 @@ describe("describeSchedule / locale", () => {
 	});
 });
 
+describe("describeSchedule / BYDAY limits", () => {
+	it("weekdays: a daily rule limited to Mon-Fri reads as Weekdays", () => {
+		expect(
+			describeSchedule(
+				"FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0",
+				US,
+			),
+		).toBe("Weekdays at 9:00 AM");
+	});
+
+	it("first Monday: a monthly rule on 1MO reads as Custom", () => {
+		expect(
+			describeSchedule("FREQ=MONTHLY;BYDAY=1MO;BYHOUR=9;BYMINUTE=0", US),
+		).toBe("Custom");
+	});
+
+	it("still names a plain monthly weekday", () => {
+		expect(describeSchedule("FREQ=MONTHLY;BYDAY=MO;BYHOUR=9", US)).toBe(
+			"Monthly on Monday at 9:00 AM",
+		);
+	});
+
+	it.each([
+		"FREQ=HOURLY;BYDAY=MO,TU,WE,TH,FR",
+		"FREQ=DAILY;INTERVAL=2;BYDAY=MO,TU;BYHOUR=9",
+		"FREQ=MONTHLY;BYDAY=MO,WE;BYHOUR=9",
+		"FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13",
+	])("returns Custom when the label cannot name the days: %s", (rrule) => {
+		expect(describeSchedule(rrule, US)).toBe("Custom");
+	});
+});
+
 describe("describeSchedule / fallback to Custom", () => {
 	it("returns Custom for BYSETPOS", () => {
 		expect(describeSchedule("FREQ=MONTHLY;BYDAY=MO;BYSETPOS=1", US)).toBe(
