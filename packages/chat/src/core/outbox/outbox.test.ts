@@ -101,3 +101,137 @@ test("a client id already in the outbox is not reused", () => {
 	);
 	expect(second.clientId).not.toBe("c1");
 });
+
+test("an abandoned outbox hands back what the host has not taken, and a send in flight only if it fails", async () => {
+	let fail = (_error: Error) => {};
+	let flyingSent = () => {};
+	const flyingStarted = new Promise<void>((resolve) => {
+		flyingSent = resolve;
+	});
+	const outbox = new Outbox({
+		send: (entry) => {
+			if (
+				entry.content[0]?.type === "text" &&
+				entry.content[0].text === "taken"
+			)
+				return Promise.resolve();
+			flyingSent();
+			return new Promise<void>((_resolve, reject) => {
+				fail = reject;
+			});
+		},
+	});
+	const taken = outbox.enqueue([{ type: "text", text: "taken" }]);
+	await outbox.flush();
+	const flying = outbox.enqueue([{ type: "text", text: "flying" }]);
+	const flushing = outbox.flush();
+	await flyingStarted;
+	const waiting = outbox.enqueue([{ type: "text", text: "waiting" }]);
+	const reported: string[][] = [];
+	outbox.abandon((entries) =>
+		reported.push(entries.map((entry) => entry.clientId)),
+	);
+	expect(reported).toEqual([[waiting.clientId]]);
+	fail(new Error("chat session is not running"));
+	await flushing;
+	expect(reported).toEqual([[waiting.clientId], [flying.clientId]]);
+	expect(outbox.snapshot().map((entry) => entry.clientId)).toEqual([
+		taken.clientId,
+	]);
+});
+
+test("a send in flight that the host takes after the outbox is abandoned is not handed back", async () => {
+	let accept = () => {};
+	const outbox = new Outbox({
+		send: () =>
+			new Promise<void>((resolve) => {
+				accept = resolve;
+			}),
+	});
+	const flying = outbox.enqueue([{ type: "text", text: "flying" }]);
+	const flushing = outbox.flush();
+	const reported: unknown[] = [];
+	outbox.abandon((entries) => reported.push(entries));
+	accept();
+	await flushing;
+	expect(reported).toEqual([]);
+	expect(outbox.snapshot()).toMatchObject([
+		{ clientId: flying.clientId, state: "queued", attempts: 1 },
+	]);
+});
+
+test("an abandoned outbox hands back a failed entry", async () => {
+	const outbox = new Outbox({
+		send: () => Promise.reject(new Error("refused")),
+	});
+	const failed = outbox.enqueue([{ type: "text", text: "failed" }]);
+	await outbox.flush();
+	const reported: unknown[] = [];
+	outbox.abandon((entries) => reported.push(...entries));
+	expect(reported).toMatchObject([
+		{ clientId: failed.clientId, state: "failed", lastError: "refused" },
+	]);
+	expect(outbox.snapshot()).toEqual([]);
+});
+
+test("a prompt keeps the command id of an earlier try", () => {
+	const outbox = new Outbox({ send: async () => {} });
+	const entry = outbox.enqueue(
+		[{ type: "text", text: "again" }],
+		undefined,
+		undefined,
+		"command-1",
+	);
+	expect(entry.commandId).toBe("command-1");
+	expect(entry.clientId).not.toBe("command-1");
+});
+
+test("each prompt is held once and released once: when the host takes it, or when it leaves the outbox first", async () => {
+	const log: string[] = [];
+	const text = (value: string) => [{ type: "text" as const, text: value }];
+	const name = (entry: { content: unknown }) =>
+		(entry.content as { text: string }[])[0]?.text;
+	let fail = false;
+	const outbox = new Outbox({
+		send: async () => {
+			if (fail) throw new Error("offline");
+		},
+		onHeld: (entry) => log.push(`held ${name(entry)}`),
+		onReleased: (entry) => log.push(`released ${name(entry)}`),
+	});
+
+	const taken = outbox.enqueue(text("taken"));
+	await outbox.flush();
+	await outbox.flush();
+	outbox.confirm(taken.clientId);
+	expect(log).toEqual(["held taken", "released taken"]);
+
+	fail = true;
+	const failed = outbox.enqueue(text("failed"));
+	await outbox.flush();
+	expect(log).toEqual(["held taken", "released taken", "held failed"]);
+	outbox.discard(failed.clientId);
+
+	outbox.enqueue(text("waiting"));
+	outbox.abandon((entries) => log.push(`handed back ${name(entries[0])}`));
+	expect(log.slice(3)).toEqual([
+		"released failed",
+		"held waiting",
+		"handed back waiting",
+		"released waiting",
+	]);
+});
+
+test("a prompt the host has under another client id leaves the outbox without an echo", async () => {
+	const released: string[] = [];
+	const outbox = new Outbox({
+		send: async () => ({ duplicate: true }),
+		onReleased: (entry) => released.push(entry.commandId),
+	});
+
+	const entry = outbox.enqueue([{ type: "text", text: "again" }]);
+	await outbox.flush();
+
+	expect(outbox.snapshot()).toEqual([]);
+	expect(released).toEqual([entry.commandId]);
+});

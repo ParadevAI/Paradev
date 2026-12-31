@@ -1,26 +1,15 @@
 import { useLingui } from "@lingui/react/macro";
 import type { UserContent } from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
-import { randomUUID } from "expo-crypto";
-import {
-	forwardRef,
-	useCallback,
-	useImperativeHandle,
-	useRef,
-	useState,
-} from "react";
-import { getChatTransport } from "@/lib/chat";
-import { errorCopy } from "@/lib/errors";
+import { forwardRef, useImperativeHandle, useRef } from "react";
 import {
 	type ChatAttachment,
 	ChatSessionView,
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
-import { resumeChat } from "../../../utils/resumeChat";
-import { useChatLiveness } from "./hooks/useChatLiveness";
-import { useChatRecovery } from "./hooks/useChatRecovery";
-import { useReplacementHold } from "./hooks/useReplacementHold";
+import { useChatHold } from "../../../hooks/useChatHold";
+import { useBackgroundChatsStore } from "../../../stores/backgroundChatsStore";
 
 export interface ChatPaneHandle {
 	/** `attachments` is read only when the chat takes the prompt now. */
@@ -55,53 +44,28 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 	) {
 		const { t } = useLingui();
 		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
-		const answers = hostReady !== false;
-		const [connection, setConnection] = useState(0);
-		const [answered, setAnswered] = useState(answers);
-		if (answered !== answers) {
-			setAnswered(answers);
-			if (answers) setConnection((count) => count + 1);
-		}
-		const liveness = useChatLiveness(
+		const hold = useChatHold({
+			sessionId,
+			workspaceId,
+			host,
 			hostUrl,
-			answers ? sessionId : null,
-			connection,
-		);
-		const checking = !answers || liveness.checking;
-
-		const holdReplacement = useReplacementHold(hostUrl, host);
-		const resume = useCallback(
-			async (chat: { harness: string; harnessSessionId: string }) => {
-				const next = await resumeChat({
-					transport: getChatTransport(hostUrl),
-					workspaceId,
-					chat: { sessionId, ...chat },
-					commandId: randomUUID(),
-				});
-				if (next === sessionId) return;
-				await holdReplacement(next);
-				onReplaced(next);
-			},
-			[hostUrl, workspaceId, sessionId, holdReplacement, onReplaced],
-		);
-		const recovery = useChatRecovery({
-			check: liveness.check,
-			checking,
-			recheck: liveness.recheck,
-			resume,
-			describe: errorCopy,
+			hostReady,
+			onReplaced,
 		});
 		const sessionGone = useSessionGoneHandoff({
 			sessionId,
-			checking,
-			checkedAt: liveness.checkedAt,
-			recheck: liveness.recheck,
+			checking: hold.checking,
+			checkedAt: hold.checkedAt,
+			recheck: hold.recheck,
 			onQueuePrompt,
 		});
-		const held = recovery.holding || sessionGone.holding;
-		const stopped = recovery.stopped;
-		const harness = liveness.check?.session?.harness;
-		const agentConfigId = liveness.check?.session?.agentConfigId ?? undefined;
+		const sending = useBackgroundChatsStore(
+			(state) => sessionId in state.sending,
+		);
+		const held = hold.held || sessionGone.holding || sending;
+		const { stopped } = hold;
+		const harness = hold.session?.harness;
+		const agentConfigId = hold.session?.agentConfigId ?? undefined;
 
 		const chatRef = useRef<ChatSessionViewHandle>(null);
 		useImperativeHandle(
@@ -135,11 +99,9 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		return (
 			<ChatSessionView
 				{...view}
-				agentGone={
-					liveness.check?.live === false && liveness.check.session !== null
-				}
+				agentGone={hold.agentGone}
 				holdPendingPrompts={held}
-				onReconnect={liveness.recheck}
+				onReconnect={hold.recheck}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined
 				}
@@ -150,7 +112,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 								...(stopped.resumable
 									? {
 											action: t({ message: "Resume" }),
-											onRetry: recovery.resume,
+											onRetry: hold.resume,
 										}
 									: {}),
 								...(harness

@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	composerApprovals,
 	editedPromptContent,
+	type OutboxEntry,
 	promptSteer,
 	removeQueuedPrompts,
 	runningTurnId,
@@ -70,6 +71,10 @@ import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
+import {
+	type UnsentPrompt,
+	usePendingPromptsStore,
+} from "../../stores/pendingPromptsStore";
 import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
@@ -121,10 +126,11 @@ export interface ChatSessionViewProps {
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
 	onSessionGone?: (prompts: UserContent[][]) => boolean;
 	onPromptsReturned?: (prompts: UserContent[][]) => void;
+	onPromptsUnsent?: (prompts: UnsentPrompt[]) => void;
 	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
-	onPendingPromptsSent: () => void;
+	onPendingPromptsSent: (prompts: UserContent[][]) => void;
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
@@ -157,6 +163,7 @@ export const ChatSessionView = forwardRef<
 		placeholder,
 		onSessionGone,
 		onPromptsReturned,
+		onPromptsUnsent,
 		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
@@ -192,7 +199,32 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client, hostReady });
+	const onUnsent = useCallback(
+		(entries: OutboxEntry[]) =>
+			onPromptsUnsent?.(
+				entries.map(({ commandId, content }) => ({ commandId, content })),
+			),
+		[onPromptsUnsent],
+	);
+	const onPromptHeld = useCallback(
+		({ commandId, content }: OutboxEntry) =>
+			usePendingPromptsStore
+				.getState()
+				.hold(sessionId, workspaceId, { commandId, content }),
+		[sessionId, workspaceId],
+	);
+	const onPromptReleased = useCallback(
+		(entry: OutboxEntry) =>
+			usePendingPromptsStore.getState().release(entry.commandId),
+		[],
+	);
+	const chat = useChatSession({
+		client,
+		hostReady,
+		onUnsent,
+		onPromptHeld,
+		onPromptReleased,
+	});
 	const olderPages = useLoadOlderOnStart({
 		hasOlder: chat.hasOlder,
 		onLoadOlder: chat.loadOlder,
@@ -226,12 +258,30 @@ export const ChatSessionView = forwardRef<
 		if (chrome.launch === "done" || chrome.launch === "lost")
 			onLaunchEnd?.(chrome.launch === "lost");
 	}, [chrome.launch, onLaunchEnd]);
+	const { sendPrompt } = chat;
+	const sendPending = useCallback(
+		(content: UserContent[], steer: undefined, clientId: string) =>
+			sendPrompt(
+				content,
+				steer,
+				clientId,
+				usePendingPromptsStore
+					.getState()
+					.bySession[sessionId]?.find((prompt) => prompt.content === content)
+					?.commandId,
+			),
+		[sendPrompt, sessionId],
+	);
+	const onPendingSent = useCallback(
+		() => onPendingPromptsSent(pendingPrompts),
+		[onPendingPromptsSent, pendingPrompts],
+	);
 	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
-		onSent: onPendingPromptsSent,
+		onSent: onPendingSent,
 		prompts: pendingPrompts,
 		ready: chat.status === "ready",
-		sendPrompt: chat.sendPrompt,
+		sendPrompt: sendPending,
 	});
 	const sentOutbox = chat.outbox;
 	useStateChangeLog("outbox", __DEV__ ? outboxTiming(sentOutbox) : "");

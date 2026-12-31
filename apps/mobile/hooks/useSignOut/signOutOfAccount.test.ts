@@ -5,6 +5,7 @@ import {
 	createWarmTerminalWriter,
 	readWarmTerminal,
 } from "@/lib/terminal/warmTerminalCache";
+import { usePendingPromptsStore } from "@/screens/(authenticated)/workspace/[id]/stores/pendingPromptsStore";
 import { signOutOfAccount } from "./signOutOfAccount";
 
 test("the outgoing account's data is gone before an offline logout can expose sign-in", async () => {
@@ -13,11 +14,17 @@ test("the outgoing account's data is gone before an offline logout can expose si
 	client.setQueryData(key, ["private"]);
 	const rememberWarmTerminal = createWarmTerminalWriter();
 	rememberWarmTerminal("first", { data: "private", epoch: null, seq: 0 });
+	usePendingPromptsStore.getState().queue("chat", {
+		commandId: "command",
+		workspaceId: "workspace",
+		content: [{ type: "text", text: "private" }],
+	});
 
 	await expect(
 		signOutOfAccount(client, async () => {
 			expect(client.getQueryData(key)).toBeUndefined();
 			expect(readWarmTerminal("first")).toBeNull();
+			expect(usePendingPromptsStore.getState().bySession).toEqual({});
 			throw new Error("offline");
 		}),
 	).rejects.toThrow("offline");

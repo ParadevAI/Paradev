@@ -38,35 +38,56 @@ export type OutboxEntry = {
 };
 
 export type OutboxOptions = {
-	send: (entry: OutboxEntry) => Promise<void>;
+	/** `duplicate`: the host has this prompt under another client id, so no echo confirms the entry. */
+	send: (
+		entry: OutboxEntry,
+	) => Promise<void> | Promise<{ duplicate?: boolean }>;
 	canSend?: () => boolean;
 	mintId?: () => string;
 	maxAttempts?: number;
+	/** A prompt is now the outbox's to send. */
+	onHeld?: (entry: OutboxEntry) => void;
+	/**
+	 * The outbox has no more to send the prompt: the host took it, or it left
+	 * the outbox first. Each held prompt is released once.
+	 */
+	onReleased?: (entry: OutboxEntry) => void;
 };
 
 export class Outbox {
 	private entries = new Map<string, OutboxEntry>();
 	private listeners = new Set<() => void>();
+	private accepted = new Set<string>();
+	private abandoned = new Map<string, (entries: OutboxEntry[]) => void>();
+	private held = new Set<string>();
 	private readonly send: OutboxOptions["send"];
 	private readonly canSend: () => boolean;
 	private readonly mintId: () => string;
 	private readonly maxAttempts: number;
+	private readonly onHeld: OutboxOptions["onHeld"];
+	private readonly onReleased: OutboxOptions["onReleased"];
 
 	constructor(options: OutboxOptions) {
 		this.send = options.send;
 		this.canSend = options.canSend ?? (() => true);
 		this.mintId = options.mintId ?? (() => crypto.randomUUID());
 		this.maxAttempts = options.maxAttempts ?? 5;
+		this.onHeld = options.onHeld;
+		this.onReleased = options.onReleased;
 	}
 
-	/** `clientId` keeps a prompt's row key from before it was sent, so its bubble stays in place. */
+	/**
+	 * `clientId` keeps a prompt's row key from before it was sent, so its bubble stays in place.
+	 * `commandId` is the id of an earlier try by another sender, so the host takes the prompt once.
+	 */
 	enqueue(
 		content: UserContent[],
 		steer?: PromptSteer,
 		clientId?: string,
+		commandId?: string,
 	): OutboxEntry {
 		const entry: OutboxEntry = {
-			commandId: this.mintId(),
+			commandId: commandId ?? this.mintId(),
 			clientId:
 				clientId && !this.entries.has(clientId) ? clientId : this.mintId(),
 			content,
@@ -76,6 +97,8 @@ export class Outbox {
 			lastError: null,
 		};
 		this.entries.set(entry.clientId, entry);
+		this.held.add(entry.clientId);
+		this.onHeld?.(entry);
 		this.notify();
 		return entry;
 	}
@@ -91,8 +114,17 @@ export class Outbox {
 				attempts: entry.attempts + 1,
 			});
 			try {
-				await this.send(this.entries.get(entry.clientId) ?? entry);
+				const result = await this.send(
+					this.entries.get(entry.clientId) ?? entry,
+				);
+				this.abandoned.delete(entry.clientId);
+				if (result?.duplicate) {
+					this.remove(entry.clientId);
+					continue;
+				}
 				const current = this.entries.get(entry.clientId);
+				if (current) this.accepted.add(entry.clientId);
+				this.release(current ?? entry);
 				if (current && current.state === "inflight") {
 					this.update(entry.clientId, { state: "queued", lastError: null });
 				}
@@ -101,14 +133,19 @@ export class Outbox {
 					state: "failed",
 					lastError: error instanceof Error ? error.message : String(error),
 				});
+				const report = this.abandoned.get(entry.clientId);
+				const failed = this.entries.get(entry.clientId);
+				this.abandoned.delete(entry.clientId);
+				if (report && failed) {
+					report([failed]);
+					this.discard(entry.clientId);
+				}
 			}
 		}
 	}
 
 	confirm(clientId: string): boolean {
-		const removed = this.entries.delete(clientId);
-		if (removed) this.notify();
-		return removed;
+		return this.remove(clientId);
 	}
 
 	retry(clientId: string): void {
@@ -119,9 +156,24 @@ export class Outbox {
 	}
 
 	discard(clientId: string): boolean {
-		const removed = this.entries.delete(clientId);
-		if (removed) this.notify();
-		return removed;
+		return this.remove(clientId);
+	}
+
+	/**
+	 * The owner stops sending. Takes out and reports the entries the host has
+	 * not taken, then reports each of those in flight if its send fails.
+	 */
+	abandon(report: (entries: OutboxEntry[]) => void): void {
+		const unsent: OutboxEntry[] = [];
+		for (const entry of this.entries.values()) {
+			if (this.accepted.has(entry.clientId)) continue;
+			if (entry.state === "inflight")
+				this.abandoned.set(entry.clientId, report);
+			else unsent.push(entry);
+		}
+		if (unsent.length === 0) return;
+		report(unsent);
+		for (const entry of unsent) this.remove(entry.clientId);
 	}
 
 	snapshot(): OutboxEntry[] {
@@ -131,6 +183,20 @@ export class Outbox {
 	subscribe(listener: () => void): () => void {
 		this.listeners.add(listener);
 		return () => this.listeners.delete(listener);
+	}
+
+	private remove(clientId: string): boolean {
+		const entry = this.entries.get(clientId);
+		if (!entry) return false;
+		this.accepted.delete(clientId);
+		this.entries.delete(clientId);
+		this.release(entry);
+		this.notify();
+		return true;
+	}
+
+	private release(entry: OutboxEntry): void {
+		if (this.held.delete(entry.clientId)) this.onReleased?.(entry);
 	}
 
 	private update(clientId: string, patch: Partial<OutboxEntry>): void {

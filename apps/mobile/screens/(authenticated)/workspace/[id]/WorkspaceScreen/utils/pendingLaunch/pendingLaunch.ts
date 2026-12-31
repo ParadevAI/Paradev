@@ -41,7 +41,9 @@ export function dropLaunch(
 	creates.put(workspaceId, { row: null, launch: null });
 	if (!launch || end === "chat") return "";
 	const prompts = usePendingPromptsStore.getState();
-	const followUps = promptsText(prompts.bySession[launch.sessionId] ?? []);
+	const followUps = promptsText(
+		(prompts.bySession[launch.sessionId] ?? []).map((prompt) => prompt.content),
+	);
 	prompts.clear(launch.sessionId);
 	return [end === "lost" ? launch.prompt : "", followUps]
 		.filter(Boolean)

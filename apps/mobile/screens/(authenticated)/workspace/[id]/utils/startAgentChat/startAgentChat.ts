@@ -6,6 +6,7 @@ import {
 	type StoredLaunch,
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { useBackgroundChatsStore } from "../../stores/backgroundChatsStore";
 import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { startChat } from "../chatStarts";
 import { openDesktopChatTab } from "../openDesktopChatTab";
@@ -71,6 +72,7 @@ export function startStoredLaunch(
 		(sessionId) => {
 			tabs.launchSettled(workspaceId, launchId, sessionId);
 			usePendingPromptsStore.getState().move(launchId, sessionId);
+			useBackgroundChatsStore.getState().replace(launchId, sessionId);
 			const url = boxUrl();
 			if (url)
 				openDesktopChatTab(
