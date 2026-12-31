@@ -843,6 +843,8 @@ export function SessionView({
 		focusedSubagentId || sessionState?.status === "dead"
 			? undefined
 			: sessionState?.goal;
+	const showOptionalQuestions =
+		loaded && !focusedSubagentId && session.history === "loaded";
 	const setupRunningNotice = shownSetupNotice === "running" && (
 		<SetupRunningNotice />
 	);
@@ -851,7 +853,7 @@ export function SessionView({
 	// sizes to its content and leaves the right of the pane empty.
 	return (
 		<ChatPaneActionsProvider
-			openQuestion={loaded && !focusedSubagentId ? selectQuestion : undefined}
+			openQuestion={showOptionalQuestions ? selectQuestion : undefined}
 			sessionId={client.sessionId}
 			editMessage={editMessage}
 			editableMessageIds={editableIds}
@@ -966,7 +968,7 @@ export function SessionView({
 						terminalId={terminalId}
 					/>
 				)}
-				{!focusedSubagentId && loaded && (
+				{showOptionalQuestions && (
 					<OptionalQuestions
 						approvals={sendApprovals}
 						items={session.snapshot.items}

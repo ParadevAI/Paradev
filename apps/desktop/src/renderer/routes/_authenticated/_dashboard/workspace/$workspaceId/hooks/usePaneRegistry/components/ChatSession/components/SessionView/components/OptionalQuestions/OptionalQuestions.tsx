@@ -12,6 +12,10 @@ import {
 } from "../../../../constants";
 import { QuestionForm } from "../../../QuestionForm";
 
+function revealQuestion(element: HTMLLIElement | null) {
+	element?.scrollIntoView({ block: "start", container: "nearest" });
+}
+
 export function OptionalQuestions({
 	approvals,
 	items,
@@ -55,7 +59,10 @@ export function OptionalQuestions({
 		>
 			<ul className={cn(CHAT_COLUMN_CLASSNAME, "flex flex-col gap-1.5")}>
 				{questions.map((item) => (
-					<li key={item.id}>
+					<li
+						key={item.id}
+						ref={expanded === item.id ? revealQuestion : undefined}
+					>
 						<ComposerDisclosure
 							title={item.title}
 							expandedTitle={<Trans>Question</Trans>}

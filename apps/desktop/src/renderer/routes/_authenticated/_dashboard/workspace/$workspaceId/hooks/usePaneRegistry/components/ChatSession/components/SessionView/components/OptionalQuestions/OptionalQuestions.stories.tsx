@@ -29,7 +29,7 @@ const meta = {
 	component: OptionalQuestions,
 	decorators: [
 		(Story) => (
-			<div className="w-[28rem] max-w-full">
+			<div className="h-full w-[28rem] max-w-full">
 				<Story />
 			</div>
 		),
@@ -143,5 +143,31 @@ export const OnlyOptional: Story = {
 		await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(
 			1,
 		);
+	},
+};
+
+export const SelectedBelowFold: Story = {
+	decorators: [
+		(Story) => (
+			<div className="h-[28rem]">
+				<Story />
+			</div>
+		),
+	],
+	args: {
+		approvals: [
+			...Array.from({ length: 6 }, (_, i) =>
+				question(String(i), `What should I include in section ${i + 1}?`),
+			),
+			second,
+		],
+		selectedId: second.id,
+	},
+	play: async ({ canvasElement }) => {
+		const field = within(canvasElement).getByRole("textbox");
+		const { x, y } = field.getBoundingClientRect();
+		await expect(
+			canvasElement.ownerDocument.elementFromPoint(x + 5, y + 5),
+		).toBe(field);
 	},
 };

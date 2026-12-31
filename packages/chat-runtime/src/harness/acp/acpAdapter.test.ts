@@ -1294,6 +1294,11 @@ describe("AcpAdapter", () => {
 			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
 		const firstId = turns().at(-1)?.id;
 
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
 		agent.holdInsertions = true;
 		const steered = adapter.steer([{ type: "text", text: "also X" }]);
 		await flush();
@@ -1323,6 +1328,7 @@ describe("AcpAdapter", () => {
 			status: "completed",
 		});
 
+		expect(agent.responseTo(9003)?.error).toMatchObject({ code: -32800 });
 		await adapter.dispose();
 	});
 
@@ -2914,6 +2920,20 @@ describe("AcpAdapter", () => {
 			});
 		return { agent, adapter, events, requestId, latest, turns, answer };
 	}
+
+	it("surfaces an explicit v2 action while an optional question is pending", async () => {
+		const { agent, adapter, events } = await openQuestion(2);
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "requires_action",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)).toMatchObject({
+			status: "awaiting_input",
+			awaitingOptionalInput: false,
+		});
+		await adapter.dispose();
+	});
 
 	it("leaves only the new turn's questions after a successful follow-up", async () => {
 		const { agent, adapter, requestId, events } = await openQuestion(1);
