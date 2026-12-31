@@ -157,10 +157,17 @@ export function formatRelativeTime(
 	const diffMs =
 		(date instanceof Date ? date.getTime() : date) -
 		(now instanceof Date ? now.getTime() : now);
-	const formatter = new Intl.RelativeTimeFormat(locale, options);
 	for (const [unit, ms] of RELATIVE_UNITS) {
 		if (Math.abs(diffMs) >= ms) {
-			return formatter.format(Math.round(diffMs / ms), unit);
+			// Rounding up would leave the unit: 59m 40s would read "60 minutes ago".
+			const whole = Math.trunc(diffMs / ms);
+			// 47 hours is one whole day, but "yesterday" would name the wrong date.
+			const numeric =
+				whole === Math.round(diffMs / ms) ? options.numeric : "always";
+			return new Intl.RelativeTimeFormat(locale, {
+				...options,
+				numeric,
+			}).format(whole, unit);
 		}
 	}
 	return new Intl.RelativeTimeFormat(locale, {
