@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import {
 	deriveQueuedPrompts,
@@ -222,6 +222,43 @@ describe("LiveSession", () => {
 		slowExit.resolve();
 		await closed;
 		expect(taskIds()).toEqual(["new"]);
+		await runtime.dispose();
+	});
+
+	test("a close that cannot write the journal still ends the agent", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			start: [
+				{
+					kind: "session",
+					session: {
+						status: "idle",
+						backgroundTasks: [
+							{
+								id: "b1",
+								kind: "process",
+								name: "bun run dev",
+								canStop: true,
+								startedAtMs: 1,
+							},
+						],
+					},
+				},
+			],
+			turns: [],
+		});
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const [adapter] = adapters;
+		if (!adapter) throw new Error("no agent started");
+		const dispose = spyOn(adapter, "dispose");
+		runtime.db.run(
+			"CREATE TRIGGER disk_full BEFORE INSERT ON chat_journal BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+		);
+
+		await expect(
+			runtime.commands.closeSession({ sessionId }),
+		).rejects.toThrow();
+		expect(dispose).toHaveBeenCalledTimes(1);
+		runtime.db.run("DROP TRIGGER disk_full");
 		await runtime.dispose();
 	});
 
