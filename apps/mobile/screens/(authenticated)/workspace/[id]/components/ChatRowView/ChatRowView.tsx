@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type {
 	ApprovalRequest,
 	Decision,
+	Item,
 	Notice,
 	Plan,
 	Reasoning as ReasoningItem,
@@ -30,6 +31,9 @@ interface ChatRowViewProps {
 	sessionId?: string | undefined;
 	row: ChatRow;
 	asker?: string | undefined;
+	/** The tool call an approval row waits on. */
+	approvalTarget?: Item | undefined;
+	modeId?: string | undefined;
 	isLastReply: boolean;
 	/** The streamed text for a message or thought, else its stored text. */
 	text: string;
@@ -70,6 +74,8 @@ export const ChatRowView = memo(
 		sessionId,
 		row,
 		asker,
+		approvalTarget,
+		modeId,
 		isLastReply,
 		text,
 		harness,
@@ -188,6 +194,8 @@ export const ChatRowView = memo(
 						approval={item as ApprovalRequest}
 						sessionId={sessionId}
 						asker={asker}
+						target={approvalTarget}
+						modeId={modeId}
 						onRespond={onRespond}
 					/>
 				);
@@ -208,6 +216,8 @@ export const ChatRowView = memo(
 		prev.sessionId === next.sessionId &&
 		sameRow(prev.row, next.row) &&
 		prev.asker === next.asker &&
+		prev.approvalTarget === next.approvalTarget &&
+		prev.modeId === next.modeId &&
 		prev.isLastReply === next.isLastReply &&
 		prev.text === next.text &&
 		prev.harness === next.harness &&
