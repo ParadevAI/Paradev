@@ -21,7 +21,7 @@ function render(stop: () => Promise<boolean>) {
 	const onFail = mock((_cause?: unknown) => {});
 	const view = renderHook(
 		(props: { tasks: RunningTask[] }) =>
-			useStopTask({ tasks: props.tasks, stop, onFail }),
+			useStopTask({ tasks: props.tasks, stop, onFail, settleMs: 5 }),
 		{ initialProps: { tasks: [task] } },
 	);
 	return { onFail, view };
@@ -39,6 +39,15 @@ test("a task that ended before the answer is not a failure", async () => {
 	const stopping = view.result.current("t1");
 	view.rerender({ tasks: [] });
 	answer.resolve(false);
+	await stopping;
+	expect(onFail).not.toHaveBeenCalled();
+});
+
+test("a task that leaves the list just after the answer is not a failure", async () => {
+	const { onFail, view } = render(async () => false);
+	const stopping = view.result.current("t1");
+	await Promise.resolve();
+	view.rerender({ tasks: [] });
 	await stopping;
 	expect(onFail).not.toHaveBeenCalled();
 });
