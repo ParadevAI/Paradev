@@ -22,7 +22,6 @@ export async function abandonWorkspaceMove(
 				cancelled || isAbort(error)
 					? MOVE_CANCELLED
 					: rawErrorMessage(error).slice(0, 2000) || "The move could not start",
-			withDestination: true,
 		})
 		.then(
 			({ movedChatSessionIds }) => movedChatSessionIds ?? null,

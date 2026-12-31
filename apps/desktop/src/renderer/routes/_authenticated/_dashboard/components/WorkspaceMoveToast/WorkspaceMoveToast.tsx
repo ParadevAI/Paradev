@@ -70,11 +70,6 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 			<p className="mt-1 text-xs text-muted-foreground" aria-live="polite">
 				{failure ? failure.reason : describe(move, i18n)}
 			</p>
-			{failure && (
-				<p className="mt-1 text-xs text-muted-foreground">
-					{describeOutcome(move, i18n)}
-				</p>
-			)}
 			{failure?.details && (
 				<details className="mt-2 text-[11px] text-muted-foreground/70">
 					<summary className="cursor-pointer select-none">
@@ -98,7 +93,10 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 				</p>
 			)}
 			{ended && !failure && move.notRestartedTerminals.length > 0 && (
-				<p className="mt-1 truncate text-xs text-muted-foreground/70">
+				<p className="mt-1 break-words text-xs text-popover-foreground">
+					<Trans>
+						Check these terminals on both devices before restarting them.
+					</Trans>{" "}
 					{move.notRestartedTerminals.join(", ")}
 				</p>
 			)}
@@ -125,22 +123,6 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 				</div>
 			)}
 		</div>
-	);
-}
-
-function describeOutcome(move: WorkspaceMoveProgress, i18n: I18n): string {
-	const { name } = move;
-	if (move.failedDuring === "creating") {
-		return i18n._(
-			msg({
-				message: `${name} is unchanged. If an agent was working, it was stopped.`,
-			}),
-		);
-	}
-	return i18n._(
-		msg({
-			message: `${name} is unchanged. If an agent was working, it may have been stopped.`,
-		}),
 	);
 }
 
@@ -184,16 +166,10 @@ function describe(move: WorkspaceMoveProgress, i18n: I18n): string {
 			if (move.stayed.length > 0) {
 				return stayedSentence(move.stayed.length, i18n);
 			}
-			if (move.notRestartedTerminals.length > 0) {
-				return notRestartedTerminalsSentence(
-					move.notRestartedTerminals.length,
-					i18n,
-				);
-			}
 			if (move.stayedTerminals.length > 0) {
 				return stayedTerminalsSentence(move.stayedTerminals.length, i18n);
 			}
-			return i18n._(msg({ message: "Everything moved." }));
+			return i18n._(msg({ message: "This workspace moved" }));
 		case "partial":
 			return i18n._(
 				msg({
@@ -243,17 +219,6 @@ function stayedTerminalsSentence(count: number, i18n: I18n): string {
 			message: plural(count, {
 				one: "# terminal stayed in the old workspace.",
 				other: "# terminals stayed in the old workspace.",
-			}),
-		}),
-	);
-}
-
-function notRestartedTerminalsSentence(count: number, i18n: I18n): string {
-	return i18n._(
-		msg({
-			message: plural(count, {
-				one: "# terminal stopped and could not start again.",
-				other: "# terminals stopped and could not start again.",
 			}),
 		}),
 	);

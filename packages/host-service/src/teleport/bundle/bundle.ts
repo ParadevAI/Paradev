@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
-import { createGunzip } from "node:zlib";
+import { createGunzip, createGzip } from "node:zlib";
 import { MAX_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
 import { TRPCError } from "@trpc/server";
 import { downloadAttachment } from "../../trpc/router/attachments/download";
@@ -38,22 +38,40 @@ type PackedBundle = {
 };
 
 /** Packs a staged session with its manifest into one gzipped tar. */
-async function packStage(
+export async function packStage(
 	manifest: BundleManifest,
 	stageDir: string,
+	maxExpandedBytes = MAX_EXPANDED_BYTES,
 ): Promise<PackedBundle> {
 	await writeFile(join(stageDir, MANIFEST), JSON.stringify(manifest));
 	const archive = `${stageDir}.tar.gz`;
 	try {
-		await writeFile(archive, "", { mode: 0o600 });
-		await execFileAsync("tar", ["-czf", archive, "-C", stageDir, "."]);
-		const { size } = await stat(archive);
-		if (size > MAX_ATTACHMENT_BYTES) {
-			throw new TRPCError({
-				code: "PAYLOAD_TOO_LARGE",
-				message: "This conversation is too large to move",
-			});
+		const tar = spawn("tar", ["-cf", "-", "-C", stageDir, "."], {
+			stdio: ["ignore", "pipe", "ignore"],
+		});
+		const finished = new Promise<void>((resolve, reject) => {
+			tar.once("error", reject);
+			tar.once("close", (code) =>
+				code === 0
+					? resolve()
+					: reject(new Error("Could not pack the conversation")),
+			);
+		});
+		try {
+			await Promise.all([
+				pipeline(
+					tar.stdout,
+					byteLimit(maxExpandedBytes),
+					createGzip(),
+					byteLimit(MAX_ATTACHMENT_BYTES),
+					createWriteStream(archive, { mode: 0o600 }),
+				),
+				finished,
+			]);
+		} finally {
+			if (tar.exitCode === null) tar.kill();
 		}
+		const { size } = await stat(archive);
 		const bytes = await readFile(archive);
 		return {
 			bytes,
@@ -136,27 +154,33 @@ export type BundleSource = {
 	harnessSessionId: string;
 };
 
+function byteLimit(
+	maxBytes: number,
+	message = "This conversation is too large to move",
+) {
+	let total = 0;
+	return new Transform({
+		transform(chunk: Buffer, _encoding, done) {
+			total += chunk.length;
+			if (total > maxBytes) {
+				done(new TRPCError({ code: "PAYLOAD_TOO_LARGE", message }));
+				return;
+			}
+			done(null, chunk);
+		},
+	});
+}
+
 /** Unzips `archive` to `tarPath`, failing once it grows past `maxBytes`. */
 export async function gunzipBounded(
 	archive: string,
 	tarPath: string,
 	maxBytes = MAX_EXPANDED_BYTES,
 ): Promise<void> {
-	let total = 0;
-	const bound = new Transform({
-		transform(chunk: Buffer, _encoding, done) {
-			total += chunk.length;
-			if (total > maxBytes) {
-				done(new Error("The session bundle is too large to unpack"));
-				return;
-			}
-			done(null, chunk);
-		},
-	});
 	await pipeline(
 		createReadStream(archive),
 		createGunzip(),
-		bound,
+		byteLimit(maxBytes, "The session bundle is too large to unpack"),
 		createWriteStream(tarPath, { mode: 0o600 }),
 	);
 }

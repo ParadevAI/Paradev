@@ -6,6 +6,8 @@ type Call = [string, unknown];
 
 function fakes(options: {
 	fetchFails?: boolean;
+	attachLost?: boolean;
+
 	createdAfterPolls?: number;
 	environmentRepository?: string;
 	destinationProject?: "found" | "none" | "old-host";
@@ -36,10 +38,13 @@ function fakes(options: {
 				),
 			},
 			attach: {
-				mutate: record("attach", () => ({
-					moves: [{ moveId: "chat-move-1", chatSessionId: "chat-1" }],
-					skipped: [{ chatSessionId: "chat-2" }],
-				})),
+				mutate: record("attach", () => {
+					if (options.attachLost) throw new Error("lost reply");
+					return {
+						moves: [{ moveId: "chat-move-1", chatSessionId: "chat-1" }],
+						skipped: [{ chatSessionId: "chat-2" }],
+					};
+				}),
 			},
 			abandon: {
 				mutate: record("abandon", () => {
@@ -307,6 +312,34 @@ describe("beginWorkspaceMove", () => {
 		expect(reasons).toEqual(["The destination did not take this chat", reason]);
 	});
 
+	test("forwards the captured transcript and skipped count when the destination exists", async () => {
+		const { deps, calls } = fakes({});
+		const snapshot = { transcriptId: "transcript", epoch: "epoch", seq: 5 };
+		const { done } = await beginWorkspaceMove(
+			{
+				...deps,
+				prepare: async () => ({
+					branch: "",
+					chats: [{ chatSessionId: "chat-1", snapshot }],
+					skipped: [{ reason: "unsupported_agent" }],
+				}),
+			},
+			{
+				workspaceId: "ws-1",
+				name: "Feature",
+				destination: {
+					kind: "workspace",
+					hostId: "this-host",
+					workspaceId: "ws-of-another-project",
+				},
+			},
+		);
+		await done;
+		expect(calls.find(([name]) => name === "attach")?.[1]).toMatchObject({
+			snapshots: [{ chatSessionId: "chat-1", ...snapshot }],
+			skippedCount: 1,
+		});
+	});
 	test("a chat that cannot move into a workspace fails the move with the reason", async () => {
 		const { deps, names } = fakes({ chatCannotMove: true });
 		const { done } = await beginWorkspaceMove(deps, {
@@ -321,6 +354,18 @@ describe("beginWorkspaceMove", () => {
 
 		await expect(done).rejects.toThrow("Only Claude chats move");
 		expect(names()).not.toContain("attach");
+		expect(names()).toContain("abandon");
+	});
+	test("keeps a destination that may have accepted attach", async () => {
+		const { deps, names } = fakes({ attachLost: true });
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "computer", hostId: "other-host" },
+		});
+		await expect(done).rejects.toThrow("lost reply");
+		expect(names()).toContain("attach");
+		expect(names()).not.toContain("destroy");
 		expect(names()).toContain("abandon");
 	});
 

@@ -401,10 +401,6 @@ msgstr "{0, plural, one {Spustit # pracovní prostor} few {Spustit # pracovní p
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Zobrazit ještě # řádek} few {Zobrazit ještě # řádky} many {Zobrazit ještě # řádku} other {Zobrazit ještě # řádků}}"
 
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Tento pracovní prostor byl přesunut. Jeho # chat zůstal tady.} few {Tento pracovní prostor byl přesunut. Jeho # chaty zůstaly tady.} many {Tento pracovní prostor byl přesunut. Jeho # chatu zůstalo tady.} other {Tento pracovní prostor byl přesunut. Jeho # chatů zůstalo tady.}}"
-
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
 msgstr "{0, plural, one {Zobrazit # vyřešený komentář} few {Zobrazit # vyřešené komentáře} many {Zobrazit # vyřešeného komentáře} other {Zobrazit # vyřešených komentářů}}"
@@ -929,9 +925,6 @@ msgstr "{count, plural, one {# krok} few {# kroky} many {# kroku} other {# krok�
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# terminál zůstal v původním pracovním prostoru.} few {# terminály zůstaly v původním pracovním prostoru.} many {# terminálu zůstalo v původním pracovním prostoru.} other {# terminálů zůstalo v původním pracovním prostoru.}}"
 
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# terminál se zastavil a nešel znovu spustit.} few {# terminály se zastavily a nešly znovu spustit.} many {# terminálu se zastavilo a nešlo znovu spustit.} other {# terminálů se zastavilo a nešlo znovu spustit.}}"
-
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# pracovní prostor} few {# pracovní prostory} many {# pracovního prostoru} other {# pracovních prostorů}}"
 
@@ -1316,12 +1309,6 @@ msgstr "{name} překračuje limit {MAX_ATTACHMENT_MB} MB"
 msgid "{name} is still working on this turn."
 msgstr "{name} na tomto tahu stále pracuje."
 
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} zůstává beze změny. Pokud pracoval agent, mohl být zastaven."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} zůstává beze změny. Pokud pracoval agent, byl zastaven."
-
 msgid "{name} is waking up…"
 msgstr "{name} se probouzí…"
 
@@ -1602,6 +1589,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Spuštěna # automatizace} few {Spuštěny # automatizace} many {Spuštěno # automatizace} other {Spuštěno # automatizací}}"
+
+msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
+msgstr "{stayed, plural, one {Tento pracovní prostor byl přesunut. Jeho # chat zůstal tady.} few {Tento pracovní prostor byl přesunut. Jeho # chaty zůstaly tady.} many {Tento pracovní prostor byl přesunut. Jeho # chatu zůstalo tady.} other {Tento pracovní prostor byl přesunut. Jeho # chatů zůstalo tady.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent běží} few {# subagenti běží} many {# subagenta běží} other {# subagentů běží}}"
@@ -3048,9 +3038,6 @@ msgstr "Částka"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent dokončí změnu napříč více soubory od začátku do konce."
-
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
 
 msgid "An agent is watching"
 msgstr "Agent sleduje"
@@ -4777,6 +4764,9 @@ msgstr "Zkontrolovat prostředky"
 
 msgid "Check Resources"
 msgstr "Zkontrolovat prostředky"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Před restartováním zkontrolujte tyto terminály na obou zařízeních."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "Zkontrolujte svůj přístup v Nastavení > Zabezpečení na daném zařízení."
@@ -9154,9 +9144,6 @@ msgstr "Vše z Ultra"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Vše z Ultra a navíc GB-hodiny v cloudu na míru, SSO a SAML, zřizování SCIM, omezení IP, auditní protokoly, SLA na míru, vyhrazená podpora a smlouvy na míru. Cena se přizpůsobí vaší organizaci. Ozvěte se a navrhneme vhodné řešení."
-
-msgid "Everything moved."
-msgstr "Vše bylo přesunuto."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Vše, co jsme postavili nad primitivy — originály Paradev, sada"
@@ -13662,6 +13649,9 @@ msgstr "Přesouvám pracovní prostor"
 
 msgid "Multi-select"
 msgstr "Výběr více možností"
+
+msgid "Multiple projects match this repository on the destination device."
+msgstr "Na cílovém zařízení tomuto repozitáři odpovídá několik projektů."
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."

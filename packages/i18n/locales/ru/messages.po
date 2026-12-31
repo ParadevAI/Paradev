@@ -401,10 +401,6 @@ msgstr "{0, plural, one {Запустить # рабочую область} few
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Показать ещё # строку} few {Показать ещё # строки} many {Показать ещё # строк} other {Показать ещё # строки}}"
 
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Эта рабочая область перенесена. Её # чат остался здесь.} few {Эта рабочая область перенесена. Её # чата остались здесь.} many {Эта рабочая область перенесена. Её # чатов остались здесь.} other {Эта рабочая область перенесена. Её # чата остались здесь.}}"
-
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
 msgstr "{0, plural, one {Показать # решённый комментарий} few {Показать # решённых комментария} many {Показать # решённых комментариев} other {Показать # решённых комментариев}}"
@@ -929,9 +925,6 @@ msgstr "{count, plural, one {# шаг} few {# шага} many {# шагов} othe
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# терминал остался в старой рабочей области.} few {# терминала остались в старой рабочей области.} many {# терминалов остались в старой рабочей области.} other {# терминала остались в старой рабочей области.}}"
 
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# терминал остановлен, и его не удалось запустить снова.} few {# терминала остановлены, и их не удалось запустить снова.} many {# терминалов остановлены, и их не удалось запустить снова.} other {# терминала остановлены, и их не удалось запустить снова.}}"
-
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# рабочая область} few {# рабочие области} many {# рабочих областей} other {# рабочей области}}"
 
@@ -1316,12 +1309,6 @@ msgstr "{name} превышает лимит {MAX_ATTACHMENT_MB} МБ"
 msgid "{name} is still working on this turn."
 msgstr "{name} всё ещё работает над этим ходом."
 
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} без изменений. Если агент работал, он мог быть остановлен."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} без изменений. Если агент работал, он был остановлен."
-
 msgid "{name} is waking up…"
 msgstr "{name} просыпается…"
 
@@ -1602,6 +1589,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Запущена # автоматизация} few {Запущено # автоматизации} many {Запущено # автоматизаций} other {Запущено # автоматизаций}}"
+
+msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
+msgstr "{stayed, plural, one {Эта рабочая область перенесена. Её # чат остался здесь.} few {Эта рабочая область перенесена. Её # чата остались здесь.} many {Эта рабочая область перенесена. Её # чатов остались здесь.} other {Эта рабочая область перенесена. Её # чата остались здесь.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# субагент выполняется} few {# субагента выполняются} many {# субагентов выполняются} other {# субагента выполняются}}"
@@ -3048,9 +3038,6 @@ msgstr "Сумма"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент выполняет изменения в нескольких файлах от начала до конца."
-
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Здесь ещё работает агент. Повторите, чтобы остановить его и перенести."
 
 msgid "An agent is watching"
 msgstr "Агент отслеживает"
@@ -4777,6 +4764,9 @@ msgstr "Проверить ресурсы"
 
 msgid "Check Resources"
 msgstr "Проверить ресурсы"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Перед перезапуском проверьте эти терминалы на обоих устройствах."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "Проверьте свой доступ в разделе «Настройки» > «Безопасность» на этом устройстве."
@@ -9154,9 +9144,6 @@ msgstr "Всё из Ultra"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Всё из Ultra, а также индивидуальные облачные ГБ-часы, SSO и SAML, SCIM-провижининг, ограничения по IP, журналы аудита, индивидуальный SLA, выделенная поддержка и индивидуальные договоры. Цена подбирается под вашу организацию. Свяжитесь с нами, и мы подберём подходящий вариант."
-
-msgid "Everything moved."
-msgstr "Всё перенесено."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Всё, что мы построили поверх примитивов, — оригиналы Paradev, набор"
@@ -13662,6 +13649,9 @@ msgstr "Перенос рабочей области"
 
 msgid "Multi-select"
 msgstr "Множественный выбор"
+
+msgid "Multiple projects match this repository on the destination device."
+msgstr "На целевом устройстве этому репозиторию соответствуют несколько проектов."
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."

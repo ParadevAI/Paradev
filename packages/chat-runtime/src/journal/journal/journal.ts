@@ -58,6 +58,7 @@ export type ImportedSession = {
 	events: readonly { seq: number; event: DurableEvent }[];
 	/** Overwrites a journal this host already has, as when a chat moves back. */
 	replace?: boolean;
+	closed?: boolean;
 };
 
 function reportListenerFailure(error: unknown): void {
@@ -232,6 +233,32 @@ export class ChatJournal {
 		return settled;
 	}
 
+	moveClosedSession(
+		sessionId: string,
+		fromScopeId: string,
+		toScopeId: string,
+		cursor: Cursor,
+	): void {
+		const row = readSessionRow(this.db, sessionId);
+		if (
+			!row?.closedAt ||
+			row.scopeId !== fromScopeId ||
+			row.epoch !== cursor.epoch ||
+			this.cursor(sessionId).seq !== cursor.seq
+		) {
+			throw new Error("The chat changed during the move. Try again.");
+		}
+		const now = Date.now();
+		this.db
+			.update(chatSessionsLocal)
+			.set({ scopeId: toScopeId, updatedAt: now })
+			.where(eq(chatSessionsLocal.sessionId, sessionId))
+			.run();
+		this.sessions.delete(sessionId);
+		this.notify(sessionId, fromScopeId, now);
+		this.notify(sessionId, toScopeId, now);
+	}
+
 	/**
 	 * Writes a chat recorded on another host under a new epoch. Each event
 	 * sits at the seq it first appeared at with its latest body, which keeps
@@ -241,7 +268,12 @@ export class ChatJournal {
 	 * false, writing nothing, when the session already has a journal and
 	 * `replace` is not set.
 	 */
-	importSession({ session, events, replace }: ImportedSession): boolean {
+	importSession({
+		session,
+		events,
+		replace,
+		closed,
+	}: ImportedSession): boolean {
 		const existing = readSessionRow(this.db, session.sessionId);
 		if (
 			!replace &&
@@ -301,7 +333,7 @@ export class ChatJournal {
 				title: session.title ?? null,
 				queuedCount: queued.size,
 				updatedAt: now,
-				closedAt: null,
+				closedAt: closed ? now : null,
 			});
 			for (const row of rows) {
 				this.db

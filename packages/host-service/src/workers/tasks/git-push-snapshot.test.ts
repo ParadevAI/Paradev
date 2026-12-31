@@ -35,6 +35,53 @@ describe("gitPushSnapshotTask", () => {
 		rmSync(root, { recursive: true, force: true });
 	});
 
+	const snapshot = () =>
+		gitPushSnapshotTask.handler({
+			worktreePath: repoPath,
+			remote: "origin",
+			branch: "snapshot",
+			gitEnv: NO_GLOBAL_CONFIG,
+		});
+
+	test("keeps ignored index decisions without changing the source index", async () => {
+		const git = simpleGit(repoPath);
+		await writeFile(join(repoPath, ".gitignore"), "*.txt\n");
+		await git.raw(["rm", "--cached", "tracked.txt"]);
+		await writeFile(join(repoPath, "tracked.txt"), "private\n");
+		await writeFile(join(repoPath, "included.txt"), "public\n");
+		await git.raw(["add", "-f", "included.txt"]);
+		const index = await git.raw(["ls-files", "--stage"]);
+		const { commit } = await snapshot();
+		const remote = simpleGit(remotePath);
+		expect(
+			(await remote.raw(["ls-tree", "--name-only", commit])).trim().split("\n"),
+		).toEqual([".gitignore", "included.txt"]);
+		expect(await git.raw(["ls-files", "--stage"])).toBe(index);
+	});
+	test("refuses a file with different staged and working versions", async () => {
+		const git = simpleGit(repoPath);
+		await writeFile(join(repoPath, "tracked.txt"), "staged");
+		await git.add("tracked.txt");
+		await writeFile(join(repoPath, "tracked.txt"), "working");
+		await expect(snapshot()).rejects.toThrow("both staged and unstaged");
+		expect(await git.show([":tracked.txt"])).toBe("staged");
+	});
+	test("refuses an unfinished merge", async () => {
+		await writeFile(join(repoPath, ".git", "MERGE_HEAD"), "pending");
+		await expect(snapshot()).rejects.toThrow("Finish the Git operation");
+	});
+	test("refuses new environment files", async () => {
+		await writeFile(join(repoPath, ".env.local"), "EXAMPLE=example");
+		await expect(snapshot()).rejects.toThrow("environment file");
+	});
+	test("refuses multiple push URLs before publishing", async () => {
+		const git = simpleGit(repoPath);
+		for (const url of [remotePath, join(root, "second")])
+			await git.raw(["remote", "set-url", "--add", "--push", "origin", url]);
+		await expect(snapshot()).rejects.toThrow("exactly one push URL");
+		expect(await simpleGit(remotePath).raw(["for-each-ref"])).toBe("");
+	});
+
 	test("finds the remote and the URL it pushes to", async () => {
 		await simpleGit(repoPath).raw([
 			"remote",

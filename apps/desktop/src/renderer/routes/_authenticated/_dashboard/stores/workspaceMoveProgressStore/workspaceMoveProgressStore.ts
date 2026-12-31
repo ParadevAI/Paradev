@@ -21,7 +21,7 @@ export interface WorkspaceMoveProgress {
 	stayed: string[];
 	/** Terminals that did not move and run again at the source. */
 	stayedTerminals: string[];
-	/** Terminals that did not move and could not be started again. */
+	/** Terminals whose restart could not be confirmed. */
 	notRestartedTerminals: string[];
 	/** Moving the terminals goes on after the chats have moved. */
 	terminalsPending: boolean;

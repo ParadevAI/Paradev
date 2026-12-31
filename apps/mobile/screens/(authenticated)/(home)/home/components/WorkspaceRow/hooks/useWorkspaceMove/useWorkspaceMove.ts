@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import {
@@ -11,7 +12,7 @@ import {
 } from "@superset/shared/move-book";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFeatureFlagEnabled } from "posthog-react-native";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert } from "react-native";
 import {
 	type CloudEnvironmentRow,
@@ -25,6 +26,7 @@ import type {
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { isMissingProcedureError } from "@/lib/host-service/errors";
+import { apiClient } from "@/lib/trpc/client";
 
 type Destination =
 	| { kind: "cloud"; environmentId: string }
@@ -79,13 +81,84 @@ export function useWorkspaceMove(
 		return url;
 	};
 
+	const [tracking, setTracking] = useState<{
+		moveId: string;
+		destination: string;
+		startedAt: number;
+	} | null>(null);
+	useEffect(() => {
+		if (!tracking) return;
+		const { moveId, destination, startedAt } = tracking;
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout>;
+		const deadline = startedAt + 15 * 60_000;
+		const poll = async () => {
+			const move = await apiClient.workspaceMove.latest
+				.query({ workspaceId: workspace.id })
+				.catch(() => null);
+			if (stopped) return;
+			if (
+				move?.id === moveId &&
+				move.status !== "moving" &&
+				move.status !== "pending"
+			) {
+				setTracking(null);
+				if (move.status === "failed") {
+					Alert.alert(
+						t({ message: `Couldn't move ${name}` }),
+						move.error ?? t({ message: "Unknown error" }),
+					);
+					return;
+				}
+				const count =
+					move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
+				Alert.alert(
+					t({ message: `Moved ${name} to ${destination}` }),
+					count
+						? t({
+								message: plural(count, {
+									one: "# chat stayed in the old workspace.",
+									other: "# chats stayed in the old workspace.",
+								}),
+							})
+						: undefined,
+				);
+				return;
+			}
+			if (
+				Date.now() >= deadline ||
+				(move &&
+					move.id !== moveId &&
+					move.fromWorkspaceId === workspace.id &&
+					move.createdAt.getTime() > startedAt)
+			) {
+				setTracking(null);
+				Alert.alert(t({ message: "Couldn't check the move" }), name);
+				return;
+			}
+			timer = setTimeout(poll, 5000);
+		};
+		timer = setTimeout(poll, 5000);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+		};
+	}, [tracking, workspace.id, name, t]);
+
 	const send = async (target: Destination, destination: string) => {
 		const url = sourceUrl();
 		if (!url) return;
 		try {
-			await getHostServiceClientByUrl(url).teleport.moveWorkspace.mutate({
+			const { workspaceMoveId } = await getHostServiceClientByUrl(
+				url,
+			).teleport.moveWorkspace.mutate({
 				workspaceId: workspace.id,
 				destination: target,
+			});
+			setTracking({
+				moveId: workspaceMoveId,
+				destination,
+				startedAt: Date.now(),
 			});
 			Alert.alert(
 				t({

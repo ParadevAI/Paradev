@@ -12,7 +12,21 @@ export const beginWorkspaceMoveInputSchema = z.object({
 	chatsOnly: z.boolean().optional(),
 });
 
-export const attachWorkspaceMoveInputSchema = z.object({
+export const moveInventorySchema = z.object({
+	snapshots: z
+		.array(
+			z.object({
+				chatSessionId: z.string().uuid(),
+				transcriptId: z.string().uuid(),
+				epoch: z.string(),
+				seq: z.number().int().nonnegative(),
+			}),
+		)
+		.max(MAX_MOVED_CHATS)
+		.optional(),
+	skippedCount: z.number().int().nonnegative().optional(),
+});
+export const attachWorkspaceMoveInputSchema = moveInventorySchema.extend({
 	workspaceMoveId: z.string().uuid(),
 	/** The workspace it moves into, which now exists. */
 	toWorkspaceId: z.string().uuid(),

@@ -139,6 +139,20 @@ export async function claimMove(
 	return move;
 }
 
+function sourceChanged(
+	move: SelectChatMove,
+	chat: {
+		v2WorkspaceId: string | null;
+		epoch: string | null;
+		lastSeq: number | null;
+	},
+) {
+	return (
+		chat.v2WorkspaceId !== move.fromWorkspaceId ||
+		(move.sourceEpoch !== undefined && move.sourceEpoch !== chat.epoch) ||
+		(move.sourceSeq !== undefined && move.sourceSeq !== chat.lastSeq)
+	);
+}
 function wentOnError(): ChatMoveError {
 	return new ChatMoveError(
 		"The chat went on in its old workspace after the move began. Move it again.",
@@ -161,8 +175,9 @@ async function prepareChatImport(move: SelectChatMove) {
 		throw new ChatMoveError("The chat's history or session files are gone");
 	}
 	if (
-		move.sourceTurnSeq !== null &&
-		(await lastTurnSeq(session.id)) > move.sourceTurnSeq
+		sourceChanged(move, session) ||
+		(move.sourceTurnSeq !== null &&
+			(await lastTurnSeq(session.id)) > move.sourceTurnSeq)
 	) {
 		throw wentOnError();
 	}
@@ -221,11 +236,16 @@ export async function completeChatMove(
 		.transaction(async (tx): Promise<"switched" | "wentOn" | "already"> => {
 			// The lock orders this check with the source's history uploads, which lock the same row.
 			const [chat] = await tx
-				.select({ v2WorkspaceId: chatSessions.v2WorkspaceId })
+				.select({
+					v2WorkspaceId: chatSessions.v2WorkspaceId,
+					epoch: chatSessions.epoch,
+					lastSeq: chatSessions.lastSeq,
+				})
 				.from(chatSessions)
 				.where(eq(chatSessions.id, move.sessionId))
 				.for("update");
 			if (chat?.v2WorkspaceId === move.toWorkspaceId) return "already";
+			if (!chat || sourceChanged(move, chat)) return "wentOn";
 			if (move.sourceTurnSeq !== null) {
 				const [turn] = await tx
 					.select({ value: max(chatTurns.firstSeq) })
@@ -408,6 +428,7 @@ async function markSourceMoved(
 		"teleport.markMoved",
 		{
 			workspaceId: move.fromWorkspaceId,
+			toWorkspaceId: move.toWorkspaceId,
 			chatSessionId: move.sessionId,
 			destination,
 		},

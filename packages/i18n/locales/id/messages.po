@@ -401,10 +401,6 @@ msgstr "{0, plural, one {Jalankan # Workspace} other {Jalankan # Workspace}}"
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Tampilkan # baris lagi} other {Tampilkan # baris lagi}}"
 
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.} other {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.}}"
-
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
 msgstr "{0, plural, other {Lihat # komentar yang terselesaikan}}"
@@ -929,9 +925,6 @@ msgstr "{count, plural, other {# langkah}}"
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# terminal tetap di workspace lama.} other {# terminal tetap di workspace lama.}}"
 
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# terminal berhenti dan tidak bisa dijalankan lagi.} other {# terminal berhenti dan tidak bisa dijalankan lagi.}}"
-
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# workspace} other {# workspace}}"
 
@@ -1316,12 +1309,6 @@ msgstr "{name} melebihi batas {MAX_ATTACHMENT_MB} MB"
 msgid "{name} is still working on this turn."
 msgstr "{name} masih mengerjakan giliran ini."
 
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} tidak berubah. Jika ada agen yang sedang bekerja, agen itu mungkin telah dihentikan."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} tidak berubah. Jika ada agen yang sedang bekerja, agen itu telah dihentikan."
-
 msgid "{name} is waking up…"
 msgstr "{name} sedang bangun…"
 
@@ -1602,6 +1589,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomatisasi dimulai} other {# otomatisasi dimulai}}"
+
+msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
+msgstr "{stayed, plural, one {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.} other {Workspace ini sudah dipindahkan. # chat-nya tetap di sini.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# subagen berjalan}}"
@@ -3048,9 +3038,6 @@ msgstr "Jumlah"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agen menyelesaikan perubahan lintas file dari awal sampai akhir."
-
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan memindahkan."
 
 msgid "An agent is watching"
 msgstr "Sebuah agen sedang memantau"
@@ -4777,6 +4764,9 @@ msgstr "Periksa sumber daya"
 
 msgid "Check Resources"
 msgstr "Periksa Sumber Daya"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Periksa terminal ini di kedua perangkat sebelum memulainya lagi."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "Periksa akses Anda di Pengaturan > Keamanan pada perangkat tersebut."
@@ -9154,9 +9144,6 @@ msgstr "Semua fitur Ultra"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Semua fitur Ultra ditambah GB-jam cloud khusus, SSO & SAML, provisioning SCIM, pembatasan IP, log audit, SLA khusus, dukungan khusus, dan kontrak khusus. Harga disesuaikan dengan organisasi Anda. Hubungi kami dan kami akan menyusun yang sesuai."
-
-msgid "Everything moved."
-msgstr "Semuanya sudah dipindahkan."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Semua yang kami bangun di atas primitif — orisinal Paradev, suite"
@@ -13662,6 +13649,9 @@ msgstr "Sedang memindahkan workspace"
 
 msgid "Multi-select"
 msgstr "Pilih banyak"
+
+msgid "Multiple projects match this repository on the destination device."
+msgstr "Beberapa proyek di perangkat tujuan cocok dengan repositori ini."
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."

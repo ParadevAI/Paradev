@@ -74,6 +74,41 @@ describe("handOffTerminals", () => {
 		expect(result).toEqual({ stayed: ["Claude b"], notRestarted: [] });
 	});
 
+	test("an expired handoff cannot launch at the destination", async () => {
+		const destination = fakeHost();
+		const source = fakeHost();
+		Object.assign(source.host.teleport, {
+			claimTerminal: { mutate: async () => ({ claimed: false }) },
+		});
+		const result = await handOffTerminals({
+			...base,
+			terminals: [{ ...terminal("a"), leaseId: "stale" }],
+			source: source.host,
+			connect: async () => destination.host,
+		});
+		expect(destination.imports).toEqual([]);
+		expect(source.released).toEqual([]);
+		expect(result.notRestarted).toEqual(["Claude a"]);
+	});
+	test("a lost acknowledgement never starts a second agent", async () => {
+		const destination = fakeHost({
+			importSession: () => {
+				throw new Error("lost reply");
+			},
+		});
+		const source = fakeHost();
+		const result = await handOffTerminals({
+			...base,
+			terminals: [terminal("a")],
+			source: source.host,
+			connect: async () => destination.host,
+			attempts: 3,
+		});
+		expect(destination.imports).toEqual(["session-a"]);
+		expect(source.released).toEqual([]);
+		expect(result).toEqual({ stayed: [], notRestarted: ["Claude a"] });
+	});
+
 	test("waits for a destination that is still starting", async () => {
 		const destination = fakeHost();
 		const source = fakeHost();

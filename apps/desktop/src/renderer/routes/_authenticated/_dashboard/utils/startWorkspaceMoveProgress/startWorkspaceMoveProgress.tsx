@@ -100,9 +100,17 @@ export function startWorkspaceMoveProgress(args: {
 			update(id, { open: null });
 		}
 		if (stage === "ready") {
-			void terminalsSettled.then(() =>
-				setTimeout(dismiss, landed ? SUCCESS_LINGER_MS : OPEN_LINGER_MS),
-			);
+			void terminalsSettled.then(() => {
+				const move = current();
+				if (
+					!move ||
+					move.stayed.length ||
+					move.stayedTerminals.length ||
+					move.notRestartedTerminals.length
+				)
+					return;
+				setTimeout(dismiss, landed ? SUCCESS_LINGER_MS : OPEN_LINGER_MS);
+			});
 		}
 	};
 
@@ -163,7 +171,11 @@ export function startWorkspaceMoveProgress(args: {
 						);
 						return undefined;
 					});
-				if (latest && latest.toWorkspaceId === toWorkspaceId) {
+				if (
+					latest &&
+					latest.id === current()?.workspaceMoveId &&
+					latest.toWorkspaceId === toWorkspaceId
+				) {
 					missed = 0;
 					const ended = endedStage(latest.status);
 					update(id, {

@@ -22,6 +22,7 @@ import {
 type Row = Record<string, SqlValue>;
 
 type WorkspaceMoveRow = {
+	skipped_count: number;
 	id: string;
 	created_by: string;
 	from_workspace_id: string;
@@ -47,6 +48,8 @@ type ChatMoveRow = {
 	to_workspace_id: string;
 	to_host_id: string | null;
 	source_turn_seq: number | null;
+	source_epoch: string | null;
+	source_seq: number | null;
 	transcript_id: string;
 	harness_session_id: string;
 	status: string;
@@ -382,11 +385,12 @@ export class MoveBook {
 			}
 		}
 		this.exec(
-			`UPDATE workspace_moves SET to_workspace_id = ?, branch = ?, status = ?, updated_at = ? WHERE id = ?`,
+			`UPDATE workspace_moves SET to_workspace_id = ?, branch = ?, status = ?, updated_at = ?, skipped_count = ? WHERE id = ?`,
 			request.toWorkspaceId,
 			request.branch,
 			request.chats.length > 0 ? "moving" : "pending",
 			now,
+			request.skippedCount ?? 0,
 			parent.id,
 		);
 		return request.chats.map((chat) =>
@@ -516,6 +520,7 @@ export class MoveBook {
 			move: this.toWorkspaceMove(row),
 			chats: {
 				total: statuses.length,
+				...(row.skipped_count ? { skipped: row.skipped_count } : {}),
 				ready: statuses.filter((status) => status === "ready").length,
 				failed: statuses.filter((status) => status === "failed").length,
 			},
@@ -657,8 +662,8 @@ export class MoveBook {
 	): ChatMove {
 		const [row] = this.rows<ChatMoveRow>(
 			`INSERT INTO chat_moves (id, workspace_move_id, session_id, created_by, from_workspace_id, from_host_id,
-				to_workspace_id, to_host_id, source_turn_seq, transcript_id, harness_session_id, status, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?) RETURNING *`,
+				to_workspace_id, to_host_id, source_turn_seq, source_epoch,source_seq,transcript_id, harness_session_id, status, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?) RETURNING *`,
 			this.newId(),
 			workspaceMoveId,
 			chat.sessionId,
@@ -668,6 +673,8 @@ export class MoveBook {
 			chat.toWorkspaceId,
 			chat.toHostId,
 			chat.sourceTurnSeq,
+			chat.sourceEpoch ?? null,
+			chat.sourceSeq ?? null,
 			chat.transcriptId,
 			chat.harnessSessionId,
 			now,
@@ -723,6 +730,9 @@ export class MoveBook {
 			toWorkspaceId: row.to_workspace_id,
 			toHostId: row.to_host_id,
 			sourceTurnSeq: row.source_turn_seq,
+			...(row.source_epoch !== null && row.source_seq !== null
+				? { sourceEpoch: row.source_epoch, sourceSeq: row.source_seq }
+				: {}),
 			transcriptId: row.transcript_id,
 			harnessSessionId: row.harness_session_id,
 			status: row.status as ChatMoveStatus,
@@ -800,6 +810,14 @@ export class MoveBook {
 				finished_at INTEGER
 			)`,
 		);
+		if (!this.hasColumn("workspace_moves", "skipped_count"))
+			this.sql.exec(
+				"ALTER TABLE workspace_moves ADD COLUMN skipped_count INTEGER NOT NULL DEFAULT 0",
+			);
+		if (!this.hasColumn("chat_moves", "source_epoch"))
+			this.sql.exec("ALTER TABLE chat_moves ADD COLUMN source_epoch TEXT");
+		if (!this.hasColumn("chat_moves", "source_seq"))
+			this.sql.exec("ALTER TABLE chat_moves ADD COLUMN source_seq INTEGER");
 		if (!this.hasColumn("chat_moves", "attempt")) {
 			this.sql.exec("ALTER TABLE chat_moves ADD COLUMN attempt TEXT");
 		}

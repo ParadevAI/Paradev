@@ -110,7 +110,8 @@ describe("commands.continueSession", () => {
 			]),
 		});
 		try {
-			runtime.journal.importSession(moved());
+			runtime.journal.importSession({ ...moved(), closed: true });
+			expect(runtime.sessions.get(SESSION)?.closedAt).toBeTruthy();
 			const { epoch } = runtime.journal.cursor(SESSION);
 
 			const continued = runtime.commands.continueSession({
@@ -119,6 +120,7 @@ describe("commands.continueSession", () => {
 				harnessSessionId: "claude-session",
 			});
 
+			expect(runtime.sessions.get(SESSION)?.closedAt).toBeNull();
 			expect(continued).toEqual({ sessionId: SESSION, epoch });
 			expect(runtime.live.get(SESSION)).not.toBeNull();
 			await Bun.sleep(0);

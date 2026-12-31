@@ -61,7 +61,8 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 	const cancellable = isMine && move.status === "pending" && !destination;
 	const cancel = () =>
 		abandon.mutate({ workspaceMoveId: move.id, error: MOVE_CANCELLED });
-	const stayed = move.chats.total - move.chats.ready;
+	const stayed =
+		move.chats.total - move.chats.ready + (move.chats.skipped ?? 0);
 	let label: ReactNode;
 	if (move.chatsOnly) {
 		label = inFlight ? (
@@ -80,7 +81,7 @@ export function WorkspaceMoveBanner({ workspaceId }: { workspaceId: string }) {
 	} else {
 		label = (
 			<Plural
-				value={move.chats.total - move.chats.ready}
+				value={stayed}
 				one="This workspace moved. Its # chat stayed here."
 				other="This workspace moved. Its # chats stayed here."
 			/>

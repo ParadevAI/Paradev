@@ -3,8 +3,8 @@
 // host-service event loop. Credential env is resolved in-process (it needs
 // the credential provider) and crosses as plain data.
 
-import { lstatSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { existsSync, lstatSync } from "node:fs";
+import { copyFile, mkdtemp, rm, stat, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { ParsedGitHubRemote } from "@superset/shared/github-remote";
@@ -908,6 +908,24 @@ export const gitDetectExternalWorktreesTask = defineWorkerTask<
 		}),
 });
 
+async function checkSnapshotState(git: ReturnType<typeof createUserSimpleGit>) {
+	const dir = (await git.revparse(["--absolute-git-dir"])).trim();
+	if (
+		[
+			"MERGE_HEAD",
+			"CHERRY_PICK_HEAD",
+			"REVERT_HEAD",
+			"rebase-apply",
+			"rebase-merge",
+			"sequencer",
+			"index.lock",
+		].some((file) => existsSync(join(dir, file)))
+	) {
+		throw new Error("Finish the Git operation before moving this workspace");
+	}
+	return dir;
+}
+
 const SNAPSHOT_COMMIT_MESSAGE = "Work in progress, moved to a cloud workspace";
 /** Used only when git has no identity of the user's own. */
 const SNAPSHOT_IDENTITY = {
@@ -930,6 +948,7 @@ export const gitSnapshotRemoteTask = defineWorkerTask<
 	type: "git/snapshotRemote",
 	handler: async ({ worktreePath, gitEnv }) => {
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
+		await checkSnapshotState(git);
 		const remotes = await git.getRemotes(false);
 		const remote =
 			remotes.find((entry) => entry.name === "origin")?.name ??
@@ -968,7 +987,15 @@ export const gitPushSnapshotTask = defineWorkerTask<
 	handler: async ({ worktreePath, remote, branch, gitEnv, aliasUrl }) => {
 		const scratch = await mkdtemp(join(tmpdir(), "superset-snapshot-"));
 		try {
-			const identity = await createUserSimpleGit(worktreePath, { env: gitEnv })
+			const source = createUserSimpleGit(worktreePath, { env: gitEnv });
+			const dir = await checkSnapshotState(source);
+			const repoIndex = join(dir, "index");
+			const index = join(scratch, "index");
+			const before = await stat(repoIndex);
+			const head = (await source.revparse(["HEAD"])).trim();
+			await copyFile(repoIndex, index);
+
+			const identity = await source
 				.raw(["var", "GIT_COMMITTER_IDENT"])
 				.then(() => ({}))
 				.catch(() => SNAPSHOT_IDENTITY);
@@ -976,13 +1003,53 @@ export const gitPushSnapshotTask = defineWorkerTask<
 				env: {
 					...gitEnv,
 					...identity,
-					GIT_INDEX_FILE: join(scratch, "index"),
+					GIT_INDEX_FILE: index,
 				},
 			});
-			const head = (await git.revparse(["HEAD"])).trim();
-			await git.raw(["read-tree", head]);
+			if (await git.raw(["ls-files", "-u", "-z"]))
+				throw new Error("Resolve Git conflicts before moving this workspace");
+			const staged = (await git.raw(["write-tree"])).trim();
+			await utimes(index, before.atime, Math.floor(before.mtimeMs / 1000));
 			await git.raw(["add", "-A"]);
 			const tree = (await git.raw(["write-tree"])).trim();
+			const changed = async (from: string, to: string, ...options: string[]) =>
+				(
+					await git.raw([
+						"diff-tree",
+						"-r",
+						"--no-renames",
+						...options,
+						"--name-only",
+						"-z",
+						from,
+						to,
+					])
+				)
+					.split("\0")
+					.filter(Boolean);
+			const stagedNames = new Set(await changed(head, staged));
+			const workingNames = await changed(staged, tree);
+			if (workingNames.some((name) => stagedNames.has(name)))
+				throw new Error(
+					"A file has both staged and unstaged changes. Commit or unstage it before moving.",
+				);
+			if (
+				(await changed(head, tree, "--diff-filter=d")).some(
+					(name) =>
+						/(^|\/)\.env(?:\.|$)/i.test(name) &&
+						!/\.env\.(example|sample|template)$/i.test(name),
+				)
+			)
+				throw new Error(
+					"The snapshot includes changes to an environment file. Review them before moving.",
+				);
+			const after = await stat(repoIndex);
+			if (
+				before.ino !== after.ino ||
+				before.mtimeMs !== after.mtimeMs ||
+				head !== (await source.revparse(["HEAD"])).trim()
+			)
+				throw new Error("Git changed while preparing the move. Try again.");
 			const headTree = (await git.revparse([`${head}^{tree}`])).trim();
 			const commit =
 				tree === headTree
@@ -997,15 +1064,17 @@ export const gitPushSnapshotTask = defineWorkerTask<
 								SNAPSHOT_COMMIT_MESSAGE,
 							])
 						).trim();
-			if (
-				aliasUrl &&
-				(
-					await git.raw(["remote", "get-url", "--push", "--all", remote])
-				).trim() !== aliasUrl
-			) {
+			await checkSnapshotState(source);
+			const urls = (
+				await git.raw(["remote", "get-url", "--push", "--all", remote])
+			)
+				.trim()
+				.split("\n");
+			if (urls.length !== 1 || !urls[0])
+				throw new Error("Moving a workspace needs exactly one push URL");
+			if (aliasUrl && urls[0] !== aliasUrl)
 				throw new Error("Snapshot push URL changed during the move");
-			}
-			await git.raw(["push", remote, `${commit}:refs/heads/${branch}`]);
+			await git.raw(["push", "--", urls[0], `${commit}:refs/heads/${branch}`]);
 			return { commit };
 		} finally {
 			await rm(scratch, { recursive: true, force: true });

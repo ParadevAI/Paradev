@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import { keepMoveAlive, moveInventory } from "@superset/shared/move-book";
 import { useCallback } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
@@ -48,13 +48,11 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 	return useCallback(
 		async ({
 			environment,
-			stopIfBusy = false,
 			onStage,
 			onBegun,
 			signal,
 		}: {
 			environment: { id: string; repositoryFullName: string | null };
-			stopIfBusy?: boolean;
 			onStage: (stage: MoveToCloudStage) => void;
 			onBegun?: (workspaceMoveId: string) => void;
 			signal?: AbortSignal;
@@ -109,7 +107,8 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 					moveSignal.throwIfAborted();
 					const prepared = await source.teleport.prepareWorkspace.mutate({
 						workspaceId: workspace.id,
-						stopIfBusy,
+						leaseTerminals: true,
+						expectedRepository: sourceRepository ?? undefined,
 						moveTerminals: true,
 					});
 					leaving.chats = prepared.chats.map((chat) => chat.chatSessionId);
@@ -136,6 +135,7 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 						branch: prepared.branch,
 						move: {
 							workspaceMoveId,
+							...moveInventory(prepared),
 							chatSessionIds: prepared.chats.map((chat) => chat.chatSessionId),
 						},
 					});

@@ -62,7 +62,19 @@ async function carryOut({
 			afterSeq = page.nextAfterSeq;
 		}
 		await host.teleport.importChat.mutate({ ...claimed, events });
-		await cloudTrpcClient.chatMove.complete.mutate({ moveId, attemptId });
+		await cloudTrpcClient.chatMove.complete
+			.mutate({ moveId, attemptId })
+			.catch(async (error: unknown) => {
+				const latest = await cloudTrpcClient.chatMove.latest
+					.query({ chatSessionId: claimed.chatSessionId })
+					.catch(() => null);
+				if (
+					latest?.id !== moveId ||
+					latest.status !== "ready" ||
+					latest.toWorkspaceId !== claimed.workspaceId
+				)
+					throw error;
+			});
 		started = {
 			workspaceId: claimed.workspaceId,
 			chatSessionId: claimed.chatSessionId,

@@ -57,14 +57,14 @@ class StoppableHarness extends FakeHarness {
 		this.emit({ kind: "session", session: { status: "idle" } });
 	}
 
-	startSubagent(): void {
+	startTask(kind: "subagent" | "process"): void {
 		this.emit({
 			kind: "session",
 			session: {
 				backgroundTasks: [
 					{
 						id: "task",
-						kind: "subagent",
+						kind,
 						name: "explore",
 						canStop: true,
 						startedAtMs: 1,
@@ -340,6 +340,7 @@ async function bring(
 	destination: Host,
 	chat: Chat,
 	workspaceId = destination.workspaceId,
+	cursor?: { epoch: string; seq: number },
 ): Promise<void> {
 	const bundle = uploaded.get(chat.chatSessionId);
 	if (!bundle) throw new Error("The chat was not uploaded");
@@ -350,8 +351,8 @@ async function bring(
 			harness: "claude-acp",
 			harnessSessionId: chat.harnessSessionId,
 			title: null,
-			epoch: "epoch",
-			lastSeq: 0,
+			epoch: cursor?.epoch ?? "epoch",
+			lastSeq: cursor?.seq ?? 0,
 		},
 		events: [],
 		bundle: { url: bundleUrl(chat.chatSessionId), ...bundle },
@@ -500,10 +501,30 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(promptsOf(source)).toHaveLength(1);
 	});
 
+	test("a dev server does not block a chat move", async () => {
+		const source = await createHost([NEVER_ENDS]);
+		const chat = await startChat(source);
+		source.harnesses[0]?.startTask("process");
+		await waitFor(
+			() =>
+				source.runtime.live.get(chat.chatSessionId)?.state.backgroundTasks?.[0]
+					?.kind === "process",
+		);
+		const result = await source.caller.prepareWorkspace({
+			workspaceId: source.workspaceId,
+			chatSessionIds: [chat.chatSessionId],
+			stopIfBusy: true,
+			turnGraceMs: 0,
+		});
+		expect(result.chats[0]?.chatSessionId).toBe(chat.chatSessionId);
+		expect(result.chats[0]?.snapshot.epoch).toBe(
+			source.runtime.journal.cursor(chat.chatSessionId).epoch,
+		);
+	});
 	test("subagents that are still at work after the grace time refuse the move", async () => {
 		const source = await createHost([NEVER_ENDS]);
 		const chat = await startChat(source);
-		source.harnesses[0]?.startSubagent();
+		source.harnesses[0]?.startTask("subagent");
 		await waitFor(
 			() =>
 				source.runtime.live.get(chat.chatSessionId)?.state.backgroundTasks
@@ -692,7 +713,9 @@ describe("a move of a workspace whose agent is in a turn", () => {
 			resumeStopped: true,
 			turnGraceMs: 0,
 		});
-		await bring(source, moves, other.workspaceId);
+		const cursor = prepared.chats[0]?.snapshot;
+		if (!cursor) throw new Error("Missing prepared chat revision");
+		await bring(source, moves, other.workspaceId, cursor);
 
 		expect(prepared.chats.map((chat) => chat.chatSessionId)).toEqual([
 			moves.chatSessionId,
@@ -730,8 +753,13 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		expect(source.runtime.live.get(moves.chatSessionId)).not.toBeNull();
 	});
 
-	test("a chat moves to another workspace of this computer with no relay and no sign-in to other computers", async () => {
+	test.each([
+		"ready",
+		"failed",
+		"reply lost",
+	] as const)("a same-computer chat move without a relay ends %s", async (outcome) => {
 		let chat: Chat | undefined;
+		let revision: { epoch: string; seq: number } | undefined;
 		const other = { workspaceId: "" };
 		const moveEnded = Promise.withResolvers<void>();
 		const source = await createHost([NEVER_ENDS], {
@@ -749,18 +777,26 @@ describe("a move of a workspace whose agent is in a turn", () => {
 					abandon: { mutate: async () => ({}) },
 					latest: { query: async () => ({ id: "move", status: "failed" }) },
 					attach: {
-						mutate: async () => ({
-							skipped: [],
-							moves: [
-								{ moveId: "chat-move", chatSessionId: chat?.chatSessionId },
-							],
-						}),
+						mutate: async ({
+							snapshots,
+						}: {
+							snapshots: { epoch: string; seq: number }[];
+						}) => {
+							revision = snapshots[0];
+							return {
+								skipped: [],
+								moves: [
+									{ moveId: "chat-move", chatSessionId: chat?.chatSessionId },
+								],
+							};
+						},
 					},
 				},
 				chatMove: {
 					claim: {
 						mutate: async () => {
-							if (!chat) throw new Error("No chat");
+							if (!chat || !revision)
+								throw new Error("Missing prepared chat revision");
 							const bundle = uploaded.get(chat.chatSessionId);
 							return {
 								workspaceId: other.workspaceId,
@@ -769,8 +805,8 @@ describe("a move of a workspace whose agent is in a turn", () => {
 									harness: "claude-acp",
 									harnessSessionId: chat.harnessSessionId,
 									title: null,
-									epoch: "epoch",
-									lastSeq: 0,
+									epoch: revision.epoch,
+									lastSeq: revision.seq,
 								},
 								bundle: { url: bundleUrl(chat.chatSessionId), ...bundle },
 							};
@@ -779,29 +815,66 @@ describe("a move of a workspace whose agent is in a turn", () => {
 					events: { query: async () => ({ events: [], nextAfterSeq: null }) },
 					complete: {
 						mutate: async () => {
+							if (outcome === "failed")
+								throw new Error("Ownership switch refused");
+							if (outcome === "ready") {
+								await source.caller.markMoved({
+									workspaceId: source.workspaceId,
+									chatSessionId: id,
+									destination: "computer",
+									toWorkspaceId: other.workspaceId,
+								});
+							}
 							moveEnded.resolve();
+							if (outcome === "reply lost")
+								throw new Error("Lost completion reply");
 							return {};
 						},
 					},
 					fail: {
 						mutate: async ({ error }: { error: string }) => {
-							moveEnded.reject(new Error(error));
+							if (outcome === "failed" && error === "Ownership switch refused")
+								moveEnded.resolve();
+							else moveEnded.reject(new Error(error));
 							return {};
 						},
 					},
-					latest: { query: async () => null },
+					latest: {
+						query: async () => ({
+							id: "chat-move",
+							status: outcome === "failed" ? "failed" : "ready",
+							toWorkspaceId: other.workspaceId,
+						}),
+					},
 				},
 			},
 		});
 		chat = await startChat(source);
 		other.workspaceId = (await addWorkspace(source)).workspaceId;
 
+		const id = chat.chatSessionId;
+		const live = source.runtime.live.get(id);
+		const cursor = source.runtime.journal.cursor(id);
 		await source.caller.moveChat({
 			workspaceId: source.workspaceId,
 			chatSessionId: chat.chatSessionId,
 			toWorkspaceId: other.workspaceId,
 		});
 		await moveEnded.promise;
+		if (outcome === "failed") {
+			expect(source.runtime.sessions.get(id)?.scopeId).toBe(source.workspaceId);
+			expect(source.runtime.journal.cursor(id)).toEqual(cursor);
+			expect(source.runtime.live.get(id)).toBe(live);
+			await source.caller.releaseChats({ chatSessionIds: [id] });
+			await expect(
+				source.caller.continueChat({ ...chat, workspaceId: other.workspaceId }),
+			).rejects.toThrow("not in this workspace");
+			return;
+		}
+		await waitFor(
+			() => source.runtime.sessions.get(id)?.scopeId === other.workspaceId,
+		);
+		expect(source.runtime.journal.cursor(id).epoch).toBe(cursor.epoch);
 
 		expect(
 			source.runtime.commands.getSession({ sessionId: chat.chatSessionId })

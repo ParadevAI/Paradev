@@ -160,6 +160,20 @@ export async function stopTerminalsForMove(
 			});
 			continue;
 		}
+		const latest = ctx.terminalAgentStore.get(terminal.terminalId);
+		if (
+			!latest ||
+			latest.endedAt ||
+			latest.agentSessionId !== terminal.harnessSessionId ||
+			(!terminal.busy && BUSY_EVENT_TYPES.has(latest.lastEventType))
+		) {
+			state.skipped.push({
+				terminalId: terminal.terminalId,
+				title: terminal.title,
+				reason: "failed",
+			});
+			continue;
+		}
 		// Disposed before the kill: the exit would otherwise make it a resume candidate here.
 		ctx.terminalAgentStore.markTerminalDisposed(terminal.terminalId);
 		const closed = await disposeSessionAndWait(

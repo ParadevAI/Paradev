@@ -68,6 +68,8 @@ export type WorkspaceMove = {
  * chat where it was.
  */
 export type ChatMove = {
+	sourceEpoch?: string;
+	sourceSeq?: number;
 	id: string;
 	workspaceMoveId: string;
 	sessionId: string;
@@ -99,11 +101,34 @@ export type NewChatMove = Pick<
 	| "toWorkspaceId"
 	| "toHostId"
 	| "sourceTurnSeq"
+	| "sourceEpoch"
+	| "sourceSeq"
 	| "transcriptId"
 	| "harnessSessionId"
 >;
 
-export type MoveChatCounts = { total: number; ready: number; failed: number };
+export type MoveChatCounts = {
+	total: number;
+	ready: number;
+	failed: number;
+	skipped?: number;
+};
+export type ChatSnapshot = { transcriptId: string; epoch: string; seq: number };
+export function moveInventory(prepared: {
+	chats: { chatSessionId: string; snapshot?: ChatSnapshot }[];
+	skipped?: { reason: string }[];
+}) {
+	const snapshots = prepared.chats.flatMap(({ chatSessionId, snapshot }) =>
+		snapshot ? [{ chatSessionId, ...snapshot }] : [],
+	);
+	const skippedCount =
+		prepared.skipped?.filter((chat) => chat.reason !== "not_started").length ??
+		0;
+	return {
+		...(snapshots.length ? { snapshots } : {}),
+		...(skippedCount ? { skippedCount } : {}),
+	};
+}
 
 export type MoveBookRequest =
 	| {
@@ -120,6 +145,7 @@ export type MoveBookRequest =
 			toWorkspaceId: string;
 			branch: string;
 			chats: NewChatMove[];
+			skippedCount?: number;
 	  }
 	| {
 			op: "abandon";

@@ -19,22 +19,6 @@ type MoveResult = {
 	movingTerminals: boolean;
 };
 
-function isAgentBusyError(error: unknown): boolean {
-	return (
-		error instanceof Error &&
-		"data" in error &&
-		(error.data as { code?: string } | undefined)?.code ===
-			"PRECONDITION_FAILED" &&
-		/wait for the agent to finish/i.test(error.message)
-	);
-}
-
-/**
- * Starts a move as soon as its destination is picked. A working agent is
- * only stopped after the move failed for it once and the person tried again
- * from the toast. Progress, cancel and retry live in the move toast. A cloud
- * move takes its machine size from the environment.
- */
 export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -53,22 +37,8 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		});
 
 	const failWith =
-		(
-			progress: WorkspaceMoveProgressHandle,
-			updateHint: string,
-			onBusy: () => void,
-		) =>
+		(progress: WorkspaceMoveProgressHandle, updateHint: string) =>
 		(error: unknown) => {
-			if (isAgentBusyError(error)) {
-				onBusy();
-				progress.fail(
-					t({
-						message:
-							"An agent here is still working. Try again to stop it and move.",
-					}),
-				);
-				return;
-			}
 			progress.fail(
 				isMissingProcedureError(error)
 					? updateHint
@@ -80,18 +50,16 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		id: string;
 		repositoryFullName: string | null;
 	}) => {
-		const start = (stopIfBusy: boolean) => {
-			let stopNextTime = false;
+		const start = () => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: t({ message: "the cloud" }),
 				toCloud: true,
 				sourceWorkspaceId: workspace.id,
-				retry: () => start(stopNextTime),
+				retry: start,
 			});
 			void moveWorkspaceToCloud({
 				environment,
-				stopIfBusy,
 				onStage: (stage) =>
 					progress.setStage(stage === "saving" ? "saving" : "creating"),
 				onBegun: progress.begun,
@@ -104,28 +72,23 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 						t({
 							message: "Update the host service on this device and try again.",
 						}),
-						() => {
-							stopNextTime = true;
-						},
 					),
 				);
 		};
-		start(false);
+		start();
 	};
 
 	const toComputer = (destination: { hostId: string; name: string | null }) => {
-		const start = (stopIfBusy: boolean) => {
-			let stopNextTime = false;
+		const start = () => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: destination.name ?? t({ message: "this device" }),
 				toCloud: false,
 				sourceWorkspaceId: workspace.id,
-				retry: () => start(stopNextTime),
+				retry: start,
 			});
 			void moveWorkspaceToComputer({
 				destination,
-				stopIfBusy,
 				onStage: progress.setStage,
 				onBegun: progress.begun,
 				signal: progress.signal,
@@ -138,13 +101,10 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 							message:
 								"Update the host service on both computers and try again.",
 						}),
-						() => {
-							stopNextTime = true;
-						},
 					),
 				);
 		};
-		start(false);
+		start();
 	};
 
 	return { toCloud, toComputer };

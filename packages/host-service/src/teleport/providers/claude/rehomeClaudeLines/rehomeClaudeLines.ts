@@ -21,26 +21,53 @@ export function rehomeClaudeLines(
 			}
 			if (!isRecord(entry)) return line;
 			let changed = false;
-			if (typeof entry.cwd === "string") {
-				const cwd = rebase(entry.cwd, from.cwd, to.cwd);
-				if (cwd !== entry.cwd) {
-					entry = { ...entry, cwd };
-					changed = true;
-				}
-			}
-			let text = changed ? JSON.stringify(entry) : line;
-			if (from.dir !== to.dir && text.includes(from.dir)) {
-				text = text.split(`${from.dir}/`).join(`${to.dir}/`);
-			}
-			return text;
+			const rewritten = JSON.stringify(entry, (key, value: unknown) => {
+				if (typeof value !== "string") return value;
+				const next =
+					key === "cwd"
+						? rebase(value, from.cwd, to.cwd)
+						: /^(file|path|file_path|outputPath|output_path)$/.test(key)
+							? rebase(value, from.dir, to.dir)
+							: rebaseOutput(value, from.dir, to.dir);
+				if (next !== value) changed = true;
+				return next;
+			});
+			return changed ? rewritten : line;
 		})
 		.join("\n");
 }
 
-function rebase(path: string, from: string, to: string): string {
+function separator(root: string) {
+	return root.includes("\\") ? "\\" : "/";
+}
+function rebase(path: string, from: string, to: string) {
 	if (path === from) return to;
-	if (path.startsWith(`${from}/`)) return to + path.slice(from.length);
-	return path;
+	const sep = separator(from);
+	if (!path.startsWith(from + sep)) return path;
+	return to + path.slice(from.length).split(sep).join(separator(to));
+}
+function rebaseOutput(text: string, from: string, to: string) {
+	if (from === to || !text.includes(from)) return text;
+	const sep = separator(from);
+	const prefix = from + sep;
+	return text
+		.split(prefix)
+		.map((part, i) => {
+			if (!i) return part;
+			if (
+				!part.startsWith(`tool-results${sep}`) &&
+				!part.includes(`${sep}tool-results${sep}`)
+			)
+				return prefix + part;
+			return (
+				to +
+				separator(to) +
+				part.replace(/^[^\s"'<>]+/, (path) =>
+					path.split(sep).join(separator(to)),
+				)
+			);
+		})
+		.join("");
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

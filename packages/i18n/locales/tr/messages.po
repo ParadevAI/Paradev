@@ -401,10 +401,6 @@ msgstr "{0, plural, one {# çalışma alanı çalıştır} other {# çalışma a
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# satır daha göster} other {# satır daha göster}}"
 
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Bu çalışma alanı taşındı. # sohbeti burada kaldı.} other {Bu çalışma alanı taşındı. # sohbeti burada kaldı.}}"
-
 #. placeholder {0}: resolved.length
 msgid "{0, plural, one {View # resolved comment} other {View # resolved comments}}"
 msgstr "{0, plural, one {# çözülen yorumu göster} other {# çözülen yorumu göster}}"
@@ -929,9 +925,6 @@ msgstr "{count, plural, other {# adım}}"
 msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
 msgstr "{count, plural, one {# terminal eski çalışma alanında kaldı.} other {# terminal eski çalışma alanında kaldı.}}"
 
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# terminal durdu ve yeniden başlatılamadı.} other {# terminal durdu ve yeniden başlatılamadı.}}"
-
 msgid "{count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{count, plural, one {# çalışma alanı} other {# çalışma alanı}}"
 
@@ -1316,12 +1309,6 @@ msgstr "{name}, {MAX_ATTACHMENT_MB} MB sınırını aşıyor"
 msgid "{name} is still working on this turn."
 msgstr "{name} bu tur üzerinde hâlâ çalışıyor."
 
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} değişmedi. Bir ajan çalışıyorduysa durdurulmuş olabilir."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} değişmedi. Bir ajan çalışıyorduysa durduruldu."
-
 msgid "{name} is waking up…"
 msgstr "{name} uyanıyor…"
 
@@ -1602,6 +1589,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomasyon başlatıldı} other {# otomasyon başlatıldı}}"
+
+msgid "{stayed, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
+msgstr "{stayed, plural, one {Bu çalışma alanı taşındı. # sohbeti burada kaldı.} other {Bu çalışma alanı taşındı. # sohbeti burada kaldı.}}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# alt ajan çalışıyor} other {# alt ajan çalışıyor}}"
@@ -3048,9 +3038,6 @@ msgstr "Tutar"
 
 msgid "An agent completes multi-file changes end to end."
 msgstr "Bir ajan, çok dosyalı değişiklikleri baştan sona tamamlar."
-
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar deneyin."
 
 msgid "An agent is watching"
 msgstr "Bir ajan izliyor"
@@ -4777,6 +4764,9 @@ msgstr "Kaynakları denetle"
 
 msgid "Check Resources"
 msgstr "Kaynakları denetle"
+
+msgid "Check these terminals on both devices before restarting them."
+msgstr "Yeniden başlatmadan önce bu terminalleri her iki cihazda da kontrol edin."
 
 msgid "Check your access under Settings > Security on that device."
 msgstr "O cihazda Ayarlar > Güvenlik bölümünden erişiminizi kontrol edin."
@@ -9154,9 +9144,6 @@ msgstr "Ultra'daki her şey"
 
 msgid "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisioning, IP restrictions, audit logs, a custom SLA, dedicated support, and custom contracts. Pricing is tailored to your organization. Get in touch and we'll scope something that fits."
 msgstr "Ultra'daki her şeye ek olarak özel bulut GB-saatleri, SSO ve SAML, SCIM sağlama, IP kısıtlamaları, denetim günlükleri, özel SLA, özel destek ve özel sözleşmeler. Fiyat kuruluşunuza göre belirlenir. Bize ulaşın, size uygun bir paket hazırlayalım."
-
-msgid "Everything moved."
-msgstr "Her şey taşındı."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "İlkellerin üzerine kurduğumuz her şey — Paradev özgünleri, ajan arayüzleri için"
@@ -13662,6 +13649,9 @@ msgstr "Çalışma alanı taşınıyor"
 
 msgid "Multi-select"
 msgstr "Çoklu seçim"
+
+msgid "Multiple projects match this repository on the destination device."
+msgstr "Hedef cihazda bu depoyla eşleşen birden fazla proje var."
 
 #. placeholder {0}: candidates.length
 msgid "Multiple projects use this repository ({0}). Choose the project in settings to set it up on this device."
