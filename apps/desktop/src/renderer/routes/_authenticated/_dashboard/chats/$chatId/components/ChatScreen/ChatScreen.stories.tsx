@@ -3,7 +3,12 @@ import type { ChatState } from "@superset/chats-core";
 import { ApiError } from "@superset/chats-sync";
 import type { ReactNode } from "react";
 import { DndProvider } from "react-dnd";
-import { getDispatchChord, type HotkeyId } from "renderer/hotkeys";
+import {
+	getDispatchChord,
+	type HotkeyId,
+	PLATFORM,
+	useHotkeyOverridesStore,
+} from "renderer/hotkeys";
 import { dragDropManager } from "renderer/lib/dnd";
 import { freezeTime } from "renderer/lib/storybook/freezeTime";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
@@ -364,11 +369,14 @@ export const LinkToAThreadThatIsGone: Story = {
 export const TaskInItsTab: Story = {
 	args: { chatId: "g-me" },
 	beforeEach: () => {
+		const { overrides } = useHotkeyOverridesStore.getState();
+		useHotkeyOverridesStore.setState({ overrides: {} });
 		taskActions.start.mockClear();
 		useThreadTabsStore.setState({
 			open: { [chatTabsKey(LOADED.meId, "g-me")]: [TASK_THREAD] },
 			active: { [chatTabsKey(LOADED.meId, "g-me")]: TASK_THREAD },
 		});
+		return () => useHotkeyOverridesStore.setState({ overrides });
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -416,7 +424,7 @@ export const TaskInItsTab: Story = {
 		await waitFor(() => expect(canvas.queryByRole("button", tab)).toBeNull());
 
 		(await panel()).getAllByRole("button")[0]?.focus();
-		pressHotkey("NEW_GROUP");
+		pressHotkey(PLATFORM === "mac" ? "NEW_CHAT" : "NEW_GROUP");
 		await canvas.findByRole("button", { name: "New thread", current: "page" });
 	},
 };

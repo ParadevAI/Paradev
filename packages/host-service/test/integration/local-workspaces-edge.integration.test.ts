@@ -757,10 +757,10 @@ describe("local workspaces: sessions and sandbox seed", () => {
 			.run();
 		runSandboxSelfSeed(host.db, identity, agentDir);
 		expect(readPrimaryProject()).toMatchObject(repoIdentity);
-		// A sandbox's only workspace can still be retired record-only.
-		const preview = await host.trpc.workspaceCleanup.inspect.query({
-			workspaceId: identity.workspaceId,
-		});
-		expect(preview.sharesProjectCheckout).toBe(true);
+		await expect(
+			host.trpc.workspaceCleanup.inspect.query({
+				workspaceId: identity.workspaceId,
+			}),
+		).rejects.toMatchObject({ data: { code: "FORBIDDEN" } });
 	});
 });

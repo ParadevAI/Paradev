@@ -62,7 +62,10 @@ export function CloudWorkspaceFilesGoneState({
 					{t({ message: `Start a new workspace from ${branch}` })}
 				</Text>
 			</Button>
-			<ArchiveWorkspaceButton workspaceId={cloud.id} />
+			<ArchiveWorkspaceButton
+				workspaceId={cloud.id}
+				ownerId={cloud.createdByUserId}
+			/>
 		</Frame>
 	);
 }

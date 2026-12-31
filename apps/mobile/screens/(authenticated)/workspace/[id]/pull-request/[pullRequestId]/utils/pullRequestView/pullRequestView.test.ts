@@ -6,6 +6,7 @@ const state = {
 	isLoading: false,
 	access: null,
 	pullNumber: 1,
+	hasNoRepo: false,
 };
 
 test("a failed poll keeps the loaded pull request", () => {
@@ -22,4 +23,10 @@ test("GitHub refusing access replaces what was loaded", () => {
 	expect(
 		pullRequestView({ ...state, hasDetail: true, access: "no-access" }),
 	).toBe("no-access");
+});
+
+test("a project that is not on GitHub has no pull request to try again for", () => {
+	const noRepo = { ...state, hasNoRepo: true };
+	expect(pullRequestView(noRepo)).toBe("gone");
+	expect(pullRequestView({ ...noRepo, isLoading: true })).toBe("loading");
 });

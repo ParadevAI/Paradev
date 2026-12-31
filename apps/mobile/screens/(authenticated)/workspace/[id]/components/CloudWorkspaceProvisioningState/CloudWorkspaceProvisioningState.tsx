@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
+import { useSession } from "@/lib/auth/client";
 import { useDelayElapsed } from "../../hooks/useDelayElapsed";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
@@ -34,7 +35,7 @@ export function CloudWorkspaceProvisioningState({
 	wakeFailed = false,
 	onRetry,
 	retrying = false,
-	quiet = false,
+	waitLabel,
 }: {
 	cloud: CloudWorkspaceRow;
 	/** The sandbox couldn't be woken or didn't answer; attempts continue. */
@@ -42,7 +43,7 @@ export function CloudWorkspaceProvisioningState({
 	wakeFailed?: boolean;
 	onRetry: () => void;
 	retrying?: boolean;
-	quiet?: boolean;
+	waitLabel?: string;
 }) {
 	const stuck = useDelayElapsed(true, STUCK_AFTER_MS);
 
@@ -66,12 +67,14 @@ export function CloudWorkspaceProvisioningState({
 				retrying={retrying}
 			/>
 		);
-	return <WorkspaceWaitState quiet={quiet} />;
+	return <WorkspaceWaitState label={waitLabel} />;
 }
 
 function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 	const { t } = useLingui();
 	const { formatCompactRelativeTime } = useFormat();
+	const { data: viewer } = useSession();
+	const viewerId = viewer?.user.id;
 	const { unarchive } = useCloudWorkspaceActions();
 
 	return (
@@ -86,18 +89,23 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 						: t({ message: "Archived" })
 				}
 			/>
-			<Button
-				onPress={() =>
-					void unarchive(cloud.id).catch(() =>
-						Alert.alert(t({ message: "Unarchive failed" })),
-					)
-				}
-			>
-				<Icon as={ArchiveRestore} className="text-primary-foreground size-4" />
-				<Text>
-					<Trans>Unarchive</Trans>
-				</Text>
-			</Button>
+			{viewerId && viewerId === cloud.createdByUserId && (
+				<Button
+					onPress={() =>
+						void unarchive(cloud.id).catch(() =>
+							Alert.alert(t({ message: "Unarchive failed" })),
+						)
+					}
+				>
+					<Icon
+						as={ArchiveRestore}
+						className="text-primary-foreground size-4"
+					/>
+					<Text>
+						<Trans>Unarchive</Trans>
+					</Text>
+				</Button>
+			)}
 		</Frame>
 	);
 }
@@ -109,6 +117,8 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
  */
 function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 	const { t } = useLingui();
+	const { data: viewer } = useSession();
+	const isOwner = !!viewer?.user.id && viewer.user.id === cloud.createdByUserId;
 
 	return (
 		<Frame icon={AlertCircle} iconClassName="text-destructive">
@@ -120,9 +130,16 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 			/>
 			<BranchLine branch={cloud.branch} />
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				<Trans>Nothing is running. Archive it and create a new one.</Trans>
+				{isOwner ? (
+					<Trans>Nothing is running. Archive it and create a new one.</Trans>
+				) : (
+					<Trans>Ask the owner to archive this workspace.</Trans>
+				)}
 			</Text>
-			<ArchiveWorkspaceButton workspaceId={cloud.id} />
+			<ArchiveWorkspaceButton
+				workspaceId={cloud.id}
+				ownerId={cloud.createdByUserId}
+			/>
 		</Frame>
 	);
 }
@@ -141,6 +158,8 @@ function CloudWorkspaceUnreachableState({
 	retrying: boolean;
 }) {
 	const { t } = useLingui();
+	const { data: viewer } = useSession();
+	const isOwner = !!viewer?.user.id && viewer.user.id === cloud.createdByUserId;
 
 	return (
 		<Frame icon={AlertCircle} iconClassName="text-destructive">
@@ -150,9 +169,13 @@ function CloudWorkspaceUnreachableState({
 			/>
 			<BranchLine branch={cloud.branch} />
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				<Trans>
-					Still trying. If it keeps failing, archive it and create a new one.
-				</Trans>
+				{isOwner ? (
+					<Trans>
+						Still trying. If it keeps failing, archive it and create a new one.
+					</Trans>
+				) : (
+					<Trans>Ask the owner to archive this workspace.</Trans>
+				)}
 			</Text>
 			<View className="flex-row gap-2">
 				<Button
@@ -166,7 +189,10 @@ function CloudWorkspaceUnreachableState({
 						<Trans>Try again</Trans>
 					</Text>
 				</Button>
-				<ArchiveWorkspaceButton workspaceId={cloud.id} />
+				<ArchiveWorkspaceButton
+					workspaceId={cloud.id}
+					ownerId={cloud.createdByUserId}
+				/>
 			</View>
 		</Frame>
 	);

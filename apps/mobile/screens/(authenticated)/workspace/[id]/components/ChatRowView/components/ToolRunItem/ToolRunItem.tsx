@@ -13,13 +13,14 @@ export function ToolRunItem({ items }: { items: ToolCall[] }) {
 	return (
 		<ToolCallRow
 			icon={ListChecks}
+			statusNode={failed ? <ToolStatusLabel status="failed" /> : null}
 			title={
-				<>
-					<Text className="text-muted-foreground text-xs">
-						<Plural value={count} one="# step" other="# steps" />
-					</Text>
-					{failed ? <ToolStatusLabel status="failed" /> : null}
-				</>
+				<Text
+					className="min-w-0 shrink text-muted-foreground text-xs"
+					numberOfLines={1}
+				>
+					<Plural value={count} one="# step" other="# steps" />
+				</Text>
 			}
 		>
 			<View className="gap-0.5 pl-2">

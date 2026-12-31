@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paradev Teleport"
+  short_description: "Move a workspace and its chats to the cloud or another computer"
+  default_prompt: "Use $paradev-teleport to move this workspace to the cloud."

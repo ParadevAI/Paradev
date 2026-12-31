@@ -27,6 +27,7 @@ import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgen
 import { useLaunchSession } from "../hooks/useLaunchSession";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
+import { listEndedChats } from "./utils/listEndedChats";
 
 /**
  * Bottom sheet for + when no agents are cached, and for "Resume a chat" — the
@@ -55,23 +56,7 @@ export function NewSessionSheet() {
 		enabled: !!hostUrl && !!workspace,
 		queryFn: async () => {
 			if (!hostUrl || !workspace) return [];
-			const rows = await getChatTransport(hostUrl).listSessions({
-				workspaceId: workspace.id,
-				limit: 20,
-			});
-			const running = new Set(
-				rows.flatMap((row) =>
-					row.live && row.harnessSessionId ? [row.harnessSessionId] : [],
-				),
-			);
-			return rows
-				.filter(
-					(row) =>
-						row.live === false &&
-						row.harnessSessionId &&
-						!running.has(row.harnessSessionId),
-				)
-				.slice(0, 5);
+			return listEndedChats(getChatTransport(hostUrl), workspace.id);
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];

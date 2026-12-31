@@ -59,13 +59,18 @@ function splitSections(items: readonly HomeListItem[]): Section[] {
 	return sections;
 }
 
-function sectionKeys(section: Section): string[] {
-	const { header } = section;
-	if (!header || header.projectId === NO_PROJECT_SECTION_ID) return ["none"];
+/** The keys one place's project merges under, the GitHub repository first. */
+export function projectKeys(header: ProjectHeader): string[] {
 	const place = header.cloud ? "cloud" : "project";
 	const keys = [`${place}:${header.projectId}`];
 	if (header.repo) keys.unshift(`repo:${header.repo}`);
 	return keys;
+}
+
+function sectionKeys(section: Section): string[] {
+	const { header } = section;
+	if (!header || header.projectId === NO_PROJECT_SECTION_ID) return ["none"];
+	return projectKeys(header);
 }
 
 function childrenOf(body: readonly HomeListItem[], options: MergeOptions) {

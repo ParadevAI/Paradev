@@ -1,5 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { toolCallCommand } from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -13,7 +14,6 @@ import { cn } from "@superset/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";
-import { toolCallCommand } from "../../utils/shellIntent";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
@@ -79,6 +79,9 @@ export function ApprovalRow({
 			(terminal?.command.trim() ? terminal.command : undefined))
 		: undefined;
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
+	const detail = item.detail?.length
+		? item.detail
+		: tool?.content.filter((entry) => entry.type === "diff");
 	const actions =
 		options.length > 0 ? (
 			<OptionButtons
@@ -190,8 +193,10 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && item.detail && (
-				<ToolContentList itemId={item.id} items={item.detail} />
+			{pending && detail && detail.length > 0 && (
+				<div className="max-h-96 min-w-0 overflow-y-auto">
+					<ToolContentList itemId={item.id} items={detail} />
+				</div>
 			)}
 			{pending && actions}
 		</div>

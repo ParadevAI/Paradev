@@ -11,6 +11,7 @@ import { ApprovalRow } from "./ApprovalRow";
 import {
 	ACP_OPTIONS,
 	approval,
+	editCall,
 	LONG_COMMAND,
 	LONG_TITLE,
 	RISKY_COMMAND,
@@ -235,6 +236,19 @@ export const PendingWithDetail: Story = {
 				},
 			],
 		}),
+	},
+};
+
+export const PendingEditShowsTheDiff: Story = {
+	args: {
+		item: approval({ title: "Write slugify.ts", options: ACP_OPTIONS }),
+		target: editCall(),
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() =>
+			expect(canvasElement.textContent).toContain("slugify.ts"),
+		);
+		await expect(canvasElement.querySelector("diffs-container")).not.toBeNull();
 	},
 };
 

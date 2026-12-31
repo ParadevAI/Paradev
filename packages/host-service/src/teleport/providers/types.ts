@@ -11,9 +11,34 @@ export type BundleManifest = {
 	sourceDir: string;
 	/** The chat's permission mode and model, which its history does not carry. */
 	selections?: { modeId?: string; modelId?: string };
+	/** The agent was in a turn when the move started, and the mover asked that it go on at the destination. */
+	continuation?: ChatContinuation;
 };
 
+export type ChatContinuation = {
+	/** The move stopped the turn; without it the turn ended on its own. */
+	cut?: true;
+	/** What is left to do, as the agent that asked for the move wrote it. */
+	note?: string;
+	/** Only the chat moved, into a workspace that existed: the files it worked on did not come. */
+	chatOnly?: true;
+};
+
+export const MAX_CONTINUATION_NOTE_LENGTH = 20_000;
+
 const MAX_SELECTION_LENGTH = 200;
+
+function continuationOf(value: unknown): ChatContinuation | undefined {
+	if (typeof value !== "object" || value === null) return undefined;
+	const { cut, note, chatOnly } = value as Record<string, unknown>;
+	return {
+		...(cut === true ? { cut: true as const } : {}),
+		...(chatOnly === true ? { chatOnly: true as const } : {}),
+		...(typeof note === "string" && note.trim()
+			? { note: note.slice(0, MAX_CONTINUATION_NOTE_LENGTH) }
+			: {}),
+	};
+}
 
 function selectionValue(value: unknown): string | undefined {
 	return typeof value === "string" &&
@@ -51,6 +76,7 @@ export function parseBundleManifest(value: unknown): BundleManifest | null {
 			: {};
 	const modeId = selectionValue(selections.modeId);
 	const modelId = selectionValue(selections.modelId);
+	const continuation = continuationOf(manifest.continuation);
 	return {
 		version: 1,
 		harnessSessionId: manifest.harnessSessionId,
@@ -64,6 +90,7 @@ export function parseBundleManifest(value: unknown): BundleManifest | null {
 					},
 				}
 			: {}),
+		...(continuation ? { continuation } : {}),
 	};
 }
 

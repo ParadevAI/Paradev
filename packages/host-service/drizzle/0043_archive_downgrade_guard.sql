@@ -1,0 +1,1 @@
+ALTER TABLE `host_settings` ADD `legacy_archive_retention_floor_hours` integer;

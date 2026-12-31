@@ -17,9 +17,12 @@ export function pullRequestView(state: {
 	isLoading: boolean;
 	access: ReturnType<typeof githubAccessFailure>;
 	pullNumber: number | null;
+	/** The workspace's project answered and is not on GitHub. */
+	hasNoRepo: boolean;
 }): PullRequestView {
 	if (state.pullNumber === null) return "gone";
 	if (state.access) return state.access;
 	if (state.hasDetail) return "content";
-	return state.isLoading ? "loading" : "failed";
+	if (state.isLoading) return "loading";
+	return state.hasNoRepo ? "gone" : "failed";
 }

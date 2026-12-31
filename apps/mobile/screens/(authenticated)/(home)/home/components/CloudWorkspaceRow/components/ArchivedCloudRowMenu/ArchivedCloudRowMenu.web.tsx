@@ -15,6 +15,7 @@ import type { ArchivedCloudRowMenuProps } from "./ArchivedCloudRowMenu.types";
 
 export function ArchivedCloudRowMenu({
 	row,
+	isMine,
 	cache,
 	onCopied,
 	children,
@@ -32,16 +33,20 @@ export function ArchivedCloudRowMenu({
 		<ContextMenu>
 			<ContextMenuTrigger>{children}</ContextMenuTrigger>
 			<ContextMenuContent className="w-52">
-				<ContextMenuItem
-					onPress={() =>
-						void unarchive(row.id).catch(() =>
-							Alert.alert(t({ message: "Unarchive failed" })),
-						)
-					}
-				>
-					<Text>{t({ message: "Unarchive" })}</Text>
-				</ContextMenuItem>
-				<ContextMenuSeparator />
+				{isMine && (
+					<>
+						<ContextMenuItem
+							onPress={() =>
+								void unarchive(row.id).catch(() =>
+									Alert.alert(t({ message: "Unarchive failed" })),
+								)
+							}
+						>
+							<Text>{t({ message: "Unarchive" })}</Text>
+						</ContextMenuItem>
+						<ContextMenuSeparator />
+					</>
+				)}
 				<ContextMenuItem onPress={copyId}>
 					<Text>{t({ message: "Copy ID" })}</Text>
 				</ContextMenuItem>

@@ -829,6 +829,58 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	for (const recovery of ["reconnect", "resync"] as const) {
+		test(`asks again on a ${recovery} for a body whose retries all failed`, async () => {
+			const stack = await startStack();
+			let offline = true;
+			let failed = 0;
+			const omitted = withOmittedTool(stack.transport);
+			const transport = new Proxy(omitted, {
+				get: (target, prop, receiver) =>
+					prop === "getItemBodies"
+						? (input: { sessionId: string; itemIds: string[] }) => {
+								if (!offline) return target.getItemBodies(input);
+								failed += 1;
+								return Promise.reject(new Error("offline"));
+							}
+						: Reflect.get(target, prop, receiver),
+			});
+			const manual = createManualWait();
+			const client = stack.makeClient({ transport, wait: manual.wait });
+			const view = render(<Probe client={client} wait={manual.wait} />);
+			await domWaitFor(() => expect(session().connection).toBe("open"));
+
+			act(() => session().requestItemBodies(["tool-1"]));
+			await domWaitFor(() => {
+				act(() => manual.flush());
+				expect(failed).toBe(3);
+			});
+			offline = false;
+			if (recovery === "reconnect") {
+				act(() => stack.server.openConnections()[0]?.drop());
+				act(() => manual.flush());
+			} else {
+				act(() => {
+					stack.runtime.subscriptions.publish({
+						v: 1,
+						sessionId: stack.sessionId,
+						ts: Date.now(),
+						reset: { reason: "journal_missing" },
+					});
+				});
+			}
+			await domWaitFor(() => {
+				const tool = session().snapshot.items.get("tool-1")?.item as
+					| ToolCall
+					| undefined;
+				expect(tool?.content).toEqual([{ type: "text", text: "a\nb" }]);
+			});
+			view.unmount();
+			client.close();
+			await stack.runtime.dispose();
+		});
+	}
+
 	test("auto-resyncs through getItems when the stream resets", async () => {
 		const stack = await startStack();
 		let getItemsCalls = 0;

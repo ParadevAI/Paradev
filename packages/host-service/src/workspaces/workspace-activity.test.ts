@@ -55,6 +55,7 @@ function setup(options: { initialActivityAt?: number | null } = {}) {
 		{ db, eventBus },
 		{
 			id: WORKSPACE_ID,
+			createdByUserId: "owner",
 			projectId: null,
 			worktreePath: `/tmp/${WORKSPACE_ID}`,
 			branch: "feature",
@@ -171,7 +172,11 @@ describe("touchLocalWorkspaceActivity", () => {
 
 	it("still touches a workspace the user archived", () => {
 		const { db, eventBus, messages } = setup({ initialActivityAt: null });
-		archiveLocalWorkspace({ db, eventBus }, WORKSPACE_ID, "sidebar");
+		archiveLocalWorkspace(
+			{ db, eventBus, userId: "owner" },
+			WORKSPACE_ID,
+			"sidebar",
+		);
 		messages.length = 0;
 
 		expect(

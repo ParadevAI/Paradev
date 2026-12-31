@@ -69,9 +69,10 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	return {
 		state,
 		isMine:
-			cloudWorkspace !== undefined &&
-			session?.user?.id !== undefined &&
-			cloudWorkspace.createdBy?.userId === session.user.id,
+			!!session?.user.id &&
+			(cloudWorkspace
+				? cloudWorkspace.createdBy?.userId
+				: workspace.createdByUserId) === session.user.id,
 		togglePin: () =>
 			setWorkspacePinned(workspaceId, workspace.projectId, !isPinned),
 		markTerminalsSeen: () => {

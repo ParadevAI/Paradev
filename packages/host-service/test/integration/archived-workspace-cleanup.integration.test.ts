@@ -10,7 +10,6 @@ import {
 	isArchivedWorkspaceCleanupDue,
 	runArchivedWorkspaceCleanup,
 	selectExpiredArchivedWorkspaces,
-	storedValueToRetentionHours,
 } from "../../src/runtime/archived-workspace-cleanup";
 import { startArchivedWorkspaceStop } from "../../src/runtime/archived-workspace-stop/archived-workspace-stop";
 import { archivedWorkspaceRetentionRouter } from "../../src/trpc/router/settings/archived-workspace-retention";
@@ -61,17 +60,6 @@ test("a 1 hour or 1 day retention deletes at exactly its cutoff", () => {
 	expect(
 		selectExpiredArchivedWorkspaces(rows, NOW, 24).map((row) => row.id),
 	).toEqual(["day-edge"]);
-});
-
-test("reads the stored value: days, -1 for 1 hour, and the 1 day default for unknown values", () => {
-	expect(storedValueToRetentionHours(null)).toBe(24);
-	expect(storedValueToRetentionHours(0)).toBe(0);
-	expect(storedValueToRetentionHours(-1)).toBe(1);
-	expect(storedValueToRetentionHours(1)).toBe(24);
-	expect(storedValueToRetentionHours(3)).toBe(72);
-	expect(storedValueToRetentionHours(7)).toBe(168);
-	expect(storedValueToRetentionHours(5)).toBe(24);
-	expect(storedValueToRetentionHours(-2)).toBe(24);
 });
 
 test("a retention of an hour or less runs cleanup every tick, longer ones hourly", () => {
@@ -127,7 +115,8 @@ describe("runArchivedWorkspaceCleanup", () => {
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
 				now,
-				prepare: async (_ctx, id) => !kept.includes(id),
+				prepare: async (_ctx, id) =>
+					kept.includes(id) ? "nested-repository" : "ready",
 				destroy: async (_ctx, input) => {
 					inputs.push(input);
 					return undefined as never;
@@ -167,6 +156,18 @@ describe("runArchivedWorkspaceCleanup", () => {
 		expect(await run([expired])).toEqual([]);
 	});
 
+	test("reports only the latest skipped archives with their original archive time", async () => {
+		const archivedAt = NOW - 4 * DAY_MS;
+		const id = seedArchived("nested", archivedAt, "user");
+		const retention = scenario.host.trpc.settings.archivedWorkspaceRetention;
+		await run([id]);
+		expect((await retention.get.query()).skipped).toEqual([
+			{ id, archivedAt, reason: "nested-repository" },
+		]);
+		await run();
+		expect((await retention.get.query()).skipped).toBeUndefined();
+	});
+
 	test("an upgrade keeps the old deadline for existing archives until the user sets retention", async () => {
 		const old = seedArchived("before", NOW - 36 * HOUR_MS, "user");
 		const recent = seedArchived("after", NOW - 25 * HOUR_MS, "user");
@@ -188,19 +189,13 @@ describe("runArchivedWorkspaceCleanup", () => {
 		const caller = archivedWorkspaceRetentionRouter.createCaller({
 			db,
 			isAuthenticated: true,
+			userId: "owner",
 		} as unknown as HostServiceContext);
 		expect((await caller.get()).overrides).toEqual([
 			{ id: old, archivedAt: NOW - 36 * HOUR_MS, hours: 72 },
 		]);
 		expect(await run()).toEqual([recent]);
-		scenario.host.db
-			.insert(hostSettings)
-			.values({ id: 1, archivedWorkspaceRetentionDays: 1 })
-			.onConflictDoUpdate({
-				target: hostSettings.id,
-				set: { archivedWorkspaceRetentionDays: 1 },
-			})
-			.run();
+		await caller.set({ hours: 24 });
 		expect((await run()).sort()).toEqual([old, recent].sort());
 	});
 
@@ -215,21 +210,17 @@ describe("runArchivedWorkspaceCleanup", () => {
 		delay,
 	}) => {
 		const db = scenario.host.db;
-		db.insert(hostSettings)
-			.values({ id: 1, archivedWorkspaceRetentionDays: stored })
-			.onConflictDoUpdate({
-				target: hostSettings.id,
-				set: { archivedWorkspaceRetentionDays: stored },
-			})
-			.run();
 		const caller = archivedWorkspaceRetentionRouter.createCaller({
 			db,
 			isAuthenticated: true,
+			userId: "owner",
 		} as unknown as HostServiceContext);
+		if (stored !== null) await caller.set({ days: stored as 0 | 3 | 7 });
 		expect((await caller.get()).hours).toBe(hours);
 		const row = archiveLocalWorkspace(
 			{
 				db: scenario.host.db,
+				userId: "owner",
 				eventBus: {
 					broadcastWorkspaceChanged: () => {},
 					broadcastWorkspaceDeletionCommitted: () => {},
@@ -241,6 +232,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 		);
 		if (!row?.archivedAt) throw new Error("Archive failed");
 		expect(await caller.get()).toEqual({
+			userId: "owner",
 			days: stored ?? 0,
 			hours,
 			overrides: [],
@@ -249,18 +241,13 @@ describe("runArchivedWorkspaceCleanup", () => {
 		expect(await run([], row.archivedAt + delay)).toEqual([
 			scenario.workspaceId,
 		]);
-		expect(
-			db
-				.select({ days: hostSettings.archivedWorkspaceRetentionDays })
-				.from(hostSettings)
-				.get()?.days,
-		).toBe(stored);
 	});
 
 	test("a longer setting saved during preparation stops a retention delete", async () => {
 		const { host, workspaceId } = scenario;
 		const ctx = {
 			db: host.db,
+			userId: "owner",
 			eventBus: host.eventBus,
 			api: host.api,
 		} as HostServiceContext;
@@ -272,7 +259,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 				await host.trpc.settings.archivedWorkspaceRetention.set.mutate({
 					days: 7,
 				});
-				return true;
+				return "ready";
 			},
 		});
 		expect(
@@ -329,43 +316,80 @@ describe("runArchivedWorkspaceCleanup", () => {
 		).toBe("user");
 	});
 
-	test("keeps archives for the host's retention setting", async () => {
+	test("startup protects a downgrade even before a personal preference is saved", async () => {
+		const { db, trpc } = scenario.host;
+		const settings = () => db.select().from(hostSettings).get();
+		expect(settings()?.archivedWorkspaceRetentionDays).toBe(7);
+		expect(
+			(await trpc.settings.archivedWorkspaceRetention.get.query()).hours,
+		).toBe(24);
+	});
+	test("a downgrade cannot shorten retention and a deliberate seven-day choice survives", async () => {
+		const { db, trpc } = scenario.host;
+		const writeLegacy = (days: number) =>
+			db
+				.update(hostSettings)
+				.set({ archivedWorkspaceRetentionDays: days })
+				.run();
+		await trpc.settings.archivedWorkspaceRetention.set.mutate({ hours: 1 });
+		const other = archivedWorkspaceRetentionRouter.createCaller({
+			db,
+			isAuthenticated: true,
+			userId: "other",
+		} as HostServiceContext);
+		expect((await other.get()).hours).toBe(24);
+		expect(() => writeLegacy(0)).toThrow();
+		writeLegacy(7);
+		expect((await other.get()).hours).toBe(168);
+		expect(
+			(await trpc.settings.archivedWorkspaceRetention.get.query()).hours,
+		).toBe(1);
+	});
+	test("keeps archives for the owner's retention setting", async () => {
 		seedArchived("two-days", NOW - 2 * DAY_MS, "user");
 		const fiveDaysOld = seedArchived("five-days", NOW - 5 * DAY_MS, "user");
-		scenario.host.db
-			.insert(hostSettings)
-			.values({ id: 1, archivedWorkspaceRetentionDays: 7 })
-			.onConflictDoUpdate({
-				target: hostSettings.id,
-				set: { archivedWorkspaceRetentionDays: 7 },
-			})
-			.run();
+		const retention = scenario.host.trpc.settings.archivedWorkspaceRetention;
+		await retention.set.mutate({ days: 7 });
 		expect(await run()).toEqual([]);
-
-		scenario.host.db
-			.update(hostSettings)
-			.set({ archivedWorkspaceRetentionDays: 3 })
-			.run();
+		await retention.set.mutate({ days: 3 });
 		expect(await run()).toEqual([fiveDaysOld]);
 	});
 
-	test("keeps archives 1 hour or 1 day for the stored -1 and 1", async () => {
-		const twoHoursOld = seedArchived("two-hours", NOW - 2 * HOUR_MS, "user");
-		const halfDayOld = seedArchived("half-day", NOW - 12 * HOUR_MS, "user");
-		scenario.host.db
-			.insert(hostSettings)
-			.values({ id: 1, archivedWorkspaceRetentionDays: 1 })
-			.onConflictDoUpdate({
-				target: hostSettings.id,
-				set: { archivedWorkspaceRetentionDays: 1 },
-			})
+	test("uses each creator's limit and never selects unknown owners", async () => {
+		const mine = seedArchived("mine", NOW - 2 * HOUR_MS, "user");
+		const theirs = seedArchived("theirs", NOW - 2 * HOUR_MS, "user");
+		const unknown = seedArchived("unknown", NOW - 20 * DAY_MS, "user");
+		const { db, trpc } = scenario.host;
+		db.update(workspaces)
+			.set({ createdByUserId: "teammate" })
+			.where(eq(workspaces.id, theirs))
 			.run();
-		expect(await run()).toEqual([]);
-
-		scenario.host.db
-			.update(hostSettings)
-			.set({ archivedWorkspaceRetentionDays: -1 })
+		db.update(workspaces)
+			.set({ createdByUserId: null })
+			.where(eq(workspaces.id, unknown))
 			.run();
-		expect((await run()).sort()).toEqual([twoHoursOld, halfDayOld].sort());
+		const teammate = archivedWorkspaceRetentionRouter.createCaller({
+			db,
+			isAuthenticated: true,
+			userId: "teammate",
+		} as HostServiceContext);
+		await trpc.settings.archivedWorkspaceRetention.set.mutate({ hours: 1 });
+		await teammate.set({ days: 7 });
+		expect(await run()).toEqual([mine]);
+		await run([mine]);
+		expect((await teammate.get()).skipped).toBeUndefined();
+		expect(
+			(await trpc.settings.archivedWorkspaceRetention.get.query()).skipped?.[0]
+				?.id,
+		).toBe(mine);
+		await expect(
+			trpc.workspaceCleanup.destroy.mutate({
+				workspaceId: theirs,
+				force: true,
+			}),
+		).rejects.toMatchObject({ data: { code: "FORBIDDEN" } });
+		await expect(
+			trpc.workspaces.restore.mutate({ workspaceId: theirs }),
+		).rejects.toMatchObject({ data: { code: "FORBIDDEN" } });
 	});
 });

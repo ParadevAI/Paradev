@@ -1,5 +1,13 @@
 import { useRef } from "react";
-import { useHotkey } from "renderer/hotkeys";
+import { HOTKEYS, PLATFORM, useBinding, useHotkey } from "renderer/hotkeys";
+
+export function useNewThreadHotkey() {
+	const chat = useBinding("NEW_CHAT");
+	const terminal = useBinding("NEW_GROUP");
+	return PLATFORM === "mac" && chat && terminal === HOTKEYS.NEW_GROUP.key
+		? "NEW_CHAT"
+		: "NEW_GROUP";
+}
 
 interface UseThreadShortcutsOptions {
 	/** False while the server has no threads. The keys that close still work. */
@@ -55,7 +63,7 @@ export function useThreadShortcuts({
 		};
 	const closeOptions = { ...options, enabled: !!onClose };
 
-	useHotkey("NEW_GROUP", onNew, options);
+	useHotkey(useNewThreadHotkey(), onNew, options);
 	useHotkey("CLOSE_PANE", closing(onClose), closeOptions);
 	useHotkey("CLOSE_TERMINAL", closing(onClose), closeOptions);
 	useHotkey("CLOSE_TAB", closing(onCloseTab), {

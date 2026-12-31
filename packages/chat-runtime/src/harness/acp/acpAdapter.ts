@@ -81,6 +81,12 @@ import {
 	isSubagentControlCall,
 	isTerminalAirState,
 } from "./air";
+import {
+	type ApprovalOption,
+	isApprovalOptionKind,
+	kindFromLabel,
+	pickApprovalOption,
+} from "./approvalOption";
 import { type AcpImageSource, imageSourceOf } from "./imageBlocks";
 import { imageDimensions } from "./imageDimensions";
 import { mapToolBody } from "./itemMapping";
@@ -278,10 +284,11 @@ const QUESTION_FIELD_ID = "answer";
 const SHELL_POLL_MS = 2000;
 const JSON_RPC_INVALID_REQUEST = -32600;
 const JSON_RPC_INVALID_PARAMS = -32602;
+const FULL_ACCESS_MODE = { id: FULL_ACCESS_MODE_ID, label: "Full access" };
 const CLIENT_APPROVAL_MODES = [
 	{ id: ASK_MODE_ID, label: "Ask for approval" },
 	{ id: "auto", label: "Approve for me" },
-	{ id: "bypassPermissions", label: "Full access" },
+	FULL_ACCESS_MODE,
 ];
 
 function sessionMissing(error: unknown): boolean {
@@ -353,6 +360,11 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	 */
 	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
+	/**
+	 * For an agent with no unrestricted mode. Full access is the first of these
+	 * modes that the agent offers, with each permission request approved here.
+	 */
+	fullAccessOverModeIds?: readonly string[];
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
 	shellPollMs?: number;
@@ -360,6 +372,8 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	requestTimeoutMs?: number;
 	startOptionsGraceMs?: number;
 	resolveAttachment?: ResolveAttachment;
+	/** Changes an item before it goes into the chat. */
+	mapItem?: (item: Item) => Item;
 	/** Without it, images the agent sends are dropped. */
 	storeImage?: (
 		image: AcpImageSource,
@@ -423,13 +437,6 @@ type AcpSessionModes = NonNullable<
  * round trip; ACP `session/update` notifications stream into chat items and
  * deltas; `session/request_permission` becomes an approval item.
  */
-const APPROVAL_OPTION_KINDS = new Set([
-	"allow_once",
-	"allow_always",
-	"reject_once",
-	"reject_always",
-]);
-
 const MAIN_AGENT_ACTIVITY = new Set([
 	"agent_message_chunk",
 	"agent_thought_chunk",
@@ -444,12 +451,6 @@ const MAIN_AGENT_ACTIVITY = new Set([
 	"compaction_update",
 	"compaction_summary_chunk",
 ]);
-
-function isApprovalOptionKind(
-	kind: string | undefined,
-): kind is "allow_once" | "allow_always" | "reject_once" | "reject_always" {
-	return kind !== undefined && APPROVAL_OPTION_KINDS.has(kind);
-}
 
 type AcpEnumOption = { const: string; title?: string; description?: string };
 
@@ -613,6 +614,13 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The v2 config option that stands in for v1's session mode, once seen. */
 	private modeConfigId: string | null = null;
 	private modeId: string | undefined;
+	/** The user picked Full access, which the agent runs as one of `fullAccessOverModeIds`. */
+	private fullAccessPicked = false;
+	private agentModeIds: readonly string[] = [];
+	/** The last mode that the agent took or reported. */
+	private settledModeId: string | undefined;
+	/** The modes of the requests that have no answer yet, oldest first. */
+	private pendingModeIds: string[] = [];
 	private replanning = false;
 	/** The mode a replan left, while the session stays in the plan mode it entered. */
 	private replannedFrom: string | null = null;
@@ -923,9 +931,12 @@ export class AcpAdapter implements HarnessAdapter {
 			client.notify("session/cancel", { sessionId });
 	}
 
-	respondToApproval(approvalId: string, decision: Decision): void {
+	respondToApproval(approvalId: string, requested: Decision): void {
 		const pending = this.pendingApprovals.get(approvalId);
 		if (!pending || !this.client) return;
+		const decision: Decision = isUnfitGrant(pending.item, requested)
+			? { type: "cancel" }
+			: requested;
 		if (
 			decision.type === "form" &&
 			pending.item.form &&
@@ -975,27 +986,65 @@ export class AcpAdapter implements HarnessAdapter {
 			return Promise.resolve(true);
 		}
 		const previous = this.modeId;
+		this.pickMode(modeId);
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
+		if (this.pendingModeIds.length === 0) this.settledModeId = previous;
+		this.pendingModeIds.push(modeId);
+		const answered = () => {
+			this.pendingModeIds.splice(this.pendingModeIds.indexOf(modeId), 1);
+		};
+		if (this.fullAccessPicked && previous !== PLAN_MODE_ID)
+			this.grantPendingPermissions();
 		const pending =
 			previous && this.replans(previous, modeId)
 				? this.replan(previous)
-				: this.requestMode(modeId);
+				: this.requestMode(this.agentModeId(modeId));
 		this.trackSelection(pending);
-		void pending.catch((error: Error) => {
-			if (error instanceof AcpTimeoutError) {
-				this.emitNotice("error", unconfirmedSelectionMessage(error));
-				return;
-			}
-			if (previous && this.modeId === modeId) {
-				this.emitSession({ modeId: previous });
-			}
-			this.emitNotice("error", error.message);
-		});
+		void pending.then(
+			() => {
+				answered();
+				this.settledModeId = modeId;
+			},
+			(error: Error) => {
+				answered();
+				if (error instanceof AcpTimeoutError) {
+					this.emitNotice("error", unconfirmedSelectionMessage(error));
+					return;
+				}
+				// An earlier request with no answer yet is the pick that stands.
+				const restored = this.pendingModeIds.at(-1) ?? this.settledModeId;
+				if (restored && this.modeId === modeId) {
+					this.pickMode(restored);
+					this.emitSession({ modeId: restored });
+					if (this.fullAccessPicked && modeId !== PLAN_MODE_ID)
+						this.grantPendingPermissions();
+				}
+				this.emitNotice("error", error.message);
+			},
+		);
 		return pending.then(
 			() => true,
 			() => false,
 		);
+	}
+
+	private pickMode(modeId: string): void {
+		this.fullAccessPicked =
+			this.options.fullAccessOverModeIds !== undefined &&
+			modeId === FULL_ACCESS_MODE_ID;
+	}
+
+	private fullAccessOverModeId(): string | undefined {
+		return this.options.fullAccessOverModeIds?.find((modeId) =>
+			this.agentModeIds.includes(modeId),
+		);
+	}
+
+	private agentModeId(modeId: string): string {
+		return this.fullAccessPicked && modeId === FULL_ACCESS_MODE_ID
+			? (this.fullAccessOverModeId() ?? modeId)
+			: modeId;
 	}
 
 	private requestMode(modeId: string): Promise<unknown> {
@@ -1096,6 +1145,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const picked = this.configOptions.find((option) => option.id === configId);
 		if (picked && selectionCategoryOf(picked) === "fast")
 			this.speedPickedSinceStart = true;
+		if (configId === this.modeConfigId) this.pickMode(value);
 		return this.requestConfigOption(configId, value);
 	}
 
@@ -1189,6 +1239,7 @@ export class AcpAdapter implements HarnessAdapter {
 						? { ...option, currentValue: reported?.currentValue }
 						: option,
 				);
+				if (previousModeId) this.pickMode(previousModeId);
 				this.emitSession({
 					configOptions: this.configOptions,
 					...(previousModeId ? { modeId: previousModeId } : {}),
@@ -2128,6 +2179,7 @@ export class AcpAdapter implements HarnessAdapter {
 				if (update.data.currentModeId && !this.options.clientApprovalModes) {
 					const previous = this.modeId;
 					this.emitSession({ modeId: update.data.currentModeId });
+					this.settledModeId = this.modeId;
 					this.replanAfterAgent(previous);
 				}
 				return;
@@ -2876,6 +2928,7 @@ export class AcpAdapter implements HarnessAdapter {
 					}
 				: {}),
 		});
+		if (mode?.currentValue) this.settledModeId = this.modeId;
 		this.replanAfterAgent(previousModeId);
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);
@@ -3034,7 +3087,12 @@ export class AcpAdapter implements HarnessAdapter {
 		sessionModes: AcpSessionModes | undefined,
 		resumed: boolean,
 	): void {
-		const modeId = this.startModeId(startOptions, resumed);
+		const pickedModeId = this.startModeId(startOptions, resumed);
+		if (pickedModeId) this.pickMode(pickedModeId);
+		const modeId = pickedModeId && this.agentModeId(pickedModeId);
+		const fullAccess = this.fullAccessPicked;
+		// The agent may already be in the mode that Full access runs as.
+		if (fullAccess && this.modeId === modeId) this.emitSession({ modeId });
 		const defaults = resumed
 			? {}
 			: {
@@ -3074,14 +3132,15 @@ export class AcpAdapter implements HarnessAdapter {
 			!this.modeConfigId &&
 			sessionModes?.currentModeId === modeId
 		) {
-			sessionMode = Promise.resolve(modeId);
+			sessionMode = Promise.resolve(pickedModeId);
 		} else if (
+			pickedModeId &&
 			modeId &&
 			!this.modeConfigId &&
 			sessionModes?.availableModes?.some((mode) => mode.id === modeId)
 		) {
-			sessionMode = this.setMode(modeId).then((taken) =>
-				taken ? modeId : undefined,
+			sessionMode = this.setMode(pickedModeId).then((taken) =>
+				taken ? pickedModeId : undefined,
 			);
 		}
 		void Promise.all([confirmed, sessionMode]).then(([taken, takenMode]) => {
@@ -3089,9 +3148,12 @@ export class AcpAdapter implements HarnessAdapter {
 				console.warn(
 					`[acp] the agent did not take reasoning effort "${wanted.effortId}"; it runs at its default`,
 				);
+			const takenModeId =
+				takenMode ??
+				(fullAccess && taken.modeId === modeId ? pickedModeId : taken.modeId);
 			this.settleStartSelections({
 				...taken,
-				...(takenMode ? { modeId: takenMode } : {}),
+				...(takenModeId ? { modeId: takenModeId } : {}),
 			});
 		});
 	}
@@ -3123,8 +3185,20 @@ export class AcpAdapter implements HarnessAdapter {
 			);
 			return;
 		}
-		const allow = parsed.data.options.find((option) =>
+		const offersAllow = parsed.data.options.some((option) =>
 			/^allow\b/i.test(option.name),
+		);
+		const options = this.planExitOptions(parsed.data.options).map(
+			({ optionId, name, kind: declared }): ApprovalOption => {
+				const kind = this.options.clientApprovalModes
+					? kindFromLabel(name)
+					: declared;
+				return {
+					optionId,
+					label: name,
+					...(isApprovalOptionKind(kind) ? { kind } : {}),
+				};
+			},
 		);
 		const title =
 			parsed.data.title ??
@@ -3146,19 +3220,32 @@ export class AcpAdapter implements HarnessAdapter {
 			)
 		)
 			detail.unshift({ type: "text", text: description });
+		const plan = planOfInput(toolCall?.rawInput);
+		if (plan && !detail.length) detail.push({ type: "text", text: plan });
 		const reason = airPermissionReason(request.params);
 		const asking = [...this.main.allToolCalls()].some(
 			(call) => call.status === "running" && call.title === "ask_user_question",
 		);
-		const permission = !asking && Boolean(allow) && /^allow\b/i.test(title);
+		const permission = !asking && offersAllow && /^allow\b/i.test(title);
+		const once = pickApprovalOption(options, "accept");
 		if (
 			this.options.clientApprovalModes &&
 			permission &&
-			allow &&
+			once &&
 			autoApproves(this.modeId)
 		) {
 			this.client?.respond(request.id, {
-				outcome: { outcome: "selected", optionId: allow.optionId },
+				outcome: { outcome: "selected", optionId: once.optionId },
+			});
+			return;
+		}
+		const granted =
+			this.fullAccessPicked && this.modeId === FULL_ACCESS_MODE_ID
+				? grantOptionId(options)
+				: undefined;
+		if (granted) {
+			this.client?.respond(request.id, {
+				outcome: { outcome: "selected", optionId: granted },
 			});
 			return;
 		}
@@ -3175,7 +3262,10 @@ export class AcpAdapter implements HarnessAdapter {
 			parsed.data.sessionId,
 			parsed.data.toolCall?.toolCallId,
 		);
-		const approvalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const targetApprovalId = `approval:${placement.targetItemId ?? this.mintId()}`;
+		const approvalId = this.pendingApprovals.has(targetApprovalId)
+			? `${targetApprovalId}:${this.mintId()}`
+			: targetApprovalId;
 		const item: ApprovalRequest = {
 			id: approvalId,
 			kind: "approval_request",
@@ -3212,19 +3302,7 @@ export class AcpAdapter implements HarnessAdapter {
 							],
 						},
 					}
-				: {
-						options: this.planExitOptions(parsed.data.options).map(
-							(option) => ({
-								optionId: option.optionId,
-								label: option.name,
-								...(this.options.clientApprovalModes
-									? { kind: optionKindFromLabel(option.name) }
-									: isApprovalOptionKind(option.kind)
-										? { kind: option.kind }
-										: {}),
-							}),
-						),
-					}),
+				: { options }),
 		};
 		this.raiseApproval({
 			requestId: request.id,
@@ -3285,9 +3363,18 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private approvePendingPermissions(): void {
 		for (const [approvalId, pending] of this.pendingApprovals) {
-			if (!pending.item.form && !pending.item.link) {
-				this.respondToApproval(approvalId, { type: "accept" });
-			}
+			const { form, link } = pending.item;
+			if (form || link || isUnfitGrant(pending.item, { type: "accept" }))
+				continue;
+			this.respondToApproval(approvalId, { type: "accept" });
+		}
+	}
+
+	private grantPendingPermissions(): void {
+		for (const [approvalId, pending] of [...this.pendingApprovals]) {
+			const optionId = grantOptionId(pending.item.options ?? []);
+			if (optionId)
+				this.respondToApproval(approvalId, { type: "option", optionId });
 		}
 	}
 
@@ -3413,18 +3500,10 @@ export class AcpAdapter implements HarnessAdapter {
 		if (decision.type === "option") {
 			return { outcome: { outcome: "selected", optionId: decision.optionId } };
 		}
-		// accept / accept_for_session / decline: pick the option whose id best
-		// matches the intent, else the first option.
-		const reject = decision.type === "decline";
-		const options = pending.item.options ?? [];
-		const match = options.find((option) =>
-			reject
-				? /reject|deny|no/i.test(option.optionId) ||
-					/reject|deny|no/i.test(option.label)
-				: /allow|accept|yes|approve/i.test(option.optionId) ||
-					/allow|accept|yes|approve/i.test(option.label),
-		);
-		const optionId = match?.optionId ?? options[0]?.optionId;
+		const optionId = pickApprovalOption(
+			pending.item.options ?? [],
+			decision.type,
+		)?.optionId;
 		return optionId
 			? { outcome: { outcome: "selected", optionId } }
 			: { outcome: { outcome: "cancelled" } };
@@ -3781,7 +3860,8 @@ export class AcpAdapter implements HarnessAdapter {
 		});
 	}
 
-	private emitItem(item: Item, turnId: string): void {
+	private emitItem(original: Item, turnId: string): void {
+		const item = this.options.mapItem?.(original) ?? original;
 		this.emit({ kind: "item", item, turnId });
 	}
 
@@ -3850,10 +3930,32 @@ export class AcpAdapter implements HarnessAdapter {
 			const { modeId: _passingThrough, ...rest } = session;
 			session = rest;
 		}
+		session = this.withFullAccess(session);
 		if (session.modeId) this.modeId = session.modeId;
 		if (session.modeId && session.modeId !== PLAN_MODE_ID)
 			this.replannedFrom = null;
 		this.emit({ kind: "session", session });
+	}
+
+	private withFullAccess(
+		session: Partial<SessionState>,
+	): Partial<SessionState> {
+		if (!this.options.fullAccessOverModeIds) return session;
+		const modes = session.availableModes?.some(
+			(mode) => mode.id === FULL_ACCESS_MODE_ID,
+		)
+			? undefined
+			: session.availableModes;
+		if (modes) this.agentModeIds = modes.map((mode) => mode.id);
+		const over = this.fullAccessOverModeId();
+		if (!over) return session;
+		return {
+			...session,
+			...(this.fullAccessPicked && session.modeId === over
+				? { modeId: FULL_ACCESS_MODE_ID }
+				: {}),
+			...(modes ? { availableModes: [...modes, FULL_ACCESS_MODE] } : {}),
+		};
 	}
 
 	private emit(event: AdapterEvent): void {
@@ -3874,6 +3976,12 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 }
 
+function planOfInput(rawInput: unknown): string | undefined {
+	if (!rawInput || typeof rawInput !== "object") return undefined;
+	const plan = (rawInput as { plan?: unknown }).plan;
+	return typeof plan === "string" && plan.trim() ? plan.trim() : undefined;
+}
+
 function isClientApprovalMode(modeId: string | undefined): modeId is string {
 	return CLIENT_APPROVAL_MODES.some((mode) => mode.id === modeId);
 }
@@ -3882,12 +3990,18 @@ function autoApproves(modeId: string | undefined): boolean {
 	return modeId === "auto" || modeId === "bypassPermissions";
 }
 
-function optionKindFromLabel(
-	label: string,
-): "allow_once" | "allow_always" | "reject_once" {
-	if (/^(deny|reject|no)\b/i.test(label)) return "reject_once";
-	if (/always|session/i.test(label)) return "allow_always";
-	return "allow_once";
+function isUnfitGrant(item: ApprovalRequest, decision: Decision): boolean {
+	if (item.form || item.link) return false;
+	if (decision.type !== "accept" && decision.type !== "accept_for_session")
+		return false;
+	return !pickApprovalOption(item.options ?? [], decision.type);
+}
+
+/** The option that allows a request once, when the request is a plain allow-or-reject. */
+function grantOptionId(options: readonly ApprovalOption[]): string | undefined {
+	return pickApprovalOption(options, "decline")
+		? pickApprovalOption(options, "accept")?.optionId
+		: undefined;
 }
 
 const piShellDetailsSchema = z.looseObject({
