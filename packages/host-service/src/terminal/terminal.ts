@@ -699,7 +699,9 @@ interface TerminalSession {
 	ptyRows: number;
 	/** Set while the PTY's rows are newer than BRIEF_SIZE_MS. */
 	recentRowsChange: {
-		from: number;
+		/** Rows the program may have read before this change. */
+		seen: ReadonlySet<number>;
+		heldRows: number | null;
 		timer: ReturnType<typeof setTimeout>;
 	} | null;
 	/**
@@ -1790,19 +1792,28 @@ function nudgeRepaint(session: TerminalSession) {
  */
 function resizePty(session: TerminalSession, cols: number, rows: number) {
 	const recent = session.recentRowsChange;
-	if (recent?.from === rows) {
+	if (recent && rows !== session.ptyRows && recent.seen.has(rows)) {
+		recent.heldRows = rows;
 		session.pty.resize(cols, session.ptyRows);
 		return;
 	}
 	if (rows !== session.ptyRows) {
 		if (recent) clearTimeout(recent.timer);
 		const timer = setTimeout(() => {
+			const heldRows = session.recentRowsChange?.heldRows ?? null;
 			session.recentRowsChange = null;
 			if (!isCurrentLiveSession(session)) return;
-			if (session.rows === session.ptyRows) return;
+			if (session.rows === session.ptyRows) {
+				if (heldRows === null) return;
+				resizePty(session, session.cols, heldRows);
+			}
 			resizePty(session, session.cols, session.rows);
 		}, BRIEF_SIZE_MS);
-		session.recentRowsChange = { from: recent?.from ?? session.ptyRows, timer };
+		session.recentRowsChange = {
+			seen: new Set(recent?.seen).add(session.ptyRows),
+			heldRows: null,
+			timer,
+		};
 		session.ptyRows = rows;
 	}
 	session.pty.resize(cols, rows);

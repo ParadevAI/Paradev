@@ -989,6 +989,48 @@ test(
 	},
 );
 
+for (const [start, steps] of [
+	[25, [30, 25, 30]],
+	[30, [29, 25, 29]],
+] as const) {
+	test(
+		`redraw: ${start}→${steps.join("→")} rows in a burst redraws the last size`,
+		{ timeout: 20_000 },
+		async () => {
+			const terminalId = `seq-burst-${randomUUID().slice(0, 8)}`;
+			const script = path.join(TEST_HOME, "sized-tui.cjs");
+			const session = await createTerminalSessionInternal({
+				terminalId,
+				workspaceId,
+				db,
+				listed: true,
+				cols: 120,
+				rows: start,
+				initialCommand: `ELECTRON_RUN_AS_NODE=1 exec '${process.execPath}' '${script}'`,
+			});
+			if ("error" in session) assert.fail(session.error);
+			const client = new SeqRenderer({ cols: 120, rows: start });
+			try {
+				await client.connect(terminalId);
+				await client.waitVisible("READY-SIZED");
+				await quiesce(client);
+
+				const [first, brief, last] = steps;
+				client.sendResize(120, first);
+				await client.waitVisible(`DRAWN ${first}x120`, 4_000);
+				client.term.reset();
+				client.sendResize(120, brief);
+				client.sendResize(120, last);
+				await client.waitVisible(`DRAWN ${last}x120`, 4_000);
+			} finally {
+				await client.disconnect().catch(() => {});
+				client.dispose();
+				await disposeSessionAndWait(terminalId, db).catch(() => {});
+			}
+		},
+	);
+}
+
 test(
 	"redraw: a size wobble keeps the output above a long zsh prompt",
 	{ timeout: 20_000, skip: !fs.existsSync("/bin/zsh") },
