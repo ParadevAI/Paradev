@@ -689,6 +689,46 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("a prompt the host never answers fails after 60 s and releases the next one", async () => {
+		const stack = await startStack();
+		const manual = createManualWait();
+		const sent: string[] = [];
+		const prompt: ChatTransport["prompt"] = (input) => {
+			sent.push(input.clientId);
+			return sent.length === 1
+				? new Promise(() => {})
+				: Promise.resolve({ itemId: input.commandId, queued: false });
+		};
+		const client = stack.makeClient({
+			transport: new Proxy(stack.transport, {
+				get: (target, key) =>
+					key === "prompt" ? prompt : Reflect.get(target, key),
+			}),
+		});
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+
+		act(() => {
+			session().sendPrompt([{ type: "text", text: "hung" }], undefined, "c1");
+			session().sendPrompt([{ type: "text", text: "next" }], undefined, "c2");
+		});
+		expect(sent).toEqual(["c1"]);
+		expect(manual.delays.at(-1)).toBe(60_000);
+
+		await act(async () => manual.flush());
+		await domWaitFor(() => expect(sent).toEqual(["c1", "c2"]));
+		await domWaitFor(() =>
+			expect(session().outbox).toMatchObject([
+				{ clientId: "c1", state: "failed" },
+				{ clientId: "c2", state: "queued" },
+			]),
+		);
+		expect(manual.pendingCount()).toBe(0);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("asks the host to snapshot the worktree for each prompt when told to", async () => {
 		const stack = await startStack();
 		const asked: (boolean | undefined)[] = [];

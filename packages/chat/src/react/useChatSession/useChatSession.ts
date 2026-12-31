@@ -78,6 +78,7 @@ const defaultWait: Wait = (callback, delayMs) => {
 };
 
 const SEED_TIMEOUT_MS = 10_000;
+const SEND_TIMEOUT_MS = 60_000;
 /** The page the host itself sends a client that has no cursor. Behind by more, the outline is the smaller read. */
 export const MAX_MISSED_EVENTS = 200;
 const MAX_HISTORY_ATTEMPTS = 8;
@@ -91,13 +92,13 @@ class NoHostError extends Error {
 
 const refuseWithoutHost = () => Promise.reject(new NoHostError());
 
-function timedWith(wait: Wait) {
+function timedWith(wait: Wait, limitMs: number) {
 	return <T>(request: Promise<T>, onTimeout?: () => void) =>
 		new Promise<T>((resolve, reject) => {
 			const cancelTimeout = wait(() => {
 				reject(new Error("timed out"));
 				onTimeout?.();
-			}, SEED_TIMEOUT_MS);
+			}, limitMs);
 			request.then(
 				(value) => {
 					cancelTimeout();
@@ -516,13 +517,18 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					clientRef.current === client,
 				send: async (entry) => {
 					if (!client) throw new NoHostError();
-					await client.prompt({
-						commandId: entry.commandId,
-						clientId: entry.clientId,
-						content: entry.content,
-						...(entry.steer ? { steer: entry.steer } : {}),
-						...(snapshotWorktreeRef.current ? { snapshotWorktree: true } : {}),
-					});
+					const timed = timedWith(waitRef.current, SEND_TIMEOUT_MS);
+					await timed(
+						client.prompt({
+							commandId: entry.commandId,
+							clientId: entry.clientId,
+							content: entry.content,
+							...(entry.steer ? { steer: entry.steer } : {}),
+							...(snapshotWorktreeRef.current
+								? { snapshotWorktree: true }
+								: {}),
+						}),
+					);
 				},
 			}),
 		[client, mintId],
@@ -652,7 +658,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					const seed = await fetchSeed(
 						client,
 						pageSize,
-						timedWith(waitRef.current),
+						timedWith(waitRef.current, SEED_TIMEOUT_MS),
 					).catch(() => null);
 					if (
 						clientRef.current !== client ||
@@ -769,7 +775,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		};
 		historyControlRef.current = historyControl;
 
-		const timed = timedWith(waitRef.current);
+		const timed = timedWith(waitRef.current, SEED_TIMEOUT_MS);
 		const readSession = (
 			underWay?: Promise<SessionAnswer>,
 		): Promise<SessionAnswer> => {
