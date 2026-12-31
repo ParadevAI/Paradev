@@ -1,1 +1,1 @@
-export { HIDDEN_AGENT_COMMANDS, toMenuCommands } from "./agentMenuCommands";
+export { composerMenuCommands } from "./agentMenuCommands";

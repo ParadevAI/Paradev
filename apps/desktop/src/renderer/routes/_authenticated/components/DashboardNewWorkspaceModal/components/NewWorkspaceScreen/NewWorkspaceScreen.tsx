@@ -3,6 +3,7 @@ import { acpStartModes } from "@superset/chat/core";
 import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import {
 	draftText,
+	type PromptInputHandle,
 	type PromptInputSubmitPayload,
 } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
@@ -45,10 +46,8 @@ import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
-import {
-	HIDDEN_AGENT_COMMANDS,
-	toMenuCommands,
-} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/utils/agentMenuCommands";
+import { useAppCommands } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer/hooks/useAppCommands";
+import { composerMenuCommands } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/utils/agentMenuCommands";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -110,7 +109,6 @@ import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
 import { useLaunchAgentCommands } from "./hooks/useLaunchAgentCommands";
-import { useLaunchPlanCommand } from "./hooks/useLaunchPlanCommand";
 import { useLaunchSelection } from "./hooks/useLaunchSelection";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
@@ -684,38 +682,20 @@ export function NewWorkspaceScreen({
 		MODE_STORAGE_KEY,
 		pickerModes ? selectedPresetId : null,
 	);
-	const launchPlan = useLaunchPlanCommand({
-		available:
-			startModes?.modes.some((mode) => mode.id === PLAN_MODE_ID) ?? false,
-		scope: `${resetKey}:${selectedPresetId}`,
-	});
+	const launchScope = `${resetKey}:${selectedPresetId}`;
+	const [planScope, setPlanScope] = useState<string | null>(null);
+	if (planScope !== null && planScope !== launchScope) setPlanScope(null);
 	const agentCommands = useLaunchAgentCommands({
 		hostUrl: startModes && !isCloudHost ? launchHostUrl : null,
 		agent: selectedAgent,
 		projectId: projectId ?? undefined,
 	});
-	const composerCommands = useMemo(() => {
-		const own = new Set(launchPlan.commands.map((command) => command.title));
-		return [
-			...launchPlan.commands,
-			...toMenuCommands(
-				agentCommands.filter(
-					(command) =>
-						!HIDDEN_AGENT_COMMANDS.has(command.name) &&
-						!own.has(`/${command.name}`),
-				),
-				{
-					commands: t({ message: "Commands" }),
-					mcp: t({ message: "MCP Server Commands" }),
-				},
-			),
-		];
-	}, [launchPlan.commands, agentCommands, t]);
-	const selectedMode = launchPlan.planning
-		? PLAN_MODE_ID
-		: savedMode && validModeIds?.includes(savedMode)
-			? savedMode
-			: null;
+	const selectedMode =
+		planScope === launchScope
+			? PLAN_MODE_ID
+			: savedMode && validModeIds?.includes(savedMode)
+				? savedMode
+				: null;
 	const modeForLaunch = pickerModes ? selectedMode : null;
 	const launchOptions = useMemo(
 		() =>
@@ -1163,12 +1143,45 @@ export function NewWorkspaceScreen({
 			/>
 		) : null;
 
-	const runTypedCommand = launchPlan.runTyped;
+	const composerRef = useRef<PromptInputHandle>(null);
+	const setLaunchMode = useCallback(
+		(modeId: string) => {
+			if (modeId === PLAN_MODE_ID) return setPlanScope(launchScope);
+			setPlanScope(null);
+			setSelectedMode(modeId === startModes?.defaultModeId ? null : modeId);
+		},
+		[launchScope, setSelectedMode, startModes],
+	);
+	const openModelPicker = useCallback(() => setModelPickerOpen(true), []);
+	const appCommands = useAppCommands({
+		inputRef: composerRef,
+		availableCommands: agentCommands,
+		projectId,
+		...(selectedPresetId ? { presetId: selectedPresetId } : {}),
+		...(startModes
+			? {
+					modes: [...startModes.modes],
+					currentModeId: selectedMode ?? startModes.defaultModeId,
+					onSetMode: setLaunchMode,
+				}
+			: {}),
+		...(agentSwitcher ? { openModelPicker } : {}),
+		toSubagent: false,
+	});
+	const composerCommands = useMemo(
+		() =>
+			composerMenuCommands(appCommands, agentCommands, {
+				commands: t({ message: "Commands" }),
+				mcp: t({ message: "MCP Server Commands" }),
+			}),
+		[appCommands, agentCommands, t],
+	);
+	const runTypedCommand = appCommands.runTyped;
 	const submitPrompt = useCallback(
 		({ text, files }: PromptInputSubmitPayload) => {
 			const typed = runTypedCommand(text, files.length > 0);
 			if (typed === "ran") return;
-			if (typed === "not-command") handleSubmit();
+			if (typed === "not-app") handleSubmit();
 			return false;
 		},
 		[handleSubmit, runTypedCommand],
@@ -1185,7 +1198,7 @@ export function NewWorkspaceScreen({
 				draftText(draft.promptDraft),
 				draftHasAttachments,
 			);
-			if (typed === "not-command") handleSubmit();
+			if (typed === "not-app") handleSubmit();
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
@@ -1388,7 +1401,7 @@ export function NewWorkspaceScreen({
 			hiddenModeIds={startModes ? undefined : NO_HIDDEN_MODES}
 			modes={pickerModes}
 			onSelect={(modeId) => {
-				launchPlan.setPlanning(false);
+				setPlanScope(null);
 				setSelectedMode(
 					modeId === DIRECT_MODE_ID || modeId === startModes?.defaultModeId
 						? null
@@ -1471,6 +1484,7 @@ export function NewWorkspaceScreen({
 							{devicePicker}
 						</div>
 						<AgentComposer
+							ref={composerRef}
 							layout="inline"
 							allowEmptySubmit
 							dictationSendTarget={dictationSendTarget}
@@ -1570,6 +1584,7 @@ export function NewWorkspaceScreen({
 						<div className="mb-2 flex">{setUpEnvironmentButton}</div>
 					)}
 					<AgentComposer
+						ref={composerRef}
 						allowEmptySubmit
 						dictationSendTarget={dictationSendTarget}
 						autoFocus

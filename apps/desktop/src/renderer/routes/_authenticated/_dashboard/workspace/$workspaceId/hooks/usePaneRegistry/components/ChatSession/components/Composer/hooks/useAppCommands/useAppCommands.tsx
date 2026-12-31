@@ -15,7 +15,6 @@ import { COMPANY } from "@superset/shared/constants";
 import { toast } from "@superset/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
-import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import type { ChatForkTarget } from "../../../../types";
 import { commandChip } from "../../../../utils/commandChip";
 import {
@@ -42,6 +41,8 @@ export type UseAppCommandsOptions = {
 	inputRef: RefObject<PromptInputHandle | null>;
 	availableCommands: AvailableCommand[];
 	presetId?: string;
+	/** The project an automation made here belongs to. */
+	projectId?: string | null;
 	configOptions?: SessionConfigOption[];
 	onSetConfigOption?: (configId: string, value: string) => unknown;
 	modes?: { id: string }[];
@@ -65,6 +66,7 @@ export function useAppCommands({
 	inputRef,
 	availableCommands,
 	presetId,
+	projectId,
 	configOptions,
 	onSetConfigOption,
 	modes,
@@ -87,9 +89,7 @@ export function useAppCommands({
 	runTyped: (text: string, withAttachments: boolean) => TypedCommandOutcome;
 } {
 	const { t, i18n } = useLingui();
-	const { workspace } = useWorkspace();
 	const { create: createAutomation } = useCreateAutomation();
-	const projectId = workspace.projectId;
 
 	const [modeBeforePlan, setModeBeforePlan] = useState(currentModeId);
 	if (

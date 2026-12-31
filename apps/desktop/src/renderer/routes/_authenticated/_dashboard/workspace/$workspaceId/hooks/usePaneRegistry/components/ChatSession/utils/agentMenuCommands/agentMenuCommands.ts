@@ -3,7 +3,7 @@ import type { PromptInputCommand } from "@superset/chat-ui/PromptInput";
 import { foldLegacyPluginCommands } from "@superset/shared/slash-commands";
 import { commandChip, isSigilSkill } from "../commandChip";
 
-export const HIDDEN_AGENT_COMMANDS: ReadonlySet<string> = new Set(["rewind"]);
+const HIDDEN_AGENT_COMMANDS: ReadonlySet<string> = new Set(["rewind"]);
 
 /**
  * The agent's own slash commands, in the shape the composer's menu takes.
@@ -11,7 +11,7 @@ export const HIDDEN_AGENT_COMMANDS: ReadonlySet<string> = new Set(["rewind"]);
  * an agent whose skills carry that sigil, so the agent receives what it
  * advertised. Such an agent's other commands only run at the message start.
  */
-export function toMenuCommands(
+function toMenuCommands(
 	commands: AvailableCommand[],
 	groups: { commands: string; mcp: string },
 ): PromptInputCommand[] {
@@ -30,4 +30,26 @@ export function toMenuCommands(
 			},
 		}),
 	);
+}
+
+/** The composer's menu: the app's commands, then the agent's that the app does not replace. */
+export function composerMenuCommands(
+	app: {
+		commands: PromptInputCommand[];
+		hiddenAgentNames: ReadonlySet<string>;
+	},
+	agent: AvailableCommand[],
+	groups: { commands: string; mcp: string },
+): PromptInputCommand[] {
+	return [
+		...app.commands,
+		...toMenuCommands(
+			agent.filter(
+				(command) =>
+					!app.hiddenAgentNames.has(command.name) &&
+					!HIDDEN_AGENT_COMMANDS.has(command.name),
+			),
+			groups,
+		),
+	];
 }
