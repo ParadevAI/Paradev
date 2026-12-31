@@ -5044,6 +5044,9 @@ msgstr "Xóa danh sách"
 msgid "Clear notice preview"
 msgstr "Xóa bản xem trước thông báo"
 
+msgid "Clear queued messages?"
+msgstr "Xóa các tin nhắn đang chờ?"
+
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
 
@@ -6482,8 +6485,8 @@ msgstr "Không thể tải thông tin thanh toán."
 msgid "Could not load branches"
 msgstr "Không thể tải nhánh"
 
-msgid "Could not load chats"
-msgstr "Không thể tải cuộc trò chuyện"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Không thể tải các cuộc trò chuyện từ {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Không thể tải environment"
@@ -22344,6 +22347,9 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
+msgid "The agent already has this message."
+msgstr "Tác nhân đã nhận tin nhắn này."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
 
@@ -22379,6 +22385,9 @@ msgstr "Agent dùng skill và công cụ của nó. Issue xuất hiện trong Li
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agent theo dõi trang sẽ đọc từng bình luận. Agent cập nhật trang và trả lời trong luồng."
+
+msgid "The agent will not get them."
+msgstr "Agent sẽ không nhận được chúng."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Ứng dụng đang ở {appVersion} nhưng kết nối với dịch vụ máy chủ do thứ khác khởi động, có thể là CLI cũ hoặc bản dựng Paradev khác. Khởi động lại sẽ thay thế nó bằng bản của ứng dụng này."

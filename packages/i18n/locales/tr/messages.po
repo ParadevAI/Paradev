@@ -5044,6 +5044,9 @@ msgstr "Listeyi temizle"
 msgid "Clear notice preview"
 msgstr "Bildirim önizlemesini temizle"
 
+msgid "Clear queued messages?"
+msgstr "Kuyruktaki mesajlar temizlensin mi?"
+
 msgid "Clear search"
 msgstr "Aramayı temizle"
 
@@ -6482,8 +6485,8 @@ msgstr "Faturalandırma yüklenemedi."
 msgid "Could not load branches"
 msgstr "Dallar yüklenemedi"
 
-msgid "Could not load chats"
-msgstr "Sohbetler yüklenemedi"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Şu ajanların sohbetleri yüklenemedi: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
@@ -22344,6 +22347,9 @@ msgstr "etkin kuruluş"
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
 
+msgid "The agent already has this message."
+msgstr "Ajan bu mesajı zaten aldı."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Ajan değişikliği test etmek için aynı bölmede tıklar ve yazar. Siz de izlersiniz."
 
@@ -22379,6 +22385,9 @@ msgstr "Ajan becerilerini ve araçlarını kullanır. Kayıt Linear'a düşer."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Sayfayı izleyen ajan her yorumu okur. Sayfayı günceller ve konuda yanıt verir."
+
+msgid "The agent will not get them."
+msgstr "Ajan bunları almayacak."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Uygulama {appVersion} sürümünde, ancak başka bir şeyin (muhtemelen eski bir CLI veya başka bir Paradev derlemesi) başlattığı bir ana makine hizmetine bağlı. Yeniden başlatmak onu bu uygulamanın kopyasıyla değiştirir."

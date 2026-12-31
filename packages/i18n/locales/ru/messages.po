@@ -5044,6 +5044,9 @@ msgstr "Очистить список"
 msgid "Clear notice preview"
 msgstr "Очистить предпросмотр уведомления"
 
+msgid "Clear queued messages?"
+msgstr "Очистить сообщения в очереди?"
+
 msgid "Clear search"
 msgstr "Очистить поиск"
 
@@ -6482,8 +6485,8 @@ msgstr "Не удалось загрузить данные об оплате."
 msgid "Could not load branches"
 msgstr "Не удалось загрузить ветки"
 
-msgid "Could not load chats"
-msgstr "Не удалось загрузить чаты"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Не удалось загрузить чаты: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Не удалось загрузить окружения"
@@ -22344,6 +22347,9 @@ msgstr "активная организация"
 msgid "The address is unreachable"
 msgstr "Адрес недоступен"
 
+msgid "The agent already has this message."
+msgstr "Агент уже получил это сообщение."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент кликает и вводит текст в той же панели, чтобы проверить изменение. Вы видите это сами."
 
@@ -22379,6 +22385,9 @@ msgstr "Агент использует свои навыки и инструм�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Агент, который следит за страницей, читает каждый комментарий. Он обновляет страницу и отвечает в обсуждении."
+
+msgid "The agent will not get them."
+msgstr "Агент их не получит."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Приложение версии {appVersion}, но подключено к службе хоста, запущенной чем-то другим, вероятно старой CLI или другой сборкой Paradev. Перезапуск заменит её копией из этого приложения."

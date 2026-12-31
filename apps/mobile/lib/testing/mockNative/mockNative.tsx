@@ -66,6 +66,30 @@ const reanimated = {
 
 const SCREEN = { width: 402, height: 874 };
 
+function List<T>({
+	data,
+	keyExtractor,
+	renderItem,
+	ListHeaderComponent,
+	ListFooterComponent,
+}: {
+	data: readonly T[];
+	keyExtractor: (item: T) => string;
+	renderItem: (row: { item: T }) => ReactNode;
+	ListHeaderComponent?: ReactNode;
+	ListFooterComponent?: ReactNode;
+}) {
+	return (
+		<div>
+			{ListHeaderComponent}
+			{data.map((item) => (
+				<div key={keyExtractor(item)}>{renderItem({ item })}</div>
+			))}
+			{ListFooterComponent}
+		</div>
+	);
+}
+
 const reactNative = {
 	ActivityIndicator: () => <div role="progressbar" />,
 	Alert: {
@@ -74,6 +98,11 @@ const reactNative = {
 	},
 	AppState: { addEventListener: () => ({ remove: () => {} }) },
 	Dimensions: { get: () => SCREEN },
+	FlatList: List,
+	Keyboard: {
+		addListener: () => ({ remove: () => {} }),
+		metrics: () => undefined,
+	},
 	Platform: {
 		OS: "ios",
 		select: (choices: Record<string, unknown>) =>

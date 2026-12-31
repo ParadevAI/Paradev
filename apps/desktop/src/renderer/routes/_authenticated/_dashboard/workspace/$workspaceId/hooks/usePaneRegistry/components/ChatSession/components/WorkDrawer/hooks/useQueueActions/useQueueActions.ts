@@ -1,16 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { userMessageText, withQuotedReplies } from "@superset/chat/core";
+import { editedPromptContent, removeQueuedPrompts } from "@superset/chat/core";
 import type { UserMessage } from "@superset/chat/protocol";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
 import { useCallback } from "react";
-import {
-	formatAttachmentTag,
-	parseAttachmentTags,
-} from "../../../../utils/attachmentTags";
 import type { DrawerQueue } from "../../types";
-
-const ALREADY_GONE = /is not queued$/;
 
 export function useQueueActions(promptQueue: DrawerQueue | undefined) {
 	const { t } = useLingui();
@@ -33,20 +27,11 @@ export function useQueueActions(promptQueue: DrawerQueue | undefined) {
 	const updateQueued = useCallback(
 		async (prompt: UserMessage, text: string) => {
 			if (!promptQueue) return;
-			const { automation, attachments, quotes } = parseAttachmentTags(
-				userMessageText(prompt),
-			);
-			const content = [
-				(automation?.prefix ?? "") + withQuotedReplies(quotes, text.trim()),
-				...attachments.map((attachment) => formatAttachmentTag(attachment)),
-			]
-				.filter(Boolean)
-				.join("\n");
 			await runQueueAction(() =>
-				promptQueue.update(prompt.id, [
-					{ type: "text", text: content },
-					...prompt.content.filter((part) => part.type !== "text"),
-				]),
+				promptQueue.update(
+					prompt.id,
+					editedPromptContent(prompt.content, text),
+				),
 			);
 		},
 		[promptQueue, runQueueAction],
@@ -54,17 +39,9 @@ export function useQueueActions(promptQueue: DrawerQueue | undefined) {
 
 	const clearQueued = useCallback(async () => {
 		if (!promptQueue) return;
-		await runQueueAction(async () => {
-			const results = await Promise.allSettled(
-				promptQueue.prompts.map((prompt) => promptQueue.remove(prompt.id)),
-			);
-			const failed = results.find(
-				(result): result is PromiseRejectedResult =>
-					result.status === "rejected" &&
-					!ALREADY_GONE.test(rawErrorMessage(result.reason)),
-			);
-			if (failed) throw failed.reason;
-		});
+		await runQueueAction(() =>
+			removeQueuedPrompts(promptQueue.prompts, promptQueue.remove),
+		);
 	}, [promptQueue, runQueueAction]);
 
 	return {

@@ -5044,6 +5044,9 @@ msgstr "Lijst wissen"
 msgid "Clear notice preview"
 msgstr "Meldingsvoorbeeld wissen"
 
+msgid "Clear queued messages?"
+msgstr "Berichten in wachtrij wissen?"
+
 msgid "Clear search"
 msgstr "Zoekopdracht wissen"
 
@@ -6482,8 +6485,8 @@ msgstr "Facturering kon niet worden geladen."
 msgid "Could not load branches"
 msgstr "Kan branches niet laden"
 
-msgid "Could not load chats"
-msgstr "Kan chats niet laden"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Chats van {failedAgents} konden niet worden geladen."
 
 msgid "Could not load environments"
 msgstr "Kan omgevingen niet laden"
@@ -22344,6 +22347,9 @@ msgstr "de actieve organisatie"
 msgid "The address is unreachable"
 msgstr "Het adres is onbereikbaar"
 
+msgid "The agent already has this message."
+msgstr "De agent heeft dit bericht al."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "De agent klikt en typt in hetzelfde paneel om de wijziging te testen. Jij kijkt mee."
 
@@ -22379,6 +22385,9 @@ msgstr "De agent gebruikt zijn skills en tools. Het issue komt in Linear terecht
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "De agent die de pagina volgt, leest elke opmerking. Hij werkt de pagina bij en antwoordt in de thread."
+
+msgid "The agent will not get them."
+msgstr "De agent krijgt ze niet."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "De app is op {appVersion}, maar gekoppeld aan een hostservice die door iets anders is gestart, waarschijnlijk een oudere CLI of een andere Paradev-build. Opnieuw starten vervangt die door de kopie van deze app."
