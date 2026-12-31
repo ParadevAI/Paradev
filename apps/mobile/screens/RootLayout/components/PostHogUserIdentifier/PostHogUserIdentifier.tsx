@@ -5,6 +5,13 @@ import { posthog, registerSuperProperties } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 
+function onboardingProperties(onboardedAt: string | undefined) {
+	return {
+		onboarded: Boolean(onboardedAt),
+		...(onboardedAt ? { onboarded_at: onboardedAt } : {}),
+	};
+}
+
 export function PostHogUserIdentifier() {
 	const { data: session } = useSession();
 	/** Who PostHog currently thinks this is, so neither call repeats itself. */
@@ -23,7 +30,9 @@ export function PostHogUserIdentifier() {
 		activePlan?.organizationId === organizationId
 			? activePlan.planTier
 			: undefined;
-	const onboarded = Boolean(session?.user?.onboardedAt);
+	const onboardedAt = session?.user?.onboardedAt
+		? new Date(session.user.onboardedAt).toISOString()
+		: undefined;
 
 	useEffect(() => {
 		const user = session?.user;
@@ -31,11 +40,14 @@ export function PostHogUserIdentifier() {
 			if (identifiedUserId.current === user.id) return;
 			identifiedUserId.current = user.id;
 			// identify() does not pass its properties to flags when the id changes.
-			posthog.setPersonPropertiesForFlags({ onboarded }, false);
+			posthog.setPersonPropertiesForFlags(
+				onboardingProperties(onboardedAt),
+				false,
+			);
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
-				onboarded,
+				...onboardingProperties(onboardedAt),
 			});
 			return;
 		}
@@ -47,15 +59,15 @@ export function PostHogUserIdentifier() {
 			posthog.reset();
 			registerSuperProperties();
 		}
-	}, [session, onboarded]);
+	}, [session, onboardedAt]);
 
 	useEffect(() => {
 		if (!userId) return;
 		posthog.setPersonProperties({
-			onboarded,
+			...onboardingProperties(onboardedAt),
 			...(planTier ? { plan_tier: planTier } : {}),
 		});
-	}, [userId, onboarded, planTier]);
+	}, [userId, onboardedAt, planTier]);
 
 	useEffect(() => {
 		if (!userId || experimentalChat === undefined) return;
