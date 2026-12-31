@@ -1288,6 +1288,7 @@ export const teleportRouter = router({
 });
 
 type LocalImport = Parameters<typeof assertChatImportTarget>[1] & {
+	finishing?: Promise<void>;
 	source: string;
 	continuation?: ChatContinuation;
 };
@@ -1303,25 +1304,27 @@ async function finishLocalImport(
 	chat: ChatRuntime,
 	pending: LocalImport,
 ) {
-	const {
-		chatSessionId: id,
-		source,
-		workspaceId,
-		session,
-		continuation,
-	} = pending;
+	if (pending.finishing) return pending.finishing;
+	const { chatSessionId: id, source, workspaceId, continuation } = pending;
 	requireChat(chat, source, id);
 	if (!assertChatImportTarget(chat, pending))
 		throw cannotPrepare("The chat changed during the move. Try again.");
-	localImports.get(ctx.runtime)?.delete(id);
-	await chat.commands.closeSession({ sessionId: id });
-	chat.journal.moveClosedSession(id, source, workspaceId, {
-		epoch: session.epoch,
-		seq: session.lastSeq,
-	});
-	ctx.runtime.chatSync?.forget(id);
-	if (continuation) chatsToContinue.set(id, continuation);
-	else chatsToContinue.delete(id);
+	// Closing an idle agent can settle outstanding tool calls. Include only those synchronous writes in the checked cursor.
+	chat.journal.settleStranded(id, { atMs: Date.now() });
+	const cursor = chat.journal.cursor(id);
+	pending.finishing = chat.commands
+		.closeSession({ sessionId: id })
+		.then(() => {
+			chat.journal.moveClosedSession(id, source, workspaceId, cursor);
+			ctx.runtime.chatSync?.forget(id);
+			if (continuation) chatsToContinue.set(id, continuation);
+			else chatsToContinue.delete(id);
+		})
+		.finally(() => {
+			const imports = localImports.get(ctx.runtime);
+			if (imports?.get(id) === pending) imports.delete(id);
+		});
+	return pending.finishing;
 }
 
 /** Workspaces whose move this host is carrying out. */

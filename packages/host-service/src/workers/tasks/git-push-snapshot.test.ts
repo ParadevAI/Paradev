@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { simpleGit } from "simple-git";
@@ -74,6 +74,33 @@ describe("gitPushSnapshotTask", () => {
 		await writeFile(join(repoPath, ".env.local"), "EXAMPLE=example");
 		await expect(snapshot()).rejects.toThrow("environment file");
 	});
+	test.each([
+		"--assume-unchanged",
+		"--skip-worktree",
+	])("does not silently omit edits hidden by %s", async (flag) => {
+		const git = simpleGit(repoPath);
+		await git.raw(["update-index", flag, "tracked.txt"]);
+		await writeFile(join(repoPath, "tracked.txt"), "hidden change");
+		await expect(snapshot()).rejects.toThrow("index flags");
+		expect(await simpleGit(remotePath).raw(["for-each-ref"])).toBe("");
+	});
+
+	test("pushes through the validated remote without applying URL rewrites twice", async () => {
+		const git = simpleGit(repoPath);
+		await git.raw(["remote", "set-url", "origin", "snapshot-alias"]);
+		await appendFile(
+			join(repoPath, ".git", "config"),
+			`\n[url "${remotePath}"]\n insteadOf = snapshot-alias\n[url "${join(root, "wrong.git")}"]\n insteadOf = ${remotePath}\n`,
+		);
+		expect(
+			(await git.raw(["remote", "get-url", "--push", "origin"])).trim(),
+		).toBe(remotePath);
+		const { commit } = await snapshot();
+		expect((await simpleGit(remotePath).revparse(["snapshot"])).trim()).toBe(
+			commit,
+		);
+	});
+
 	test("refuses multiple push URLs before publishing", async () => {
 		const git = simpleGit(repoPath);
 		for (const url of [remotePath, join(root, "second")])

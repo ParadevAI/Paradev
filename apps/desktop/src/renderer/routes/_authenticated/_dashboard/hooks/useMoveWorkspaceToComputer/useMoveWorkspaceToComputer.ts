@@ -54,11 +54,13 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 	return useCallback(
 		async ({
 			destination,
+			stopIfBusy = false,
 			onStage,
 			onBegun,
 			signal,
 		}: {
 			destination: MoveDestination;
+			stopIfBusy?: boolean;
 			onStage: (stage: MoveToComputerStage) => void;
 			onBegun?: (workspaceMoveId: string) => void;
 			signal?: AbortSignal;
@@ -138,6 +140,7 @@ export function useMoveWorkspaceToComputer(workspace: MovableWorkspace) {
 						moveSignal.throwIfAborted();
 						const prepared = await source.teleport.prepareWorkspace.mutate({
 							workspaceId: workspace.id,
+							stopIfBusy,
 							leaseTerminals: true,
 							expectedRepository:
 								sourceProject?.repoOwner && sourceProject.repoName

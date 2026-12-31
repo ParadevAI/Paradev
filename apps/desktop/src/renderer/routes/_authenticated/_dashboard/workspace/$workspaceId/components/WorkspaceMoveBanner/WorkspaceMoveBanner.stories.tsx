@@ -37,7 +37,7 @@ const meta = {
 								workspaceId === "failed" || workspaceId === "viewer" ? 1 : 0,
 							skipped: workspaceId === "skipped" ? 3 : 0,
 						},
-						createdAt: new Date(),
+						createdAt: new Date("2026-11-18T12:30:00Z"),
 					},
 				),
 			);

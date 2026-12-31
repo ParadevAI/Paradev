@@ -3037,6 +3037,9 @@ msgstr "金額"
 msgid "An agent completes multi-file changes end to end."
 msgstr "代理程式能端到端完成跨檔案改動。"
 
+msgid "An agent is still working."
+msgstr "有一個代理程式仍在執行。"
+
 msgid "An agent is watching"
 msgstr "有代理正在關注"
 
@@ -21589,6 +21592,9 @@ msgstr "停止 {label}"
 
 msgid "Stop {name}"
 msgstr "停止 {name}"
+
+msgid "Stop and move"
+msgstr "停止並移動"
 
 msgid "Stop dictation"
 msgstr "停止語音輸入"

@@ -33,6 +33,7 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 		move.stage === "failed" && move.failedDuring !== "moving-chats"
 			? describeMoveError(move.error)
 			: null;
+	const stopAndMove = failure && move.stopAndMove;
 	const retry = failure ? move.retry : null;
 	const openable = move.open !== null && !failure && ended;
 	const showSkipped = ended && !failure && move.stayed.length > 0;
@@ -87,10 +88,7 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 							{stayedSentence(move.stayed.length, i18n)}
 						</p>
 					)}
-					<details
-						className="mt-2 text-xs text-muted-foreground"
-						open={move.stayed.length <= 3}
-					>
+					<details className="mt-2 text-xs text-muted-foreground">
 						<summary className="cursor-pointer select-none">
 							<Trans>Details</Trans>
 						</summary>
@@ -126,6 +124,7 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 				<Progress className="mt-3 h-1.5" value={progressPercent(move)} />
 			)}
 			{((move.cancel && CANCELLABLE.has(move.stage)) ||
+				stopAndMove ||
 				retry ||
 				openable ||
 				openOriginal) && (
@@ -133,6 +132,11 @@ export function WorkspaceMoveToast({ moveId }: { moveId: string }) {
 					{move.cancel && CANCELLABLE.has(move.stage) && (
 						<Button size="sm" variant="outline" onClick={move.cancel}>
 							<Trans>Cancel move</Trans>
+						</Button>
+					)}
+					{stopAndMove && (
+						<Button size="sm" variant="outline" onClick={stopAndMove}>
+							<Trans>Stop and move</Trans>
 						</Button>
 					)}
 					{retry && (

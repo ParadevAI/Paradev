@@ -3037,6 +3037,9 @@ msgstr "Importo"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Un agente completa modifiche su più file dall'inizio alla fine."
 
+msgid "An agent is still working."
+msgstr "Un agente è ancora al lavoro."
+
 msgid "An agent is watching"
 msgstr "Un agente sta osservando"
 
@@ -21589,6 +21592,9 @@ msgstr "Interrompi {label}"
 
 msgid "Stop {name}"
 msgstr "Interrompi {name}"
+
+msgid "Stop and move"
+msgstr "Interrompi e sposta"
 
 msgid "Stop dictation"
 msgstr "Interrompi la dettatura"

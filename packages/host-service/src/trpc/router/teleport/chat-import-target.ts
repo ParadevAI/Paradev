@@ -17,7 +17,14 @@ export function assertChatImportTarget(
 	const id = input.chatSessionId;
 	const current = chat.sessions.get(id);
 	const live = chat.live.get(id);
-	if (!live && (!current || current.closedAt)) return false;
+	if (!live && !current) return false;
+	if (!live && current?.closedAt) {
+		if (chat.journal.cursor(id).epoch !== input.session.epoch) return false;
+		throw new TRPCError({
+			code: "PRECONDITION_FAILED",
+			message: "The chat changed during the move. Try again.",
+		});
+	}
 
 	if (
 		current &&

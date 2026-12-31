@@ -60,6 +60,31 @@ function begin(ok: ReturnType<typeof newBook>["ok"]) {
 }
 
 describe("MoveBook", () => {
+	it("refuses to attach a chat-only move that skipped its only chat", () => {
+		const { ok } = newBook();
+		const { move } = ok({
+			op: "begin",
+			createdBy: "user",
+			fromWorkspaceId: "source",
+			fromHostId: "host",
+			toHostId: "host",
+			chatsOnly: true,
+		});
+		expect(() =>
+			ok({
+				op: "attach",
+				workspaceMoveId: move.id,
+				toWorkspaceId: "destination",
+				branch: "",
+				chats: [],
+				skippedCount: 1,
+			}),
+		).toThrow("No chat");
+		expect(
+			ok({ op: "workspaceMove", id: move.id }).move?.toWorkspaceId,
+		).toBeNull();
+	});
+
 	it("keeps skipped chats and the source cursor across reopen", () => {
 		const db = new Database(":memory:");
 		const { ok } = newBook(db);

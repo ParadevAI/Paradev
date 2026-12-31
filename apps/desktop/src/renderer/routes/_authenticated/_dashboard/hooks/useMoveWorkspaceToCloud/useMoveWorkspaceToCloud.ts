@@ -49,11 +49,13 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 	return useCallback(
 		async ({
 			environment,
+			stopIfBusy = false,
 			onStage,
 			onBegun,
 			signal,
 		}: {
 			environment: { id: string; repositoryFullName: string | null };
+			stopIfBusy?: boolean;
 			onStage: (stage: MoveToCloudStage) => void;
 			onBegun?: (workspaceMoveId: string) => void;
 			signal?: AbortSignal;
@@ -108,6 +110,7 @@ export function useMoveWorkspaceToCloud(workspace: MovableWorkspace) {
 					moveSignal.throwIfAborted();
 					const prepared = await source.teleport.prepareWorkspace.mutate({
 						workspaceId: workspace.id,
+						stopIfBusy,
 						leaseTerminals: true,
 						expectedRepository: sourceRepository ?? undefined,
 						moveTerminals: true,

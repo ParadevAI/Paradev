@@ -3037,6 +3037,9 @@ msgstr "金额"
 msgid "An agent completes multi-file changes end to end."
 msgstr "智能体能端到端完成跨文件改动。"
 
+msgid "An agent is still working."
+msgstr "有一个智能体仍在工作。"
+
 msgid "An agent is watching"
 msgstr "有智能体正在关注"
 
@@ -21589,6 +21592,9 @@ msgstr "停止 {label}"
 
 msgid "Stop {name}"
 msgstr "停止 {name}"
+
+msgid "Stop and move"
+msgstr "停止并移动"
 
 msgid "Stop dictation"
 msgstr "停止语音输入"

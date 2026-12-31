@@ -33,6 +33,7 @@ export interface WorkspaceMoveProgress {
 	error: string | null;
 	/** The stage the move was in when it failed: past `saving`, working agents were stopped. */
 	failedDuring: WorkspaceMoveProgressStage | null;
+	stopAndMove?: () => void;
 	retry: (() => void) | null;
 	cancel: (() => void) | null;
 }

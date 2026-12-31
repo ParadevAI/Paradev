@@ -54,17 +54,17 @@ function rebaseOutput(text: string, from: string, to: string) {
 		.split(prefix)
 		.map((part, i) => {
 			if (!i) return part;
+			const path = part.match(/^[^\s"'<>]+/)?.[0] ?? "";
 			if (
 				!part.startsWith(`tool-results${sep}`) &&
-				!part.includes(`${sep}tool-results${sep}`)
+				!path.includes(`${sep}tool-results${sep}`)
 			)
 				return prefix + part;
 			return (
 				to +
 				separator(to) +
-				part.replace(/^[^\s"'<>]+/, (path) =>
-					path.split(sep).join(separator(to)),
-				)
+				path.split(sep).join(separator(to)) +
+				part.slice(path.length)
 			);
 		})
 		.join("");

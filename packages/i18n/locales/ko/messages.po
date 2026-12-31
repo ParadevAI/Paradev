@@ -3037,6 +3037,9 @@ msgstr "금액"
 msgid "An agent completes multi-file changes end to end."
 msgstr "에이전트가 여러 파일에 걸친 변경을 처음부터 끝까지 완료합니다."
 
+msgid "An agent is still working."
+msgstr "에이전트가 아직 작업 중입니다."
+
 msgid "An agent is watching"
 msgstr "에이전트가 지켜보는 중"
 
@@ -21589,6 +21592,9 @@ msgstr "{label} 중지"
 
 msgid "Stop {name}"
 msgstr "{name} 중지"
+
+msgid "Stop and move"
+msgstr "중지하고 이동"
 
 msgid "Stop dictation"
 msgstr "받아쓰기 중지"

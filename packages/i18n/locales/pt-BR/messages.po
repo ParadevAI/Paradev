@@ -3037,6 +3037,9 @@ msgstr "Valor"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Um agente conclui mudanças em vários arquivos de ponta a ponta."
 
+msgid "An agent is still working."
+msgstr "Um agente ainda está trabalhando."
+
 msgid "An agent is watching"
 msgstr "Um agente está acompanhando"
 
@@ -21589,6 +21592,9 @@ msgstr "Parar {label}"
 
 msgid "Stop {name}"
 msgstr "Parar {name}"
+
+msgid "Stop and move"
+msgstr "Parar e mover"
 
 msgid "Stop dictation"
 msgstr "Parar ditado"

@@ -25,6 +25,14 @@ test("only the unchanged idle source can move between local workspaces", async (
 			session: { status: "idle", harness: agent.harness },
 		});
 		expect(() => assertChatImportTarget(chat, input)).toThrow("already open");
+		await chat.commands.closeSession({ sessionId: "chat" });
+		expect(() => assertChatImportTarget(chat, input)).toThrow("changed");
+		expect(
+			assertChatImportTarget(chat, {
+				...input,
+				session: { ...input.session, epoch: "other" },
+			}),
+		).toBe(false);
 	} finally {
 		await chat.dispose();
 	}

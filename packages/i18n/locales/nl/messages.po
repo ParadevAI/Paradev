@@ -3037,6 +3037,9 @@ msgstr "Bedrag"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Een agent voltooit wijzigingen over meerdere bestanden van begin tot eind."
 
+msgid "An agent is still working."
+msgstr "Een agent is nog bezig."
+
 msgid "An agent is watching"
 msgstr "Een agent kijkt mee"
 
@@ -21589,6 +21592,9 @@ msgstr "{label} stoppen"
 
 msgid "Stop {name}"
 msgstr "{name} stoppen"
+
+msgid "Stop and move"
+msgstr "Stoppen en verplaatsen"
 
 msgid "Stop dictation"
 msgstr "Dicteren stoppen"

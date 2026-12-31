@@ -3037,6 +3037,9 @@ msgstr "Částka"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent dokončí změnu napříč více soubory od začátku do konce."
 
+msgid "An agent is still working."
+msgstr "Agent stále pracuje."
+
 msgid "An agent is watching"
 msgstr "Agent sleduje"
 
@@ -21589,6 +21592,9 @@ msgstr "Zastavit {label}"
 
 msgid "Stop {name}"
 msgstr "Zastavit {name}"
+
+msgid "Stop and move"
+msgstr "Zastavit a přesunout"
 
 msgid "Stop dictation"
 msgstr "Zastavit diktování"

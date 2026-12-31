@@ -1008,6 +1008,11 @@ export const gitPushSnapshotTask = defineWorkerTask<
 			});
 			if (await git.raw(["ls-files", "-u", "-z"]))
 				throw new Error("Resolve Git conflicts before moving this workspace");
+			const files = await git.raw(["ls-files", "-v", "-z"]);
+			if (files.split("\0").some((entry) => /^[a-zS] /.test(entry)))
+				throw new Error(
+					"Git index flags hide worktree changes. Clear assume-unchanged and skip-worktree before moving.",
+				);
 			const staged = (await git.raw(["write-tree"])).trim();
 			await utimes(index, before.atime, Math.floor(before.mtimeMs / 1000));
 			await git.raw(["add", "-A"]);
@@ -1074,7 +1079,7 @@ export const gitPushSnapshotTask = defineWorkerTask<
 				throw new Error("Moving a workspace needs exactly one push URL");
 			if (aliasUrl && urls[0] !== aliasUrl)
 				throw new Error("Snapshot push URL changed during the move");
-			await git.raw(["push", "--", urls[0], `${commit}:refs/heads/${branch}`]);
+			await git.raw(["push", "--", remote, `${commit}:refs/heads/${branch}`]);
 			return { commit };
 		} finally {
 			await rm(scratch, { recursive: true, force: true });

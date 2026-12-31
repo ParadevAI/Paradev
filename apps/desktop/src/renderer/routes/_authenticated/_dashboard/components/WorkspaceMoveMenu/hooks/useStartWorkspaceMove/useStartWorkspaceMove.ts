@@ -39,8 +39,25 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		});
 
 	const failWith =
-		(progress: WorkspaceMoveProgressHandle, updateHint: string) =>
+		(
+			progress: WorkspaceMoveProgressHandle,
+			updateHint: string,
+			stopAndMove: () => void,
+		) =>
 		(error: unknown) => {
+			if (
+				error instanceof Error &&
+				"data" in error &&
+				(error.data as { code?: string } | undefined)?.code ===
+					"PRECONDITION_FAILED" &&
+				/wait for the agent to finish/i.test(error.message)
+			) {
+				progress.fail(
+					t({ message: "An agent is still working." }),
+					stopAndMove,
+				);
+				return;
+			}
 			progress.fail(
 				isMissingProcedureError(error)
 					? updateHint
@@ -52,16 +69,17 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 		id: string;
 		repositoryFullName: string | null;
 	}) => {
-		const start = () => {
+		const start = (stopIfBusy = false) => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: t({ message: "the cloud" }),
 				toCloud: true,
 				sourceWorkspaceId: workspace.id,
-				retry: start,
+				retry: () => start(),
 			});
 			void moveWorkspaceToCloud({
 				environment,
+				stopIfBusy,
 				onStage: (stage) =>
 					progress.setStage(stage === "saving" ? "saving" : "creating"),
 				onBegun: progress.begun,
@@ -74,6 +92,7 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 						t({
 							message: "Update the host service on this device and try again.",
 						}),
+						() => start(true),
 					),
 				);
 		};
@@ -81,16 +100,17 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 	};
 
 	const toComputer = (destination: { hostId: string; name: string | null }) => {
-		const start = () => {
+		const start = (stopIfBusy = false) => {
 			const progress = startWorkspaceMoveProgress({
 				name: workspace.name,
 				destination: destination.name ?? t({ message: "this device" }),
 				toCloud: false,
 				sourceWorkspaceId: workspace.id,
-				retry: start,
+				retry: () => start(),
 			});
 			void moveWorkspaceToComputer({
 				destination,
+				stopIfBusy,
 				onStage: progress.setStage,
 				onBegun: progress.begun,
 				signal: progress.signal,
@@ -103,6 +123,7 @@ export function useStartWorkspaceMove(workspace: MovableWorkspace) {
 							message:
 								"Update the host service on both computers and try again.",
 						}),
+						() => start(true),
 					),
 				);
 		};

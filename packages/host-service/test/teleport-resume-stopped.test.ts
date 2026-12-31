@@ -21,6 +21,7 @@ import {
 } from "@superset/chat-runtime";
 import {
 	createTestRuntime,
+	toolCall,
 	turn,
 	waitFor,
 } from "@superset/chat-runtime/testing";
@@ -30,6 +31,7 @@ import type { HostDb } from "../src/db";
 import * as schema from "../src/db/schema";
 import { claudeSessionPath } from "../src/terminal-agents/harness-sessions/claude";
 import { teleportRouter } from "../src/trpc/router/teleport/teleport";
+import { resumeStoppedTerminals } from "../src/trpc/router/teleport/terminal-sessions";
 import type { HostServiceContext } from "../src/types";
 import { createGitFixture, type GitFixture } from "./helpers/git-fixture";
 
@@ -853,6 +855,13 @@ describe("a move of a workspace whose agent is in a turn", () => {
 		other.workspaceId = (await addWorkspace(source)).workspaceId;
 
 		const id = chat.chatSessionId;
+		if (outcome === "ready") {
+			source.runtime.journal.append(id, {
+				type: "item",
+				turnId: "t1",
+				item: toolCall("background"),
+			});
+		}
 		const live = source.runtime.live.get(id);
 		const cursor = source.runtime.journal.cursor(id);
 		await source.caller.moveChat({
@@ -918,4 +927,48 @@ describe("a move of a workspace whose agent is in a turn", () => {
 
 		expect(destination.runtime.live.get(working.chatSessionId)).not.toBeNull();
 	});
+});
+
+test("lease expiry and a simultaneous release start only one replacement terminal", async () => {
+	const { db, workspaceId } = await createHost([]);
+	const terminalId = randomUUID();
+	const now = Date.now();
+	db.insert(schema.terminalSessions)
+		.values({
+			id: terminalId,
+			status: "disposed",
+			originWorkspaceId: workspaceId,
+			createdAt: now,
+		})
+		.run();
+	db.insert(schema.terminalAgentBindings)
+		.values({
+			terminalId,
+			workspaceId,
+			agentId: "claude",
+			agentSessionId: "session",
+			startedAt: now,
+			lastEventAt: now,
+			lastEventType: "Stop",
+			endedAt: now,
+			endReason: "disposed",
+		})
+		.run();
+	const ctx = {
+		db,
+		eventBus: { broadcastTerminalLifecycle: () => {} },
+	} as unknown as HostServiceContext;
+	const gate = Promise.withResolvers<void>();
+	let starts = 0;
+	const resume = () =>
+		resumeStoppedTerminals(ctx, workspaceId, [terminalId], async () => {
+			starts++;
+			await gate.promise;
+			return { sessionId: "replacement", label: "Claude", kind: "terminal" };
+		});
+	const both = Promise.all([resume(), resume()]);
+	gate.resolve();
+	const result = { resumed: ["replacement"], failed: [] };
+	expect(await both).toEqual([result, result]);
+	expect(starts).toBe(1);
 });

@@ -90,6 +90,26 @@ describe("handOffTerminals", () => {
 		expect(source.released).toEqual([]);
 		expect(result.notRestarted).toEqual(["Claude a"]);
 	});
+	test("a lost claim reply releases the source before any destination launch", async () => {
+		const destination = fakeHost();
+		const source = fakeHost();
+		Object.assign(source.host.teleport, {
+			claimTerminal: {
+				mutate: async () => {
+					throw new Error("lost claim reply");
+				},
+			},
+		});
+		const result = await handOffTerminals({
+			...base,
+			terminals: [{ ...terminal("a"), leaseId: "stale" }],
+			source: source.host,
+			connect: async () => destination.host,
+		});
+		expect(destination.imports).toEqual([]);
+		expect(source.released).toEqual([["a"]]);
+		expect(result.stayed).toEqual(["Claude a"]);
+	});
 	test("a lost acknowledgement never starts a second agent", async () => {
 		const destination = fakeHost({
 			importSession: () => {

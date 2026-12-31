@@ -3037,6 +3037,9 @@ msgstr "Jumlah"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agen menyelesaikan perubahan lintas file dari awal sampai akhir."
 
+msgid "An agent is still working."
+msgstr "Agen masih bekerja."
+
 msgid "An agent is watching"
 msgstr "Sebuah agen sedang memantau"
 
@@ -21589,6 +21592,9 @@ msgstr "Hentikan {label}"
 
 msgid "Stop {name}"
 msgstr "Hentikan {name}"
+
+msgid "Stop and move"
+msgstr "Hentikan dan pindahkan"
 
 msgid "Stop dictation"
 msgstr "Hentikan dikte"

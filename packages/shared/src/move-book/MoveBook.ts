@@ -379,6 +379,12 @@ export class MoveBook {
 				"This move already has its destination",
 			);
 		}
+		if (parent.chatsOnly && request.chats.length === 0) {
+			throw new Refused(
+				"precondition",
+				"No chat could move. Check the original workspace and try again.",
+			);
+		}
 		for (const chat of request.chats) {
 			if (this.isChatMoving(chat.sessionId)) {
 				throw new Refused("conflict", "One of these chats is already moving");

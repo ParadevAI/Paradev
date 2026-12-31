@@ -3031,6 +3031,9 @@ msgstr "Сума"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент повністю виконує зміни в кількох файлах."
 
+msgid "An agent is still working."
+msgstr "Агент досі працює."
+
 msgid "An agent is watching"
 msgstr "Агент відстежує"
 
@@ -21583,6 +21586,9 @@ msgstr "Зупинити {label}"
 
 msgid "Stop {name}"
 msgstr "Зупинити {name}"
+
+msgid "Stop and move"
+msgstr "Зупинити й перемістити"
 
 msgid "Stop dictation"
 msgstr "Зупинити диктування"

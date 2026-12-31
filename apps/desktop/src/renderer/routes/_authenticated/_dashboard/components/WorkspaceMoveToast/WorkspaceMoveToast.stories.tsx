@@ -7,6 +7,7 @@ const meta = {
 	component: WorkspaceMoveToast,
 	args: { moveId: "ready" },
 	beforeEach: ({ args: { moveId } }) => {
+		const busy = moveId === "busy";
 		const store = useWorkspaceMoveProgressStore.getState();
 		store.start({
 			id: moveId,
@@ -47,16 +48,18 @@ const meta = {
 			terminalsPending: false,
 			open: moveId === "skipped" ? null : fn(),
 			openOriginal: moveId === "skipped" ? fn() : undefined,
-			stage:
-				moveId === "partial"
+			stage: busy
+				? "failed"
+				: moveId === "partial"
 					? "partial"
 					: moveId === "saving"
 						? "saving"
 						: "ready",
 			chats: moveId === "partial" ? { total: 4, ready: 3, failed: 1 } : null,
-			error: null,
-			failedDuring: null,
-			retry: null,
+			error: busy ? "An agent is still working." : null,
+			failedDuring: busy ? "saving" : null,
+			retry: busy ? fn() : null,
+			stopAndMove: busy ? fn() : undefined,
 			cancel: null,
 		});
 		return () => store.remove(moveId);
@@ -77,14 +80,21 @@ export const UnconfirmedTerminal: Story = {
 		await expect(
 			canvas.getByText(/1 chat is still in the original workspace/),
 		).toBeVisible();
+		await expect(canvas.getByText("Review")).not.toBeVisible();
 	},
 };
 
 export const SkippedChats: Story = {
 	tags: ["screenshot"],
 	args: { moveId: "skipped" },
-	play: async ({ canvasElement }) => {
+	play: async ({ canvasElement, userEvent }) => {
 		const canvas = within(canvasElement);
+		const details = canvas.getByText("Details");
+		await expect(
+			canvas.getByText(/3 chats are still in the original workspace/),
+		).toBeVisible();
+		await expect(canvas.getByText("Review checkout")).not.toBeVisible();
+		await userEvent.click(details);
 		await expect(canvas.getByText("Review checkout")).toBeVisible();
 		await expect(
 			canvas.getByText("This agent doesn’t support chat transfers."),
@@ -98,6 +108,8 @@ export const SkippedChats: Story = {
 		await expect(
 			canvas.queryByRole("button", { name: "Try again" }),
 		).toBeNull();
+		await userEvent.click(details);
+		await expect(canvas.getByText("Review checkout")).not.toBeVisible();
 		await expect(
 			canvas.getByRole("button", { name: "Open the original workspace" }),
 		).toBeVisible();
@@ -116,5 +128,20 @@ export const FailedChat: Story = {
 		await expect(
 			canvas.queryByRole("button", { name: "Try again" }),
 		).toBeNull();
+	},
+};
+
+export const Busy: Story = {
+	args: { moveId: "busy" },
+	play: async ({ canvasElement, userEvent }) => {
+		const canvas = within(canvasElement);
+		const move = useWorkspaceMoveProgressStore.getState().moves.busy;
+		await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+		await expect(move?.retry).toHaveBeenCalledOnce();
+		await expect(move?.stopAndMove).not.toHaveBeenCalled();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Stop and move" }),
+		);
+		await expect(move?.stopAndMove).toHaveBeenCalledOnce();
 	},
 };

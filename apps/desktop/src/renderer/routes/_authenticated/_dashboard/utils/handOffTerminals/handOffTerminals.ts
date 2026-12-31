@@ -110,7 +110,12 @@ export async function handOffTerminals({
 								leaseId: terminal.leaseId,
 							})
 							.catch(() => null);
-						if (!claim?.claimed) {
+						if (!claim) {
+							refused.push(terminal);
+							settled.add(terminal);
+							continue;
+						}
+						if (!claim.claimed) {
 							uncertain.push(terminal);
 							settled.add(terminal);
 							continue;

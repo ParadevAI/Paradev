@@ -3037,6 +3037,9 @@ msgstr "Số tiền"
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent hoàn thành trọn vẹn các thay đổi trên nhiều tệp."
 
+msgid "An agent is still working."
+msgstr "Một tác nhân vẫn đang làm việc."
+
 msgid "An agent is watching"
 msgstr "Một agent đang theo dõi"
 
@@ -21589,6 +21592,9 @@ msgstr "Dừng {label}"
 
 msgid "Stop {name}"
 msgstr "Dừng {name}"
+
+msgid "Stop and move"
+msgstr "Dừng và di chuyển"
 
 msgid "Stop dictation"
 msgstr "Dừng đọc chính tả"

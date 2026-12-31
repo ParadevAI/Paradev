@@ -40,7 +40,7 @@ export interface WorkspaceMoveProgressHandle {
 			terminalsPending?: boolean;
 		},
 	) => void;
-	fail: (message: string) => void;
+	fail: (message: string, stopAndMove?: () => void) => void;
 }
 
 /** Shows a move's progress in a toast at the bottom until it ends. */
@@ -132,7 +132,7 @@ export function startWorkspaceMoveProgress(args: {
 			update(id, { stage });
 		},
 		begun: (workspaceMoveId) => update(id, { workspaceMoveId }),
-		fail: (message) => {
+		fail: (message, stopAndMove) => {
 			const move = current();
 			if (!move || move.stage === "cancelled") return;
 			if (message === MOVE_CANCELLED) {
@@ -143,6 +143,12 @@ export function startWorkspaceMoveProgress(args: {
 				stage: "failed",
 				error: message,
 				failedDuring: move.stage,
+				stopAndMove: stopAndMove
+					? () => {
+							dismiss();
+							stopAndMove();
+						}
+					: undefined,
 				cancel: null,
 			});
 		},
