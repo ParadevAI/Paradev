@@ -42,7 +42,9 @@ export const Collapsed: Story = {
 		await userEvent.keyboard("{Escape}");
 		await expect(trigger).toHaveFocus();
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
-		await userEvent.click(trigger);
+		await expect(canvas.queryByRole("textbox")).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		await expect(trigger).toHaveAttribute("aria-expanded", "true");
 		await expect(canvas.getByRole("textbox")).toHaveValue("Check artifacts");
 	},
 };
