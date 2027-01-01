@@ -4,8 +4,8 @@ import { claudeSessionFiles } from "./claude";
 import { codexSessionFiles } from "./codex";
 import { fileHeadIncludes } from "./file-head";
 import { isFile } from "./is-file";
+import { readTurnsWithOpeningRequest } from "./opening-request";
 import { toSessionQuery } from "./query";
-import { readTurnsFromTail } from "./tail";
 import type { HarnessSessionFiles, HarnessSessionRef } from "./types";
 
 /**
@@ -75,8 +75,8 @@ export interface HarnessTranscript {
 
 /**
  * The harness's own transcript for a session, oldest turns dropped first
- * when it exceeds `maxChars`. Null when the harness keeps none, the session
- * is unknown, or the file cannot be read.
+ * when it exceeds `maxChars`, except the user's opening request. Null when
+ * the harness keeps none, the session is unknown, or the file cannot be read.
  */
 export function readHarnessTranscript(
 	ref: HarnessSessionRef,
@@ -115,6 +115,6 @@ export function readHarnessTranscript(
 			`[harness-sessions] ${ref.agentId} session ${query.sessionId} found without a reported path`,
 		);
 	}
-	const text = readTurnsFromTail(path, maxChars, parseTurns);
+	const text = readTurnsWithOpeningRequest(path, maxChars, parseTurns);
 	return text ? { text, harness: ref.agentId ?? "" } : null;
 }
