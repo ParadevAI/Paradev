@@ -20,6 +20,7 @@ afterEach(cleanup);
 HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 402, 874);
 
 const DATA = [{ id: "approval" }];
+const LABEL = "Allow once";
 
 test("a shown row takes a new handler when its data is unchanged", async () => {
 	const beforeLoad = mock();
@@ -30,15 +31,15 @@ test("a shown row takes a new handler when its data is unchanged", async () => {
 			keyExtractor={({ id }) => id}
 			renderItem={() => (
 				<Pressable onPress={onPress}>
-					<Text>Allow once</Text>
+					<Text>{LABEL}</Text>
 				</Pressable>
 			)}
 		/>
 	);
 	const view = render(conversation(beforeLoad));
-	await view.findByText("Allow once");
+	await view.findByText(LABEL);
 	view.rerender(conversation(afterLoad));
-	fireEvent.click(view.getByText("Allow once"));
+	fireEvent.click(view.getByText(LABEL));
 
 	expect(beforeLoad).not.toHaveBeenCalled();
 	expect(afterLoad).toHaveBeenCalledTimes(1);
