@@ -24,8 +24,8 @@ const activity = { includeChatActivity: true };
 const cleanup: (() => Promise<void>)[] = [];
 
 function boot(dataDir: string) {
-	const store = new TerminalAgentStore(undefined, () =>
-		readChatActivity(runtime.db),
+	const store = new TerminalAgentStore(undefined, (sessionId) =>
+		readChatActivity(runtime.db, sessionId),
 	);
 	const bridge = createChatAgentBridge({
 		terminalAgentStore: store,
@@ -43,6 +43,7 @@ async function restartAfter(
 	status: SessionStatus,
 	turn?: "failed" | "completed" | "interrupted",
 	replay = false,
+	metadata = false,
 ) {
 	const dataDir = mkdtempSync(join(tmpdir(), "chat-activity-"));
 	const { runtime } = boot(dataDir);
@@ -65,6 +66,7 @@ async function restartAfter(
 			type: "turn",
 			turn: { id: "turn", status: turn, startedAtMs: 1 },
 		});
+	if (metadata) session("running");
 	session(status);
 	if (status === "idle") session(status);
 	runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
@@ -138,11 +140,54 @@ describe("chat activity across host restarts", () => {
 		expect(store.list(activity)).toEqual([]);
 	});
 
+	test("only the latest settled result remains when an agent disconnects until the workspace closes", async () => {
+		const { store, bridge } = await restartAfter("idle", "completed");
+		bridge.started(chat);
+		store.recordChatEvent({
+			terminalId: chat.terminalId,
+			workspaceId: chat.scopeId,
+			agentId: "claude",
+			chatSessionId: chat.sessionId,
+			eventType: "Failed",
+			occurredAt: 900,
+		});
+		store.endChat(chat.terminalId, true);
+		expect(store.list()).toEqual([]);
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Failed", lastEventAt: 900, activityOnly: true },
+		]);
+		bridge.scopeClosed("other");
+		expect(store.list(activity)).toHaveLength(1);
+		bridge.scopeClosed(chat.scopeId);
+		expect(store.list(activity)).toEqual([]);
+		bridge.stopped(chat.sessionId);
+	});
 	test("replaying a transcript does not create unread activity", async () => {
 		const { store } = await restartAfter("idle", "completed", true);
 		expect(store.list(activity)).toEqual([]);
 	});
 
+	test("running metadata after a usage limit preserves the failed turn", async () => {
+		const { store } = await restartAfter("idle", "failed", false, true);
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Failed", lastEventAt: 500 },
+		]);
+	});
+	test("automatic recovery closes and reopens an unseen pane without reading it", async () => {
+		const { store, runtime, bridge } = await restartAfter("idle", "completed");
+		expect(store.list(activity)).toHaveLength(1);
+		await runtime.commands.closeSession({ sessionId: chat.sessionId });
+		expect(store.list(activity)).toEqual([]);
+		runtime.sessions.markOpen(chat.sessionId);
+		bridge.started({
+			...chat,
+			resume: { harnessSessionId: chat.harnessSessionId, quiet: true },
+		});
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Stop", lastEventAt: 400 },
+		]);
+		bridge.stopped(chat.sessionId);
+	});
 	test("a user interruption stays quiet", async () => {
 		const { store } = await restartAfter("idle", "interrupted");
 		expect(store.list(activity)).toEqual([]);

@@ -16,6 +16,7 @@ type Chat = {
 // Replayed history and later title changes can both write idle events.
 export function readChatActivity(
 	db: ChatDb | undefined,
+	onlySessionId?: string,
 ): TerminalAgentBinding[] {
 	if (!db) return [];
 	const chats = db.all<Chat>(sql`
@@ -23,6 +24,7 @@ export function readChatActivity(
 			harness, harness_session_id AS agentSessionId, epoch
 		FROM chat_sessions_local
 		WHERE terminal_id IS NOT NULL AND (closed_at IS NULL OR closed_at = 0)
+		${onlySessionId ? sql`AND session_id = ${onlySessionId}` : sql.empty()}
 		ORDER BY updated_at DESC, rowid DESC`);
 	const bindings: TerminalAgentBinding[] = [];
 	const seen = new Set<string>();
@@ -62,10 +64,17 @@ export function readChatActivity(
 			SELECT json_extract(event_json,'$.turn.status') AS status,
 				json_extract(event_json,'$.turn.error.kind') AS kind
 			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
-				AND seq > ${activity.seq} AND seq < ${end.seq}
-				AND CASE WHEN json_valid(event_json) THEN json_extract(event_json,'$.type') = 'turn' END
+				AND seq < ${end.seq}
+				AND CASE WHEN json_valid(event_json) THEN
+					json_extract(event_json,'$.type') = 'turn'
+					OR json_extract(event_json,'$.session.status') IN ('idle','starting','dead')
+				END
 			ORDER BY seq DESC LIMIT 1`)[0];
-		if (turn?.status === "interrupted" && turn.kind !== "host_stopped")
+		if (
+			activity.status !== "dead" &&
+			turn?.status === "interrupted" &&
+			turn.kind !== "host_stopped"
+		)
 			continue;
 		bindings.push({
 			terminalId,

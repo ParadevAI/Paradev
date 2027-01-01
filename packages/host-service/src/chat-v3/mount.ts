@@ -260,6 +260,7 @@ export function createChatV3Mount(options: {
 				: null),
 		closeScope: async (scopeId) => {
 			await built?.commands.closeScope(scopeId);
+			options.agents?.scopeClosed(scopeId);
 		},
 		resumeAfterUpdate: () => {
 			const update = resumeUnfinishedChats({

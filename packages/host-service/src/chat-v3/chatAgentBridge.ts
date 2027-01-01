@@ -97,6 +97,7 @@ export type ChatAgentBridge = LiveSessionObserver & {
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
 	closedMidTurn(chat: ClosedChat): void;
 	closed(sessionId: string): void;
+	scopeClosed(scopeId: string): void;
 };
 
 export function agentIdForHarness(
@@ -170,8 +171,11 @@ export function createChatAgentBridge(
 		bindingsChanged(chat.workspaceId);
 	};
 
-	const bind = (chat: BoundChat) => {
-		const prior = ctx.terminalAgentStore.lastChatActivity(chat.terminalId);
+	const bind = (chat: BoundChat, resumedSessionId?: string) => {
+		const prior = ctx.terminalAgentStore.lastChatActivity(
+			chat.terminalId,
+			resumedSessionId,
+		);
 		if (
 			prior &&
 			prior.workspaceId === chat.workspaceId &&
@@ -264,7 +268,8 @@ export function createChatAgentBridge(
 					: {}),
 			};
 			chats.set(options.sessionId, chat);
-			if (!chat.recoveryCommandId) bind(chat);
+			if (!chat.recoveryCommandId)
+				bind(chat, options.resume?.quiet ? chat.sessionId : undefined);
 		},
 
 		async launching(sessionId, agent, env, command, accountKey) {
@@ -425,8 +430,18 @@ export function createChatAgentBridge(
 		},
 
 		closed(sessionId) {
-			const workspaceId = ctx.terminalAgentStore.forgetChat(sessionId);
+			const workspaceId = ctx.terminalAgentStore.forgetChats(
+				(chat) => chat.chatSessionId === sessionId,
+			);
 			if (workspaceId) bindingsChanged(workspaceId);
+		},
+		scopeClosed(scopeId) {
+			if (
+				ctx.terminalAgentStore.forgetChats(
+					(chat) => chat.workspaceId === scopeId,
+				)
+			)
+				bindingsChanged(scopeId);
 		},
 		stopped(sessionId) {
 			const chat = chats.get(sessionId);
@@ -459,7 +474,7 @@ export function createChatAgentBridge(
 			sessionByTerminal.delete(chat.terminalId);
 			chatPortTerminalIds.delete(chat.terminalId);
 			portManager.unregisterSession(chat.terminalId);
-			ctx.terminalAgentStore.endChat(chat.terminalId);
+			ctx.terminalAgentStore.endChat(chat.terminalId, !!chat.established);
 			bindingsChanged(chat.workspaceId);
 		},
 	};

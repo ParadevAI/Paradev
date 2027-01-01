@@ -144,7 +144,9 @@ export class TerminalAgentStore extends EventEmitter {
 	private restoredChats?: Map<string, TerminalAgentBinding>;
 	constructor(
 		persistence?: TerminalAgentBindingPersistence,
-		private readonly loadChatActivity?: () => TerminalAgentBinding[],
+		private readonly loadChatActivity?: (
+			sessionId?: string,
+		) => TerminalAgentBinding[],
 	) {
 		super();
 		this.persistence = persistence;
@@ -284,39 +286,54 @@ export class TerminalAgentStore extends EventEmitter {
 		this.emit("change", input.workspaceId);
 	}
 
+	private readActivity(sessionId?: string) {
+		try {
+			return this.loadChatActivity?.(sessionId) ?? [];
+		} catch (error) {
+			console.warn("[terminal-agents] could not restore chat activity", error);
+			return [];
+		}
+	}
+
 	private chatActivity() {
 		if (!this.restoredChats) {
-			this.restoredChats = new Map();
-			try {
-				for (const chat of this.loadChatActivity?.() ?? [])
-					this.restoredChats.set(chat.terminalId, chat);
-			} catch (error) {
-				console.warn(
-					"[terminal-agents] could not restore chat activity",
-					error,
-				);
-			}
+			this.restoredChats = new Map(
+				this.readActivity().map((chat) => [
+					chat.terminalId,
+					{ ...chat, activityOnly: true },
+				]),
+			);
 		}
 		return this.restoredChats;
 	}
 
-	lastChatActivity(terminalId: string) {
-		return this.getChat(terminalId) ?? this.chatActivity().get(terminalId);
+	lastChatActivity(terminalId: string, resumedSessionId?: string) {
+		const prior =
+			this.getChat(terminalId) ?? this.chatActivity().get(terminalId);
+		// Automatic recovery closes a stopped session before reopening it in place.
+		return (
+			prior ??
+			(resumedSessionId ? this.readActivity(resumedSessionId)[0] : undefined)
+		);
 	}
 
 	restoreChat(binding: TerminalAgentBinding) {
-		this.chatActivity().set(binding.terminalId, binding);
+		this.chatActivity().set(binding.terminalId, {
+			...binding,
+			activityOnly: true,
+		});
 		this.emit("change", binding.workspaceId);
 	}
 
-	forgetChat(sessionId: string) {
+	forgetChats(match: (chat: TerminalAgentBinding) => boolean) {
+		let workspaceId: string | undefined;
 		for (const [id, chat] of this.restoredChats ?? []) {
-			if (chat.chatSessionId !== sessionId) continue;
+			if (!match(chat)) continue;
 			this.restoredChats?.delete(id);
-			this.emit("change", chat.workspaceId);
-			return chat.workspaceId;
+			workspaceId = chat.workspaceId;
 		}
-		return undefined;
+		if (workspaceId) this.emit("change", workspaceId);
+		return workspaceId;
 	}
 
 	private listedChats(includeChatActivity = false) {
@@ -339,10 +356,23 @@ export class TerminalAgentStore extends EventEmitter {
 		this.emit("change", prior.workspaceId);
 	}
 
-	endChat(terminalId: string): void {
+	endChat(terminalId: string, established: boolean): void {
 		const prior = this.chatByTerminal.get(terminalId);
 		if (!prior) return;
 		this.chatByTerminal.delete(terminalId);
+		if (
+			established &&
+			(prior.lastEventType === "Stop" || prior.lastEventType === "Failed")
+		) {
+			this.restoreChat({
+				...prior,
+				account: undefined,
+				backgroundTasks: undefined,
+				queuedPrompts: undefined,
+			});
+			return;
+		}
+		if (established) this.restoredChats?.delete(terminalId);
 		this.emit("change", prior.workspaceId);
 	}
 

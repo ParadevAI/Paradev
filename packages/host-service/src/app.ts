@@ -297,7 +297,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	}
 	const terminalAgentStore = new TerminalAgentStore(
 		terminalAgentPersistence,
-		() => readChatActivity(chatV3.existingRuntime()?.db),
+		(sessionId) => readChatActivity(chatV3.existingRuntime()?.db, sessionId),
 	);
 
 	const pageWatch = new PageWatchManager({
