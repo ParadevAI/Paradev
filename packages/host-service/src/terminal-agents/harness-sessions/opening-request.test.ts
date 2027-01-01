@@ -263,12 +263,16 @@ describe("readTurnsWithOpeningRequest", () => {
 
 	test("stays within a small budget", () => {
 		const path = seedSession(longCodexSession("ORIGINAL-GOAL-MARKER"));
-		for (const max of [0, 10, 50, 200, 1_000]) {
+		for (const max of [200, 1_000]) {
+			const text = readTurnsWithOpeningRequest(path, max, parseCodex) ?? "";
+			expect(text.length).toBeLessThanOrEqual(max);
+			expect(boundTranscriptText(text, max)).toBe(text);
+		}
+		for (const max of [0, 10, 50]) {
 			const text = readTurnsWithOpeningRequest(path, max, parseCodex) ?? "";
 			expect(boundTranscriptText(text, max).length).toBeLessThanOrEqual(max);
 		}
 		const text = readTurnsWithOpeningRequest(path, 1_000, parseCodex) ?? "";
-		expect(text.length).toBeLessThanOrEqual(1_000);
 		expect(text.startsWith("User: ORIGINAL-GOAL-MARKER\n\n")).toBe(true);
 	});
 

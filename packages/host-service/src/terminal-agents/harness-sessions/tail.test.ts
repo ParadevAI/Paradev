@@ -98,8 +98,13 @@ describe("readTurnsFromTail", () => {
 	});
 
 	test("reports the start byte of the earliest parsed line", () => {
-		const path = seedFile(`${"old\n".repeat(2 * MB)}${"new\n".repeat(1_000)}`);
-		expect(readTurnsFromTail(path, 100, lines)?.startByte).toBeGreaterThan(0);
+		const body = `${"old\n".repeat(2 * MB)}${"new\n".repeat(1_000)}`;
+		const path = seedFile(body);
+		const windowStart = Buffer.byteLength(body) - 4 * MB;
+		const expectedStartByte = body.indexOf("\n", windowStart) + 1;
+		expect(readTurnsFromTail(path, 100, lines)?.startByte).toBe(
+			expectedStartByte,
+		);
 		expect(readTurnsFromTail(seedFile("first\nsecond\n"), 100, lines)).toEqual({
 			text: "first\n\nsecond",
 			startByte: 0,
