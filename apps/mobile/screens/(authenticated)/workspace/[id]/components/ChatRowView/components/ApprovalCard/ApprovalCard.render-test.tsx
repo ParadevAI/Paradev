@@ -110,3 +110,23 @@ test("an answer right under its tool call does not repeat the title", () => {
 	);
 	expect(text()).toBe("Allowed");
 });
+
+test("an answered question in a read-only chat shows its answer", () => {
+	const form = {
+		message: "Which database?",
+		fields: [{ id: "database", input: "text" as const, title: "Database" }],
+	};
+	render(
+		<ApprovalCard
+			afterTarget
+			approval={{
+				...ask,
+				title: form.message,
+				form,
+				status: "answered",
+				decision: { type: "form", values: { database: "SQLite" } },
+			}}
+		/>,
+	);
+	expect(text()).toBe("Which database?DatabaseSQLite");
+});

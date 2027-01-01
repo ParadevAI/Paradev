@@ -17,6 +17,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { openUrl } from "@/lib/open-url";
 import { cn } from "@/lib/utils";
+import { AnsweredQuestion } from "./components/AnsweredQuestion";
 import { ApprovalActions } from "./components/ApprovalActions";
 import { ApprovalDetail } from "./components/ApprovalDetail";
 import { ApprovalOutcome } from "./components/ApprovalOutcome";
@@ -62,11 +63,13 @@ export function ApprovalCard({
 		link !== undefined ? ExternalLink : shell ? SquareTerminal : ShieldQuestion;
 
 	if (!pending) {
-		const outcome = (
+		const outcome = approval.form ? (
+			<AnsweredQuestion approval={approval} form={approval.form} />
+		) : (
 			<ApprovalOutcome
 				approval={approval}
 				icon={icon}
-				titleAbove={afterTarget && !approval.form}
+				titleAbove={afterTarget}
 			/>
 		);
 		if (!asker) return outcome;

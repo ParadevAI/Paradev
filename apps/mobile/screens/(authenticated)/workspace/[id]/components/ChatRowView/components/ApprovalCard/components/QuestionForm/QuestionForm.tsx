@@ -1,15 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	answerText,
+	choicesFor,
 	isInvalidNumber,
 	isPageAnswered,
 	questionPages,
 } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	FormField,
-} from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
 import { useMemo } from "react";
@@ -85,14 +82,6 @@ export function QuestionForm({
 		setPageIndex(target);
 	};
 	const next = () => (last ? submit() : goTo(index + 1));
-
-	const choicesFor = (field: FormField) =>
-		field.input === "boolean"
-			? [
-					{ value: "true", label: t`Yes` },
-					{ value: "false", label: t`No` },
-				]
-			: (field.options ?? []);
 
 	const pick = (value: string) => {
 		if (!page) return;
@@ -178,7 +167,7 @@ export function QuestionForm({
 						key={page.field.id}
 					>
 						<QuestionPage
-							choices={choicesFor(page.field)}
+							choices={choicesFor(page.field, { yes: t`Yes`, no: t`No` })}
 							disabled={sending || !onRespond}
 							onEnter={next}
 							onPick={pick}
