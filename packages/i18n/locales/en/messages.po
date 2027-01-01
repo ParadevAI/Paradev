@@ -6642,8 +6642,8 @@ msgstr "Could not reach the host to start the update. Check that it is online an
 msgid "Could not reach the provider. Try again."
 msgstr "Could not reach the provider. Try again."
 
-msgid "Could not reach the server."
-msgstr "Could not reach the server."
+msgid "Could not reach the server. Check your connection."
+msgstr "Could not reach the server. Check your connection."
 
 msgid "Could not reach the workspace host"
 msgstr "Could not reach the workspace host"

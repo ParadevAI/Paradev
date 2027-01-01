@@ -6642,8 +6642,8 @@ msgstr "Nie udało się połączyć z hostem, aby rozpocząć aktualizację. Spr
 msgid "Could not reach the provider. Try again."
 msgstr "Nie udało się połączyć z dostawcą. Spróbuj ponownie."
 
-msgid "Could not reach the server."
-msgstr "Nie można połączyć się z serwerem."
+msgid "Could not reach the server. Check your connection."
+msgstr "Nie można połączyć się z serwerem. Sprawdź połączenie."
 
 msgid "Could not reach the workspace host"
 msgstr "Nie można połączyć się z hostem obszaru roboczego"

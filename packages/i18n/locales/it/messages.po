@@ -6642,8 +6642,8 @@ msgstr "Impossibile raggiungere l'host per avviare l'aggiornamento. Verifica che
 msgid "Could not reach the provider. Try again."
 msgstr "Impossibile raggiungere il provider. Riprova."
 
-msgid "Could not reach the server."
-msgstr "Impossibile raggiungere il server."
+msgid "Could not reach the server. Check your connection."
+msgstr "Impossibile raggiungere il server. Controlla la connessione."
 
 msgid "Could not reach the workspace host"
 msgstr "Impossibile raggiungere l'host del workspace"

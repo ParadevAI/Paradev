@@ -6642,8 +6642,8 @@ msgstr "업데이트를 시작하기 위해 호스트에 연결할 수 없습니
 msgid "Could not reach the provider. Try again."
 msgstr "제공사에 연결하지 못했습니다. 다시 시도하세요."
 
-msgid "Could not reach the server."
-msgstr "서버에 연결할 수 없습니다."
+msgid "Could not reach the server. Check your connection."
+msgstr "서버에 연결할 수 없습니다. 연결을 확인하세요."
 
 msgid "Could not reach the workspace host"
 msgstr "워크스페이스 호스트에 연결할 수 없습니다"
