@@ -260,7 +260,8 @@ export function SessionView({
 		const failed = outbox.filter((entry) => entry.state === "failed");
 		if (failed.length === 0) return;
 		const gone = failed.filter(
-			(entry) => notRunningSessionId(entry.lastError) !== null,
+			(entry) =>
+				!entry.startWith && notRunningSessionId(entry.lastError) !== null,
 		);
 		const handedOver =
 			gone.length > 0 &&

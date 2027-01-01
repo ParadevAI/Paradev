@@ -9,6 +9,7 @@ import {
 import type {
 	DurableEnvelope,
 	PromptSwitch,
+	UserContent,
 	UserMessage,
 } from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
@@ -1489,26 +1490,120 @@ describe("LiveSession", () => {
 		await runtime.dispose();
 	});
 
-	test("a prompt whose mode the agent refuses is not sent", async () => {
+	test("a prompt with its own mode sent without steer leaves the turn alone and switches again when it ends", async () => {
 		const { runtime, sessionId, adapters } =
-			startSessionWithAdapters(SINGLE_TURN);
+			startSessionWithAdapters(HELD_THEN_QUICK);
 		sendPrompt(runtime, sessionId, "first");
-		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		await waitForApproval(runtime, sessionId);
 		const adapter = adapters[0];
 		if (!adapter) throw new Error("no adapter");
-		spyOn(adapter, "setMode").mockResolvedValue(false);
+		const switchedAfter: number[] = [];
+		spyOn(adapter, "setMode").mockImplementation(async () => {
+			switchedAfter.push(adapter.prompted.length);
+			return true;
+		});
 
-		const second = sendPrompt(runtime, sessionId, "second", {
+		sendPrompt(runtime, sessionId, "second", {
 			startWith: { modeId: "plan" },
 		});
 
-		await waitFor(() => {
-			const item = snapshotOf(runtime, sessionId).items.get(
-				second.itemId,
-			)?.item;
-			return (item as UserMessage | undefined)?.discarded === true;
+		const waiting = snapshotOf(runtime, sessionId);
+		expect(waiting.turns.get("t1")?.status).toBe("running");
+		expect(waiting.items.get("ap1")?.item).toMatchObject({ status: "pending" });
+		expect(switchedAfter).toEqual([]);
+
+		answerApproval(runtime, sessionId);
+		await waitFor(() => adapter.prompted.length === 2);
+		expect(switchedAfter).toEqual([1]);
+		await runtime.dispose();
+	});
+
+	test("a prompt whose mode the agent refuses stays queued with its attachment until it can switch", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...SINGLE_TURN,
+			start: [{ kind: "session", session: { status: "idle" } }],
 		});
-		expect(adapter.prompted).toHaveLength(1);
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const setMode = spyOn(adapter, "setMode").mockImplementation(
+			async (modeId) => {
+				await FakeHarness.prototype.setMode.call(adapter, modeId);
+				await new Promise((resolve) => setTimeout(resolve, 1));
+				return false;
+			},
+		);
+		const content: UserContent[] = [
+			{ type: "text", text: "fix auth" },
+			{
+				type: "attachment",
+				attachmentId: "file-1",
+				name: "auth.txt",
+				mimeType: "text/plain",
+			},
+		];
+
+		const { itemId } = runtime.commands.prompt({
+			commandId: randomUUID(),
+			sessionId,
+			clientId: "client-plan",
+			content,
+			startWith: { modeId: "plan" },
+		});
+
+		await waitFor(() => runtime.sessions.get(sessionId)?.queuedCount === 1);
+		expect(adapter.prompted).toEqual([]);
+		const held = snapshotOf(runtime, sessionId);
+		expect(held.session).toMatchObject({ status: "idle", queuePaused: true });
+		expect(
+			deriveQueuedPrompts(held).map((item) => [item.id, item.content]),
+		).toEqual([[itemId, content]]);
+
+		setMode.mockResolvedValue(true);
+		runtime.commands.resumeQueue({ commandId: randomUUID(), sessionId });
+		await waitFor(() => adapter.prompted.length === 1);
+		expect(adapter.prompted).toEqual([content]);
+		await runtime.dispose();
+	});
+
+	test("a queued prompt keeps its own mode when another session takes the queue over", async () => {
+		const { runtime, sessionId } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
+		});
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		sendPrompt(runtime, sessionId, "second", {
+			startWith: { modeId: "plan" },
+		});
+		const unfinished = runtime.live.require(sessionId).unfinished();
+		if (!unfinished) throw new Error("nothing unfinished");
+
+		const next = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-2",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(
+			() => runtime.sessions.get(next.sessionId)?.status === "idle",
+		);
+		runtime.live
+			.require(next.sessionId)
+			.promptOnceStarted([], JSON.parse(JSON.stringify(unfinished.prompts)));
+
+		expect(
+			deriveQueuedPrompts(snapshotOf(runtime, next.sessionId)).map((item) => [
+				item.content,
+				item.startWith,
+			]),
+		).toEqual([[[{ type: "text", text: "second" }], { modeId: "plan" }]]);
 		await runtime.dispose();
 	});
 

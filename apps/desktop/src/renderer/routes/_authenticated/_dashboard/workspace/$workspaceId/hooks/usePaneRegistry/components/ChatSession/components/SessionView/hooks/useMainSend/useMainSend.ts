@@ -52,7 +52,10 @@ export function useMainSend({
 			}: { steer: boolean; draft: ComposerDraft; startWith?: PromptSwitch },
 		) => {
 			onUserPrompt?.();
-			if (holdPrompt) return holdPrompt(content);
+			if (holdPrompt) {
+				// Held prompts keep only their content, so this one would lose its mode.
+				return startWith ? onAnswerFailed(draft) : holdPrompt(content);
+			}
 			// The running turn began under other settings, so this waits for its own.
 			if (startWith) return sendPrompt(content, undefined, draft, startWith);
 			const { answer, blocking } = composerApprovals(
