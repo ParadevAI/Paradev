@@ -686,9 +686,13 @@ export function NewWorkspaceScreen({
 		MODE_STORAGE_KEY,
 		pickerModes ? selectedPresetId : null,
 	);
-	const launchScope = `${resetKey}:${selectedAgent}:${selectedPresetId}`;
-	const [planScope, setPlanScope] = useState<string | null>(null);
-	if (planScope !== null && planScope !== launchScope) setPlanScope(null);
+	const planAgentKey = `${selectedAgent}:${selectedPresetId}`;
+	const planForAgent = draft.planForAgent;
+	useEffect(() => {
+		if (planForAgent !== null && planForAgent !== planAgentKey) {
+			updateDraft({ planForAgent: null });
+		}
+	}, [planForAgent, planAgentKey, updateDraft]);
 	const agentCommands = useLaunchAgentCommands({
 		hostUrl:
 			acpChatEnabled && acpHarnessForPreset(selectedPresetId) && !isCloudHost
@@ -698,7 +702,7 @@ export function NewWorkspaceScreen({
 		projectId: projectId ?? undefined,
 	});
 	const selectedMode =
-		planScope === launchScope
+		planForAgent === planAgentKey
 			? PLAN_MODE_ID
 			: savedMode && validModeIds?.includes(savedMode)
 				? savedMode
@@ -1153,24 +1157,41 @@ export function NewWorkspaceScreen({
 	const composerRef = useRef<PromptInputHandle>(null);
 	const setLaunchMode = useCallback(
 		(modeId: string) => {
-			if (modeId === PLAN_MODE_ID) return setPlanScope(launchScope);
-			setPlanScope(null);
+			if (modeId === PLAN_MODE_ID) {
+				return updateDraft({ planForAgent: planAgentKey });
+			}
+			updateDraft({ planForAgent: null });
 			setSelectedMode(modeId === startModes?.defaultModeId ? null : modeId);
 		},
-		[launchScope, setSelectedMode, startModes],
+		[planAgentKey, setSelectedMode, startModes, updateDraft],
 	);
 	const openModelPicker = useCallback(() => setModelPickerOpen(true), []);
 	const speedOptions = useMemo(
 		() => launchOptions.filter(isSpeedOption),
 		[launchOptions],
 	);
+	const onThisDevice = hostId === machineId;
+	const automationAgent = onThisDevice
+		? selectedAgent !== "none"
+			? selectedAgent
+			: undefined
+		: (selectedPresetId ?? undefined);
+	const cloudEnvironmentId = resolvedEnvironment?.id;
+	const automationHost = useMemo(() => {
+		if (!hostId) return null;
+		if (!isCloudHost) return { id: hostId };
+		return cloudEnvironmentId
+			? { id: hostId, environmentId: cloudEnvironmentId }
+			: null;
+	}, [hostId, isCloudHost, cloudEnvironmentId]);
 	const appCommands = useAppCommands({
 		inputRef: composerRef,
 		availableCommands: agentCommands,
 		projectId,
 		...(selectedPresetId ? { presetId: selectedPresetId } : {}),
-		...(selectedAgent !== "none" ? { automationAgent: selectedAgent } : {}),
-		canCreateAutomation: hostId === machineId,
+		...(automationAgent ? { automationAgent } : {}),
+		...(automationHost ? { automationHost } : {}),
+		canCreateAutomation: automationHost !== null,
 		configOptions: speedOptions,
 		onSetConfigOption: selectLaunchOption,
 		...(startModes
@@ -1421,7 +1442,7 @@ export function NewWorkspaceScreen({
 			hiddenModeIds={startModes ? undefined : NO_HIDDEN_MODES}
 			modes={pickerModes}
 			onSelect={(modeId) => {
-				setPlanScope(null);
+				updateDraft({ planForAgent: null });
 				setSelectedMode(
 					modeId === DIRECT_MODE_ID || modeId === startModes?.defaultModeId
 						? null

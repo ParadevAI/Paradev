@@ -45,6 +45,8 @@ export type UseAppCommandsOptions = {
 	projectId?: string | null;
 	/** The configured agent an automation made here runs; the preset when absent. */
 	automationAgent?: string;
+	/** Where an automation made here runs; this device when absent. */
+	automationHost?: { id: string; environmentId?: string };
 	/** False where an automation would not run on the host shown. */
 	canCreateAutomation?: boolean;
 	configOptions?: SessionConfigOption[];
@@ -72,6 +74,7 @@ export function useAppCommands({
 	presetId,
 	projectId,
 	automationAgent,
+	automationHost,
 	canCreateAutomation = true,
 	configOptions,
 	onSetConfigOption,
@@ -207,6 +210,7 @@ export function useAppCommands({
 									? { agent: automationAgent ?? presetId }
 									: {}),
 								projectId,
+								...(automationHost ? { host: automationHost } : {}),
 							}).then((created) => {
 								if (created) return;
 								restoreCommand(
@@ -234,6 +238,7 @@ export function useAppCommands({
 		};
 	}, [
 		automationAgent,
+		automationHost,
 		availableCommands,
 		canCreateAutomation,
 		canForkToWorktree,

@@ -14,6 +14,11 @@ import {
 import { AGENT_STORAGE_KEY } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
+import {
+	type AutomationHost,
+	automationTarget,
+} from "./utils/automationTarget";
+
 const DEFAULT_TIMEZONE =
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
@@ -23,6 +28,8 @@ export type AutomationDraft = {
 	/** An agent instance id, preset id, or icon id; the last-used agent when absent. */
 	agent?: string;
 	projectId?: string | null;
+	/** Another device or the cloud; this device when absent. */
+	host?: AutomationHost;
 	rrule?: string;
 	group?: string | null;
 };
@@ -46,6 +53,11 @@ export function useCreateAutomation(): {
 
 	const { mutateAsync, isPending } = useMutation({
 		mutationFn: (draft: AutomationDraft) => {
+			const { isRemote, ...target } = automationTarget({
+				host: draft.host,
+				machineId,
+				projectId: draft.projectId,
+			});
 			const stored = window.localStorage.getItem(AGENT_STORAGE_KEY);
 			const choice =
 				(draft.agent
@@ -54,15 +66,20 @@ export function useCreateAutomation(): {
 					: null) ??
 				(stored ? matchAgentChoice(agentChoices, stored) : null) ??
 				agentChoices[0];
-			if (!choice) throw new Error("No agent available yet");
+			// Preset slug when unambiguous — instance UUIDs die when the host's
+			// agent-config table is re-seeded, orphaning the automation.
+			const agent =
+				isRemote && draft.agent
+					? draft.agent
+					: choice
+						? portableAgentValue(agentChoices, choice)
+						: null;
+			if (!agent) throw new Error("No agent available yet");
 			return apiTrpcClient.automation.create.mutate({
 				name: draft.name ?? t({ message: "Untitled" }),
 				prompt: draft.prompt,
-				// Preset slug when unambiguous — instance UUIDs die when the host's
-				// agent-config table is re-seeded, orphaning the automation.
-				agent: portableAgentValue(agentChoices, choice),
-				targetHostId: machineId ?? null,
-				v2ProjectId: draft.projectId ?? null,
+				agent,
+				...target,
 				...(draft.group ? { group: draft.group } : {}),
 				...(draft.rrule
 					? { rrule: draft.rrule, timezone: DEFAULT_TIMEZONE }
