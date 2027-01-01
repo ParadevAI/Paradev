@@ -50,6 +50,7 @@ test("a long command shows its two ends until Full command opens it", () => {
 		/>,
 	);
 	expect(text()).toStartWith("git fetch && bun test");
+	expect(text()).toContain("bun test && git push");
 	expect(text()).not.toContain(long);
 	fireEvent.click(card.getByText("Full command"));
 	expect(text()).toContain(long);
