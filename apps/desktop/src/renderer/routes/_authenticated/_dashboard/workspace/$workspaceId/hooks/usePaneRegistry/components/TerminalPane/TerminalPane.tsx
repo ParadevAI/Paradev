@@ -334,7 +334,7 @@ export function TerminalPane({
 		terminalRuntimeRegistry.setLinkHandlers(
 			terminalId,
 			{
-				stat: (path) => pathHost.stat(path).catch(() => null),
+				stat: (path) => pathHost.stat(path, terminalId).catch(() => null),
 				resolveFile: (reference) =>
 					pathHost.resolveFile(reference).catch(() => null),
 				onFileLinkClick: (event, link) => {

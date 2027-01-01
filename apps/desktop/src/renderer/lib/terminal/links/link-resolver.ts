@@ -62,6 +62,7 @@ interface TerminalLinkResolverConfig {
 export class TerminalLinkResolver {
 	private readonly _cache = new Map<string, CacheEntry>();
 	private _cacheTtl: ReturnType<typeof setTimeout> | null = null;
+	private _generation = 0;
 	private readonly _ttlMs: number;
 
 	constructor(
@@ -109,6 +110,8 @@ export class TerminalLinkResolver {
 			}
 		}
 
+		const generation = this._generation;
+
 		// Pass the path to the stat callback. The host service handles all
 		// resolution (relative → workspace root, ~ → $HOME, etc.)
 		try {
@@ -118,13 +121,13 @@ export class TerminalLinkResolver {
 					path: stat.resolvedPath ?? linkPath,
 					isDirectory: stat.isDirectory,
 				};
-				this._cacheSet(link, result);
+				this._cacheSet(link, result, generation);
 				return result;
 			}
-			this._cacheSet(link, null);
+			this._cacheSet(link, null, generation);
 			return null;
 		} catch {
-			this._cacheSet(link, null);
+			this._cacheSet(link, null, generation);
 			return null;
 		}
 	}
@@ -148,6 +151,7 @@ export class TerminalLinkResolver {
 	 * Clear the cache (for testing or when the terminal CWD changes).
 	 */
 	clearCache(): void {
+		this._generation++;
 		this._cache.clear();
 		if (this._cacheTtl !== null) {
 			clearTimeout(this._cacheTtl);
@@ -155,7 +159,12 @@ export class TerminalLinkResolver {
 		}
 	}
 
-	private _cacheSet(key: string, value: ResolvedLink | null): void {
+	private _cacheSet(
+		key: string,
+		value: ResolvedLink | null,
+		generation = this._generation,
+	): void {
+		if (generation !== this._generation) return;
 		if (this._cacheTtl !== null) {
 			clearTimeout(this._cacheTtl);
 		}

@@ -72,7 +72,15 @@ export class TerminalLinkManager {
 	private _handlers: TerminalLinkHandlers | null = null;
 	private _oscLinkHandler: ILinkHandler | null = null;
 
-	constructor(private readonly _terminal: XTerm) {}
+	private readonly _cwdListener: { dispose(): void };
+
+	constructor(private readonly _terminal: XTerm) {
+		// A new working directory changes what a relative path means.
+		this._cwdListener = _terminal.parser.registerOscHandler(7, () => {
+			this._resolver?.clearCache();
+			return false;
+		});
+	}
 
 	/**
 	 * Set link handlers and register providers. Safe to call multiple times —
@@ -95,6 +103,7 @@ export class TerminalLinkManager {
 	}
 
 	dispose(): void {
+		this._cwdListener.dispose();
 		for (const d of this._disposables) d.dispose();
 		this._disposables = [];
 		this._clearOscLinkHandler();

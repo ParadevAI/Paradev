@@ -4,6 +4,7 @@ import {
 	chmodSync,
 	mkdirSync,
 	readFileSync,
+	realpathSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -393,6 +394,37 @@ echo system
 
 		expect(run(`${userBin}:${systemBin}`)).toBe("user");
 		expect(run(systemBin)).toBe("app");
+	});
+
+	it("reports the working directory as an OSC 7 URL with escaped characters", () => {
+		const root = path.join(TEST_ROOT, "osc7");
+		const cwd = path.join(root, "my dir#1");
+		mkdirSync(cwd, { recursive: true });
+		const paths: ShellWrapperPaths = {
+			BIN_DIR: path.join(root, "bin"),
+			TOOLS_BIN_DIR: path.join(root, "tools", "bin"),
+			ZSH_DIR: TEST_ZSH_DIR,
+			BASH_DIR: TEST_BASH_DIR,
+		};
+		createBashWrapper(paths);
+		const output = execFileSync(
+			"bash",
+			[
+				...getShellArgs("/bin/bash", paths),
+				"-i",
+				"-c",
+				"__superset_report_cwd",
+			],
+			{
+				cwd,
+				encoding: "utf-8",
+				env: { ...process.env, HOME: root },
+			},
+		);
+		const url = output.split("\u001b]7;")[1]?.split("\u0007")[0] ?? "";
+		const { pathname } = new URL(url);
+		expect(pathname.endsWith("/my%20dir%231")).toBe(true);
+		expect(decodeURIComponent(pathname)).toBe(realpathSync(cwd));
 	});
 
 	it("falls back to system binaries when wrapper exists but is not executable", () => {

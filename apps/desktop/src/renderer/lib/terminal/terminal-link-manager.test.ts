@@ -22,6 +22,7 @@ function createMockTerminal({ hasSelection = false } = {}) {
 				getLine: () => null,
 			},
 		},
+		parser: { registerOscHandler: () => ({ dispose: () => {} }) },
 		cols: 80,
 		hasSelection: () => hasSelection,
 	} as unknown as XTerm;

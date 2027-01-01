@@ -23,6 +23,26 @@ describe("TerminalLinkResolver", () => {
 		jest.restoreAllMocks();
 	});
 
+	describe("clearCache", () => {
+		it("does not cache a result that was requested before the clear", async () => {
+			let finishOld: (v: { isDirectory: boolean }) => void = () => {};
+			statMock.mockImplementationOnce(
+				() =>
+					new Promise((resolve) => {
+						finishOld = resolve;
+					}),
+			);
+			const pending = resolver.resolveLink("example.md");
+			resolver.clearCache();
+			finishOld({ isDirectory: false });
+			await pending;
+
+			statMock.mockResolvedValueOnce(null);
+			expect(await resolver.resolveLink("example.md")).toBeNull();
+			expect(statMock).toHaveBeenCalledTimes(2);
+		});
+	});
+
 	describe("resolveLink", () => {
 		it("should pass path to stat callback", async () => {
 			statMock.mockResolvedValue({ isDirectory: false });
