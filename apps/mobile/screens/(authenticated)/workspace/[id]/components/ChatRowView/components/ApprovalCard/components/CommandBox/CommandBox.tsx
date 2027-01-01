@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { CommandDeletion } from "@superset/chat/core";
 import * as Clipboard from "expo-clipboard";
-import { Check, Copy } from "lucide-react-native";
+import { Check, Copy, SquareTerminal } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
 	Pressable,
@@ -40,9 +40,16 @@ export function CommandBox({
 
 	return (
 		<View className="flex-row items-start rounded-lg bg-black/40">
+			<View
+				accessibilityLabel={t({ message: "Run this command?" })}
+				accessible
+				className="py-2 pl-3"
+			>
+				<Icon as={SquareTerminal} className="text-muted-foreground size-4" />
+			</View>
 			<ScrollBox
 				className="min-w-0 flex-1"
-				contentClassName="py-2 pl-3"
+				contentClassName="py-2 pl-2"
 				ref={scroller}
 			>
 				<Text

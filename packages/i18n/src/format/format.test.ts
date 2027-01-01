@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { i18n, initI18n } from "../index";
+import { SUPPORTED_LOCALES } from "../locales";
 import {
 	formatAge,
 	formatClockTime,
@@ -156,6 +157,68 @@ describe("formatRelativeTime", () => {
 		] as const;
 		for (const [elapsed, expected] of cases) {
 			expect(formatElapsed(start, start + elapsed)).toBe(expected);
+		}
+	});
+
+	test("elapsed time keeps its unit on Hermes, which converts durations to seconds", () => {
+		const Native = Intl.NumberFormat;
+		const SECONDS: Record<string, number> = {
+			second: 1,
+			minute: 60,
+			hour: 3600,
+		};
+		class HermesNumberFormat extends Native {
+			override format(value: number | bigint) {
+				const { style, unit } = this.resolvedOptions();
+				return style === "unit"
+					? `${super.format(Number(value) * (SECONDS[unit ?? ""] ?? 1)).replace(/\D+$/, "")} sec`
+					: super.format(value);
+			}
+		}
+		Intl.NumberFormat = HermesNumberFormat as typeof Intl.NumberFormat;
+		try {
+			const start = new Date("2026-08-28T12:00:00Z").getTime();
+			expect(formatElapsed(start, start + 45 * 1000)).toBe("45s");
+			expect(formatElapsed(start, start + 2 * 60 * 1000)).toBe("2m");
+			expect(formatAge(start, start + 3 * 60 * 60 * 1000)).toBe("3h");
+		} finally {
+			Intl.NumberFormat = Native;
+		}
+	});
+
+	test.each([
+		...SUPPORTED_LOCALES,
+	])("age reads as Intl writes it in %s", (locale) => {
+		const narrow = (unit: string, count: number) => {
+			const format = (unitDisplay: "narrow" | "short") =>
+				new Intl.NumberFormat(locale, {
+					style: "unit",
+					unit,
+					unitDisplay,
+				}).format(count);
+			const text = format("narrow");
+			const isLatinScript =
+				new Intl.Locale(locale).maximize().script === "Latn";
+			return !isLatinScript && /[a-z]/i.test(text) ? format("short") : text;
+		};
+		const minute = 60 * 1000;
+		const day = 24 * 60 * minute;
+		const units = [
+			["minute", minute, [1, 2, 5, 21, 59]],
+			["hour", 60 * minute, [1, 2, 5, 21, 23]],
+			["day", day, [1, 2, 5, 13]],
+			["week", 7 * day, [2, 5, 21, 52]],
+			["year", 365 * day, [1, 2, 5, 21]],
+		] as const;
+		for (const [unit, ms, counts] of units) {
+			for (const count of counts) {
+				expect(formatAge(0, count * ms, locale)).toBe(narrow(unit, count));
+			}
+		}
+		for (const count of [0, 1, 2, 5, 21, 59]) {
+			expect(formatElapsed(0, count * 1000, locale)).toBe(
+				narrow("second", count),
+			);
 		}
 	});
 

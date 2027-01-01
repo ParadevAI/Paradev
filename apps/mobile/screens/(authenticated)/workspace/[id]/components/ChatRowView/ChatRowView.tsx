@@ -63,7 +63,8 @@ function sameWorking(a?: WorkingState, b?: WorkingState): boolean {
 }
 
 function sameRow(a: ChatRow, b: ChatRow): boolean {
-	if (a.kind === "item" && b.kind === "item") return a.item === b.item;
+	if (a.kind === "item" && b.kind === "item")
+		return a.item === b.item && a.afterTarget === b.afterTarget;
 	if (a.kind === "outbox" && b.kind === "outbox") return a.entry === b.entry;
 	if (a.kind === "tool_run" && b.kind === "tool_run")
 		return (
@@ -219,6 +220,7 @@ export const ChatRowView = memo(
 			case "approval_request":
 				return (
 					<ApprovalCard
+						afterTarget={row.afterTarget}
 						approval={item as ApprovalRequest}
 						sessionId={sessionId}
 						asker={asker}

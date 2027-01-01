@@ -392,6 +392,8 @@ export type ChatSession = {
 	snapshot: SessionSnapshot;
 	status: ChatSessionStatus;
 	connection: StreamStatus;
+	/** How many times the stream opened again after a drop. */
+	reconnects: number;
 	history: ChatHistoryStatus;
 	/** Tries to load the chat since it was opened, also the ones that failed. */
 	loadAttempts: number;
@@ -468,6 +470,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
+	const [reconnects, setReconnects] = useState(0);
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
 	const [loadAttempts, setLoadAttempts] = useState(0);
 	const countAttempt = useCallback(
@@ -762,6 +765,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			},
 			retry: () => {
 				if (cancelled || historyScheduled) return;
+				if (retryAttempt !== null) {
+					retryNow();
+					return;
+				}
 				historyAttempts = 0;
 				setHistory("retrying");
 				void resync();
@@ -827,6 +834,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			subscribe(seeded?.cursor ?? answer?.cursor ?? null);
 			if (!loadedSeed && answer?.session) scheduleHistory();
 		};
+		let opened = false;
 		const subscribe = (since: Cursor | null) => {
 			stream = client.subscribe({
 				deltas,
@@ -842,7 +850,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					if (cancelled) return;
 					connectedRef.current = next === "open" ? client : null;
 					setConnection(next);
-					if (next === "open") bodies.retry();
+					if (next === "open") {
+						if (opened) setReconnects((count) => count + 1);
+						opened = true;
+						bodies.retry();
+					}
 				},
 			});
 		};
@@ -1014,6 +1026,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		snapshot,
 		status,
 		connection,
+		reconnects,
 		history,
 		loadAttempts,
 		retryHistory,

@@ -13,7 +13,7 @@ import {
 	QueryClientProvider,
 } from "@tanstack/react-query";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
-import type { ChatSessionViewProps } from "../../../../../components/ChatSessionView";
+import { useSessionCheck } from "../useSessionCheck";
 import { useChatLiveness } from "./useChatLiveness";
 
 registerDom();
@@ -116,19 +116,21 @@ function openChat(
 		chat: ReturnType<typeof useChatSession>;
 		liveness: ReturnType<typeof useChatLiveness>;
 	};
-	function View({ readSession }: Pick<ChatSessionViewProps, "readSession">) {
-		shown.chat = useChatSession({ client, hostReady: true, readSession });
-		return null;
-	}
-	// The view is a child, as in ChatPane, so its load starts before the pane's check.
+	// As in ChatPane: the chat sends the check when it loads, and the liveness joins it.
 	function Pane({ connection }: { connection: number }) {
-		shown.liveness = useChatLiveness({
+		const check = useSessionCheck({
 			transport: host.transport,
 			hostUrl: HOST_URL,
 			sessionId,
 			connection,
 		});
-		return <View readSession={shown.liveness.read} />;
+		shown.chat = useChatSession({
+			client,
+			hostReady: true,
+			readSession: check.read,
+		});
+		shown.liveness = useChatLiveness(check);
+		return null;
 	}
 	const pane = (connection: number) => (
 		<QueryClientProvider client={queries}>
@@ -147,12 +149,14 @@ test("a chat without a host is not asked for", async () => {
 	const queries = new QueryClient();
 	const shown = {} as { liveness: ReturnType<typeof useChatLiveness> };
 	function Pane() {
-		shown.liveness = useChatLiveness({
-			transport: null,
-			hostUrl: null,
-			sessionId: "chat-1",
-			connection: 0,
-		});
+		shown.liveness = useChatLiveness(
+			useSessionCheck({
+				transport: null,
+				hostUrl: null,
+				sessionId: "chat-1",
+				connection: 0,
+			}),
+		);
 		return null;
 	}
 	render(
@@ -165,7 +169,6 @@ test("a chat without a host is not asked for", async () => {
 	expect(shown.liveness).toMatchObject({
 		check: undefined,
 		checking: true,
-		read: undefined,
 	});
 	queries.clear();
 });

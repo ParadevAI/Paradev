@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
+import type { CloudSignIn } from "./types";
 import { signInInstructions } from "./utils/signInInstructions";
 
 const titles = {
@@ -50,7 +51,7 @@ const actions: Record<TurnFailureKind, Action[]> = {
 export function TurnFailureNotice({
 	kind,
 	label,
-	cloud,
+	cloudSignIn,
 	busy,
 	onDismiss,
 	onContinue,
@@ -60,7 +61,8 @@ export function TurnFailureNotice({
 }: {
 	kind: TurnFailureKind;
 	label?: string;
-	cloud?: boolean;
+	/** Set for a signed-out agent in a cloud workspace. */
+	cloudSignIn?: CloudSignIn;
 	busy?: boolean;
 	onDismiss: () => void;
 	onContinue?: () => void;
@@ -71,13 +73,18 @@ export function TurnFailureNotice({
 	const { i18n, t } = useLingui();
 	const { height } = useWindowDimensions();
 	const auth = kind === "auth";
+	const viewerCloudSignIn =
+		cloudSignIn?.by === "viewer" ? cloudSignIn.state : undefined;
+	const viewerMustSignIn = !cloudSignIn || viewerCloudSignIn === "needed";
+	const offered: Action[] =
+		auth && !viewerMustSignIn ? ["continue", "signIn"] : actions[kind];
 	const buttons = {
 		continue: { label: t({ message: "Continue" }), onPress: onContinue },
 		signIn: {
 			label: label
 				? t({ message: "Sign in" })
 				: t({ message: "Open Terminal" }),
-			onPress: cloud ? undefined : onSignIn,
+			onPress: !cloudSignIn || viewerCloudSignIn ? onSignIn : undefined,
 		},
 		changeModel: {
 			label: t({ message: "Change model" }),
@@ -97,7 +104,7 @@ export function TurnFailureNotice({
 					accessibilityLiveRegion="polite"
 				>
 					<AlertTitle className="flex-1 text-[15px] font-semibold">
-						{auth && label
+						{auth && label && viewerMustSignIn
 							? t({ message: `Sign in to ${label}` })
 							: i18n._(titles[kind])}
 					</AlertTitle>
@@ -116,11 +123,11 @@ export function TurnFailureNotice({
 					)}
 				</View>
 				{auth &&
-					signInInstructions(!!cloud, !!onContinue).map((line) => (
+					signInInstructions(cloudSignIn, !!onContinue).map((line) => (
 						<AlertDescription key={line.id}>{i18n._(line)}</AlertDescription>
 					))}
 				<View className="flex-row flex-wrap gap-2">
-					{actions[kind]
+					{offered
 						.map((action) => buttons[action])
 						.filter((button) => button.onPress)
 						.map((button, index) => (

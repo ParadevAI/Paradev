@@ -6,7 +6,7 @@ import type {
 	ToolCall,
 	UserMessage,
 } from "@superset/chat/protocol";
-import { prefetchChatSession } from "@superset/chat/react";
+import { prefetchChatSession, useChatSession } from "@superset/chat/react";
 import { createRef, type ReactElement, type ReactNode, type Ref } from "react";
 import { alerts, mockNative } from "@/lib/testing/mockNative";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
@@ -25,6 +25,7 @@ const ignore = () => {};
 
 let stored: StoredChat;
 let client: SessionClient | null = null;
+let changesRun = false;
 let list: {
 	data: readonly TextRow[];
 	onStartReached: () => void;
@@ -79,18 +80,28 @@ mockNative({
 	},
 	[`${VIEW}/components/ChatRecovery`]: { ChatRecovery: Nothing },
 	[`${VIEW}/components/DockChip`]: { DockChip: Nothing },
-	[`${VIEW}/components/DockRow`]: { DockRow: Nothing },
+	[`${VIEW}/components/DockRow`]: {
+		DockRow: ({ children }: { children: ReactNode }) => children,
+	},
 	[`${VIEW}/components/LiveChangesPill`]: { LiveChangesPill: Nothing },
 	[`${VIEW}/components/RevealEditedMessage`]: { RevealEditedMessage: Nothing },
-	[`${VIEW}/components/RunningTasksChip`]: { RunningTasksChip: Nothing },
+	[`${VIEW}/components/RunningTasksChip`]: {
+		RunningTasksChip: () => <output />,
+	},
 	[`${VIEW}/components/ScrollToBottom`]: { ScrollToBottom: Nothing },
-	[`${VIEW}/hooks/useLiveChanges`]: { useLiveChanges: () => null },
+	[`${VIEW}/hooks/useLiveChanges`]: {
+		useLiveChanges: ({ running }: { running: boolean }) => {
+			changesRun = running;
+			return null;
+		},
+	},
 	[`${VIEW}/components/StickToBottom`]: { StickToBottom: Nothing },
 });
 const { act, cleanup, fireEvent, render, waitFor } = await import(
 	"@testing-library/react"
 );
 const { ChatSessionView } = await import("./ChatSessionView");
+const { useChatClient } = await import("../../hooks/useChatClient");
 const { useChatActivityStore } = await import("../../stores/chatActivityStore");
 const { useActiveChatStore } = await import("../../stores/activeChatStore");
 const { useMessageEditStore } = await import("../../stores/messageEditStore");
@@ -126,29 +137,39 @@ function storedChat(state: Partial<StoredChat>): StoredChat {
 	};
 }
 
-const chatOfBox = (
-	sessionId: string,
-	hostUrl: string | null,
-	ref?: Ref<ChatSessionViewHandle>,
-) => (
-	<ChatSessionView
-		ref={ref}
-		cloud
-		hostReady={hostUrl !== null}
-		hostUrl={hostUrl}
-		holdPendingPrompts={false}
-		host={{ organizationId: "o1", machineId: "b1" }}
-		onOpenSession={() => {}}
-		onPendingPromptsSent={() => {}}
-		pendingPrompts={[]}
-		sessionId={sessionId}
-		workspaceId="w1"
-	/>
-);
+function ChatOfBox({
+	sessionId,
+	hostUrl,
+	view,
+}: {
+	sessionId: string;
+	hostUrl: string | null;
+	view?: Ref<ChatSessionViewHandle>;
+}) {
+	const host = { organizationId: "o1", machineId: "b1" };
+	const client = useChatClient({ sessionId, host, hostUrl });
+	return (
+		<ChatSessionView
+			ref={view}
+			chat={useChatSession({ client, sessionId })}
+			cloud
+			hostReady={hostUrl !== null}
+			hostUrl={hostUrl}
+			holdPendingPrompts={false}
+			host={host}
+			onOpenSession={() => {}}
+			onPendingPromptsSent={() => {}}
+			pendingPrompts={[]}
+			sessionId={sessionId}
+			workspaceId="w1"
+		/>
+	);
+}
 
 /** The chat of a cloud box that has no address yet. */
-const chatOfStartingBox = (ref?: Ref<ChatSessionViewHandle>) =>
-	chatOfBox("s1", null, ref);
+const chatOfStartingBox = (view?: Ref<ChatSessionViewHandle>) => (
+	<ChatOfBox sessionId="s1" hostUrl={null} view={view} />
+);
 
 test("while the box starts, reaching the top loads older pages of the stored chat", async () => {
 	const loadOlder = mock(async () => true);
@@ -239,7 +260,7 @@ test("while the box has no address, a saved chat's edit and queue change say to 
 	]);
 });
 
-test("a turn that ran when the chat was saved can be stopped only after the chat loads", async () => {
+test("what ran when the chat was saved shows and can be stopped only after the chat loads", async () => {
 	const cancelTurn = mock(async () => {});
 	const approval: ApprovalRequest = {
 		id: "a1",
@@ -255,7 +276,14 @@ test("a turn that ran when the chat was saved can be stopped only after the chat
 		getOutline: async () => ({
 			ok: true,
 			outline: {
-				session: { status: "running", harness: "claude", queueControls: true },
+				session: {
+					status: "running",
+					harness: "claude",
+					queueControls: true,
+					backgroundTasks: [
+						{ id: "b1", kind: "process", name: "bun run dev", startedAtMs: 1 },
+					],
+				},
 				turns: [{ id: "t1", status: "running", startedAtMs: 1 }],
 				items: [{ item: approval, turnId: "t1" }],
 				cursor: { epoch: "e1", seq: 3 },
@@ -268,6 +296,12 @@ test("a turn that ran when the chat was saved can be stopped only after the chat
 	await prefetchChatSession(running);
 	stored = storedChat({ sessionId: "s2" });
 	const published = () => useActiveChatStore.getState().bySessionId.s2;
+	const workingClockRuns = () =>
+		list.data.some(
+			({ row }) =>
+				(row.kind === "working" || row.kind === "activity") &&
+				row.working?.live === true,
+		);
 	const answer = () => {
 		const index = list.data.findIndex(
 			({ row }) => row.kind === "item" && row.item.id === approval.id,
@@ -276,16 +310,23 @@ test("a turn that ran when the chat was saved can be stopped only after the chat
 		if (!item) throw new Error("no approval row");
 		return list.renderItem({ item, index }).props.onRespond;
 	};
-	const view = render(chatOfBox("s2", null));
+	const view = render(<ChatOfBox sessionId="s2" hostUrl={null} />);
 	expect(published()).toMatchObject({ running: false, queueControls: false });
 	expect(answer()).toBeUndefined();
+	expect(view.queryByRole("status")).toBeNull();
+	expect(changesRun).toBe(false);
+	expect(workingClockRuns()).toBe(false);
 
 	client = running;
-	view.rerender(chatOfBox("s2", "https://relay.test/hosts/b1"));
+	view.rerender(
+		<ChatOfBox sessionId="s2" hostUrl="https://relay.test/hosts/b1" />,
+	);
 	await waitFor(() =>
 		expect(published()).toMatchObject({ running: true, queueControls: true }),
 	);
 	expect(answer()).toBeDefined();
+	expect(view.queryByRole("status")).not.toBeNull();
+	expect(changesRun).toBe(true);
 	published()?.stop();
 	expect(cancelTurn).toHaveBeenCalledWith("t1", { pauseQueue: true });
 });

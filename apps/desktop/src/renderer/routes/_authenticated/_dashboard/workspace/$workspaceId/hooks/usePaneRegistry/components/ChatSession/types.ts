@@ -10,4 +10,6 @@ export type ChatEditRequest = {
 	itemId: string;
 	messageText: string;
 	transcript: string;
+	/** Files the agent changed after the edited message; the rewind does not restore them. */
+	filesLeftChanged: number;
 };

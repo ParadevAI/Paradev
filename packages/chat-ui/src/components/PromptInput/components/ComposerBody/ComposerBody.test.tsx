@@ -104,6 +104,27 @@ test.each(
 	expect(result.reachedDocument).toBe(false);
 });
 
+test("clearText empties the editor and keeps the composer mounted", async () => {
+	const { createRef } = await import("react");
+	const ref = createRef<import("../../types").PromptInputHandle>();
+	const view = render(
+		<PromptInput
+			ref={ref}
+			commands={[]}
+			draft={{ segments: [{ type: "text", text: "/attach" }], attachments: [] }}
+			mentionProviders={[]}
+		/>,
+	);
+	const editable = view.container.querySelector("[contenteditable]");
+	expect(ref.current?.isEmpty()).toBe(false);
+	await act(async () => {
+		ref.current?.clearText();
+	});
+	expect(ref.current?.isEmpty()).toBe(true);
+	expect(view.container.querySelector("[contenteditable]")).toBe(editable);
+	view.unmount();
+});
+
 test("one undo takes back a chip inserted right after typing", async () => {
 	const { UNDO_COMMAND } = await import("lexical");
 	const { createRef } = await import("react");

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { UserContent } from "@superset/chat/protocol";
-import { useSessionGoneHandoff } from "@superset/chat/react";
+import { useChatSession, useSessionGoneHandoff } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
 import {
 	forwardRef,
@@ -18,11 +18,13 @@ import {
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
+import { useChatClient } from "../../../hooks/useChatClient";
 import { useChatOpenReport } from "../../../hooks/useChatOpenTelemetry";
 import { resumeChat } from "../../../utils/resumeChat";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useChatRecovery } from "./hooks/useChatRecovery";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { useSessionCheck } from "./hooks/useSessionCheck";
 
 export interface ChatPaneHandle {
 	/** `attachments` is read only when the chat takes the prompt now. */
@@ -35,13 +37,7 @@ export interface ChatPaneHandle {
 
 type ChatPaneProps = Omit<
 	ChatSessionViewProps,
-	| "agentGone"
-	| "holdPendingPrompts"
-	| "onReconnect"
-	| "onSessionGone"
-	| "notice"
-	| "onNewChat"
-	| "readSession"
+	"chat" | "holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
@@ -60,18 +56,29 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
 		const reportOpen = useChatOpenReport();
 		const answers = hostReady !== false;
-		const [connection, setConnection] = useState(0);
+		const [wakes, setWakes] = useState(0);
 		const [answered, setAnswered] = useState(answers);
 		if (answered !== answers) {
 			setAnswered(answers);
-			if (answers) setConnection((count) => count + 1);
+			if (answers) setWakes((count) => count + 1);
 		}
-		const liveness = useChatLiveness({
+		const [reconnects, setReconnects] = useState(0);
+		const sessionCheck = useSessionCheck({
 			transport: hostUrl === null ? null : getChatTransport(hostUrl),
 			hostUrl,
 			sessionId: answers ? sessionId : null,
-			connection,
+			connection: wakes + reconnects,
 		});
+		const client = useChatClient({ sessionId, host, hostUrl });
+		const chat = useChatSession({
+			client,
+			sessionId,
+			mintId: randomUUID,
+			hostReady,
+			readSession: sessionCheck.read,
+		});
+		if (chat.reconnects !== reconnects) setReconnects(chat.reconnects);
+		const liveness = useChatLiveness(sessionCheck);
 		const checking = !answers || liveness.checking;
 
 		const holdReplacement = useReplacementHold(hostUrl, host);
@@ -153,12 +160,8 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		return (
 			<ChatSessionView
 				{...view}
-				readSession={liveness.read}
-				agentGone={
-					liveness.check?.live === false && liveness.check.session !== null
-				}
+				chat={chat}
 				holdPendingPrompts={held}
-				onReconnect={liveness.recheck}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined
 				}

@@ -8,9 +8,13 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { chatRows, groupActivity } from "../../../../utils/chatRows";
 
 function rowCount({ snapshot }: StoredChat): number {
+	const harness = snapshot.session?.harness;
 	const awaitingBackground = snapshot.session?.awaitingBackground === true;
 	return groupActivity(
-		chatRows(deriveTimeline(snapshot), [], { awaitingBackground, live: false }),
+		chatRows(deriveTimeline(snapshot, { harness }), [], {
+			awaitingBackground,
+			live: false,
+		}),
 	).length;
 }
 

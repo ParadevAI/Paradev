@@ -91,7 +91,8 @@ export function recoveryPrompt(
 	snapshot: SessionSnapshot,
 	turnId: string,
 ): UserContent[] {
-	const last = deriveTimeline(snapshot).at(-1);
+	const harness = snapshot.session?.harness;
+	const last = deriveTimeline(snapshot, { harness }).at(-1);
 	const prompt =
 		last?.turnId === turnId ? unansweredMessage(last)?.content : undefined;
 	return prompt?.some(

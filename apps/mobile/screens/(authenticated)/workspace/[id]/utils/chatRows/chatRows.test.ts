@@ -463,6 +463,31 @@ describe("groupActivity", () => {
 	test("messages with no steps between them stay on screen", () => {
 		expect(keys([message("m1"), message("m2")])).toEqual(["m1", "m2"]);
 	});
+
+	test("an approval knows when the row above ends with its tool call", () => {
+		const tool = (id: string) => ({ id, kind: "tool_call" });
+		const run = (...ids: string[]) => ({
+			kind: "tool_run",
+			key: ids[0],
+			items: ids.map(tool),
+		});
+		const approval = {
+			kind: "item",
+			key: "approval",
+			item: { id: "approval", kind: "approval_request", targetItemId: "t2" },
+		};
+		const afterTarget = (...above: unknown[]) => {
+			const row = groupActivity([...above, approval] as Parameters<
+				typeof groupActivity
+			>[0]).at(-1);
+			return row?.kind === "item" && row.afterTarget === true;
+		};
+		expect(afterTarget(run("t1", "t2"))).toBe(true);
+		expect(afterTarget(run("t2"), reasoning("r1"))).toBe(true);
+		expect(afterTarget(run("t2", "t3"))).toBe(false);
+		expect(afterTarget(run("t2"), message("m1"))).toBe(false);
+		expect(afterTarget(prompt("u1"))).toBe(false);
+	});
 });
 
 describe("subagent approvals", () => {

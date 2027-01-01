@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import { statSync } from "node:fs";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type {
+	AvailableCommand,
+	SessionConfigOption,
+} from "@superset/chat/protocol";
 import { createAcpAdapter } from "@superset/chat-runtime";
 import type { AgentModelCatalog } from "@superset/shared/agent-models";
 import {
@@ -39,6 +42,25 @@ import { hasTerminalCatalog, recordTerminalCatalog } from "./reported";
 
 const execFileAsync = promisify(execFile);
 const caches = new WeakMap<HostDb, ModelCatalogCache>();
+const COMMANDS_WAIT_MS = 10_000;
+/** The commands of the latest chat probe for each probe key, until a command query takes them. */
+type ProbedCommands = { at: number; commands: Promise<AvailableCommand[]> };
+const probedCommands = new WeakMap<HostDb, Map<string, ProbedCommands>>();
+const commandCaches = new WeakMap<
+	HostDb,
+	ModelCatalogCache<AvailableCommand[]>
+>();
+const PROBED_COMMANDS_TTL_MS = 60_000;
+class NoCommands extends Error {}
+
+function commandsOf(db: HostDb): Map<string, ProbedCommands> {
+	let commands = probedCommands.get(db);
+	if (!commands) {
+		commands = new Map();
+		probedCommands.set(db, commands);
+	}
+	return commands;
+}
 
 async function context(
 	db: HostDb,
@@ -158,21 +180,31 @@ export function fromConfigOptions(
 async function fromAcp(
 	adapter: Pick<
 		ReturnType<typeof createAcpAdapter>,
-		"discoverModels" | "dispose"
+		"discoverModels" | "discoverCommands" | "dispose"
 	>,
 	cwd: string,
 	signal: AbortSignal,
 	presetId: string,
+	onCommands?: (commands: Promise<AvailableCommand[]>) => void,
 ): Promise<Discovered> {
+	let disposeLater = false;
 	try {
 		if (!adapter.discoverModels) throw new NoModelListing();
 		const { configOptions, availableModels } = await abortable(
 			adapter.discoverModels(cwd),
 			signal,
 		);
+		if (onCommands && adapter.discoverCommands) {
+			disposeLater = true;
+			onCommands(
+				adapter
+					.discoverCommands(COMMANDS_WAIT_MS)
+					.finally(() => adapter.dispose()),
+			);
+		}
 		return fromConfigOptions(configOptions, { presetId, availableModels });
 	} finally {
-		await adapter.dispose();
+		if (!disposeLater) await adapter.dispose();
 	}
 }
 
@@ -181,6 +213,7 @@ async function discover(
 	ctx: Context,
 	surface: "chat" | "terminal",
 	signal: AbortSignal,
+	onCommands?: (commands: Promise<AvailableCommand[]>) => void,
 ): Promise<Discovered> {
 	const command = agentCliCommand(ctx.config.command, ctx.env);
 	const harness = acpHarnessForPreset(ctx.presetId);
@@ -196,7 +229,7 @@ async function discover(
 			},
 		)?.(ctx.options);
 		if (!adapter) throw new NoModelListing();
-		return fromAcp(adapter, ctx.cwd, signal, ctx.presetId);
+		return fromAcp(adapter, ctx.cwd, signal, ctx.presetId, onCommands);
 	}
 	const listing = getAgentModelListing(ctx.presetId);
 	if (surface === "terminal" && listing?.via === "acp")
@@ -275,7 +308,17 @@ export async function discoverAgentModels(
 		refreshModelMetadata();
 		const catalog = await cache.get(ctx.key, async () => {
 			try {
-				const found = await discover(db, ctx, input.surface, signal);
+				const found = await discover(
+					db,
+					ctx,
+					input.surface,
+					signal,
+					(commands) =>
+						commandsOf(db).set(ctx.key, {
+							at: Date.now(),
+							commands: commands.catch(() => []),
+						}),
+				);
 				const pinned =
 					input.surface === "chat"
 						? bundledCatalog(ctx.presetId).models.filter(
@@ -309,6 +352,55 @@ export async function discoverAgentModels(
 			error,
 		});
 		return bundledCatalog(presetId);
+	}
+}
+
+/** The commands the agent reports for a new chat here; empty when it reports none. */
+export async function discoverAgentCommands(
+	db: HostDb,
+	input: { agent: string; workspaceId?: string; projectId?: string },
+): Promise<AvailableCommand[]> {
+	const signal = AbortSignal.timeout(DISCOVERY_DEADLINE_MS);
+	let cache = commandCaches.get(db);
+	if (!cache) {
+		cache = new ModelCatalogCache();
+		commandCaches.set(db, cache);
+	}
+	try {
+		const ctx = await abortable(
+			context(
+				db,
+				input.agent,
+				"chat",
+				input.workspaceId,
+				input.projectId,
+				signal,
+			),
+			signal,
+		);
+		return await cache.get(ctx.key, async () => {
+			await discoverAgentModels(db, { ...input, surface: "chat" });
+			const probed = commandsOf(db).get(ctx.key);
+			commandsOf(db).delete(ctx.key);
+			let reported =
+				probed && Date.now() - probed.at < PROBED_COMMANDS_TTL_MS
+					? probed.commands
+					: undefined;
+			// A cached model list ran no probe, so nothing was reported for this query.
+			if (!reported)
+				await discover(db, ctx, "chat", signal, (commands) => {
+					reported = commands.catch(() => []);
+				}).catch((error) => {
+					if (!reported || !(error instanceof NoModelListing)) throw error;
+				});
+			const commands = (await reported) ?? [];
+			if (commands.length === 0) throw new NoCommands();
+			return commands;
+		});
+	} catch (error) {
+		if (!(error instanceof NoCommands))
+			console.warn("[command-discovery] failed", { agent: input.agent, error });
+		return [];
 	}
 }
 

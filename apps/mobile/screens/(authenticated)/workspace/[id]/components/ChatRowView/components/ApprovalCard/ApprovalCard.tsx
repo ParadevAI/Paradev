@@ -19,7 +19,7 @@ import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { isWebUrl, openUrl } from "@/lib/open-url";
+import { openUrl } from "@/lib/open-url";
 import { cn } from "@/lib/utils";
 import { ApprovalActions } from "./components/ApprovalActions";
 import { ApprovalOutcome } from "./components/ApprovalOutcome";
@@ -35,6 +35,7 @@ const DETAIL_CHARS = 600;
 
 export function ApprovalCard({
 	sessionId,
+	afterTarget = false,
 	approval,
 	asker,
 	target,
@@ -42,6 +43,7 @@ export function ApprovalCard({
 	onRespond,
 }: {
 	sessionId?: string | undefined;
+	afterTarget?: boolean;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
 	/** The tool call that waits for this approval. */
@@ -79,7 +81,13 @@ export function ApprovalCard({
 		link !== undefined ? ExternalLink : shell ? SquareTerminal : ShieldQuestion;
 
 	if (!pending) {
-		const outcome = <ApprovalOutcome approval={approval} icon={icon} />;
+		const outcome = (
+			<ApprovalOutcome
+				approval={approval}
+				icon={icon}
+				titleAbove={afterTarget && !approval.form}
+			/>
+		);
 		if (!asker) return outcome;
 		return (
 			<View className="gap-1">
@@ -113,18 +121,20 @@ export function ApprovalCard({
 	return (
 		<View className="w-full gap-3 rounded-xl border border-white/10 bg-[#1C1C1C] p-3">
 			{asker ? <AskerLabel name={asker} /> : null}
-			<View className="flex-row items-center gap-2">
-				<Icon as={icon} className="text-muted-foreground size-4" />
-				<Text className="text-foreground min-w-0 flex-1 text-[14px] font-medium">
-					{link !== undefined ? (
-						<Trans>Open this link?</Trans>
-					) : command ? (
-						<Trans>Run this command?</Trans>
-					) : (
-						<Trans>Allow this action?</Trans>
-					)}
-				</Text>
-			</View>
+			{command ? (
+				<CommandBox command={command} deletion={deletion} />
+			) : (
+				<View className="flex-row items-center gap-2">
+					<Icon as={icon} className="text-muted-foreground size-4" />
+					<Text className="text-foreground min-w-0 flex-1 text-[14px] font-medium">
+						{link !== undefined ? (
+							<Trans>Open this link?</Trans>
+						) : (
+							<Trans>Allow this action?</Trans>
+						)}
+					</Text>
+				</View>
+			)}
 			{title ? (
 				<ScrollBox>
 					<Text
@@ -138,7 +148,6 @@ export function ApprovalCard({
 					</Text>
 				</ScrollBox>
 			) : null}
-			{command ? <CommandBox command={command} deletion={deletion} /> : null}
 			{link !== undefined ? (
 				<View className="rounded-lg bg-black/40 px-3 py-2">
 					<Text className="text-foreground font-mono text-xs" selectable>
@@ -146,7 +155,7 @@ export function ApprovalCard({
 					</Text>
 				</View>
 			) : null}
-			{approval.reason || unrestricted ? (
+			{link === undefined && (approval.reason || unrestricted) ? (
 				<ApprovalReason
 					command={Boolean(command)}
 					deletion={Boolean(deletion)}
@@ -177,7 +186,6 @@ export function ApprovalCard({
 				<ApprovalActions
 					approval={approval}
 					command={Boolean(command)}
-					linkOpenable={link !== undefined && isWebUrl(link)}
 					onDecide={(decision) => void respond(decision)}
 					sending={sending}
 				/>

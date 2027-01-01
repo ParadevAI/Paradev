@@ -11,7 +11,7 @@ import { useIsSandboxWaking } from "@/hooks/useIsSandboxWaking";
 import { useMachineSizeOptions } from "@/hooks/useMachineSizeOptions";
 import { HeaderToolbar } from "@/lib/navigation";
 import { MachineSizeList } from "@/screens/(authenticated)/components/MachineSizeList";
-import { useMachineControls } from "../hooks/useMachineControls";
+import { useMachineControls } from "@/screens/(authenticated)/hooks/useMachineControls";
 
 export function MachineSizeSheet() {
 	const { t } = useLingui();

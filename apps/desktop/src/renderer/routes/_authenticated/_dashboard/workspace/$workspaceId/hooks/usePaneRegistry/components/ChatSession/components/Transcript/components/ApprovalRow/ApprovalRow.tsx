@@ -1,14 +1,12 @@
-import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
-	type ApprovalOption,
 	approvalCommand,
 	approvalDetail,
+	approvalOutcome,
 	isUnrestrictedMode,
 	shellCall,
 } from "@superset/chat/core";
 import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
@@ -19,6 +17,7 @@ import {
 	SquareTerminal,
 } from "lucide-react";
 import { useId, useState } from "react";
+import { useOutcomeLabel } from "../../../../hooks/useOutcomeLabel";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { QuestionForm } from "../../../QuestionForm";
 import { useSessionMode } from "../../providers/SessionModeProvider";
@@ -28,38 +27,6 @@ import { AskerLabel } from "./components/AskerLabel";
 import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
-
-const DECISION_ANSWERED = msg({
-	message: "Answered",
-});
-
-function decisionLabel(
-	decision: Decision | undefined,
-	options: readonly ApprovalOption[],
-): string {
-	if (!decision) return i18n._(DECISION_ANSWERED);
-	switch (decision.type) {
-		case "accept":
-			return i18n._(msg({ message: "Allowed" }));
-		case "accept_for_session":
-			return i18n._(
-				msg({
-					message: "Allowed for session",
-				}),
-			);
-		case "decline":
-			return i18n._(msg({ message: "Denied" }));
-		case "cancel":
-			return i18n._(msg({ message: "Canceled" }));
-		case "option":
-			return (
-				options.find((option) => option.optionId === decision.optionId)
-					?.label ?? decision.optionId
-			);
-		default:
-			return i18n._(DECISION_ANSWERED);
-	}
-}
 
 export function ApprovalRow({
 	afterTarget = false,
@@ -74,6 +41,7 @@ export function ApprovalRow({
 	onRespond: (approvalId: string, decision: Decision) => void;
 	target?: Item | undefined;
 }) {
+	const outcomeLabel = useOutcomeLabel();
 	const pending = item.status === "pending";
 	const [expanded, setExpanded] = useState(false);
 	const detailId = useId();
@@ -94,43 +62,15 @@ export function ApprovalRow({
 			</div>
 		);
 	}
-	const options = item.options ?? [];
+	const outcome = outcomeLabel(approvalOutcome(item));
 	const execute = shellCall(target) !== undefined;
 	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
 	const detail = approvalDetail(item, target) ?? [];
 	const hasDetail = detail.length > 0;
-	const actions =
-		options.length > 0 ? (
-			<OptionButtons
-				command={!!command}
-				item={{ ...item, options }}
-				onRespond={onRespond}
-			/>
-		) : (
-			<div className="flex flex-wrap items-center justify-end gap-2">
-				<Button
-					onClick={() => onRespond(item.id, { type: "decline" })}
-					size="sm"
-					variant="outline"
-				>
-					<Trans>Deny</Trans>
-				</Button>
-				<Button
-					onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-					size="sm"
-					variant="outline"
-				>
-					<Trans>Allow for session</Trans>
-				</Button>
-				<Button
-					onClick={() => onRespond(item.id, { type: "accept" })}
-					size="sm"
-				>
-					{command ? <Trans>Run once</Trans> : <Trans>Allow</Trans>}
-				</Button>
-			</div>
-		);
+	const actions = (
+		<OptionButtons command={!!command} item={item} onRespond={onRespond} />
+	);
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
@@ -180,7 +120,7 @@ export function ApprovalRow({
 				)}
 				{item.status === "stale" && (
 					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
-						<Trans>Expired</Trans>
+						{outcome}
 					</Badge>
 				)}
 				{item.status === "answered" && (
@@ -189,12 +129,10 @@ export function ApprovalRow({
 							"min-w-0 max-w-[50%] shrink",
 							!afterTarget && "ml-auto",
 						)}
-						title={decisionLabel(item.decision, options)}
+						title={outcome}
 						variant="secondary"
 					>
-						<span className="min-w-0 truncate">
-							{decisionLabel(item.decision, options)}
-						</span>
+						<span className="min-w-0 truncate">{outcome}</span>
 					</Badge>
 				)}
 			</div>
