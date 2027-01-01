@@ -99,9 +99,9 @@ export async function reconcileGmailWatch(
 		}
 		throw error;
 	}
-	await patch(connection.id, { watchExpiresAt: watched.expiration });
 	// Continue from where we were; only a first watch starts from now.
 	if (!state?.historyId) await advance(connection.id, watched.historyId);
+	await patch(connection.id, { watchExpiresAt: watched.expiration });
 	if (expiresAt === undefined || expiresAt > now) return { status: "watched" };
 
 	// Nothing pushed while the watch was dead; record that mail now.

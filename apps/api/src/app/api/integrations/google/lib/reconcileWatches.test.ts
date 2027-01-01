@@ -93,6 +93,18 @@ describe("reconcileGmailWatch", () => {
 		expect(calls.synced).toEqual([]);
 	});
 
+	test("does not mark a first watch current when its position fails to save", async () => {
+		const { calls, deps } = harness();
+		const attempt = reconcileGmailWatch(connection(null), {
+			...deps,
+			advance: async () => {
+				throw new Error("database down");
+			},
+		});
+		await expect(attempt).rejects.toThrow("database down");
+		expect(calls.patched).toEqual([]);
+	});
+
 	test("re-watches a lapsed watch and catches up the missed mail", async () => {
 		const { calls, deps } = harness();
 		const outcome = await reconcileGmailWatch(
