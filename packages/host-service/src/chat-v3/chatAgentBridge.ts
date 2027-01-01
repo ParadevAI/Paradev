@@ -46,7 +46,7 @@ type BoundChat = {
 	workspaceId: string;
 	agentId: AgentIdentityId;
 	agentSessionId?: string;
-	lastEventType?: AgentLifecycleEventType;
+	lastEvent?: { type: AgentLifecycleEventType; occurredAt: number };
 	lastReply?: string;
 	title?: string;
 	backgroundTasks?: BackgroundTask[];
@@ -146,7 +146,8 @@ export function createChatAgentBridge(
 		chat: BoundChat,
 		eventType: AgentLifecycleEventType,
 		occurredAt: number,
-	) =>
+	) => {
+		chat.lastEvent = { type: eventType, occurredAt };
 		ctx.terminalAgentStore.recordChatEvent({
 			terminalId: chat.terminalId,
 			workspaceId: chat.workspaceId,
@@ -157,34 +158,36 @@ export function createChatAgentBridge(
 			...(chat.account ? { account: chat.account } : {}),
 			occurredAt,
 		});
+	};
 
 	const attach = (chat: BoundChat) => {
-		const prior = ctx.terminalAgentStore.lastChatActivity(
-			chat.workspaceId,
-			chat.terminalId,
-		);
-		const sameChat =
-			prior &&
-			prior.workspaceId === chat.workspaceId &&
-			prior.agentId === chat.agentId &&
-			(prior.chatSessionId === chat.sessionId ||
-				(chat.agentSessionId !== undefined &&
-					prior.agentSessionId === chat.agentSessionId));
-		const previous = sameChat ? prior : undefined;
-		const settled =
-			previous?.lastEventType === "Stop" || previous?.lastEventType === "Failed"
-				? previous.lastEventType
-				: undefined;
-		const event = chat.lastEventType ?? settled ?? "Attached";
 		store(
 			chat,
-			event,
-			previous?.lastEventType === event ? previous.lastEventAt : Date.now(),
+			chat.lastEvent?.type ?? "Attached",
+			chat.lastEvent?.occurredAt ?? Date.now(),
 		);
 		bindingsChanged(chat.workspaceId);
 	};
 
 	const bind = (chat: BoundChat) => {
+		const prior = ctx.terminalAgentStore.lastChatActivity(
+			chat.workspaceId,
+			chat.terminalId,
+		);
+		if (
+			prior &&
+			prior.workspaceId === chat.workspaceId &&
+			prior.agentId === chat.agentId &&
+			(prior.chatSessionId === chat.sessionId ||
+				(chat.agentSessionId !== undefined &&
+					prior.agentSessionId === chat.agentSessionId)) &&
+			(prior.lastEventType === "Stop" || prior.lastEventType === "Failed")
+		) {
+			chat.lastEvent = {
+				type: prior.lastEventType,
+				occurredAt: prior.lastEventAt,
+			};
+		}
 		sessionByTerminal.set(chat.terminalId, chat.sessionId);
 		chatPortTerminalIds.add(chat.terminalId);
 		portManager.upsertSession(
@@ -198,7 +201,6 @@ export function createChatAgentBridge(
 	const record = (chat: BoundChat, eventType: AgentLifecycleEventType) => {
 		const occurredAt = Date.now();
 		store(chat, eventType, occurredAt);
-		chat.lastEventType = eventType;
 		const preview = eventType === "Stop" ? chat.lastReply : undefined;
 		fanOutAgentLifecycle(ctx, {
 			workspaceId: chat.workspaceId,
@@ -216,9 +218,7 @@ export function createChatAgentBridge(
 
 	/** A stop the user made needs no review mark and no notification. */
 	const recordQuietStop = (chat: BoundChat) => {
-		const prior = ctx.terminalAgentStore.getChat(chat.terminalId);
-		store(chat, "Stop", prior?.lastEventAt ?? Date.now());
-		chat.lastEventType = "Stop";
+		store(chat, "Stop", chat.lastEvent?.occurredAt ?? Date.now());
 		bindingsChanged(chat.workspaceId);
 	};
 
@@ -231,12 +231,12 @@ export function createChatAgentBridge(
 		const settled = LIFECYCLE_BY_STATUS[status];
 		const eventType =
 			settled === "Stop" && chat.endedTurn === "failed" ? "Failed" : settled;
-		if (!eventType || eventType === chat.lastEventType) return;
+		if (!eventType || eventType === chat.lastEvent?.type) return;
 		const settledWithoutTurn =
 			(eventType === "Stop" || eventType === "Failed") &&
 			status !== "dead" &&
-			chat.lastEventType !== "Start" &&
-			chat.lastEventType !== "PermissionRequest";
+			chat.lastEvent?.type !== "Start" &&
+			chat.lastEvent?.type !== "PermissionRequest";
 		if (settledWithoutTurn) return;
 		if (eventType === "Stop" && chat.endedTurn === "stopped") {
 			recordQuietStop(chat);

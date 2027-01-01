@@ -120,6 +120,23 @@ describe("chat activity across host restarts", () => {
 		expect(store.list()).toEqual([]);
 	});
 
+	test("a failed replacement puts back the original read timestamp", async () => {
+		const { store, bridge, runtime } = await restartAfter("Stop");
+		bridge.started(chat);
+		const replacement = { ...chat, sessionId: "replacement" };
+		runtime.journal.open(replacement);
+		bridge.started(replacement);
+		bridge.stopped(replacement.sessionId);
+		expect(store.list()).toMatchObject([
+			{
+				chatSessionId: chat.sessionId,
+				lastEventType: "Stop",
+				lastEventAt: 123,
+			},
+		]);
+		bridge.stopped(chat.sessionId);
+	});
+
 	test("another chat in the pane does not inherit the previous failure", async () => {
 		const { store, bridge, runtime } = await restartAfter("Failed");
 		const next = { ...chat, sessionId: "new", harnessSessionId: "other" };
