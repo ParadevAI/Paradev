@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { deriveTimeline, snapshotFromOutline } from "@superset/chat/core";
+import { snapshotFromOutline } from "@superset/chat/core";
 import type { CreatePaneInput, Pane } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useRef } from "react";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
-import { promptCount } from "../../utils/copiedTurns";
+import { shownPromptCount } from "../../utils/copiedTurns";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
 import { useForkChatSession } from "../useForkChatSession";
 import { askOnlyModeId } from "./utils/askOnlyModeId";
@@ -65,7 +65,7 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 						chatModeId: modeId,
 						sideChat: {
 							...(title ? { title } : {}),
-							copiedPrompts: promptCount(deriveTimeline(copied)),
+							copiedPrompts: shownPromptCount(copied),
 						},
 						...(question ? { pendingPrompt: question } : {}),
 					} satisfies ChatPaneData,

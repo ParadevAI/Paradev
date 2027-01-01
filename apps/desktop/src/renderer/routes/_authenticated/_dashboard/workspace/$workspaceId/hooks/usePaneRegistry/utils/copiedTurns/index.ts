@@ -1,1 +1,1 @@
-export { copiedTurnCount, promptCount } from "./copiedTurns";
+export { copiedTurnCount, shownPromptCount } from "./copiedTurns";

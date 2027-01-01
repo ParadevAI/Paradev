@@ -1,4 +1,8 @@
-import type { TurnGroup } from "@superset/chat/core";
+import {
+	deriveTimeline,
+	type SessionSnapshot,
+	type TurnGroup,
+} from "@superset/chat/core";
 
 function promptsIn(group: TurnGroup): number {
 	return group.entries.filter(
@@ -6,8 +10,12 @@ function promptsIn(group: TurnGroup): number {
 	).length;
 }
 
-export function promptCount(groups: readonly TurnGroup[]): number {
-	return groups.reduce((count, group) => count + promptsIn(group), 0);
+/** Counts what the chat view shows, which leaves out the notes an agent keeps as prompts. */
+export function shownPromptCount(snapshot: SessionSnapshot): number {
+	return deriveTimeline(snapshot, {
+		nestChildItems: true,
+		harness: snapshot.session?.harness,
+	}).reduce((count, group) => count + promptsIn(group), 0);
 }
 
 /**
