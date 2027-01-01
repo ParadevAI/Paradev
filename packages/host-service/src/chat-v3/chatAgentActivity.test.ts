@@ -125,6 +125,23 @@ describe("chat activity across host restarts", () => {
 		expect(store.list()).toEqual([]);
 	});
 
+	test("cleanup after a crash keeps the first failure timestamp", async () => {
+		const { runtime, store } = await restartAfter("idle", "completed");
+		const append = (status: "running" | "dead") =>
+			runtime.journal.append(chat.sessionId, {
+				type: "session",
+				session: { status, harness: chat.harness },
+			});
+		append("dead");
+		append("running");
+		append("dead");
+		append("dead");
+		runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Failed", lastEventAt: 800 },
+		]);
+	});
+
 	test("closing a dormant session invalidates its activity", async () => {
 		const { runtime, store } = await restartAfter("dead");
 		expect(store.list(activity)).toMatchObject([

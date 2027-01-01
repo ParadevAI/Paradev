@@ -58,9 +58,18 @@ type Journal = Pick<Chat, "sessionId" | "epoch">;
 function lastActive(db: ChatDb, { sessionId, epoch }: Journal) {
 	return db.all<{ seq: number; ts: number; status: string }>(sql`
 			SELECT seq, ts, json_extract(event_json,'$.session.status') AS status
-			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
+			FROM chat_journal AS current WHERE session_id = ${sessionId} AND epoch = ${epoch}
 				AND CASE WHEN json_valid(event_json) THEN
-					status IN ('running','dead') OR
+					status = 'running' OR
+					(status = 'dead' AND (
+						SELECT json_extract(prev.event_json,'$.session.status')
+						FROM chat_journal AS prev
+						WHERE prev.session_id = current.session_id AND prev.epoch = current.epoch
+							AND prev.seq < current.seq AND CASE WHEN json_valid(prev.event_json) THEN
+								json_extract(prev.event_json,'$.session.status') IS NOT NULL
+							END
+						ORDER BY prev.seq DESC LIMIT 1
+					) IS NOT 'dead') OR
 					(status = 'awaiting_input' AND NOT coalesce(json_extract(event_json,'$.session.awaitingOptionalInput'),0))
 				END
 			ORDER BY seq DESC LIMIT 1`)[0];
