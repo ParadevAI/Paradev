@@ -816,10 +816,10 @@ exit 0
 
 	it("does not override a plugin list in the user's cli.json", () => {
 		const cliConfigPath = path.join(userConfigDir, "cli.json");
-		writeFileSync(cliConfigPath, '{"mouse":false}');
+		writeFileSync(cliConfigPath, '{"theme":"plugins"}');
 		expect(launch().OPENCODE_CLI_CONFIG_CONTENT).toBeDefined();
 
-		writeFileSync(cliConfigPath, '{"plugins":["/user/plugin"]}');
+		writeFileSync(cliConfigPath, '{"plugins" : ["/user/plugin"]}');
 		const env = launch();
 		expect(env.OPENCODE_CLI_CONFIG_CONTENT).toBeUndefined();
 		expect(env.OPENCODE_CONFIG).toBe(configPath);

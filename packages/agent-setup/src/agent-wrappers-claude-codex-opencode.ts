@@ -525,7 +525,7 @@ elif [ -z "$OPENCODE_CONFIG_DIR" ]; then
   esac
 fi
 _superset_opencode_dir="\${OPENCODE_CONFIG_DIR:-\${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
-if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"' "$_superset_opencode_dir/cli.json"; then
+if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"[[:space:]]*:' "$_superset_opencode_dir/cli.json"; then
   export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigContent}
 fi
 exec "$REAL_BIN" "$@"`;
