@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { DurableEnvelope } from "../../protocol/envelope";
+import type { DurableEnvelope, Turn } from "../../protocol/envelope";
 import type { Item, ToolCall } from "../../protocol/items";
 import { emptySnapshot, reduceMany } from "../reducer/reducer";
 import {
@@ -555,4 +555,61 @@ test("unchanged child replies with metadata keep their projected identity", () =
 			previous,
 		).get("parent"),
 	).toEqual([child]);
+});
+
+test("a prompt sent again after a sign-in shows once, without the attempts a replay brings back", () => {
+	const prompt = (id: string, startedAtMs: number, clientId?: string): Item =>
+		({
+			kind: "user_message",
+			id,
+			clientId,
+			startedAtMs,
+			content: [{ type: "text", text: "Fix the build" }],
+		}) as Item;
+	const notice: Item = {
+		kind: "notice",
+		id: "notice",
+		noticeKind: "error",
+		text: "Authentication required",
+		startedAtMs: 3,
+	};
+	const snapshot = reduceMany(emptySnapshot(), [
+		env(prompt("replayed-1", 1), "history"),
+		env(prompt("replayed-2", 2), "history"),
+		env(notice, "failed"),
+		env(prompt("retry", 4, "c1"), "retry"),
+		env(message("done", 5), "retry"),
+		env(prompt("asked-again", 6, "c2"), "again"),
+	]);
+	const turns = new Map<string, Turn>([
+		["history", { id: "history", status: "completed", startedAtMs: 1 }],
+		[
+			"failed",
+			{
+				id: "failed",
+				status: "failed",
+				startedAtMs: 3,
+				error: { kind: "auth", message: "Authentication required" },
+			},
+		],
+		["retry", { id: "retry", status: "completed", startedAtMs: 4 }],
+		["again", { id: "again", status: "running", startedAtMs: 6 }],
+	]);
+	const shown = deriveTimeline({ ...snapshot, turns }).flatMap((group) =>
+		group.entries.map((entry) => entry.kind === "item" && entry.item.id),
+	);
+	expect(shown).toEqual(["notice", "retry", "done", "asked-again"]);
+});
+
+test("the refused-key text of Claude Code is not a reply, and other errors stay", () => {
+	const reply = (id: string, text: string): Item => ({
+		...message(id, 1),
+		text,
+	});
+	const refused = reply("refused", "Invalid API key · Fix external API key");
+	const overloaded = reply("overloaded", "API Error: 529 Overloaded");
+	expect(collapseWorkLog([refused, overloaded], "claude-acp")).toEqual([
+		{ kind: "item", item: overloaded },
+	]);
+	expect(collapseWorkLog([refused], "codex")).toHaveLength(1);
 });
