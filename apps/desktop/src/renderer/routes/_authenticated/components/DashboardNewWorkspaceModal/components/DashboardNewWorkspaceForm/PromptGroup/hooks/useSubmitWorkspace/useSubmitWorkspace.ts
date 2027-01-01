@@ -22,6 +22,7 @@ import type { WorkspaceCreateAgent } from "../../types";
 import type { UseUploadAttachmentsApi } from "../useUploadAttachments";
 import { resolveNames } from "./resolveNames";
 import { launchEffort } from "./utils/launchEffort";
+import { withoutPlan } from "./utils/withoutPlan";
 
 interface Overrides {
 	cloudEnvironmentId?: string;
@@ -56,7 +57,8 @@ export function useSubmitWorkspace(
 	const matchRoute = useMatchRoute();
 	const { closeAndResetDraft, closeModal, draft } =
 		useDashboardNewWorkspaceDraft();
-	const prompt = draftText(draft.promptDraft);
+	const typed = draftText(draft.promptDraft);
+	const prompt = draft.planForAgent === null ? typed : withoutPlan(typed);
 	const { issues: linkedIssues, pr: linkedPR } = useMemo(
 		() => draftLinkedContext(draft.promptDraft),
 		[draft.promptDraft],

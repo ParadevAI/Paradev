@@ -6,6 +6,7 @@ import {
 import type {
 	ApprovalRequest,
 	Decision,
+	PromptSwitch,
 	UserContent,
 } from "@superset/chat/protocol";
 import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
@@ -36,6 +37,7 @@ export function useMainSend({
 		content: UserContent[],
 		options: PromptSteer | undefined,
 		draft: ComposerDraft,
+		startWith?: PromptSwitch,
 	) => unknown;
 	/** A steer the user did not ask for by hand never cancels the turn. */
 	softSteer: boolean;
@@ -43,10 +45,16 @@ export function useMainSend({
 	return useCallback(
 		(
 			content: UserContent[],
-			{ steer, draft }: { steer: boolean; draft: ComposerDraft },
+			{
+				steer,
+				draft,
+				startWith,
+			}: { steer: boolean; draft: ComposerDraft; startWith?: PromptSwitch },
 		) => {
 			onUserPrompt?.();
 			if (holdPrompt) return holdPrompt(content);
+			// The running turn began under other settings, so this waits for its own.
+			if (startWith) return sendPrompt(content, undefined, draft, startWith);
 			const { answer, blocking } = composerApprovals(
 				loaded ? approvals : [],
 				content,

@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { withQuotedReplies } from "@superset/chat/core";
 import type {
 	AvailableCommand,
+	PromptSwitch,
 	SessionConfigOption,
 	SessionGoal,
 	SessionUsage,
@@ -79,7 +80,7 @@ import { useLinkChips } from "./hooks/useLinkChips";
 import { useMcpServerPicker } from "./hooks/useMcpServerPicker";
 import { useStatusDialog } from "./hooks/useStatusDialog";
 import { useUploadAttachments } from "./hooks/useUploadAttachments";
-import type { GoalControl } from "./utils/appCommands";
+import type { GoalControl, PromptSetup } from "./utils/appCommands";
 import { isUnclaimedEscape } from "./utils/isUnclaimedEscape";
 
 export type SubagentBlock = "agent" | "ended" | "stopped" | "failed" | "host";
@@ -116,13 +117,17 @@ export type ComposerProps = {
 	agentSwitcher?: AgentSwitcher;
 	modes?: SessionMode[];
 	currentModeId?: string;
-	onSetMode?: (modeId: string) => void;
+	onSetMode?: (modeId: string) => unknown;
 	goal?: SessionGoal;
 	onControlGoal?: (control: GoalControl) => void;
 	onResumeGoal?: () => void;
 	onSend: (
 		content: UserContent[],
-		options: { steer: boolean; draft: ComposerDraft },
+		options: {
+			steer: boolean;
+			draft: ComposerDraft;
+			startWith?: PromptSwitch;
+		},
 	) => unknown;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
@@ -577,21 +582,35 @@ export const Composer = memo(function Composer({
 			quotes: string[],
 			steer: boolean,
 			draft: ComposerDraft,
+			setup?: PromptSetup,
 		) => {
-			const upload = await uploadAttachments(files);
-			if (!upload.ok) {
-				const keep = new Set(upload.keep);
-				const restored: ComposerDraft = {
-					...draft,
-					attachments: draft.attachments.filter((attachment) =>
-						keep.has(attachment.file),
-					),
-				};
+			const putBack = (restored: ComposerDraft) => {
 				const input = promptInputRef.current;
 				const sink = blockedDraftSink.current;
 				if (sink) sink(restored);
 				else if (input) input.restoreDraft(restored);
 				else prependToDraft(draftKey, [restored]);
+			};
+			const upload = await uploadAttachments(files);
+			if (!upload.ok) {
+				const keep = new Set(upload.keep);
+				putBack({
+					...draft,
+					attachments: draft.attachments.filter((attachment) =>
+						keep.has(attachment.file),
+					),
+				});
+				return;
+			}
+			try {
+				await setup?.apply();
+			} catch {
+				putBack(draft);
+				toast.error(
+					t({
+						message: "Couldn't send your message. It's back in the composer.",
+					}),
+				);
 				return;
 			}
 			const { tags, parts } = upload;
@@ -629,7 +648,11 @@ export const Composer = memo(function Composer({
 					),
 					...parts,
 				],
-				{ steer, draft },
+				{
+					steer,
+					draft,
+					...(setup ? { startWith: setup.startWith } : {}),
+				},
 			);
 			clearDraft();
 		},
@@ -640,6 +663,7 @@ export const Composer = memo(function Composer({
 			draftKey,
 			mcpPicker.serverNameOf,
 			otherHostOf,
+			t,
 		],
 	);
 
@@ -660,7 +684,9 @@ export const Composer = memo(function Composer({
 			const typed = runTyped(text, files.length > 0 || quotes.length > 0);
 			if (typed === "ran") return;
 			if (typed === "kept") return false;
-			const name = LEADING_COMMAND.exec(text.trim())?.[1];
+			const setup = typed === "not-app" ? undefined : typed;
+			const prompt = setup?.text ?? text;
+			const name = LEADING_COMMAND.exec(prompt.trim())?.[1];
 			if (
 				name &&
 				!target &&
@@ -679,7 +705,7 @@ export const Composer = memo(function Composer({
 				toast.error(t({ message: `/${name} doesn't take quotes` }));
 				return false;
 			}
-			return send(text, files, mentions, quotes, steer, draft);
+			return send(prompt, files, mentions, quotes, steer, draft, setup);
 		},
 		[availableCommands, blocked, runTyped, send, t, target],
 	);

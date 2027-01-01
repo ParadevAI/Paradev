@@ -10,7 +10,7 @@ import type {
 } from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
-import type { Decision, UserContent } from "../../protocol/items";
+import type { Decision, PromptSwitch, UserContent } from "../../protocol/items";
 import type {
 	SessionStream,
 	StreamSocketFactory,
@@ -57,6 +57,7 @@ export type PromptOptions = {
 	commandId?: string;
 	steer?: PromptSteer;
 	snapshotWorktree?: boolean;
+	startWith?: PromptSwitch;
 };
 
 export type SessionSubscribeOptions = {
@@ -179,6 +180,9 @@ export function createSessionClient(
 				content: promptOptions.content,
 				...steerFields(promptOptions.steer),
 				...(promptOptions.snapshotWorktree ? { snapshotWorktree: true } : {}),
+				...(promptOptions.startWith
+					? { startWith: promptOptions.startWith }
+					: {}),
 			}),
 
 		removeQueuedPrompt: async (itemId) => {

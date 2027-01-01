@@ -34,6 +34,7 @@ import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
 import type {
 	Decision,
+	PromptSwitch,
 	ToolCall,
 	UserContent,
 	UserMessage,
@@ -232,6 +233,7 @@ export type ChatSession = {
 		content: UserContent[],
 		steer?: PromptSteer,
 		clientId?: string,
+		startWith?: PromptSwitch,
 	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
@@ -322,6 +324,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 						clientId: entry.clientId,
 						content: entry.content,
 						...(entry.steer ? { steer: entry.steer } : {}),
+						...(entry.startWith ? { startWith: entry.startWith } : {}),
 						...(snapshotWorktreeRef.current ? { snapshotWorktree: true } : {}),
 					});
 				},
@@ -698,8 +701,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
-			const entry = outbox.enqueue(content, steer, clientId);
+		(
+			content: UserContent[],
+			steer?: PromptSteer,
+			clientId?: string,
+			startWith?: PromptSwitch,
+		) => {
+			const entry = outbox.enqueue(content, steer, clientId, startWith);
 			void outbox.flush();
 			return entry;
 		},

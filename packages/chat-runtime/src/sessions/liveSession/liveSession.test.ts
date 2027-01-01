@@ -6,7 +6,11 @@ import {
 	emptySnapshot,
 	reduceMany,
 } from "@superset/chat/core";
-import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
+import type {
+	DurableEnvelope,
+	PromptSwitch,
+	UserMessage,
+} from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
 import { ClaudeAdapter } from "../../harness/claude/claudeAdapter";
@@ -64,6 +68,7 @@ function sendPrompt(
 		snapshotWorktree?: boolean;
 		steer?: { expectedTurnId: string };
 		softSteer?: { expectedTurnId: string };
+		startWith?: PromptSwitch;
 	} = {},
 ) {
 	return runtime.commands.prompt({
@@ -1453,6 +1458,57 @@ describe("LiveSession", () => {
 		const snapshot = snapshotOf(runtime, sessionId);
 		expect(snapshot.items.get(second.itemId)?.turnId).toBe("t1");
 		expect(snapshot.turns.get("t1")?.status).toBe("running");
+		await runtime.dispose();
+	});
+
+	test("a prompt with its own mode never joins the running turn and switches just before it runs", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			steer: true,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const promptsAtSwitch: number[] = [];
+		const setMode = spyOn(adapter, "setMode").mockImplementation(async () => {
+			promptsAtSwitch.push(adapter.prompted.length);
+			return true;
+		});
+
+		const second = sendPrompt(runtime, sessionId, "second", {
+			steer: { expectedTurnId: "t1" },
+			startWith: { modeId: "plan" },
+		});
+
+		expect(second.queued).toBe(true);
+		await waitFor(() => adapter.prompted.length === 2);
+		expect(adapter.steered).toEqual([]);
+		expect(setMode.mock.calls).toEqual([["plan"]]);
+		expect(promptsAtSwitch).toEqual([1]);
+		await runtime.dispose();
+	});
+
+	test("a prompt whose mode the agent refuses is not sent", async () => {
+		const { runtime, sessionId, adapters } =
+			startSessionWithAdapters(SINGLE_TURN);
+		sendPrompt(runtime, sessionId, "first");
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		spyOn(adapter, "setMode").mockResolvedValue(false);
+
+		const second = sendPrompt(runtime, sessionId, "second", {
+			startWith: { modeId: "plan" },
+		});
+
+		await waitFor(() => {
+			const item = snapshotOf(runtime, sessionId).items.get(
+				second.itemId,
+			)?.item;
+			return (item as UserMessage | undefined)?.discarded === true;
+		});
+		expect(adapter.prompted).toHaveLength(1);
 		await runtime.dispose();
 	});
 

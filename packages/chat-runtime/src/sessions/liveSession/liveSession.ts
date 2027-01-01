@@ -14,6 +14,7 @@ import {
 	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
+	type PromptSwitch,
 	promptNotQueuedMessage,
 	type SessionState,
 	sessionActivityStatus,
@@ -394,9 +395,10 @@ export class LiveSession {
 			handoff?: SessionHandoff;
 			softSteer?: boolean;
 			snapshotWorktree?: boolean;
+			startWith?: PromptSwitch | undefined;
 		} = {},
 	): PromptResult {
-		const { steerTurnId, softSteer, snapshotWorktree } = options;
+		const { steerTurnId, softSteer, snapshotWorktree, startWith } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -404,7 +406,7 @@ export class LiveSession {
 		);
 		const sent = withHiddenWrapped(content);
 		const running =
-			steerTurnId !== undefined && this.queue.length === 0
+			steerTurnId !== undefined && !startWith && this.queue.length === 0
 				? this.steerableTurn(steerTurnId)
 				: null;
 		if (running) {
@@ -433,6 +435,7 @@ export class LiveSession {
 			startedAtMs: this.now(),
 			content: shown,
 			...(queued ? { queued: true } : {}),
+			...(startWith ? { startWith } : {}),
 		};
 		const turnId = this.mintId();
 		if (queued) {
@@ -499,7 +502,7 @@ export class LiveSession {
 		const index = this.requireQueuedIndex(itemId);
 		const [steered] = this.queue.splice(index, 1);
 		if (!steered) return;
-		const running = this.steerableTurn();
+		const running = steered.item.startWith ? null : this.steerableTurn();
 		if (running) {
 			if (this.steerTarget === itemId) this.steerTarget = null;
 			if (this.queuePaused) {
@@ -1149,35 +1152,61 @@ export class LiveSession {
 	}
 
 	private deliver(prompt: PendingPrompt): void {
-		const checkpoints = this.options.checkpoints;
-		if (!checkpoints || !prompt.snapshotWorktree) {
+		const checkpoints = prompt.snapshotWorktree
+			? this.options.checkpoints
+			: undefined;
+		const { startWith } = prompt.item;
+		if (!checkpoints && !startWith) {
 			this.awaitingTurn = prompt;
 			this.send(prompt);
 			return;
 		}
 		this.capturing = prompt;
-		void checkpoints
-			.capture()
-			.catch((error: unknown) => {
-				console.warn("[chat-runtime] checkpoint failed", error);
-				return null;
-			})
-			.then((before) => {
-				if (this.capturing !== prompt) return;
-				this.capturing = null;
-				if (this.stopped) return;
-				if (this.currentTurn?.status === "running") {
-					this.requeueFirst(prompt);
-					return;
-				}
-				prompt.before = before;
-				this.awaitingTurn = prompt;
-				try {
-					this.send(prompt);
-				} catch (error) {
-					this.refuse(prompt, error);
-				}
-			});
+		const captured = checkpoints?.capture().catch((error: unknown) => {
+			console.warn("[chat-runtime] checkpoint failed", error);
+			return null;
+		});
+		const switched = startWith ? this.switchTo(startWith) : true;
+		void Promise.all([captured, switched]).then(([before, ready]) => {
+			if (this.capturing !== prompt) return;
+			this.capturing = null;
+			if (this.stopped) return;
+			if (this.currentTurn?.status === "running") {
+				this.requeueFirst(prompt);
+				return;
+			}
+			if (!ready) {
+				if (prompt.item.queued) this.discard(prompt);
+				this.refuse(
+					prompt,
+					new Error(
+						"The agent did not switch modes, so your message was not sent.",
+					),
+				);
+				return;
+			}
+			prompt.before = before;
+			this.awaitingTurn = prompt;
+			try {
+				this.send(prompt);
+			} catch (error) {
+				this.refuse(prompt, error);
+			}
+		});
+	}
+
+	/** An agent still starting answers false but applies the mode before its first prompt. */
+	private async switchTo(change: PromptSwitch): Promise<boolean> {
+		try {
+			if (!("modeId" in change))
+				return await this.setConfigOption(change.configId, change.value);
+			return (
+				(await this.setMode(change.modeId)) ||
+				this.sessionState.status === "starting"
+			);
+		} catch {
+			return false;
+		}
 	}
 
 	/** The agent turned down a prompt sent after its snapshot, when no caller waits on it any more. */

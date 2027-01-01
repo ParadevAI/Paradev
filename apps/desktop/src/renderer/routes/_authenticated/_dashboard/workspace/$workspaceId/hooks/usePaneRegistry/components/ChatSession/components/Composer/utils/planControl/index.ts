@@ -1,6 +1,1 @@
-export {
-	PLAN_ID,
-	type PlanControl,
-	type PlanSwitch,
-	planControl,
-} from "./planControl";
+export { PLAN_ID, type PlanControl, planControl } from "./planControl";

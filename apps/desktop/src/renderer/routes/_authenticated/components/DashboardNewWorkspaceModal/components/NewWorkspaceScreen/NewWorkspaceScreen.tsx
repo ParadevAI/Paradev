@@ -1232,14 +1232,28 @@ export function NewWorkspaceScreen({
 				: runAppCommand(text, withAttachments),
 		[automationHost, runAppCommand],
 	);
-	const submitPrompt = useCallback(
-		({ text, files }: PromptInputSubmitPayload) => {
-			const typed = runTypedCommand(text, files.length > 0);
-			if (typed === "ran") return;
+	const [submitInPlan, setSubmitInPlan] = useState(false);
+	useEffect(() => {
+		if (!submitInPlan) return;
+		setSubmitInPlan(false);
+		if (planForAgent === planAgentKey) handleSubmit();
+	}, [submitInPlan, planForAgent, planAgentKey, handleSubmit]);
+	const submitTyped = useCallback(
+		(text: string, withAttachments: boolean) => {
+			const typed = runTypedCommand(text, withAttachments);
 			if (typed === "not-app") handleSubmit();
-			return false;
+			else if (typeof typed === "object") {
+				typed.apply();
+				setSubmitInPlan(true);
+			}
+			return typed === "ran";
 		},
 		[handleSubmit, runTypedCommand],
+	);
+	const submitPrompt = useCallback(
+		({ text, files }: PromptInputSubmitPayload) =>
+			submitTyped(text, files.length > 0) ? undefined : false,
+		[submitTyped],
 	);
 
 	const draftHasAttachments = draft.promptAttachments.length > 0;
@@ -1249,12 +1263,7 @@ export function NewWorkspaceScreen({
 			if (e.repeat || e.defaultPrevented) return;
 			if (!isEnterSubmit(e, { requireMod: true })) return;
 			e.preventDefault();
-			const typed = runTypedCommand(
-				draftText(draft.promptDraft),
-				draftHasAttachments,
-			);
-			if (typed === "not-app") handleSubmit();
-			if (typed === "ran") {
+			if (submitTyped(draftText(draft.promptDraft), draftHasAttachments)) {
 				updateDraft({ promptDraft: [] });
 				composerRef.current?.clearText();
 			}
@@ -1264,8 +1273,7 @@ export function NewWorkspaceScreen({
 	}, [
 		isOpen,
 		onboarding.steps,
-		handleSubmit,
-		runTypedCommand,
+		submitTyped,
 		draft.promptDraft,
 		draftHasAttachments,
 		updateDraft,

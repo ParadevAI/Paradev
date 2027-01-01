@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { cursorSchema } from "./cursor";
 import { goalActionSchema } from "./envelope";
-import { decisionSchema, userContentSchema } from "./items";
+import { decisionSchema, promptSwitchSchema, userContentSchema } from "./items";
 
 const commandBaseFields = {
 	commandId: z.uuid(),
@@ -47,6 +47,8 @@ export const promptInputSchema = z.object({
 	/** Joins the running turn only when the agent can take it; otherwise the prompt is queued and the turn keeps running. */
 	softSteer: z.object({ expectedTurnId: z.string().min(1) }).optional(),
 	snapshotWorktree: z.boolean().optional(),
+	/** Applied just before the prompt runs, however long it was queued. It never joins a running turn. */
+	startWith: promptSwitchSchema.optional(),
 });
 export type PromptInput = z.infer<typeof promptInputSchema>;
 
