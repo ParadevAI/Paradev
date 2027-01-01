@@ -237,6 +237,13 @@ export const PendingWithDetail: Story = {
 			],
 		}),
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const note = "This changes the database schema.";
+		await expect(canvas.queryByText(note)).toBeNull();
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		await expect(await canvas.findByText(note)).toBeVisible();
+	},
 };
 
 export const PendingEditShowsTheDiff: Story = {
