@@ -3,15 +3,17 @@ import type { HostPresenceStatus } from "@/hooks/useHostsPresence";
 /**
  * What Home may say about a machine. Pending presence is not an answer, so
  * it is never "offline": its cached rows show as they are, or it loads.
- * "unknown" is presence that failed: Home can't check.
+ * "unknown" is presence that failed, or an online machine whose list failed with
+ * nothing saved: Home can't check.
  */
 export type PlaceStatus = "online" | "pending" | "offline" | "unknown";
 
 export function placeStatus(
 	isOnline: boolean,
 	presence: HostPresenceStatus,
+	listFailed = false,
 ): PlaceStatus {
-	if (isOnline) return "online";
+	if (isOnline) return listFailed ? "unknown" : "online";
 	if (presence === "pending") return "pending";
 	if (presence === "unavailable") return "unknown";
 	return "offline";

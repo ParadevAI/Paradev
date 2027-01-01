@@ -7,10 +7,6 @@ export const posthogConfig = {
 	host: posthogHost,
 	options: {
 		enableSessionReplay: true,
-		sessionReplayConfig: {
-			sampleRate: 1,
-			screenshotModeBackgroundCapture: true,
-		},
 		debug: env.NODE_ENV === "development",
 	},
 };
@@ -24,7 +20,6 @@ export const posthogConfig = {
 export const posthog = new PostHog(posthogConfig.apiKey, {
 	host: posthogConfig.host,
 	enableSessionReplay: posthogConfig.options.enableSessionReplay,
-	sessionReplayConfig: posthogConfig.options.sessionReplayConfig,
 	// The provider only defaults this on when it builds the client itself.
 	captureAppLifecycleEvents: true,
 	personProfiles: "identified_only",

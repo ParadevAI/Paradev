@@ -162,6 +162,12 @@ export const serverErrorMessages: Record<
 				message: "Automations require the Pro plan.",
 			}),
 		),
+	"serverError.automation.triggersRequireThePro": () =>
+		i18n._(
+			msg({
+				message: "Triggers require the Pro plan.",
+			}),
+		),
 	"serverError.automation.automationNotFound": () =>
 		i18n._(
 			msg({
@@ -450,6 +456,13 @@ export const serverErrorMessages: Record<
 							"Cloud usage is used up for this period. An owner can buy more in Settings, Billing.",
 					}),
 				),
+	"serverError.cloudWorkspace.tooManyStartsAtOnce": () =>
+		i18n._(
+			msg({
+				message:
+					"Too many cloud workspaces are starting at once. Try again in a few seconds.",
+			}),
+		),
 	"serverError.cloudWorkspace.machineSizeNotAvailable": () =>
 		i18n._(
 			msg({
@@ -706,6 +719,12 @@ export const serverErrorMessages: Record<
 				message: "Only the host owner can let cloud workspaces reach it",
 			}),
 		),
+	"serverError.host.onlyTheHostOwnerCanChangeItsAppearance": () =>
+		i18n._(
+			msg({
+				message: "Only the host owner can change its appearance",
+			}),
+		),
 	"serverError.host.onlyTheHostOwnerCanSet": () =>
 		i18n._(
 			msg({
@@ -722,6 +741,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "GitHub installation not found",
+			}),
+		),
+	"serverError.integration.githubRepositoriesUnavailable": () =>
+		i18n._(
+			msg({
+				message: "The Paradev GitHub app could not read your repositories.",
 			}),
 		),
 	"serverError.integration.severalGithubAccountsConnected": () =>

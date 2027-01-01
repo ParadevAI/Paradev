@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, jest, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -404,6 +404,42 @@ describe("HostWorkerPool", () => {
 		expect(c).toBe(7);
 		expect(handlerRuns).toBe(1);
 		expect(pool.getMode()).toBe("worker");
+	});
+
+	test("only progress during an active cleanup turn refreshes the stall timer", async () => {
+		jest.useFakeTimers();
+		try {
+			const pool = makePool({ scriptPathResolver: () => null });
+			const turn = new AbortController();
+			let report: ((phase: string, progress?: true) => void) | undefined;
+			let signal: AbortSignal | undefined;
+			const task = defineWorkerTask<null, void>({
+				type: "test/progress",
+				handler: (_, phase, inlineSignal) => {
+					report = phase;
+					signal = inlineSignal;
+					return new Promise(() => {});
+				},
+			});
+			const result = rejectionOf(
+				pool.run(task, null, {
+					timeoutMs: 100,
+					refreshTimeoutWhile: turn.signal,
+				}),
+			);
+			await Promise.resolve();
+			jest.advanceTimersByTime(80);
+			report?.("worktree-remove", true);
+			jest.advanceTimersByTime(40);
+			expect(signal?.aborted).toBe(false);
+			turn.abort();
+			report?.("worktree-remove", true);
+			jest.advanceTimersByTime(60);
+			expect(signal?.aborted).toBe(true);
+			expect((await result).message).toContain('in phase "worktree-remove"');
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	test("inline fallback honors abort signal and timeout", async () => {

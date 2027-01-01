@@ -161,6 +161,14 @@ export interface ComposerSessionTabLabels {
 	scrollToStart: string;
 }
 
+/** The cloud icon pinned to the end of the header row. */
+export interface ComposerCloudSettings {
+	/** Marks the icon with a dot. */
+	changed: boolean;
+	/** Accessibility label. Translated here; the composer has no catalog. */
+	label: string;
+}
+
 /**
  * One slash command or skill the active agent can run — the suggestion panel
  * above the composer. Data only, like the quick keys: selection replaces the
@@ -190,6 +198,20 @@ export interface ComposerPastedItem {
 	uri: string;
 	name: string;
 	kind: "image" | "file";
+}
+
+/**
+ * A sent message open in the composer. The draft waits beside it, untouched:
+ * `clear`, `appendDraft` and `onDraftChange` never reach the edited text.
+ */
+export interface ComposerEdit {
+	/** A new id starts from `text`; the same id keeps what was typed. */
+	id: string;
+	text: string;
+	title: string;
+	note: string;
+	cancelLabel: string;
+	saveLabel: string;
 }
 
 export interface ComposerHandle {
@@ -235,6 +257,11 @@ interface ComposerBaseProps {
 	 * here on. There is deliberately no `value` prop — see `onDraftChange`.
 	 */
 	initialDraft?: string;
+	/** Send becomes save, a bar names the edit, and dictation is not offered. */
+	edit?: ComposerEdit;
+	onEditChange?: (id: string, text: string) => void;
+	onEditSubmit?: (text: string) => void;
+	onEditCancel?: () => void;
 	backdrop?: ComposerBackdrop;
 	attachments?: ComposerAttachment[];
 	/**
@@ -256,6 +283,8 @@ interface ComposerBaseProps {
 	canStop?: boolean;
 	/** Frame 4's header row. Empty on the session surface (frame 13). */
 	headerChips?: ComposerMenuOption[];
+	/** Omit for a session with no cloud settings, which draws no icon. */
+	cloudSettings?: ComposerCloudSettings;
 	/**
 	 * Keys above the card — the terminal's esc/tab/arrows. Rendered natively
 	 * rather than by the caller: as a React Native sibling the gap to the card
@@ -340,6 +369,7 @@ interface ComposerBaseProps {
 	 * that hears about it.
 	 */
 	onQuickKeysActionPress?: () => void;
+	onCloudSettingsPress?: () => void;
 	/**
 	 * How much room the composer occupies above the bottom safe area — the
 	 * session tabs, the card, the quick keys and the gaps between them.

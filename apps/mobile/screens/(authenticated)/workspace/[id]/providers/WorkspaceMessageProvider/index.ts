@@ -1,0 +1,1 @@
+export { WorkspaceMessageProvider } from "./WorkspaceMessageProvider";

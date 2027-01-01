@@ -27,6 +27,7 @@ const meta = {
 				id: "ws-1",
 				name: "Cloud presence",
 				status: "awake",
+				failureReason: null,
 				agentStatus: null,
 				agentStatusAt: new Date("2026-09-25T11:55:00Z"),
 				createdAt: new Date("2026-09-25T09:00:00Z"),
@@ -50,7 +51,6 @@ const meta = {
 			],
 			isInSidebar: true,
 			isMine: false,
-			isRead: true,
 		},
 		now: new Date("2026-09-25T12:00:00Z"),
 		onOpen: fn(),
@@ -477,7 +477,6 @@ export const Unread: Story = {
 				agentStatus: "review",
 				agentStatusAt: new Date("2026-09-25T11:50:00Z"),
 			},
-			isRead: false,
 		},
 	},
 };

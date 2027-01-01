@@ -5,12 +5,18 @@ import {
 	DEFAULT_EFFORT_ID,
 	getAgentModelSupport,
 } from "@superset/shared/agent-models";
+import { withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
+
+export type AttachmentResolvers = {
+	original: ResolveAttachment;
+	codex: ResolveAttachment;
+};
 
 export function acpHarnessFactory(
 	harness: string,
@@ -35,6 +41,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
+			...(entry.binary === "codex"
+				? { mapItem: withOriginalPath(options.cwd) }
+				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
 			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
@@ -42,7 +51,11 @@ export function acpHarnessFactory(
 			...(entry.replanFromModeId
 				? { replanFromModeId: entry.replanFromModeId }
 				: {}),
+			startModelMeta: entry.startModelMeta,
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
+			...(entry.fullAccessOverModeIds
+				? { fullAccessOverModeIds: entry.fullAccessOverModeIds }
+				: {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
 				? { protocolVersion: entry.protocolVersion }
@@ -52,7 +65,15 @@ export function acpHarnessFactory(
 				const launch =
 					discovery?.launch ?? (await resolveAcpLaunch(db, options));
 				const env = launch.env;
-				if (!discovery)
+				if (!discovery) {
+					if (entry.binary === "claude" || entry.binary === "codex")
+						await agents?.launching(
+							options.sessionId,
+							entry.binary,
+							env,
+							launch.identity.command,
+							options.relaunchAccountKey,
+						);
 					void captureSessionAccount(
 						entry.binary,
 						(entry.binary === "codex"
@@ -68,6 +89,7 @@ export function acpHarnessFactory(
 							if (account) agents?.accountCaptured(options.sessionId, account);
 						})
 						.catch(() => undefined);
+				}
 				return launch;
 			},
 		});
@@ -75,12 +97,17 @@ export function acpHarnessFactory(
 
 export function acpHarnessEntries(
 	db: HostDb,
-	resolveAttachment: ResolveAttachment,
+	resolvers: AttachmentResolvers,
 	agents?: ChatAgentBridge,
 ): [string, HarnessFactory][] {
 	const entries: [string, HarnessFactory][] = [];
-	for (const harness of Object.keys(ACP_HARNESSES)) {
-		const factory = acpHarnessFactory(harness, db, resolveAttachment, agents);
+	for (const [harness, { binary }] of Object.entries(ACP_HARNESSES)) {
+		const factory = acpHarnessFactory(
+			harness,
+			db,
+			binary === "codex" ? resolvers.codex : resolvers.original,
+			agents,
+		);
 		if (factory) entries.push([harness, factory]);
 	}
 	return entries;

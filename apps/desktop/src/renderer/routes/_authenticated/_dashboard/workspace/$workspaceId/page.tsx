@@ -14,6 +14,7 @@ import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspace
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useHotkey } from "renderer/hotkeys";
+import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
@@ -22,6 +23,13 @@ import { RoundedClip } from "renderer/routes/_authenticated/_dashboard/component
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WindowChrome } from "renderer/routes/_authenticated/_dashboard/components/WindowChrome";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
+import {
+	type PaneArea,
+	WorkspaceSplitLayout,
+} from "renderer/routes/_authenticated/_dashboard/components/WorkspaceSplitLayout";
+import { useCloseRightPaneAreaWhenEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useCloseRightPaneAreaWhenEmpty";
+import { useOpenNewTabWhenRightPaneOpensEmpty } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewTabWhenRightPaneOpensEmpty";
+import { useRightSidebarHotkeys } from "renderer/routes/_authenticated/_dashboard/hooks/useRightSidebarHotkeys";
 import {
 	titleBarTabBarProps,
 	useTitleBarMainSlot,
@@ -46,6 +54,7 @@ import { MIN_RIGHT_PANE_AREA_WIDTH } from "./components/RightPaneArea/constants"
 import {
 	createRightPane,
 	getRightPaneOptions,
+	NEW_TAB_PANE,
 	type RightPaneKind,
 } from "./components/RightPaneNewTab";
 import {
@@ -59,13 +68,8 @@ import { WorkspaceMoveBanner } from "./components/WorkspaceMoveBanner";
 import { WorkspaceOpenInButton } from "./components/WorkspaceOpenInButton";
 import { WorkspaceRunButton } from "./components/WorkspaceRunButton";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar";
-import {
-	type PaneArea,
-	WorkspaceSplitLayout,
-} from "./components/WorkspaceSplitLayout";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
-import { useCloseRightPaneAreaWhenEmpty } from "./hooks/useCloseRightPaneAreaWhenEmpty";
 import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink";
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
 import { useConsumeSubagentLink } from "./hooks/useConsumeSubagentLink";
@@ -76,7 +80,6 @@ import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
 import { useDirtyTabCloseGuard } from "./hooks/useDirtyTabCloseGuard";
 import { useHostPendingCloudLaunch } from "./hooks/useHostPendingCloudLaunch";
-import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
 import { usePaneRegistry } from "./hooks/usePaneRegistry";
 import { renderBrowserTabIcon } from "./hooks/usePaneRegistry/components/BrowserPane";
@@ -85,11 +88,11 @@ import { usePresetExecution } from "./hooks/usePresetExecution";
 import { usePullRequestPaneIntentOpener } from "./hooks/usePullRequestPaneIntentOpener";
 import { useReconcileAgentTabs } from "./hooks/useReconcileAgentTabs";
 import { useRestoreExpandedPaneArea } from "./hooks/useRestoreExpandedPaneArea";
-import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
 import { useTabSessionNames } from "./hooks/useTabSessionNames";
+import { useTabShortcut } from "./hooks/useTabShortcut";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
@@ -170,6 +173,7 @@ export const Route = createFileRoute(
 
 function WorkspacePage() {
 	const { workspace } = useWorkspace();
+	const userId = authClient.useSession().data?.user.id;
 	const isCloud = useSandboxAccess().targets.some(
 		(target) => target.workspaceId === workspace.id,
 	);
@@ -186,6 +190,7 @@ function WorkspacePage() {
 		return (
 			<StateScreenShell>
 				<WorkspaceMissingWorktreeState
+					canDelete={!!userId && workspace.createdByUserId === userId}
 					workspaceId={workspace.id}
 					workspaceName={workspace.name}
 					branch={workspace.branch}
@@ -304,6 +309,7 @@ function WorkspaceContent() {
 	});
 	useOpenNewTabWhenRightPaneOpensEmpty({
 		store: rightStore,
+		newTab: NEW_TAB_PANE,
 		isOpen: sidebarOpen,
 		enabled: isRightPaneAreaEnabled && isRightLayoutReady,
 	});
@@ -491,6 +497,7 @@ function WorkspaceContent() {
 	});
 	const defaultContextMenuActions = useDefaultContextMenuActions({
 		paneRegistry,
+		openNewChat,
 		launcher,
 		viewer: viewerTarget,
 	});
@@ -609,6 +616,7 @@ function WorkspaceContent() {
 		matchedPresets,
 		executePreset,
 		addTerminalTab,
+		openNewChat,
 		openChangesPane: openChanges,
 		paneRegistry,
 		launcher,
@@ -618,8 +626,13 @@ function WorkspaceContent() {
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
 	useWorkspacePinHotkey(workspaceId, workspace.projectId);
+	const focusCenterPane = useCallback(() => {
+		const state = store.getState();
+		const paneId = state.getActiveTab()?.activePaneId;
+		if (paneId) state.focusPane(paneId);
+	}, [store]);
 	useRightSidebarHotkeys({
-		centerStore: store,
+		focusCenter: focusCenterPane,
 		rightStore,
 		enabled: isRightPaneAreaEnabled,
 		isOpen: sidebarOpen,
@@ -628,7 +641,7 @@ function WorkspaceContent() {
 		activeAreaRef,
 	});
 	useHotkey("QUICK_OPEN", handleQuickOpen);
-	useHotkey("NEW_CHAT", addChatTab);
+	useTabShortcut("NEW_CHAT", addChatTab);
 	useHotkey("RUN_WORKSPACE_COMMAND", () => {
 		void workspaceRun.toggleWorkspaceRun();
 	});

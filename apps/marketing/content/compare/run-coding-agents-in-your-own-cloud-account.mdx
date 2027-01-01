@@ -65,7 +65,7 @@ The docs list what still leaves the server, besides normal calls to GitHub and t
 - Agents send what they read to their model provider, using your keys.
 - When you open a workspace from another device, its terminal and port traffic passes through the relay.
 
-The host binds to `127.0.0.1` and reaches your devices through the relay, so the server needs no open inbound ports. Agents use your own subscriptions and keys. Paradev does not proxy model calls.
+The host binds to `127.0.0.1` and reaches your devices through the relay, so the server needs no open inbound ports. Agents use your own subscriptions and keys. Your provider bills you directly for model use.
 
 ### Set it up
 
@@ -151,7 +151,7 @@ A paid plan. The server is a Remote Access host. See [pricing](/pricing).
 
 ### Do model calls go through Paradev?
 
-No. Agents use your own subscriptions and keys, and Paradev does not proxy model calls. The agent CLI on your server calls its model provider.
+Not with a Local account: the agent CLI on your server calls its model provider directly. With a Managed Claude Code, Codex, or Antigravity account, its calls go through Paradev's router. Either way, agents use your own subscriptions and keys, and your provider bills you directly.
 
 ### Is a self-hosted runner the same as keeping everything in my network?
 

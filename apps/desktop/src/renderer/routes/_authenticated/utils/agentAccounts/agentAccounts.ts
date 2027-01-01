@@ -4,8 +4,7 @@ import type { AccountAgent } from "renderer/routes/_authenticated/components/Age
 
 const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
 
-/** A row of an agent's account list. A router account that is also a local login carries that login. */
-export type AgentAccount = UsageAccount & { login?: UsageAccount };
+export type AgentAccount = UsageAccount;
 
 export function routerAccountId(account: UsageAccount): string | null {
 	return account.accountKey.startsWith(ROUTER_ACCOUNT_KEY_PREFIX)
@@ -26,19 +25,18 @@ export interface AccountOrderEntry {
 }
 
 /** Empty for an agent whose accounts are not ordered. */
-export function accountOrderEntry(account: UsageAccount): AccountOrderEntry[] {
+export function accountOrderEntry(account: AgentAccount): AccountOrderEntry[] {
 	const { agent } = account;
-	return agent === "claude" || agent === "codex" || agent === "agy"
-		? [{ agent, key: accountOrderKey(account) }]
-		: [];
+	if (agent !== "claude" && agent !== "codex" && agent !== "agy") return [];
+	return [{ agent, key: accountOrderKey(account) }];
 }
 
 /** Rows in the person's order. A row the order does not name keeps its place after the named ones. */
-export function inAccountOrder<T extends UsageAccount>(
-	rows: readonly T[],
+export function inAccountOrder(
+	rows: readonly AgentAccount[],
 	order: readonly AccountOrderEntry[],
-): T[] {
-	const position = (row: T) => {
+): AgentAccount[] {
+	const position = (row: AgentAccount) => {
 		const key = accountOrderKey(row);
 		const index = order.findIndex(
 			(entry) => entry.agent === row.agent && entry.key === key,
@@ -46,8 +44,8 @@ export function inAccountOrder<T extends UsageAccount>(
 		return index === -1 ? order.length : index;
 	};
 	return rows
-		.map((row, index) => ({ row, index }))
-		.sort((a, b) => position(a.row) - position(b.row) || a.index - b.index)
+		.map((row) => ({ row, rank: position(row) }))
+		.sort((a, b) => a.rank - b.rank)
 		.map(({ row }) => row);
 }
 
@@ -114,31 +112,8 @@ export function dedupeLocalAccounts(accounts: UsageAccount[]): UsageAccount[] {
 }
 
 /**
- * The readable local login of the same account. Null when the email is unknown, the plans differ, or more than one
- * login matches: one email can hold a personal plan and a workspace seat.
- */
-function sameAccountLogin(
-	account: RouterAccount,
-	localAccounts: UsageAccount[],
-): UsageAccount | null {
-	const email = account.email?.toLowerCase();
-	if (!email || account.kind !== "subscription") return null;
-	if (!isUsableRouterAccount(account)) return null;
-	const plan = account.plan?.toLowerCase();
-	const logins = localAccounts.filter(
-		(local) =>
-			!local.localSetupToken &&
-			local.credentialKind === "subscription" &&
-			local.email?.toLowerCase() === email &&
-			(!plan || !local.plan || local.plan.toLowerCase() === plan),
-	);
-	const [login] = logins;
-	return logins.length === 1 && login?.status === "ok" ? login : null;
-}
-
-/**
  * The accounts of one agent, with one default: the account launches use, a local login when none works or the person chose it.
- * An account that is in both lists is one row: the router account, with the local login's reading.
+ * A router account and a local login are two rows, also when they are the same subscription.
  */
 export function listAgentAccounts({
 	agent,
@@ -157,12 +132,11 @@ export function listAgentAccounts({
 }): AgentAccount[] {
 	const routedId =
 		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
-	const merged = new Set<UsageAccount>();
 	const routed = routerAccounts
 		.filter((account) => account.agent === agent)
 		.sort((a, b) => a.priority - b.priority)
-		.map((account): AgentAccount => {
-			const row: UsageAccount = {
+		.map(
+			(account): AgentAccount => ({
 				agent,
 				credentialKind: account.kind,
 				accountKey: `${ROUTER_ACCOUNT_KEY_PREFIX}${account.id}`,
@@ -185,29 +159,13 @@ export function listAgentAccounts({
 				selection: null,
 				isDefault: account.id === routedId,
 				fetchedAt: new Date(account.quotaAt ?? account.createdAt),
-			};
-			const login = sameAccountLogin(account, localAccounts);
-			if (!login) return row;
-			merged.add(login);
-			return {
-				...row,
-				plan: row.plan ?? login.plan,
-				status: "ok",
-				windows: login.windows,
-				creditsBalance: login.creditsBalance,
-				extraUsage: login.extraUsage,
-				isDefault: row.isDefault || (!routedId && login.isDefault),
-				fetchedAt: login.fetchedAt,
-				login,
-			};
-		});
+			}),
+		);
 	const rows = [
 		...routed,
-		...localAccounts
-			.filter((account) => !merged.has(account))
-			.map((account) =>
-				routedId ? { ...account, isDefault: false } : account,
-			),
+		...localAccounts.map((account) =>
+			routedId ? { ...account, isDefault: false } : account,
+		),
 	];
 	if (!order) return rows;
 	if (order.some((entry) => entry.agent === agent))
@@ -216,15 +174,6 @@ export function listAgentAccounts({
 		...rows.filter((account) => account.isDefault),
 		...rows.filter((account) => !account.isDefault),
 	];
-}
-
-/** The local login a pick of this row selects. A merged row keeps the launch path: its login while the agent runs on local logins. */
-export function loginToSelect(
-	account: AgentAccount,
-	localDefault: boolean,
-): UsageAccount | null {
-	if (routerAccountId(account) === null) return account;
-	return localDefault ? (account.login ?? null) : null;
 }
 
 export interface SessionLogin {
@@ -253,8 +202,9 @@ export function sessionAgentAccount(
 				!email ||
 				account.email?.toLowerCase() === email),
 	);
-	const loginOf = (account: AgentAccount) =>
-		routerAccountId(account) === null ? account : account.login;
+	const localRows = candidates.filter(
+		(account) => routerAccountId(account) === null,
+	);
 	const quotaIdentity = logins.find(
 		(account) =>
 			account.agent === login.agent &&
@@ -262,13 +212,9 @@ export function sessionAgentAccount(
 			account.selection === login.selection,
 	)?.quotaIdentity;
 	return (
-		candidates.find(
-			(account) => loginOf(account)?.selection === login.selection,
-		) ??
+		localRows.find((account) => account.selection === login.selection) ??
 		(quotaIdentity
-			? candidates.find(
-					(account) => loginOf(account)?.quotaIdentity === quotaIdentity,
-				)
+			? localRows.find((account) => account.quotaIdentity === quotaIdentity)
 			: undefined) ??
 		(email && login.credentialKind === "subscription"
 			? candidates.find((account) => routerAccountId(account) !== null)

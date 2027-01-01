@@ -25,6 +25,7 @@ export * from "./sessions";
 export * from "./stream";
 
 export type ChatRuntimeOptions = {
+	onSessionClosed?: (sessionId: string) => void;
 	dataDir: string;
 	migrationsFolder?: string;
 	openDatabase?: OpenChatDb;
@@ -80,6 +81,7 @@ export function createChatRuntime(options: ChatRuntimeOptions): ChatRuntime {
 		checkpoints: options.checkpoints,
 	});
 	const commands = createCommands({
+		onSessionClosed: options.onSessionClosed,
 		journal,
 		db,
 		sessions,

@@ -8,6 +8,7 @@ import {
 } from "../stores/keyboardPreferencesStore";
 import type { ShortcutBinding } from "../types";
 import { bindingToDispatchChord } from "./binding";
+import { resolveBinding } from "./resolveBinding";
 
 // Re-export the chord helpers (now in `shared/hotkey-chord`) so existing
 // hotkey-module import paths stay unchanged.
@@ -53,12 +54,9 @@ function buildRegisteredAppChords(
 ): Map<string, HotkeyId> {
 	const map = new Map<string, HotkeyId>();
 	for (const id of Object.keys(HOTKEYS) as HotkeyId[]) {
-		const hasOverride = id in overrides;
-		const override = hasOverride ? overrides[id] : undefined;
+		const binding = resolveBinding(id, overrides, layoutMap);
 		// Explicit unassignment (null override) must drop from the index — else
 		// the terminal's isAppHotkey check would swallow the freed chord.
-		if (hasOverride && override === null) continue;
-		const binding = override ?? HOTKEYS[id].key;
 		if (!binding) continue;
 		const dispatchChord = bindingToDispatchChord(binding, layoutMap);
 		if (!dispatchChord) continue;

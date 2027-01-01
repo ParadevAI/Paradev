@@ -27,6 +27,8 @@ import {
 	createChatV3Mount,
 	registerChatV3Routes,
 } from "./chat-v3";
+import { readChatActivity } from "./chat-v3/chatAgentActivity";
+import { registerCodexImageHook } from "./codex-images";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
@@ -57,6 +59,7 @@ import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import { trackGitHubConnectivity } from "./runtime/pull-requests/track-github-connectivity";
 import { repairWorktreePathCase } from "./runtime/repair-worktree-path-case";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
@@ -84,6 +87,7 @@ import {
 	disposeLocalMobileDevices,
 	startLocalMobileDeviceCleanup,
 } from "./trpc/router/mobile";
+import { getHostWorktreeBaseDir } from "./trpc/router/settings/worktree-location";
 import {
 	resumeCrashedAgentSessions,
 	resumeSessionDepsFor,
@@ -119,6 +123,8 @@ export interface CreateAppOptions {
 		allowedOrigins: string | string[];
 		/** Loopback surface for driving desktop browser panes; desktop-only. */
 		browserBridge?: BrowserBridgeConfig;
+		/** Set where sharp cannot run in this process: Codex gets images at full size. */
+		keepOriginalImages?: boolean;
 	};
 	providers: {
 		auth: ApiAuthProvider;
@@ -170,6 +176,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		options.api ??
 		createApiClient(config.cloudApiUrl, providers.auth, config.organizationId);
 	const db = options.db ?? createDb(config.dbPath, config.migrationsFolder);
+	// Initialize host settings with the v1 path before an older host can run cleanup.
+	getHostWorktreeBaseDir({ db });
 	void applyLegacyHomeMove(db);
 	// A sandbox is provisioned for exactly one workspace, and the env says
 	// which. Seeding it here rather than from the API keeps the schema in one
@@ -215,6 +223,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// 5-min sweep, which would otherwise spawn+drain git on the event loop.
 	const resolveGitEnv = createGitEnvResolver(providers.credentials);
 	const pullRequestRuntime = new PullRequestRuntimeManager({
+		onGitHubConnectivity: (event) => trackGitHubConnectivity(api, event),
 		db,
 		execGh,
 		git,
@@ -260,7 +269,13 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		return withLaunchSource(source, next);
 	});
 
-	const eventBus = new EventBus({ db, filesystem, gitWatcher });
+	const recovery = Promise.withResolvers<void>();
+	const eventBus = new EventBus({
+		db,
+		filesystem,
+		gitWatcher,
+		workspaceRecovery: recovery.promise,
+	});
 	eventBus.start();
 	// Post-construction wiring (pullRequestRuntime is built before the
 	// EventBus): newly created workspaces get their first branch/upstream sync
@@ -280,7 +295,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			error,
 		);
 	}
-	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
+	const terminalAgentStore = new TerminalAgentStore(
+		terminalAgentPersistence,
+		(sessionId) => readChatActivity(chatV3.existingRuntime()?.db, sessionId),
+	);
 
 	const pageWatch = new PageWatchManager({
 		api: {
@@ -361,6 +379,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
+	if (!config.keepOriginalImages) {
+		registerCodexImageHook(app, {
+			isCodexTerminal: (terminalId) =>
+				terminalAgentStore.getChatOrTerminalAgent(terminalId)?.agentId ===
+				"codex",
+		});
+	}
+
 	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
@@ -384,6 +410,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		api,
 		dbPath: config.dbPath,
+		keepOriginalImages: config.keepOriginalImages,
 		agents: createChatAgentBridge(chatAgentContext),
 		onSessionChanged: ({ scopeId, occurredAt }) =>
 			eventBus.broadcastChatSessionsChanged({
@@ -489,7 +516,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	let disposed = false;
 
 	void (async () => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
+		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+			recovery.resolve();
+			return;
+		}
 		await runProjectBackfill({
 			db,
 			eventBus,
@@ -501,6 +531,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
 		});
+		recovery.resolve();
 		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
 			console.warn("[host-service] worktree path repair failed:", err);
 		});

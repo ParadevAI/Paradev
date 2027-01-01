@@ -11,7 +11,6 @@ import type {
 	HarnessFactory,
 	HarnessRegistry,
 	LiveSessionObserver,
-	ResolveAttachment,
 	WsSinkSocket,
 } from "@superset/chat-runtime";
 import {
@@ -26,14 +25,15 @@ import {
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
 import { trackChatAgentLaunched } from "../agent-launch-analytics";
+import { withCompactImages, withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../sentry";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
 import type { ApiClient } from "../types";
 import { cliFloor } from "./acpCatalogue";
-import { acpHarnessEntries } from "./acpHarnesses";
-import { resolveAgentCli } from "./agentCli";
+import { type AttachmentResolvers, acpHarnessEntries } from "./acpHarnesses";
+import { chatAgentCommand, resolveAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 import { type ClosedMidTurnChat, createClosedMidTurn } from "./closedMidTurn";
@@ -74,14 +74,14 @@ function migrationsFolder(): string {
 function harnessRegistry(
 	db: HostDb,
 	agents: ChatAgentBridge | undefined,
-	resolveAttachment: ResolveAttachment,
+	resolvers: AttachmentResolvers,
 ): HarnessRegistry {
 	const entries: [string, HarnessFactory][] = [
 		[
 			"claude-code",
 			(options) =>
 				createClaudeAdapter({
-					resolveAttachment,
+					resolveAttachment: resolvers.original,
 					launch: async () => {
 						const cli = await resolveAgentCli({
 							binary: "claude",
@@ -96,11 +96,15 @@ function harnessRegistry(
 									presetId: "claude",
 								}),
 						});
-						return {
-							pathToClaudeCodeExecutable:
-								process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
-							env: cli.env,
-						};
+						const command = chatAgentCommand(options.harness, cli.command);
+						await agents?.launching(
+							options.sessionId,
+							"claude",
+							cli.env,
+							command,
+							options.relaunchAccountKey,
+						);
+						return { pathToClaudeCodeExecutable: command, env: cli.env };
 					},
 				}),
 		],
@@ -108,7 +112,8 @@ function harnessRegistry(
 			"codex",
 			(options) =>
 				new CodexAdapter({
-					resolveAttachment,
+					resolveAttachment: resolvers.codex,
+					mapItem: withOriginalPath(options.cwd),
 					launch: async () => {
 						const cli = await resolveAgentCli({
 							binary: "codex",
@@ -123,11 +128,18 @@ function harnessRegistry(
 									presetId: "codex",
 								}),
 						});
+						await agents?.launching(
+							options.sessionId,
+							"codex",
+							cli.env,
+							cli.command,
+							options.relaunchAccountKey,
+						);
 						return { command: cli.command, env: cli.env };
 					},
 				}),
 		],
-		...acpHarnessEntries(db, resolveAttachment, agents),
+		...acpHarnessEntries(db, resolvers, agents),
 	];
 	return new Map(entries);
 }
@@ -153,6 +165,7 @@ export function createChatV3Mount(options: {
 	db: HostDb;
 	api: ApiClient;
 	dbPath: string;
+	keepOriginalImages?: boolean;
 	agents?: ChatAgentBridge;
 	onSessionChanged?: (change: ChatSessionChange) => void;
 	onAppend?: (envelope: DurableEnvelope) => void;
@@ -210,20 +223,23 @@ export function createChatV3Mount(options: {
 
 	const runtime = (): ChatRuntime => {
 		if (built) return built;
+		const original = createAttachmentResolver({
+			importCloud: (fileIds) => importCloudAttachments(options, fileIds),
+			report: reportAttachmentResolveFailure,
+		});
 		built = createChatRuntime({
 			dataDir: dirname(options.dbPath),
 			migrationsFolder: migrationsFolder(),
-			harnesses: harnessRegistry(
-				options.db,
-				options.agents,
-				createAttachmentResolver({
-					importCloud: (fileIds) => importCloudAttachments(options, fileIds),
-					report: reportAttachmentResolveFailure,
-				}),
-			),
+			harnesses: harnessRegistry(options.db, options.agents, {
+				original,
+				codex: options.keepOriginalImages
+					? original
+					: withCompactImages(original),
+			}),
 			observer,
 			checkpoints: createGitCheckpoints(),
 			onSessionChanged: options.onSessionChanged,
+			onSessionClosed: options.agents?.closed,
 			onAppend: options.onAppend,
 		});
 		return built;
@@ -244,6 +260,7 @@ export function createChatV3Mount(options: {
 				: null),
 		closeScope: async (scopeId) => {
 			await built?.commands.closeScope(scopeId);
+			options.agents?.scopeClosed(scopeId);
 		},
 		resumeAfterUpdate: () => {
 			const update = resumeUnfinishedChats({

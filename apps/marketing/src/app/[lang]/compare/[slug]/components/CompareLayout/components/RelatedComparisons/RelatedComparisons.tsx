@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import Link from "next/link";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import {
 	COMPARISON_PAGE_TYPE_LABELS,
 	type ComparisonPageType,
@@ -33,7 +33,7 @@ export function RelatedComparisons({ pages }: RelatedComparisonsProps) {
 			<ul className="flex flex-col gap-3">
 				{pages.map((page) => (
 					<li key={page.slug}>
-						<Link
+						<LocaleLink
 							href={page.href}
 							className="group flex items-baseline justify-between gap-4 border border-border rounded-lg px-5 py-4 hover:border-foreground/20 transition-colors"
 						>
@@ -43,7 +43,7 @@ export function RelatedComparisons({ pages }: RelatedComparisonsProps) {
 							<span className="shrink-0 text-xs font-mono text-muted-foreground uppercase tracking-wider">
 								{i18n._(COMPARISON_PAGE_TYPE_LABELS[page.type])}
 							</span>
-						</Link>
+						</LocaleLink>
 					</li>
 				))}
 			</ul>

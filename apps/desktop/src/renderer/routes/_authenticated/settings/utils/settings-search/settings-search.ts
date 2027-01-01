@@ -129,6 +129,7 @@ export const SETTING_ITEM_ID = {
 	HOST_INVITE_MEMBER: "host-invite-member",
 	HOST_MEMBER_ROLE: "host-member-role",
 	HOST_WORKTREE_LOCATION: "host-worktree-location",
+	HOST_APPEARANCE: "host-appearance",
 	HOST_SERVICE_VERSION: "host-service-version",
 	HOST_DELETE: "host-delete",
 } as const;
@@ -872,9 +873,10 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	{
 		id: SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
 		section: "git",
-		title: "Delete archived workspaces",
+		title: "Automatically delete my archives",
 		description: "How long an archived workspace is kept before it is deleted",
 		keywords: [
+			"delete archived workspaces",
 			"archive",
 			"archived",
 			"archiving",
@@ -888,6 +890,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"disk space",
 			"days",
 			"hours",
+			"after 1 minute",
 			"after 1 hour",
 			"after 1 day",
 			"after 3 days",
@@ -1958,6 +1961,23 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"share",
 			"machine",
 			"device",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.HOST_APPEARANCE,
+		section: "hosts",
+		title: "Host appearance",
+		description: "Icon and color this host shows in the sidebar",
+		keywords: [
+			"host",
+			"hosts",
+			"icon",
+			"color",
+			"colour",
+			"appearance",
+			"sidebar",
+			"initials",
+			"glyph",
 		],
 	},
 	{

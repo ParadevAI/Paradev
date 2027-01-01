@@ -6,7 +6,11 @@ import { z } from "zod";
 import { workspaces } from "../../../db/schema";
 import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../types";
-import { notTombstoned } from "../../../workspaces/archive-state";
+import {
+	assertWorkspaceOwner,
+	isUserArchived,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
 import { chatContinuationTarget, chatLaunchTarget } from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
 import { seedWorkspaceAgentTrust } from "../workspace-creation/shared/seed-agent-trust";
@@ -19,6 +23,7 @@ export const createChatSessionSchema = z
 		agent: z.string().min(1),
 		prompt: z.string().default(""),
 		model: z.string().min(1).optional(),
+		pinnedModel: z.string().min(1).optional(),
 		effort: z.string().min(1).optional(),
 		mode: z.string().min(1).optional(),
 		resumeSessionId: z.string().min(1).optional(),
@@ -39,7 +44,7 @@ export type ChatSessionResult = {
 };
 type SessionContext = Pick<
 	HostServiceContext,
-	"db" | "runtime" | "terminalAgentStore"
+	"db" | "runtime" | "terminalAgentStore" | "userId"
 >;
 
 export function requireChatRuntime(
@@ -53,6 +58,15 @@ export function requireChatRuntime(
 				"ACP chat sessions are not available on this host. Update host-service.",
 		});
 	return chat;
+}
+
+export function checkSessionActivation(
+	ctx: Pick<HostServiceContext, "db" | "userId">,
+	workspaceId: string,
+) {
+	const row = requireSessionWorkspace(ctx, workspaceId);
+	if (isUserArchived(row)) assertWorkspaceOwner(row, ctx.userId);
+	return row;
 }
 
 export function requireSessionWorkspace(
@@ -146,6 +160,7 @@ export async function restartStoppedChat(
 		? resolveHostAgentConfig(ctx.db, session.agentConfigId)
 		: null;
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
+	checkSessionActivation(ctx, session.scopeId);
 	chat.commands.continueSession({
 		sessionId,
 		cwd: workspace.worktreePath,
@@ -177,7 +192,7 @@ export async function createChatSessionInWorkspace(
 		agent: input.agent,
 		prompt: input.prompt,
 		surface: "chat",
-		model: input.model,
+		model: input.model ?? input.pinnedModel,
 		attachmentIds: input.attachmentIds,
 	});
 	const target =
@@ -199,22 +214,36 @@ export async function createChatSessionInWorkspace(
 	const continued = input.continueSessionId
 		? await continueChat(ctx, input, target, launch.terminalId)
 		: null;
-	if (continued) {
-		if (input.prompt.trim())
+	const live = continued && chat.live.get(continued.sessionId);
+	// A queued prompt could be sent after someone changes the model.
+	if (
+		continued &&
+		(!input.pinnedModel ||
+			(live &&
+				live.state.status === "idle" &&
+				!live.busy &&
+				!live.state.usageLimit &&
+				!live.queuedCount &&
+				live.hasConfirmedModel(input.pinnedModel)))
+	) {
+		if (input.prompt.trim()) {
+			checkSessionActivation(ctx, input.workspaceId);
 			chat.commands.prompt({
 				commandId,
 				sessionId: continued.sessionId,
 				clientId: sessionsClientId(commandId),
 				content: [{ type: "text", text: input.prompt }],
 			});
+		}
 		return { kind: "chat", ...continued, label: target.label };
 	}
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
+	checkSessionActivation(ctx, input.workspaceId);
 	return createChatSession(
 		chat,
 		target,
-		{ ...input, commandId },
+		{ ...input, model: input.model ?? input.pinnedModel, commandId },
 		workspace.worktreePath,
 		launch.terminalId,
 		launch.sessionId,
@@ -256,6 +285,8 @@ async function continueChat(
 	const session = conversationChat(chat, named);
 	const { sessionId } = session;
 	if (isStopped(chat, sessionId)) {
+		// Restarting also resumes queued work with the journal's original selections.
+		if (input.pinnedModel) return null;
 		const sameConfig =
 			(session.agentConfigId ?? null) === (target.agentConfigId ?? null);
 		return session.closedAt || !sameConfig

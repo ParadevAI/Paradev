@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import type { ComponentProps } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { track } from "@/lib/analytics";
 
-type TrackedLinkProps = ComponentProps<typeof Link> & {
+type TrackedLinkProps = ComponentProps<typeof LocaleLink> & {
 	event: string;
 	properties?: Record<string, unknown>;
 };
@@ -16,7 +16,7 @@ export function TrackedLink({
 	...linkProps
 }: TrackedLinkProps) {
 	return (
-		<Link
+		<LocaleLink
 			{...linkProps}
 			onClick={(clickEvent) => {
 				track(event, properties);

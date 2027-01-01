@@ -144,6 +144,8 @@ export const workspaceMoveRouter = {
 				toWorkspaceId: move.toWorkspaceId,
 				toHostId: isMine ? move.toHostId : null,
 				branch: isMine ? move.branch : null,
+				// The move store deploys apart from the API: an older one does not say.
+				chatsOnly: move.chatsOnly === true,
 				chats,
 				createdAt: move.createdAt,
 			};

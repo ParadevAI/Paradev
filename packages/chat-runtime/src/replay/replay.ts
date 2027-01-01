@@ -7,6 +7,7 @@ import { envelopeSchema, isDurableEnvelope } from "@superset/chat/protocol";
 import { and, asc, desc, eq, gt, lt, max } from "drizzle-orm";
 import type { ChatDb, JournalRow } from "../db";
 import { chatJournal } from "../db";
+import { limitItemOutput, TOOL_OUTPUT_LIMIT } from "../harness/limitToolOutput";
 import { readSessionRow } from "../projection";
 
 export type ChatResetReason = (typeof RESET_REASONS)[number];
@@ -15,9 +16,16 @@ export type ReplayResult =
 	| { ok: true; envelopes: DurableEnvelope[] }
 	| { ok: false; reset: ChatResetReason };
 
+export type FoldResult<T> =
+	| { ok: true; value: T }
+	| { ok: false; reset: ChatResetReason };
+
 export type PageResult =
 	| { ok: true; envelopes: DurableEnvelope[]; nextBefore: Cursor | null }
 	| { ok: false; reset: ChatResetReason };
+
+/** A new row stays under this, so only one stored before the limit is cut. */
+const UNLIMITED_ROW_CHARS = 5 * TOOL_OUTPUT_LIMIT;
 
 export function parseJournalRow(row: JournalRow): DurableEnvelope {
 	const envelope = envelopeSchema.parse({
@@ -32,7 +40,14 @@ export function parseJournalRow(row: JournalRow): DurableEnvelope {
 			`chat journal row ${row.sessionId}:${row.seq} is not durable`,
 		);
 	}
-	return envelope;
+	const { event } = envelope;
+	if (event.type !== "item" || row.eventJson.length <= UNLIMITED_ROW_CHARS) {
+		return envelope;
+	}
+	return {
+		...envelope,
+		event: { ...event, item: limitItemOutput(event.item) },
+	};
 }
 
 function parseJournalRows(rows: JournalRow[]): DurableEnvelope[] | null {
@@ -62,11 +77,62 @@ export function latestSeq(
 	return row?.value ?? 0;
 }
 
-export function readSince(
+/** A row can hold megabytes, so a long chat is never read in one query. */
+const READ_BATCH_ROWS = 10;
+
+class UnreadableJournalError extends Error {}
+
+export function* journalRowsSince(
 	db: ChatDb,
 	sessionId: string,
 	cursor: Cursor,
-): ReplayResult {
+): Generator<JournalRow> {
+	let after = cursor.seq;
+	for (;;) {
+		const rows = db
+			.select()
+			.from(chatJournal)
+			.where(
+				and(
+					eq(chatJournal.sessionId, sessionId),
+					eq(chatJournal.epoch, cursor.epoch),
+					gt(chatJournal.seq, after),
+				),
+			)
+			.orderBy(asc(chatJournal.seq))
+			.limit(READ_BATCH_ROWS)
+			.all();
+		for (const row of rows) {
+			yield row;
+			after = row.seq;
+		}
+		if (rows.length < READ_BATCH_ROWS) return;
+	}
+}
+
+function* envelopesSince(
+	db: ChatDb,
+	sessionId: string,
+	cursor: Cursor,
+): Generator<DurableEnvelope> {
+	for (const row of journalRowsSince(db, sessionId, cursor)) {
+		let envelope: DurableEnvelope;
+		try {
+			envelope = parseJournalRow(row);
+		} catch {
+			throw new UnreadableJournalError();
+		}
+		yield envelope;
+	}
+}
+
+/** Hands the events to `fold` one at a time, so only what it keeps stays in memory. */
+export function foldSince<T>(
+	db: ChatDb,
+	sessionId: string,
+	cursor: Cursor,
+	fold: (envelopes: Iterable<DurableEnvelope>) => T,
+): FoldResult<T> {
 	const session = readSessionRow(db, sessionId);
 	if (!session) return { ok: false, reset: "session_not_found" };
 	if (session.epoch !== cursor.epoch) {
@@ -79,22 +145,21 @@ export function readSince(
 	}
 	if (cursor.seq > last) return { ok: false, reset: "invalid_cursor" };
 
-	const rows = db
-		.select()
-		.from(chatJournal)
-		.where(
-			and(
-				eq(chatJournal.sessionId, sessionId),
-				eq(chatJournal.epoch, session.epoch),
-				gt(chatJournal.seq, cursor.seq),
-			),
-		)
-		.orderBy(asc(chatJournal.seq))
-		.all();
+	try {
+		return { ok: true, value: fold(envelopesSince(db, sessionId, cursor)) };
+	} catch (error) {
+		if (!(error instanceof UnreadableJournalError)) throw error;
+		return { ok: false, reset: "journal_missing" };
+	}
+}
 
-	const envelopes = parseJournalRows(rows);
-	if (!envelopes) return { ok: false, reset: "journal_missing" };
-	return { ok: true, envelopes };
+export function readSince(
+	db: ChatDb,
+	sessionId: string,
+	cursor: Cursor,
+): ReplayResult {
+	const read = foldSince(db, sessionId, cursor, (envelopes) => [...envelopes]);
+	return read.ok ? { ok: true, envelopes: read.value } : read;
 }
 
 export function readPage(

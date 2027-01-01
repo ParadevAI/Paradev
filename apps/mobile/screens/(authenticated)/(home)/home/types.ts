@@ -38,12 +38,6 @@ export type HomeListItem =
 			attention?: TerminalAttention | null;
 	  }
 	| {
-			kind: "placeEmpty";
-			placeId: string;
-			/** Null while the place has not answered yet. */
-			label: string | null;
-	  }
-	| {
 			kind: "projectHeader";
 			/** A machine id, or "cloud" for a Cloud repository's section. */
 			machineId: string;
@@ -61,7 +55,21 @@ export type HomeListItem =
 			/** Where "+" creates, for a header that merges several places. */
 			target?: { machineId: string; projectId: string | null } | null;
 			afterLabel?: boolean;
+			/** The section the project is in, or null. */
+			groupId?: string | null;
 	  }
+	| {
+			kind: "projectGroupHeader";
+			/** Null on the label of the projects in no section. */
+			groupId: string | null;
+			name: string;
+			collapsed: boolean;
+			/** The workspaces in the section's projects. */
+			count: number;
+			attention: TerminalAttention | null;
+			first?: boolean;
+	  }
+	| { kind: "projectGroupEmpty"; groupId: string }
 	| ({
 			kind: "folderHeader";
 			machineId: string;

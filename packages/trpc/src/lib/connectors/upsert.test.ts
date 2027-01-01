@@ -3,7 +3,9 @@ import { db, dbWs } from "@superset/db/client";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import * as takeBack from "../../router/chats/lentPlugins/takeBack";
 import * as crypto from "../../router/plugins/crypto";
+import * as owner from "../lock-credential-owner";
 import * as triggerPins from "./trigger-pins";
 
 // The conflict check answers with a live row in another organization.
@@ -57,6 +59,7 @@ const installOf = (
 	manifest: { extensions: { superset: { connector: { slug: connector } } } },
 });
 
+stub(owner, { lockCredentialOwner: async () => {} });
 stub(db, { select: () => selectChain });
 stub(dbWs, {
 	transaction: (run: (tx: unknown) => unknown) =>
@@ -71,6 +74,7 @@ stub(dbWs, {
 			}),
 		}),
 });
+stub(takeBack, { takeBackLostPlugins: () => Promise.resolve() });
 stub(crypto, {
 	encryptSecret: (value: string) => Promise.resolve(value),
 	encryptOptional: (value: string | null | undefined) =>
@@ -157,12 +161,15 @@ describe("upsertConnection over a Slack plugin connection", () => {
 			accessToken: "xoxp-user",
 			refreshToken: null,
 			tokenExpiresAt: null,
-			config: { bot_token: "xoxb-old" },
+			config: { bot_token: "xoxb-old", granted_at: "7" },
 		};
 		await webConnect();
 		expect(updateSet.accessToken).toBe("xoxp-user");
 		expect(updateSet.authMethod).toBeUndefined();
-		expect(updateSet.config).toEqual({ bot_token: "xoxb-new" });
+		expect(updateSet.config).toEqual({
+			bot_token: "xoxb-new",
+			granted_at: "7",
+		});
 
 		liveRow = { ...liveRow, accessToken: "xoxb-old" };
 		await webConnect();
@@ -202,6 +209,13 @@ describe("upsertConnection over a connection made with another method", () => {
 });
 
 describe("upsertConnection over a reconnect", () => {
+	test("records when the login was granted", async () => {
+		const before = Date.now();
+		await connect("notion_mcp");
+		const { granted_at } = updateSet.config as { granted_at: string };
+		expect(Number(granted_at)).toBeGreaterThanOrEqual(before);
+	});
+
 	test("drops the user's page grants pinned to a row whose identity cannot tell accounts apart", async () => {
 		inserted = false;
 		await connect("tavily_mcp");

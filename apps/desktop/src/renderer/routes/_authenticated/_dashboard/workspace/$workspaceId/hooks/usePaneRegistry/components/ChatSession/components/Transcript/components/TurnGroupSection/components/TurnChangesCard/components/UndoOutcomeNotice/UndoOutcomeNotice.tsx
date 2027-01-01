@@ -1,8 +1,8 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { fileName } from "@superset/chat/core";
 import type { TurnUndoResult } from "@superset/chat-runtime";
 import { formatList } from "@superset/i18n/format";
-import { fileName } from "../../../../../../utils/fileChange";
 
 export type UndoOutcome = TurnUndoResult | "unsupported" | "failed";
 
@@ -51,7 +51,7 @@ export function UndoOutcomeNotice({ outcome }: { outcome: UndoOutcome }) {
 						})}
 			</p>
 			{outcome.skipped.length > 0 && (
-				<p className="text-warning">
+				<p className="wrap-anywhere text-warning">
 					{restoredCount === 0
 						? skippedNames
 						: t({

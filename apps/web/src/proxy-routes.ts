@@ -3,6 +3,7 @@ const authPageRoutes = ["/sign-in", "/sign-up"] as const;
 const otherPublicRoutes = [
 	"/auth/desktop",
 	"/auth/integration-connect",
+	"/auth/suspended",
 	"/api/auth/desktop",
 	"/accept-invitation",
 	"/cli/auth/code",
@@ -21,6 +22,9 @@ const otherPublicRoutes = [
 
 const publicRoutes = [...authPageRoutes, ...otherPublicRoutes] as const;
 
+/** A thread's address, a deep link passthrough too; the rest of `/chats` is not public. */
+const threadRoute = /^\/chats\/[^/]+\/threads\/[^/]+$/;
+
 /** Routes only visible to signed-in company accounts (STAFF_EMAIL_DOMAINS). */
 const internalRoutes = ["/design"] as const;
 
@@ -29,7 +33,10 @@ function matchesRouteOrChild(pathname: string, route: string): boolean {
 }
 
 export function isPublicRoute(pathname: string): boolean {
-	return publicRoutes.some((route) => matchesRouteOrChild(pathname, route));
+	return (
+		threadRoute.test(pathname) ||
+		publicRoutes.some((route) => matchesRouteOrChild(pathname, route))
+	);
 }
 
 export function isAuthPageRoute(pathname: string): boolean {

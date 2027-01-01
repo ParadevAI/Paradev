@@ -30,7 +30,7 @@ export function CommentCardRow({
 			onPress={openMenu}
 		>
 			<View className="flex-row items-center gap-2">
-				<Text className="text-muted-foreground text-[11px]">
+				<Text className="text-muted-foreground shrink text-[11px]">
 					{comment.line > 0
 						? t({
 								message: `Draft · line ${comment.line}`,

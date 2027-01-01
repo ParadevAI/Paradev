@@ -1,10 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+	continuationKind,
+	editedPrompt,
+	messageCopyText,
 	readBookkeeping,
 	splitQuotedReplies,
 	transcriptItemKey,
 	userMessageText,
-	withQuotedReplies,
 } from "@superset/chat/core";
 import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
@@ -16,8 +18,8 @@ import {
 } from "@superset/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { ChevronRight, Pencil, Zap } from "lucide-react";
-import { useRef, useState } from "react";
+import { ChevronRight, Pencil, Play, Zap } from "lucide-react";
+import { useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import {
 	attachmentDisplayName,
@@ -41,13 +43,6 @@ import { UserMessageEditor } from "./components/UserMessageEditor";
 import { UserMessageText } from "./components/UserMessageText";
 import { useFitsOneLine } from "./hooks/useFitsOneLine";
 import { textElementsFromText } from "./utils/textElementsFromText";
-
-function asMarkdownQuote(text: string): string {
-	return text
-		.split("\n")
-		.map((line) => (line ? `> ${line}` : ">"))
-		.join("\n");
-}
 
 function BookkeepingRow({ label }: { label: string }) {
 	return (
@@ -86,10 +81,26 @@ export function UserMessageRow({
 		text,
 		elements?.length ? elements : textElementsFromText(text, commands),
 	);
-	const textRef = useRef<HTMLDivElement>(null);
-	const oneLine = useFitsOneLine(textRef);
+	const [textRef, oneLine] = useFitsOneLine();
 	const { sessionId, editMessage, editableMessageIds } = useChatPaneActions();
 	const [editing, setEditing] = useState(false);
+	const continuation = continuationKind(item);
+	if (continuation) {
+		return (
+			<div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+				<Play aria-hidden className="size-3.5 shrink-0" />
+				<span>
+					{pending ? (
+						<Trans>Continuing…</Trans>
+					) : continuation === "after_update" ? (
+						<Trans>Resumed after update</Trans>
+					) : (
+						<Trans>Resumed</Trans>
+					)}
+				</span>
+			</div>
+		);
+	}
 	if (note && !pending) return <BookkeepingRow label={note.label} />;
 
 	const images = attachments.filter((attachment) =>
@@ -120,9 +131,7 @@ export function UserMessageRow({
 	const copyable =
 		(text.length > 0 || pastedTexts.length > 0 || quotes.length > 0) &&
 		!pending;
-	const copyText = [...quotes.map(asMarkdownQuote), text, ...pastedTexts]
-		.filter(Boolean)
-		.join("\n\n");
+	const copyText = messageCopyText({ quotes, text, pastedTexts });
 	const quoteBlocks = quotes.length > 0 && (
 		<div className="ml-auto flex w-full flex-col items-end gap-1.5">
 			{quotes.map((quote, index) => (
@@ -133,11 +142,7 @@ export function UserMessageRow({
 	const editable =
 		copyable &&
 		editMessage !== undefined &&
-		editableMessageIds?.has(item.id) === true &&
-		attachments.length === 0 &&
-		pastedTexts.length === 0 &&
-		files.length === 0 &&
-		imageParts.length === 0;
+		editableMessageIds?.has(item.id) === true;
 	if (editing && editable) {
 		return (
 			<Message className="pt-1.5 pb-5 pl-10" from="user">
@@ -147,10 +152,7 @@ export function UserMessageRow({
 					onCancel={() => setEditing(false)}
 					onSubmit={(edited) => {
 						setEditing(false);
-						editMessage(
-							item.id,
-							automationPrefix + withQuotedReplies(quotes, edited),
-						);
+						editMessage(item.id, editedPrompt(item, edited));
 					}}
 				/>
 			</Message>

@@ -4,11 +4,15 @@ import { compareWorkspacesBy } from "./sortWorkspaces";
 
 function make(
 	overrides: Partial<
-		Pick<AccessibleV2Workspace, "name" | "createdAt" | "lastAgentEventAt">
+		Pick<
+			AccessibleV2Workspace,
+			"name" | "branch" | "createdAt" | "lastAgentEventAt"
+		>
 	>,
 ): AccessibleV2Workspace {
 	return {
 		name: "ws",
+		branch: "branch",
 		createdAt: new Date(0),
 		lastAgentEventAt: null,
 		...overrides,
@@ -40,5 +44,18 @@ describe("compareWorkspacesBy", () => {
 			make({ name: "alpha", lastAgentEventAt: 2 }),
 		].sort(compareWorkspacesBy("name"));
 		expect(rows.map((row) => row.name)).toEqual(["alpha", "Alpha", "bravo"]);
+	});
+
+	test("name: an unnamed workspace sorts by the branch it shows", () => {
+		const rows = [
+			make({ name: "bravo" }),
+			make({ name: "", branch: "charlie/fix" }),
+			make({ name: "alpha" }),
+		].sort(compareWorkspacesBy("name"));
+		expect(rows.map((row) => row.name || row.branch)).toEqual([
+			"alpha",
+			"bravo",
+			"charlie/fix",
+		]);
 	});
 });

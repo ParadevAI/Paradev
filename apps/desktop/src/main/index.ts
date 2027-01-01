@@ -42,6 +42,7 @@ import {
 	DEFAULT_CONFIRM_ON_QUIT,
 	REGISTERED_PROTOCOL_SCHEMES,
 } from "shared/constants";
+import { WORKSPACE_VIDEO_SCHEME } from "shared/workspace-video";
 import { sweepDevAppProfiles } from "./dev-app-profile-sweep";
 import { registerTelemetryIpc } from "./lib/analytics";
 import { getAppDisplayName } from "./lib/app-display-name";
@@ -81,7 +82,7 @@ import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
 import { localDb } from "./lib/local-db";
-import { menuEmitter } from "./lib/menu-events";
+import { menuEmitter, type NewWindowEvent } from "./lib/menu-events";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import {
 	adoptDesktopInstalls,
@@ -102,6 +103,7 @@ import {
 } from "./lib/terminal-host/client";
 import { disposeTray, initTray } from "./lib/tray";
 import { getFocusedOrLastWindow } from "./lib/window-registry/window-registry";
+import { registerWorkspaceVideos } from "./lib/workspace-video-protocol";
 import { sweepNetworkLogs } from "./network-logger-sweep";
 import {
 	createPlatformWindow,
@@ -456,6 +458,10 @@ app.commandLine.appendSwitch(
 
 protocol.registerSchemesAsPrivileged([
 	{
+		scheme: WORKSPACE_VIDEO_SCHEME,
+		privileges: { standard: true, secure: true, stream: true },
+	},
+	{
 		scheme: "superset-icon",
 		privileges: {
 			standard: true,
@@ -511,7 +517,9 @@ if (!gotTheLock) {
 			menuEmitter.listenerCount("new-window") > 0
 		) {
 			console.log("[main] Second instance requested a new window");
-			menuEmitter.emit("new-window");
+			menuEmitter.emit("new-window", {
+				source: "desktop_entry",
+			} satisfies NewWindowEvent);
 			return;
 		}
 		focusMainWindow();
@@ -608,6 +616,7 @@ if (!gotTheLock) {
 			console.error("[main] Failed to start browser bridge:", error);
 		}
 		const appSession = session.fromPartition(APP_PARTITION);
+		registerWorkspaceVideos(ipcMain, appSession);
 		const paneCookiesMarkerPath = path.join(
 			app.getPath("userData"),
 			"pane-cookies-copied",

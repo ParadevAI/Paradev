@@ -1,8 +1,6 @@
-import { Image } from "expo-image";
-import { useMemo, useState } from "react";
-import { View } from "react-native";
-import { Text } from "@/components/ui/text";
+import { useMemo } from "react";
 import { useOrgMembers } from "@/screens/(authenticated)/hooks/useOrgMembers";
+import { AuthorAvatarImage } from "./components/AuthorAvatarImage";
 
 // GitHub noreply addresses encode the account: `<id>+<login>@` (current) or
 // `<login>@` (legacy) — both resolve to an avatar URL without any lookup.
@@ -34,7 +32,6 @@ export function AuthorAvatar({
 	size?: number;
 }) {
 	const members = useOrgMembers();
-	const [failed, setFailed] = useState(false);
 
 	const url = useMemo(() => {
 		const normalizedEmail = (email ?? "").trim().toLowerCase();
@@ -58,25 +55,5 @@ export function AuthorAvatar({
 		);
 	}, [members, email, name]);
 
-	const dimensions = { width: size, height: size, borderRadius: size / 2 };
-
-	if (!url || failed) {
-		return (
-			<View className="bg-muted items-center justify-center" style={dimensions}>
-				<Text
-					className="text-muted-foreground font-semibold"
-					style={{ fontSize: size * 0.55, lineHeight: size }}
-				>
-					{(name.trim()[0] ?? "?").toUpperCase()}
-				</Text>
-			</View>
-		);
-	}
-	return (
-		<Image
-			source={{ uri: url }}
-			style={dimensions}
-			onError={() => setFailed(true)}
-		/>
-	);
+	return <AuthorAvatarImage name={name} url={url} size={size} />;
 }

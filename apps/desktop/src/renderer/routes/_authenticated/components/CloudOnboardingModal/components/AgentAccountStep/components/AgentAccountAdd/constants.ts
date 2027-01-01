@@ -7,24 +7,3 @@ export const ADD_METHODS: Record<string, readonly AgentAccountMethod[]> = {
 };
 
 export const DEFAULT_ADD_METHODS: readonly AgentAccountMethod[] = ["api-key"];
-
-export const API_KEY_PROVIDERS: Record<
-	string,
-	{ name: string; placeholder: string; keysUrl: string }
-> = {
-	claude: {
-		name: "Anthropic",
-		placeholder: "sk-ant-api03-…",
-		keysUrl: "https://console.anthropic.com/settings/keys",
-	},
-	codex: {
-		name: "OpenAI",
-		placeholder: "sk-proj-…",
-		keysUrl: "https://platform.openai.com/api-keys",
-	},
-	agy: {
-		name: "Google",
-		placeholder: "AIza…",
-		keysUrl: "https://aistudio.google.com/apikey",
-	},
-};

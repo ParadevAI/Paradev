@@ -29,6 +29,7 @@ type WorkspaceMoveRow = {
 	to_workspace_id: string | null;
 	to_host_id: string | null;
 	branch: string | null;
+	chats_only: number;
 	status: string;
 	error: string | null;
 	created_at: number;
@@ -276,14 +277,23 @@ export class MoveBook {
 				if (row) this.settle(row.workspace_move_id, now);
 				return reply("reconcile", { ready: !!row });
 			}
-			case "pendingInto":
-				return reply("pendingInto", {
-					ids: this.rows<{ id: string }>(
-						`SELECT id FROM chat_moves WHERE to_workspace_id = ? AND status = 'pending'
-						ORDER BY created_at, rowid`,
-						request.toWorkspaceId,
-					).map((row) => row.id),
-				});
+			case "pendingInto": {
+				const statuses = request.includeInFlight
+					? CHAT_IN_FLIGHT_SQL
+					: "('pending')";
+				const ids = this.rows<{ id: string }>(
+					`SELECT id FROM chat_moves WHERE to_workspace_id = ? AND status IN ${statuses}
+					ORDER BY created_at, rowid`,
+					request.toWorkspaceId,
+				).map((row) => row.id);
+				if (!request.includeInFlight) return reply("pendingInto", { ids });
+				const emptyWorkspaceMoveIds = this.rows<{ id: string }>(
+					`SELECT id FROM workspace_moves WHERE to_workspace_id = ? AND status = 'pending'
+					AND NOT EXISTS (SELECT 1 FROM chat_moves WHERE workspace_move_id = workspace_moves.id)`,
+					request.toWorkspaceId,
+				).map((row) => row.id);
+				return reply("pendingInto", { ids, emptyWorkspaceMoveIds });
+			}
 			case "waitingOnHost":
 				return reply("waitingOnHost", {
 					ids: this.rows<{ id: string }>(
@@ -340,13 +350,14 @@ export class MoveBook {
 				"Chats are still moving into this workspace",
 			);
 		const [row] = this.rows<WorkspaceMoveRow>(
-			`INSERT INTO workspace_moves (id, created_by, from_workspace_id, from_host_id, to_host_id, status, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, 'pending', ?, ?) RETURNING *`,
+			`INSERT INTO workspace_moves (id, created_by, from_workspace_id, from_host_id, to_host_id, chats_only, status, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?) RETURNING *`,
 			this.newId(),
 			request.createdBy,
 			request.fromWorkspaceId,
 			request.fromHostId,
 			request.toHostId,
+			request.chatsOnly ? 1 : 0,
 			now,
 			now,
 		);
@@ -691,6 +702,7 @@ export class MoveBook {
 			toWorkspaceId: row.to_workspace_id,
 			toHostId: row.to_host_id,
 			branch: row.branch,
+			chatsOnly: row.chats_only === 1,
 			status: row.status as WorkspaceMoveStatus,
 			error: row.error,
 			createdAt: row.created_at,
@@ -729,6 +741,12 @@ export class MoveBook {
 		this.sql.exec(query, ...bindings).toArray();
 	}
 
+	private hasColumn(table: string, column: string): boolean {
+		return this.rows<{ name: string }>(`PRAGMA table_info(${table})`).some(
+			(row) => row.name === column,
+		);
+	}
+
 	private ensureSchema(): void {
 		if (this.ready) return;
 		this.sql.exec(
@@ -747,6 +765,11 @@ export class MoveBook {
 				finished_at INTEGER
 			)`,
 		);
+		if (!this.hasColumn("workspace_moves", "chats_only")) {
+			this.sql.exec(
+				"ALTER TABLE workspace_moves ADD COLUMN chats_only INTEGER NOT NULL DEFAULT 0",
+			);
+		}
 		this.sql.exec(
 			"CREATE INDEX IF NOT EXISTS workspace_moves_from_idx ON workspace_moves (from_workspace_id, created_at)",
 		);
@@ -777,10 +800,7 @@ export class MoveBook {
 				finished_at INTEGER
 			)`,
 		);
-		const columns = this.rows<{ name: string }>(
-			"PRAGMA table_info(chat_moves)",
-		);
-		if (!columns.some((column) => column.name === "attempt")) {
+		if (!this.hasColumn("chat_moves", "attempt")) {
 			this.sql.exec("ALTER TABLE chat_moves ADD COLUMN attempt TEXT");
 		}
 		this.sql.exec(

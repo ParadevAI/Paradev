@@ -592,7 +592,7 @@ export const HOTKEYS_REGISTRY = {
 	},
 	NEW_GROUP: {
 		key: {
-			mac: L("meta+t"),
+			mac: L("ctrl+backquote"),
 			windows: L("ctrl+shift+t"),
 			linux: L("ctrl+shift+t"),
 		},
@@ -938,7 +938,7 @@ export const HOTKEYS_REGISTRY = {
 	},
 	NEW_CHAT: {
 		key: {
-			mac: L("meta+shift+j"),
+			mac: L("meta+t"),
 			windows: L("ctrl+shift+alt+j"),
 			linux: L("ctrl+shift+alt+j"),
 		},

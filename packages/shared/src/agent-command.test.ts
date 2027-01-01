@@ -16,6 +16,11 @@ import {
 } from "./host-agent-presets";
 
 describe("default agents", () => {
+	it("hides Polygraph on hosts seeded before its retirement", () => {
+		expect(getPresetById("polygraph")).toBeUndefined();
+		expect(isAgentPresetEnabled("polygraph", [])).toBe(false);
+	});
+
 	it("add Antigravity, and leave Gemini to the catalog", () => {
 		const seeded = getDefaultSeedPresets().map((preset) => preset.presetId);
 		expect(seeded.indexOf("agy")).toBe(3);
@@ -25,6 +30,30 @@ describe("default agents", () => {
 		expect(getPresetById("gemini")).toMatchObject({
 			command: "gemini",
 			forkArgs: [],
+		});
+	});
+});
+
+describe("agents with a flag that turns off approval prompts", () => {
+	it("launch, resume and fork with it", () => {
+		expect(getPresetById("gemini")).toMatchObject({
+			args: ["--approval-mode=yolo"],
+			promptArgs: [],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("copilot")).toMatchObject({
+			args: ["--allow-all"],
+			promptArgs: ["-i"],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("cursor-agent")).toMatchObject({
+			args: ["--force"],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("droid")).toMatchObject({
+			args: ["--auto", "high"],
+			resumeArgs: ["--resume"],
+			forkArgs: ["--fork", "{sessionId}"],
 		});
 	});
 });

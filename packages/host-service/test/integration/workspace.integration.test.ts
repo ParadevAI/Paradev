@@ -100,8 +100,13 @@ describe("workspace list tombstone semantics", () => {
 
 	function storeCtx() {
 		return {
+			userId: "owner",
 			db: scenario.host.db,
-			eventBus: { broadcastWorkspaceChanged: () => {} } as never,
+			eventBus: {
+				broadcastWorkspaceChanged: () => {},
+				broadcastWorkspaceDeletionCommitted: () => {},
+				rememberHardDeletion: () => {},
+			} as never,
 		};
 	}
 

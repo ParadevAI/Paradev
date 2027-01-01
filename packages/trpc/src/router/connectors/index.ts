@@ -15,8 +15,10 @@ import {
 	requireConnector,
 	upsertConnection,
 } from "../../lib/connectors";
+import { storedGrantedAt } from "../../lib/connectors/granted-at";
 import { sendPluginConnected } from "../../lib/plugin-activation";
 import { personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { forgetUpstreamTools } from "../plugins/proxy";
 
@@ -79,20 +81,26 @@ export const connectorsRouter = {
 					nickname: true,
 					disconnectedAt: true,
 					disconnectReason: true,
+					config: true,
 				},
 			});
 
-			return rows
-				.filter(
-					(row) =>
-						row.ownerKind === "org" ||
-						row.connectedByUserId === ctx.session.user.id,
-				)
-				.map(({ disconnectedAt, disconnectReason, ...row }) => ({
-					...row,
-					externalUserLabel: row.nickname ?? row.externalUserLabel,
-					needsReauth: disconnectedAt !== null,
-				}));
+			return Promise.all(
+				rows
+					.filter(
+						(row) =>
+							row.ownerKind === "org" ||
+							row.connectedByUserId === ctx.session.user.id,
+					)
+					.map(
+						async ({ disconnectedAt, disconnectReason, config, ...row }) => ({
+							...row,
+							externalUserLabel: row.nickname ?? row.externalUserLabel,
+							needsReauth: disconnectedAt !== null,
+							grantedAt: await storedGrantedAt(config),
+						}),
+					),
+			);
 		}),
 
 	connectApiKey: personProcedure
@@ -106,6 +114,7 @@ export const connectorsRouter = {
 		.mutation(async ({ ctx, input }) => {
 			await verifyOrgMembership(ctx.session.user.id, input.organizationId);
 
+			const authorizedAt = new Date();
 			const connector = requireConnector(input.slug);
 			const method = connectorMethod(connector, "api_key");
 			if (method.type !== "api_key")
@@ -131,6 +140,7 @@ export const connectorsRouter = {
 			const identity = await probeIdentity(input.slug, method, credential);
 
 			const result = await upsertConnection({
+				authorizedAt,
 				connector,
 				slug: input.slug,
 				authMethod: "api_key",
@@ -286,11 +296,17 @@ export const connectorsRouter = {
 						reachable,
 					),
 				)
-				.returning({ id: connections.id });
+				.returning({ id: connections.id, connector: connections.connector });
 
 			if (!row)
 				throw new TRPCError({ code: "NOT_FOUND", message: "No connection" });
 			forgetUpstreamTools(row.id);
+			await takeBackLostPlugins({
+				organizationId: input.organizationId,
+				userId: existing.ownerKind === "org" ? undefined : ctx.session.user.id,
+				connector: row.connector,
+				connectionId: row.id,
+			});
 			return { disconnected: row.id };
 		}),
 } satisfies TRPCRouterRecord;

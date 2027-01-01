@@ -1,5 +1,6 @@
 import type {
 	AttachmentSize,
+	DiscardAttachmentFile,
 	OpenAttachmentFile,
 	ReadAttachmentBase64,
 } from "./attachmentFile.types";
@@ -45,3 +46,6 @@ export const readAttachmentBase64: ReadAttachmentBase64 = async (uri) => {
 	});
 	return dataUrl.slice(dataUrl.indexOf(",") + 1);
 };
+
+export const discardAttachmentFile: DiscardAttachmentFile = (uri) =>
+	URL.revokeObjectURL(uri);

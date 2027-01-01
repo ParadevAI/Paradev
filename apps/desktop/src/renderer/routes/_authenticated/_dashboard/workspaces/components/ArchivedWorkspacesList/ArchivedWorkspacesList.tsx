@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
 	Empty,
@@ -8,64 +8,145 @@ import {
 	EmptyTitle,
 } from "@superset/ui/empty";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { LuArchive, LuSearchX } from "react-icons/lu";
 import { useArchivedWorkspaceRetention } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { useNow } from "renderer/hooks/useNow";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
-import { useWorkspacesFilterStore } from "renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore";
-import { ArchivedRetentionSetting } from "./components/ArchivedRetentionSetting";
+import { ArchivedRetentionSetting } from "renderer/routes/_authenticated/components/ArchivedRetentionSetting";
+import { archivedDeletesAt } from "renderer/routes/_authenticated/components/ArchivedRetentionSetting/utils/archivedDeletesAt";
+import { useCurrentViewFilters } from "../../hooks/useCurrentViewFilters";
+import {
+	EMPTY_VIEW_FILTERS,
+	sameViewFilters,
+	useWorkspacesFilterStore,
+} from "../../stores/workspacesFilterStore";
+import {
+	type ArchivePeriod,
+	archiveResultsState,
+	filterArchives,
+} from "../../utils/filterArchives";
+import {
+	V2WorkspacesFilterBar,
+	type WorkspaceFilterOptions,
+} from "../V2WorkspacesFilterBar";
+import {
+	WORKSPACE_ROW_HEIGHT,
+	WORKSPACE_ROW_OVERSCAN,
+} from "../WorkspaceRowLayout/constants";
 import { ArchivedWorkspaceRow } from "./components/ArchivedWorkspaceRow";
 import { DeleteArchivedWorkspacesButton } from "./components/DeleteArchivedWorkspacesButton";
-import { archivedDeletesAt } from "./utils/archivedDeletesAt";
 
 interface ArchivedWorkspacesListProps {
 	archivedWorkspaces: AccessibleV2Workspace[];
+	searchQuery: string;
 	isReady: boolean;
+	filterOptions: WorkspaceFilterOptions;
 	cloudArchivesFailed: boolean;
 	onRetryCloudArchives: () => void;
 }
 
-const ESTIMATED_ROW_HEIGHT = 45;
-const OVERSCAN = 8;
-
 export function ArchivedWorkspacesList({
 	archivedWorkspaces,
+	searchQuery,
 	isReady,
+	filterOptions,
 	cloudArchivesFailed,
 	onRetryCloudArchives,
 }: ArchivedWorkspacesListProps) {
-	const hasSearch = useWorkspacesFilterStore(
-		(state) => state.searchQuery.trim() !== "",
+	const setSearchQuery = useWorkspacesFilterStore(
+		(state) => state.setSearchQuery,
 	);
-	const { hours, overrides } = useArchivedWorkspaceRetention(useHostUrl(null));
-
+	const resetToView = useWorkspacesFilterStore((state) => state.resetToView);
+	const filters = useCurrentViewFilters();
+	const searchPending = useWorkspacesFilterStore(
+		(state) => state.searchQuery !== searchQuery,
+	);
+	const [period, setPeriod] = useState<ArchivePeriod>("all");
+	const now = useNow(60_000).getTime();
+	const hasFilters =
+		period !== "all" || !sameViewFilters(filters, EMPTY_VIEW_FILTERS);
+	const isFiltered = searchQuery.trim() !== "" || hasFilters;
+	const hostUrl = useHostUrl(null);
+	const retention = useArchivedWorkspaceRetention(hostUrl, {
+		watchCleanup: true,
+	});
+	const { hours, overrides, skipped } = retention;
+	const skippedById = useMemo(
+		() => new Map(skipped?.map((row) => [row.id, row])),
+		[skipped],
+	);
 	const rows = useMemo(
-		() =>
-			[...archivedWorkspaces].sort(
-				(a, b) => (b.archivedAt ?? 0) - (a.archivedAt ?? 0),
-			),
-		[archivedWorkspaces],
+		() => filterArchives(archivedWorkspaces, period, now),
+		[archivedWorkspaces, period, now],
 	);
+
+	const { showEmpty, showCount, showCloudError } = archiveResultsState(
+		filters.whereFilter,
+		isReady,
+		cloudArchivesFailed,
+		rows.length,
+	);
+	function clearFilters() {
+		resetToView();
+		setPeriod("all");
+		setSearchQuery("");
+	}
 
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const virtualizer = useVirtualizer({
 		count: rows.length,
 		getScrollElement: () => scrollRef.current,
-		estimateSize: () => ESTIMATED_ROW_HEIGHT,
+		estimateSize: () => WORKSPACE_ROW_HEIGHT,
 		getItemKey: (index) => rows[index]?.id ?? index,
-		overscan: OVERSCAN,
+		overscan: WORKSPACE_ROW_OVERSCAN,
 	});
 
 	return (
-		<div className="flex min-h-0 flex-1 flex-col">
-			<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6">
-				<ArchivedRetentionSetting />
-				<span className="flex-1" />
-				<DeleteArchivedWorkspacesButton workspaces={rows} className="-mr-2" />
-			</div>
-			{cloudArchivesFailed ? (
-				<div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
+		<div className="@container flex min-h-0 flex-1 flex-col">
+			<V2WorkspacesFilterBar
+				{...filterOptions}
+				archive={{
+					period,
+					onPeriodChange: setPeriod,
+					onClear: clearFilters,
+					controls: (
+						<>
+							{showCount && (
+								<span className="border-l pl-3 text-xs tabular-nums text-muted-foreground">
+									<Plural
+										value={rows.length}
+										one="# result"
+										other="# results"
+									/>
+								</span>
+							)}
+							<div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+								{retention.supported && (
+									<>
+										<span className="text-[11px] text-muted-foreground">
+											<Trans>Automatically delete my archives</Trans>
+										</span>
+										<ArchivedRetentionSetting
+											key={JSON.stringify([hostUrl, retention.userId])}
+											retention={retention}
+											triggerClassName="h-7! w-auto gap-1.5 px-2 text-xs"
+										/>
+									</>
+								)}
+								<DeleteArchivedWorkspacesButton
+									workspaces={rows}
+									disabled={searchPending}
+									className="-mr-2"
+								/>
+							</div>
+						</>
+					),
+				}}
+			/>
+			{showCloudError ? (
+				<div className="flex min-h-9 py-1 shrink-0 items-center gap-2 border-b border-border/60 px-6 text-[11px] text-muted-foreground">
 					<Trans>Couldn't load archived cloud workspaces.</Trans>
 					<Button
 						type="button"
@@ -91,6 +172,10 @@ export function ArchivedWorkspacesList({
 						{virtualizer.getVirtualItems().map((virtualItem) => {
 							const workspace = rows[virtualItem.index];
 							if (!workspace) return null;
+							const isMine =
+								workspace.isCreatedByCurrentUser &&
+								workspace.hostType === "local-device";
+							const skip = isMine ? skippedById.get(workspace.id) : undefined;
 							return (
 								<div
 									key={virtualItem.key}
@@ -101,33 +186,42 @@ export function ArchivedWorkspacesList({
 								>
 									<ArchivedWorkspaceRow
 										workspace={workspace}
-										deletesAt={archivedDeletesAt(workspace, {
-											hours,
-											overrides,
-										})}
+										now={now}
+										cleanupReason={
+											skip?.archivedAt === workspace.archivedAt
+												? skip?.reason
+												: undefined
+										}
+										deletesAt={
+											isMine
+												? archivedDeletesAt(workspace, { hours, overrides })
+												: null
+										}
 									/>
 								</div>
 							);
 						})}
 					</div>
 				</div>
-			) : isReady ? (
-				<Empty className="flex-1 border-0">
+			) : showEmpty ? (
+				<Empty className="min-h-0 flex-1 overflow-y-auto border-0">
 					<EmptyHeader>
 						<EmptyMedia
 							variant="icon"
 							className="size-14 [&_svg:not([class*='size-'])]:size-7"
 						>
-							{hasSearch ? <LuSearchX /> : <LuArchive />}
+							{isFiltered ? <LuSearchX /> : <LuArchive />}
 						</EmptyMedia>
 						<EmptyTitle>
-							{hasSearch ? (
+							{hasFilters ? (
+								<Trans>No workspaces match your filters</Trans>
+							) : isFiltered ? (
 								<Trans>No workspaces match your search</Trans>
 							) : (
 								<Trans>Nothing archived</Trans>
 							)}
 						</EmptyTitle>
-						{hasSearch ? null : (
+						{isFiltered ? null : (
 							<EmptyDescription>
 								<Trans>
 									Workspaces you archive stay here until they are deleted.
@@ -135,6 +229,11 @@ export function ArchivedWorkspacesList({
 							</EmptyDescription>
 						)}
 					</EmptyHeader>
+					{isFiltered && (
+						<Button size="sm" variant="outline" onClick={clearFilters}>
+							<Trans>Clear filters</Trans>
+						</Button>
+					)}
 				</Empty>
 			) : (
 				<div className="min-h-0 flex-1" />

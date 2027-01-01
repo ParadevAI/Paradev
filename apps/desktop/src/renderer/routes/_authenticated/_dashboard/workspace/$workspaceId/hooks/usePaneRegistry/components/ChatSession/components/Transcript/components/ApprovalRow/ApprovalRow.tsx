@@ -1,26 +1,33 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type {
-	ApprovalRequest,
-	Decision,
-	Item,
-	ToolCall,
-} from "@superset/chat/protocol";
+import {
+	type ApprovalOption,
+	approvalCommand,
+	approvalDetail,
+	isUnrestrictedMode,
+	shellCall,
+} from "@superset/chat/core";
+import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
 import { i18n } from "@superset/i18n";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
-import { ShieldQuestion, SquareTerminal } from "lucide-react";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import {
+	ChevronRight,
+	MessageCircleQuestion,
+	ShieldQuestion,
+	SquareTerminal,
+} from "lucide-react";
+import { useId, useState } from "react";
+import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
+import { QuestionForm } from "../../../QuestionForm";
 import { useSessionMode } from "../../providers/SessionModeProvider";
-import { DetailScroll } from "../DetailScroll";
 import { ToolContentList } from "../ToolContentList";
 import { ApprovalReason } from "./components/ApprovalReason";
 import { AskerLabel } from "./components/AskerLabel";
+import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
-import { QuestionForm } from "./components/QuestionForm";
-import type { ApprovalOption } from "./utils/optionRole";
 
 const DECISION_ANSWERED = msg({
 	message: "Answered",
@@ -68,11 +75,62 @@ export function ApprovalRow({
 	target?: Item | undefined;
 }) {
 	const pending = item.status === "pending";
+	const [expanded, setExpanded] = useState(false);
+	const detailId = useId();
 	const unrestricted = isUnrestrictedMode(useSessionMode());
+	const { openQuestion } = useChatPaneActions();
+	if (pending && item.form?.nonBlocking && !item.parentItemId && openQuestion) {
+		return (
+			<div className="flex flex-col items-start gap-1.5 text-sm">
+				<p className="wrap-anywhere">{item.form.message}</p>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => openQuestion(item.id)}
+				>
+					<MessageCircleQuestion className="size-4" />
+					<Trans>Reply</Trans>
+				</Button>
+			</div>
+		);
+	}
 	const options = item.options ?? [];
-	const command =
-		target?.kind === "tool_call" && (target as ToolCall).toolKind === "execute";
-	const Icon = command ? SquareTerminal : ShieldQuestion;
+	const execute = shellCall(target) !== undefined;
+	const command = approvalCommand(item, target);
+	const Icon = execute ? SquareTerminal : ShieldQuestion;
+	const detail = approvalDetail(item, target) ?? [];
+	const hasDetail = detail.length > 0;
+	const actions =
+		options.length > 0 ? (
+			<OptionButtons
+				command={!!command}
+				item={{ ...item, options }}
+				onRespond={onRespond}
+			/>
+		) : (
+			<div className="flex flex-wrap items-center justify-end gap-2">
+				<Button
+					onClick={() => onRespond(item.id, { type: "decline" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Deny</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept_for_session" })}
+					size="sm"
+					variant="outline"
+				>
+					<Trans>Allow for session</Trans>
+				</Button>
+				<Button
+					onClick={() => onRespond(item.id, { type: "accept" })}
+					size="sm"
+				>
+					{command ? <Trans>Run once</Trans> : <Trans>Allow</Trans>}
+				</Button>
+			</div>
+		);
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
@@ -82,6 +140,15 @@ export function ApprovalRow({
 			onRespond={onRespond}
 			url={item.link.url}
 		/>
+	) : pending && command ? (
+		<CommandApproval
+			key={item.id}
+			item={item}
+			command={command}
+			unrestricted={unrestricted}
+		>
+			{actions}
+		</CommandApproval>
 	) : (
 		<div
 			className={cn(
@@ -102,11 +169,7 @@ export function ApprovalRow({
 				/>
 				{pending ? (
 					<span className="font-medium">
-						{command ? (
-							<Trans>Run this command?</Trans>
-						) : (
-							<Trans>Allow this action?</Trans>
-						)}
+						<Trans>Allow this action?</Trans>
 					</span>
 				) : (
 					!afterTarget && (
@@ -135,57 +198,41 @@ export function ApprovalRow({
 					</Badge>
 				)}
 			</div>
-			{pending &&
-				(command ? (
-					<DetailScroll
-						className="overflow-hidden rounded-lg has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
-						contentKey={item.title}
-						focusable
-						scrollClassName="bg-background"
-						size="summary"
-					>
-						<pre className="whitespace-pre-wrap break-words px-3 py-2 font-mono text-[12.5px] leading-relaxed">
-							{item.title}
-						</pre>
-					</DetailScroll>
-				) : (
-					<p className="break-words text-muted-foreground text-sm">
-						{item.title}
-					</p>
-				))}
+			{pending && (
+				<p
+					className={cn(
+						"break-words text-muted-foreground text-sm",
+						execute && "max-h-60 overflow-y-auto whitespace-pre-wrap font-mono",
+					)}
+				>
+					{item.title}
+				</p>
+			)}
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && item.detail && (
-				<ToolContentList itemId={item.id} items={item.detail} />
+			{pending && hasDetail && (
+				<button
+					type="button"
+					className="group flex items-center gap-1 self-start rounded py-1 text-[13px] text-muted-foreground hover:text-foreground"
+					aria-expanded={expanded}
+					aria-controls={expanded ? detailId : undefined}
+					onClick={() => setExpanded(!expanded)}
+				>
+					<ChevronRight className="size-3.5 group-aria-expanded:rotate-90" />
+					{detail.some((entry) => entry.type === "diff") ? (
+						<Trans>Changes</Trans>
+					) : (
+						<Trans>Details</Trans>
+					)}
+				</button>
 			)}
-			{pending &&
-				(options.length > 0 ? (
-					<OptionButtons item={{ ...item, options }} onRespond={onRespond} />
-				) : (
-					<div className="flex items-center justify-end gap-2">
-						<Button
-							onClick={() => onRespond(item.id, { type: "decline" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Deny</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Allow for session</Trans>
-						</Button>
-						<Button
-							onClick={() => onRespond(item.id, { type: "accept" })}
-							size="sm"
-						>
-							<Trans>Allow</Trans>
-						</Button>
-					</div>
-				))}
+			{pending && hasDetail && expanded && (
+				<div id={detailId} className="max-h-96 min-w-0 overflow-y-auto">
+					<ToolContentList itemId={item.id} items={detail} />
+				</div>
+			)}
+			{pending && actions}
 		</div>
 	);
 	if (!asker) return card;

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { FileChangeKind } from "@superset/chat/core";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -13,7 +14,6 @@ import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/componen
 import { PathActionsMenuItems } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/components/PathActionsMenuItems";
 import type { FilePlace } from "../../../../../../../../utils/filePlace";
 import type { DiffStats } from "../../../../../../utils/diffStats";
-import type { FileChangeKind } from "../../../../../../utils/fileChange";
 import { TruncateStart } from "../../../../../TruncateStart";
 
 /**

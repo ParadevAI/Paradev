@@ -49,6 +49,7 @@ import { getBaseName } from "renderer/lib/pathBasename";
 import { consumeTerminalBackgroundIntent } from "renderer/lib/terminal/terminal-background-intents";
 import { writeTerminalClipboard } from "renderer/lib/terminal/terminal-clipboard";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { replaceNewTabPane } from "renderer/routes/_authenticated/_dashboard/utils/replaceNewTabPane";
 import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -84,9 +85,9 @@ import {
 	focusOrAddTerminalPane,
 	focusTerminalPane,
 } from "../../utils/focusTerminalPane";
+import { getPaneKey } from "../../utils/getPaneKey";
 import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
-import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
 import { useAgentSessionLauncher } from "../useAgentSessionLauncher";
 import type { OpenReviewDiff } from "../useReviewCommentNavigation";
 import type { TerminalLauncher } from "../useTerminalLauncher";
@@ -160,7 +161,7 @@ function FilePaneTabTitle({
 	return (
 		<div
 			className={cn(
-				"ph-no-capture flex min-w-0 items-center gap-1.5 text-xs transition-colors duration-150",
+				"flex min-w-0 items-center gap-1.5 text-xs transition-colors duration-150",
 				isActive ? "text-foreground" : "text-muted-foreground",
 			)}
 			title={filePath}
@@ -922,6 +923,7 @@ export function usePaneRegistry({
 									ctx.store,
 									{ tabId: ctx.tab.id, paneId: ctx.pane.id },
 									pane,
+									getPaneKey,
 								)
 							}
 						/>

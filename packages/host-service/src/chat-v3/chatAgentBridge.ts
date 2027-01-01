@@ -1,9 +1,14 @@
 import type {
 	BackgroundTask,
 	Envelope,
+	SessionGoal,
 	SessionStatus,
 } from "@superset/chat/protocol";
-import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
+import {
+	isDeltaEnvelope,
+	isDurableEnvelope,
+	sessionActivityStatus,
+} from "@superset/chat/protocol";
 import type {
 	HarnessFactoryOptions,
 	LiveSession,
@@ -20,6 +25,7 @@ import type { SessionAccount } from "../trpc/router/usage/session-account/sessio
 import { nameWorkspaceFromChatTitle } from "../trpc/router/workspace-creation/utils/workspace-naming-job";
 import type { HostServiceContext } from "../types";
 import { harnessBinary } from "./acpCatalogue";
+import { recordChatLaunch } from "./chatLaunchTarget";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const LIFECYCLE_BY_STATUS: Partial<
@@ -40,17 +46,23 @@ type BoundChat = {
 	workspaceId: string;
 	agentId: AgentIdentityId;
 	agentSessionId?: string;
-	lastEventType?: AgentLifecycleEventType;
+	lastEvent?: { type: AgentLifecycleEventType; occurredAt: number };
 	lastReply?: string;
 	title?: string;
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts: number;
 	pid?: number;
 	established?: true;
+	recoveryCommandId?: string;
 	account?: SessionAccount;
 	/** How the last turn ended when it did not complete. */
 	endedTurn?: "stopped" | "failed";
 };
+
+/** An agent that can pause its goal starts each further turn for it; Claude waits for a prompt. */
+export function startsNextTurnItself(goal: SessionGoal | undefined): boolean {
+	return goal?.status === "active" && goal.actions.includes("pause");
+}
 
 function sameTasks(
 	next: BackgroundTask[],
@@ -73,10 +85,19 @@ function sameTasks(
 }
 
 export type ChatAgentBridge = LiveSessionObserver & {
+	launching(
+		sessionId: string,
+		agent: "codex" | "claude",
+		env: NodeJS.ProcessEnv,
+		command: string,
+		accountKey?: string,
+	): Promise<void>;
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
 	closedMidTurn(chat: ClosedChat): void;
+	closed(sessionId: string): void;
+	scopeClosed(scopeId: string): void;
 };
 
 export function agentIdForHarness(
@@ -127,7 +148,8 @@ export function createChatAgentBridge(
 		chat: BoundChat,
 		eventType: AgentLifecycleEventType,
 		occurredAt: number,
-	) =>
+	) => {
+		chat.lastEvent = { type: eventType, occurredAt };
 		ctx.terminalAgentStore.recordChatEvent({
 			terminalId: chat.terminalId,
 			workspaceId: chat.workspaceId,
@@ -138,17 +160,52 @@ export function createChatAgentBridge(
 			...(chat.account ? { account: chat.account } : {}),
 			occurredAt,
 		});
+	};
 
 	const attach = (chat: BoundChat) => {
-		const occurredAt = Date.now();
-		store(chat, chat.lastEventType ?? "Attached", occurredAt);
+		store(
+			chat,
+			chat.lastEvent?.type ?? "Attached",
+			chat.lastEvent?.occurredAt ?? Date.now(),
+		);
 		bindingsChanged(chat.workspaceId);
 	};
 
-	const record = (chat: BoundChat, eventType: AgentLifecycleEventType) => {
-		const occurredAt = Date.now();
+	const bind = (chat: BoundChat, resumedSessionId?: string) => {
+		const prior = ctx.terminalAgentStore.lastChatActivity(
+			chat.terminalId,
+			resumedSessionId,
+		);
+		if (
+			prior &&
+			prior.workspaceId === chat.workspaceId &&
+			prior.agentId === chat.agentId &&
+			(prior.chatSessionId === chat.sessionId ||
+				(chat.agentSessionId !== undefined &&
+					prior.agentSessionId === chat.agentSessionId)) &&
+			(prior.lastEventType === "Stop" || prior.lastEventType === "Failed")
+		) {
+			chat.lastEvent = {
+				type: prior.lastEventType,
+				occurredAt: prior.lastEventAt,
+			};
+		}
+		sessionByTerminal.set(chat.terminalId, chat.sessionId);
+		chatPortTerminalIds.add(chat.terminalId);
+		portManager.upsertSession(
+			chat.terminalId,
+			chat.workspaceId,
+			chat.pid ?? null,
+		);
+		attach(chat);
+	};
+
+	const record = (
+		chat: BoundChat,
+		eventType: AgentLifecycleEventType,
+		occurredAt: number,
+	) => {
 		store(chat, eventType, occurredAt);
-		chat.lastEventType = eventType;
 		const preview = eventType === "Stop" ? chat.lastReply : undefined;
 		fanOutAgentLifecycle(ctx, {
 			workspaceId: chat.workspaceId,
@@ -166,29 +223,33 @@ export function createChatAgentBridge(
 
 	/** A stop the user made needs no review mark and no notification. */
 	const recordQuietStop = (chat: BoundChat) => {
-		const prior = ctx.terminalAgentStore.getChat(chat.terminalId);
-		store(chat, "Stop", prior?.lastEventAt ?? Date.now());
-		chat.lastEventType = "Stop";
+		store(chat, "Stop", chat.lastEvent?.occurredAt ?? Date.now());
 		bindingsChanged(chat.workspaceId);
 	};
 
-	const onStatus = (chat: BoundChat, status: SessionStatus) => {
+	const onStatus = (
+		chat: BoundChat,
+		status: SessionStatus,
+		goal: SessionGoal | undefined,
+		occurredAt: number,
+	) => {
 		if (status !== "starting" && status !== "dead") chat.established = true;
 		const settled = LIFECYCLE_BY_STATUS[status];
 		const eventType =
 			settled === "Stop" && chat.endedTurn === "failed" ? "Failed" : settled;
-		if (!eventType || eventType === chat.lastEventType) return;
+		if (!eventType || eventType === chat.lastEvent?.type) return;
 		const settledWithoutTurn =
 			(eventType === "Stop" || eventType === "Failed") &&
 			status !== "dead" &&
-			chat.lastEventType !== "Start" &&
-			chat.lastEventType !== "PermissionRequest";
+			chat.lastEvent?.type !== "Start" &&
+			chat.lastEvent?.type !== "PermissionRequest";
 		if (settledWithoutTurn) return;
 		if (eventType === "Stop" && chat.endedTurn === "stopped") {
 			recordQuietStop(chat);
 			return;
 		}
-		record(chat, eventType);
+		if (eventType === "Stop" && startsNextTurnItself(goal)) return;
+		record(chat, eventType, occurredAt);
 	};
 
 	return {
@@ -201,17 +262,28 @@ export function createChatAgentBridge(
 				workspaceId: options.scopeId,
 				agentId,
 				queuedPrompts: 0,
+				recoveryCommandId: options.recoveryCommandId,
 				...(options.resume
 					? { agentSessionId: options.resume.harnessSessionId }
 					: {}),
 			};
 			chats.set(options.sessionId, chat);
-			sessionByTerminal.set(chat.terminalId, options.sessionId);
-			chatPortTerminalIds.add(chat.terminalId);
-			portManager.upsertSession(chat.terminalId, chat.workspaceId, null);
-			attach(chat);
+			if (!chat.recoveryCommandId)
+				bind(chat, options.resume ? chat.sessionId : undefined);
 		},
 
+		async launching(sessionId, agent, env, command, accountKey) {
+			const session = ctx.runtime.chat?.().live.get(sessionId);
+			if (session)
+				await recordChatLaunch(
+					session,
+					agent,
+					env,
+					command,
+					ctx.organizationId,
+					accountKey,
+				);
+		},
 		spawned(sessionId, pid) {
 			const spawnedChat = chats.get(sessionId);
 			if (spawnedChat) spawnedChat.pid = pid;
@@ -228,8 +300,23 @@ export function createChatAgentBridge(
 		},
 
 		published(envelope: Envelope, session: LiveSession) {
-			const chat = current(envelope.sessionId);
+			const chat = chats.get(envelope.sessionId);
 			if (!chat) return;
+			if (chat.recoveryCommandId) {
+				if (
+					!isDurableEnvelope(envelope) ||
+					envelope.event.type !== "item" ||
+					envelope.event.item.kind !== "user_message" ||
+					envelope.event.item.clientId !== chat.recoveryCommandId
+				)
+					return;
+				chat.recoveryCommandId = undefined;
+				chat.established = true;
+				chat.agentSessionId =
+					session.state.harnessSessionId ?? chat.agentSessionId;
+				bind(chat);
+			}
+			if (sessionByTerminal.get(chat.terminalId) !== chat.sessionId) return;
 			if (session.queuedCount !== chat.queuedPrompts) {
 				chat.queuedPrompts = session.queuedCount;
 				ctx.terminalAgentStore.updateChat(chat.terminalId, {
@@ -315,24 +402,47 @@ export function createChatAgentBridge(
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
-			onStatus(chat, event.session.status);
+			onStatus(
+				chat,
+				sessionActivityStatus(event.session),
+				event.session.goal,
+				envelope.ts,
+			);
 		},
 
 		closedMidTurn(closed) {
 			const agentId = agentIdForHarness(closed.harness);
 			if (!closed.terminalId || !agentId) return;
-			ctx.terminalAgentStore.recordChatEvent({
+			const prior = ctx.terminalAgentStore.lastChatActivity(closed.terminalId);
+			if (prior?.chatSessionId === closed.sessionId) return;
+			const occurredAt = Date.now();
+			ctx.terminalAgentStore.restoreChat({
 				terminalId: closed.terminalId,
 				workspaceId: closed.scopeId,
-				eventType: "Stop",
 				agentId,
 				agentSessionId: closed.harnessSessionId,
 				chatSessionId: closed.sessionId,
-				occurredAt: Date.now(),
+				lastEventType: "Stop",
+				startedAt: occurredAt,
+				lastEventAt: occurredAt,
 			});
 			bindingsChanged(closed.scopeId);
 		},
 
+		closed(sessionId) {
+			const workspaceId = ctx.terminalAgentStore.forgetChats(
+				(chat) => chat.chatSessionId === sessionId,
+			);
+			if (workspaceId) bindingsChanged(workspaceId);
+		},
+		scopeClosed(scopeId) {
+			if (
+				ctx.terminalAgentStore.forgetChats(
+					(chat) => chat.workspaceId === scopeId,
+				)
+			)
+				bindingsChanged(scopeId);
+		},
 		stopped(sessionId) {
 			const chat = chats.get(sessionId);
 			chats.delete(sessionId);
@@ -364,7 +474,7 @@ export function createChatAgentBridge(
 			sessionByTerminal.delete(chat.terminalId);
 			chatPortTerminalIds.delete(chat.terminalId);
 			portManager.unregisterSession(chat.terminalId);
-			ctx.terminalAgentStore.endChat(chat.terminalId);
+			ctx.terminalAgentStore.endChat(chat.terminalId, !!chat.established);
 			bindingsChanged(chat.workspaceId);
 		},
 	};

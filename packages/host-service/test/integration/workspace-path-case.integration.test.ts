@@ -10,7 +10,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { workspaces } from "../../src/db/schema";
 import { repairWorktreePathCase } from "../../src/runtime/repair-worktree-path-case";
+import { createTestDb } from "../../src/trpc/router/pull-requests/shared/test-db";
 import {
 	findLiveWorkspaceAtPath,
 	getLocalWorkspace,
@@ -20,6 +22,30 @@ import {
 import { createTestHost } from "../helpers/createTestHost";
 import { createFeatureWorktreeScenario } from "../helpers/scenarios";
 import { seedProject, seedWorkspace } from "../helpers/seed";
+
+test("finds a live owner through a different parent symlink before cleanup", () => {
+	const db = createTestDb();
+	const root = realpathSync.native(
+		mkdtempSync(join(tmpdir(), "worktree-owner-")),
+	);
+	try {
+		const checkout = join(root, "trees", "topic");
+		const other = join(root, "trees", "other");
+		mkdirSync(checkout, { recursive: true });
+		mkdirSync(other);
+		symlinkSync(join(root, "trees"), join(root, "shortcut"), "junction");
+		const alias = join(root, "shortcut", "topic");
+		db.insert(workspaces)
+			.values({ id: "owner", worktreePath: alias, branch: "topic" })
+			.run();
+
+		expect(findLiveWorkspaceAtPath(db, checkout)?.id).toBe("owner");
+		expect(findLiveWorkspaceAtPath(db, other)).toBeUndefined();
+	} finally {
+		db.$client.close();
+		rmSync(root, { recursive: true, force: true });
+	}
+});
 
 test("repairs only case differences in saved worktree paths", async () => {
 	const host = await createTestHost();

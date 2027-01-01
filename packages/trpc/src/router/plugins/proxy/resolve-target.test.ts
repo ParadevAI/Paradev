@@ -149,6 +149,19 @@ describe("resolveTarget", () => {
 		});
 	});
 
+	test("the API does not proxy Beeper to its own localhost", async () => {
+		install = installed("superset", {
+			name: "beeper",
+			mcpUrl: "http://localhost:23373/v0/mcp",
+		});
+		await expect(
+			resolveTarget({ ...request, plugin: "beeper" }),
+		).rejects.toMatchObject({
+			status: 403,
+			message: expect.stringContaining("runs locally"),
+		});
+	});
+
 	test("asks for auth when the connector has no active connection", async () => {
 		install = installed("superset", { connector: "acme-crm" });
 
@@ -365,6 +378,23 @@ describe("resolveTarget", () => {
 		};
 
 		const target = await resolveTarget({ ...request, connectionId: "conn-3" });
+
+		expect(target.kind).toBe("needs-auth");
+	});
+
+	test("ignores a pinned connection that its owner did not share with the caller", async () => {
+		install = installed("superset", { connector: "acme-crm" });
+		pinned = {
+			id: "conn-4",
+			connectedByUserId: "user-1",
+			organizationId: "org-1",
+		};
+
+		const target = await resolveTarget({
+			...request,
+			connectionId: "conn-4",
+			allowedConnectionIds: ["conn-5"],
+		});
 
 		expect(target.kind).toBe("needs-auth");
 	});

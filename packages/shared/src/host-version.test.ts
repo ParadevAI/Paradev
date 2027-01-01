@@ -3,12 +3,14 @@ import { ATTACHMENT_PARTS_MIN_HOST_VERSION } from "./attachment-limits";
 import {
 	CHAT_LAUNCH_EFFORT_MIN_HOST_VERSION,
 	CHAT_SELECTIONS_MIN_HOST_VERSION,
+	chatStartModeForHost,
 	deriveHostVersionState,
 	hostLaunchesChatWithEffort,
 	hostNeedsUpdate,
 	hostReadsAttachmentParts,
 	hostRemembersChatSelections,
 	isHostUpdateTarget,
+	LAST_HOST_WITHOUT_AGY_FULL_ACCESS,
 	parseHostInstallSource,
 } from "./host-version";
 
@@ -106,6 +108,26 @@ describe("hostRemembersChatSelections", () => {
 		);
 		expect(hostRemembersChatSelections("2.0.5")).toBe(false);
 		expect(hostRemembersChatSelections(undefined)).toBe(false);
+	});
+});
+
+describe("chatStartModeForHost", () => {
+	test("Antigravity's Full access goes only to a host that has it; other modes and agents go unchanged", () => {
+		expect(chatStartModeForHost("agy", "bypassPermissions", "2.2.1")).toBe(
+			"bypassPermissions",
+		);
+		expect(
+			chatStartModeForHost(
+				"agy",
+				"bypassPermissions",
+				LAST_HOST_WITHOUT_AGY_FULL_ACCESS,
+			),
+		).toBe("auto");
+		expect(chatStartModeForHost("agy", "bypassPermissions", null)).toBe("auto");
+		expect(chatStartModeForHost("agy", "default", "2.0.0")).toBe("default");
+		expect(chatStartModeForHost("claude", "bypassPermissions", "2.0.0")).toBe(
+			"bypassPermissions",
+		);
 	});
 });
 

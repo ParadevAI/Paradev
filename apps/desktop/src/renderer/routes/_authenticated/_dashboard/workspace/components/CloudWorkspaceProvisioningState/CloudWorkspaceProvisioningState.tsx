@@ -13,6 +13,7 @@ import { ElapsedTime } from "../ElapsedTime";
 
 interface CloudWorkspaceProvisioningStateProps {
 	workspaceId: string;
+	canArchive: boolean;
 	name: string;
 	status: CloudWorkspaceRow["status"];
 }
@@ -24,6 +25,7 @@ interface CloudWorkspaceProvisioningStateProps {
  */
 export function CloudWorkspaceProvisioningState({
 	workspaceId,
+	canArchive,
 	name,
 	status,
 }: CloudWorkspaceProvisioningStateProps) {
@@ -32,7 +34,13 @@ export function CloudWorkspaceProvisioningState({
 	const stuck = useElapsedAtLeast(since, CLOUD_START_STUCK_AFTER_SECONDS);
 
 	if (status === "failed") {
-		return <CloudWorkspaceFailedState workspaceId={workspaceId} name={name} />;
+		return (
+			<CloudWorkspaceFailedState
+				canArchive={canArchive}
+				workspaceId={workspaceId}
+				name={name}
+			/>
+		);
 	}
 
 	return (
@@ -84,9 +92,11 @@ export function CloudWorkspaceProvisioningState({
  */
 function CloudWorkspaceFailedState({
 	workspaceId,
+	canArchive,
 	name,
 }: {
 	workspaceId: string;
+	canArchive: boolean;
 	name: string;
 }) {
 	const { t } = useLingui();
@@ -126,18 +136,20 @@ function CloudWorkspaceFailedState({
 					</p>
 				</div>
 
-				<Button
-					size="sm"
-					variant="outline"
-					onClick={() =>
-						useDeleteWorkspaceIntent.getState().request({
-							workspaceId,
-							workspaceName: name || t({ message: "Untitled workspace" }),
-						})
-					}
-				>
-					<Trans>Remove workspace</Trans>
-				</Button>
+				{canArchive && (
+					<Button
+						size="sm"
+						variant="outline"
+						onClick={() =>
+							useDeleteWorkspaceIntent.getState().request({
+								workspaceId,
+								workspaceName: name || t({ message: "Untitled workspace" }),
+							})
+						}
+					>
+						<Trans>Remove workspace</Trans>
+					</Button>
+				)}
 			</div>
 		</div>
 	);

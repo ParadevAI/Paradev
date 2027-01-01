@@ -1,0 +1,1 @@
+export { boardStoryFrame } from "./boardStoryFrame";

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ChatContext } from "@superset/dev-runtime/prompt";
 import type { Grant } from "../auth/auth.ts";
 import type { Hub, NoticeKind, TurnContext } from "../hub/hub.ts";
 import { chatIdOf } from "../session-key/session-key.ts";
-import type { ChatContext } from "../turn-input/turn-input.ts";
 import type { TurnTrace } from "../turn-trace/turn-trace.ts";
 
 /** How a turn settled, as the runner reports it to the Dev API, with what it did. */

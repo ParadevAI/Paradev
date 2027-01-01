@@ -46,6 +46,10 @@ export const env = createEnv({
 		POSTHOG_API_KEY: z.string(),
 		POSTHOG_API_HOST: z.string().url().default("https://us.posthog.com"),
 		POSTHOG_PROJECT_ID: z.string(),
+		// Development only: comma-separated PostHog flags read as on, `flag@<distinctId>` for one id.
+		DEV_FEATURE_FLAGS: z.string().optional(),
+		// Development, local Docker runtime only: the context size in tokens at which a function turn's session rolls over.
+		DEV_ROLLOVER_TOKENS: z.coerce.number().int().positive().optional(),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
 		NEXT_PUBLIC_POSTHOG_HOST: z
 			.string()
@@ -74,6 +78,8 @@ export const env = createEnv({
 		// Shared with the gate Worker: signs the tickets clients present
 		// there and derives the secret each sandbox's host-service is booted with.
 		SANDBOX_GATE_SECRET: z.string().min(32),
+		// Optional: only production sends cloud control lines to Axiom.
+		AXIOM_INGEST_TOKEN: z.string().min(1).optional(),
 		// The gate with `*` where a workspace's `<id>-<port>` label goes, e.g.
 		// https://*.sandbox.supersetusercontent.com; a local wrangler dev has no `*`.
 		SANDBOX_GATE_ORIGIN: z

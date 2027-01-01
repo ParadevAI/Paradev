@@ -1,4 +1,3 @@
-import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import type { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 type Utils = ReturnType<typeof cloudTrpc.useUtils>;
@@ -38,7 +37,7 @@ export async function moveCloudWorkspaceRow({
 		.getData(from)
 		?.find((candidate) => candidate.id === id);
 	if (row) {
-		const moved: CloudWorkspaceRow = { ...row, ...state, sandboxUrl: null };
+		const moved = { ...row, ...state, sandboxUrl: null };
 		utils.cloudWorkspace.list.setData(from, (rows) =>
 			rows?.filter((candidate) => candidate.id !== id),
 		);

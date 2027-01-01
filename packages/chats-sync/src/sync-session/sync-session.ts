@@ -1,5 +1,10 @@
 import type { ChatState } from "@superset/chats-core";
-import type { RealtimeEvent, SyncSignal } from "../api-types/api-types.ts";
+import type {
+	ApiRunningTurn,
+	ApiThread,
+	RealtimeEvent,
+	SyncSignal,
+} from "../api-types/api-types.ts";
 import { replayEvents } from "../apply-event/apply-event.ts";
 import { fromBootstrap } from "../from-api/from-api.ts";
 import { isUnauthorized } from "../http/http.ts";
@@ -21,8 +26,12 @@ interface Deps {
 	api: Pick<SyncApi, "bootstrap" | "realtimeToken">;
 	/** The realtime Worker's channels, e.g. `ws://localhost:8787/realtime`. */
 	realtimeUrl: string;
-	/** A fresh `/bootstrap` (events heard while it was in flight replayed on top) and the clientIds the server has. */
-	onSnapshot: (fresh: ChatState, confirmedClientIds: Set<string>) => void;
+	/** A fresh `/bootstrap` (events heard while it was in flight replayed on top), the clientIds the server has, and the threads those events were in. */
+	onSnapshot: (
+		fresh: ChatState,
+		confirmedClientIds: Set<string>,
+		heardThreadIds: Set<string>,
+	) => void;
 	/** A bootstrap failed for a reason other than the session (offline, server down). */
 	onLoadError: () => void;
 	/** A realtime event to apply to the state. */
@@ -38,6 +47,42 @@ interface Deps {
 	retryDelaysMs?: number[];
 	onUnauthorized: () => void;
 	socket?: SocketFactory;
+}
+
+/** The bootstrap's running turns, less those the app heard end, or whose Dev went to rest there, while it loaded. */
+function stillRunning(
+	turns: ApiRunningTurn[],
+	heard: RealtimeEvent[],
+): ApiRunningTurn[] {
+	const over = (turn: ApiRunningTurn) =>
+		heard.some((event) =>
+			event.type === "turn.ended"
+				? event.turnId === turn.turnId
+				: event.type === "dev.status" &&
+					(event.status === "idle" || event.status === "stopped") &&
+					event.devId === turn.devId &&
+					event.groupId === turn.groupId,
+		);
+	return turns.filter((turn) => !over(turn));
+}
+
+/** The bootstrap's threads, less the turns the app heard end while it loaded. */
+function threadsStillRunning(
+	threads: ApiThread[],
+	heard: RealtimeEvent[],
+): ApiThread[] {
+	const ended = new Set(
+		heard.flatMap((event) =>
+			event.type === "thread.event" && event.event.type === "turn.ended"
+				? [event.event.turnId]
+				: [],
+		),
+	);
+	if (ended.size === 0) return threads;
+	return threads.map((thread) => ({
+		...thread,
+		turns: thread.turns.filter(({ turnId }) => !ended.has(turnId)),
+	}));
 }
 
 /**
@@ -76,13 +121,28 @@ export function startSync(deps: Deps) {
 			const data = await deps.api.bootstrap();
 			if (seq !== refreshSeq) return;
 			inFlight = null;
-			deps.signal({ type: "bootstrapped", devs: data.devs, requestedAt });
+			deps.signal({
+				type: "bootstrapped",
+				devs: data.devs,
+				...(data.runningTurns
+					? { runningTurns: stillRunning(data.runningTurns, heard) }
+					: {}),
+				...(data.threads
+					? { threads: threadsStillRunning(data.threads, heard) }
+					: {}),
+				requestedAt,
+			});
 			const confirmedClientIds = new Set(
 				data.messages.flatMap((m) => (m.clientId ? [m.clientId] : [])),
 			);
 			deps.onSnapshot(
 				replayEvents(fromBootstrap(data), heard),
 				confirmedClientIds,
+				new Set(
+					heard.flatMap((event) =>
+						event.type === "thread.event" ? [event.threadId] : [],
+					),
+				),
 			);
 			failures = 0;
 			status.set({ catchingUp: false });

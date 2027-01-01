@@ -16,6 +16,12 @@ export interface ShareConfirm {
 	destructive?: boolean;
 }
 
+/** Whether the sheet has its answer yet; `retry` asks again for what failed. */
+export interface ShareLoad {
+	state: "pending" | "failed" | "ready";
+	retry: () => void;
+}
+
 export interface GeneralAccess {
 	value: string;
 	options: GeneralAccessOption[];

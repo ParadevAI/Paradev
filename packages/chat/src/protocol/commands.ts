@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cursorSchema } from "./cursor";
+import { goalActionSchema } from "./envelope";
 import { decisionSchema, userContentSchema } from "./items";
 
 const commandBaseFields = {
@@ -19,7 +20,7 @@ export const createSessionInputSchema = z.object({
 	modeId: z.string().optional(),
 	modelId: z.string().optional(),
 	effortId: z.string().optional(),
-	/** `on` or `off`, carried by a fork or rewind from the chat it came from. */
+	/** `on`, `ultrafast` or `off`, carried by a fork or rewind from the source chat. */
 	fast: z.string().optional(),
 	/** The model, effort and mode sent here are the user's own picks, so later chats start on them too. */
 	rememberSelections: z.boolean().optional(),
@@ -109,6 +110,12 @@ export const stopBackgroundTaskInputSchema = z.object({
 export type StopBackgroundTaskInput = z.infer<
 	typeof stopBackgroundTaskInputSchema
 >;
+
+export const controlGoalInputSchema = z.object({
+	...commandBaseFields,
+	action: goalActionSchema.exclude(["resume"]),
+});
+export type ControlGoalInput = z.infer<typeof controlGoalInputSchema>;
 
 export const steerSubagentInputSchema = z.object({
 	...commandBaseFields,

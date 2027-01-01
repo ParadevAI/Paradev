@@ -1,7 +1,9 @@
 import type { HomeListItem } from "../../types";
 
 const isSectionLabel = (item: HomeListItem | undefined) =>
-	item?.kind === "placeLabel" || item?.kind === "sectionLabel";
+	item?.kind === "placeLabel" ||
+	item?.kind === "sectionLabel" ||
+	item?.kind === "projectGroupHeader";
 
 /** A project header's tight top when a section label sits right above it. */
 export function withNeighbourFlags(

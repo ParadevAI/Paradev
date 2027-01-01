@@ -25,6 +25,11 @@ const INDEX_STORAGE_UNAVAILABLE_PATTERN =
 // indexes, worktree files it hashes), reported by git's xmmap() wrapper.
 const MAPPED_FILE_STORAGE_UNAVAILABLE_PATTERN =
 	/^fatal: mmap failed: Operation (?:timed out|canceled)$/m;
+// The same storage failure on a linked worktree's `commondir`, which git reads
+// (setup.c) instead of mapping. An empty file fails on the same line with
+// another errno and stays unclassified.
+const COMMONDIR_STORAGE_UNAVAILABLE_PATTERN =
+	/^fatal: failed to read .*\/commondir: Operation timed out$/m;
 // Git's text when the directory resolves to a repository but has no work tree
 // attached: the repo is bare, or the linked worktree's admin data was removed
 // or pruned. Distinct from CWD_GONE_PATTERN, where the directory itself is
@@ -181,7 +186,8 @@ export function rethrowEnvironmentalGitError(error: unknown): void {
 	if (
 		CWD_UNREADABLE_PATTERN.test(error.message) ||
 		INDEX_STORAGE_UNAVAILABLE_PATTERN.test(error.message) ||
-		MAPPED_FILE_STORAGE_UNAVAILABLE_PATTERN.test(error.message)
+		MAPPED_FILE_STORAGE_UNAVAILABLE_PATTERN.test(error.message) ||
+		COMMONDIR_STORAGE_UNAVAILABLE_PATTERN.test(error.message)
 	) {
 		throw new TRPCError({
 			code: "PRECONDITION_FAILED",

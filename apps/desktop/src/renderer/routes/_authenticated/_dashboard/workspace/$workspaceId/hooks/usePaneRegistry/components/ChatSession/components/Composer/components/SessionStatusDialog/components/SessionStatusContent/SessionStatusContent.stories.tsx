@@ -50,7 +50,7 @@ const meta = {
 		agent: "Claude Code",
 		model: "Sonnet 5.5",
 		effort: "High",
-		fast: false,
+		speed: "off",
 		mode: "Ask before edits",
 		workspace: "worktree",
 		branch: "fix-login-flake",
@@ -67,7 +67,11 @@ const frame = (canvasElement: HTMLElement) =>
 
 export const Full: Story = {};
 
-export const Cloud: Story = { args: { workspace: "cloud", fast: true } };
+export const Cloud: Story = { args: { workspace: "cloud", speed: "on" } };
+
+export const Ultrafast: Story = {
+	args: { agent: "Codex", model: "6.2 Astra", speed: "ultrafast" },
+};
 
 export const Local: Story = { args: { workspace: "local", branch: undefined } };
 
@@ -76,7 +80,7 @@ export const NothingReported: Story = {
 		agent: undefined,
 		model: undefined,
 		effort: undefined,
-		fast: undefined,
+		speed: undefined,
 		mode: undefined,
 		workspace: undefined,
 		branch: undefined,

@@ -124,6 +124,71 @@ describe("sameFilesystem", () => {
 });
 
 describe("shareClaudeSessionState", () => {
+	for (const [alias, target] of [
+		["-u--superset-worktrees-example", "-u--paradev-worktrees-example"],
+		["-u--paradev-worktrees-example", "-u--superset-worktrees-example"],
+	] as const) {
+		it(`merges pending sessions through the project alias ${alias}`, () => {
+			const { profile, main } = makeDirs();
+			const projects = join(main, "projects");
+			const pending = join(profile, "projects.superset-merge");
+			mkdirSync(join(projects, target), { recursive: true });
+			writeFileSync(join(projects, target, "a.jsonl"), "a");
+			symlinkSync(target, join(projects, alias));
+			mkdirSync(join(pending, alias), { recursive: true });
+			writeFileSync(join(pending, alias, "b.jsonl"), "b");
+			symlinkSync(projects, join(profile, "projects"));
+
+			shareClaudeSessionState(profile, main, {
+				from: "/u/.superset",
+				to: "/u/.paradev",
+			});
+
+			for (const name of [alias, target]) {
+				expect(readdirSync(join(profile, "projects", name)).sort()).toEqual([
+					"a.jsonl",
+					"b.jsonl",
+				]);
+			}
+		});
+	}
+
+	it("does not merge pending history through a foreign project alias", () => {
+		const { profile, main } = makeDirs();
+		const oldName = "-u--superset-worktrees-example";
+		const projects = join(main, "projects");
+		const pending = join(profile, "projects.superset-merge", oldName);
+		const other = join(projects, "-u--paradev-worktrees-other");
+		mkdirSync(other, { recursive: true });
+		symlinkSync("-u--paradev-worktrees-other", join(projects, oldName));
+		mkdirSync(pending, { recursive: true });
+		writeFileSync(join(pending, "private.jsonl"), "private");
+		shareClaudeSessionState(profile, main, {
+			from: "/u/.superset",
+			to: "/u/.paradev",
+		});
+		expect(readdirSync(other)).toEqual([]);
+		expect(readdirSync(pending)).toEqual(["private.jsonl"]);
+	});
+
+	it("clears a broken project link restored by a pending profile merge", () => {
+		const { profile, main } = makeDirs();
+		const pending = join(profile, "projects.superset-merge");
+		mkdirSync(pending);
+		const current = "-u--paradev-worktrees-example";
+		symlinkSync("-u--superset-worktrees-example", join(pending, current));
+
+		shareClaudeSessionState(profile, main, {
+			from: "/u/.superset",
+			to: "/u/.paradev",
+		});
+
+		const path = join(profile, "projects", current);
+		expect(lstatOrNull(path)).toBeNull();
+		mkdirSync(path);
+		expect(lstatSync(join(main, "projects", current)).isDirectory()).toBe(true);
+	});
+
 	it("links a fresh profile's session entries into main", () => {
 		const { profile, main } = makeDirs();
 		shareClaudeSessionState(profile, main);

@@ -188,28 +188,30 @@ export const machineOnlyProcedure = protectedProcedure.use(
 
 const DEFAULT_QUERY_TIMEOUT_MS = 5_000;
 
-const timeoutMiddleware = t.middleware(async ({ next, type, path, meta }) => {
-	if (type !== "query") return next();
-	const timeoutMs = meta?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS;
+export const timeoutMiddleware = t.middleware(
+	async ({ next, type, path, meta }) => {
+		if (type !== "query") return next();
+		const timeoutMs = meta?.timeoutMs ?? DEFAULT_QUERY_TIMEOUT_MS;
 
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const timeoutPromise = new Promise<never>((_, reject) => {
-		timer = setTimeout(() => {
-			reject(
-				new TRPCError({
-					code: "TIMEOUT",
-					message: `${path} timed out after ${timeoutMs}ms`,
-				}),
-			);
-		}, timeoutMs);
-	});
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const timeoutPromise = new Promise<never>((_, reject) => {
+			timer = setTimeout(() => {
+				reject(
+					new TRPCError({
+						code: "TIMEOUT",
+						message: `${path} timed out after ${timeoutMs}ms`,
+					}),
+				);
+			}, timeoutMs);
+		});
 
-	try {
-		return await Promise.race([next(), timeoutPromise]);
-	} finally {
-		if (timer) clearTimeout(timer);
-	}
-});
+		try {
+			return await Promise.race([next(), timeoutPromise]);
+		} finally {
+			if (timer) clearTimeout(timer);
+		}
+	},
+);
 
 /**
  * Query procedures with a server-side timeout. Hung filesystem/git work

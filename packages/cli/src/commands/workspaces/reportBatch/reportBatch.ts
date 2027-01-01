@@ -43,8 +43,16 @@ function reportOnHost(
 	hostId: string,
 	verb: "Archived" | "Deleted",
 ) {
+	const branchesDeleted =
+		report.branchesDeleted && new Set(report.branchesDeleted);
 	const lines = [
-		...report.deleted.map((id) => `${verb} workspace ${id}`),
+		...report.deleted.map((id) => {
+			const message = `${verb} workspace ${id}`;
+			if (!branchesDeleted) return message;
+			return branchesDeleted.has(id)
+				? `${message} (branch deleted)`
+				: `${message} (branch deletion unconfirmed)`;
+		}),
 		...report.warnings.map((warning) => `Warning: ${warning}`),
 		...report.notFound.map(
 			(id) => `Not found: no workspace ${id} on host ${hostId}`,
@@ -60,11 +68,5 @@ function reportOnHost(
 			report,
 		);
 	}
-	return {
-		data: report,
-		message:
-			report.deleted.length === 1 && report.warnings.length === 0
-				? `${verb} workspace ${report.deleted[0]}`
-				: lines.join("\n"),
-	};
+	return { data: report, message: lines.join("\n") };
 }

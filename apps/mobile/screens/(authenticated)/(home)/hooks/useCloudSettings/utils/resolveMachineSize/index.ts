@@ -1,0 +1,1 @@
+export { resolveMachineSize } from "./resolveMachineSize";

@@ -78,9 +78,6 @@ cloud_setup_main() {
   # The whole id: the first block alone is 8 hex characters, and two
   # workspaces that collided would silently share one database.
   export SUPERSET_WORKSPACE_NAME="cloud-${SUPERSET_SANDBOX_WORKSPACE_ID}"
-  # A cloud workspace's branch expires unless a boot renews it, so a box that
-  # is archived or abandoned releases its branch without running any hook.
-  export NEON_BRANCH_LEASE_DAYS=7
 
   FAILED_STEPS=()
   SKIPPED_STEPS=()
@@ -91,9 +88,11 @@ cloud_setup_main() {
 
   if already_set_up && renew_cloud_branch_lease; then
     echo "This workspace already has its database and .env"
-    [ -n "$admin_dir" ] || return 0
-    step_setup_admin_checkout "$admin_dir" || step_failed "Set up admin checkout"
-    print_summary "Cloud setup (admin checkout)"
+    step_drop_unreadable_jwks || step_skipped "Remove inherited signing keys"
+    if [ -n "$admin_dir" ]; then
+      step_setup_admin_checkout "$admin_dir" || step_failed "Set up admin checkout"
+    fi
+    print_summary "Cloud setup (existing workspace)"
     return
   fi
 
@@ -116,6 +115,7 @@ cloud_setup_main() {
   allocate_port_base || step_failed "Allocate port base"
   step_write_env || step_failed "Write .env file"
   step_seed_env_placeholders || step_failed "Seed .env placeholders"
+  step_drop_unreadable_jwks || step_failed "Remove inherited signing keys"
   ( set -a; . "$ROOT_DIR/.env"; set +a; NODE_ENV=development bun run db:seed-dev ) ||
     step_failed "Seed dev account"
   ( set -a; . "$ROOT_DIR/.env"; set +a; bun run db:seed-cloud-auth-token ) ||

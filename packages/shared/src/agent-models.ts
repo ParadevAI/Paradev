@@ -84,6 +84,7 @@ export interface SupersetChatModel extends AgentModelOption {
  */
 export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	{ id: "anthropic/claude-opus-5-6", label: "Opus 5.6", provider: "Anthropic" },
+	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-7", label: "Opus 4.7", provider: "Anthropic" },
@@ -101,6 +102,11 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 	{
 		id: "anthropic/claude-sonnet-5-6",
 		label: "Sonnet 5.6",
+		provider: "Anthropic",
+	},
+	{
+		id: "anthropic/claude-sonnet-5-5",
+		label: "Sonnet 5.5",
 		provider: "Anthropic",
 	},
 	{ id: "anthropic/claude-sonnet-5", label: "Sonnet 5", provider: "Anthropic" },
@@ -132,7 +138,7 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 ];
 
 const LATEST_GROUP = "Latest";
-const PINNED_GROUP = "Pinned releases";
+export const PINNED_GROUP = "Pinned releases";
 const CURSOR_ANTHROPIC_GROUP = "Anthropic";
 const CURSOR_OPENAI_GROUP = "OpenAI";
 const CURSOR_OTHER_GROUP = "Other";
@@ -155,8 +161,10 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "claude-fable-5-1", label: "Fable 5.1", group: PINNED_GROUP },
 			{ id: "claude-fable-5", label: "Fable 5", group: PINNED_GROUP },
 			{ id: "claude-opus-5-6", label: "Opus 5.6", group: PINNED_GROUP },
+			{ id: "claude-opus-5-5", label: "Opus 5.5", group: PINNED_GROUP },
 			{ id: "claude-opus-5", label: "Opus 5", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5-6", label: "Sonnet 5.6", group: PINNED_GROUP },
+			{ id: "claude-sonnet-5-5", label: "Sonnet 5.5", group: PINNED_GROUP },
 			{ id: "claude-sonnet-5", label: "Sonnet 5", group: PINNED_GROUP },
 			{ id: "claude-opus-4-8", label: "Opus 4.8", group: PINNED_GROUP },
 			{ id: "claude-opus-4-7", label: "Opus 4.7", group: PINNED_GROUP },
@@ -359,7 +367,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12),
 			// `claude-opus-5-6` and `claude-sonnet-5-6` likewise (2026-12-21).
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
+			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -394,7 +404,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "@slow", label: "Configured slow model" },
 			{ id: "@plan", label: "Configured plan model" },
 			{ id: "anthropic/claude-opus-5-6", label: "Claude Opus 5.6" },
+			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
+			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
 			{ id: "anthropic/claude-opus-5", label: "Claude Opus 5" },
 			{ id: "anthropic/claude-fable-5-2", label: "Claude Fable 5.2" },
@@ -432,19 +444,6 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		models: [
 			{ id: "mistral-medium-3.5", label: "Mistral Medium 3.5" },
 			{ id: "devstral-small", label: "Devstral Small" },
-		],
-	},
-	{
-		// Polygraph's picker selects the harness it launches, not a model: the
-		// selection rides `polygraph session start --agent <id>`. The launch
-		// plumbing is flag-agnostic, so it reuses this catalog.
-		presetId: "polygraph",
-		defaultModel: "claude",
-		modelFlag: "--agent",
-		models: [
-			{ id: "claude", label: "Claude" },
-			{ id: "codex", label: "Codex" },
-			{ id: "opencode", label: "OpenCode" },
 		],
 	},
 ];
@@ -806,6 +805,14 @@ export function getAgentModelSupport(
 	return AGENT_MODEL_SUPPORT.find((entry) => entry.presetId === presetId);
 }
 
+export function getAgentLaunchModelSupport(
+	presetId: string,
+): Pick<AgentModelSupport, "modelFlag" | "modelEnv"> | undefined {
+	// Released clients send the harness as a model for saved Polygraph rows.
+	if (presetId === "polygraph") return { modelFlag: "--agent" };
+	return getAgentModelSupport(presetId);
+}
+
 export function getAgentEffortSupport(
 	presetId: string,
 ): AgentEffortSupport | undefined {
@@ -934,7 +941,7 @@ export function buildAgentModelArgs(
 	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!model || !isWellFormedOptionId(model)) return [];
-	const support = getAgentModelSupport(presetId);
+	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelFlag) return [];
 	const { modelId } = resolveModel(presetId, model);
 	const variant = !effort
@@ -951,7 +958,7 @@ export function buildAgentModelEnv(
 	model: string | undefined,
 ): Record<string, string> {
 	if (!model || !isWellFormedOptionId(model)) return {};
-	const support = getAgentModelSupport(presetId);
+	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelEnv) return {};
 	return { [support.modelEnv]: resolveModel(presetId, model).modelId };
 }

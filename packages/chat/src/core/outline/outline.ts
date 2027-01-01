@@ -1,6 +1,11 @@
+import {
+	missingPermissionMarker,
+	readMissingPermission,
+} from "@superset/shared/plugins/missing-permission";
 import type { Cursor } from "../../protocol/cursor";
 import type { SessionState, Turn } from "../../protocol/envelope";
-import type { Item, ToolCall } from "../../protocol/items";
+import type { Item, ToolCall, ToolContent } from "../../protocol/items";
+import { normalizeStoredItem } from "../mcpTool/mcpTool";
 import {
 	emptySnapshot,
 	type SessionSnapshot,
@@ -16,6 +21,17 @@ export type SessionOutline = {
 	cursor: Cursor | null;
 };
 
+/** A chat shows a card for a missing permission, also for a call whose body it has not read yet. */
+function outlineContent(content: readonly ToolContent[]): ToolContent[] {
+	for (const part of content) {
+		const failure =
+			part.type === "text" ? readMissingPermission(part.text) : null;
+		if (failure)
+			return [{ type: "text", text: missingPermissionMarker(failure) }];
+	}
+	return [];
+}
+
 function outlineToolCall(item: ToolCall): ToolCall {
 	const { rawInput: _rawInput, rawOutput: _rawOutput, ...rest } = item;
 	return {
@@ -24,7 +40,7 @@ function outlineToolCall(item: ToolCall): ToolCall {
 			item.title.length > OUTLINE_TITLE_CHARS
 				? `${item.title.slice(0, OUTLINE_TITLE_CHARS)}…`
 				: item.title,
-		content: [],
+		content: outlineContent(item.content),
 		bodyOmitted: true,
 	};
 }
@@ -51,7 +67,12 @@ export function snapshotFromOutline(outline: SessionOutline): SessionSnapshot {
 		...emptySnapshot(),
 		session: outline.session,
 		turns: new Map(outline.turns.map((turn) => [turn.id, turn])),
-		items: new Map(outline.items.map((stored) => [stored.item.id, stored])),
+		items: new Map(
+			outline.items.map((stored) => [
+				stored.item.id,
+				normalizeStoredItem(stored, outline.session?.harness),
+			]),
+		),
 		cursor: outline.cursor,
 	};
 }
@@ -65,7 +86,10 @@ export function withItemBodies(
 		const current = snapshot.items.get(body.item.id);
 		if (!current || !hasOmittedBody(current.item)) continue;
 		items ??= new Map(snapshot.items);
-		items.set(body.item.id, body);
+		items.set(
+			body.item.id,
+			normalizeStoredItem(body, snapshot.session?.harness),
+		);
 	}
 	return items ? { ...snapshot, items } : snapshot;
 }

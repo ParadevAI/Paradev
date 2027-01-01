@@ -1,4 +1,8 @@
 import {
+	type BoxPressureMessage,
+	parseBoxPressureMessage,
+} from "@superset/shared/box-pressure";
+import {
 	parseRealtimeNudgeMessage,
 	type RealtimeNudgeMessage,
 	realtimeNudgesPath,
@@ -34,6 +38,7 @@ function nudgeUrl(organizationId: string, token: string): string {
 export function openNudgeSocket(args: {
 	organizationId: string;
 	onMessage: (message: RealtimeNudgeMessage) => void;
+	onBoxPressure: (message: BoxPressureMessage) => void;
 	onOpen: () => void;
 }): () => void {
 	let socket: WebSocket | null = null;
@@ -102,6 +107,11 @@ export function openNudgeSocket(args: {
 		};
 		next.onmessage = (event) => {
 			if (socket !== next) return;
+			const boxPressure = parseBoxPressureMessage(event.data);
+			if (boxPressure) {
+				args.onBoxPressure(boxPressure);
+				return;
+			}
 			const message = parseRealtimeNudgeMessage(event.data);
 			if (message) args.onMessage(message);
 		};
