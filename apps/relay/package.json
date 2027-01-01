@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "dotenv -e ../../.env -- sh -c 'exec wrangler dev --port ${RELAY_PORT:-8787} --var NEXT_PUBLIC_API_URL:${NEXT_PUBLIC_API_URL:-http://localhost:3001}'",
+		"dev": "bun ../../scripts/dev-server.ts --port-default 8787 --port-var RELAY_PORT --default-env NEXT_PUBLIC_API_URL=http://localhost:3001 -- wrangler dev --port @port@ --var NEXT_PUBLIC_API_URL:@NEXT_PUBLIC_API_URL@",
 		"deploy": "wrangler deploy",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"

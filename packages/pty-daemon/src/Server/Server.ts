@@ -30,6 +30,11 @@ import {
 	serializeSessions,
 	writeSnapshot,
 } from "../SessionStore/index.ts";
+import {
+	cleanupSocketPath,
+	prepareSocketPath,
+	secureSocketPath,
+} from "../socket-path.ts";
 
 export interface ServerOptions {
 	socketPath: string;
@@ -109,14 +114,9 @@ export class Server {
 	}
 
 	async listen(): Promise<void> {
-		const dir = path.dirname(this.opts.socketPath);
-		fs.mkdirSync(dir, { recursive: true });
-		// Stale-socket cleanup: remove any prior socket file at this path.
-		try {
-			fs.unlinkSync(this.opts.socketPath);
-		} catch (err) {
-			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
-		}
+		// Unix: create the socket directory and clear a stale socket file.
+		// Windows: no-op — the listener binds a named pipe, not a path.
+		prepareSocketPath(this.opts.socketPath);
 		await new Promise<void>((resolve, reject) => {
 			this.server.once("error", reject);
 			this.server.listen(this.opts.socketPath, () => {
@@ -125,7 +125,7 @@ export class Server {
 			});
 		});
 		// Owner-only access. The socket file IS the auth boundary.
-		fs.chmodSync(this.opts.socketPath, 0o600);
+		secureSocketPath(this.opts.socketPath);
 	}
 
 	/**
@@ -390,11 +390,8 @@ export class Server {
 			}
 		}
 		await new Promise<void>((resolve) => this.server.close(() => resolve()));
-		try {
-			fs.unlinkSync(this.opts.socketPath);
-		} catch {
-			// ignore
-		}
+		// Unix: unlink the socket file. Windows: the pipe goes with the handle.
+		cleanupSocketPath(this.opts.socketPath);
 	}
 
 	private onConnection(socket: net.Socket): void {

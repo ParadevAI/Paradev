@@ -11,7 +11,51 @@ This guide is for contributors building Paradev from source. If you just want to
 | `jq` | `brew install jq` |
 | Git 2.20+ and [`gh`](https://cli.github.com/) | `brew install gh` |
 
-macOS is the primary supported platform. Windows / Linux are untested.
+macOS is the primary supported platform. Linux (the cloud-sandbox default) and Windows are
+secondary; Windows covers a smaller surface — see [Windows](#windows).
+
+## Windows
+
+Two routes, different coverage:
+
+| Route | Covers |
+|:-----|:-------|
+| Native Windows (PowerShell) | `bun install`, `bun run dev` for the api / web / relay dev servers, pure `bun test` suites, `bun run typecheck`, `bun run check:windows`, `bun run check:toolchain` |
+| WSL2 (Ubuntu) | the full stack, including the desktop app, terminal persistence, and native module builds |
+
+Native Windows does not cover desktop packaging (`.github/workflows/build-desktop.yml` builds macOS
+and Linux only), the desktop terminal stack end to end (the pty-daemon and terminal-host socket
+builders are named-pipe aware — `packages/pty-daemon/src/socket-path.ts` and
+`apps/desktop/src/main/lib/terminal-host/socket-path.ts` — but that path has not been run on a real
+Windows build), or native module rebuilds (`node-pty`, `better-sqlite3`, `@parcel/watcher`) without
+Visual Studio C++ Build Tools. `postinstall` skips those rebuilds on Windows automatically; set
+`SUPERSET_FORCE_NATIVE_REBUILD=1` to run them.
+
+### WSL2 (recommended for the full stack)
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+```bash
+sudo apt-get update && sudo apt-get install -y git curl jq
+curl -fsSL https://bun.sh/install | bash
+git clone https://github.com/paradevai/paradev.git ~/paradev && cd ~/paradev
+./.paradev/setup.local.sh
+bun run dev
+```
+
+Keep the clone in the Linux filesystem (`~/paradev`); a `/mnt/c` path makes installs and file
+watching slow.
+
+### Docker Desktop
+
+`./.paradev/setup.local.sh` starts the local Postgres, neon-proxy, Redis, and serverless-redis-http
+containers with `docker compose` on the root `docker-compose.yml`. Docker Desktop must be running
+with the WSL2 backend, and the distro enabled under Settings → Resources → WSL integration: the
+script runs `docker info` and stops if Docker is unreachable.
+
+Setup, gaps, and verification: [`docs/windows.md`](docs/windows.md).
 
 ## Run it from a Paradev workspace
 

@@ -16,6 +16,10 @@
 			"types": "./dist-types/process-tree.d.ts",
 			"default": "./src/process-tree.ts"
 		},
+		"./socket-path": {
+			"types": "./dist-types/socket-path.d.ts",
+			"default": "./src/socket-path.ts"
+		},
 		"./trustd-probe": {
 			"types": "./dist-types/trustd-probe.d.ts",
 			"default": "./src/trustd-probe.ts"
