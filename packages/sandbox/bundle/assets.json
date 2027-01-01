@@ -163,6 +163,13 @@
 		"source": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz",
 		"version": "3.5.1"
 	},
+	"grok": {
+		"sha256": "096dcc26c625c745dc045761b5ca3025c2c95b954f049af1de4b4af6ec6287fc",
+		"suffix": "",
+		"mode": "0755",
+		"source": "https://x.ai/cli/unified/agent-host-2.0.31-linux-x86_64",
+		"version": "2.0.31"
+	},
 	"host-service": {
 		"sha256": "d89d8778309b41169ea64fdf8fbe919d0d373a3c335001c7185b4686b319805a",
 		"suffix": ".tar.gz",

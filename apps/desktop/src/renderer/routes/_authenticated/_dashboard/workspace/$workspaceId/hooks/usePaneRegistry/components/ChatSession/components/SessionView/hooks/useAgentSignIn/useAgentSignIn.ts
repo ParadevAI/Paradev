@@ -1,3 +1,4 @@
+import { signsInOnWorkspace } from "@superset/shared/cloud-agent-launch";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
@@ -14,6 +15,7 @@ import { waitForApproval } from "./waitForApproval";
 const AGENTS: Record<string, { label: string; login: string }> = {
 	claude: { label: "Claude", login: "claude auth login" },
 	codex: { label: "Codex", login: "codex login" },
+	grok: { label: "Grok", login: "grok login" },
 };
 
 export function useAgentSignIn(presetId: string | undefined): {
@@ -54,10 +56,11 @@ export function useAgentSignIn(presetId: string | undefined): {
 	const agentSignIn = useMemo<AgentSignIn | undefined>(() => {
 		const agent = presetId ? AGENTS[presetId] : undefined;
 		if (!presetId || !agent) return undefined;
-		if (!boxId) {
+		if (boxId && !ownBox) return undefined;
+		if (!boxId || signsInOnWorkspace(presetId)) {
 			return { label: agent.label, mode: "command", command: agent.login };
 		}
-		if (!ownBox || !activeHostUrl) return undefined;
+		if (!activeHostUrl) return undefined;
 		const accounts = getHostServiceClientByUrl(activeHostUrl).agentRouter;
 		// The box reads its accounts again, so the restarted agent finds the new one.
 		const refreshBox = () =>

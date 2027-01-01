@@ -11630,6 +11630,9 @@ msgstr "Kurulu · ChatGPT hesabınızla oturum açın"
 msgid "Installed · sign in with your Claude account"
 msgstr "Kurulu · Claude hesabınızla oturum açın"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Kurulu · Grok hesabınızla oturum açın"
+
 msgid "Installed by your organization"
 msgstr "Kuruluşunuz tarafından yüklendi"
 
@@ -15488,9 +15491,6 @@ msgstr "ChatGPT ayarlarını aç"
 msgid "Open ChatGPT to sign in"
 msgstr "Oturum açmak için ChatGPT'yi aç"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code, Codex, OpenCode ve Pi oturumlarını sohbet olarak aç"
-
 msgid "Open Command Palette"
 msgstr "Komut paletini aç"
 
@@ -15740,6 +15740,9 @@ msgstr "Son kullanılanı aç"
 
 msgid "Open roles"
 msgstr "Açık pozisyonlar"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Desteklenen ajanlarla yapılan oturumları sohbet olarak aç"
 
 msgid "Open settings"
 msgstr "Ayarları aç"

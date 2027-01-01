@@ -21,6 +21,7 @@ export interface CodingAgentStatus {
 	minVersion: string;
 	/** Installed and new enough for chat: the same answer host-service gives. */
 	usable: boolean;
+	grokSignedIn?: boolean;
 }
 
 export interface DetectCodingAgentDeps {
@@ -29,10 +30,24 @@ export interface DetectCodingAgentDeps {
 	resolve?: (binary: string, pathValue: string) => AgentBinary | null;
 }
 
-/**
- * An install on the user's PATH always wins over the app's own copy. Only
- * `--version` runs, so detecting creates no agent files.
- */
+async function grokSignedIn(
+	binaryPath: string,
+	run: DetectCodingAgentDeps["run"],
+): Promise<boolean | undefined> {
+	try {
+		const { code, stdout } = await run(binaryPath, [
+			"whoami",
+			"--format",
+			"json",
+		]);
+		if (code !== 0) return undefined;
+		const authenticated = JSON.parse(stdout)?.isAuthenticated;
+		return typeof authenticated === "boolean" ? authenticated : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 export async function detectCodingAgent(
 	agent: ManagedCodingAgent,
 	deps: DetectCodingAgentDeps,
@@ -56,12 +71,16 @@ export async function detectCodingAgent(
 		.run(binary.path, ["--version"])
 		.then((result) => parseAgentVersion(result.stdout))
 		.catch(() => null);
+	const usable = version !== null && meetsMinVersion(version, minVersion);
 	return {
 		installed: true,
 		source: binary.source,
 		path: binary.path,
 		version,
 		minVersion,
-		usable: version !== null && meetsMinVersion(version, minVersion),
+		usable,
+		...(agent === "grok" && usable
+			? { grokSignedIn: await grokSignedIn(binary.path, deps.run) }
+			: {}),
 	};
 }

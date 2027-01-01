@@ -76,7 +76,17 @@ test("Codex signs in by device code under the agent's own profile", () => {
 	expect(loginCommand("claude-acp", claude)).toBe(claude);
 });
 
+test("Grok signs in by device code under the agent's own profile", () => {
+	const login = "GROK_HOME='/h/it'\\''s work' grok login";
+	expect(loginCommand("grok-acp", login)).toBe(`${login} --device-auth`);
+	expect(loginCommand("grok-acp", `${login} --device-auth`)).toBe(
+		`${login} --device-auth`,
+	);
+	expect(loginCommand("grok-acp")).toBe("grok login --device-auth");
+});
+
 test("an unexpected host command only opens a shell", () => {
+	expect(loginCommand("grok-acp", "grok login; echo other")).toBeUndefined();
 	expect(loginCommand("codex-acp", "codex login; echo other")).toBeUndefined();
 	expect(
 		loginCommand("codex-acp", "CODEX_HOME='x' echo 'y' codex login"),

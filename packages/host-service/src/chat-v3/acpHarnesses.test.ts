@@ -17,6 +17,7 @@ describe("ACP_HARNESSES", () => {
 		expect(ids).toContain("pi-acp");
 		expect(ids).toContain("pdev-acp");
 		expect(ids).toContain("agy-acp");
+		expect(ids).toContain("grok-acp");
 	});
 
 	it.each(
@@ -26,6 +27,16 @@ describe("ACP_HARNESSES", () => {
 		if (!preset) return;
 		expect(acpHarnessForPreset(preset)).toBe(id);
 		expect(acpStartModes(preset)?.defaultModeId).toBe(entry.startModeId);
+	});
+
+	it("launches the native Grok Build ACP server", () => {
+		expect(acpHarnessForPreset("grok")).toBe("grok-acp");
+		expect(ACP_HARNESSES["grok-acp"]).toMatchObject({
+			binary: "grok",
+			args: ["agent", "stdio"],
+			startModeId: "default",
+		});
+		expect(ACP_HARNESSES["grok-acp"]?.adapter).toBeUndefined();
 	});
 
 	it("runs pdev as its own ACP server with no adapter", () => {

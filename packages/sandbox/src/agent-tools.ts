@@ -45,6 +45,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
 	{ name: "opencode", bin: "opencode" },
 	{ name: "pi", bin: "pi/pi" },
 	{ name: "agy", bin: "antigravity" },
+	{ name: "grok", bin: "grok" },
 ];
 
 export interface AgentTool {

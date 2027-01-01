@@ -271,6 +271,7 @@ const START_OPTIONS_GRACE_MS = 1_000;
 const RUNTIME_DEFAULT_ALIAS = "default";
 /** Our name for an effort the agent labels differently. */
 const EFFORT_LABELS: Readonly<Record<string, string>> = { xhigh: "xHigh" };
+const EFFORT_ORDER = ["low", "medium", "high", "xhigh", "max"];
 // claude-agent-acp reports the default or settings model for the fresh context these plan approvals start, whatever it runs.
 const CONTEXT_RESET_OPTION = /^exit-plan-clear-/;
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -2923,6 +2924,9 @@ export class AcpAdapter implements HarnessAdapter {
 			if (option.type && option.type !== "select") return [];
 			const hidesAlias =
 				option.category === "model" || option.category === "thought_level";
+			const choices = flattenSelectOptions(option.options ?? [], (name) =>
+				this.optionLabel(name),
+			).filter((entry) => !(hidesAlias && entry.id === RUNTIME_DEFAULT_ALIAS));
 			return [
 				{
 					id,
@@ -2931,17 +2935,10 @@ export class AcpAdapter implements HarnessAdapter {
 					...(typeof option.currentValue === "string"
 						? { currentValue: option.currentValue }
 						: {}),
-					options: flattenSelectOptions(option.options ?? [], (name) =>
-						this.optionLabel(name),
-					)
-						.filter(
-							(entry) => !(hidesAlias && entry.id === RUNTIME_DEFAULT_ALIAS),
-						)
-						.map((entry) =>
-							option.category === "thought_level"
-								? { ...entry, label: EFFORT_LABELS[entry.id] ?? entry.label }
-								: entry,
-						),
+					options:
+						option.category === "thought_level"
+							? effortChoices(choices)
+							: choices,
 				},
 			];
 		});
@@ -4125,6 +4122,19 @@ function selectedOptionId(outcome: unknown): string | undefined {
 	const optionId = (outcome as { outcome?: { optionId?: unknown } }).outcome
 		?.optionId;
 	return typeof optionId === "string" ? optionId : undefined;
+}
+
+function effortChoices(choices: SessionConfigOption["options"]) {
+	const levels = choices.map((entry) => ({
+		...entry,
+		label: EFFORT_LABELS[entry.id] ?? entry.label,
+	}));
+	if (levels.every(({ id }) => EFFORT_ORDER.includes(id))) {
+		levels.sort(
+			(a, b) => EFFORT_ORDER.indexOf(a.id) - EFFORT_ORDER.indexOf(b.id),
+		);
+	}
+	return levels;
 }
 
 function flattenSelectOptions(

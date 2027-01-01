@@ -11630,6 +11630,9 @@ msgstr "インストール済み · ChatGPT アカウントでサインイン"
 msgid "Installed · sign in with your Claude account"
 msgstr "インストール済み · Claude アカウントでサインイン"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "インストール済み · Grok アカウントでサインイン"
+
 msgid "Installed by your organization"
 msgstr "組織がインストール済み"
 
@@ -15488,9 +15491,6 @@ msgstr "ChatGPT の設定を開く"
 msgid "Open ChatGPT to sign in"
 msgstr "ChatGPTを開いてサインイン"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code、Codex、OpenCode、Pi のセッションをチャットとして開く"
-
 msgid "Open Command Palette"
 msgstr "コマンドパレットを開く"
 
@@ -15740,6 +15740,9 @@ msgstr "最近使った項目を開く"
 
 msgid "Open roles"
 msgstr "募集中のポジション"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "対応しているエージェントのセッションをチャットとして開く"
 
 msgid "Open settings"
 msgstr "設定を開く"

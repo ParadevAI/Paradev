@@ -1,5 +1,6 @@
 import { toLaunchResult } from "@superset/shared/agent-run-result";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import { CLOUD_AGENT_IDS } from "@superset/shared/cloud-agent-launch";
 import {
 	describeEnvironments,
 	selectCloudEnvironment,
@@ -135,7 +136,7 @@ const input = z.object({
 		.array(agentLaunchInput)
 		.optional()
 		.describe(
-			"Agents to spawn in the workspace immediately after creation (the equivalent of agents_create). A cloud workspace takes at most one, claude or codex.",
+			`Agents to spawn when the workspace is ready (the equivalent of agents_create). A cloud workspace takes at most one of ${CLOUD_AGENT_IDS.join(", ")}. Grok requires sign-in inside the workspace.`,
 		),
 	attachmentFileIds: z
 		.array(z.string().min(1))
@@ -159,7 +160,7 @@ export const workspacesCreate = defineOperation({
 	cli: ["workspaces", "create"],
 	title: "Create workspace",
 	description:
-		"Create a workspace. Use a shared tag in `tags` to group related workspaces in a sidebar folder within each project. Without hostId it is a cloud workspace: it starts from `environment` (by id — a create without one, when several exist, fails listing the ids; its repositories are the checkouts; required when several environments have repositories), runs on Paradev's infrastructure so it keeps going when the user's laptop sleeps, and returns as soon as its row exists in status 'provisioning' — poll workspaces_list until it is 'awake'. It bills until archived, so call workspaces_archive when the work is done. A cloud workspace takes `name`, `baseBranch`, `machineSize`, `tags` and at most one entry in `agents` (claude or codex); host-only fields are rejected. With hostId it is created on that host (see hosts_list) and needs `projectId` or `session: true`: use the current workspace's project unless the user says otherwise, and a session only when the user asks for one. `checkout: local` shares the project checkout without switching branches; omit checkout for an isolated worktree with a branch, PR or task. `agents` spawns agents once the workspace is ready (the equivalent of agents_create): each opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal, and its result says which. `command` runs a one-off shell command. With an existing branch on the host, the result has `alreadyExists: true` and the workspace is reused. A reused workspace can retain its original tags. Check them with workspaces_list on that host.",
+		"Create a workspace. Use a shared tag in `tags` to group related workspaces in a sidebar folder within each project. Without hostId it is a cloud workspace: it starts from `environment` (by id — a create without one, when several exist, fails listing the ids; its repositories are the checkouts; required when several environments have repositories), runs on Paradev's infrastructure so it keeps going when the user's laptop sleeps, and returns as soon as its row exists in status 'provisioning' — poll workspaces_list until it is 'awake'. It bills until archived, so call workspaces_archive when the work is done. A cloud workspace takes `name`, `baseBranch`, `machineSize`, `tags` and at most one entry in `agents`; host-only fields are rejected. With hostId it is created on that host (see hosts_list) and needs `projectId` or `session: true`: use the current workspace's project unless the user says otherwise, and a session only when the user asks for one. `checkout: local` shares the project checkout without switching branches; omit checkout for an isolated worktree with a branch, PR or task. `agents` spawns agents once the workspace is ready (the equivalent of agents_create): each opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal, and its result says which. `command` runs a one-off shell command. With an existing branch on the host, the result has `alreadyExists: true` and the workspace is reused. A reused workspace can retain its original tags. Check them with workspaces_list on that host.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,

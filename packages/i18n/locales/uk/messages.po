@@ -11624,6 +11624,9 @@ msgstr "Встановлено · увійдіть з обліковим зап�
 msgid "Installed · sign in with your Claude account"
 msgstr "Встановлено · увійдіть з обліковим записом Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Встановлено · увійдіть з обліковим записом Grok"
+
 msgid "Installed by your organization"
 msgstr "Встановлено вашою організацією"
 
@@ -15482,9 +15485,6 @@ msgstr "Відкрити налаштування ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Відкрити ChatGPT для входу"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Відкривати сеанси Claude Code, Codex, OpenCode і Pi як чати"
-
 msgid "Open Command Palette"
 msgstr "Відкрити палітру команд"
 
@@ -15734,6 +15734,9 @@ msgstr "Відкрити нещодавні"
 
 msgid "Open roles"
 msgstr "Вакансії"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Відкривати сеанси з підтримуваними агентами як чати"
 
 msgid "Open settings"
 msgstr "Відкрити налаштування"

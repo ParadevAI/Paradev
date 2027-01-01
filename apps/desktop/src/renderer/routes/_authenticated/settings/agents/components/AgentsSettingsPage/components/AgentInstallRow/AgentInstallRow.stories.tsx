@@ -155,6 +155,29 @@ export const InstalledByParadev: Story = {
 	},
 };
 
+export const GrokNeedsLogin: Story = {
+	args: { agent: "grok" },
+	parameters: {
+		host: {
+			...meta.parameters.host,
+			status: {
+				...ownInstall,
+				source: "paradev",
+				path: "/Users/alex/.paradev/agents/bin/grok",
+				version: "2.0.31",
+				minVersion: "2.0.31",
+				grokSignedIn: false,
+			},
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Grok Build")).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Sign in" })).toBeEnabled();
+		await expect(canvas.getByRole("button", { name: "Update" })).toBeEnabled();
+	},
+};
+
 export const SignedInWithLapsedToken: Story = {};
 
 /** Installed by the user and signed in: nothing to do, so the row is hidden. */

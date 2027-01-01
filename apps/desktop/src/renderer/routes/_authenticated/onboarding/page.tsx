@@ -13,6 +13,7 @@ import { GitSetupRow } from "./components/GitSetupRow";
 import { useCommandLineToolsInstall } from "./hooks/useCommandLineToolsInstall";
 import { useSetupStepRows } from "./providers/SetupStepRowsProvider";
 import { gitDetectionPolling } from "./utils/gitDetectionPolling";
+import { SETUP_STEP_AGENTS } from "./utils/setupStepRows";
 
 export const Route = createFileRoute("/_authenticated/onboarding/")({
 	component: SetupStepPage,
@@ -77,8 +78,9 @@ function SetupStepPage() {
 					onSignIn={() => setGhDialogStart("auth")}
 				/>
 			)}
-			{rows.claude && <CodingAgentSetupRow agent="claude" />}
-			{rows.codex && <CodingAgentSetupRow agent="codex" />}
+			{SETUP_STEP_AGENTS.map((agent) =>
+				rows[agent] ? <CodingAgentSetupRow key={agent} agent={agent} /> : null,
+			)}
 			<GitHubCliDialog
 				open={ghDialogStart !== null}
 				startWith={ghDialogStart ?? "auth"}

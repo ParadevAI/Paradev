@@ -6,6 +6,7 @@ const SetupStepRowsContext = createContext<SetupStepRows>({
 	gitHub: false,
 	claude: false,
 	codex: false,
+	grok: false,
 });
 
 export function SetupStepRowsProvider({

@@ -11630,6 +11630,9 @@ msgstr "已安装 · 使用你的 ChatGPT 账号登录"
 msgid "Installed · sign in with your Claude account"
 msgstr "已安装 · 使用你的 Claude 账号登录"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "已安装 · 使用你的 Grok 账号登录"
+
 msgid "Installed by your organization"
 msgstr "由你的组织安装"
 
@@ -15488,9 +15491,6 @@ msgstr "打开 ChatGPT 设置"
 msgid "Open ChatGPT to sign in"
 msgstr "打开 ChatGPT 登录"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "以聊天形式打开 Claude Code、Codex、OpenCode 和 Pi 会话"
-
 msgid "Open Command Palette"
 msgstr "打开命令面板"
 
@@ -15740,6 +15740,9 @@ msgstr "打开最近使用"
 
 msgid "Open roles"
 msgstr "空缺职位"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "以聊天形式打开受支持的智能体会话"
 
 msgid "Open settings"
 msgstr "打开设置"

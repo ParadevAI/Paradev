@@ -26,6 +26,7 @@ const GITHUB_ONLY: SetupStepRows = {
 	gitHub: true,
 	claude: false,
 	codex: false,
+	grok: false,
 };
 
 const NO_LOCAL_HOST = {
@@ -201,7 +202,7 @@ export const Connected: Story = {
 
 export const NoCodingAgent: Story = {
 	parameters: {
-		rows: { git: false, gitHub: false, claude: true, codex: true },
+		rows: { git: false, gitHub: false, claude: true, codex: true, grok: true },
 		electron: {
 			"codingAgents.status": () => ({
 				installed: false,
@@ -214,7 +215,7 @@ export const NoCodingAgent: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		for (const title of ["Claude Code", "Codex"]) {
+		for (const title of ["Claude Code", "Codex", "Grok Build"]) {
 			const row = await setupRow(canvasElement, title);
 			await waitFor(() =>
 				expect(row).toHaveTextContent(

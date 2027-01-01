@@ -27,15 +27,16 @@ export function CodingAgentSetupRow({ agent }: CodingAgentSetupRowProps) {
 		{ refetchOnWindowFocus: "always" },
 	);
 	const installed = status?.installed === true;
-	const signIn = useAgentSignInState(agent, installed);
+	const signIn = useAgentSignInState(agent, status);
 	const signedIn = installed && signIn.signedIn === true;
 	const checking = installed && signIn.signedIn === null && signIn.isLoading;
 	const account = signIn.account;
 
-	const signedOutDetail =
-		agent === "claude"
-			? t`Installed · sign in with your Claude account`
-			: t`Installed · sign in with your ChatGPT account`;
+	const signedOutDetail = {
+		claude: t`Installed · sign in with your Claude account`,
+		codex: t`Installed · sign in with your ChatGPT account`,
+		grok: t`Installed · sign in with your Grok account`,
+	}[agent];
 	const detail =
 		!status || checking
 			? t`Checking…`

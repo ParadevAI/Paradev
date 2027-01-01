@@ -4,6 +4,7 @@ import type { CodingAgentId } from "../../../../constants";
 const LOGIN_ARGS: Record<CodingAgentId, string> = {
 	claude: "auth login",
 	codex: "login",
+	grok: "login",
 };
 
 /**

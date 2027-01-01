@@ -11630,6 +11630,9 @@ msgstr "설치됨 · ChatGPT 계정으로 로그인하세요"
 msgid "Installed · sign in with your Claude account"
 msgstr "설치됨 · Claude 계정으로 로그인하세요"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "설치됨 · Grok 계정으로 로그인하세요"
+
 msgid "Installed by your organization"
 msgstr "조직에서 설치함"
 
@@ -15488,9 +15491,6 @@ msgstr "ChatGPT 설정 열기"
 msgid "Open ChatGPT to sign in"
 msgstr "ChatGPT를 열어 로그인"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code, Codex, OpenCode 및 Pi 세션을 채팅으로 열기"
-
 msgid "Open Command Palette"
 msgstr "명령 팔레트 열기"
 
@@ -15740,6 +15740,9 @@ msgstr "최근 항목 열기"
 
 msgid "Open roles"
 msgstr "채용 공고"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "지원되는 에이전트의 세션을 채팅으로 열기"
 
 msgid "Open settings"
 msgstr "설정 열기"

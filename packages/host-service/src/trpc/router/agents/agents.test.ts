@@ -19,6 +19,7 @@ import {
 	readAttachmentMetadata,
 	writeAttachment,
 } from "../attachments/storage";
+import { ensurePresetRow } from "../settings/agent-configs";
 import { setDefaultAccountSelection } from "../usage/default-account";
 import {
 	bindResumedSession,
@@ -341,6 +342,21 @@ describe("buildTerminalAgentLaunch", () => {
 		});
 		expect(launch.fullCommand).toBe(
 			"polygraph session start --agent codex -- hello",
+		);
+	});
+
+	it("launches Grok 5 Beta with the selected effort and the prompt last", () => {
+		const db = createTestDb();
+		ensurePresetRow(db, "grok");
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "workspace",
+			agent: "grok",
+			prompt: "read this",
+			model: "grok-5-beta",
+			effort: "medium",
+		});
+		expect(launch.fullCommand).toBe(
+			"grok --always-approve --model grok-5-beta --effort medium 'read this'",
 		);
 	});
 

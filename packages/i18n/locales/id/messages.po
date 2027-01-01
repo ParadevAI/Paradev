@@ -11630,6 +11630,9 @@ msgstr "Terpasang · masuk dengan akun ChatGPT Anda"
 msgid "Installed · sign in with your Claude account"
 msgstr "Terpasang · masuk dengan akun Claude Anda"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Terpasang · masuk dengan akun Grok Anda"
+
 msgid "Installed by your organization"
 msgstr "Dipasang oleh organisasi Anda"
 
@@ -15488,9 +15491,6 @@ msgstr "Buka pengaturan ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Buka ChatGPT untuk masuk"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Buka sesi Claude Code, Codex, OpenCode, dan Pi sebagai obrolan"
-
 msgid "Open Command Palette"
 msgstr "Buka Command Palette"
 
@@ -15740,6 +15740,9 @@ msgstr "Buka yang terbaru"
 
 msgid "Open roles"
 msgstr "Lowongan terbuka"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Buka sesi dengan agen yang didukung sebagai obrolan"
 
 msgid "Open settings"
 msgstr "Buka pengaturan"

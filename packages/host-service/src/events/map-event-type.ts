@@ -88,6 +88,8 @@ export function mapEventType(
 	if (
 		eventType === "Stop" ||
 		eventType === "Interrupt" ||
+		eventType === "StopCancelled" ||
+		eventType === "stop_cancelled" ||
 		eventType === "stop" ||
 		eventType === "agent-turn-complete" ||
 		eventType === "AfterAgent" ||

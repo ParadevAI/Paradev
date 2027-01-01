@@ -35,7 +35,7 @@ export function ChatRecovery({
 			<TurnFailureNotice
 				{...failure}
 				label={providerLabel}
-				cloud={cloud}
+				cloud={cloud && !recovery.workspaceSignIn}
 				busy={busy}
 				onChangeModel={onChangeModel}
 				onNewChat={onNewChat}

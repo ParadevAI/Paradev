@@ -1,5 +1,8 @@
 import { isWellFormedOptionId } from "@superset/shared/agent-models";
+import { CLOUD_AGENT_IDS } from "@superset/shared/cloud-agent-launch";
 import { z } from "zod";
+
+export const automationAgentDescription = `Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or preset id. Cloud agents include ${CLOUD_AGENT_IDS.join(", ")}. For Grok, reuse a cloud workspace where you signed in.`;
 
 export const automationIdInput = z.string().uuid().describe("Automation UUID.");
 

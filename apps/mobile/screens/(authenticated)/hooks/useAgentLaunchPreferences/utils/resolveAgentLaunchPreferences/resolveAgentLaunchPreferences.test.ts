@@ -21,6 +21,17 @@ test("a saved pick is used as written", () => {
 	expect(launch.effort?.id).toBe("low");
 });
 
+test("the remembered Grok 5 pick launches in chat and terminal", () => {
+	const launch = resolveAgentLaunchPreferences({
+		presetId: "grok",
+		modelByAgent: { grok: "grok-5-beta" },
+		effortByAgent: { grok: "high" },
+	});
+	expect(launch.model).toEqual({ id: "grok-5-beta", label: "Grok 5 Beta" });
+	expect(launch.launchModel).toBe(launch.model?.id);
+	expect(launch.launchEffort).toBe("high");
+});
+
 test("a model that cannot call tools is not offered, unless it is the saved one", () => {
 	const catalog = {
 		models: [

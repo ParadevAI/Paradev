@@ -11630,6 +11630,9 @@ msgstr "Installato · accedi con il tuo account ChatGPT"
 msgid "Installed · sign in with your Claude account"
 msgstr "Installato · accedi con il tuo account Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Installato · accedi con il tuo account Grok"
+
 msgid "Installed by your organization"
 msgstr "Installato dalla tua organizzazione"
 
@@ -15488,9 +15491,6 @@ msgstr "Apri impostazioni ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Apri ChatGPT per accedere"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Apri le sessioni di Claude Code, Codex, OpenCode e Pi come chat"
-
 msgid "Open Command Palette"
 msgstr "Apri la palette dei comandi"
 
@@ -15740,6 +15740,9 @@ msgstr "Apri recenti"
 
 msgid "Open roles"
 msgstr "Posizioni aperte"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Apri le sessioni con gli agenti supportati come chat"
 
 msgid "Open settings"
 msgstr "Apri le impostazioni"

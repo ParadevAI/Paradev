@@ -1,4 +1,7 @@
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
+import {
+	isCloudAgentId,
+	signsInOnWorkspace,
+} from "@superset/shared/cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
 
 /** Cloud agents that run on Paradev credits and take no account of their own. */
@@ -21,7 +24,9 @@ export function listCloudAccountAgents(
 ): CloudAccountAgentPreset[] {
 	return HOST_AGENT_PRESETS.filter(
 		(preset) =>
-			isCloudAgentId(preset.presetId) && isAgentPresetEnabled(preset.presetId),
+			isCloudAgentId(preset.presetId) &&
+			!signsInOnWorkspace(preset.presetId) &&
+			isAgentPresetEnabled(preset.presetId),
 	).map((preset) => ({
 		id: preset.presetId,
 		label: preset.label,

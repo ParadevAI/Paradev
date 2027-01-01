@@ -41,6 +41,19 @@ function routerAccount(overrides: Partial<RouterAccount>): RouterAccount {
 const signedOut = logins({ claudeDefaultEmail: null });
 
 describe("agentSignInState", () => {
+	it("reads Grok's own login independently of the other agents", () => {
+		const accounts = [routerAccount({})];
+		for (const signedIn of [true, false, undefined]) {
+			expect(
+				agentSignInState("grok", signedOut, { accounts }, signedIn),
+			).toEqual({
+				signedIn: signedIn ?? null,
+				account: null,
+				viaRouter: false,
+			});
+		}
+	});
+
 	it("keeps Claude signed in while its access token has lapsed", () => {
 		expect(
 			agentSignInState(

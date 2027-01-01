@@ -5,6 +5,7 @@ const LOGINS: Record<string, { command: string; profileEnv?: string }> = {
 	codex: { command: "codex login", profileEnv: "CODEX_HOME" },
 	opencode: { command: "opencode auth login" },
 	agy: { command: "agy acp --login" },
+	grok: { command: "grok login", profileEnv: "GROK_HOME" },
 };
 
 /**
@@ -23,5 +24,9 @@ export function agentLoginCommand(
 		login.profileEnv && profile
 			? envOverlayPrefix({ [login.profileEnv]: profile })
 			: "";
-	return `${prefix}${login.command}`;
+	const deviceAuth =
+		binary === "grok" && env.SUPERSET_SANDBOX_WORKSPACE_ID
+			? " --device-auth"
+			: "";
+	return `${prefix}${login.command}${deviceAuth}`;
 }

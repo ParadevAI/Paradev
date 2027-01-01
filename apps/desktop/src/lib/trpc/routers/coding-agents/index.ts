@@ -1,5 +1,6 @@
 import { parseAgentVersion } from "@superset/agent-setup/agent-binary";
 import {
+	MANAGED_CODING_AGENTS,
 	type ManagedCodingAgent,
 	managedAgentBinaryPath,
 	managedCodexRootDir,
@@ -22,9 +23,10 @@ import {
 } from "./utils/detect-coding-agent";
 import { installClaudeCode } from "./utils/install-claude-code";
 import { installCodex, removeStaleStaging } from "./utils/install-codex";
+import { installGrok } from "./utils/install-grok";
 import { runProcess } from "./utils/run-process";
 
-const agentInput = z.object({ agent: z.enum(["claude", "codex"]) });
+const agentInput = z.object({ agent: z.enum(MANAGED_CODING_AGENTS) });
 
 async function readVersion(binaryPath: string): Promise<string | null> {
 	const result = await runProcess(binaryPath, ["--version"], {
@@ -53,6 +55,17 @@ async function install(
 	}
 	const fetch = (url: string, init?: RequestInit) => net.fetch(url, init);
 	const arch = await macArch();
+	if (agent === "grok") {
+		return installGrok({
+			fetch,
+			arch,
+			installedPath: managedAgentBinaryPath(agent),
+			verifySignature: (binaryPath) => isSignedByTeam(binaryPath, TEAM_IDS.xai),
+			readVersion,
+			onProgress: emit,
+			signal,
+		});
+	}
 	if (agent === "claude") {
 		return installClaudeCode({
 			fetch,

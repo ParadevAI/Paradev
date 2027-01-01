@@ -12,7 +12,10 @@ import type { ToolContext } from "../../context";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
 import { formatAutomationDate } from "./format";
-import { automationModelInput } from "./shared-inputs";
+import {
+	automationAgentDescription,
+	automationModelInput,
+} from "./shared-inputs";
 import { assertTriggersConnected } from "./trigger-connections";
 import { triggersInput } from "./triggers-input";
 
@@ -51,13 +54,7 @@ export const automationsCreate = defineOperation({
 			.min(1)
 			.max(100_000)
 			.describe("Prompt the agent runs (markdown)."),
-		agent: z
-			.string()
-			.min(1)
-			.max(200)
-			.describe(
-				"Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or presetId (e.g. 'claude', 'codex'). A cloud automation runs 'claude' or 'codex'.",
-			),
+		agent: z.string().min(1).max(200).describe(automationAgentDescription),
 		model: automationModelInput,
 		targetHostId: z
 			.string()

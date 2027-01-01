@@ -19,6 +19,31 @@ function deps(binary: AgentBinary | null, versionOutput: string) {
 }
 
 describe("detectCodingAgent", () => {
+	test.each([
+		false,
+		true,
+	])("reads Grok's signed-in flag (%s) without returning account data", async (isAuthenticated) => {
+		const found = { path: "/managed/grok", source: "paradev" } as const;
+		const status = await detectCodingAgent("grok", {
+			...deps(found, ""),
+			run: async (_command, args) => ({
+				code: 0,
+				stdout:
+					args[0] === "--version"
+						? `grok ${cliFloor("grok-acp").minVersion} (unified)`
+						: JSON.stringify({ isAuthenticated, email: "test@example.com" }),
+			}),
+		});
+		expect(status.grokSignedIn).toBe(isAuthenticated);
+		expect(status).not.toHaveProperty("email");
+	});
+
+	test("does not send whoami to an old Grok CLI", async () => {
+		const d = deps({ path: "/usr/bin/grok", source: "path" }, "grok 1.0.0");
+		expect((await detectCodingAgent("grok", d)).usable).toBe(false);
+		expect(d.calls).toEqual([["/usr/bin/grok", "--version"]]);
+	});
+
 	test("is usable only at the version host-service needs for chat", async () => {
 		const found = { path: "/opt/homebrew/bin/claude", source: "path" } as const;
 		expect(

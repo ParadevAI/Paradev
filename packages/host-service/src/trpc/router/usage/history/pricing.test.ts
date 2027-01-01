@@ -34,6 +34,19 @@ describe("matchModelRate", () => {
 		expect(rate.inputPerM).toBe(2);
 	});
 
+	test("Grok 5 Beta doubles its rates starting at 256k input tokens", () => {
+		expect(matchModelRate("grok", "grok-5-beta", 255_999)).toMatchObject({
+			inputPerM: 1,
+			outputPerM: 3,
+			approximate: false,
+		});
+		expect(matchModelRate("grok", "grok-5-beta", 256_000)).toMatchObject({
+			inputPerM: 2,
+			outputPerM: 6,
+			approximate: false,
+		});
+	});
+
 	test("prices GPT-6 models for codex and vendor-qualified harness ids", () => {
 		expect(matchModelRate("codex", "gpt-6-astra")).toMatchObject({
 			inputPerM: 10,

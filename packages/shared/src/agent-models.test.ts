@@ -9,6 +9,7 @@ import {
 	buildAgentModelEnv,
 	getAgentEffortSupport,
 	getAgentEfforts,
+	getAgentModelListing,
 	getAgentModelSupport,
 	getAgentModeSupport,
 	resolveAgentLaunchPresetId,
@@ -96,6 +97,22 @@ describe("getAgentModelSupport", () => {
 });
 
 describe("buildAgentModelArgs", () => {
+	it("launches Grok 5 Beta with a separate effort flag", () => {
+		expect(buildAgentModelArgs("grok", "grok-5-beta", "medium")).toEqual([
+			"--model",
+			"grok-5-beta",
+		]);
+		expect(getAgentEfforts("grok", "grok-5-beta").map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(buildAgentEffortArgs("grok", "medium")).toEqual([
+			"--effort",
+			"medium",
+		]);
+	});
+
 	it("builds flag + value tokens", () => {
 		expect(buildAgentModelArgs("claude", "sonnet")).toEqual([
 			"--model",
@@ -787,6 +804,40 @@ describe("resolveModel", () => {
 });
 
 describe("resolveLaunchSelection", () => {
+	it("offers Grok 5 Beta offline without overriding the agent's default", () => {
+		const selection = resolveLaunchSelection({ presetId: "grok", saved: {} });
+		expect(selection.model).toEqual({ id: "default", label: "Auto" });
+		expect(selection.launchModel).toBeNull();
+		expect(selection.launchEffort).toBeNull();
+		expect(selection.models).toContainEqual({
+			id: "grok-5-beta",
+			label: "Grok 5 Beta",
+		});
+	});
+
+	it("uses the Grok account's models when the CLI reports them", () => {
+		expect(getAgentModelListing("grok")).toEqual({
+			via: "acp",
+			args: ["agent", "stdio"],
+		});
+		const models = [{ id: "default", label: "Auto" }];
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: {},
+			catalog: { availability: "reported", models },
+		});
+		expect(selection.models).toEqual(models);
+	});
+
+	it("leaves the configured model alone after explicitly picking Auto", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: "default", effort: "high" },
+		});
+		expect(selection.launchModel).toBeNull();
+		expect(selection.launchEffort).toBeNull();
+	});
+
 	it("picks our default model and effort when nothing is saved", () => {
 		const selection = resolveLaunchSelection({ presetId: "claude", saved: {} });
 		expect(selection.model?.id).toBe("opus");

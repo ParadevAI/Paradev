@@ -386,8 +386,7 @@ export function SettingsScreen() {
 						}
 						label={t({ message: "Chat interface" })}
 						subtitle={t({
-							message:
-								"Open Claude Code, Codex, OpenCode, and Pi sessions as chats",
+							message: "Open sessions with supported agents as chats",
 						})}
 						subtitleLines={3}
 						trailing={

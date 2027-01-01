@@ -4,10 +4,8 @@ import {
 } from "renderer/routes/_authenticated/components/CodingAgentSetup";
 
 /**
- * The agent to offer an install for: Claude Code or Codex, on a chat that
- * failed, when the app's lookup finds no binary new enough for chat (the same
- * resolver and minimum version host-service checks). Only for a chat on this
- * machine, where the app can install it.
+ * Only offer an install for a failed chat on this machine. The app and
+ * host-service use the same binary resolver and minimum version.
  */
 export function missingCodingAgent({
 	agentId,

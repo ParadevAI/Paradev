@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
+import type { ChatSelections } from "@superset/chat/core";
 import { isDurableEnvelope } from "@superset/chat/protocol";
 import { FakeHarness, type FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntimeOptions } from "../../index";
@@ -8,6 +9,7 @@ import {
 	createChatCallerFactory,
 	createChatRouter,
 } from "../../router/router/router";
+import type { HarnessFactoryOptions } from "../../sessions";
 import { turn } from "../../testing/fixtures";
 import { createTestRuntime } from "../../testing/testRuntime";
 import { FAKE_HARNESS, waitFor } from "../../testing/testUtils";
@@ -23,6 +25,7 @@ const content = [
 ];
 async function failedChat({
 	terminalId,
+	selections,
 	saved = false,
 	crashed = false,
 	failStart = false,
@@ -30,6 +33,7 @@ async function failedChat({
 	onAppend,
 }: {
 	terminalId?: string;
+	selections?: ChatSelections;
 	saved?: boolean;
 	crashed?: boolean;
 	failStart?: boolean;
@@ -37,6 +41,7 @@ async function failedChat({
 	onAppend?: ChatRuntimeOptions["onAppend"];
 } = {}) {
 	const agents: FakeHarness[] = [];
+	const launches: HarnessFactoryOptions[] = [];
 	const failure: FakeHarnessScript["turns"][number] = [
 		{ kind: "turn", turn: turn("failed") },
 		{
@@ -53,7 +58,8 @@ async function failedChat({
 		harnesses: new Map([
 			[
 				FAKE_HARNESS,
-				() => {
+				(options) => {
+					launches.push(options);
 					const first = !agents.length;
 					const agent = new FakeHarness({
 						start: [
@@ -88,6 +94,7 @@ async function failedChat({
 		terminalId,
 		commandId: randomUUID(),
 		harness: FAKE_HARNESS,
+		...selections,
 	});
 	const source = runtime.live.require(sessionId);
 	await source.whenStarted();
@@ -104,8 +111,23 @@ async function failedChat({
 		cursor: runtime.journal.cursor(sessionId),
 		commandId: randomUUID(),
 	};
-	return { caller, runtime, source, input, agents };
+	return { caller, runtime, source, input, agents, launches };
 }
+
+test("signing in before a native session opens keeps the requested model, effort and mode", async () => {
+	const selections = {
+		modelId: "grok-5-beta",
+		effortId: "high",
+		modeId: "ask",
+	};
+	const { caller, runtime, input, launches } = await failedChat({ selections });
+	try {
+		expect(await caller.recoverTurn(input)).toBeTruthy();
+		expect(launches[1]).toMatchObject(selections);
+	} finally {
+		await runtime.dispose();
+	}
+});
 
 test("one recovery delivers text and attachments before retiring the source", async () => {
 	const { caller, runtime, input, agents } = await failedChat();

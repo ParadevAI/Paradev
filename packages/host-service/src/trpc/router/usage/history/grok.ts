@@ -1,17 +1,13 @@
 /**
- * Grok CLI usage. Grok's per-session transcripts (chat_history.jsonl) carry
- * no token counts — the only local record is the CLI's unified log
- * (`$GROK_HOME/logs/unified.jsonl`), whose `shell.turn.inference_done`
- * events hold per-turn token usage keyed by session id. Model, cwd, and a
- * session title come from each session's `summary.json`
- * (`$GROK_HOME/sessions/<encoded-cwd>/<sid>/summary.json`), joined by sid.
+ * Grok Build 2 stores turns in agent-host/sessions/<sid>/usage.json.
+ * Older releases log shell.turn.inference_done in logs/unified.jsonl.
  */
 
 import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { UsageLogEntry } from "./parse";
-import { entryTimestamp, forEachLine, num } from "./parse";
+import { entryTimestamp, forEachLine, num, toSessionLabel } from "./parse";
 
 export function grokHomes(): string[] {
 	const homes = new Set<string>([join(homedir(), ".grok")]);
@@ -103,11 +99,7 @@ async function indexGrokSessions(
 	return meta;
 }
 
-/**
- * Collects grok entries from one home. Returns the number of log files
- * scanned (0 or 1 per home).
- */
-export async function collectGrokEntries(
+async function collectLegacyEntries(
 	home: string,
 	cutoffMs: number,
 	out: UsageLogEntry[],
@@ -176,4 +168,79 @@ export async function collectGrokEntries(
 		out.push(entry);
 	}
 	return 1;
+}
+
+interface GrokTurn {
+	endedAt?: string;
+	inputTokens?: number;
+	outputTokens?: number;
+	cachedReadTokens?: number;
+	cacheCreationTokens?: number;
+	reasoningTokens?: number;
+	totalTokens?: number;
+}
+
+async function readJson<T>(path: string): Promise<T | undefined> {
+	try {
+		return JSON.parse(await readFile(path, "utf8"));
+	} catch {
+		return undefined;
+	}
+}
+
+export async function collectGrokEntries(
+	home: string,
+	cutoffMs: number,
+	out: UsageLogEntry[],
+	sessionLabels?: Map<string, string>,
+): Promise<number> {
+	let scanned = await collectLegacyEntries(home, cutoffMs, out, sessionLabels);
+	const root = join(home, "agent-host", "sessions");
+	const sessions = await readdir(root, { withFileTypes: true }).catch(() => []);
+	for (const session of sessions.slice(0, MAX_SESSION_DIRS)) {
+		if (!session.isDirectory()) continue;
+		const dir = join(root, session.name);
+		const path = join(dir, "usage.json");
+		const file = await stat(path).catch(() => null);
+		if (!file?.isFile() || file.mtimeMs < cutoffMs) continue;
+		scanned++;
+		const usage = await readJson<{ turns?: GrokTurn[] }>(path);
+		if (!Array.isArray(usage?.turns)) continue;
+		const [meta, model] = await Promise.all([
+			readJson<{ workspacePaths?: string[]; title?: string }>(
+				join(dir, "meta.json"),
+			),
+			readFile(join(dir, "grok-session-model"), "utf8").catch(() => ""),
+		]);
+		const cwd = meta?.workspacePaths?.[0];
+		const label = toSessionLabel(meta?.title);
+		for (const turn of usage.turns) {
+			if (!turn) continue;
+			const timestampMs = entryTimestamp(turn.endedAt, file.mtimeMs);
+			if (timestampMs < cutoffMs) continue;
+			const input = num(turn.inputTokens);
+			const output = num(turn.outputTokens);
+			const cached = num(turn.cachedReadTokens);
+			const created = num(turn.cacheCreationTokens);
+			if (input + output + cached + created === 0) continue;
+			const inputIncludesCache = num(turn.totalTokens) === input + output;
+			out.push({
+				agent: "grok",
+				sessionId: session.name,
+				model: model.trim() || "unknown",
+				cwd: typeof cwd === "string" ? cwd : null,
+				timestampMs,
+				uncachedInput: inputIncludesCache
+					? Math.max(0, input - cached - created)
+					: input,
+				cachedInput: cached,
+				cacheWrite5m: created,
+				cacheWrite1h: 0,
+				output,
+				reasoningOutput: num(turn.reasoningTokens),
+			});
+			if (label) sessionLabels?.set(session.name, label);
+		}
+	}
+	return scanned;
 }

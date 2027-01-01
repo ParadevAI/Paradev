@@ -8757,6 +8757,31 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("shows Grok's descending effort levels from low to high on the slider", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			{
+				...EFFORT_OPTION,
+				id: "reasoning_effort",
+				options: ["xhigh", "high", "medium", "low"].map((value) => ({
+					value,
+					name: value,
+				})),
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const effort = sessionsOf(events).pop()?.configOptions?.[0];
+		expect(effort?.options.map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+		]);
+		expect(effort?.currentValue).toBe("high");
+		await adapter.dispose();
+	});
+
 	it("sets an option and shows the new value before the agent answers", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;

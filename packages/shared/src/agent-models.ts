@@ -226,6 +226,15 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		],
 	},
 	{
+		presetId: "grok",
+		defaultModel: "default",
+		modelFlag: "--model",
+		models: [
+			{ id: "default", label: "Auto" },
+			{ id: "grok-5-beta", label: "Grok 5 Beta" },
+		],
+	},
+	{
 		presetId: "copilot",
 		defaultModel: "auto",
 		modelFlag: "--model",
@@ -628,6 +637,8 @@ const AGY_EFFORT_MODELS = [
 	"gemini-3.8-flash",
 ] as const;
 
+const GROK_EFFORT_MODELS = ["grok-5-beta"] as const;
+
 const PI_THINKING_LEVELS: AgentModelOption[] = [
 	{ id: "off", label: "Off" },
 	{ id: "minimal", label: "Minimal" },
@@ -743,6 +754,17 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 				label: "xHigh",
 				models: ["gemini-4-neon", "gemini-4-hydrogen"],
 			},
+		],
+	},
+	{
+		presetId: "grok",
+		effortFlag: "--effort",
+		requiresModel: true,
+		// Grok Build's fallback menu ends at xhigh. Grok 5 Beta offers max instead.
+		efforts: [
+			{ id: "low", label: "Low", models: GROK_EFFORT_MODELS },
+			{ id: "medium", label: "Medium", models: GROK_EFFORT_MODELS },
+			{ id: "high", label: "High", models: GROK_EFFORT_MODELS },
 		],
 	},
 	{
@@ -907,6 +929,7 @@ export const AGENT_MODEL_LISTINGS = {
 	opencode: { via: "acp", args: ["acp"] },
 	"cursor-agent": { via: "cli", args: ["--list-models"] },
 	agy: { via: "cli", args: ["models"] },
+	grok: { via: "acp", args: ["agent", "stdio"] },
 } as const satisfies Record<string, AgentModelListing>;
 
 type ListingPresetId = keyof typeof AGENT_MODEL_LISTINGS;
@@ -1056,7 +1079,11 @@ export function resolveLaunchSelection({
 		efforts.find((option) => option.id === saved.effort) ??
 		efforts.find((option) => option.id === DEFAULT_EFFORT_ID) ??
 		null;
-	const named = Boolean(saved.model) || catalog?.availability === "reported";
+	const agentDefault =
+		support?.defaultModel === "default" && model?.id === support.defaultModel;
+	const named =
+		!agentDefault &&
+		(Boolean(saved.model) || catalog?.availability === "reported");
 	return {
 		models,
 		model,

@@ -20,6 +20,7 @@ describe("cloud agent launch", () => {
 		["pdev", true],
 		["codex", true],
 		["agy", true],
+		["grok", true],
 		["opencode", false],
 		[undefined, false],
 	] as const)("chat support for %s is %s", (agent, supported) => {
@@ -98,13 +99,22 @@ describe("cloud agent launch", () => {
 		expect(readCloudAgentLaunch(env)?.attachmentFileIds).toEqual([fileId]);
 	});
 
-	it("reaches the box as a chat", () => {
-		const env = cloudAgentLaunchToEnv({
-			agent: "claude",
+	it.each([
+		"chat",
+		"terminal",
+	])("sends the Grok model and effort to a %s launch", (surface) => {
+		const launch = cloudAgentLaunchSchema.parse({
+			agent: "grok",
+			model: "grok-5-beta",
+			effort: "high",
 			prompt: "fix the bug",
-			surface: "chat",
+			surface,
 		});
-		expect(readCloudAgentLaunch(env)?.surface).toBe("chat");
+		const received = readCloudAgentLaunch(cloudAgentLaunchToEnv(launch));
+		expect({
+			...received,
+			surface: received?.surface ?? "terminal",
+		}).toMatchObject(launch);
 	});
 
 	it("reaches the box and the describer with the chosen terminal id", async () => {

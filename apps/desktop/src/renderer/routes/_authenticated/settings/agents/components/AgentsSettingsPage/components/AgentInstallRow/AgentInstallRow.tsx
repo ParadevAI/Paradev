@@ -29,10 +29,7 @@ export function AgentInstallRow({ agent }: AgentInstallRowProps) {
 	);
 	const data = status.data;
 	const installed = data?.installed === true;
-	const { signedIn, account, viaRouter } = useAgentSignInState(
-		agent,
-		installed,
-	);
+	const { signedIn, account, viaRouter } = useAgentSignInState(agent, data);
 	const ownedByApp = data?.source === "paradev";
 
 	const needsAction =

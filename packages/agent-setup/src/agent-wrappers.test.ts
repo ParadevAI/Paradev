@@ -2915,6 +2915,9 @@ describe("grok wrapper", () => {
 	it("stamps the agent id and forwards arguments to the real binary", () => {
 		const script = getGrokWrapperScript();
 		expect(script).toContain('export SUPERSET_AGENT_ID="grok"');
+		expect(script).toContain(
+			path.join(TEST_SUPERSET_HOME_DIR, "agents", "bin", "grok"),
+		);
 		expect(script).toContain('exec "$REAL_BIN" "$@"');
 	});
 });
@@ -2931,6 +2934,7 @@ describe("grok hooks json", () => {
 			"PostToolUseFailure",
 			"Stop",
 			"StopFailure",
+			"StopCancelled",
 			"Notification",
 		]);
 		expect(events).not.toContain("PreToolUse");

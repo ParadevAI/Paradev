@@ -16,6 +16,7 @@ import {
 	isManagedAgent,
 	MANAGED_AGENTS,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { CODING_AGENT_IDS } from "renderer/routes/_authenticated/components/CodingAgentSetup";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
@@ -150,8 +151,9 @@ export function AgentsSettingsPage({
 			</section>
 
 			<section className="space-y-4">
-				<AgentInstallRow agent="claude" />
-				<AgentInstallRow agent="codex" />
+				{CODING_AGENT_IDS.map((agent) => (
+					<AgentInstallRow key={agent} agent={agent} />
+				))}
 			</section>
 		</div>
 	);

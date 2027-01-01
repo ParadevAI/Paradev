@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { resolveLaunchSelection } from "@superset/shared/agent-models";
 import { launchConfigOptions } from "./launchConfigOptions";
 
 const labels = {
@@ -10,6 +11,22 @@ const labels = {
 };
 
 describe("launchConfigOptions", () => {
+	test("the Grok 5 Beta picker and launch use the same model and effort", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: "grok-5-beta", effort: "medium" },
+		});
+		const [model, effort] = launchConfigOptions(selection, labels);
+		expect(model?.options).toContainEqual({
+			id: "grok-5-beta",
+			label: "Grok 5 Beta",
+		});
+		expect(model?.currentValue).toBe("grok-5-beta");
+		expect(selection.launchModel).toBe("grok-5-beta");
+		expect(effort?.currentValue).toBe("medium");
+		expect(selection.launchEffort).toBe("medium");
+	});
+
 	test("maps the selection onto the picker's categories, with no default entry", () => {
 		const opus = { id: "opus", label: "Opus" };
 		const high = { id: "high", label: "High" };

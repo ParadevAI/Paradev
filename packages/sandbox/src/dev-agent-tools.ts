@@ -46,6 +46,7 @@ const result = await tools.publishAgentToolsDrive({
 	region,
 	bundleSha,
 	assets,
+	tools: tools.AGENT_TOOLS.filter(({ name }) => assets[name]),
 });
 for (const line of tools.describeAgentToolsPublish(
 	[{ region, result }],
