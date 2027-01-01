@@ -702,8 +702,15 @@ const runtimeJs = /* js */ `
 	term.onTitleChange(function (title) {
 		post({ type: "control", message: { type: "title", title: title } });
 	});
+	// iOS resizes the WebView on each keyboard animation frame. A fit that
+	// changes the grid also makes the remote program redraw via SIGWINCH.
+	var RESIZE_SETTLE_MS = 100;
+	var fitTimer = null;
 	window.addEventListener("resize", function () {
-		fit.fit();
+		clearTimeout(fitTimer);
+		fitTimer = setTimeout(function () {
+			fit.fit();
+		}, RESIZE_SETTLE_MS);
 	});
 
 	function onBridgeMessage(event) {
