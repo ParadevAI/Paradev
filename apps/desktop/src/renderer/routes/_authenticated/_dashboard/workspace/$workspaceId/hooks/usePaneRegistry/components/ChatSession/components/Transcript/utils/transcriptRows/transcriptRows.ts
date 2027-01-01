@@ -1,7 +1,7 @@
 import {
 	continuationKind,
 	type InputState,
-	isAfterTarget,
+	isTitleAbove,
 	type OutboxEntry,
 	pendingInput,
 	stoppedByUser,
@@ -53,7 +53,7 @@ export type TranscriptRow =
 			/** Slugs an agent message leaves to the earlier message that shows them. */
 			pagesShownEarlier?: string;
 			/** An approval whose target tool call is the row right above it. */
-			afterTarget?: boolean;
+			titleAbove?: boolean;
 			/** A tool call that no turn or message of the user came after, so its card can still continue the chat. */
 			latest?: boolean;
 	  }
@@ -219,7 +219,7 @@ export function transcriptRows(
 			const pages = links.fromTools.get(item.id);
 			const pagesShownEarlier = links.shownEarlier.get(item.id);
 			const above = groupStart ? undefined : rows.at(-1);
-			const afterTarget = isAfterTarget(
+			const titleAbove = isTitleAbove(
 				item,
 				above?.kind === "item"
 					? above.item
@@ -234,7 +234,7 @@ export function transcriptRows(
 				item,
 				...(pages ? { pages } : {}),
 				...(pagesShownEarlier ? { pagesShownEarlier } : {}),
-				...(afterTarget ? { afterTarget } : {}),
+				...(titleAbove ? { titleAbove } : {}),
 				...(latest ? { latest } : {}),
 			});
 			if (item.kind === "agent_message") lastReplyAt = rows.length - 1;

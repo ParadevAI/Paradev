@@ -22,7 +22,7 @@ export type ItemRowProps = {
 	childItems?: readonly Item[] | undefined;
 	approvalTarget?: Item | undefined;
 	asker?: string | undefined;
-	afterTarget?: boolean;
+	titleAbove?: boolean;
 	text: string;
 	harness: string | undefined;
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
@@ -33,7 +33,7 @@ export type ItemRowProps = {
 };
 
 export const ItemRow = memo(function ItemRow({
-	afterTarget = false,
+	titleAbove = false,
 	approvalTarget,
 	asker,
 	childItems,
@@ -108,7 +108,7 @@ export const ItemRow = memo(function ItemRow({
 		case "approval_request":
 			return (
 				<ApprovalRow
-					afterTarget={afterTarget}
+					titleAbove={titleAbove}
 					asker={asker}
 					item={item}
 					onRespond={onRespond}

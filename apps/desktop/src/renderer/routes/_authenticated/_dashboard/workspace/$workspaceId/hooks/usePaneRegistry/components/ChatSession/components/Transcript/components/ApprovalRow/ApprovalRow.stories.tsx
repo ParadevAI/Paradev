@@ -320,9 +320,9 @@ export const AnsweredWithoutDecision: Story = {
 	args: { item: approval({ status: "answered" }) },
 };
 
-export const AnsweredAfterTarget: Story = {
+export const AnsweredTitleAbove: Story = {
 	args: {
-		afterTarget: true,
+		titleAbove: true,
 		item: approval({ status: "answered", decision: { type: "accept" } }),
 	},
 };
@@ -331,8 +331,8 @@ export const Expired: Story = {
 	args: { item: approval({ status: "stale" }) },
 };
 
-export const ExpiredAfterTarget: Story = {
-	args: { afterTarget: true, item: approval({ status: "stale" }) },
+export const ExpiredTitleAbove: Story = {
+	args: { titleAbove: true, item: approval({ status: "stale" }) },
 };
 
 export const LinkPending: Story = {

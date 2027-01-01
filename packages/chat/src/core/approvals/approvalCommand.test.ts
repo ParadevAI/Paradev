@@ -3,6 +3,7 @@ import type { ApprovalRequest, ToolCall } from "../../protocol/items";
 import {
 	approvalCommand,
 	approvalDetail,
+	approvalDetailKind,
 	detailBesideCommand,
 	titleBesideCommand,
 } from "./approvalCommand";
@@ -87,4 +88,18 @@ test("shows the diff of the call when the request has no detail of its own", () 
 	expect(approvalDetail({ ...approval, detail: [] }, edit)).toEqual([diff]);
 	expect(approvalDetail({ ...approval, detail: own }, edit)).toEqual(own);
 	expect(approvalDetail(approval, undefined)).toBeUndefined();
+});
+
+test("calls a detail with a diff changes, and any other detail details", () => {
+	const note = { type: "text", text: "Raise the retries" } as const;
+	const diff = {
+		type: "diff",
+		path: "config.json",
+		oldText: "1",
+		newText: "3",
+	} as const;
+	expect(approvalDetailKind([note, diff])).toBe("changes");
+	expect(approvalDetailKind([note])).toBe("details");
+	expect(approvalDetailKind([])).toBeUndefined();
+	expect(approvalDetailKind(undefined)).toBeUndefined();
 });

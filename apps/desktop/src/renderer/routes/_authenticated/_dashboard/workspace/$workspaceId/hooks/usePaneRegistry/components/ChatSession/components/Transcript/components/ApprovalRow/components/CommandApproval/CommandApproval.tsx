@@ -31,8 +31,7 @@ export function CommandApproval({
 	const detailId = useId();
 	const description = titleBesideCommand(item, command);
 	const detail = detailBesideCommand(item, command);
-	const { preview, deletion } = commandPreview(command, item.reason);
-	const canExpand = preview !== command || !!deletion;
+	const { preview, canExpand, deletion } = commandPreview(command, item.reason);
 	const reason = deletion
 		? t({
 				message:

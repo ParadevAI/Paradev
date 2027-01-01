@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	approvalCommand,
 	approvalDetail,
+	approvalDetailKind,
 	approvalOutcome,
 	isUnrestrictedMode,
 	shellCall,
@@ -29,13 +30,13 @@ import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 
 export function ApprovalRow({
-	afterTarget = false,
+	titleAbove = false,
 	asker,
 	item,
 	onRespond,
 	target,
 }: {
-	afterTarget?: boolean;
+	titleAbove?: boolean;
 	asker?: string | undefined;
 	item: ApprovalRequest;
 	onRespond: (approvalId: string, decision: Decision) => void;
@@ -67,7 +68,7 @@ export function ApprovalRow({
 	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
 	const detail = approvalDetail(item, target) ?? [];
-	const hasDetail = detail.length > 0;
+	const detailKind = approvalDetailKind(detail);
 	const actions = (
 		<OptionButtons command={!!command} item={item} onRespond={onRespond} />
 	);
@@ -75,7 +76,7 @@ export function ApprovalRow({
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
 		<LinkCard
-			afterTarget={afterTarget}
+			titleAbove={titleAbove}
 			item={item}
 			onRespond={onRespond}
 			url={item.link.url}
@@ -95,7 +96,7 @@ export function ApprovalRow({
 				"flex flex-col gap-2.5",
 				pending
 					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
-					: afterTarget
+					: titleAbove
 						? "px-1 py-0.5"
 						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
 			)}
@@ -112,14 +113,14 @@ export function ApprovalRow({
 						<Trans>Allow this action?</Trans>
 					</span>
 				) : (
-					!afterTarget && (
+					!titleAbove && (
 						<span className="min-w-0 flex-1 truncate text-muted-foreground">
 							{item.title}
 						</span>
 					)
 				)}
 				{item.status === "stale" && (
-					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
+					<Badge className={cn(!titleAbove && "ml-auto")} variant="outline">
 						{outcome}
 					</Badge>
 				)}
@@ -127,7 +128,7 @@ export function ApprovalRow({
 					<Badge
 						className={cn(
 							"min-w-0 max-w-[50%] shrink",
-							!afterTarget && "ml-auto",
+							!titleAbove && "ml-auto",
 						)}
 						title={outcome}
 						variant="secondary"
@@ -149,7 +150,7 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && hasDetail && (
+			{pending && detailKind && (
 				<button
 					type="button"
 					className="group flex items-center gap-1 self-start rounded py-1 text-[13px] text-muted-foreground hover:text-foreground"
@@ -158,14 +159,14 @@ export function ApprovalRow({
 					onClick={() => setExpanded(!expanded)}
 				>
 					<ChevronRight className="size-3.5 group-aria-expanded:rotate-90" />
-					{detail.some((entry) => entry.type === "diff") ? (
+					{detailKind === "changes" ? (
 						<Trans>Changes</Trans>
 					) : (
 						<Trans>Details</Trans>
 					)}
 				</button>
 			)}
-			{pending && hasDetail && expanded && (
+			{pending && detailKind && expanded && (
 				<div id={detailId} className="max-h-96 min-w-0 overflow-y-auto">
 					<ToolContentList itemId={item.id} items={detail} />
 				</div>
