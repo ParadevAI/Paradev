@@ -54,8 +54,11 @@ function writeFixture({
 }
 
 describe("collectGrokEntries", () => {
-	test("marks a long-context price inferred from multiple calls as approximate", async () => {
-		const root = join(home, "multi-call");
+	test.each([
+		["multiple calls", 3, 2],
+		["missing call counts", undefined, undefined],
+	] as const)("uses an approximate base rate for a large turn with %s", async (name, turnCalls, modelCalls) => {
+		const root = join(home, name);
 		const dir = join(root, "agent-host", "sessions", "long");
 		mkdirSync(dir, { recursive: true });
 		writeFileSync(
@@ -63,9 +66,9 @@ describe("collectGrokEntries", () => {
 			JSON.stringify({
 				turns: [
 					{
-						modelCalls: 3,
+						modelCalls: turnCalls,
 						modelUsage: {
-							"grok-4.7": { inputTokens: 210_000, modelCalls: 2 },
+							"grok-4.7": { inputTokens: 210_000, modelCalls },
 							"grok-5-beta": { inputTokens: 260_000, modelCalls: 1 },
 						},
 					},
@@ -76,8 +79,16 @@ describe("collectGrokEntries", () => {
 		await collectGrokEntries(root, 0, out);
 		expect(groupEntriesByDay(out)).toEqual(
 			expect.arrayContaining([
-				expect.objectContaining({ model: "grok-4.7", approximate: true }),
-				expect.objectContaining({ model: "grok-5-beta", approximate: false }),
+				expect.objectContaining({
+					model: "grok-4.7",
+					usdEstimate: 0.42,
+					approximate: true,
+				}),
+				expect.objectContaining({
+					model: "grok-5-beta",
+					usdEstimate: 0.52,
+					approximate: false,
+				}),
 			]),
 		);
 	});

@@ -217,7 +217,7 @@ function cheapestRate(agent: UsageAgent): ModelRate {
 }
 
 export interface MatchedRate extends ModelRate {
-	/** A fallback model rate or a context tier inferred from multiple calls. */
+	/** A fallback model rate or an unknown per-request context tier. */
 	approximate: boolean;
 }
 
@@ -251,7 +251,9 @@ export function matchModelRate(
 	if (best) {
 		const { longContext, longContextThreshold = 200_000 } = best.rate;
 		if (longContext && promptTokens > longContextThreshold) {
-			return { ...longContext, approximate: modelCalls > 1 };
+			// A turn total cannot tell us which individual requests reached the tier.
+			if (modelCalls !== 1) return { ...best.rate, approximate: true };
+			return { ...longContext, approximate: false };
 		}
 		return { ...best.rate, approximate: false };
 	}
