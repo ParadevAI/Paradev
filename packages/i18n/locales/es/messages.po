@@ -6711,9 +6711,6 @@ msgstr "No se pudo resolver este comentario"
 msgid "Could not restart the host service"
 msgstr "No se pudo reiniciar el servicio de host"
 
-msgid "Could not restart the workspace"
-msgstr "No se pudo reiniciar el espacio de trabajo"
-
 msgid "Could not resume"
 msgstr "No se pudo reanudar"
 
@@ -18748,9 +18745,6 @@ msgstr "Reapilar"
 msgid "Restart"
 msgstr "Reiniciar"
 
-msgid "Restart {name}?"
-msgstr "¿Reiniciar {name}?"
-
 msgid "Restart all terminals?"
 msgstr "¿Reiniciar todas las terminales?"
 
@@ -23194,9 +23188,6 @@ msgstr "Este directorio no existe. El script de terminal usará la raíz del esp
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Este correo ya está registrado con otro método de inicio de sesión y el proveedor no lo confirmó como verificado. Inicia sesión con el método que usaste antes."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Esto cierra todas las terminales y los agentes del espacio de trabajo."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Este entorno bloquea el plugin. Revisa la configuración del entorno."

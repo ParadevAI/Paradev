@@ -6711,9 +6711,6 @@ msgstr "无法解决此评论"
 msgid "Could not restart the host service"
 msgstr "无法重启主机服务"
 
-msgid "Could not restart the workspace"
-msgstr "无法重启工作区"
-
 msgid "Could not resume"
 msgstr "无法继续"
 
@@ -18748,9 +18745,6 @@ msgstr "重建堆栈"
 msgid "Restart"
 msgstr "重启"
 
-msgid "Restart {name}?"
-msgstr "重启 {name}？"
-
 msgid "Restart all terminals?"
 msgstr "重启所有终端？"
 
@@ -23194,9 +23188,6 @@ msgstr "此目录不存在。终端脚本将回退到工作区根目录。"
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此邮箱已通过其他登录方式注册，且提供方未将其确认为已验证。请使用你之前使用的方式登录。"
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "这会结束工作区中的所有终端和智能体。"
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "此环境已阻止使用此插件。请检查环境设置。"

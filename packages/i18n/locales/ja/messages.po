@@ -6711,9 +6711,6 @@ msgstr "このコメントを解決できませんでした"
 msgid "Could not restart the host service"
 msgstr "ホストサービスを再起動できませんでした"
 
-msgid "Could not restart the workspace"
-msgstr "ワークスペースを再起動できませんでした"
-
 msgid "Could not resume"
 msgstr "再開できませんでした"
 
@@ -18748,9 +18745,6 @@ msgstr "リスタック"
 msgid "Restart"
 msgstr "再起動"
 
-msgid "Restart {name}?"
-msgstr "{name} を再起動しますか?"
-
 msgid "Restart all terminals?"
 msgstr "すべてのターミナルを再起動しますか?"
 
@@ -23194,9 +23188,6 @@ msgstr "このディレクトリは存在しません。ターミナルスクリ
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "このメールアドレスは別のサインイン方法で既に登録されており、プロバイダーが確認済みとして認証しませんでした。以前使用した方法でサインインしてください。"
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "ワークスペース内のすべてのターミナルとエージェントが終了します。"
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "この環境ではこのプラグインがブロックされています。環境設定を確認してください。"

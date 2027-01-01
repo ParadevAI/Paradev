@@ -6711,9 +6711,6 @@ msgstr "Deze reactie kon niet worden opgelost"
 msgid "Could not restart the host service"
 msgstr "Kon de hostservice niet opnieuw starten"
 
-msgid "Could not restart the workspace"
-msgstr "De werkruimte kon niet worden herstart"
-
 msgid "Could not resume"
 msgstr "Kan niet hervatten"
 
@@ -18748,9 +18745,6 @@ msgstr "Restacken"
 msgid "Restart"
 msgstr "Opnieuw starten"
 
-msgid "Restart {name}?"
-msgstr "{name} herstarten?"
-
 msgid "Restart all terminals?"
 msgstr "Alle terminals herstarten?"
 
@@ -23194,9 +23188,6 @@ msgstr "Deze map bestaat niet. Het terminalscript valt terug op de root van de w
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Dit e-mailadres is al geregistreerd met een andere inlogmethode en de provider heeft het niet als geverifieerd bevestigd. Log in met de methode die je eerder gebruikte."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Dit beëindigt alle terminals en agents in de werkruimte."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Deze omgeving blokkeert deze plug-in. Controleer de omgevingsinstellingen."

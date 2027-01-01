@@ -6711,9 +6711,6 @@ msgstr "Bu yorum çözülemedi"
 msgid "Could not restart the host service"
 msgstr "Ana makine hizmeti yeniden başlatılamadı"
 
-msgid "Could not restart the workspace"
-msgstr "Çalışma alanı yeniden başlatılamadı"
-
 msgid "Could not resume"
 msgstr "Devam ettirilemedi"
 
@@ -18748,9 +18745,6 @@ msgstr "Yeniden yığ"
 msgid "Restart"
 msgstr "Yeniden başlat"
 
-msgid "Restart {name}?"
-msgstr "{name} yeniden başlatılsın mı?"
-
 msgid "Restart all terminals?"
 msgstr "Tüm terminaller yeniden başlatılsın mı?"
 
@@ -23194,9 +23188,6 @@ msgstr "Bu dizin mevcut değil. Terminal betiği çalışma alanı köküne geri
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Bu e-posta zaten başka bir oturum açma yöntemiyle kayıtlı ve sağlayıcı bunu doğrulanmış olarak onaylamadı. Daha önce kullandığınız yöntemle oturum açın."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Bu işlem çalışma alanındaki tüm terminalleri ve ajanları sonlandırır."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Bu ortam eklentiyi engelliyor. Ortam ayarlarını kontrol edin."

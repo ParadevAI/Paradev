@@ -6711,9 +6711,6 @@ msgstr "Could not resolve this comment"
 msgid "Could not restart the host service"
 msgstr "Could not restart the host service"
 
-msgid "Could not restart the workspace"
-msgstr "Could not restart the workspace"
-
 msgid "Could not resume"
 msgstr "Could not resume"
 
@@ -18748,9 +18745,6 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Restart"
 
-msgid "Restart {name}?"
-msgstr "Restart {name}?"
-
 msgid "Restart all terminals?"
 msgstr "Restart all terminals?"
 
@@ -23194,9 +23188,6 @@ msgstr "This directory does not exist. The terminal script will fall back to the
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "This ends every terminal and agent in the workspace."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "This environment blocks this plugin. Check the environment settings."

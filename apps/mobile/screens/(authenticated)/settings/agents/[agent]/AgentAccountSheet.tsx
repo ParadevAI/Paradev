@@ -1,13 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isManualSignIn } from "@superset/shared/agent-credentials";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { SANDBOX_WAKE_QUERY_KEY } from "@/hooks/useSandboxAccess";
 import { errorCopy } from "@/lib/errors";
 import { HeaderToolbar } from "@/lib/navigation";
 import { openUrl } from "@/lib/open-url";
@@ -30,7 +29,6 @@ import { isMissedCheck } from "./utils/isMissedCheck";
 export function AgentAccountSheet() {
 	const { t } = useLingui();
 	const router = useRouter();
-	const queryClient = useQueryClient();
 	const { agent: agentId, workspace: workspaceId } = useLocalSearchParams<{
 		agent: string;
 		workspace?: string;
@@ -91,26 +89,6 @@ export function AgentAccountSheet() {
 			),
 	});
 
-	const restart = useMutation({
-		mutationFn: (id: string) =>
-			apiClient.cloudWorkspace.restart.mutate(
-				{ id },
-				{ context: { skipBatch: true } },
-			),
-		networkMode: "always",
-		onSuccess: (_, id) => {
-			signIn.restarted(id);
-			return queryClient.invalidateQueries({
-				queryKey: [...SANDBOX_WAKE_QUERY_KEY, id],
-			});
-		},
-		onError: (cause) =>
-			Alert.alert(
-				t({ message: "Could not restart the workspace" }),
-				errorCopy(cause),
-			),
-	});
-
 	if (!agent) return null;
 	const agentLabel = agent.label;
 
@@ -126,20 +104,6 @@ export function AgentAccountSheet() {
 					style: "destructive",
 					text: t({ message: "Remove" }),
 					onPress: () => remove.mutate(agent.id),
-				},
-			],
-		);
-
-	const confirmRestart = ({ id, name }: { id: string; name: string }) =>
-		Alert.alert(
-			t({ message: `Restart ${name}?` }),
-			t({ message: "This ends every terminal and agent in the workspace." }),
-			[
-				{ style: "cancel", text: t({ message: "Cancel" }) },
-				{
-					style: "destructive",
-					text: t({ message: "Restart" }),
-					onPress: () => restart.mutate(id),
 				},
 			],
 		);
@@ -245,11 +209,8 @@ export function AgentAccountSheet() {
 					{signIn.offersRestart && running.length > 0 ? (
 						<RestartWorkspaces
 							workspaces={running}
-							restartingId={
-								restart.isPending ? (restart.variables ?? null) : null
-							}
 							restartedIds={signIn.restartedIds}
-							onRestart={confirmRestart}
+							onRestarted={signIn.restarted}
 						/>
 					) : null}
 				</>

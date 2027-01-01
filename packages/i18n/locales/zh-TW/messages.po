@@ -6711,9 +6711,6 @@ msgstr "無法解決此留言"
 msgid "Could not restart the host service"
 msgstr "無法重新啟動主機服務"
 
-msgid "Could not restart the workspace"
-msgstr "無法重新啟動工作區"
-
 msgid "Could not resume"
 msgstr "無法繼續"
 
@@ -18748,9 +18745,6 @@ msgstr "重建堆疊"
 msgid "Restart"
 msgstr "重啟"
 
-msgid "Restart {name}?"
-msgstr "重新啟動 {name}？"
-
 msgid "Restart all terminals?"
 msgstr "重啟所有終端？"
 
@@ -23194,9 +23188,6 @@ msgstr "此目錄不存在。終端指令碼將回退到工作區根目錄。"
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "此電子郵件已透過其他登入方式註冊，且提供者未將其確認為已驗證。請使用你先前使用的方式登入。"
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "這會結束工作區中的所有終端機和代理程式。"
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "此環境封鎖了此外掛程式。請檢查環境設定。"

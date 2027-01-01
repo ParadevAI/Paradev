@@ -6711,9 +6711,6 @@ msgstr "Nie udało się rozwiązać tego komentarza"
 msgid "Could not restart the host service"
 msgstr "Nie udało się ponownie uruchomić usługi hosta"
 
-msgid "Could not restart the workspace"
-msgstr "Nie udało się ponownie uruchomić obszaru roboczego"
-
 msgid "Could not resume"
 msgstr "Nie udało się wznowić"
 
@@ -18748,9 +18745,6 @@ msgstr "Przebuduj stos"
 msgid "Restart"
 msgstr "Uruchom ponownie"
 
-msgid "Restart {name}?"
-msgstr "Uruchomić ponownie {name}?"
-
 msgid "Restart all terminals?"
 msgstr "Zrestartować wszystkie terminale?"
 
@@ -23194,9 +23188,6 @@ msgstr "Ten katalog nie istnieje. Skrypt terminala użyje katalogu głównego ob
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Ten e-mail jest już zarejestrowany inną metodą logowania, a dostawca nie potwierdził go jako zweryfikowanego. Zaloguj się metodą używaną wcześniej."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Spowoduje to zakończenie wszystkich terminali i agentów w obszarze roboczym."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "To środowisko blokuje tę wtyczkę. Sprawdź ustawienia środowiska."

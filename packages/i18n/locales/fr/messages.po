@@ -6711,9 +6711,6 @@ msgstr "Impossible de résoudre ce commentaire"
 msgid "Could not restart the host service"
 msgstr "Impossible de redémarrer le service d'hôte"
 
-msgid "Could not restart the workspace"
-msgstr "Impossible de redémarrer l'espace de travail"
-
 msgid "Could not resume"
 msgstr "Impossible de reprendre"
 
@@ -18748,9 +18745,6 @@ msgstr "Réempiler"
 msgid "Restart"
 msgstr "Redémarrer"
 
-msgid "Restart {name}?"
-msgstr "Redémarrer {name} ?"
-
 msgid "Restart all terminals?"
 msgstr "Redémarrer tous les terminaux ?"
 
@@ -23194,9 +23188,6 @@ msgstr "Ce répertoire n'existe pas. Le script de terminal se rabattra sur la ra
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Cet e-mail est déjà enregistré avec une autre méthode de connexion et le fournisseur ne l'a pas confirmé comme vérifié. Connectez-vous avec la méthode utilisée précédemment."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Cela arrête tous les terminaux et agents de l'espace de travail."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Cet environnement bloque ce plugin. Vérifiez les paramètres de l’environnement."

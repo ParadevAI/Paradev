@@ -6711,9 +6711,6 @@ msgstr "Dieser Kommentar konnte nicht erledigt werden"
 msgid "Could not restart the host service"
 msgstr "Der Host-Dienst konnte nicht neu gestartet werden"
 
-msgid "Could not restart the workspace"
-msgstr "Der Arbeitsbereich konnte nicht neu gestartet werden"
-
 msgid "Could not resume"
 msgstr "Fortsetzen nicht möglich"
 
@@ -18748,9 +18745,6 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Neu starten"
 
-msgid "Restart {name}?"
-msgstr "{name} neu starten?"
-
 msgid "Restart all terminals?"
 msgstr "Alle Terminals neu starten?"
 
@@ -23194,9 +23188,6 @@ msgstr "Dieses Verzeichnis existiert nicht. Das Terminal-Skript greift auf die W
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Diese E-Mail-Adresse ist bereits mit einer anderen Anmeldemethode registriert, und der Anbieter hat sie nicht als verifiziert bestätigt. Melde dich mit der zuvor verwendeten Methode an."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Das beendet alle Terminals und Agenten im Arbeitsbereich."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Diese Umgebung blockiert das Plugin. Prüfe die Umgebungseinstellungen."

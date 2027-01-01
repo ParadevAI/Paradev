@@ -6711,9 +6711,6 @@ msgstr "Không thể giải quyết bình luận này"
 msgid "Could not restart the host service"
 msgstr "Không thể khởi động lại dịch vụ máy chủ"
 
-msgid "Could not restart the workspace"
-msgstr "Không khởi động lại được không gian làm việc"
-
 msgid "Could not resume"
 msgstr "Không thể tiếp tục"
 
@@ -18748,9 +18745,6 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Khởi động lại"
 
-msgid "Restart {name}?"
-msgstr "Khởi động lại {name}?"
-
 msgid "Restart all terminals?"
 msgstr "Khởi động lại toàn bộ terminal?"
 
@@ -23194,9 +23188,6 @@ msgstr "Thư mục này không tồn tại. Script terminal sẽ quay về thư 
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Email này đã được đăng ký bằng phương thức đăng nhập khác và nhà cung cấp chưa xác nhận email đã được xác minh. Hãy đăng nhập bằng phương thức bạn đã dùng trước đây."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Thao tác này kết thúc mọi terminal và agent trong không gian làm việc."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Môi trường này chặn plugin này. Hãy kiểm tra cài đặt môi trường."

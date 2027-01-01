@@ -6711,9 +6711,6 @@ msgstr "Не удалось закрыть этот комментарий"
 msgid "Could not restart the host service"
 msgstr "Не удалось перезапустить службу хоста"
 
-msgid "Could not restart the workspace"
-msgstr "Не удалось перезапустить рабочее пространство"
-
 msgid "Could not resume"
 msgstr "Не удалось возобновить"
 
@@ -18748,9 +18745,6 @@ msgstr "Перестроить стек"
 msgid "Restart"
 msgstr "Перезапустить"
 
-msgid "Restart {name}?"
-msgstr "Перезапустить {name}?"
-
 msgid "Restart all terminals?"
 msgstr "Перезапустить все терминалы?"
 
@@ -23194,9 +23188,6 @@ msgstr "Такой папки не существует. Скрипт терми
 
 msgid "This email is already registered with another sign-in method, and the provider did not confirm it as verified. Sign in with the method you used before."
 msgstr "Этот адрес электронной почты уже зарегистрирован с другим способом входа, и провайдер не подтвердил его как проверенный. Войдите тем способом, которым пользовались раньше."
-
-msgid "This ends every terminal and agent in the workspace."
-msgstr "Это завершит все терминалы и агентов в рабочем пространстве."
 
 msgid "This environment blocks this plugin. Check the environment settings."
 msgstr "Эта среда блокирует плагин. Проверьте настройки среды."
