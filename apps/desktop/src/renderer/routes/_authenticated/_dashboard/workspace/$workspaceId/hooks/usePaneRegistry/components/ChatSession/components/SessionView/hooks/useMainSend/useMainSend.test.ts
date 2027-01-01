@@ -68,6 +68,7 @@ test("a send cancels a question it cannot answer and steers, leaving async quest
 	expect(respondToApproval.mock.calls).toEqual([
 		["question:main", { type: "cancel" }],
 	]);
+	expect(sendPrompt).toHaveBeenCalledTimes(1);
 	expect(sendPrompt.mock.calls[0]?.[1]).toEqual({ expectedTurnId: "t1" });
 });
 

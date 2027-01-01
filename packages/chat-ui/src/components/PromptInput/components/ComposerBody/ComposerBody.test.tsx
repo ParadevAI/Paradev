@@ -223,8 +223,10 @@ test("send waits while an attached file is still uploading", () => {
 	expect(onSubmit).toHaveBeenCalledTimes(1);
 });
 
-test("send says it queues while the turn cannot take a steer", () => {
+test("send queues, and says so, while the turn cannot take a steer", () => {
+	const onSubmit = mock((_payload: { steer: boolean }) => false);
 	const props = {
+		onSubmit,
 		commands: [],
 		mentionProviders: [],
 		draft: { segments: [], attachments: [], quotes: ["line"] },
@@ -236,10 +238,15 @@ test("send says it queues while the turn cannot take a steer", () => {
 	expect(view.getByRole("button", { name: "Steer message" }).title).toBe(
 		"Steer the running turn; ⌘↩ to queue",
 	);
+	fireEvent.click(view.getByRole("button", { name: "Steer message" }));
 	view.rerender(<PromptInput {...props} queueOnly />);
-	expect(view.getByRole("button", { name: "Queue message" }).title).toBe(
-		"Queue message",
-	);
+	const queue = view.getByRole("button", { name: "Queue message" });
+	expect(queue.title).toBe("Queue message");
+	fireEvent.click(queue);
+	expect(onSubmit.mock.calls.map(([payload]) => payload.steer)).toEqual([
+		true,
+		false,
+	]);
 });
 
 test("⌘↩ on an empty composer asks to steer the queue, and plain Enter does not", async () => {

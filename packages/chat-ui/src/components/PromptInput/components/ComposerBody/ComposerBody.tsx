@@ -413,6 +413,7 @@ export function ComposerBody({
 		onStop,
 		stopOnEscape,
 		steerByDefault,
+		queueOnly,
 		onEmptyModifierSubmit,
 		onSubmit,
 		status,
@@ -428,6 +429,7 @@ export function ComposerBody({
 		onStop,
 		stopOnEscape,
 		steerByDefault,
+		queueOnly,
 		onEmptyModifierSubmit,
 		onSubmit,
 		status,
@@ -700,7 +702,9 @@ export function ComposerBody({
 	};
 
 	const submit = ({ modifier = false }: { modifier?: boolean } = {}) => {
-		const steer = modifier !== stateRef.current.steerByDefault;
+		const steer =
+			!stateRef.current.queueOnly &&
+			modifier !== stateRef.current.steerByDefault;
 		if (
 			stateRef.current.disabled ||
 			stateRef.current.pending ||
