@@ -269,7 +269,7 @@ export function createChatAgentBridge(
 			};
 			chats.set(options.sessionId, chat);
 			if (!chat.recoveryCommandId)
-				bind(chat, options.resume?.quiet ? chat.sessionId : undefined);
+				bind(chat, options.resume ? chat.sessionId : undefined);
 		},
 
 		async launching(sessionId, agent, env, command, accountKey) {

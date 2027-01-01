@@ -188,6 +188,50 @@ describe("chat activity across host restarts", () => {
 		]);
 		bridge.stopped(chat.sessionId);
 	});
+	test("paused work keeps its original result when recovery replaces the session and replays history", async () => {
+		const { store, runtime, bridge } = await restartAfter("running");
+		const at = store.list(activity)[0]?.lastEventAt;
+		expect(at).toBeGreaterThan(300);
+		await runtime.commands.closeSession({ sessionId: chat.sessionId });
+		const next = { ...chat, sessionId: "reopened" };
+		runtime.journal.open({ ...next, launchTerminalId: chat.terminalId });
+		bridge.started({
+			...next,
+			resume: { harnessSessionId: chat.harnessSessionId },
+		});
+		expect(store.list()).toMatchObject([
+			{ chatSessionId: next.sessionId, lastEventType: "Stop", lastEventAt: at },
+		]);
+		runtime.journal.append(next.sessionId, {
+			type: "turn",
+			turn: { id: "replay", status: "completed", startedAtMs: 1 },
+		});
+		runtime.journal.append(next.sessionId, {
+			type: "session",
+			session: {
+				status: "idle",
+				harness: chat.harness,
+				harnessSessionId: chat.harnessSessionId,
+			},
+		});
+		expect(readChatActivity(runtime.db)).toMatchObject([
+			{ chatSessionId: next.sessionId, lastEventAt: at },
+		]);
+		bridge.stopped(next.sessionId);
+	});
+	test("a deliberate close does not seed the next session", async () => {
+		const { runtime } = await restartAfter("idle", "failed");
+		await runtime.commands.closeSession({
+			sessionId: chat.sessionId,
+			userClosed: true,
+		});
+		runtime.journal.open({
+			...chat,
+			sessionId: "other",
+			launchTerminalId: chat.terminalId,
+		});
+		expect(readChatActivity(runtime.db)).toEqual([]);
+	});
 	test("a user interruption stays quiet", async () => {
 		const { store } = await restartAfter("idle", "interrupted");
 		expect(store.list(activity)).toEqual([]);

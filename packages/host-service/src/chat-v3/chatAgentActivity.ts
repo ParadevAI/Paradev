@@ -29,19 +29,30 @@ export function readChatActivity(
 	const bindings: TerminalAgentBinding[] = [];
 	const seen = new Set<string>();
 	for (const chat of chats) {
-		const {
-			sessionId,
-			terminalId,
-			workspaceId,
-			harness,
-			agentSessionId,
-			epoch,
-		} = chat;
+		const { sessionId, terminalId, workspaceId, harness, agentSessionId } =
+			chat;
 		if (seen.has(terminalId)) continue;
 		seen.add(terminalId);
 		const agentId = agentIdForHarness(harness);
 		if (!agentId) continue;
-		const activity = db.all<{ seq: number; ts: number; status: string }>(sql`
+		const result = lastResult(db, chat);
+		if (!result) continue;
+		bindings.push({
+			terminalId,
+			workspaceId,
+			agentId,
+			chatSessionId: sessionId,
+			agentSessionId: agentSessionId ?? undefined,
+			...result,
+		});
+	}
+	return bindings;
+}
+
+type Journal = Pick<Chat, "sessionId" | "epoch">;
+
+function lastActive(db: ChatDb, { sessionId, epoch }: Journal) {
+	return db.all<{ seq: number; ts: number; status: string }>(sql`
 			SELECT seq, ts, json_extract(event_json,'$.session.status') AS status
 			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
 				AND CASE WHEN json_valid(event_json) THEN
@@ -49,18 +60,40 @@ export function readChatActivity(
 					(status = 'awaiting_input' AND NOT coalesce(json_extract(event_json,'$.session.awaitingOptionalInput'),0))
 				END
 			ORDER BY seq DESC LIMIT 1`)[0];
-		if (!activity) continue;
-		const end =
-			activity.status === "dead"
-				? activity
-				: db.all<{ seq: number; ts: number }>(sql`
+}
+
+// A replacement may replay a conversation into a new journal without running a turn.
+function lastResult(db: ChatDb, chat: Chat) {
+	let source: Journal = chat;
+	let activity = lastActive(db, source);
+	if (!activity && chat.agentSessionId) {
+		const previous = db.all<Journal & { userClosed: number }>(sql`
+			SELECT session_id AS sessionId, epoch, closed_by_user AS userClosed
+			FROM chat_sessions_local
+			WHERE scope_id = ${chat.workspaceId} AND terminal_id = ${chat.terminalId}
+				AND harness = ${chat.harness} AND harness_session_id = ${chat.agentSessionId}
+				AND closed_at > 0
+			ORDER BY closed_at DESC, rowid DESC`);
+		for (const prior of previous) {
+			if (prior.userClosed) break;
+			source = prior;
+			activity = lastActive(db, source);
+			if (activity) break;
+		}
+	}
+	if (!activity) return;
+	const { sessionId, epoch } = source;
+	const end =
+		activity.status === "dead"
+			? activity
+			: db.all<{ seq: number; ts: number }>(sql`
 			SELECT seq, ts FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
 				AND seq > ${activity.seq} AND CASE WHEN json_valid(event_json) THEN
 					json_extract(event_json,'$.session.status') IN ('idle','awaiting_input','dead')
 				END
 			ORDER BY seq LIMIT 1`)[0];
-		if (!end) continue;
-		const turn = db.all<{ status: string; kind: string | null }>(sql`
+	if (!end) return;
+	const turn = db.all<{ status: string; kind: string | null }>(sql`
 			SELECT json_extract(event_json,'$.turn.status') AS status,
 				json_extract(event_json,'$.turn.error.kind') AS kind
 			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
@@ -70,25 +103,18 @@ export function readChatActivity(
 					OR json_extract(event_json,'$.session.status') IN ('idle','starting','dead')
 				END
 			ORDER BY seq DESC LIMIT 1`)[0];
-		if (
-			activity.status !== "dead" &&
-			turn?.status === "interrupted" &&
-			turn.kind !== "host_stopped"
-		)
-			continue;
-		bindings.push({
-			terminalId,
-			workspaceId,
-			agentId,
-			chatSessionId: sessionId,
-			agentSessionId: agentSessionId ?? undefined,
-			startedAt: activity.ts,
-			lastEventAt: end.ts,
-			lastEventType:
-				activity.status === "dead" || turn?.status === "failed"
-					? "Failed"
-					: "Stop",
-		});
-	}
-	return bindings;
+	if (
+		activity.status !== "dead" &&
+		turn?.status === "interrupted" &&
+		turn.kind !== "host_stopped"
+	)
+		return;
+	return {
+		startedAt: activity.ts,
+		lastEventAt: end.ts,
+		lastEventType:
+			activity.status === "dead" || turn?.status === "failed"
+				? "Failed"
+				: "Stop",
+	};
 }
