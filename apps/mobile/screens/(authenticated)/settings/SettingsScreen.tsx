@@ -290,6 +290,28 @@ export function SettingsScreen() {
 							onPress={() => router.push("/(authenticated)/pages")}
 						/>
 					) : null}
+					{plan ? (
+						<ListRow
+							icon={
+								<Ionicons
+									name="cube-outline"
+									size={20}
+									color={theme.mutedForeground}
+								/>
+							}
+							label={t({ message: "Environments" })}
+							trailing={
+								<Ionicons
+									name="chevron-forward"
+									size={18}
+									color={theme.mutedForeground}
+								/>
+							}
+							onPress={() =>
+								router.push("/(authenticated)/settings/environments")
+							}
+						/>
+					) : null}
 					<ListRow
 						icon={
 							<Ionicons

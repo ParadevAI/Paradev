@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { RowLink } from "@/components/RowLink";
 import type { CloudWorkspaceRow as CloudWorkspaceRowData } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspacesCacheOps } from "@/hooks/useHostWorkspaces";
+import { useIsSandboxWaking } from "@/hooks/useIsSandboxWaking";
 import { UserAvatar } from "@/screens/(authenticated)/settings/components/UserAvatar";
 import {
 	savedTab,
@@ -32,7 +33,6 @@ import {
 } from "./components/CloudStateGlyph";
 import { CloudWorkspaceRowMenu } from "./components/CloudWorkspaceRowMenu";
 import { UnarchiveButton } from "./components/UnarchiveButton";
-import { useIsSandboxWaking } from "./hooks/useIsSandboxWaking";
 
 /** Desktop's DashboardSidebarCloudRow: repo, name, owner if not you, PR, status. */
 export function CloudWorkspaceRow({

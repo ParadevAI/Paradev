@@ -14,7 +14,9 @@ import {
 	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
+	promptNotQueuedMessage,
 	type SessionState,
+	sessionActivityStatus,
 	sessionFailureKind,
 	sessionStateSchema,
 	type Turn,
@@ -807,7 +809,11 @@ export class LiveSession {
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
 		this.clearPending({ keepQueued: false });
-		await this.options.adapter.dispose();
+		const exited = this.options.adapter.dispose();
+		// Before the wait: another agent can take this chat over while this one exits.
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
+		await exited;
 		await this.pump;
 		this.settleStranded();
 	}
@@ -1383,7 +1389,7 @@ export class LiveSession {
 
 	private requireQueuedIndex(itemId: string): number {
 		const index = this.queue.findIndex((pending) => pending.item.id === itemId);
-		if (index === -1) throw new Error(`prompt ${itemId} is not queued`);
+		if (index === -1) throw new Error(promptNotQueuedMessage(itemId));
 		return index;
 	}
 
@@ -1406,7 +1412,8 @@ export class LiveSession {
 		const merged: SessionState = { ...this.sessionState, ...partial };
 		if (merged.status === "dead") merged.queueControls = false;
 		const status =
-			this.hasPendingWork() && merged.status !== "awaiting_input"
+			this.hasPendingWork() &&
+			sessionActivityStatus(merged) !== "awaiting_input"
 				? "running"
 				: merged.status;
 		this.sessionState = sessionStateSchema.parse({ ...merged, status });

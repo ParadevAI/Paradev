@@ -1,8 +1,8 @@
+import { githubAppSettingsUrl } from "@superset/shared/github-app-settings-url";
 import { useMemo } from "react";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
-import { githubAppSettingsUrl } from "renderer/lib/github/githubAppSettingsUrl";
 import type {
 	GitHubConnectionAction,
 	GitHubRepositoryOption,

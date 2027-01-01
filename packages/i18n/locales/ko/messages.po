@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {파일 #개 변경됨} other {파일 #개 변경됨}}"
@@ -1692,6 +1693,9 @@ msgstr "{used} 사용됨 / {held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} 사용됨 / {held} (초과 {over})"
+
+msgid "{values}, changed"
+msgstr "{values}, 변경됨"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -3949,6 +3953,9 @@ msgstr "칩 스타일을 tooltip.tsx에 반영"
 msgid "Bar"
 msgstr "막대"
 
+msgid "Base branch"
+msgstr "기준 브랜치"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스가 만들어질 기준 디렉터리입니다."
 
@@ -4479,6 +4486,9 @@ msgstr "취소"
 
 msgid "Cancel download"
 msgstr "다운로드 취소"
+
+msgid "Cancel edit"
+msgstr "편집 취소"
 
 msgid "Cancel edits"
 msgstr "편집 취소"
@@ -5044,6 +5054,9 @@ msgstr "목록 지우기"
 msgid "Clear notice preview"
 msgstr "알림 미리보기 지우기"
 
+msgid "Clear queued messages?"
+msgstr "대기 중인 메시지를 지울까요?"
+
 msgid "Clear search"
 msgstr "검색 지우기"
 
@@ -5339,6 +5352,9 @@ msgstr "클라우드 환경은 현재 플랜에 포함되어 있지 않습니다
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 이것들을 연결하세요. 한 번만 하면 됩니다."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 Paradev GitHub App을 설치하세요. 한 번만 하면 됩니다."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "좌석당 매월 클라우드 GB 시간"
 
@@ -5350,6 +5366,15 @@ msgstr "클라우드 준비 미완료"
 
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
+
+msgid "Cloud settings"
+msgstr "클라우드 설정"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "클라우드 설정: 브랜치 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "클라우드 설정: 브랜치 {branch}, 크기 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
@@ -6482,8 +6507,8 @@ msgstr "결제 정보를 불러올 수 없습니다."
 msgid "Could not load branches"
 msgstr "브랜치를 불러오지 못했습니다"
 
-msgid "Could not load chats"
-msgstr "채팅을 불러오지 못했습니다"
+msgid "Could not load chats from {failedAgents}."
+msgstr "{failedAgents}의 채팅을 불러오지 못했습니다."
 
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
@@ -6496,6 +6521,9 @@ msgstr "이미지를 불러올 수 없음"
 
 msgid "Could not load invitations."
 msgstr "초대를 불러올 수 없습니다."
+
+msgid "Could not load machine sizes"
+msgstr "머신 크기를 불러오지 못했습니다"
 
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
@@ -6514,6 +6542,9 @@ msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 
 msgid "Could not load projects"
 msgstr "프로젝트를 불러오지 못했습니다"
+
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub에서 리포지토리를 불러오지 못했습니다."
 
 msgid "Could not load repositories."
 msgstr "저장소를 불러오지 못했습니다."
@@ -6771,6 +6802,9 @@ msgstr "대화를 분기할 수 없습니다"
 msgid "Couldn't cancel the move"
 msgstr "옮기기를 취소하지 못했습니다"
 
+msgid "Couldn't change machine size"
+msgstr "머신 크기를 변경하지 못했습니다"
+
 msgid "Couldn't change the group color"
 msgstr "그룹 색상을 바꿀 수 없습니다"
 
@@ -7017,6 +7051,9 @@ msgstr "답글을 게시하지 못했습니다"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "리더보드에 사용량을 게시하지 못했습니다. 자동으로 다시 시도합니다."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "워크스페이스를 절전 모드로 전환하지 못했습니다"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor}에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
 
@@ -7064,6 +7101,9 @@ msgstr "호스트 서비스를 다시 시작하지 못했습니다"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "워크스페이스를 다시 시작할 수 없습니다: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "워크스페이스를 다시 시작하지 못했습니다"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원하지 못했습니다"
@@ -9158,6 +9198,9 @@ msgstr "Ultra의 모든 기능에 더해 맞춤 클라우드 GB 시간, SSO 및 
 msgid "Everything moved."
 msgstr "모두 옮겼습니다."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "실행 중인 모든 작업이 중지됩니다. 파일과 커밋하지 않은 변경 사항은 유지됩니다. 워크스페이스를 열면 절전 모드가 해제됩니다."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "프리미티브 위에 우리가 만든 모든 것 — Paradev 오리지널, 에이전트 UI용"
 
@@ -10140,6 +10183,9 @@ msgstr "폴더 링크"
 msgid "Folder view"
 msgstr "폴더 보기"
 
+msgid "Folders can't be opened here."
+msgstr "여기에서는 폴더를 열 수 없습니다."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "새 worktree에 체크아웃할 폴더를 리포지토리 루트 기준으로 한 줄에 하나씩 적습니다. 루트에 있는 파일은 항상 포함됩니다. 비워 두면 전체를 체크아웃합니다."
 
@@ -10341,6 +10387,9 @@ msgstr "자주 묻는<0/>질문"
 
 msgid "From"
 msgstr "기존 위치"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch}에서 시작: 무엇을 하고 싶으신가요?"
 
 msgid "from {parentName}"
 msgstr "{parentName}에서"
@@ -12950,6 +12999,9 @@ msgstr "낮음"
 msgid "Low severity"
 msgstr "심각도 낮음"
 
+msgid "Machine"
+msgstr "머신"
+
 msgid "Machine resources"
 msgstr "머신 리소스"
 
@@ -14275,9 +14327,6 @@ msgstr "이모지를 찾을 수 없음"
 msgid "No environment variables yet"
 msgstr "아직 환경 변수가 없습니다"
 
-msgid "No environments available"
-msgstr "사용 가능한 환경 없음"
-
 msgid "No environments found."
 msgstr "환경을 찾을 수 없습니다."
 
@@ -14959,8 +15008,8 @@ msgstr "아무것도 없습니다."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "아직 아무것도 설치되지 않았습니다. 나중에 에이전트를 시작하거나 설치 스크립트를 작성하세요."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "실행 중인 작업이 없습니다. 다시 시도하거나 보관하세요."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}에는 아무것도 없습니다."
@@ -17460,9 +17509,15 @@ msgstr "푸시 중…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "반복되는 작업을 일정이나 이벤트에 맡기세요. 에이전트가 알아서 실행되고 결과는 검토할 수 있도록 워크스페이스에 도착합니다."
 
+msgid "Put to sleep"
+msgstr "절전 모드로 전환"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "워크스페이스 절전 완료"
+
+msgid "Put workspace to sleep?"
+msgstr "워크스페이스를 절전 모드로 전환할까요?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19275,6 +19330,9 @@ msgstr "코딩 에이전트 병렬 실행"
 msgid "Running now"
 msgstr "지금 실행 중"
 
+msgid "Running tasks"
+msgstr "실행 중인 작업"
+
 msgid "Running…"
 msgstr "실행 중…"
 
@@ -19355,6 +19413,9 @@ msgstr "뷰로 저장"
 
 msgid "Save checkpoint"
 msgstr "체크포인트 저장"
+
+msgid "Save edit"
+msgstr "편집 저장"
 
 msgid "Save edits"
 msgstr "편집 저장"
@@ -19913,6 +19974,9 @@ msgstr "조직을 선택하세요"
 msgid "Select at least one repository"
 msgstr "리포지토리를 하나 이상 선택하세요"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "리포지토리는 최대 {MAX_ENVIRONMENT_REPOSITORIES}개까지 선택할 수 있습니다"
+
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
 
@@ -19993,6 +20057,9 @@ msgstr "팀 선택"
 
 msgid "Select terminal script directory"
 msgstr "터미널 스크립트 디렉터리 선택"
+
+msgid "Select text"
+msgstr "텍스트 선택"
 
 msgid "Select worktree location"
 msgstr "worktree 위치 선택"
@@ -22326,6 +22393,9 @@ msgstr "활성 조직"
 msgid "The address is unreachable"
 msgstr "이 주소에 연결할 수 없습니다"
 
+msgid "The agent already has this message."
+msgstr "에이전트가 이미 이 메시지를 받았습니다."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "에이전트가 같은 패널에서 클릭하고 입력하며 변경 사항을 테스트합니다. 그 과정을 지켜보세요."
 
@@ -22361,6 +22431,9 @@ msgstr "에이전트가 스킬과 도구를 사용하고, 이슈가 Linear에 �
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "페이지를 지켜보는 에이전트가 각 댓글을 읽고 페이지를 업데이트한 뒤 스레드에 답합니다."
+
+msgid "The agent will not get them."
+msgstr "에이전트에게 전달되지 않습니다."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "앱은 {appVersion}이지만 다른 것(오래된 CLI나 다른 Paradev 빌드일 가능성)이 시작한 호스트 서비스에 연결되어 있습니다. 다시 시작하면 이 앱의 복사본으로 교체됩니다."
@@ -22403,6 +22476,9 @@ msgstr "채팅은 그대로 유지됩니다. 이 턴 이후 누군가 편집한 
 
 msgid "the cloud"
 msgstr "클라우드"
+
+msgid "The cloud machine could not be created."
+msgstr "클라우드 머신을 만들지 못했습니다."
 
 msgid "The cloud workspace could not start"
 msgstr "클라우드 워크스페이스를 시작할 수 없습니다"
@@ -22615,6 +22691,15 @@ msgstr "로컬 호스트 서비스가 실행 중이 아니어서 이 기기에�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 연결하는 중입니다."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다. 더 큰 크기로 변경하면 더 많은 메모리로 다시 시작됩니다."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "머신은 시작되었지만 워크스페이스가 제시간에 응답하지 않았습니다."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "머지된 에이전트 PR의 대부분이 사람의 수정 없이 리뷰만으로 끝납니다."
 
@@ -22698,6 +22783,9 @@ msgstr "Paradev GitHub 앱은 리포지토리 1개만 볼 수 있습니다."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 앱이 아직 어떤 리포지토리도 볼 수 없습니다."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 앱이 리포지토리를 읽지 못했습니다."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
@@ -22847,6 +22935,9 @@ msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "저장하는 동안 워크스페이스가 시작되었습니다. 다시 시도하세요."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "워크스페이스는 절전 모드를 유지하며, 해제되면 새 크기로 시작합니다. 파일과 커밋하지 않은 변경 사항은 유지됩니다."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "이 자동화가 고정된 워크스페이스가 해당 호스트에 더 이상 존재하지 않습니다. 자동화 설정에서 다른 워크스페이스를 고정하세요."
@@ -24782,6 +24873,9 @@ msgstr "한도가 재설정될 때까지 기다리거나 계정을 전환하세�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"
+
+msgid "Wait until the chat has loaded."
+msgstr "채팅을 모두 불러올 때까지 기다려 주세요."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

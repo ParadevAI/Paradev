@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# с ошибкой} few {# с ошибкой} many {# с ошибкой} other {# с ошибкой}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# файл изменён} few {# файла изменено} many {# файлов изменено} other {# файла изменено}}"
@@ -1692,6 +1693,9 @@ msgstr "Использовано {used} из {held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Использовано {used} из {held} (перерасход {over})"
+
+msgid "{values}, changed"
+msgstr "{values}, изменены"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} ГБ"
@@ -3949,6 +3953,9 @@ msgstr "Вшиваем стиль чипа в tooltip.tsx"
 msgid "Bar"
 msgstr "Полоска"
 
+msgid "Base branch"
+msgstr "Базовая ветка"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базовая папка для новых рабочих областей с worktree на этом хосте."
 
@@ -4479,6 +4486,9 @@ msgstr "Отмена"
 
 msgid "Cancel download"
 msgstr "Отменить загрузку"
+
+msgid "Cancel edit"
+msgstr "Отменить редактирование"
 
 msgid "Cancel edits"
 msgstr "Отменить правки"
@@ -5044,6 +5054,9 @@ msgstr "Очистить список"
 msgid "Clear notice preview"
 msgstr "Очистить предпросмотр уведомления"
 
+msgid "Clear queued messages?"
+msgstr "Очистить сообщения в очереди?"
+
 msgid "Clear search"
 msgstr "Очистить поиск"
 
@@ -5339,6 +5352,9 @@ msgstr "Облачные окружения не входят в ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала подключите их; это нужно сделать один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Облачные окружения получают ваши репозитории из GitHub. Сначала установите GitHub App Paradev; это нужно сделать один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Облачные ГБ-часы на место в месяц"
 
@@ -5350,6 +5366,15 @@ msgstr "Облако не готово"
 
 msgid "Cloud sandboxes"
 msgstr "Облачные песочницы"
+
+msgid "Cloud settings"
+msgstr "Настройки облака"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Настройки облака: ветка {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Настройки облака: ветка {branch}, размер {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Настройка облака не завершена, поэтому промпт не отправлен. Он остался в поле ввода."
@@ -6482,8 +6507,8 @@ msgstr "Не удалось загрузить данные об оплате."
 msgid "Could not load branches"
 msgstr "Не удалось загрузить ветки"
 
-msgid "Could not load chats"
-msgstr "Не удалось загрузить чаты"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Не удалось загрузить чаты: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Не удалось загрузить окружения"
@@ -6496,6 +6521,9 @@ msgstr "Не удалось загрузить изображение"
 
 msgid "Could not load invitations."
 msgstr "Не удалось загрузить приглашения."
+
+msgid "Could not load machine sizes"
+msgstr "Не удалось загрузить размеры машины"
 
 msgid "Could not load members."
 msgstr "Не удалось загрузить участников."
@@ -6514,6 +6542,9 @@ msgstr "Не удалось загрузить пресеты с хоста"
 
 msgid "Could not load projects"
 msgstr "Не удалось загрузить проекты"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Не удалось загрузить репозитории с GitHub."
 
 msgid "Could not load repositories."
 msgstr "Не удалось загрузить репозитории."
@@ -6771,6 +6802,9 @@ msgstr "Не удалось ответвить разговор"
 msgid "Couldn't cancel the move"
 msgstr "Не удалось отменить перенос"
 
+msgid "Couldn't change machine size"
+msgstr "Не удалось изменить размер машины"
+
 msgid "Couldn't change the group color"
 msgstr "Не удалось изменить цвет группы"
 
@@ -7017,6 +7051,9 @@ msgstr "Не удалось отправить ответ"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не удалось опубликовать данные об использовании в рейтинге. Мы автоматически повторим попытку."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Не удалось перевести рабочую область в спящий режим"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не удалось подключиться к {vendor}. Проверьте подключение к интернету и повторите попытку."
 
@@ -7064,6 +7101,9 @@ msgstr "Не удалось перезапустить службу хоста"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Не удалось перезапустить рабочую область: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Не удалось перезапустить рабочую область"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не удалось восстановить «{projectName}»"
@@ -9158,6 +9198,9 @@ msgstr "Всё из Ultra, а также индивидуальные облач
 msgid "Everything moved."
 msgstr "Всё перенесено."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Всё, что в ней работает, остановится. Файлы и незакоммиченные изменения сохранятся. Она проснётся, когда вы её откроете."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Всё, что мы построили поверх примитивов, — оригиналы Paradev, набор"
 
@@ -10140,6 +10183,9 @@ msgstr "Ссылки на папки"
 msgid "Folder view"
 msgstr "Вид папок"
 
+msgid "Folders can't be opened here."
+msgstr "Папки нельзя открыть здесь."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки для выгрузки в новые worktree, по одной в строке, относительно корня репозитория. Файлы в корне включаются всегда. Пусто — выгружается всё."
 
@@ -10341,6 +10387,9 @@ msgstr "Частые<0/>вопросы"
 
 msgid "From"
 msgstr "Откуда"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "От {baseBranch}: что нужно сделать?"
 
 msgid "from {parentName}"
 msgstr "от {parentName}"
@@ -12950,6 +12999,9 @@ msgstr "Низкий"
 msgid "Low severity"
 msgstr "Низкая серьёзность"
 
+msgid "Machine"
+msgstr "Машина"
+
 msgid "Machine resources"
 msgstr "Ресурсы машины"
 
@@ -14275,9 +14327,6 @@ msgstr "Эмодзи не найдены"
 msgid "No environment variables yet"
 msgstr "Переменных окружения пока нет"
 
-msgid "No environments available"
-msgstr "Нет доступных окружений"
-
 msgid "No environments found."
 msgstr "Окружения не найдены."
 
@@ -14959,8 +15008,8 @@ msgstr "Здесь пусто."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Пока ничего не установлено. Запустите агента позже или напишите скрипт установки."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Ничего не запущено. Архивируйте её и создайте новую."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Ничего не запущено. Попробуйте ещё раз или архивируйте её."
 
 msgid "Nothing lives at {pathname}."
 msgstr "По адресу {pathname} ничего нет."
@@ -17460,9 +17509,15 @@ msgstr "Отправка…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Поставьте повторяющуюся работу на расписание или событие. Агенты работают сами, а результат приземляется в рабочую область для проверки."
 
+msgid "Put to sleep"
+msgstr "Перевести в спящий режим"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Рабочая область переведена в спящий режим"
+
+msgid "Put workspace to sleep?"
+msgstr "Перевести рабочую область в спящий режим?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19275,6 +19330,9 @@ msgstr "Параллельный запуск кодинг-агентов"
 msgid "Running now"
 msgstr "Запускается"
 
+msgid "Running tasks"
+msgstr "Выполняющиеся задачи"
+
 msgid "Running…"
 msgstr "Выполняется…"
 
@@ -19355,6 +19413,9 @@ msgstr "Сохранить как вид"
 
 msgid "Save checkpoint"
 msgstr "Сохранить контрольную точку"
+
+msgid "Save edit"
+msgstr "Сохранить изменения"
 
 msgid "Save edits"
 msgstr "Сохранить правки"
@@ -19913,6 +19974,9 @@ msgstr "Выберите организацию"
 msgid "Select at least one repository"
 msgstr "Выберите хотя бы один репозиторий"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Выберите не более {MAX_ENVIRONMENT_REPOSITORIES} репозиториев"
+
 msgid "Select base branch…"
 msgstr "Выберите базовую ветку…"
 
@@ -19993,6 +20057,9 @@ msgstr "Выбрать команды"
 
 msgid "Select terminal script directory"
 msgstr "Выберите папку скрипта терминала"
+
+msgid "Select text"
+msgstr "Выделить текст"
 
 msgid "Select worktree location"
 msgstr "Выберите расположение worktree"
@@ -22326,6 +22393,9 @@ msgstr "активная организация"
 msgid "The address is unreachable"
 msgstr "Адрес недоступен"
 
+msgid "The agent already has this message."
+msgstr "Агент уже получил это сообщение."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент кликает и вводит текст в той же панели, чтобы проверить изменение. Вы видите это сами."
 
@@ -22361,6 +22431,9 @@ msgstr "Агент использует свои навыки и инструм�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Агент, который следит за страницей, читает каждый комментарий. Он обновляет страницу и отвечает в обсуждении."
+
+msgid "The agent will not get them."
+msgstr "Агент их не получит."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Приложение версии {appVersion}, но подключено к службе хоста, запущенной чем-то другим, вероятно старой CLI или другой сборкой Paradev. Перезапуск заменит её копией из этого приложения."
@@ -22403,6 +22476,9 @@ msgstr "Чат остаётся как есть. Файлы, которые кт
 
 msgid "the cloud"
 msgstr "облако"
+
+msgid "The cloud machine could not be created."
+msgstr "Не удалось создать облачную машину."
 
 msgid "The cloud workspace could not start"
 msgstr "Не удалось запустить облачную рабочую область"
@@ -22615,6 +22691,15 @@ msgstr "Локальная служба хоста не запущена, поэ
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальная служба хоста только что поднялась. Подключаемся к ней."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Машине не хватило памяти, и она перестала отвечать."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Машине не хватило памяти, и она перестала отвечать. При большем размере она перезапустится с большим объёмом памяти."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Машина запустилась, но рабочая область не ответила вовремя."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Большинству объединённых агентских PR нужно только ревью, без правок человека."
 
@@ -22698,6 +22783,9 @@ msgstr "Приложение Paradev для GitHub видит только 1 р�
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Приложение Paradev для GitHub пока не видит ни одного репозитория."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Приложение Paradev для GitHub не смогло прочитать ваши репозитории."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."
@@ -22847,6 +22935,9 @@ msgstr "Рабочая область всё же могла быть созда
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Рабочая область запустилась во время сохранения. Попробуйте ещё раз."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Рабочая область останется в спящем режиме и проснётся с новым размером. Файлы и незакоммиченные изменения сохранятся."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Рабочее пространство, к которому закреплена эта автоматизация, больше не существует на её хосте. Закрепите другое в настройках автоматизации."
@@ -24782,6 +24873,9 @@ msgstr "Дождитесь сброса лимита или смените ак�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ждать настройки рабочей области перед запуском агентов"
+
+msgid "Wait until the chat has loaded."
+msgstr "Подождите, пока чат загрузится."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

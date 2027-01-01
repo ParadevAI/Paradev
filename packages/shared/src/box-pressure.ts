@@ -22,6 +22,29 @@ export interface BoxPressureMessage {
 	workspaces: Record<string, BoxPressure | null>;
 }
 
+export interface BoxPressureState {
+	workspaces: Record<string, BoxPressure>;
+	/** Kept while the box stays critical, forgotten when that ends. */
+	dismissed: Record<string, true>;
+}
+
+export function applyBoxPressureMessage(
+	state: BoxPressureState,
+	message: BoxPressureMessage,
+): BoxPressureState {
+	const workspaces = message.snapshot ? {} : { ...state.workspaces };
+	for (const [workspaceId, pressure] of Object.entries(message.workspaces)) {
+		if (pressure) workspaces[workspaceId] = pressure;
+		else delete workspaces[workspaceId];
+	}
+	const dismissed = Object.fromEntries(
+		Object.entries(state.dismissed).filter(
+			([workspaceId]) => workspaces[workspaceId]?.level === "critical",
+		),
+	);
+	return { workspaces, dismissed };
+}
+
 function isFiniteNonNegative(value: unknown): value is number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }

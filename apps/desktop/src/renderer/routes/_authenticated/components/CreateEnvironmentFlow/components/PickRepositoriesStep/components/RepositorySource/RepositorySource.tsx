@@ -1,10 +1,10 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { githubAppSettingsUrl } from "@superset/shared/github-app-settings-url";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { FaGithub } from "react-icons/fa";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
 import { LuRefreshCw } from "react-icons/lu";
-import { githubAppSettingsUrl } from "renderer/lib/github/githubAppSettingsUrl";
 import type { GitHubInstallationOption } from "../../types";
 
 interface RepositorySourceProps {

@@ -1,3 +1,5 @@
+export const MAX_ENVIRONMENT_REPOSITORIES = 20;
+
 export interface SelectableEnvironment {
 	id: string;
 	name: string;

@@ -1,14 +1,14 @@
-import { Plural, useLingui } from "@lingui/react/macro";
+import { Plural } from "@lingui/react/macro";
 import type { ToolCall } from "@superset/chat/protocol";
 import { Pressable } from "react-native";
-import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Text } from "@/components/ui/text";
 import {
 	activityStepCount,
 	type ChatRow,
-	isActivityLive,
+	type WorkingState,
 } from "../../../../utils/chatRows";
 import { toolCallTitle } from "../../../../utils/toolCallTitle";
+import { WorkingLine } from "../WorkingLine";
 
 function lastToolTitle(rows: readonly ChatRow[]): string | null {
 	for (let index = rows.length - 1; index >= 0; index -= 1) {
@@ -27,14 +27,15 @@ function lastToolTitle(rows: readonly ChatRow[]): string | null {
 
 export function ActivityRow({
 	rows,
+	working,
 	onPress,
 }: {
 	rows: ChatRow[];
+	/** Set while one of these steps is live, and shown in place of the count. */
+	working?: WorkingState;
 	onPress: () => void;
 }) {
-	const { t } = useLingui();
 	const count = activityStepCount(rows);
-	const live = isActivityLive(rows);
 	const preview = lastToolTitle(rows);
 	return (
 		<Pressable
@@ -43,8 +44,8 @@ export function ActivityRow({
 			hitSlop={6}
 			onPress={onPress}
 		>
-			{live ? (
-				<Shimmer className="text-[17px]">{t({ message: "Working…" })}</Shimmer>
+			{working ? (
+				<WorkingLine working={working} />
 			) : (
 				<Text className="text-muted-foreground text-[17px]">
 					<Plural value={count} one="# step" other="# steps" />

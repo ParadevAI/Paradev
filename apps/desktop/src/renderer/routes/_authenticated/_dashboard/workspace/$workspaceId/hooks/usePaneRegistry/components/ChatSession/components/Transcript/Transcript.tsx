@@ -1,8 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type {
-	OutboxEntry,
-	SessionSnapshot,
-	TurnGroup,
+import {
+	isBlockingApproval,
+	type OutboxEntry,
+	type SessionSnapshot,
+	type TurnGroup,
 } from "@superset/chat/core";
 import type {
 	ApprovalRequest,
@@ -360,7 +361,7 @@ export function Transcript({
 		onMessageRevealed?.();
 	}, [revealMessageId, onMessageRevealed, holdRevealUntilScrollEnds]);
 
-	const firstPendingApprovalId = approvals[0]?.id ?? null;
+	const firstPendingApprovalId = approvals.find(isBlockingApproval)?.id ?? null;
 	useEffect(() => {
 		if (!firstPendingApprovalId || !awayFromEndRef.current) return;
 		scrollerRef.current.scrollToMessage(firstPendingApprovalId, {

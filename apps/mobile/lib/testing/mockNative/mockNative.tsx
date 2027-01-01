@@ -66,6 +66,33 @@ const reanimated = {
 
 const SCREEN = { width: 402, height: 874 };
 
+function List<T>({
+	data,
+	keyExtractor,
+	renderItem,
+	ListHeaderComponent,
+	ListEmptyComponent,
+	ListFooterComponent,
+}: {
+	data: readonly T[];
+	keyExtractor: (item: T) => string;
+	renderItem: (row: { item: T }) => ReactNode;
+	ListHeaderComponent?: ReactNode;
+	ListEmptyComponent?: ReactNode;
+	ListFooterComponent?: ReactNode;
+}) {
+	return (
+		<div>
+			{ListHeaderComponent}
+			{data.length === 0 ? ListEmptyComponent : null}
+			{data.map((item) => (
+				<div key={keyExtractor(item)}>{renderItem({ item })}</div>
+			))}
+			{ListFooterComponent}
+		</div>
+	);
+}
+
 const reactNative = {
 	ActivityIndicator: () => <div role="progressbar" />,
 	Alert: {
@@ -74,6 +101,12 @@ const reactNative = {
 	},
 	AppState: { addEventListener: () => ({ remove: () => {} }) },
 	Dimensions: { get: () => SCREEN },
+	FlatList: List,
+	Keyboard: {
+		addListener: () => ({ remove: () => {} }),
+		metrics: () => undefined,
+	},
+	Linking: { openURL: async () => true },
 	Platform: {
 		OS: "ios",
 		select: (choices: Record<string, unknown>) =>
@@ -95,6 +128,7 @@ const reactNative = {
 		</button>
 	),
 	ScrollView: Box,
+	Share: { share: async () => {} },
 	StyleSheet: { create: (styles: unknown) => styles },
 	Text: ({ children }: NativeProps) => <span>{children}</span>,
 	TextInput: Nothing,

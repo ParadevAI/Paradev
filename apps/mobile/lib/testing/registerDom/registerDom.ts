@@ -10,5 +10,8 @@ export function registerDom(): void {
 }
 
 export async function unregisterDom(): Promise<void> {
-	if (GlobalRegistrator.isRegistered) await GlobalRegistrator.unregister();
+	if (!GlobalRegistrator.isRegistered) return;
+	// React reads `window` in the work it has scheduled.
+	await new Promise((resolve) => setImmediate(resolve));
+	await GlobalRegistrator.unregister();
 }

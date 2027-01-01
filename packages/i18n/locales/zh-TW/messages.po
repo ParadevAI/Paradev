@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#個檔案已更改} other {#個檔案已更改}}"
@@ -1692,6 +1693,9 @@ msgstr "已使用 {used}／{held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超額 {over}）"
+
+msgid "{values}, changed"
+msgstr "{values}，已變更"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -3949,6 +3953,9 @@ msgstr "把chip樣式內建到tooltip.tsx"
 msgid "Bar"
 msgstr "豎線"
 
+msgid "Base branch"
+msgstr "基礎分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主機上新建worktree工作區的基準目錄。"
 
@@ -4479,6 +4486,9 @@ msgstr "取消"
 
 msgid "Cancel download"
 msgstr "取消下載"
+
+msgid "Cancel edit"
+msgstr "取消編輯"
 
 msgid "Cancel edits"
 msgstr "取消編輯"
@@ -5044,6 +5054,9 @@ msgstr "清空列表"
 msgid "Clear notice preview"
 msgstr "清除通知預覽"
 
+msgid "Clear queued messages?"
+msgstr "清除佇列中的訊息？"
+
 msgid "Clear search"
 msgstr "清除搜尋"
 
@@ -5339,6 +5352,9 @@ msgstr "您的方案不包含雲端環境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先連結這些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先安裝 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月雲端 GB 小時"
 
@@ -5350,6 +5366,15 @@ msgstr "雲端尚未就緒"
 
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
+
+msgid "Cloud settings"
+msgstr "雲端設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "雲端設定：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "雲端設定：分支 {branch}，規格 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
@@ -6482,8 +6507,8 @@ msgstr "無法載入帳單。"
 msgid "Could not load branches"
 msgstr "無法載入分支"
 
-msgid "Could not load chats"
-msgstr "無法載入聊天"
+msgid "Could not load chats from {failedAgents}."
+msgstr "無法載入 {failedAgents} 的聊天。"
 
 msgid "Could not load environments"
 msgstr "無法載入環境"
@@ -6496,6 +6521,9 @@ msgstr "無法載入圖片"
 
 msgid "Could not load invitations."
 msgstr "無法載入邀請。"
+
+msgid "Could not load machine sizes"
+msgstr "無法載入機器規格"
 
 msgid "Could not load members."
 msgstr "無法載入成員。"
@@ -6514,6 +6542,9 @@ msgstr "無法從主機載入預設"
 
 msgid "Could not load projects"
 msgstr "無法載入專案"
+
+msgid "Could not load repositories from GitHub."
+msgstr "無法從 GitHub 載入儲存庫。"
 
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
@@ -6771,6 +6802,9 @@ msgstr "無法分叉對話"
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
 
+msgid "Couldn't change machine size"
+msgstr "無法變更機器規格"
+
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
 
@@ -7017,6 +7051,9 @@ msgstr "無法釋出回覆"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "無法將用量發佈至排行榜。系統會自動重試。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "無法讓工作區休眠"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 
@@ -7064,6 +7101,9 @@ msgstr "無法重啟主機服務"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "無法重新啟動工作區：{0}"
+
+msgid "Couldn't restart workspace"
+msgstr "無法重新啟動工作區"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
@@ -9158,6 +9198,9 @@ msgstr "Ultra 的全部功能，再加上客製雲端 GB 小時、SSO 與 SAML�
 msgid "Everything moved."
 msgstr "已全部移動。"
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "其中執行的所有內容都會停止。檔案和未提交的變更會保留。開啟工作區時會將其喚醒。"
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我們在基礎元件之上構建的一切——Paradev原創元件、面向代理程式介面的"
 
@@ -10140,6 +10183,9 @@ msgstr "資料夾連結"
 msgid "Folder view"
 msgstr "資料夾檢視"
 
+msgid "Folders can't be opened here."
+msgstr "無法在此處開啟資料夾。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫根目錄。根目錄下的檔案始終包含在內。留空則檢出全部。"
 
@@ -10341,6 +10387,9 @@ msgstr "常見<0/>問題"
 
 msgid "From"
 msgstr "從"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "從 {baseBranch} 開始：你想做什麼？"
 
 msgid "from {parentName}"
 msgstr "來自 {parentName}"
@@ -12950,6 +12999,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "低嚴重性"
 
+msgid "Machine"
+msgstr "機器"
+
 msgid "Machine resources"
 msgstr "機器資源"
 
@@ -14275,9 +14327,6 @@ msgstr "未找到表情"
 msgid "No environment variables yet"
 msgstr "尚無環境變數"
 
-msgid "No environments available"
-msgstr "沒有可用的環境"
-
 msgid "No environments found."
 msgstr "找不到環境。"
 
@@ -14959,8 +15008,8 @@ msgstr "這裡沒有內容。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "尚未安裝任何內容。稍後啟動代理程式，或撰寫安裝指令碼。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "沒有任何東西在執行。封存它，再建一個。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "目前沒有任何內容在執行。請再試一次，或將其封存。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下沒有任何內容。"
@@ -17460,9 +17509,15 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
 
+msgid "Put to sleep"
+msgstr "休眠"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
+
+msgid "Put workspace to sleep?"
+msgstr "讓工作區休眠？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19275,6 +19330,9 @@ msgstr "並行執行程式設計 agent"
 msgid "Running now"
 msgstr "正在執行"
 
+msgid "Running tasks"
+msgstr "執行中的工作"
+
 msgid "Running…"
 msgstr "執行中…"
 
@@ -19355,6 +19413,9 @@ msgstr "另存為檢視"
 
 msgid "Save checkpoint"
 msgstr "儲存檢查點"
+
+msgid "Save edit"
+msgstr "儲存編輯"
 
 msgid "Save edits"
 msgstr "儲存編輯"
@@ -19913,6 +19974,9 @@ msgstr "選擇一個組織"
 msgid "Select at least one repository"
 msgstr "請至少選擇一個儲存庫"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多選擇 {MAX_ENVIRONMENT_REPOSITORIES} 個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -19993,6 +20057,9 @@ msgstr "選擇團隊"
 
 msgid "Select terminal script directory"
 msgstr "選擇終端指令碼目錄"
+
+msgid "Select text"
+msgstr "選取文字"
 
 msgid "Select worktree location"
 msgstr "選擇worktree位置"
@@ -22326,6 +22393,9 @@ msgstr "目前組織"
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
 
+msgid "The agent already has this message."
+msgstr "代理程式已收到這則訊息。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
 
@@ -22361,6 +22431,9 @@ msgstr "代理程式使用其技能和工具，問題會出現在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "關注該頁面的代理程式會讀取每則留言，更新頁面並在討論串中回覆。"
+
+msgid "The agent will not get them."
+msgstr "代理程式不會收到這些訊息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "應用程式版本為 {appVersion}，但連接的是由其他程式（可能是舊版 CLI 或另一個 Paradev 版本）啟動的主機服務。重新啟動會將其替換為此應用程式自帶的副本。"
@@ -22403,6 +22476,9 @@ msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保
 
 msgid "the cloud"
 msgstr "雲端"
+
+msgid "The cloud machine could not be created."
+msgstr "無法建立雲端機器。"
 
 msgid "The cloud workspace could not start"
 msgstr "雲端工作區無法啟動"
@@ -22615,6 +22691,15 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "機器記憶體不足，已停止回應。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "機器記憶體不足，已停止回應。較大的規格會以更多記憶體重新啟動機器。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "機器已啟動，但工作區未及時回應。"
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多數已合併的代理程式PR只需審查，無需任何人工修改。"
 
@@ -22698,6 +22783,9 @@ msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 應用程式無法讀取你的儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"
@@ -22847,6 +22935,9 @@ msgstr "工作區可能仍已建立。如果出現，此畫面會開啟它。"
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "工作區在儲存時啟動了。請再試一次。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "工作區會保持休眠，喚醒時將使用新的規格。檔案和未提交的變更會保留。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "此自動化所釘選的工作區在其主機上已不存在。請在自動化設定中釘選另一個工作區。"
@@ -24782,6 +24873,9 @@ msgstr "請等待上限重設，或切換帳號"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
+
+msgid "Wait until the chat has loaded."
+msgstr "請等待聊天載入完成。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

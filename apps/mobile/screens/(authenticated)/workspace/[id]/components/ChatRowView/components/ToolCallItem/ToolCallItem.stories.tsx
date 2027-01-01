@@ -108,6 +108,18 @@ export const ShellSearch: Story = {
 	},
 };
 
+/** Claude sends command output in a code fence; the row shows only the output. */
+export const FencedOutput: Story = {
+	args: {
+		item: toolCall("tool-fenced-output", {
+			title: "bun test",
+			toolKind: "execute",
+			rawInput: { command: "bun test" },
+			content: [{ type: "text", text: "```console\n842 pass\n0 fail\n```" }],
+		}),
+	},
+};
+
 /** Opens on the last lines, with a button above them for the earlier ones. */
 export const LongOutput: Story = {
 	args: {

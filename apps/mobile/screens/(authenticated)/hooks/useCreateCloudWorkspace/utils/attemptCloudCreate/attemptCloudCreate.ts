@@ -43,7 +43,13 @@ export function afterFailedCreate(on: {
 	chat: boolean;
 	refused: boolean;
 	resent: boolean;
+	/** The app wrote the prompt, so Home does not get it. */
+	isAppPrompt?: boolean;
 }) {
 	const stay = on.here && on.chat && !on.refused;
-	return { stay, leave: !stay && on.here, textToHome: !stay && on.resent };
+	return {
+		stay,
+		leave: !stay && on.here,
+		textToHome: !stay && on.resent && !on.isAppPrompt,
+	};
 }

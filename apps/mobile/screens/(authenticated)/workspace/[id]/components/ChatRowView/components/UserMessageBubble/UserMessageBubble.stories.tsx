@@ -64,7 +64,20 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** Holding it offers Copy; the web shows the button instead. */
 export const Default: Story = {};
+
+/** An all-text message in a chat that can rewind also offers Edit. */
+export const Editable: Story = { args: { onEdit: action("edit") } };
+
+/** A tap opens the address; holding it opens the link menu, not the message menu. */
+export const WithLink: Story = {
+	args: {
+		content: text(
+			"The label rules are in https://example.com/docs, please follow them.",
+		),
+	},
+};
 
 export const LongText: Story = {
 	args: {

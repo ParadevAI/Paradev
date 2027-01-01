@@ -15,8 +15,8 @@ interface RepositoryEnvironment {
 
 /**
  * The projects a cloud workspace can start on from a phone: the repository
- * each environment opens. A repository with no environment is absent because
- * only desktop can create one.
+ * each environment opens. A repository with no environment is absent until the
+ * user creates one for it.
  */
 export function cloudProjects(
 	environments: readonly RepositoryEnvironment[],
