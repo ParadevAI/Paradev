@@ -60,6 +60,7 @@ import {
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
+import { filesChangedFrom } from "../../utils/filesChangedFrom";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
@@ -523,6 +524,11 @@ export function SessionView({
 								itemId,
 								snapshotRef.current,
 								agentLabel ?? "Agent",
+							),
+							filesLeftChanged: filesChangedFrom(
+								timelineRef.current,
+								itemId,
+								snapshotRef.current.items,
 							),
 						});
 					}

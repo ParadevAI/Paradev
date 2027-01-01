@@ -15383,6 +15383,9 @@ msgstr "Yorumu yalnızca yazarı değiştirebilir"
 msgid "Only the author can edit a comment"
 msgstr "Bir yorumu yalnızca yazarı düzenleyebilir"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Yalnızca sohbet geri alındı. Dosyalar değiştirilmedi."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Yalnızca ilk {MAX_ATTACHMENTS} dosya gönderildi"
 

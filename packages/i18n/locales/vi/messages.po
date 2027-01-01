@@ -15383,6 +15383,9 @@ msgstr "Chỉ tác giả mới có thể sửa bình luận"
 msgid "Only the author can edit a comment"
 msgstr "Chỉ tác giả mới sửa được bình luận"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Chỉ cuộc trò chuyện được khôi phục. Các tệp không thay đổi."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Chỉ {MAX_ATTACHMENTS} tệp đầu tiên được gửi"
 

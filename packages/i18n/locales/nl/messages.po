@@ -15383,6 +15383,9 @@ msgstr "Alleen de auteur kan een reactie wijzigen"
 msgid "Only the author can edit a comment"
 msgstr "Alleen de auteur kan een opmerking bewerken"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Alleen de chat is teruggezet. De bestanden zijn niet gewijzigd."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Alleen de eerste {MAX_ATTACHMENTS} bestanden zijn verzonden"
 

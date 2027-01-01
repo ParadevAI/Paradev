@@ -15383,6 +15383,9 @@ msgstr "Hanya penulis yang bisa mengubah komentar"
 msgid "Only the author can edit a comment"
 msgstr "Hanya penulis yang bisa mengedit komentar"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Hanya chat yang dikembalikan. File tidak diubah."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Hanya {MAX_ATTACHMENTS} file pertama yang dikirim"
 
