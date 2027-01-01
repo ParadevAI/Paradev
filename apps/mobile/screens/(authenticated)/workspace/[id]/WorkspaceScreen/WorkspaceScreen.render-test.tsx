@@ -1,14 +1,21 @@
 import { afterAll, afterEach, beforeEach, expect, test } from "bun:test";
-import type { UserContent } from "@superset/chat/protocol";
+import { emptySnapshot } from "@superset/chat/core";
+import type { Item, UserContent } from "@superset/chat/protocol";
 import { usePendingPrompts } from "@superset/chat/react";
+import { i18n } from "@superset/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { create } from "zustand";
+import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-input";
 import type { WorkspaceHostResult } from "@/hooks/useWorkspaceHost";
+import type { BillingRefusal } from "@/lib/errors";
 import { mockNative } from "@/lib/testing/mockNative";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
+import type { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
+import type { TerminalComposer } from "../components/TerminalComposer";
 import type { StoredChat } from "../hooks/useStoredChatSnapshot";
 import type { ChatPane } from "./components/ChatPane";
+import type { StoredChatView } from "./components/StoredChatView";
 
 Object.assign(globalThis, { __DEV__: false });
 registerDom();
@@ -20,6 +27,7 @@ const SCREEN = `${WORKSPACE}/WorkspaceScreen`;
 const Nothing = () => null;
 const ignore = () => {};
 
+const COMPOSER = "composer";
 const STORED_CHAT = "stored chat";
 const HOST = { organizationId: "org-1", machineId: "ws-1", name: "Cloud" };
 const CLOUD = { id: "ws-1", organizationId: "org-1", status: "asleep" };
@@ -27,7 +35,10 @@ const NO_SESSIONS = new Map();
 const STORED_CHATS = new Set(["chat-1", "chat-2"]);
 const LAUNCH_DESCRIPTIONS = new Map();
 
-const useParams = create(() => ({ id: "ws-1", tab: "chat-1" }));
+const useParams = create<{ id: string; tab: string; fresh?: string }>(() => ({
+	id: "ws-1",
+	tab: "chat-1",
+}));
 const navigation = { setParams: useParams.setState };
 const router = { back: ignore, push: ignore, canGoBack: () => true };
 
@@ -39,6 +50,7 @@ const useWorld = create(() => ({
 }));
 
 let pane: ComponentProps<typeof ChatPane>;
+let composer: ComponentProps<typeof TerminalComposer>;
 let sent: string[];
 
 const textOf = (content: UserContent[]) =>
@@ -129,22 +141,61 @@ mockNative({
 	},
 	[`${AUTHENTICATED}/hooks/useSlashCommands`]: { useSlashCommands: () => [] },
 	...hidden(`${WORKSPACE}/components`, [
-		"CloudWorkspaceProvisioningState",
 		"ScrollToBottomButton",
-		"TerminalComposer",
 		"TerminalWebView",
 		"WorkspaceWaitState",
 	]),
+	[`${WORKSPACE}/components/CloudWorkspaceProvisioningState`]: {
+		CloudWorkspaceProvisioningState: ({
+			cloud,
+			unreachable,
+			wakeFailed,
+		}: ComponentProps<typeof CloudWorkspaceProvisioningState>) => (
+			<p>{`box ${cloud.status}${unreachable || wakeFailed ? " failed" : ""}`}</p>
+		),
+	},
+	[`${WORKSPACE}/components/TerminalComposer`]: {
+		TerminalComposer: (props: typeof composer) => {
+			composer = props;
+			return <p>{COMPOSER}</p>;
+		},
+	},
 	...hidden(`${SCREEN}/components`, [
 		"BoxOutOfMemoryBanner",
-		"CloudWorkspaceRefusedState",
-		"StoredChatView",
 		"WorkspaceCreateFailedState",
 		"WorkspaceCreatingState",
 		"WorkspaceDrawerButton",
 		"WorkspaceHeaderToolbar",
 		"WorkspacePlaceholder",
 	]),
+	[`${SCREEN}/components/CloudWorkspaceRefusedState`]: {
+		CloudWorkspaceRefusedState: ({ title }: { title: string }) => (
+			<p>{title}</p>
+		),
+	},
+	[`${SCREEN}/components/StoredChatView`]: {
+		StoredChatView: ({
+			snapshot,
+			notice,
+			pendingPrompts,
+		}: ComponentProps<typeof StoredChatView>) => (
+			<section aria-label={STORED_CHAT}>
+				<p>{`${snapshot.items.size} stored`}</p>
+				{pendingPrompts.map((prompt) => (
+					<p key={textOf(prompt)}>{textOf(prompt)}</p>
+				))}
+				{notice ? (
+					<button
+						type="button"
+						disabled={notice.retrying}
+						onClick={notice.onRetry}
+					>
+						{notice.message}
+					</button>
+				) : null}
+			</section>
+		),
+	},
 	[`${SCREEN}/components/ChatPane`]: {
 		ChatPane: (props: typeof pane) => {
 			pane = props;
@@ -197,8 +248,12 @@ mockNative({
 		startStoredLaunch: ignore,
 	},
 });
+i18n.loadAndActivate({ locale: "en", messages: {} });
 const { act, cleanup, render } = await import("@testing-library/react");
 const { WorkspaceScreen } = await import("./WorkspaceScreen");
+const { useLastSessionTabStore } = await import(
+	"@/screens/(authenticated)/stores/lastSessionTabStore"
+);
 const { usePendingPromptsStore } = await import(
 	"../stores/pendingPromptsStore"
 );
@@ -216,6 +271,16 @@ const AWAKE = {
 	isResolving: false,
 	hostUnchecked: false,
 } as unknown as WorkspaceHostResult;
+const REFUSAL = { title: "Cloud usage limit", message: "" } as BillingRefusal;
+const ADDRESS_PENDING = { ...AWAKE, host: null, isResolving: true };
+const ADDRESS_FAILED = { ...ADDRESS_PENDING, sandboxUnreachable: true };
+const STORED_ROWS = {
+	isChat: true,
+	snapshot: {
+		...emptySnapshot(),
+		items: new Map([["m1", { turnId: "t1", item: { id: "m1" } as Item }]]),
+	},
+} as StoredChat;
 const NO_STORED_COPY = { isChat: true, snapshot: null } as StoredChat;
 
 let queryClient: QueryClient;
@@ -223,8 +288,13 @@ beforeEach(() => {
 	queryClient = new QueryClient();
 	queryClient.setQueryData(["billing-mode"], "none");
 	sent = [];
-	useParams.setState({ id: "ws-1", tab: "chat-1" });
+	useParams.setState({ id: "ws-1", tab: "chat-1", fresh: undefined });
 	usePendingPromptsStore.setState({ bySession: {} });
+	useLastSessionTabStore.setState({
+		tabByWorkspace: {},
+		kindByWorkspace: {},
+		launchByWorkspace: {},
+	});
 	useWorld.setState({ host: AWAKE, stored: NO_STORED_COPY, chatReady: false });
 });
 afterEach(cleanup);
@@ -261,4 +331,112 @@ test("prompts queued before and while a resumed chat opens go to its replacement
 	act(() => useWorld.setState({ chatReady: true }));
 	expect(sent).toEqual(["before", "while it opens"]);
 	expect(usePendingPromptsStore.getState().bySession).toEqual({});
+});
+
+test("a cloud chat shows its stored rows while its box has no address, and sends what was typed once when the live chat opens", async () => {
+	useWorld.setState({ host: ADDRESS_PENDING, stored: STORED_ROWS });
+	const view = await openScreen();
+	expect(view.queryByText("1 stored")).not.toBeNull();
+	expect(view.queryByText("Couldn't reach workspace")).toBeNull();
+
+	await act(async () => composer.onSubmit("first"));
+	await act(async () => composer.onSubmit("second"));
+	expect(view.queryByText("first")).not.toBeNull();
+	expect(view.queryByText("second")).not.toBeNull();
+
+	act(() => useWorld.setState({ host: AWAKE }));
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+	expect(view.queryByText("chat-1")).not.toBeNull();
+	expect(sent).toEqual([]);
+	act(() => useWorld.setState({ chatReady: true }));
+	act(() => useWorld.setState({ host: { ...AWAKE } }));
+	expect(sent).toEqual(["first", "second"]);
+});
+
+test("an attachment typed before the box has an address is refused and nothing is queued", async () => {
+	useWorld.setState({ host: ADDRESS_PENDING, stored: STORED_ROWS });
+	await openScreen();
+	const file = { id: "f1" } as PromptInputAttachmentItem;
+	await expect(composer.onSubmit("look", [file])).rejects.toThrow(
+		"Attachments can't be sent until the chat is ready.",
+	);
+	expect(usePendingPromptsStore.getState().bySession).toEqual({});
+});
+
+test("saving an edit before the chat is open asks to wait", async () => {
+	useWorld.setState({ host: ADDRESS_PENDING, stored: STORED_ROWS });
+	await openScreen();
+	await expect(composer.onSaveEdit?.()).rejects.toThrow(
+		"Wait until the chat has loaded.",
+	);
+});
+
+test("the unreachable notice appears only when the address fails, and a prompt still waits", async () => {
+	useWorld.setState({ host: ADDRESS_PENDING, stored: STORED_ROWS });
+	const view = await openScreen();
+	expect(view.queryByText("Couldn't reach workspace")).toBeNull();
+
+	act(() => useWorld.setState({ host: ADDRESS_FAILED }));
+	expect(view.queryByText("1 stored")).not.toBeNull();
+	expect(view.queryByText("Couldn't reach workspace")).not.toBeNull();
+	await act(async () => composer.onSubmit("later"));
+	expect(view.queryByText("later")).not.toBeNull();
+});
+
+test.each([
+	["no stored copy", NO_STORED_COPY],
+	["a stored copy that still loads", { ...NO_STORED_COPY, loading: true }],
+])("a pending address with %s keeps the wait state", async (_name, stored) => {
+	useWorld.setState({ host: ADDRESS_PENDING, stored });
+	const view = await openScreen();
+	expect(view.queryByText("box asleep")).not.toBeNull();
+	expect(view.queryByText(COMPOSER)).toBeNull();
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+});
+
+const ended = (status: string) =>
+	({
+		...AWAKE,
+		host: null,
+		cloud: { ...CLOUD, status },
+	}) as unknown as WorkspaceHostResult;
+
+test.each([
+	["an archived box", ended("archived"), STORED_ROWS, "box archived"],
+	["a failed box", ended("failed"), STORED_ROWS, "box failed"],
+	[
+		"a terminal",
+		ADDRESS_PENDING,
+		{ ...STORED_ROWS, isChat: false },
+		"box asleep",
+	],
+	[
+		"a refused box",
+		{ ...ADDRESS_PENDING, sandboxRefusal: REFUSAL },
+		STORED_ROWS,
+		REFUSAL.title,
+	],
+])("%s keeps its own view over stored rows", async (_name, host, stored, shown) => {
+	useWorld.setState({ host, stored });
+	const view = await openScreen();
+	expect(view.queryByText(shown)).not.toBeNull();
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+	expect(view.queryByText(COMPOSER)).toBeNull();
+});
+
+test("a chat that is being launched keeps its launch view over stored rows", async () => {
+	useParams.setState({ fresh: "chat-1" });
+	useWorld.setState({ host: ADDRESS_PENDING, stored: STORED_ROWS });
+	const view = await openScreen();
+	expect(view.queryByText("0 stored")).not.toBeNull();
+});
+
+test("a chat on a person's own machine shows no stored rows while its host is away", async () => {
+	useWorld.setState({
+		host: { ...AWAKE, host: null, cloud: null },
+		stored: STORED_ROWS,
+	});
+	const view = await openScreen();
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+	expect(view.queryByText(COMPOSER)).toBeNull();
 });

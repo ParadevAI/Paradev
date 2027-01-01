@@ -16,7 +16,10 @@ import type {
 import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
-import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
+import {
+	CLOUD_WORKSPACE_FALLBACK_NAME,
+	isArchivedCloudWorkspaceStatus,
+} from "@superset/shared/cloud-workspace-status";
 import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
@@ -198,6 +201,7 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { boxAnswers } from "./utils/boxAnswers";
+import { chatView } from "./utils/chatView";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { knownChats } from "./utils/knownChats";
@@ -910,7 +914,17 @@ export function WorkspaceScreen() {
 		!showsLaunchView(mode) &&
 		!hostCompatibility.incompatible &&
 		(activeIsChat || tabKind === "chat");
-	const storedOnly = chatOpen && cloud !== null && sandboxUnreachable;
+	const openChat = chatView({
+		chatOpen,
+		hostKnown: host !== null,
+		cloud: cloud !== null,
+		boxEnded:
+			cloud !== null &&
+			(cloud.status === "failed" ||
+				isArchivedCloudWorkspaceStatus(cloud.status)),
+		unreachable: sandboxUnreachable,
+		storedRows: (storedChat.snapshot?.items.size ?? 0) > 0,
+	});
 	const kindPending =
 		activeTerminalId !== null &&
 		host !== null &&
@@ -1517,7 +1531,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (queuesMessage(mode) && activeTerminalId) {
+			if (queuesMessage(mode, openChat) && activeTerminalId) {
 				if (attachments.length > 0)
 					throw new Error(
 						t({
@@ -1584,6 +1598,7 @@ export function WorkspaceScreen() {
 		},
 		[
 			mode,
+			openChat,
 			blankStart,
 			agentConfigs.data,
 			openSession,
@@ -1601,9 +1616,10 @@ export function WorkspaceScreen() {
 	);
 
 	const saveEdit = useCallback(async () => {
-		if (!chatRef.current) throw new Error("Chat is not connected");
+		if (!chatRef.current)
+			throw new Error(t({ message: "Wait until the chat has loaded." }));
 		return chatRef.current.saveEdit();
-	}, []);
+	}, [t]);
 
 	const handleQuickKey = useCallback(
 		(key: TerminalQuickKey) => {
@@ -1659,7 +1675,7 @@ export function WorkspaceScreen() {
 			blankChat ||
 			(activeTerminalId !== null &&
 				!kindPending &&
-				(host !== null || storedOnly || launching))) &&
+				(host !== null || openChat === "stored" || launching))) &&
 		!hostCompatibility.incompatible;
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
@@ -1939,7 +1955,11 @@ export function WorkspaceScreen() {
 								onRetry={retrySandbox}
 								retrying={sandboxRetrying}
 							/>
-						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
+						) : openChat === "live" &&
+							activeTerminalId &&
+							host &&
+							hostUrl &&
+							id ? (
 							<ChatPane
 								cloud={cloud !== null}
 								fresh={params.fresh === activeTerminalId}
@@ -1977,7 +1997,7 @@ export function WorkspaceScreen() {
 								sessionId={activeTerminalId}
 								workspaceId={id}
 							/>
-						) : storedOnly && activeTerminalId && id ? (
+						) : openChat === "stored" && activeTerminalId && id ? (
 							<StoredChatView
 								history={
 									!storedChat.failed
@@ -1989,7 +2009,7 @@ export function WorkspaceScreen() {
 								key={activeTerminalId}
 								onRetryHistory={storedChat.retry}
 								onTap={dismissComposer}
-								notice={unreachableNotice}
+								notice={sandboxUnreachable ? unreachableNotice : undefined}
 								pendingPrompts={pendingPrompts}
 								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 								loading={storedChat.loading}
