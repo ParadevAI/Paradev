@@ -253,12 +253,12 @@ export function describeSchedule(
 		return custom();
 	}
 	// A month or day-of-month limit that the sentence for this FREQ does not name → Custom.
-	const namesFullDate =
-		freq === "YEARLY" && byMonth !== null && byMonthDay !== null;
-	if (
-		!namesFullDate &&
-		(parts.BYMONTH || (parts.BYMONTHDAY && freq !== "MONTHLY"))
-	) {
+	// Counting back from the month's end is named only for its last day (-1).
+	const isCalendarDay = byMonthDay !== null && byMonthDay >= 1;
+	const namesMonth = freq === "YEARLY" && byMonth !== null && isCalendarDay;
+	const namesMonthDay =
+		namesMonth || (freq === "MONTHLY" && (isCalendarDay || byMonthDay === -1));
+	if ((parts.BYMONTH && !namesMonth) || (parts.BYMONTHDAY && !namesMonthDay)) {
 		return custom();
 	}
 	if (parts.COUNT || parts.UNTIL) {

@@ -201,6 +201,8 @@ describe("describeSchedule / fallback to Custom", () => {
 		"FREQ=WEEKLY;BYDAY=FR;BYMONTHDAY=13;BYHOUR=9",
 		"FREQ=HOURLY;BYMONTHDAY=13",
 		"FREQ=YEARLY;BYMONTHDAY=3;BYHOUR=9",
+		"FREQ=MONTHLY;BYMONTHDAY=-2;BYHOUR=9",
+		"FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=-1;BYHOUR=9",
 	])("returns Custom for a day of the month the label would leave out: %s", (rrule) => {
 		expect(describeSchedule(rrule, US)).toBe("Custom");
 	});
