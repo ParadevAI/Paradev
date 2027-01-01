@@ -1,4 +1,5 @@
 import {
+	isAfterTarget,
 	type OutboxEntry,
 	pendingInput,
 	stoppedByUser,
@@ -17,7 +18,12 @@ import {
 } from "@superset/chat/protocol";
 
 export type ChatRow =
-	| { kind: "item"; key: string; item: Item }
+	| {
+			kind: "item";
+			key: string;
+			item: Item;
+			afterTarget?: boolean;
+	  }
 	| { kind: "tool_run"; key: string; items: ToolCall[] }
 	| {
 			kind: "turn_status";
@@ -236,6 +242,16 @@ export function activityStepCount(rows: readonly ChatRow[]): number {
 	);
 }
 
+export function lastToolCall(rows: readonly ChatRow[]): ToolCall | undefined {
+	for (let index = rows.length - 1; index >= 0; index -= 1) {
+		const row = rows[index];
+		if (row?.kind === "tool_run") return row.items.at(-1);
+		if (row?.kind === "item" && row.item.kind === "tool_call")
+			return row.item as ToolCall;
+	}
+	return undefined;
+}
+
 function isAgentMessage(row: ChatRow): boolean {
 	return row.kind === "item" && row.item.kind === "agent_message";
 }
@@ -280,6 +296,14 @@ export function groupActivity(rows: readonly ChatRow[]): ChatRow[] {
 			isActivityLive(above.rows)
 		) {
 			grouped[grouped.length - 1] = { ...above, working: row.working };
+			continue;
+		}
+		if (
+			row.kind === "item" &&
+			above?.kind === "activity" &&
+			isAfterTarget(row.item, lastToolCall(above.rows))
+		) {
+			grouped.push({ ...row, afterTarget: true });
 			continue;
 		}
 		grouped.push(row);

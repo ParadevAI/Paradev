@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
 	answerText,
+	approvalOutcome,
 	type FormValues,
 	isInvalidNumber,
 	isPageAnswered,
@@ -22,6 +23,7 @@ import {
 	MessageCircleQuestion,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
+import { useOutcomeLabel } from "../../hooks/useOutcomeLabel";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
 import { breakAtSeparators } from "./utils/breakAtSeparators";
@@ -45,6 +47,7 @@ export function QuestionForm({
 	onRespond: (approvalId: string, decision: Decision) => void;
 }) {
 	const { t } = useLingui();
+	const outcomeLabel = useOutcomeLabel();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
 	const pending = item.status === "pending";
 	const { sessionId } = useChatPaneActions();
@@ -90,6 +93,7 @@ export function QuestionForm({
 			item.decision?.type === "form"
 				? (item.decision.values as FormValues)
 				: {};
+		const outcome = approvalOutcome({ ...item, form });
 		const answered = pages.filter((entry) => isPageAnswered(entry, answers));
 		return (
 			<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
@@ -107,13 +111,9 @@ export function QuestionForm({
 						)}
 					</span>
 					<span className="shrink-0 text-xs">
-						{item.status === "stale" ? (
-							<Trans>Expired</Trans>
-						) : item.decision?.type !== "form" ? (
-							<Trans>Skipped</Trans>
-						) : answered.length === 0 ? (
-							<Trans>Answered</Trans>
-						) : null}
+						{outcome.kind !== "answered" || answered.length === 0
+							? outcomeLabel(outcome)
+							: null}
 					</span>
 				</div>
 				{answered.length > 0 && (
