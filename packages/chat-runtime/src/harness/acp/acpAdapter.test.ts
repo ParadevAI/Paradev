@@ -4352,7 +4352,9 @@ describe("AcpAdapter on protocol v2", () => {
 
 	it("does not count a start mode that the agent answers with another mode", async () => {
 		const agent = agentWithoutFullAccess(["default", "plan"]);
-		agent.selectionReply = { configOptions: agent.newSessionConfigOptions ?? [] };
+		agent.selectionReply = {
+			configOptions: agent.newSessionConfigOptions ?? [],
+		};
 		const { adapter } = startAdapter(agent, undefined, { modeId: "plan" });
 
 		expect(await adapter.startSelections()).toEqual({});
