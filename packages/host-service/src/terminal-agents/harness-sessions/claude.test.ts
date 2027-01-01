@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
-import { claudeSessionStore } from "./claude";
+import { claudeSessionFiles, claudeSessionStore } from "./claude";
 
 const created: string[] = [];
 
@@ -80,5 +80,91 @@ describe("claudeSessionStore.hasSession", () => {
 
 	test("answers unknown when the search stopped at its cap", () => {
 		expect(ask(configWithProjects(5_000))).toBeNull();
+	});
+});
+
+describe("claudeSessionFiles.parseTurns", () => {
+	const parseTurns = claudeSessionFiles.parseTurns as (raw: string) => string[];
+	const record = (
+		type: "user" | "assistant",
+		content: string,
+		extra: Record<string, unknown> = {},
+	) => JSON.stringify({ type, ...extra, message: { role: type, content } });
+
+	test("skips meta, sidechain, compaction, and tool-steering records", () => {
+		const raw = [
+			record("user", "<local-command-caveat>caveat</local-command-caveat>", {
+				isMeta: true,
+			}),
+			record("user", "<local-command-caveat>unflagged</local-command-caveat>"),
+			record(
+				"user",
+				"<command-name>/clear</command-name><command-args></command-args>",
+			),
+			record(
+				"user",
+				"<command-name>/model</command-name><command-args>opus</command-args>",
+			),
+			record(
+				"user",
+				"<command-name>/custom</command-name><command-args></command-args>",
+			),
+			record("user", "<local-command-stdout>Cleared</local-command-stdout>"),
+			record("user", "<local-command-stderr>warn</local-command-stderr>"),
+			record("user", "<bash-stdout>ok</bash-stdout>"),
+			record("user", "<bash-stderr>err</bash-stderr>"),
+			record("user", "[Request interrupted by user for tool use]"),
+			record("user", "subagent prompt", { isSidechain: true }),
+			record("assistant", "subagent reply", { isSidechain: true }),
+			record("user", "compacted summary", { isCompactSummary: true }),
+			record(
+				"user",
+				"<task-notification><status>completed</status></task-notification>",
+			),
+			record("user", "<agent-message>report from worker</agent-message>"),
+			JSON.stringify({
+				type: "attachment",
+				attachment: {
+					type: "queued_command",
+					commandMode: "prompt",
+					prompt:
+						"<task-notification><status>completed</status></task-notification>",
+				},
+			}),
+			record(
+				"user",
+				"Fix the auth race.<system-reminder>internal note</system-reminder>",
+			),
+			record("assistant", "Fixed it."),
+		].join("\n");
+
+		expect(parseTurns(raw)).toEqual([
+			"User: Fix the auth race.",
+			"Assistant: Fixed it.",
+		]);
+	});
+
+	test("keeps custom slash commands with arguments and shell inputs", () => {
+		const raw = [
+			record(
+				"user",
+				"<command-name>/review</command-name><command-args>PR 42 auth flow</command-args>",
+			),
+			record("user", "<bash-input>bun test</bash-input>"),
+			JSON.stringify({
+				type: "attachment",
+				attachment: {
+					type: "queued_command",
+					commandMode: "prompt",
+					prompt: "Also add a regression test.",
+				},
+			}),
+		].join("\n");
+
+		expect(parseTurns(raw)).toEqual([
+			"User: /review PR 42 auth flow",
+			"User: ! bun test",
+			"User: Also add a regression test.",
+		]);
 	});
 });

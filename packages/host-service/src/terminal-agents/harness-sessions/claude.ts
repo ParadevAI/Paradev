@@ -84,6 +84,9 @@ function searchProjects(
 
 interface ClaudeEvent {
 	type?: string;
+	isMeta?: boolean;
+	isSidechain?: boolean;
+	isCompactSummary?: boolean;
 	attachment?: {
 		type?: string;
 		commandMode?: string;
@@ -93,6 +96,62 @@ interface ClaudeEvent {
 		role?: string;
 		content?: string | Array<{ type?: string; text?: string }>;
 	};
+}
+
+const BUILTIN_COMMANDS = new Set([
+	"/add-dir",
+	"/agents",
+	"/clear",
+	"/compact",
+	"/config",
+	"/context",
+	"/cost",
+	"/doctor",
+	"/effort",
+	"/exit",
+	"/export",
+	"/fast",
+	"/help",
+	"/hooks",
+	"/ide",
+	"/login",
+	"/logout",
+	"/mcp",
+	"/memory",
+	"/model",
+	"/permissions",
+	"/resume",
+	"/status",
+	"/usage",
+	"/vim",
+]);
+
+function tagContent(text: string, name: string): string | null {
+	const match = new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(text);
+	return match ? (match[1] ?? "").trim() : null;
+}
+
+function claudeUserText(raw: string): string | null {
+	if (/^\[Request interrupted by user[^\]]*\]$/.test(raw)) return null;
+	if (
+		/^<(?:task-notification|agent-message|local-command-caveat|local-command-stdout|local-command-stderr|bash-stdout|bash-stderr)\b/.test(
+			raw,
+		)
+	) {
+		return null;
+	}
+	const command = tagContent(raw, "command-name");
+	if (command !== null) {
+		const args = tagContent(raw, "command-args");
+		if (BUILTIN_COMMANDS.has(command) || !args) return null;
+		return `${command} ${args}`;
+	}
+	const shell = tagContent(raw, "bash-input");
+	if (shell !== null) return shell ? `! ${shell}` : null;
+	const text = raw
+		.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
+		.trim();
+	return text || null;
 }
 
 function textOf(event: ClaudeEvent): string | null {
@@ -126,12 +185,16 @@ function parseTurns(raw: string): string[] {
 				typeof attachment.prompt === "string" &&
 				attachment.prompt.trim()
 			) {
-				turns.push(`User: ${attachment.prompt.trim()}`);
+				const text = claudeUserText(attachment.prompt.trim());
+				if (text) turns.push(`User: ${text}`);
 			}
 			continue;
 		}
 		if (event.type !== "user" && event.type !== "assistant") continue;
-		const text = textOf(event);
+		if (event.isMeta || event.isSidechain || event.isCompactSummary) continue;
+		const written = textOf(event);
+		if (!written) continue;
+		const text = event.type === "user" ? claudeUserText(written) : written;
 		if (!text) continue;
 		turns.push(`${event.type === "user" ? "User" : "Assistant"}: ${text}`);
 	}
