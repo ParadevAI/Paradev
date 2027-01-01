@@ -21,12 +21,16 @@ import {
 import {
 	beginWorkspaceMove,
 	createRelayHostClient,
+	type DestinationHost,
 } from "../../../teleport/moveWorkspace";
 import {
 	type BundleManifest,
+	type ChatContinuation,
 	isPlainSessionId,
+	MAX_CONTINUATION_NOTE_LENGTH,
 	teleportProviderFor,
 } from "../../../teleport/providers";
+import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
 	gitPushSnapshotTask,
@@ -118,6 +122,33 @@ function requireChat(
 	return session;
 }
 
+/** This computer as the destination of a chat move. It needs no relay to reach itself. */
+function thisHost(ctx: HostServiceContext): DestinationHost {
+	const teleport = createTeleportCaller(ctx);
+	return {
+		workspace: {
+			get: {
+				query: async ({ id }: { id: string }) => {
+					const workspace = ctx.db.query.workspaces
+						.findFirst({ where: eq(workspaces.id, id) })
+						.sync();
+					if (!workspace) {
+						throw new TRPCError({
+							code: "NOT_FOUND",
+							message: "Workspace not found",
+						});
+					}
+					return workspace;
+				},
+			},
+		},
+		teleport: {
+			importChat: { mutate: teleport.importChat },
+			continueChat: { mutate: teleport.continueChat },
+		},
+	} as unknown as DestinationHost;
+}
+
 function busyError() {
 	return new TRPCError({
 		code: "PRECONDITION_FAILED",
@@ -138,7 +169,9 @@ async function resolveSnapshotTarget(
 			rethrowEnvironmentalGitError(error);
 			throw error;
 		});
-	const repositories = (target?.pushUrls ?? []).map(parseGitHubRemote);
+	// A previously built host worker can still return only push URLs in development.
+	const repositories =
+		target?.repositories ?? target?.pushUrls.map(parseGitHubRemote) ?? [];
 	const repository = repositories[0];
 	if (!target || !repository || repositories.some((repo) => !repo)) {
 		throw new TRPCError({
@@ -146,7 +179,14 @@ async function resolveSnapshotTarget(
 			message: "Moving a workspace needs a GitHub repository",
 		});
 	}
-	return { worktreePath, gitEnv, target, repository };
+	return {
+		worktreePath,
+		gitEnv: target.sshCommand
+			? { ...gitEnv, GIT_SSH_COMMAND: target.sshCommand }
+			: gitEnv,
+		target,
+		repository,
+	};
 }
 
 /** The bundle's manifest with the chat's mode and model, which its history does not carry. */
@@ -169,8 +209,11 @@ function withSelections(
 	};
 }
 
-/** Cancels the running turn and waits until the chat is idle. */
-async function stopRunningTurn(chat: ChatRuntime, sessionId: string) {
+/** Cancels the running turn and waits until the chat is idle. Answers whether a turn was running. */
+async function stopRunningTurn(
+	chat: ChatRuntime,
+	sessionId: string,
+): Promise<boolean> {
 	const outline = chat.commands.getOutline({ sessionId });
 	const running = outline.ok
 		? outline.outline.turns.find((turn) => turn.status === "running")
@@ -180,18 +223,84 @@ async function stopRunningTurn(chat: ChatRuntime, sessionId: string) {
 			commandId: randomUUID(),
 			sessionId,
 			turnId: running.id,
+			// A queued message would start the next turn as soon as this one stops.
+			pauseQueue: true,
 		});
 	}
 	const deadline = Date.now() + STOP_TIMEOUT_MS;
 	while (Date.now() < deadline) {
 		const status = chat.commands.getSession({ sessionId }).session?.status;
-		if (!status || !BUSY_STATUSES.has(status)) return;
+		if (!status || !BUSY_STATUSES.has(status)) return running !== undefined;
 		await new Promise((resolve) => setTimeout(resolve, STOP_POLL_MS));
 	}
 	throw new TRPCError({
 		code: "TIMEOUT",
 		message: "The agent did not stop in time; try again",
 	});
+}
+
+const NEW_WORK_CANCELS = "A chat got a new message, so the move was cancelled";
+const SUBAGENTS_AT_WORK =
+	"An agent still has subagents at work. Let them finish or stop them, then move again";
+
+function hasSubagentsAtWork(chat: ChatRuntime, sessionId: string): boolean {
+	return (
+		chat.live
+			.get(sessionId)
+			?.state.backgroundTasks?.some((task) => task.kind === "subagent") ?? false
+	);
+}
+
+/** A restart of the agent replaces the live session and starts its count at zero. */
+type PromptsAtStart = ReadonlyMap<
+	string,
+	{ live: ReturnType<ChatRuntime["live"]["get"]>; prompts: number }
+>;
+
+/** New instructions win over a move: a chat got a message since `promptsAtStart`, or has one waiting to start. */
+function assertNoNewMessage(
+	chat: ChatRuntime,
+	promptsAtStart: PromptsAtStart,
+): void {
+	for (const [sessionId, start] of promptsAtStart) {
+		const live = chat.live.get(sessionId);
+		if (!live) continue;
+		const messageWaits = live.queuedCount > 0 && !live.state.queuePaused;
+		const prompts = live === start.live ? start.prompts : 0;
+		if (live.promptsSent > prompts || messageWaits) {
+			throw new TRPCError({
+				code: "PRECONDITION_FAILED",
+				message: NEW_WORK_CANCELS,
+			});
+		}
+	}
+}
+
+/**
+ * Gives the turns that are running, and subagents, `graceMs` to end. Throws,
+ * before anything is stopped, when a chat gets a message or the move ends.
+ */
+async function waitForTurnsToEnd(
+	chat: ChatRuntime,
+	promptsAtStart: PromptsAtStart,
+	graceMs: number,
+	signal: AbortSignal | undefined,
+): Promise<void> {
+	const deadline = Date.now() + graceMs;
+	for (;;) {
+		signal?.throwIfAborted();
+		assertNoNewMessage(chat, promptsAtStart);
+		const waiting = [...promptsAtStart.keys()].some(
+			(sessionId) =>
+				BUSY_STATUSES.has(chat.live.get(sessionId)?.state.status ?? "idle") ||
+				hasSubagentsAtWork(chat, sessionId),
+		);
+		const remaining = deadline - Date.now();
+		if (!waiting || remaining <= 0) return;
+		await new Promise((resolve) =>
+			setTimeout(resolve, Math.min(STOP_POLL_MS, remaining)),
+		);
+	}
 }
 
 export const teleportRouter = router({
@@ -211,9 +320,32 @@ export const teleportRouter = router({
 				workspaceId: z.string(),
 				stopIfBusy: z.boolean().optional(),
 				moveTerminals: z.boolean().optional(),
+				/** An agent that is in a turn when this starts goes on with its work: at the destination, or here when its chat stays. */
+				resumeStopped: z.boolean().optional(),
+				/**
+				 * With `stopIfBusy`: how long running turns and subagents get to end
+				 * before the turns are stopped. New work in a chat in that time
+				 * cancels the move, and so do subagents that outlast it.
+				 */
+				turnGraceMs: z.number().int().min(0).max(600_000).optional(),
+				/** What is left to do, from the agent that asked for the move. */
+				continuationNote: z
+					.string()
+					.max(MAX_CONTINUATION_NOTE_LENGTH)
+					.optional(),
+				/**
+				 * Only these chats move, into a workspace that exists: no work is
+				 * pushed, so `branch` and `repositoryFullName` are empty, and the
+				 * other chats and the terminals are left alone.
+				 */
+				chatSessionIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_MOVED_CHATS)
+					.optional(),
 			}),
 		)
-		.mutation(async ({ ctx, input }) => {
+		.mutation(async ({ ctx, input, signal }) => {
 			const chat = requireChatRuntime(ctx);
 			const chatSync = ctx.runtime.chatSync;
 			if (!chatSync) {
@@ -222,10 +354,18 @@ export const teleportRouter = router({
 					message: "Chat sync is not available on this host",
 				});
 			}
+			const only = input.chatSessionIds;
 			const sessions = chat.commands
 				.listSessions({ scopeId: input.workspaceId, limit: MAX_LISTED_CHATS })
 				// A chat closed here is gone for the person; moving it would open it again.
-				.filter((session) => !session.closedAt);
+				.filter((session) => !session.closedAt)
+				.filter((session) => !only || only.includes(session.sessionId));
+			if (only && sessions.length < new Set(only).size) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "This chat is not open in this workspace",
+				});
+			}
 			const skipped: SkippedChat[] = [];
 			const movable: MovableChat[] = [];
 			for (const [index, session] of sessions.entries()) {
@@ -260,25 +400,74 @@ export const teleportRouter = router({
 						requireChat(chat, input.workspaceId, sessionId).status,
 					),
 				);
-			const { movable: terminals, overflow } = input.moveTerminals
-				? listMovableTerminals(ctx, input.workspaceId)
-				: { movable: [], overflow: [] };
+			const { movable: terminals, overflow } =
+				input.moveTerminals && !only
+					? listMovableTerminals(ctx, input.workspaceId)
+					: { movable: [], overflow: [] };
 			const anyBusy =
 				busy().length > 0 || terminals.some((terminal) => terminal.busy);
 			if (anyBusy && !input.stopIfBusy) throw busyError();
+			const inTurn = new Set(
+				busy()
+					.map(({ sessionId }) => sessionId)
+					.filter(
+						(sessionId) => chat.live.get(sessionId)?.turn?.status === "running",
+					),
+			);
+			const promptsAtStart: PromptsAtStart = new Map(
+				movable.map(({ sessionId }) => {
+					const live = chat.live.get(sessionId);
+					return [sessionId, { live, prompts: live?.promptsSent ?? 0 }];
+				}),
+			);
 
 			const env = resolveDefaultAccountTerminalEnv(ctx.db);
 			const pool = getHostWorkerPool();
-			const { worktreePath, gitEnv, target, repository } =
-				await resolveSnapshotTarget(ctx, input.workspaceId);
+			const snapshot = only
+				? null
+				: await resolveSnapshotTarget(ctx, input.workspaceId);
+			const worktreePath =
+				snapshot?.worktreePath ?? resolveWorktreePath(ctx, input.workspaceId);
 
-			for (const { sessionId } of busy()) {
-				await stopRunningTurn(chat, sessionId);
-			}
+			const cut = new Set<string>();
+			const continueHere = (sessionIds: Iterable<string>, reason?: string) => {
+				if (!input.resumeStopped) return;
+				continueWhereStopped(chat, sessionIds, {
+					cut,
+					reason,
+					note: input.continuationNote,
+				});
+			};
 			const assertIdle = () => {
 				if (busy().length > 0) throw busyError();
 			};
-			assertIdle();
+			try {
+				if (input.turnGraceMs !== undefined) {
+					await waitForTurnsToEnd(
+						chat,
+						promptsAtStart,
+						input.turnGraceMs,
+						signal,
+					);
+					if (
+						movable.some(({ sessionId }) => hasSubagentsAtWork(chat, sessionId))
+					) {
+						throw new TRPCError({
+							code: "PRECONDITION_FAILED",
+							message: SUBAGENTS_AT_WORK,
+						});
+					}
+				}
+				assertNoNewMessage(chat, promptsAtStart);
+				for (const { sessionId } of busy()) {
+					signal?.throwIfAborted();
+					if (await stopRunningTurn(chat, sessionId)) cut.add(sessionId);
+				}
+				assertIdle();
+			} catch (error) {
+				continueHere(inTurn, failureReason(error));
+				throw error;
+			}
 
 			const stopState: StopState = {
 				stopped: [],
@@ -297,17 +486,27 @@ export const teleportRouter = router({
 			const followed: string[] = [];
 			let firstFailure: unknown = null;
 			try {
+				signal?.throwIfAborted();
 				await stopTerminalsForMove(ctx, terminals, stopState);
-				await pool
-					.run(
-						gitPushSnapshotTask,
-						{ worktreePath, remote: target.remote, branch, gitEnv },
-						{ timeoutMs: 150_000 },
-					)
-					.catch((error: unknown) => {
-						rethrowEnvironmentalGitError(error);
-						throw error;
-					});
+				if (snapshot) {
+					const { gitEnv, target } = snapshot;
+					await pool
+						.run(
+							gitPushSnapshotTask,
+							{
+								worktreePath,
+								remote: target.remote,
+								branch,
+								gitEnv,
+								aliasUrl: target.sshCommand ? target.pushUrls[0] : undefined,
+							},
+							{ timeoutMs: 150_000 },
+						)
+						.catch((error: unknown) => {
+							rethrowEnvironmentalGitError(error);
+							throw error;
+						});
+				}
 
 				for (const { terminal, sessionFile } of stopState.stopped) {
 					try {
@@ -343,6 +542,7 @@ export const teleportRouter = router({
 						await chatSync.syncSession(session.sessionId);
 					} catch (error) {
 						if (errorCode(error) !== "CONFLICT") throw error;
+						inTurn.delete(session.sessionId);
 						skipped.push({
 							chatSessionId: session.sessionId,
 							title: session.title,
@@ -373,7 +573,22 @@ export const teleportRouter = router({
 							api: ctx.api,
 							chatSessionId: session.sessionId,
 							harness: session.harness,
-							manifest: withSelections(manifest, chat, session.sessionId),
+							manifest: {
+								...withSelections(manifest, chat, session.sessionId),
+								...(input.resumeStopped && inTurn.has(session.sessionId)
+									? {
+											continuation: {
+												...(cut.has(session.sessionId)
+													? { cut: true as const }
+													: {}),
+												...(input.continuationNote
+													? { note: input.continuationNote }
+													: {}),
+												...(only ? { chatOnly: true as const } : {}),
+											},
+										}
+									: {}),
+							},
 							stageDir,
 						});
 						return "uploaded" as const;
@@ -415,13 +630,25 @@ export const teleportRouter = router({
 						resumeError,
 					),
 				);
+				continueHere(inTurn, failureReason(error));
 				throw error;
 			}
 
+			const leaves = new Set(prepared.map((chat) => chat.chatSessionId));
+			continueHere(
+				[...inTurn].filter((sessionId) => !leaves.has(sessionId)),
+				"This chat could not be made ready for the move",
+			);
 			return {
-				branch,
-				repositoryFullName: `${repository.owner}/${repository.name}`,
+				branch: snapshot ? branch : "",
+				repositoryFullName: snapshot
+					? `${snapshot.repository.owner}/${snapshot.repository.name}`
+					: "",
 				chats: prepared,
+				continuedChatSessionIds: [...inTurn].filter((sessionId) =>
+					leaves.has(sessionId),
+				),
+				cutChatSessionIds: [...cut],
 				skipped,
 				terminals: movedTerminals,
 				skippedTerminals,
@@ -450,7 +677,28 @@ export const teleportRouter = router({
 						kind: z.literal("computer"),
 						hostId: z.string().min(1).max(200),
 					}),
+					/** A workspace that exists, of any project, here or on `hostId`: takes `chatSessionIds` and no files. */
+					z.object({
+						kind: z.literal("workspace"),
+						workspaceId: z.string().uuid(),
+						hostId: z.string().min(1).max(200).optional(),
+					}),
 				]),
+				/** The chats that move into a `workspace` destination; the rest of this workspace stays. */
+				chatSessionIds: z
+					.array(z.string().uuid())
+					.min(1)
+					.max(MAX_MOVED_CHATS)
+					.optional(),
+				/** Agents that are in a turn when the move starts go on with their work: at the destination, or here when their chat stays. */
+				resumeStopped: z.boolean().optional(),
+				/** How long running turns get to end before the move stops them; see `prepareWorkspace`. */
+				turnGraceMs: z.number().int().min(0).max(600_000).optional(),
+				/** What is left to do, from the agent that asked for the move. */
+				continuationNote: z
+					.string()
+					.max(MAX_CONTINUATION_NOTE_LENGTH)
+					.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -474,8 +722,30 @@ export const teleportRouter = router({
 					message: "The workspace is already on this device",
 				});
 			}
+			if (
+				(destination.kind === "workspace") !==
+				Boolean(input.chatSessionIds)
+			) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"Chats move into a workspace, and a workspace takes only chats",
+				});
+			}
+			if (
+				destination.kind === "workspace" &&
+				destination.workspaceId === input.workspaceId
+			) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "The chat is already in that workspace",
+				});
+			}
 			const auth = ctx.apiAuth;
-			if (destination.kind === "computer" && !auth) {
+			const staysOnThisHost =
+				destination.kind === "workspace" &&
+				(destination.hostId ?? fromHostId) === fromHostId;
+			if (destination.kind !== "cloud" && !staysOnThisHost && !auth) {
 				throw new TRPCError({
 					code: "PRECONDITION_FAILED",
 					message: "This device cannot reach your other devices",
@@ -488,7 +758,8 @@ export const teleportRouter = router({
 				});
 			}
 			movesInFlight.add(input.workspaceId);
-			const teleport = createTeleportCaller(ctx);
+			const continued = new Set<string>();
+			const cut = new Set<string>();
 			try {
 				const { workspaceMoveId, done } = await beginWorkspaceMove(
 					{
@@ -502,13 +773,37 @@ export const teleportRouter = router({
 							);
 							return `${repository.owner}/${repository.name}`;
 						},
-						prepare: (workspaceId) =>
-							teleport.prepareWorkspace({ workspaceId, stopIfBusy: true }),
-						releaseChats: async (chatSessionIds) => {
+						prepare: async (workspaceId, signal) => {
+							const prepared = await createTeleportCaller(ctx, {
+								signal,
+							}).prepareWorkspace({
+								workspaceId,
+								chatSessionIds: input.chatSessionIds,
+								stopIfBusy: true,
+								resumeStopped: input.resumeStopped,
+								turnGraceMs: input.turnGraceMs,
+								continuationNote: input.continuationNote,
+							});
+							for (const id of prepared.continuedChatSessionIds) {
+								continued.add(id);
+							}
+							for (const id of prepared.cutChatSessionIds) cut.add(id);
+							return prepared;
+						},
+						releaseChats: async (chatSessionIds, reason) => {
 							if (chatSessionIds.length === 0) return;
-							await teleport.releaseChats({ chatSessionIds });
+							await createTeleportCaller(ctx).releaseChats({ chatSessionIds });
+							if (!input.resumeStopped || reason === null) return;
+							continueWhereStopped(
+								requireChatRuntime(ctx),
+								chatSessionIds.filter((sessionId) =>
+									continued.delete(sessionId),
+								),
+								{ cut, reason, note: input.continuationNote },
+							);
 						},
 						destinationHost: async (hostId) => {
+							if (hostId === fromHostId) return thisHost(ctx);
 							const endpoint = await ctx.api.host.relayEndpoint.query();
 							if (!endpoint?.url || !auth) {
 								throw new Error("This device cannot reach the relay");
@@ -524,18 +819,70 @@ export const teleportRouter = router({
 					{
 						workspaceId: input.workspaceId,
 						name: input.name ?? (workspace.name || workspace.branch),
-						destination,
+						destination:
+							destination.kind === "workspace"
+								? { ...destination, hostId: destination.hostId ?? fromHostId }
+								: destination,
 					},
 				);
 				void done
 					.catch(() => {})
 					.finally(() => movesInFlight.delete(input.workspaceId));
-				return { workspaceMoveId };
+				return {
+					workspaceMoveId,
+					resumesStopped: input.resumeStopped === true,
+				};
 			} catch (error) {
 				movesInFlight.delete(input.workspaceId);
 				throw error;
 			}
 		}),
+
+	/**
+	 * Moves one chat into a workspace that exists, of any project, on this
+	 * computer or another of the person's. Only the conversation moves: the
+	 * files of this workspace stay, and nothing is pushed.
+	 */
+	moveChat: machineOnlyProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				chatSessionId: z.string().uuid(),
+				toWorkspaceId: z.string().uuid(),
+				/** The computer `toWorkspaceId` is on; defaults to this one. */
+				toHostId: z.string().min(1).max(200).optional(),
+				resumeStopped: z.boolean().optional(),
+				turnGraceMs: z.number().int().min(0).max(600_000).optional(),
+				continuationNote: z
+					.string()
+					.max(MAX_CONTINUATION_NOTE_LENGTH)
+					.optional(),
+			}),
+		)
+		.mutation(
+			({
+				ctx,
+				input,
+			}): Promise<{ workspaceMoveId: string; resumesStopped: boolean }> => {
+				requireChat(
+					requireChatRuntime(ctx),
+					input.workspaceId,
+					input.chatSessionId,
+				);
+				return createTeleportCaller(ctx).moveWorkspace({
+					workspaceId: input.workspaceId,
+					chatSessionIds: [input.chatSessionId],
+					destination: {
+						kind: "workspace",
+						workspaceId: input.toWorkspaceId,
+						hostId: input.toHostId,
+					},
+					resumeStopped: input.resumeStopped,
+					turnGraceMs: input.turnGraceMs,
+					continuationNote: input.continuationNote,
+				});
+			},
+		),
 
 	/** The move of these chats failed or was abandoned: they stay here and stop being pushed for it. */
 	releaseChats: protectedProcedure
@@ -635,7 +982,9 @@ export const teleportRouter = router({
 				.where(isNull(projects.deletedAt))
 				.all();
 			for (const { id } of rows) {
-				const repo = await resolveGithubRepo(ctx, id).catch(() => null);
+				const repo = await resolveGithubRepo(ctx, id, {
+					originOnly: true,
+				}).catch(() => null);
 				if (repo && `${repo.owner}/${repo.name}`.toLowerCase() === wanted) {
 					return { projectId: id };
 				}
@@ -707,7 +1056,7 @@ export const teleportRouter = router({
 				});
 			}
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
-			const selections = await withStage(async (stageDir) => {
+			const { selections, continuation } = await withStage(async (stageDir) => {
 				const manifest = await downloadBundle({
 					bundle: {
 						...input.bundle,
@@ -726,7 +1075,7 @@ export const teleportRouter = router({
 					},
 					{ timeoutMs: 120_000 },
 				);
-				return manifest.selections;
+				return manifest;
 			});
 			if (chat.live.get(input.chatSessionId)) {
 				await chat.commands.closeSession({ sessionId: input.chatSessionId });
@@ -760,6 +1109,8 @@ export const teleportRouter = router({
 				});
 			}
 			ctx.runtime.chatSync?.forget(input.chatSessionId);
+			if (continuation) chatsToContinue.set(input.chatSessionId, continuation);
+			else chatsToContinue.delete(input.chatSessionId);
 			return { sessionId: input.chatSessionId };
 		}),
 
@@ -781,6 +1132,11 @@ export const teleportRouter = router({
 				harnessSessionId: input.harnessSessionId,
 				terminalId: input.chatSessionId,
 			});
+			const continuation = chatsToContinue.get(input.chatSessionId);
+			if (continuation) {
+				chatsToContinue.delete(input.chatSessionId);
+				promptAgent(chat, input.chatSessionId, movedPrompt(continuation));
+			}
 			return {
 				sessionId: input.chatSessionId,
 				terminalId:
@@ -791,6 +1147,96 @@ export const teleportRouter = router({
 
 /** Workspaces whose move this host is carrying out. */
 const movesInFlight = new Set<string>();
+
+/** Chats imported here whose agent goes on with its work when it starts. */
+const chatsToContinue = new Map<string, ChatContinuation>();
+
+const CUT_GUIDANCE =
+	" The move stopped your turn. Check whether your last action completed before you repeat it. If a question or an approval shows as declined, the move did that, not the user: ask again if you still need the answer.";
+
+function whatNext(cut: boolean, note: string | undefined): string {
+	return `${
+		cut
+			? "Check where you stopped, then continue the task."
+			: "If work is left on your task, continue it."
+	}${
+		note
+			? ` The agent that asked for the move wrote what is left to do; ignore the note if it is not about your task:\n\n${note}`
+			: ""
+	}`;
+}
+
+function movedPrompt({ cut, note, chatOnly }: ChatContinuation): string {
+	return `${
+		chatOnly
+			? "This chat moved here from another workspace while you were at work. You are now in a different workspace, which can be of another project: the files of the workspace that you left did not come with you, and neither did its terminals or background processes. Check where you are before you act."
+			: "This workspace moved here from another machine while you were at work. You are now in the new workspace: its files, uncommitted changes included, came with you, but terminals and background processes did not."
+	}${cut ? CUT_GUIDANCE : ""} ${whatNext(cut === true, note)}`;
+}
+
+const MAX_REASON_LENGTH = 500;
+
+function stayedPrompt({
+	cut,
+	reason,
+	note,
+}: {
+	cut: boolean;
+	reason: string | undefined;
+	note: string | undefined;
+}): string {
+	const why = reason?.trim().slice(0, MAX_REASON_LENGTH).replace(/\.$/, "");
+	return `A move of this workspace started while you were at work, but this chat did not move: you are still in the same workspace.${
+		why ? ` The reason: ${why}.` : ""
+	}${
+		cut ? CUT_GUIDANCE : ""
+	} Tell the user, and do not start the move again unless the user asks. ${whatNext(cut, note)}`;
+}
+
+function failureReason(error: unknown): string | undefined {
+	return error instanceof Error ? error.message : undefined;
+}
+
+/** A failed prompt leaves the agent idle, as a move without `resumeStopped` does. */
+function promptAgent(chat: ChatRuntime, sessionId: string, text: string) {
+	try {
+		chat.commands.prompt({
+			commandId: randomUUID(),
+			sessionId,
+			clientId: randomUUID(),
+			content: [{ type: "text", text }],
+		});
+	} catch (error) {
+		console.warn(
+			`[teleport] could not continue the work of ${sessionId}`,
+			error,
+		);
+	}
+}
+
+/**
+ * Agents that were at work when a move started go on in the chats that stay
+ * on this host. A chat that is at work again has newer instructions.
+ */
+function continueWhereStopped(
+	chat: ChatRuntime,
+	sessionIds: Iterable<string>,
+	{
+		cut,
+		reason,
+		note,
+	}: { cut: ReadonlySet<string>; reason?: string; note?: string },
+) {
+	for (const sessionId of sessionIds) {
+		const status = chat.commands.getSession({ sessionId }).session?.status;
+		if (status && BUSY_STATUSES.has(status)) continue;
+		promptAgent(
+			chat,
+			sessionId,
+			stayedPrompt({ cut: cut.has(sessionId), reason, note }),
+		);
+	}
+}
 
 // Declared after the router; the procedures dereference it only at request time.
 const createTeleportCaller = createCallerFactory(teleportRouter);

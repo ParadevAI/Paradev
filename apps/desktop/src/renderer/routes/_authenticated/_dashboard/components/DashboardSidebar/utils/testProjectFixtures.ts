@@ -29,7 +29,7 @@ export function makeWorkspace(
 		pendingTransaction: null,
 		isMine: null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 		...overrides,
 	};
 }

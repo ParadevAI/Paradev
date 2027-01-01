@@ -64,6 +64,7 @@ async function createTerminalSessionFromInput({
 		colors: input.colors,
 		db: ctx.db,
 		eventBus: ctx.eventBus,
+		userId: ctx.userId,
 		initialCommand: input.initialCommand,
 		cwd: input.cwd,
 		cols: input.cols,

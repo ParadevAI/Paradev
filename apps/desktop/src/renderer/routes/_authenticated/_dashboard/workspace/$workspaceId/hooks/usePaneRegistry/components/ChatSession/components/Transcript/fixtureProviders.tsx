@@ -3,6 +3,7 @@ import {
 	derivePendingApprovals,
 	deriveTimeline,
 	type OutboxEntry,
+	runningTurnId,
 	type SessionSnapshot,
 } from "@superset/chat/core";
 import { MessageScroller } from "@superset/chat-ui/MessageScroller";
@@ -18,6 +19,7 @@ import { LocalHostServiceContext } from "renderer/routes/_authenticated/provider
 import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
+import { OptionalQuestions } from "../SessionView/components/OptionalQuestions";
 import {
 	STORY_SESSION_ID,
 	STORY_WORKSPACE_ID,
@@ -126,6 +128,7 @@ export const STORY_HOST_FILES: StoryWorkspaceAnswers = {
 
 /** The real Transcript with the providers SessionView gives it. */
 export function TranscriptStage({
+	continueTask = fn(),
 	snapshot,
 	outbox = NO_OUTBOX,
 	hasOlder = false,
@@ -134,6 +137,7 @@ export function TranscriptStage({
 	answers = STORY_HOST_FILES,
 }: {
 	answers?: StoryWorkspaceAnswers;
+	continueTask?: () => void;
 	snapshot: SessionSnapshot;
 	outbox?: OutboxEntry[];
 	hasOlder?: boolean;
@@ -153,6 +157,7 @@ export function TranscriptStage({
 		[snapshot],
 	);
 	const approvals = useMemo(() => derivePendingApprovals(snapshot), [snapshot]);
+	const [selectedQuestionId, selectQuestion] = useState<string | null>(null);
 	const nestedItems = useMemo(
 		() => ({
 			snapshot,
@@ -167,6 +172,7 @@ export function TranscriptStage({
 	return (
 		<StoryWorkspaceTrpcProvider answers={answers}>
 			<ChatPaneActionsProvider
+				openQuestion={selectQuestion}
 				sessionId={STORY_SESSION_ID}
 				workspaceId={STORY_WORKSPACE_ID}
 				worktreePath={STORY_WORKTREE}
@@ -193,7 +199,7 @@ export function TranscriptStage({
 										<TurnFailureActionsProvider
 											value={{
 												blocked: false,
-												continueTask: fn(),
+												continueTask,
 												changeModel: fn(),
 												dismissed: new Set(),
 												setDismissed: fn(),
@@ -219,6 +225,14 @@ export function TranscriptStage({
 							</SessionModeProvider>
 						</div>
 					</MessageScroller.Provider>
+					<OptionalQuestions
+						approvals={approvals}
+						items={snapshot.items}
+						activeTurnId={runningTurnId(snapshot.turns)}
+						onRespond={fn()}
+						selectedId={selectedQuestionId}
+						onSelect={selectQuestion}
+					/>
 				</div>
 			</ChatPaneActionsProvider>
 		</StoryWorkspaceTrpcProvider>

@@ -27,6 +27,7 @@ import type {
 } from "./archive-sources";
 import {
 	type ArchiveState,
+	assertWorkspaceOwner,
 	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_HOURS,
 	isTombstoned,
 	LIVE_ARCHIVE_STATE,
@@ -274,12 +275,13 @@ export function findLiveWorkspaceAtPath(
 		.from(workspaces)
 		.where(and(notTombstoned, filter))
 		.all();
-	const folded = path.toLowerCase();
+	const exact = rows.find(({ worktreePath }) => worktreePath === path);
+	if (exact || rows.length === 0) return exact;
+
+	// A live owner may use a symlinked parent, e.g. /tmp and /private/tmp.
+	const target = normalizeWorktreePath(path);
 	return rows.find(
-		({ worktreePath }) =>
-			worktreePath === path ||
-			(worktreePath.toLowerCase() === folded &&
-				normalizeWorktreePath(worktreePath) === normalizeWorktreePath(path)),
+		({ worktreePath }) => normalizeWorktreePath(worktreePath) === target,
 	);
 }
 
@@ -317,7 +319,7 @@ export function insertLocalWorkspace(
 				name: values.name,
 				type: values.type ?? "worktree",
 				taskId: values.taskId ?? null,
-				createdByUserId: values.createdByUserId ?? null,
+				createdByUserId: values.createdByUserId ?? ctx.userId ?? null,
 				createdAt: now,
 				updatedAt: now,
 			})
@@ -464,6 +466,8 @@ export function emitLocalWorkspaceDeleted(
 		occurredAt: Date.now(),
 	});
 	trackWorkspaceEvent(ctx, "workspace_deleted", row);
+	ctx.eventBus.rememberHardDeletion(row.id);
+	ctx.eventBus.broadcastWorkspaceDeletionCommitted(row.id);
 }
 
 /**
@@ -574,6 +578,7 @@ export function archiveLocalWorkspace(
 ): HostWorkspaceRow | undefined {
 	const existing = getLocalWorkspace(ctx.db, id);
 	if (!existing) return undefined;
+	assertWorkspaceOwner(existing, ctx.userId);
 	// Conditional write, not read-then-write: two archive requests landing in
 	// the same tick (hover button + hotkey, bulk + single) must broadcast and
 	// count exactly once.
@@ -620,6 +625,7 @@ export function unarchiveLocalWorkspace(
 ): HostWorkspaceRow | undefined {
 	const existing = getLocalWorkspace(ctx.db, id);
 	if (!existing) return undefined;
+	assertWorkspaceOwner(existing, ctx.userId);
 	const changed = ctx.db
 		.update(workspaces)
 		.set({ archivedAt: null, archiveReason: null, updatedAt: Date.now() })

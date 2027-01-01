@@ -21,6 +21,20 @@ export function toolRunKey(
 	return `tools:${turnId}:${items[0]?.id ?? index}`;
 }
 
+export function transcriptTurnStatus(
+	turn: Turn,
+	latest: boolean,
+): "failed" | "interrupted" | null {
+	if (!latest && turn.error?.kind === "auth") return null;
+	return turn.status === "failed" || turn.status === "interrupted"
+		? turn.status
+		: null;
+}
+
+export function stoppedByUser(turn: Turn): boolean {
+	return turn.status === "interrupted" && !turn.error?.kind;
+}
+
 export function runningTurnId(turns: ReadonlyMap<string, Turn>): string | null {
 	for (const turn of turns.values()) {
 		if (turn.status === "running") return turn.id;

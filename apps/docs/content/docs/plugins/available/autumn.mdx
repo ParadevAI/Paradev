@@ -1,0 +1,21 @@
+---
+title: Autumn
+seoTitle: Autumn Plugin
+description: "Work with billing in Autumn from your coding agent: look up customers, plans, balances, subscriptions, and invoices, and change them with your permissions."
+---
+
+Work with billing in Autumn: customers, plans, balances, subscriptions, and invoices.
+
+## MCP Server
+
+Tools come from Autumn's own MCP server at `https://mcp.useautumn.com/mcp`. Paradev proxies each call and adds your credentials. Autumn decides which tools the server offers. See [Autumn's MCP docs](https://docs.useautumn.com/documentation/mcp) for the current list.
+
+The tools can change plans, balances, and subscriptions for real customers. Many changes have a preview tool, so ask the agent to preview a change before it applies it.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Autumn in your browser. Paradev asks to read and write customers, features, plans, rewards, balances, billing, contracts, and migrations, and to read the organization and analytics. Paradev registers itself with Autumn when you connect, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

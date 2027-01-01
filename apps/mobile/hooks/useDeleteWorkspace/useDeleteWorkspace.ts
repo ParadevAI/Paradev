@@ -5,6 +5,7 @@ import { Alert } from "react-native";
 import {
 	getHostWorkspacesQueryPrefix,
 	type HostWorkspaceRow,
+	removeCachedWorkspace,
 } from "@/hooks/useHostWorkspaces";
 import { errorCopy, isTransportError } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
@@ -124,10 +125,7 @@ export function useDeleteWorkspace() {
 							// Drop the row now. The host's archive lands within
 							// milliseconds and every later refetch agrees; a failure
 							// un-archives and the invalidate above brings it back.
-							queryClient.setQueriesData<HostWorkspaceRow[]>(
-								{ queryKey: listKey },
-								(rows) => rows?.filter((row) => row.id !== target.id),
-							);
+							removeCachedWorkspace(queryClient, hostId, target.id);
 							onConfirmed?.();
 							void destroy(false);
 						},

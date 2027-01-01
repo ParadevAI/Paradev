@@ -18,6 +18,7 @@ export interface CloudWorkspaceListItem {
 		| "id"
 		| "name"
 		| "status"
+		| "failureReason"
 		| "agentStatus"
 		| "agentStatusAt"
 		| "createdAt"
@@ -27,7 +28,7 @@ export interface CloudWorkspaceListItem {
 	pullRequests: CloudPullRequest[];
 	isInSidebar: boolean;
 	isMine: boolean;
-	isRead: boolean;
+	seenAt?: number;
 }
 
 interface CloudWorkspaceListRowProps {
@@ -54,7 +55,7 @@ export function CloudWorkspaceListRow({
 	const { t } = useLingui();
 	const { workspace, repos, pullRequests, isInSidebar } = item;
 	const isArchived = isArchivedCloudWorkspaceStatus(workspace.status);
-	const canUnarchive = isArchived && onUnarchive !== undefined;
+	const canUnarchive = item.isMine && isArchived && onUnarchive !== undefined;
 	return (
 		<tr
 			onClick={onOpen}
@@ -149,7 +150,7 @@ export function CloudWorkspaceListRow({
 					>
 						<CloudWorkspaceStatus
 							workspace={workspace}
-							isRead={item.isRead}
+							seenAt={item.seenAt}
 							now={now}
 						/>
 					</span>

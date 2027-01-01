@@ -25,7 +25,10 @@ import {
 	snapshotFromOutline,
 	withItemBodies,
 } from "../../core";
-import type { UsageLimitAction } from "../../protocol/commands";
+import type {
+	ControlGoalInput,
+	UsageLimitAction,
+} from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";
 import { isDurableEnvelope, isResetEnvelope } from "../../protocol/envelope";
@@ -238,6 +241,7 @@ export type ChatSession = {
 	respondToUsageLimit(action: UsageLimitAction): Promise<void>;
 	cancelTurn(turnId: string, options?: { pauseQueue?: boolean }): Promise<void>;
 	stopBackgroundTask(taskId: string): Promise<boolean>;
+	controlGoal(action: ControlGoalInput["action"]): Promise<boolean>;
 	respondToApproval(approvalId: string, decision: Decision): Promise<void>;
 	setMode(modeId: string): Promise<void>;
 	setConfigOption(
@@ -355,6 +359,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const bodyQueueRef = useRef<string[]>([]);
 	const bodyFlushRef = useRef(false);
 	const bodyAttemptsRef = useRef(new Map<string, number>());
+	const failedBodiesRef = useRef(new Set<string>());
 	const seedGenerationRef = useRef(0);
 	const requestItemBodiesRef = useRef<(itemIds: readonly string[]) => void>(
 		() => {},
@@ -365,6 +370,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			for (const id of itemIds) {
 				if (requestedBodiesRef.current.has(id)) continue;
 				requestedBodiesRef.current.add(id);
+				failedBodiesRef.current.delete(id);
 				bodyQueueRef.current.push(id);
 			}
 			if (bodyFlushRef.current || bodyQueueRef.current.length === 0) return;
@@ -385,8 +391,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 						for (const id of chunk) {
 							requestedBodiesRef.current.delete(id);
 							const attempts = (bodyAttemptsRef.current.get(id) ?? 0) + 1;
-							bodyAttemptsRef.current.set(id, attempts);
-							if (attempts < MAX_BODY_ATTEMPTS) again.push(id);
+							if (attempts < MAX_BODY_ATTEMPTS) {
+								bodyAttemptsRef.current.set(id, attempts);
+								again.push(id);
+							} else {
+								bodyAttemptsRef.current.delete(id);
+								failedBodiesRef.current.add(id);
+							}
 						}
 						if (again.length === 0) return;
 						const attempt = bodyAttemptsRef.current.get(again[0] ?? "") ?? 1;
@@ -411,8 +422,12 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 	const applySeed = useCallback(
 		(seed: Seed, merge: boolean, arrived: readonly Envelope[] = []) => {
-			const requested = requestedBodiesRef.current;
+			const requested = [
+				...requestedBodiesRef.current,
+				...failedBodiesRef.current,
+			];
 			requestedBodiesRef.current = new Set();
+			failedBodiesRef.current = new Set();
 			bodyAttemptsRef.current = new Map();
 			seedGenerationRef.current += 1;
 			if (seed.kind === "outline") {
@@ -423,7 +438,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					newerThan(seed.snapshot, arrived),
 				);
 				setSnapshot(seeded);
-				const stillOmitted = [...requested].filter((id) => {
+				const stillOmitted = requested.filter((id) => {
 					const stored = seeded.items.get(id);
 					return stored !== undefined && hasOmittedBody(stored.item);
 				});
@@ -637,6 +652,9 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					if (cancelled) return;
 					connectedRef.current = next === "open" ? client : null;
 					setConnection(next);
+					if (next === "open") {
+						requestItemBodiesRef.current([...failedBodiesRef.current]);
+					}
 				},
 			});
 		};
@@ -697,9 +715,11 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const before = nextBeforeRef.current;
 		if (!before) return true;
 		nextBeforeRef.current = null;
-		const page = await client.getItems({ before, limit: pageSize });
+		const page = await client
+			.getItems({ before, limit: pageSize })
+			.catch(() => null);
 		if (clientRef.current !== client) return true;
-		if (!page.ok) {
+		if (!page?.ok) {
 			nextBeforeRef.current = before;
 			return false;
 		}
@@ -745,6 +765,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		(taskId: string) => client.stopBackgroundTask(taskId),
 		[client],
 	);
+	const controlGoal = useCallback(
+		(action: ControlGoalInput["action"]) => client.controlGoal(action),
+		[client],
+	);
 	const respondToApproval = useCallback(
 		(approvalId: string, decision: Decision) =>
 			client.respondToApproval(approvalId, decision),
@@ -785,6 +809,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		respondToUsageLimit,
 		cancelTurn,
 		stopBackgroundTask,
+		controlGoal,
 		respondToApproval,
 		setMode,
 		setConfigOption,

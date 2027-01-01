@@ -18,19 +18,23 @@ export function chatSessionChrome(input: {
 }): {
 	launch: "waiting" | "done" | "lost" | null;
 	banner: "ended" | "reconnecting" | null;
+	/** False while the turn can have ended without this copy knowing. */
+	clockRuns: boolean;
 } {
 	const { sessionStatus, connection } = input;
 	const waiting =
 		WAITING.includes(sessionStatus) ||
 		(sessionStatus === undefined && connection !== "open");
+	const launch = !input.hasPlaceholder
+		? null
+		: input.historyShown
+			? "done"
+			: waiting
+				? "waiting"
+				: "lost";
 	return {
-		launch: !input.hasPlaceholder
-			? null
-			: input.historyShown
-				? "done"
-				: waiting
-					? "waiting"
-					: "lost",
+		launch,
+		clockRuns: connection === "open" && launch !== "waiting",
 		banner:
 			sessionStatus === "dead"
 				? "ended"

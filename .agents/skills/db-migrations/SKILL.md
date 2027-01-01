@@ -12,8 +12,13 @@ below, then clear the safety checklist before opening the PR.
 
 ## Generate
 
-1. Spin up a new Neon branch and point the root `.env` files at it. `NEON_ORG_ID` and
-   `NEON_PROJECT_ID` are in `.env`; the Neon `list_projects` tool needs `org_id` passed in.
+1. Spin up a new Neon branch that expires in 3 days and point the root `.env` files at it. Neon
+   bills each branch, and a branch with no expiry stays until someone deletes it:
+   `neonctl branches create --project-id "$NEON_PROJECT_ID" --name <name> --expires-at <RFC 3339 time>`.
+   The Neon `create_branch` tool cannot set an expiry: after it, run
+   `neonctl branches set-expiration <name> --project-id "$NEON_PROJECT_ID" --expires-at <RFC 3339 time>`.
+   `NEON_ORG_ID` and `NEON_PROJECT_ID` are in `.env`: load it into the shell first
+   (`set -a; . ./.env; set +a`). The Neon `list_projects` tool needs `org_id` passed in.
 2. Change the schema in `packages/db/src/schema/`.
 3. Run `bunx drizzle-kit generate --name="<sample_name_snake_case>"` from `packages/db`.
 4. Apply it to your dev branch only. Never apply against a shared or production database; those go

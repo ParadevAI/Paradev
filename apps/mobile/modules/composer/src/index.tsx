@@ -3,6 +3,7 @@ export type {
 	ComposerAttachment,
 	ComposerBackdrop,
 	ComposerComponent,
+	ComposerEdit,
 	ComposerHandle,
 	ComposerMenuOption,
 	ComposerModeOption,

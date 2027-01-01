@@ -1,6 +1,6 @@
+import { type FileChangeKind, fileChangeKind } from "@superset/chat/core";
 import type { ToolCall, ToolContent, ToolKind } from "@superset/chat/protocol";
 import { type DiffStats, diffStats } from "../diffStats";
-import { type FileChangeKind, fileChangeKind } from "../fileChange";
 
 type DiffToolContent = Extract<ToolContent, { type: "diff" }>;
 

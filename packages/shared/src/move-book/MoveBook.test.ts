@@ -291,6 +291,29 @@ describe("MoveBook", () => {
 		expect(ok({ op: "reconcile", id: retried.id }).ready).toBe(true);
 	});
 
+	it("records that a move takes chats only, and reads a book written before that as a move of the workspace", () => {
+		const db = new Database(":memory:");
+		db.run(`CREATE TABLE workspace_moves (
+			id TEXT PRIMARY KEY, created_by TEXT NOT NULL, from_workspace_id TEXT NOT NULL,
+			from_host_id TEXT, to_workspace_id TEXT, to_host_id TEXT, branch TEXT, status TEXT NOT NULL,
+			error TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, finished_at INTEGER
+		)`);
+		db.run(`INSERT INTO workspace_moves (id, created_by, from_workspace_id, status, created_at, updated_at)
+			VALUES ('old', 'user', 'ws-old', 'ready', 1, 1)`);
+		const { ok } = newBook(db);
+
+		expect(ok({ op: "workspaceMove", id: "old" }).move?.chatsOnly).toBe(false);
+		const { move } = ok({
+			op: "begin",
+			createdBy: "user",
+			fromWorkspaceId: "ws-1",
+			fromHostId: "laptop",
+			toHostId: "laptop",
+			chatsOnly: true,
+		});
+		expect(move.chatsOnly).toBe(true);
+	});
+
 	it("adds the attempt column to a book written before it existed", () => {
 		const db = new Database(":memory:");
 		db.run(`CREATE TABLE chat_moves (
@@ -469,6 +492,25 @@ describe("MoveBook", () => {
 		});
 	});
 
+	it("includes claimed chats only when the destination requests in-flight moves", () => {
+		const { ok } = newBook();
+		const [copying, pending] = ok({
+			op: "attach",
+			workspaceMoveId: begin(ok).id,
+			toWorkspaceId: "cloud",
+			branch: "move/1",
+			chats: [chat("a"), chat("b")],
+		}).moves;
+		if (!copying || !pending) throw new Error("Missing test moves");
+		ok({ op: "claim", id: copying.id });
+		const lookup = { op: "pendingInto", toWorkspaceId: "cloud" } as const;
+		expect(ok(lookup).ids).toEqual([pending.id]);
+		expect(ok({ ...lookup, includeInFlight: true }).ids).toEqual([
+			copying.id,
+			pending.id,
+		]);
+	});
+
 	it("ends the moves into a destination that will never answer", () => {
 		const { ok } = newBook();
 		const empty = begin(ok);
@@ -480,6 +522,10 @@ describe("MoveBook", () => {
 			chats: [],
 		});
 		expect(ok({ op: "pendingInto", toWorkspaceId: "cloud" }).ids).toEqual([]);
+		expect(
+			ok({ op: "pendingInto", toWorkspaceId: "cloud", includeInFlight: true })
+				.emptyWorkspaceMoveIds,
+		).toEqual([empty.id]);
 		ok({ op: "failInto", toWorkspaceId: "cloud", error: "gone" });
 		expect(ok({ op: "workspaceMove", id: empty.id }).move).toMatchObject({
 			status: "failed",

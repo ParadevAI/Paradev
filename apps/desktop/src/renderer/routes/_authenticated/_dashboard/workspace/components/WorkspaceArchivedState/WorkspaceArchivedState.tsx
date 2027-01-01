@@ -7,7 +7,7 @@ interface WorkspaceArchivedStateProps {
 	name: string;
 	archivedAt: Date;
 	now?: Date;
-	onUnarchive: () => void;
+	onUnarchive?: () => void;
 }
 
 export function WorkspaceArchivedState({
@@ -35,10 +35,12 @@ export function WorkspaceArchivedState({
 						</Trans>
 					</p>
 				</div>
-				<Button size="sm" onClick={onUnarchive}>
-					<LuArchiveRestore className="size-3.5" />
-					<Trans>Unarchive</Trans>
-				</Button>
+				{onUnarchive && (
+					<Button size="sm" onClick={onUnarchive}>
+						<LuArchiveRestore className="size-3.5" />
+						<Trans>Restore</Trans>
+					</Button>
+				)}
 			</div>
 		</div>
 	);

@@ -8,7 +8,7 @@ import {
 	ContextMenuTrigger,
 } from "@superset/ui/context-menu";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useCallback } from "react";
 import {
 	LuArchive,
@@ -25,15 +25,11 @@ import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useUnarchiveWorkspace } from "renderer/lib/workspaces/useUnarchiveWorkspace";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
-import {
-	navigateToWorkspace,
-	navigateToWorkspaceAndThen,
-} from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/workspaces/hooks/useAccessibleWorkspaces";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
@@ -55,7 +51,7 @@ export interface WorkspaceActions {
 	openDeleteDialog: () => void;
 	canDelete: boolean;
 	restore: () => void;
-	/** An archived row that can come back: every cloud row, a host row that isn't a session. */
+	/** An archived row that can come back. */
 	canRestore: boolean;
 	/** The restore waits on the row's device coming online. */
 	isRestoreBlocked: boolean;
@@ -80,7 +76,6 @@ export function WorkspaceContextMenu({
 	children,
 }: WorkspaceContextMenuProps) {
 	const { t } = useLingui();
-	const navigate = useNavigate();
 	const router = useRouter();
 	const { gateFeature } = usePaywall();
 	const { ensureWorkspaceInSidebar, hideWorkspaceInSidebar } =
@@ -97,11 +92,14 @@ export function WorkspaceContextMenu({
 		(workspace.hostType === "local-device" || workspace.hostIsOnline);
 	const isUserArchived = !isCloud && workspace.archiveReason === "user";
 	const canRestore =
-		isArchived && (isCloud || isUserArchived || workspace.type !== "session");
-	const canDelete = isUserArchived;
+		workspace.isCreatedByCurrentUser &&
+		isArchived &&
+		(isCloud || isUserArchived);
+	const canDelete = workspace.isCreatedByCurrentUser && isUserArchived;
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
 	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
+	const hasSidebarItem = !workspace.isInSidebar || canRemoveFromSidebar;
 
 	// Opening the row is looking at it: the finished-unread mark clears the
 	// same way it does from the sidebar. Written once the navigation has
@@ -113,12 +111,6 @@ export function WorkspaceContextMenu({
 		notifications.clearManualUnread(workspace.id);
 		for (const terminal of workspace.seenMarks.terminals) {
 			notifications.markTerminalSeen(terminal.terminalId, terminal.lastEventAt);
-		}
-		if (workspace.seenMarks.reportedAt !== null) {
-			notifications.markWorkspaceSeen(
-				workspace.id,
-				workspace.seenMarks.reportedAt,
-			);
 		}
 	}, [workspace.id, workspace.seenMarks]);
 
@@ -233,7 +225,7 @@ export function WorkspaceContextMenu({
 
 	// A cloud restore goes through the one globally-mounted
 	// RestoreCloudWorkspaceMount, which owns the mutation for every row.
-	const restore = useCallback(async () => {
+	const restore = useCallback(() => {
 		if (!canRestore || isRestoreBlocked) return;
 		if (isCloud) {
 			useRestoreCloudWorkspaceIntent.getState().request({
@@ -242,46 +234,15 @@ export function WorkspaceContextMenu({
 			});
 			return;
 		}
-		if (isUserArchived) {
-			await unarchiveWorkspace({
-				workspaceId: workspace.id,
-				source: "workspaces-page",
-			});
-			return;
-		}
-		if (!hostUrl) return;
-		const toastId = toast.loading(
-			t({ message: `Restoring "${workspaceName}"…` }),
-		);
-		try {
-			await getHostServiceClientByUrl(hostUrl).workspaces.restore.mutate({
-				workspaceId: workspace.id,
-			});
-			toast.success(t({ message: `Restored "${workspaceName}"` }), {
-				id: toastId,
-				action: {
-					label: t({ message: "Open" }),
-					onClick: () => navigateToWorkspace(workspace.id, navigate),
-				},
-			});
-		} catch (error) {
-			toast.error(
-				errorMessage(
-					error,
-					t({ message: `Couldn't restore "${workspaceName}"` }),
-				),
-				{ id: toastId },
-			);
-		}
+		void unarchiveWorkspace({
+			workspaceId: workspace.id,
+			source: "workspaces-page",
+		});
 	}, [
 		canRestore,
-		hostUrl,
 		isCloud,
 		isRestoreBlocked,
-		isUserArchived,
 		unarchiveWorkspace,
-		navigate,
-		t,
 		workspace.id,
 		workspaceName,
 	]);
@@ -343,7 +304,8 @@ export function WorkspaceContextMenu({
 							<LuLink className="size-4" />
 							<Trans>Copy link</Trans>
 						</ContextMenuItem>
-						{workspace.sandboxStatus === null ? (
+						{workspace.sandbox === null ||
+						workspace.sandbox.status === "asleep" ? (
 							<ContextMenuItem onSelect={handleSaveAsEnvironment}>
 								<LuBox className="size-4" />
 								<Trans>Save as environment</Trans>
@@ -354,27 +316,31 @@ export function WorkspaceContextMenu({
 				{isArchived ? null : (
 					<>
 						<ContextMenuSeparator />
-						{workspace.isInSidebar ? (
-							canRemoveFromSidebar ? (
-								<ContextMenuItem
-									onSelect={removeFromSidebar}
-									disabled={isCurrentRoute}
-								>
-									<LuPanelLeftClose className="size-4" />
-									<Trans>Hide from Sidebar</Trans>
-								</ContextMenuItem>
-							) : null
-						) : (
-							<ContextMenuItem onSelect={addToSidebar}>
-								<LuPanelLeftOpen className="size-4" />
-								<Trans>Show on Sidebar</Trans>
+						{hasSidebarItem ? (
+							<>
+								{workspace.isInSidebar ? (
+									<ContextMenuItem
+										onSelect={removeFromSidebar}
+										disabled={isCurrentRoute}
+									>
+										<LuPanelLeftClose className="size-4" />
+										<Trans>Hide from Sidebar</Trans>
+									</ContextMenuItem>
+								) : (
+									<ContextMenuItem onSelect={addToSidebar}>
+										<LuPanelLeftOpen className="size-4" />
+										<Trans>Show on Sidebar</Trans>
+									</ContextMenuItem>
+								)}
+								{workspace.isCreatedByCurrentUser && <ContextMenuSeparator />}
+							</>
+						) : null}
+						{workspace.isCreatedByCurrentUser && (
+							<ContextMenuItem onSelect={archive}>
+								<LuArchive className="size-4" />
+								<Trans>Archive</Trans>
 							</ContextMenuItem>
 						)}
-						<ContextMenuSeparator />
-						<ContextMenuItem onSelect={archive}>
-							<LuArchive className="size-4" />
-							<Trans>Archive</Trans>
-						</ContextMenuItem>
 					</>
 				)}
 				{isArchived && canDelete ? (

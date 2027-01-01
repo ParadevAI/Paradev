@@ -4,14 +4,11 @@ import type { ShareRoleOption } from "@superset/shared/sharing";
 import * as Haptics from "expo-haptics";
 import { Stack, useNavigation, useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView } from "react-native";
-import { Icon } from "@/components/ui/icon";
+import { Alert } from "react-native";
 import { HeaderToolbar } from "@/lib/navigation";
-import { ListRow } from "../../ListRow";
-import { ListRowCheck } from "../../ListRowCheck";
-import { OrganizationAvatar } from "../../OrganizationAvatar";
 import { useChooseGeneralAccess } from "../hooks/useChooseGeneralAccess";
 import type { GeneralAccess } from "../types";
+import { GeneralAccessOptions } from "./components/GeneralAccessOptions";
 
 /**
  * General access, in two parts: `who` picks who can open it from its link,
@@ -53,75 +50,36 @@ export function ShareGeneralAccessSheet({
 					onPress={() => router.back()}
 				/>
 			</HeaderToolbar>
-			<ScrollView
-				className="bg-background flex-1"
-				contentInsetAdjustmentBehavior="automatic"
-				contentContainerClassName="px-4 pb-10 pt-2"
-			>
-				{mode === "who"
-					? general.options.map((option, index) => (
-							<ListRow
-								key={option.value}
-								icon={
-									option.organization ? (
-										<OrganizationAvatar
-											name={option.organization.name}
-											logo={option.organization.logo}
-											size={22}
-										/>
-									) : (
-										<Icon
-											as={option.icon}
-											className="text-foreground size-[18px]"
-										/>
-									)
-								}
-								label={option.label}
-								subtitle={option.description}
-								trailing={
-									<ListRowCheck visible={option.value === general.value} />
-								}
-								isLast={index === general.options.length - 1}
-								onPress={() => {
-									if (saving) return;
-									setSaving(true);
-									void choose(option.value).then((applied) => {
-										setSaving(false);
-										if (applied) closeIfOpen();
-									});
-								}}
-							/>
-						))
-					: roles.map((option, index) => (
-							<ListRow
-								key={option.id}
-								label={option.label}
-								subtitle={option.description}
-								trailing={<ListRowCheck visible={option.id === role?.value} />}
-								isLast={index === roles.length - 1}
-								onPress={() => {
-									if (!role || saving || option.id === role.value) return;
-									void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-									setSaving(true);
-									role.onChange(option.id).then(
-										() => {
-											setSaving(false);
-											closeIfOpen();
-										},
-										(error: unknown) => {
-											setSaving(false);
-											Alert.alert(
-												errorMessage(
-													error,
-													t({ message: "Could not change access" }),
-												),
-											);
-										},
-									);
-								}}
-							/>
-						))}
-			</ScrollView>
+			<GeneralAccessOptions
+				mode={mode}
+				general={general}
+				roles={roles}
+				onChooseWho={(value) => {
+					if (saving) return;
+					setSaving(true);
+					void choose(value).then((applied) => {
+						setSaving(false);
+						if (applied) closeIfOpen();
+					});
+				}}
+				onChooseLevel={(level) => {
+					if (!role || saving || level === role.value) return;
+					void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+					setSaving(true);
+					role.onChange(level).then(
+						() => {
+							setSaving(false);
+							closeIfOpen();
+						},
+						(error: unknown) => {
+							setSaving(false);
+							Alert.alert(
+								errorMessage(error, t({ message: "Could not change access" })),
+							);
+						},
+					);
+				}}
+			/>
 		</>
 	);
 }

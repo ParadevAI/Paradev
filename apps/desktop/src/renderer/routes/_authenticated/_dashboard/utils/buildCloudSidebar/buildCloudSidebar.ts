@@ -11,15 +11,19 @@ type SidebarWorkspace = Pick<
 	"id" | "createdAt" | "createdBy" | "agentStatusAt"
 >;
 
+export function isMyCloudWorkspace(
+	workspace: { createdBy: { userId: string } | null },
+	userId: string | null,
+): boolean {
+	return userId !== null && workspace.createdBy?.userId === userId;
+}
+
 export function isInCloudSidebar(
 	workspace: { createdBy: { userId: string } | null },
 	entry: CloudSidebarEntry | undefined,
 	userId: string | null,
 ): boolean {
-	return (
-		(userId !== null && workspace.createdBy?.userId === userId) ||
-		entry?.inSidebar === true
-	);
+	return isMyCloudWorkspace(workspace, userId) || entry?.inSidebar === true;
 }
 
 export interface CloudSidebarLayout<Workspace extends SidebarWorkspace> {
@@ -61,14 +65,4 @@ export function buildCloudSidebar<Workspace extends SidebarWorkspace>({
 			.sort((left, right) => left.createdAt - right.createdAt)
 			.map((group) => ({ group, workspaces: byGroup.get(group.id) ?? [] })),
 	};
-}
-
-export function isCloudWorkspaceRead(
-	workspace: Pick<CloudWorkspaceRow, "agentStatusAt">,
-	lastReadAt: number | undefined,
-): boolean {
-	return (
-		workspace.agentStatusAt === null ||
-		(lastReadAt ?? 0) >= workspace.agentStatusAt.getTime()
-	);
 }

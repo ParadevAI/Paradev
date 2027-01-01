@@ -9,6 +9,12 @@ function fakes(options: {
 	createdAfterPolls?: number;
 	environmentRepository?: string;
 	destinationProject?: "found" | "none" | "old-host";
+	cloudCreateReplyIsLost?: boolean;
+	statusAfterLostReply?: string;
+	endsWhilePreparing?: boolean;
+	chatCannotMove?: boolean;
+	importFails?: boolean;
+	chatMoveStatus?: string;
 }) {
 	const calls: Call[] = [];
 	const record =
@@ -18,17 +24,37 @@ function fakes(options: {
 			return answer(input as never);
 		};
 	let polls = 0;
+	let finishPrepare = () => {};
 	const api = {
 		workspaceMove: {
 			begin: { mutate: record("begin", () => ({ workspaceMoveId: "move-1" })) },
-			heartbeat: { mutate: record("heartbeat", () => ({ alive: true })) },
+			heartbeat: {
+				mutate: record("heartbeat", () =>
+					options.endsWhilePreparing
+						? { alive: false, error: "Cancelled" }
+						: { alive: true },
+				),
+			},
 			attach: {
 				mutate: record("attach", () => ({
 					moves: [{ moveId: "chat-move-1", chatSessionId: "chat-1" }],
 					skipped: [{ chatSessionId: "chat-2" }],
 				})),
 			},
-			abandon: { mutate: record("abandon", () => ({ ok: true })) },
+			abandon: {
+				mutate: record("abandon", () => {
+					finishPrepare();
+					return { ok: true };
+				}),
+			},
+			latest: {
+				query: record("latest", () => ({
+					id: "move-1",
+					status: options.cloudCreateReplyIsLost
+						? (options.statusAfterLostReply ?? "moving")
+						: "failed",
+				})),
+			},
 		},
 		environment: {
 			get: {
@@ -41,10 +67,13 @@ function fakes(options: {
 		},
 		cloudWorkspace: {
 			create: {
-				mutate: record("cloudCreate", () => ({
-					id: "cloud-ws",
-					skippedChats: [{ chatSessionId: "chat-2" }],
-				})),
+				mutate: record("cloudCreate", () => {
+					if (options.cloudCreateReplyIsLost) throw new Error("socket closed");
+					return {
+						id: "cloud-ws",
+						skippedChats: [{ chatSessionId: "chat-2" }],
+					};
+				}),
 			},
 		},
 		chatMove: {
@@ -60,6 +89,12 @@ function fakes(options: {
 			},
 			complete: { mutate: record("complete", () => ({ ok: true })) },
 			fail: { mutate: record("fail", () => ({ ok: true })) },
+			latest: {
+				query: record("chatLatest", () => ({
+					id: "chat-move-1",
+					status: options.chatMoveStatus ?? "failed",
+				})),
+			},
 		},
 	} as unknown as ApiClient;
 	const host = {
@@ -83,7 +118,12 @@ function fakes(options: {
 					return { branch: "superset/teleport-1" };
 				}),
 			},
-			importChat: { mutate: record("importChat", () => ({})) },
+			importChat: {
+				mutate: record("importChat", () => {
+					if (options.importFails) throw new Error("disk full");
+					return {};
+				}),
+			},
 			continueChat: { mutate: record("continueChat", () => ({})) },
 		},
 		workspaces: {
@@ -100,7 +140,7 @@ function fakes(options: {
 							data: { code: "NOT_FOUND" },
 						});
 					}
-					return { id: "new-ws" };
+					return { id: "new-ws", branch: "feature" };
 				}),
 			},
 		},
@@ -109,28 +149,39 @@ function fakes(options: {
 		},
 	};
 	const released: string[][] = [];
+	const reasons: (string | null)[] = [];
+	const prepared = options.chatCannotMove
+		? { branch: "", chats: [], skipped: [{ reason: "unsupported_agent" }] }
+		: {
+				branch: "superset/teleport-1",
+				chats: [{ chatSessionId: "chat-1" }, { chatSessionId: "chat-2" }],
+				skipped: [],
+			};
 	const deps: WorkspaceMoveDeps = {
 		api,
 		organizationId: "org-1",
 		fromHostId: "this-host",
 		repositoryOf: async () => "acme/app",
-		prepare: async () => ({
-			branch: "superset/teleport-1",
-			chats: [{ chatSessionId: "chat-1" }, { chatSessionId: "chat-2" }],
-		}),
-		releaseChats: async (ids) => {
+		prepare: () =>
+			options.endsWhilePreparing
+				? new Promise((resolve) => {
+						finishPrepare = () => resolve(prepared);
+					})
+				: Promise.resolve(prepared),
+		releaseChats: async (ids, reason) => {
 			released.push(ids);
+			reasons.push(reason);
 		},
 		destinationHost: async () =>
 			host as unknown as Awaited<
 				ReturnType<WorkspaceMoveDeps["destinationHost"]>
 			>,
-		heartbeatMs: 60_000,
+		heartbeatMs: options.endsWhilePreparing ? 1 : 60_000,
 		createPollMs: 1,
 		newWorkspaceId: () => "new-ws",
 	};
 	const names = () => calls.map(([name]) => name);
-	return { deps, calls, names, released };
+	return { deps, calls, names, released, reasons };
 }
 
 describe("beginWorkspaceMove", () => {
@@ -200,8 +251,83 @@ describe("beginWorkspaceMove", () => {
 		expect(released).toEqual([["chat-2"]]);
 	});
 
+	test("moves chats into a workspace that exists, with no push and no new workspace", async () => {
+		const { deps, calls, names } = fakes({});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: {
+				kind: "workspace",
+				hostId: "this-host",
+				workspaceId: "ws-of-another-project",
+			},
+		});
+		await done;
+
+		expect(names()).toEqual([
+			"get",
+			"begin",
+			"attach",
+			"claim",
+			"events",
+			"importChat",
+			"complete",
+			"continueChat",
+		]);
+		expect(calls.find(([name]) => name === "begin")?.[1]).toEqual({
+			fromWorkspaceId: "ws-1",
+			fromHostId: "this-host",
+			toHostId: "this-host",
+			chatsOnly: true,
+		});
+		expect(calls.find(([name]) => name === "attach")?.[1]).toEqual({
+			workspaceMoveId: "move-1",
+			toWorkspaceId: "ws-of-another-project",
+			branch: "feature",
+			chatSessionIds: ["chat-1", "chat-2"],
+		});
+	});
+
+	test.each([
+		["failed", "disk full"],
+		["ready", null],
+	])("a chat whose move ends %s after the hand-off is released with %p", async (chatMoveStatus, reason) => {
+		const { deps, released, reasons } = fakes({
+			importFails: true,
+			chatMoveStatus,
+		});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "workspace", hostId: "host-b", workspaceId: "ws-9" },
+		});
+
+		await done;
+		expect(released).toEqual([["chat-2"], ["chat-1"]]);
+		expect(reasons).toEqual(["The destination did not take this chat", reason]);
+	});
+
+	test("a chat that cannot move into a workspace fails the move with the reason", async () => {
+		const { deps, names } = fakes({ chatCannotMove: true });
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: {
+				kind: "workspace",
+				hostId: "this-host",
+				workspaceId: "ws-of-another-project",
+			},
+		});
+
+		await expect(done).rejects.toThrow("Only Claude chats move");
+		expect(names()).not.toContain("attach");
+		expect(names()).toContain("abandon");
+	});
+
 	test("a failure after the move starts abandons it and releases every chat", async () => {
-		const { deps, calls, names, released } = fakes({ fetchFails: true });
+		const { deps, calls, names, released, reasons } = fakes({
+			fetchFails: true,
+		});
 		const { done } = await beginWorkspaceMove(deps, {
 			workspaceId: "ws-1",
 			name: "Feature",
@@ -209,12 +335,62 @@ describe("beginWorkspaceMove", () => {
 		});
 
 		await expect(done).rejects.toThrow("fetch failed");
-		expect(names()).toEqual(["findProject", "begin", "fetchBranch", "abandon"]);
-		expect(calls.at(-1)?.[1]).toEqual({
+		expect(names()).toEqual([
+			"findProject",
+			"begin",
+			"fetchBranch",
+			"abandon",
+			"latest",
+		]);
+		expect(calls.at(-2)?.[1]).toEqual({
 			workspaceMoveId: "move-1",
 			error: "fetch failed",
 		});
 		expect(released).toEqual([["chat-1", "chat-2"]]);
+		expect(reasons).toEqual(["fetch failed"]);
+	});
+
+	test.each([
+		"moving",
+		"ready",
+		"partial",
+	])("a failure that leaves the move %s gives no reason to start the agents again", async (statusAfterLostReply) => {
+		const { deps, released, reasons } = fakes({
+			cloudCreateReplyIsLost: true,
+			statusAfterLostReply,
+		});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "cloud", environmentId: "env-1" },
+		});
+
+		await expect(done).rejects.toThrow("socket closed");
+		expect(released).toEqual([["chat-1", "chat-2"]]);
+		expect(reasons).toEqual([null]);
+	});
+
+	test("a move that ends while this host prepares releases the prepared chats", async () => {
+		const { deps, released, reasons } = fakes({ endsWhilePreparing: true });
+		const releasedPrepared = new Promise<void>((resolve) => {
+			const release = deps.releaseChats;
+			deps.releaseChats = async (ids, reason) => {
+				await release(ids, reason);
+				if (ids.length > 0) resolve();
+			};
+		});
+		const { done } = await beginWorkspaceMove(deps, {
+			workspaceId: "ws-1",
+			name: "Feature",
+			destination: { kind: "cloud", environmentId: "env-1" },
+		});
+
+		await expect(done).rejects.toThrow("Cancelled");
+		await releasedPrepared;
+		expect(released.filter((ids) => ids.length > 0)).toEqual([
+			["chat-1", "chat-2"],
+		]);
+		expect(reasons).toEqual(["Cancelled", "Cancelled"]);
 	});
 
 	describe("refuses before anything changes", () => {
@@ -243,9 +419,9 @@ describe("beginWorkspaceMove", () => {
 				const { deps, names, released } = fakes(refusal.options);
 				const prepared: string[] = [];
 				const prepare = deps.prepare;
-				deps.prepare = (workspaceId) => {
+				deps.prepare = (workspaceId, signal) => {
 					prepared.push(workspaceId);
-					return prepare(workspaceId);
+					return prepare(workspaceId, signal);
 				};
 
 				await expect(

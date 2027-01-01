@@ -7,7 +7,7 @@ import * as crypto from "../../router/plugins/crypto";
 import * as analytics from "../analytics";
 import { redirectUriFor } from "./client-identity";
 import * as discovery from "./discovery";
-import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
+import { type RefreshLockResult, refreshLock } from "./refresh-lock";
 
 // A refresh is a token-endpoint call plus what gets written back. A real
 // registry connector with a static client is used, so `resolveEndpoints` runs
@@ -25,7 +25,7 @@ let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
 let oauthClients: Array<Record<string, unknown>> = [];
-let lockAnswers: Array<ReleaseRefreshLock | null> = [];
+let lockAnswers: RefreshLockResult[] = [];
 let lockAttempts: string[] = [];
 
 let events: Array<{
@@ -385,6 +385,69 @@ describe("a refresh another process already holds", () => {
 	});
 });
 
+describe("a refresh lock that cannot be taken", () => {
+	let releasedAfterWrites: number[] = [];
+	const unavailable = () => ({
+		unavailable: true as const,
+		release: () => {
+			releasedAfterWrites.push(written.length);
+		},
+	});
+
+	beforeEach(() => {
+		releasedAfterWrites = [];
+	});
+
+	test("fails a dynamic client's refresh at once, not redeemed unlocked", async () => {
+		lockAnswers = [unavailable()];
+		stored = connection({ connector: "autumn_mcp" });
+
+		const failure = ensureFreshConnection(
+			connection({ connector: "autumn_mcp" }),
+			{ lockRetryMs: 1000 },
+		);
+		await expect(failure).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		await expect(failure).rejects.toThrow(
+			"The autumn_mcp refresh lock is unavailable: try again shortly",
+		);
+		expect(lockAttempts).toEqual(["conn-1"]);
+		expect(tokenRequests).toHaveLength(0);
+		expect(updates).toHaveLength(0);
+		expect(releasedAfterWrites).toEqual([0]);
+	});
+
+	test("adopts a dynamic client's row another process already refreshed", async () => {
+		lockAnswers = [unavailable()];
+		stored = connection({
+			connector: "autumn_mcp",
+			accessToken: "new-access",
+			tokenExpiresAt: new Date(Date.now() + 3600_000),
+		});
+
+		await expect(
+			ensureFreshConnection(connection({ connector: "autumn_mcp" })),
+		).resolves.toBe(stored);
+		expect(tokenRequests).toHaveLength(0);
+	});
+
+	test("runs a static client's refresh unlocked and releases after its write", async () => {
+		lockAnswers = [unavailable()];
+		response = {
+			ok: true,
+			status: 200,
+			body: { access_token: "new-access", expires_in: 3600 },
+		};
+
+		await ensureFreshConnection(connection(), { lockRetryMs: 1000 });
+		expect(lockAttempts).toEqual(["conn-1"]);
+		expect(tokenRequests).toHaveLength(1);
+		expect(written).toEqual([
+			expect.objectContaining({ accessToken: "new-access" }),
+		]);
+		expect(releasedAfterWrites).toEqual([1]);
+	});
+});
+
 describe("two processes refreshing a rotating refresh token at once", () => {
 	test("the loser adopts the winner's tokens instead of disconnecting", async () => {
 		const winner = connection({
@@ -608,6 +671,62 @@ describe("a refresh that a reconnect overtakes, for an identity that cannot tell
 	});
 });
 
+describe("a reconnect made with another client during our refresh", () => {
+	const autumn = (overrides: Record<string, unknown> = {}) =>
+		connection({ connector: "autumn_mcp", ...overrides });
+	const issuedTo: Record<string, string> = {
+		"old-refresh": "scoped-client",
+		"winner-refresh": "legacy-client",
+	};
+
+	beforeEach(() => {
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			if (issuedTo[sent.get("refresh_token") ?? ""] !== sent.get("client_id"))
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			return Response.json({
+				access_token: "our-new-access",
+				refresh_token: "our-new-refresh",
+				expires_in: 3600,
+			});
+		}) as typeof fetch;
+		oauthClients = ["legacy-client", "scoped-client"].map((clientId) => ({
+			issuer: ISSUER,
+			redirectUri: redirectUriFor("autumn_mcp"),
+			clientId,
+			clientSecret: `${clientId}-secret`,
+			clientSecretExpiresAt: null,
+			tokenEndpointAuthMethod: "client_secret_post",
+			scopes: null,
+		}));
+	});
+
+	test("keeps the reconnect's grant", async () => {
+		const ours = autumn({
+			oauthClientId: "scoped-client",
+			refreshToken: "old-refresh",
+		});
+		const winner = autumn({
+			oauthClientId: "legacy-client",
+			accessToken: "winner-access",
+			refreshToken: "winner-refresh",
+			tokenExpiresAt: new Date(Date.now() + 3600_000),
+		});
+		stored = ours;
+		reads = [ours, winner];
+		swaps = [false];
+
+		expect(await ensureFreshConnection(ours)).toBe(winner);
+		expect(written).toEqual([]);
+		expect(
+			tokenRequests.filter(
+				(sent) => sent.get("refresh_token") === "winner-refresh",
+			),
+		).toEqual([]);
+	});
+});
+
 describe("a token endpoint that is merely down", () => {
 	test("does not disconnect the connection", async () => {
 		response = { ok: false, status: 503, body: {} };
@@ -730,6 +849,42 @@ describe("a dynamic client's connection", () => {
 		await ensureFreshConnection(autumn({ oauthClientId: "scoped-client" }));
 		expect(tokenRequests[0]?.get("client_id")).toBe("scoped-client");
 		expect(tokenRequests[0]?.get("client_secret")).toBe("scoped-client-secret");
+	});
+
+	test("keeps its account label when the refresh rotates the token and returns no id_token", async () => {
+		const miro = connection({
+			connector: "miro_mcp",
+			oauthClientId: "miro-client",
+			externalAccountLabel: "one@example.com",
+		});
+		stored = miro;
+		oauthClients = [
+			{
+				...oauthClient("miro-client", null),
+				redirectUri: redirectUriFor("miro_mcp"),
+			},
+		];
+		response = {
+			ok: true,
+			status: 200,
+			body: {
+				access_token: "new-access",
+				refresh_token: "rotated-refresh",
+				token_type: "bearer",
+				expires_in: 3599,
+				scope: "boards:read boards:write openid email",
+			},
+		};
+
+		await ensureFreshConnection(miro);
+
+		expect(written).toHaveLength(1);
+		expect(written[0]).toMatchObject({
+			accessToken: "new-access",
+			refreshToken: "rotated-refresh",
+		});
+		expect(written[0]).not.toHaveProperty("externalAccountLabel");
+		expect(written[0]).not.toHaveProperty("externalUserLabel");
 	});
 
 	test("refreshes for the resource its grant was issued for", async () => {

@@ -50,12 +50,14 @@ export interface SidebarSectionInput {
 }
 
 export interface SidebarWorkspaceInput {
+	isMine?: boolean | null;
 	id: string;
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
 	hostId: string;
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
+	hostAppearance?: DashboardSidebarWorkspace["hostAppearance"];
 	name: string;
 	branch: string;
 	taskId: string | null;
@@ -106,6 +108,8 @@ function decorateSidebarWorkspace(
 		hostType,
 		type: workspace.type,
 		hostIsOnline: hostType === "remote-device" ? workspace.hostIsOnline : null,
+		hostAppearance:
+			hostType === "remote-device" ? workspace.hostAppearance : undefined,
 		accentColor: null,
 		name: getWorkspaceDisplayName(workspace),
 		branch: workspace.branch,
@@ -125,9 +129,9 @@ function decorateSidebarWorkspace(
 		taskId: workspace.taskId,
 		isPinned: workspace.pinnedAt != null,
 		pendingTransaction: workspace.pendingTransaction,
-		isMine: null,
+		isMine: workspace.isMine ?? null,
 		creator: null,
-		sandboxStatus: null,
+		sandbox: null,
 	};
 }
 

@@ -24,6 +24,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { invitations, organizations, teams, users } from "./auth";
 import { channels } from "./channels";
+import { chatsAgents, chatsGroups } from "./chats";
 import type { PageReportReason } from "./enums";
 import {
 	actorKindValues,
@@ -38,7 +39,6 @@ import {
 	cloudWorkspaceBootEndReasonValues,
 	cloudWorkspaceBootOriginValues,
 	cloudWorkspaceFailureReasonValues,
-	cloudWorkspaceStatusValues,
 	cloudWorkspaceVisibilityValues,
 	commandStatusValues,
 	desktopNoticeCtaActionValues,
@@ -56,6 +56,7 @@ import {
 	pageReportStatusValues,
 	pageShareRoleValues,
 	pageVisibilityValues,
+	storedCloudWorkspaceStatusValues,
 	suggestionEntityValues,
 	suggestionKindValues,
 	suggestionStatusValues,
@@ -91,7 +92,7 @@ export const agentCredentialKind = pgEnum(
 );
 export const cloudWorkspaceStatus = pgEnum(
 	"cloud_workspace_status",
-	cloudWorkspaceStatusValues,
+	storedCloudWorkspaceStatusValues,
 );
 export const cloudWorkspaceVisibility = pgEnum(
 	"cloud_workspace_visibility",
@@ -1727,6 +1728,10 @@ export const v2Hosts = pgTable(
 		allowCloudWorkspaces: boolean("allow_cloud_workspaces")
 			.notNull()
 			.default(false),
+		// Glyph for this host in the sidebar. Null means the default monitor
+		// and no accent. The color is a `#rrggbb` hex.
+		icon: text(),
+		color: text(),
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
@@ -1975,6 +1980,7 @@ export const automations = pgTable(
 		prompt: text().notNull(),
 
 		agent: text("agent").notNull(),
+		model: text(),
 
 		targetHostId: text("target_host_id"),
 
@@ -1991,6 +1997,19 @@ export const automations = pgTable(
 		environmentId: uuid("environment_id").references(() => environments.id, {
 			onDelete: "set null",
 		}),
+
+		// A Dev target: the Dev, and the chat its turns run in.
+		devAgentId: uuid("dev_agent_id").references(() => chatsAgents.id, {
+			onDelete: "cascade",
+		}),
+		devGroupId: uuid("dev_group_id").references(() => chatsGroups.id, {
+			onDelete: "cascade",
+		}),
+		// The Dev made it itself; `ownerUserId` is then the person it was made for.
+		createdByDev: boolean("created_by_dev").notNull().default(false),
+		// Names of the ids in a Dev automation's triggers (a Slack channel's
+		// "#support"), as they were when it was saved.
+		triggerLabels: jsonb("trigger_labels").$type<Record<string, string>>(),
 
 		// Workspace tags applied to each run's created workspace, so scheduled
 		// runs file themselves into the matching sidebar folders. Stored
@@ -2034,6 +2053,16 @@ export const automations = pgTable(
 		unique("automations_id_org_unique").on(t.id, t.organizationId),
 		index("automations_owner_idx").on(t.ownerUserId),
 		index("automations_organization_idx").on(t.organizationId),
+		index("automations_dev_agent_idx")
+			.on(t.devAgentId)
+			.where(sql`${t.devAgentId} is not null`),
+		index("automations_dev_group_idx")
+			.on(t.devGroupId)
+			.where(sql`${t.devGroupId} is not null`),
+		check(
+			"automations_dev_target_check",
+			sql`(${t.devAgentId} is null and ${t.devGroupId} is null) or (${t.devAgentId} is not null and ${t.devGroupId} is not null and ${t.targetHostId} is null and ${t.v2ProjectId} is null and ${t.v2WorkspaceId} is null and ${t.cloudWorkspaceId} is null and ${t.environmentId} is null)`,
+		),
 	],
 );
 
@@ -2187,6 +2216,7 @@ export const automationRuns = pgTable(
 			.references(() => organizations.id, { onDelete: "cascade" }),
 
 		title: text().notNull(),
+		model: text(),
 
 		triggerId: uuid("trigger_id").references(() => automationTriggers.id, {
 			onDelete: "set null",

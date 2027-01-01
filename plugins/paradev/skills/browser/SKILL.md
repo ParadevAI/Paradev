@@ -12,9 +12,14 @@ If `paradev` is not found, run the same command as `superset`, or update the CLI
 The Paradev MCP tools do not drive browser panes. The `paradev browser` and `panes` steps and Browser Use are local-only: they need the paradev CLI on this machine. A plain HTTP read through your fetch tool, as "Choose a surface" says, needs neither.
 
 Drive web pages through the browser panes inside a Paradev workspace with the
-`paradev browser` commands. Every operation runs in the pane the user can see,
-against the pane's real, logged-in session. A raw Chrome DevTools Protocol (CDP)
+`paradev browser` commands. Each pane uses the user's real, logged-in
+session, even when its workspace is in the background. A raw Chrome DevTools Protocol (CDP)
 endpoint covers anything the high-level verbs don't.
+
+Keep the user's workspace selected. Never use `--show`, `workspaces open`,
+deep links or OS commands to bring a page forward unless the user asks.
+`hidden` and `hasFocus() === false` are normal in the background. If the page
+stalls or needs focus, [attach CDP](references/pane-cdp.md) to the same pane.
 
 ## Choose a surface
 
@@ -45,7 +50,7 @@ the pane verbs already cover those.
 1. Run `paradev schema 2>/dev/null | jq -re '.commands[] | select(.path==["browser"]) | .commands[].path[1]' || paradev browser --help`
    and require `list`, `open`, `navigate`, `screenshot`, `eval`, `console`, and
    `cdp`. The `--help` fallback covers a CLI older than 1.34.0 (no `schema`) and
-   a machine without `jq`. If the verbs are absent, run `superset update`
+   a machine without `jq`. If the verbs are absent, use the [standalone installer](https://docs.paradev.com/cli/getting-started#standalone-install)
    and recheck. The app-bundled CLI (`~/.paradev/bin/superset`) updates only
    with the desktop app, so if it lacks `browser`, updating the app is the fix;
    check `type -a paradev superset` for another install before giving up.
@@ -68,14 +73,17 @@ Every pane has a stable `paneId`, scoped to its workspace: pass the same
 ```bash
 paradev browser list --workspace <id> --json
 paradev browser open --workspace <id> --url https://example.com --target new-tab --json
-paradev browser open --workspace <id> --url http://localhost:3000 --json
+paradev browser open --workspace <id> --url http://localhost:3000 --target new-tab --json
 ```
 
-`--target new-tab` opens a fresh tab and focuses it; the default `current-tab`
-can replace the active browser pane, which may be the page the user is on, so
-use `new-tab` unless the task is about that page. Opening needs the workspace visible in the
-desktop app (the renderer creates the pane), so if it times out, ask the user to
-open the workspace.
+Drive the existing `paneId` without `panes focus` or `panes sidebar show`.
+Use `--target new-tab` for a fresh page.
+
+On older macOS desktop builds, a hidden page can load and respond to
+`browser eval` but produce an empty screenshot. If capture fails, check
+`[innerWidth, innerHeight]` with `browser eval` in that pane. If both are zero,
+report the limitation and suggest updating the desktop app. Only with the
+user's permission, bring the existing tab into view and retry the capture.
 
 To show the user a page in the right sidebar beside their work, and when
 `paradev panes --help` succeeds (older CLIs lack `panes`), run
@@ -150,7 +158,8 @@ Keychain prompt was denied; ask them to allow it and retry.
 
 For clicks, typing, scrolling, or selector waits in a Paradev pane, follow
 `references/pane-cdp.md`. Keep the CDP URL secret. Only one session can attach
-per pane. Verify focus before typing and close the socket when done.
+per pane. Verify the target field is `document.activeElement` before typing
+and close the socket when done.
 For the user's own browser, follow `references/browser-use.md`.
 
 ## Verify

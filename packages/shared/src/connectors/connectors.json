@@ -407,6 +407,8 @@
 						"balances:write",
 						"billing:read",
 						"billing:write",
+						"contracts:read",
+						"contracts:write",
 						"migrations:read",
 						"migrations:write",
 						"analytics:read"
@@ -1489,7 +1491,18 @@
 					"label": "OAuth 2.0",
 					"client": "dynamic",
 					"authorization_url": "https://mcp.cloudflare.com/mcp",
-					"scopes": ["user:read", "account:read", "offline_access"],
+					"scopes": [
+						"user:read",
+						"account:read",
+						"offline_access",
+						"workers-scripts.read",
+						"workers-kv-storage.read",
+						"workers-r2.read",
+						"d1.read",
+						"dns.read",
+						"zone.read",
+						"zone-settings.read"
+					],
 					"identity": {
 						"mcp": "https://mcp.cloudflare.com/mcp",
 						"tool": "whoami",
@@ -1745,6 +1758,113 @@
 				}
 			]
 		},
+		"launchdarkly_mcp": {
+			"displayName": "LaunchDarkly",
+			"icon": "launchdarkly",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.launchdarkly.com/mcp",
+					"scopes": ["reader", "writer", "observability", "offline_access"],
+					"identity": {
+						"mcp": "https://mcp.launchdarkly.com/mcp",
+						"tool": "get-member-self",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.displayName"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"huggingface_mcp": {
+			"displayName": "Hugging Face",
+			"icon": "huggingface",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://huggingface.co/mcp",
+					"scopes": [
+						"openid",
+						"profile",
+						"read-mcp",
+						"read-repos",
+						"contribute-repos",
+						"write-repos",
+						"jobs"
+					],
+					"identity": {
+						"mcp": "https://huggingface.co/mcp",
+						"tool": "hf_whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						},
+						"user": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "Access token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Hugging Face access token",
+							"placeholder": "hf_...",
+							"description": "Hugging Face → Settings → Access Tokens → Create new token. The agent can only do what the token allows. With a Read token, the agent cannot create repos, write files, or run Jobs or sandboxes. A Write token allows all of these. A Fine-grained token allows only what its permissions allow. Some organizations accept only Fine-grained tokens.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://huggingface.co/mcp",
+						"tool": "hf_whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						},
+						"user": {
+							"id": "$.account.id",
+							"label": "$.account.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"traceroot_mcp": {
 			"displayName": "traceroot",
 			"icon": "traceroot",
@@ -1906,6 +2026,527 @@
 						"user": {
 							"id": "$.id",
 							"label": "$.username"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"serpapi_mcp": {
+			"displayName": "SerpApi",
+			"icon": "serpapi",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "SerpApi API key",
+							"description": "Find it at serpapi.com/manage-api-key",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://serpapi.com/account.json?api_key=${config.access_token}",
+						"method": "GET",
+						"account": {
+							"id": "$.account_id",
+							"label": "$.account_email"
+						},
+						"user": {
+							"id": "$.account_id",
+							"label": "$.account_email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"monday_mcp": {
+			"displayName": "monday.com",
+			"icon": "monday",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.monday.com/mcp",
+					"scopes": [],
+					"identity": {
+						"url": "https://api.monday.com/v2",
+						"method": "POST",
+						"headers": {
+							"Authorization": "${config.access_token}",
+							"API-Version": "2026-10",
+							"Content-Type": "application/json"
+						},
+						"body": {
+							"query": "query { me { id name account { id name } } }"
+						},
+						"account": {
+							"id": "$.data.me.id",
+							"label": "$.data.me.account.name"
+						},
+						"user": {
+							"id": "$.data.me.id",
+							"label": "$.data.me.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API token",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "monday.com API token",
+							"description": "In monday.com, select your profile picture → Developers → API token → Show. The token can do everything you can do in monday.com. If you regenerate the token, this connection stops working.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://api.monday.com/v2",
+						"method": "POST",
+						"headers": {
+							"Authorization": "${config.access_token}",
+							"API-Version": "2026-10",
+							"Content-Type": "application/json"
+						},
+						"body": {
+							"query": "query { me { id name account { id name } } }"
+						},
+						"account": {
+							"id": "$.data.me.id",
+							"label": "$.data.me.account.name"
+						},
+						"user": {
+							"id": "$.data.me.id",
+							"label": "$.data.me.name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"miro_mcp": {
+			"displayName": "Miro",
+			"icon": "miro",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.miro.com/",
+					"scopes": ["boards:read", "boards:write", "openid", "email"],
+					"identity": {
+						"mcp": "https://mcp.miro.com/",
+						"tool": "user_who_am_i",
+						"arguments": {},
+						"account": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"netlify_mcp": {
+			"displayName": "Netlify",
+			"icon": "netlify",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.netlify.com/mcp",
+					"scopes": ["offline_access"],
+					"token_expiration_buffer": 86400,
+					"identity": {
+						"mcp": "https://mcp.netlify.com/mcp",
+						"tool": "netlify-user-services-reader",
+						"arguments": {
+							"selectSchema": { "operation": "get-user", "params": {} }
+						},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.full_name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"clerk_mcp": {
+			"displayName": "Clerk",
+			"icon": "clerk",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.clerk.com/mcp",
+					"scopes": [
+						"openid",
+						"email",
+						"offline_access",
+						"user:org:read",
+						"applications:read",
+						"applications:manage",
+						"application_logs:read",
+						"users:read",
+						"users:manage",
+						"organizations:read",
+						"application_domains:read",
+						"application_domains:manage"
+					],
+					"identity": {
+						"mcp": "https://mcp.clerk.com/mcp",
+						"tool": "whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.workspace_id",
+							"label": "$.workspace_id"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"webflow_mcp": {
+			"displayName": "Webflow",
+			"icon": "webflow",
+			"category": "Design",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.webflow.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.webflow.com/mcp",
+						"tool": "data_workspaces_tool",
+						"arguments": {
+							"actions": [{ "label": "identity", "list_workspaces": {} }],
+							"session_id": "start",
+							"agent_id": "paradev|connector|k3n9x",
+							"context": "The Paradev connection service reads the authorized workspace after sign-in to name the new connection and keep it separate from other connected workspaces."
+						},
+						"account": {
+							"id": "$.result.workspaces[0].id",
+							"label": "$.result.workspaces[0].name"
+						},
+						"user": {
+							"id": "$.result.workspaces[0].id",
+							"label": "$.result.workspaces[0].name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"postman_mcp": {
+			"displayName": "Postman",
+			"icon": "postman",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.postman.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Postman API key",
+							"description": "In Postman, open Settings → Account settings → API keys → Generate API Key. The key can reach everything you can reach in Postman. Postman teams in the EU region are not supported.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"attio_mcp": {
+			"displayName": "Attio",
+			"icon": "attio",
+			"category": "Productivity",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.attio.com/mcp",
+					"scopes": ["openid", "offline_access", "mcp", "email"],
+					"identity": {
+						"mcp": "https://mcp.attio.com/mcp",
+						"tool": "whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.access_token_claims.workspace_id",
+							"label": "$.workspace_name"
+						},
+						"user": {
+							"id": "$.access_token_claims.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"apollo_mcp": {
+			"displayName": "Apollo",
+			"icon": "apollo",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.apollo.io/mcp",
+					"scopes": [
+						"read_user_profile",
+						"mcp_scope",
+						"offline_access",
+						"mixed_people_api_search",
+						"mixed_companies_search",
+						"organizations_search",
+						"people_match",
+						"people_bulk_match",
+						"organizations_enrich",
+						"organizations_bulk_enrich",
+						"webhook_result_read",
+						"contacts_search",
+						"contact_read",
+						"contact_write",
+						"contact_update",
+						"contact_stages_list",
+						"accounts_search",
+						"account_write",
+						"account_update",
+						"account_stages_list",
+						"tags_list",
+						"lists_create",
+						"lists_update",
+						"lists_add_entities",
+						"lists_remove_entities",
+						"opportunities_list",
+						"opportunity_read",
+						"opportunity_write",
+						"tasks_list",
+						"tasks_create",
+						"phone_call_search",
+						"phone_call_write",
+						"phone_call_update",
+						"emailer_campaigns_search",
+						"emailer_campaign_read",
+						"emailer_campaigns_activity_feed",
+						"emailer_schedules_list",
+						"emailer_campaigns_add_contact_ids",
+						"emailer_campaigns_remove_or_stop_contact_ids",
+						"email_accounts_list",
+						"report_sync",
+						"custom_fields_list",
+						"users_list",
+						"credit_usage_stats_read"
+					],
+					"identity": {
+						"mcp": "https://mcp.apollo.io/mcp",
+						"tool": "apollo_users_api_profile",
+						"arguments": {},
+						"account": {
+							"id": "$.id",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"railway_mcp": {
+			"displayName": "Railway",
+			"icon": "railway",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.railway.com",
+					"scopes": [
+						"openid",
+						"email",
+						"profile",
+						"offline_access",
+						"workspace:member"
+					],
+					"authorization_params": {
+						"prompt": "consent"
+					},
+					"identity": {
+						"account": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						},
+						"user": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"amplitude_mcp": {
+			"displayName": "Amplitude",
+			"icon": "amplitude",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.amplitude.com/mcp",
+					"scopes": ["all:read", "all:write", "offline_access"],
+					"identity": {
+						"url": "https://developer-api.amplitude.com/v1/context",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data.org.id",
+							"label": "$.data.org.name"
+						},
+						"user": {
+							"id": "$.data.principal.login_id",
+							"label": "$.data.principal.login_id"
 						}
 					},
 					"bind": {

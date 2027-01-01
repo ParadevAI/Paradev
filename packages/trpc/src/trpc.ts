@@ -6,11 +6,11 @@ import {
 	agentTurns,
 	cloudWorkspaces,
 	members,
+	staffMembers,
 } from "@superset/db/schema";
 import {
 	AGENT_CLIENT_HEADER,
 	ORGANIZATION_HEADER,
-	STAFF_EMAIL_DOMAINS,
 	TELEMETRY_HEADER,
 } from "@superset/shared/constants";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -19,12 +19,12 @@ import superjson from "superjson";
 import { z } from "zod";
 import { env } from "./env";
 import { formatError, userError } from "./i18n-error";
-import { hasAdminAccess } from "./lib/admin-access";
 import {
 	TURN_TOKEN_HEADER,
 	verifyTurnToken,
 } from "./lib/agent-turn/turn-token";
 import { posthog } from "./lib/analytics";
+import { organizationFlagEnabled } from "./lib/feature-flags";
 import {
 	type SandboxCaller,
 	sandboxMayCall,
@@ -413,14 +413,36 @@ function assertInBoxOrganization(
 }
 
 export const adminProcedure = personProcedure.use(async ({ ctx, next }) => {
-	if (!hasAdminAccess(ctx.session.user)) {
+	const [staff] = await db
+		.select({ userId: staffMembers.userId })
+		.from(staffMembers)
+		.where(eq(staffMembers.userId, ctx.session.user.id))
+		.limit(1);
+	if (!staff) {
 		throw new TRPCError({
 			code: "FORBIDDEN",
-			message: `Admin access requires a verified ${STAFF_EMAIL_DOMAINS.join(" or ")} email.`,
+			message: "Admin access is for staff accounts.",
 		});
 	}
 
 	return next({ ctx });
+});
+
+export const DEBUG_VIEW_FLAG = "devs-debug-view";
+
+/** A debug view: off unless DEBUG_VIEW_FLAG is on for the organization the person acts in. See AGENTS.md. */
+export const debugProcedure = personProcedure.use(async ({ ctx, next }) => {
+	const organizationId = ctx.activeOrganizationId;
+	if (
+		!organizationId ||
+		!(await organizationFlagEnabled(posthog, DEBUG_VIEW_FLAG, organizationId))
+	) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "The debug view is off for this organization.",
+		});
+	}
+	return next({ ctx: { ...ctx, activeOrganizationId: organizationId } });
 });
 
 export const AGENT_WORKER_SECRET_HEADER = "x-agent-worker-secret";

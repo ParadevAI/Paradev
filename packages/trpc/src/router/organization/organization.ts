@@ -30,6 +30,7 @@ import { isMember, organizationOrFirst } from "../../lib/cloud-guards";
 import { userConnection } from "../../lib/connectors";
 import { generateImagePathname, uploadImage } from "../../lib/upload";
 import { personProcedure, publicProcedure, userError } from "../../trpc";
+import { takeBackAllOf } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import { organizationMembersRouter } from "./members";
@@ -260,39 +261,6 @@ export const organizationRouter = {
 				columns: { id: true, name: true, slug: true, taskTracker: true },
 			});
 			return org ?? null;
-		}),
-
-	getInvitation: personProcedure
-		.input(z.uuid())
-		.query(async ({ ctx, input }) => {
-			const invitation = await getInvitationById(input);
-			const isInvitee =
-				ctx.session.user.email.toLowerCase() === invitation.email.toLowerCase();
-
-			if (!isInvitee) {
-				await verifyOrgAdmin(ctx.session.user.id, invitation.organizationId);
-			}
-
-			return {
-				id: invitation.id,
-				email: invitation.email,
-				role: invitation.role,
-				status: invitation.status,
-				expiresAt: invitation.expiresAt,
-				isExpired: isInvitationExpired(invitation.expiresAt),
-				organization: {
-					id: invitation.organization.id,
-					name: invitation.organization.name,
-					slug: invitation.organization.slug,
-					logo: invitation.organization.logo,
-				},
-				inviter: {
-					id: invitation.inviter.id,
-					name: invitation.inviter.name,
-					email: invitation.inviter.email,
-					image: invitation.inviter.image,
-				},
-			};
 		}),
 
 	getInvitationPreview: publicProcedure
@@ -650,6 +618,10 @@ export const organizationRouter = {
 				}),
 			);
 
+			await takeBackAllOf({
+				userId: input.userId,
+				organizationId: input.organizationId,
+			});
 			const cleanup = await cleanupRemovedMember({
 				userId: input.userId,
 				organizationId: input.organizationId,
@@ -716,6 +688,10 @@ export const organizationRouter = {
 				});
 			}
 
+			await takeBackAllOf({
+				userId: ctx.session.user.id,
+				organizationId: input.organizationId,
+			});
 			const cleanup = await cleanupRemovedMember({
 				userId: ctx.session.user.id,
 				organizationId: input.organizationId,

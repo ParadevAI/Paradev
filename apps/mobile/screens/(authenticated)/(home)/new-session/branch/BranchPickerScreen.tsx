@@ -16,7 +16,9 @@ import {
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
+import { queryAnswer } from "@/lib/query";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
 
 function BranchRow({
 	name,
@@ -74,7 +76,7 @@ export function BranchPickerScreen() {
 	const projectId = params.projectId || null;
 
 	const trimmedQuery = query.trim();
-	const { data, isLoading } = useQuery({
+	const branchesQuery = useQuery({
 		queryKey: ["host-service", "branches", hostUrl, projectId, trimmedQuery],
 		enabled: projectId !== null && !!hostUrl,
 		placeholderData: (previous) => previous,
@@ -95,7 +97,8 @@ export function BranchPickerScreen() {
 		},
 	});
 
-	const resolvingHost = !host && hostsQuery.isPending;
+	const { data } = branchesQuery;
+	const answer = queryAnswer([hostsQuery, branchesQuery]);
 	const defaultBranch = data?.defaultBranch ?? null;
 	const branches = useMemo(
 		() => (data?.items ?? []).filter((branch) => branch.name !== defaultBranch),
@@ -183,15 +186,22 @@ export function BranchPickerScreen() {
 						onPress={() => selectAndClose(branch.name)}
 					/>
 				))}
-				{(isLoading || resolvingHost) && !data ? (
+				{answer === "loading" ? (
 					<View className="items-center py-6">
 						<Spinner size="small" />
 					</View>
 				) : null}
-				{!isLoading &&
-				!resolvingHost &&
-				!defaultBranch &&
-				branches.length === 0 ? (
+				{answer === "failed" ? (
+					<LoadFailedNotice
+						message={t({ message: "Could not load branches" })}
+						onRetry={() =>
+							void (
+								hostsQuery.isLoadingError ? hostsQuery : branchesQuery
+							).refetch()
+						}
+					/>
+				) : null}
+				{answer === "answered" && !defaultBranch && branches.length === 0 ? (
 					<Text
 						className="py-6 text-center text-sm"
 						style={{ color: theme.mutedForeground }}

@@ -23,6 +23,7 @@ import type { ConversationListHandle } from "./conversation-list.types";
 interface ConversationContextType {
 	isAtBottom: boolean;
 	scrollToBottom: () => void;
+	reveal: ConversationListHandle["reveal"];
 }
 
 const ConversationContext = createContext<ConversationContextType | null>(null);
@@ -69,9 +70,14 @@ export const Conversation = <ItemT,>({
 		listRef.current?.scrollToEnd({ animated: true });
 	}, []);
 
+	const reveal = useCallback<ConversationListHandle["reveal"]>(
+		(item) => listRef.current?.reveal(item),
+		[],
+	);
+
 	const contextValue = useMemo(
-		() => ({ isAtBottom, scrollToBottom }),
-		[isAtBottom, scrollToBottom],
+		() => ({ isAtBottom, scrollToBottom, reveal }),
+		[isAtBottom, scrollToBottom, reveal],
 	);
 
 	return (

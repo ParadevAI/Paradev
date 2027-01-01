@@ -33,6 +33,7 @@ export type TurnFailureActions = {
 	/** A turn is running, a prompt is on its way, or the chat is resuming. */
 	blocked: boolean;
 	continueTask: () => void;
+	continueAfterFailure?: (lostTurnId?: string) => Promise<boolean>;
 	/** Opens the composer's model picker; picking a model continues the task. */
 	changeModel?: () => void;
 	/** Restarts the agent so a new sign-in takes effect, then continues; false when it could not. */

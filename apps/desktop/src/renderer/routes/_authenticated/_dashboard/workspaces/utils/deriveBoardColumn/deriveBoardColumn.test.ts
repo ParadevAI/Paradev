@@ -16,7 +16,9 @@ function make(overrides: {
 		agentStatus: overrides.agentStatus ?? ("idle" as const),
 		pr: overrides.prState ? { state: overrides.prState } : null,
 		type: overrides.type ?? ("worktree" as const),
-		sandboxStatus: overrides.sandboxStatus ?? null,
+		sandbox: overrides.sandboxStatus
+			? { status: overrides.sandboxStatus }
+			: null,
 	};
 }
 

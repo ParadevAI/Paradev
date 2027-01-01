@@ -1,4 +1,3 @@
-import { constants as bufferConstants } from "node:buffer";
 import { createHash, randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import fs from "node:fs/promises";
@@ -25,10 +24,9 @@ export class WorkspaceFsPathError extends Error {
 	}
 }
 
-// Text past V8's string ceiling can never be returned, and a single
-// FileHandle.read of 2 GiB or more fails a Node CHECK that aborts the whole
-// process instead of throwing.
-const MAX_READ_BYTES = bufferConstants.MAX_STRING_LENGTH;
+// Callers send the content as JSON. V8 aborts the process, with no error to
+// catch, when JSON.stringify gets a string near 2^27 characters.
+const MAX_READ_BYTES = 120 * 1024 * 1024;
 
 const PATH_LOCK_STALE_MS = 30_000;
 const PATH_LOCK_RETRY_MS = 50;

@@ -8,6 +8,7 @@ import {
 	type ChatRuntime,
 	chatJournal,
 	chatSyncState,
+	journalRowsSince,
 	readSessionRow,
 } from "@superset/chat-runtime";
 import {
@@ -15,7 +16,7 @@ import {
 	MAX_PUSH_EVENTS,
 	pushSessionSchema,
 } from "@superset/trpc/chat-history-schema";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { ApiClient } from "../types";
 import { eventBytes, prepareEventForCloud } from "./prepareEvent";
@@ -144,29 +145,23 @@ export function createChatSync(args: {
 				return false;
 			}
 			const pushed = readPushed(db, sessionId, session.epoch);
-			const rows = db
-				.select()
-				.from(chatJournal)
-				.where(
-					and(
-						eq(chatJournal.sessionId, sessionId),
-						eq(chatJournal.epoch, session.epoch),
-						gt(chatJournal.seq, pushed),
-					),
-				)
-				.orderBy(asc(chatJournal.seq))
-				.limit(batchEvents)
-				.all();
-			if (rows.length === 0) return false;
-
+			const unpushed = journalRowsSince(db, sessionId, {
+				epoch: session.epoch,
+				seq: pushed,
+			});
 			const events = [];
 			let bytes = 0;
-			for (const row of rows) {
+			let hasMore = false;
+			for (const row of unpushed) {
+				hasMore = events.length === batchEvents;
+				if (hasMore) break;
 				const event = prepareEventForCloud(JSON.parse(row.eventJson));
 				bytes += eventBytes(event);
-				if (events.length > 0 && bytes > MAX_PUSH_BYTES) break;
+				hasMore = events.length > 0 && bytes > MAX_PUSH_BYTES;
+				if (hasMore) break;
 				events.push({ seq: row.seq, ts: row.ts, event });
 			}
+			if (events.length === 0) return false;
 
 			try {
 				const { ackedSeq } = await args.api.chatHistory.push.mutate({
@@ -175,7 +170,7 @@ export function createChatSync(args: {
 				});
 				writePushed(db, sessionId, session.epoch, ackedSeq);
 				lastPushAt.set(sessionId, now());
-				return rows.length === batchEvents || events.length < rows.length;
+				return hasMore;
 			} catch (error) {
 				const code = errorCode(error);
 				if (!code || !REJECTED_CODES.has(code)) throw error;

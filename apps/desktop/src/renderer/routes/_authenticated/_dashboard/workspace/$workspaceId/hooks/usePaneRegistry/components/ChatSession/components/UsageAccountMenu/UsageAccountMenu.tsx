@@ -11,6 +11,7 @@ import {
 import { cn } from "@superset/ui/utils";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, Check, ChevronDown, UserRound } from "lucide-react";
+import type { ReactElement } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -25,7 +26,6 @@ import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentA
 import {
 	type AgentAccount,
 	agentAccountName,
-	loginToSelect,
 	routedRouterAccount,
 	routerAccountId,
 	sessionAgentAccount,
@@ -72,7 +72,12 @@ export function UsageAccountMenu({
 	sessionAccount,
 	onSwitch,
 	align = "end",
-}: AccountSwitch & { align?: MenuAlign }) {
+	trigger,
+}: AccountSwitch & {
+	align?: MenuAlign;
+	/** Replaces the pill that names the current login. */
+	trigger?: ReactElement;
+}) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
 	const { accountsFor, quotaQuery, routerQuery } = useAgentAccounts(
@@ -98,19 +103,23 @@ export function UsageAccountMenu({
 	const name = routed
 		? rowName(routed)
 		: (sessionAccount?.email ?? (current ? agentAccountName(current) : null));
+	const originLabel = (account: UsageAccount) => {
+		const shared = accounts.some(
+			(other) => other !== account && rowName(other) === rowName(account),
+		);
+		if (routerAccountId(account) !== null)
+			return shared ? t({ message: "Managed" }) : undefined;
+		return shared || !account.email ? account.sourceLabel : undefined;
+	};
 	const openAccountSettings = () =>
 		void router?.navigate({
 			to: "/settings/agents",
 			search: workspaceId ? { workspaceId } : {},
 		});
 	const makeDefault = async (account: AgentAccount) => {
-		const login = loginToSelect(account, localDefault);
 		const id = routerAccountId(account);
-		if (login || id === null) {
-			await setDefault.mutateAsync({
-				agent,
-				selection: (login ?? account).selection,
-			});
+		if (id === null) {
+			await setDefault.mutateAsync({ agent, selection: account.selection });
 			return;
 		}
 		if (!hostUrl) throw new Error("No host connection.");
@@ -122,16 +131,18 @@ export function UsageAccountMenu({
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<button
-					aria-label={t({ message: "Switch account" })}
-					className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
-					title={name ?? undefined}
-					type="button"
-				>
-					<UserRound className="size-3.5 shrink-0" />
-					<span className="truncate">{name ?? <Trans>Account</Trans>}</span>
-					<ChevronDown className={PILL_CHEVRON_CLASS} />
-				</button>
+				{trigger ?? (
+					<button
+						aria-label={t({ message: "Switch account" })}
+						className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
+						title={name ?? undefined}
+						type="button"
+					>
+						<UserRound className="size-3.5 shrink-0" />
+						<span className="truncate">{name ?? <Trans>Account</Trans>}</span>
+						<ChevronDown className={PILL_CHEVRON_CLASS} />
+					</button>
+				)}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				align={align}
@@ -168,9 +179,7 @@ export function UsageAccountMenu({
 										? t({ message: "Signed out" })
 										: [
 												account.plan,
-												routerAccountId(account) !== null || account.email
-													? undefined
-													: account.sourceLabel,
+												originLabel(account),
 												window
 													? t({
 															message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,

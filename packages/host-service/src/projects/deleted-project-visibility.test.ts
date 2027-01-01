@@ -69,6 +69,7 @@ async function setUp() {
 		eventBus: new Proxy({}, { get: () => () => {} }),
 		git: async (path: string) => createUserSimpleGit(path),
 		isAuthenticated: true,
+		userId: "owner",
 		organizationId: "org-test",
 	} as unknown as HostServiceContext;
 	const repo = await createRepo();
@@ -93,6 +94,23 @@ async function setUp() {
 		filesystem: new WorkspaceFilesystemManager({ db: ctx.db }),
 	};
 }
+
+it("matches incoming workspace moves against the origin used to fetch the branch", async () => {
+	const { ctx, repo, projectId } = await setUp();
+	await createUserSimpleGit(repo).addRemote(
+		"upstream",
+		"git@github.com:other/demo.git",
+	);
+	ctx.db
+		.update(projects)
+		.set({ remoteName: "upstream" })
+		.where(eq(projects.id, projectId))
+		.run();
+	expect((await resolveGithubRepo(ctx, projectId)).owner).toBe("other");
+	expect(
+		(await resolveGithubRepo(ctx, projectId, { originOnly: true })).owner,
+	).toBe("acme");
+});
 
 type Env = Awaited<ReturnType<typeof setUp>>;
 

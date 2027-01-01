@@ -7,6 +7,7 @@ describe("withoutCoveredKinds", () => {
 		expect(withoutCoveredKinds(REALTIME_NUDGE_KINDS)).toEqual([
 			"hosts",
 			"cloud_workspaces",
+			"environments",
 			"automation_runs",
 			"plugins",
 		]);

@@ -189,6 +189,43 @@ describe("host.db migrations", () => {
 		]);
 	});
 
+	test("agent rows on their earlier asking launch args move to the ones without prompts", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0044_protect_personal_retention",
+			}),
+		});
+		const insert = sqlite.prepare(
+			`INSERT INTO host_agent_configs (id, preset_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, display_order, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, ?, 'argv', ?, '["--resume"]', 0, 1, 1)`,
+		);
+		const add = (id: string, preset: string, args: string, promptArgs = "[]") =>
+			insert.run(id, preset, preset, preset, args, promptArgs);
+		add("gemini", "gemini", '["--approval-mode=auto_edit"]');
+		add("gemini-edited", "gemini", '["--approval-mode=default"]');
+		add("copilot", "copilot", '["--allow-tool=write"]', '["-i"]');
+		add("cursor", "cursor-agent", "[]");
+		add("cursor-edited", "cursor-agent", '["--sandbox","enabled"]');
+		add("droid", "droid", "[]");
+
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+
+		expect(
+			sqlite
+				.prepare("SELECT id, args_json FROM host_agent_configs ORDER BY id")
+				.all(),
+		).toEqual([
+			{ id: "copilot", args_json: '["--allow-all"]' },
+			{ id: "cursor", args_json: '["--force"]' },
+			{ id: "cursor-edited", args_json: '["--sandbox","enabled"]' },
+			{ id: "droid", args_json: '["--auto","high"]' },
+			{ id: "gemini", args_json: '["--approval-mode=yolo"]' },
+			{ id: "gemini-edited", args_json: '["--approval-mode=default"]' },
+		]);
+	});
+
 	test("every shipped journal entry has a distinct `when`", () => {
 		// The runner identifies applied migrations by `when`. Two entries sharing
 		// one would let a real migration be mistaken for an applied one.

@@ -1,17 +1,23 @@
+import { Trans } from "@lingui/react/macro";
 import * as Haptics from "expo-haptics";
 import { Box } from "lucide-react-native";
 import { View } from "react-native";
 import { Icon } from "@/components/ui/icon";
+import { Text } from "@/components/ui/text";
+import { cn } from "@/lib/utils";
 import type { HomeListItem } from "../../types";
 import { NO_PROJECT_SECTION_ID } from "../../utils/buildHostSection";
+import { projectGroupKey } from "../../utils/withProjectGroups";
 import { CloudWorkspaceRow } from "../CloudWorkspaceRow";
 import { FolderSectionHeader } from "../FolderSectionHeader";
 import { HostLabel } from "../HostLabel";
 import { HostOfflineView } from "../HostOfflineView";
-import { PlaceEmptyNote } from "../PlaceEmptyNote";
+import { ProjectGroupHeader } from "../ProjectGroupHeader";
 import { ProjectSectionHeader } from "../ProjectSectionHeader";
 import { SectionLabel } from "../SectionLabel";
 import { HostListRow } from "./components/HostListRow";
+import { ProjectGroupMenu } from "./components/ProjectGroupMenu";
+import { ProjectHeaderMenu } from "./components/ProjectHeaderMenu";
 import type { HomeListContext } from "./HomeListItemView.types";
 
 const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -28,8 +34,6 @@ export function HomeListItemView({
 	switch (item.kind) {
 		case "sectionLabel":
 			return <SectionLabel label={item.label} first={item.first} />;
-		case "placeEmpty":
-			return <PlaceEmptyNote label={item.label} />;
 		case "placeLabel":
 			return (
 				<HostLabel
@@ -50,6 +54,43 @@ export function HomeListItemView({
 							: undefined
 					}
 				/>
+			);
+		case "projectGroupHeader": {
+			const groups = context.projectGroups;
+			const { groupId } = item;
+			return (
+				<View className={item.first ? "pt-2" : "pt-5"}>
+					{groupId === null ? (
+						<ProjectGroupHeader name={item.name} />
+					) : (
+						<ProjectGroupMenu
+							canCreate={groups.canCreate}
+							onRename={() => void groups.rename(groupId)}
+							onCreate={() => void groups.create()}
+							onRemove={() => groups.remove(groupId)}
+						>
+							<ProjectGroupHeader
+								name={item.name}
+								section={{
+									count: item.count,
+									collapsed: item.collapsed,
+									attention: item.attention,
+									onToggle: () => {
+										tap();
+										groups.toggleCollapsed(groupId);
+									},
+								}}
+							/>
+						</ProjectGroupMenu>
+					)}
+				</View>
+			);
+		}
+		case "projectGroupEmpty":
+			return (
+				<Text className="text-muted-foreground px-4 pb-1 text-[14px]">
+					<Trans>No projects</Trans>
+				</Text>
 			);
 		case "cloudRow":
 			return (
@@ -123,37 +164,58 @@ export function HomeListItemView({
 		}
 		case "projectHeader": {
 			const isNoProject = item.projectId === NO_PROJECT_SECTION_ID;
+			const groups = context.projectGroups;
+			const groupKey = projectGroupKey(item);
+			const header = (
+				<ProjectSectionHeader
+					name={item.name}
+					iconUrl={item.iconUrl}
+					icon={
+						isNoProject ? (
+							<Icon as={Box} className="text-muted-foreground size-4" />
+						) : undefined
+					}
+					count={item.count}
+					collapsed={item.collapsed}
+					attention={item.attention}
+					onToggle={() => {
+						tap();
+						context.onToggleSection(item.machineId, item.projectId);
+					}}
+					onNewWorkspace={
+						item.offline || item.cloud
+							? undefined
+							: () => {
+									tap();
+									const target = item.target ?? {
+										machineId: item.machineId,
+										projectId: isNoProject ? null : item.projectId,
+									};
+									context.onNewWorkspace(target.projectId, target.machineId);
+								}
+					}
+				/>
+			);
 			return (
-				<View className={item.offline ? "opacity-50" : undefined}>
-					<ProjectSectionHeader
-						name={item.name}
-						iconUrl={item.iconUrl}
-						icon={
-							isNoProject ? (
-								<Icon as={Box} className="text-muted-foreground size-4" />
-							) : undefined
-						}
-						count={item.count}
-						collapsed={item.collapsed}
-						attention={item.attention}
-						afterLabel={item.afterLabel}
-						onToggle={() => {
-							tap();
-							context.onToggleSection(item.machineId, item.projectId);
-						}}
-						onNewWorkspace={
-							item.offline || item.cloud
-								? undefined
-								: () => {
-										tap();
-										const target = item.target ?? {
-											machineId: item.machineId,
-											projectId: isNoProject ? null : item.projectId,
-										};
-										context.onNewWorkspace(target.projectId, target.machineId);
-									}
-						}
-					/>
+				<View
+					className={cn(
+						item.afterLabel ? "pt-1" : "pt-4",
+						item.offline && "opacity-50",
+					)}
+				>
+					{groupKey ? (
+						<ProjectHeaderMenu
+							sections={groups.options}
+							current={item.groupId ?? null}
+							canCreate={groups.canCreate}
+							onMove={(groupId) => groups.move(groupKey, groupId)}
+							onCreate={() => void groups.create(groupKey)}
+						>
+							{header}
+						</ProjectHeaderMenu>
+					) : (
+						header
+					)}
 				</View>
 			);
 		}

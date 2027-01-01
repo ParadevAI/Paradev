@@ -143,7 +143,9 @@ export function CloudWorkspaceRow({
 			}
 			status={
 				archived ? (
-					<UnarchiveButton workspaceId={row.id} />
+					isMine ? (
+						<UnarchiveButton workspaceId={row.id} />
+					) : null
 				) : (
 					<WorkspaceStatus
 						attention={attention}
@@ -182,11 +184,17 @@ export function CloudWorkspaceRow({
 	return (
 		<RowLink href={`/workspace/${row.id}`}>
 			{archived ? (
-				<ArchivedCloudRowMenu row={row} cache={cache} onCopied={onCopied}>
+				<ArchivedCloudRowMenu
+					isMine={isMine}
+					row={row}
+					cache={cache}
+					onCopied={onCopied}
+				>
 					{body}
 				</ArchivedCloudRowMenu>
 			) : (
 				<CloudWorkspaceRowMenu
+					isMine={isMine}
 					row={row}
 					cache={cache}
 					isUnread={isUnread}

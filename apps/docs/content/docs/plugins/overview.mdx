@@ -1,7 +1,6 @@
 ---
-title: Overview
-seoTitle: Plugins Overview
-description: Give supported coding agents MCP tools and skills with plugins. Learn how to install a plugin, which agents get each part, and where Paradev writes its config.
+title: Plugins Overview
+description: Install Paradev plugins to give your coding agents MCP tools and skills. See which agents support each feature and where Paradev writes the configuration.
 ---
 
 A plugin connects your coding agents to a service, such as an issue tracker or an error monitor. It has two parts:
@@ -9,7 +8,7 @@ A plugin connects your coding agents to a service, such as an issue tracker or a
 - **MCP tools** the agent can call, such as "create an issue" or "search errors".
 - **Skills** that teach the agent when and how to use those tools.
 
-You install a plugin from the desktop app, and Paradev sets it up for the agents on that machine. When a plugin needs an account, you connect it in Paradev; the agent never sees your credentials.
+You install a plugin from the desktop app, and Paradev sets it up for the agents on that machine. Most plugins that need an account use a Paradev connection. For [Beeper](/plugins/available/beeper), you approve the agent in Beeper Desktop.
 
 See [Available Plugins](/plugins/available) for guides to individual plugins, such as [Linear](/plugins/available/linear), [Supabase](/plugins/available/supabase), [Resend](/plugins/available/resend), and [Peec AI](/plugins/available/peec), and [Build a Plugin](/plugins/build-a-plugin) to make and submit your own.
 
@@ -27,6 +26,14 @@ See [Available Plugins](/plugins/available) for guides to individual plugins, su
 ![The GitHub plugin page after install, with Connect an account under Connected accounts](/images/plugins-connect-account.png)
 
 Start a new agent session to pick up the new tools and skills.
+
+## Reconnect from a Chat
+
+If a plugin call fails in the desktop [chat](/chat) because your account lacks a permission, the chat shows a card that names the permission when the service reports it. Click **Reconnect** and sign in again. The chat then continues, or shows a **Continue** button.
+
+Some services do not say that a permission is missing, so no card appears. In that case, disconnect the account and connect it again under **Plugins**.
+
+If the card says that the permission is still missing, it was not granted at sign-in, or your role in the service does not allow it.
 
 ## Supported Agents
 
@@ -50,7 +57,7 @@ When you install a plugin, Paradev adds its MCP server to each supported agent's
 
 - **Your entries win.** If you already configured a server for that agent with the same name as the plugin, Paradev leaves yours in place and does not add a copy. This is per agent: a server you added to Codex does not stop Paradev from adding it to Claude Code.
 - **Uninstall cleans up.** Removing a plugin removes the entries Paradev wrote. In Claude Code, an entry you edited is now yours and stays. In Codex, Paradev owns everything inside its marked block, so put your own servers outside it.
-- **Credentials stay on Paradev.** The entries point at the Paradev proxy. Your OAuth tokens are never written to these files.
+- **Paradev connections use the proxy.** Paradev keeps those credentials on its servers. A plugin with a direct connection, such as Beeper, puts the service URL in the agent config and lets the agent handle sign-in.
 
 The [chat interface](/chat) runs the same CLI, so a plugin's tools work there too.
 

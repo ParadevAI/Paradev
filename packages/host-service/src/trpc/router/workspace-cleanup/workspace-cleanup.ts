@@ -22,10 +22,12 @@ import { disposeSessionsByWorkspaceId } from "../../../terminal/terminal";
 import type { HostServiceContext } from "../../../types";
 import type { GitTaskEnv } from "../../../workers/tasks/git";
 import {
+	assertWorkspaceOwner,
 	isUserArchived,
 	notTombstoned,
 	type TombstoneReason,
 } from "../../../workspaces/archive-state";
+import { destroysInFlight } from "../../../workspaces/destroys-in-flight";
 import {
 	findLiveWorkspaceAtPath,
 	getLocalWorkspace,
@@ -56,18 +58,6 @@ import {
 	releaseWorktreeForDelete,
 } from "./worktrees-being-deleted";
 
-/**
- * Process-local guard against concurrent destroys of the same workspace.
- * A second caller observes the live entry and gets a typed CONFLICT (with
- * `DELETE_IN_PROGRESS` cause) so the renderer can render a toast instead
- * of mistaking it for a dirty-worktree race and silently force-retrying.
- *
- * Doesn't survive a host-service crash mid-delete — but neither does the
- * destroy itself, and the saga is idempotent enough that a second attempt
- * after restart is safe.
- */
-const destroysInFlight = new Set<string>();
-
 /** @internal — exposed for tests to introspect / clear the guard. */
 export const __testDestroysInFlight = destroysInFlight;
 
@@ -76,13 +66,11 @@ export const cleanupTeardownOps = { runTeardown };
 
 const restoresInFlight = new Set<string>();
 
-// Above the worst case of one delete's own step timeouts (teardown 60s,
-// saving changes 120s, worktree removal 120s, preflight 15s), so only a hung
-// delete reaches it.
+// The queue bounds the entire turn even when Git keeps making progress.
 /** Patched in place by tests, like `cleanupGitOps`. */
 export const cleanupQueueLimits = {
 	slotTimeoutMs: 7 * 60_000,
-	// Worktree removal stops itself at 120s; this covers it plus the folder fallback.
+	// Allow an in-flight removal and its folder fallback to settle after cancellation.
 	reclaimGraceMs: 3 * 60_000,
 };
 
@@ -131,6 +119,7 @@ export interface DestroyWorkspaceInput {
 	teardownMode: "blocking" | "best-effort" | "skip";
 	/** Delete only if the row is still the user archive stamped at this time. */
 	expectedArchivedAt?: number;
+	expectedOwnerId?: string;
 	retentionUnchanged?: () => boolean;
 	/**
 	 * Save a worktree's uncommitted changes to `archivedChangesRef` before
@@ -183,6 +172,7 @@ export const workspaceCleanupRouter = router({
 				ctx,
 				input.workspaceId,
 			);
+			if (local) assertWorkspaceOwner(local, ctx.userId);
 			// Nothing on disk goes away with a local workspace, so there is
 			// no uncommitted or unpushed work to warn about losing.
 			if (!local || sharesProjectCheckout) {
@@ -287,7 +277,7 @@ export const workspaceCleanupRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) =>
-			destroyWorkspace(ctx, {
+			destroyOwnedWorkspace(ctx, {
 				workspaceId: input.workspaceId,
 				deleteBranch: input.deleteBranch,
 				force: input.force,
@@ -295,6 +285,15 @@ export const workspaceCleanupRouter = router({
 			}),
 		),
 });
+
+export async function destroyOwnedWorkspace(
+	ctx: HostServiceContext,
+	input: DestroyWorkspaceInput,
+) {
+	const row = getLocalWorkspace(ctx.db, input.workspaceId);
+	if (row) assertWorkspaceOwner(row, ctx.userId);
+	return destroyWorkspace(ctx, { ...input, expectedOwnerId: ctx.userId });
+}
 
 export async function destroyWorkspace(
 	ctx: HostServiceContext,
@@ -359,12 +358,16 @@ async function runDestroy(
 	// project, no PRs; reason is always "deleted"), and session folder
 	// names are claimed against ALL rows including tombstones, so a
 	// tombstone's path can't be reused.
+	if (local && input.expectedOwnerId !== undefined)
+		assertWorkspaceOwner(local, input.expectedOwnerId);
 	if (input.expectedArchivedAt !== undefined) {
 		const current = getLocalWorkspace(ctx.db, input.workspaceId);
 		if (
 			!current ||
 			!isUserArchived(current) ||
 			current.archivedAt !== input.expectedArchivedAt ||
+			(input.expectedOwnerId !== undefined &&
+				current.createdByUserId !== input.expectedOwnerId) ||
 			input.retentionUnchanged?.() === false
 		) {
 			throw new TRPCError({
@@ -524,7 +527,10 @@ async function runDestroy(
 			});
 			// Telemetry at the true commit: a failed destroy restores the row below and
 			// must not count, and a retried destroy must count exactly once.
-			if (previous && local) trackWorkspaceDeleted(ctx, local);
+			if (previous && local) {
+				trackWorkspaceDeleted(ctx, local);
+				ctx.eventBus.broadcastWorkspaceDeletionCommitted(local.id);
+			}
 			return result;
 		});
 	} catch (err) {
@@ -628,6 +634,7 @@ async function runDestroyPhases(
 	//     whole worktree directory, which would otherwise stall the loop.
 	let worktreeRemoved = false;
 	let branchDeleted = false;
+	let branchHead: string | undefined;
 	let repoGitEnv: GitTaskEnv | null = null;
 	// Past here files start to go. A cancel waits for this part instead of
 	// interrupting it: a half-removed worktree can be neither restored nor
@@ -762,12 +769,16 @@ async function runDestroyPhases(
 				let stillRegistered = true;
 				let removeError: string | undefined;
 				try {
-					({ stillRegistered, removeError } =
-						await cleanupGitOps.removeWorktree({
-							repoPath: project.repoPath,
-							worktreePath: local.worktreePath,
-							gitEnv: repoGitEnv,
-						}));
+					({ stillRegistered, removeError, branchHead } =
+						await cleanupGitOps.removeWorktree(
+							{
+								expectedBranch: input.deleteBranch ? local.branch : undefined,
+								repoPath: project.repoPath,
+								worktreePath: local.worktreePath,
+								gitEnv: repoGitEnv,
+							},
+							signal,
+						));
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
 					throw new TRPCError({
@@ -841,7 +852,13 @@ async function runDestroyPhases(
 		// being mistaken for "already gone".
 		if (repoGitEnv && project && local?.branch && input.deleteBranch) {
 			try {
+				if (!branchHead) {
+					throw new Error(
+						"Git could not confirm this branch belonged to the worktree",
+					);
+				}
 				await cleanupGitOps.deleteLocalBranch({
+					expectedHead: branchHead,
 					repoPath: project.repoPath,
 					branch: local.branch,
 					gitEnv: repoGitEnv,

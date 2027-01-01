@@ -1,7 +1,7 @@
 /**
  * Builds a standalone Superset CLI distribution tarball.
  *
- * Bundle layout (extracts into ~/superset/):
+ * Bundle layout (installs under ~/.paradev/runtime/):
  *   bin/superset                 — Bun-compiled CLI binary; released installers and `update` check this path
  *   bin/paradev                  — Symlink to bin/superset; the name help and docs show
  *   bin/superset-host            — Shell wrapper to run the host-service
@@ -32,10 +32,10 @@ import {
 	realpathSync,
 	renameSync,
 	rmSync,
-	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { writeHostWrapper } from "./host-wrapper";
 import { linkBinAliases } from "./link-bin-aliases";
 import { RUNTIME_PACKAGES } from "./runtime-packages";
 
@@ -311,6 +311,14 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
 		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules);
 	}
+
+	// Other packages install other sharp versions, so look these up from ours.
+	const sharpDir = findPackagePath("sharp", hostServiceDir, repoRoot);
+	if (!sharpDir) throw new Error("Package not found: sharp");
+	for (const pkg of [`@img/sharp-${target}`, `@img/sharp-libvips-${target}`]) {
+		console.log(`[build-dist]   copying ${pkg}`);
+		copyPackageWithDeps(pkg, sharpDir, repoRoot, destModules);
+	}
 }
 
 /**
@@ -421,17 +429,6 @@ async function buildPtyDaemon(): Promise<string> {
 	return join(ptyDaemonDir, "dist", "pty-daemon.js");
 }
 
-function writeHostWrapper(binDir: string): void {
-	const wrapper = `#!/bin/sh
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-export NODE_PATH="$SCRIPT_DIR/../lib/node_modules"
-exec "$SCRIPT_DIR/../lib/node" "$SCRIPT_DIR/../lib/host-service.js" "$@"
-`;
-	const wrapperPath = join(binDir, "superset-host");
-	writeFileSync(wrapperPath, wrapper, { mode: 0o755 });
-	chmodSync(wrapperPath, 0o755);
-}
-
 async function main(): Promise<void> {
 	const { target } = parseArgs();
 	const cliDir = resolve(import.meta.dir, "..");
@@ -510,7 +507,17 @@ async function main(): Promise<void> {
 	console.log("[build-dist] writing host wrapper");
 	writeHostWrapper(join(stagingRoot, "bin"));
 
-	const tarball = join(cliDir, "dist", `superset-${target}.tar.gz`);
+	await exec("bun", [
+		"build",
+		join(import.meta.dir, "install-bundle.ts"),
+		"--target=node",
+		"--outfile",
+		join(stagingRoot, "lib", "install.mjs"),
+		"--format=esm",
+	]);
+
+	// Old updaters replace the whole install directory if a superset-* archive exists.
+	const tarball = join(cliDir, "dist", `paradev-${target}.tar.gz`);
 	console.log(`[build-dist] creating ${tarball}`);
 	// Tar from inside the staging dir so contents extract directly to the
 	// install target (no top-level superset-<target>/ wrapper).

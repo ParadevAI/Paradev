@@ -46,7 +46,6 @@ describe("TelemetrySetting", () => {
 		) as HTMLButtonElement;
 		await waitFor(() => expect(toggle.disabled).toBe(false));
 
-		expect(toggle.closest(".ph-no-capture")).not.toBeNull();
 		expect(view.queryByText("Restart Paradev to apply")).toBeNull();
 
 		await act(async () => {

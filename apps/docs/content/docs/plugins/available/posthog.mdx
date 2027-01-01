@@ -1,0 +1,21 @@
+---
+title: PostHog
+seoTitle: PostHog Plugin
+description: "Ask PostHog about your product from your coding agent: query events and insights, look up people, check feature flags, and review errors."
+---
+
+Ask PostHog about your product: query events and insights, look up people, check feature flags, and review errors.
+
+## MCP Server
+
+Tools come from PostHog's own MCP server at `https://mcp.posthog.com/mcp`. Paradev proxies each call and adds your credentials. PostHog decides which tools the server offers. See [PostHog's MCP tools reference](https://posthog.com/docs/model-context-protocol/tools) for the current list.
+
+The tools can also change data, such as insights, dashboards, and feature flags. PostHog does not charge for tool calls, but some tools use an LLM and can count as PostHog AI spend.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to PostHog in your browser. PostHog uses the US or EU region of the account you sign in with. PostHog reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

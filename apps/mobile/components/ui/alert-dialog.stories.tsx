@@ -49,3 +49,31 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Open: Story = {
+	render: () => (
+		<AlertDialog defaultOpen>
+			<AlertDialogTrigger asChild>
+				<Button variant="outline">
+					<Text>Switch account</Text>
+				</Button>
+			</AlertDialogTrigger>
+			<AlertDialogContent>
+				<AlertDialogHeader>
+					<AlertDialogTitle>Continue this chat with Work?</AlertDialogTitle>
+					<AlertDialogDescription>
+						New Claude agents will use Work.
+					</AlertDialogDescription>
+				</AlertDialogHeader>
+				<AlertDialogFooter>
+					<AlertDialogCancel>
+						<Text>Cancel</Text>
+					</AlertDialogCancel>
+					<AlertDialogAction>
+						<Text>Switch account</Text>
+					</AlertDialogAction>
+				</AlertDialogFooter>
+			</AlertDialogContent>
+		</AlertDialog>
+	),
+};

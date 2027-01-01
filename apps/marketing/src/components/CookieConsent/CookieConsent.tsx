@@ -3,8 +3,8 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { AnimatePresence, m } from "framer-motion";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { acceptTracking, declineTracking } from "@/lib/analytics/choice";
 import {
 	type ConsentChoice,
@@ -59,12 +59,12 @@ export function CookieConsent() {
 							You decide on cookies and ad measurement; anonymous usage
 							statistics without cookies continue either way.
 						</Trans>{" "}
-						<Link
+						<LocaleLink
 							href="/privacy"
 							className="whitespace-nowrap text-foreground underline underline-offset-2"
 						>
 							<Trans>Privacy policy</Trans>
-						</Link>
+						</LocaleLink>
 					</p>
 					<div className="flex shrink-0 gap-2">
 						<Button variant="outline" size="sm" onClick={handleDecline}>

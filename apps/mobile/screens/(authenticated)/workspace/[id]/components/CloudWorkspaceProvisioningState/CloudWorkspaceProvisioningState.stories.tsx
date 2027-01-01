@@ -4,17 +4,15 @@ import { action } from "storybook/actions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { CloudWorkspaceProvisioningState } from "./CloudWorkspaceProvisioningState";
 
-function cloudRow(overrides: Partial<CloudWorkspaceRow>): CloudWorkspaceRow {
-	return {
-		id: "6f1c2a9e-4b7d-4e15-9a3c-2d8e5f0b7c41",
-		name: "Hide archived workspaces",
-		branch: "kiet/hide-archived-workspaces",
-		status: "failed",
-		deletedAt: null,
-		...overrides,
-	} as CloudWorkspaceRow;
-}
+const PROVISIONING = {
+	id: "6f1c2a9e-4b7d-4e15-9a3c-2d8e5f0b7c41",
+	name: "Hide archived workspaces",
+	branch: "kiet/hide-archived-workspaces",
+	status: "provisioning",
+	deletedAt: null,
+} as CloudWorkspaceRow;
 
+/** The archived, failed, files-gone and unreachable views call the API when pressed, so they have no story. */
 const meta = {
 	title: "workspace/CloudWorkspaceProvisioningState",
 	component: CloudWorkspaceProvisioningState,
@@ -27,7 +25,7 @@ const meta = {
 		),
 	],
 	args: {
-		cloud: cloudRow({}),
+		cloud: PROVISIONING,
 		unreachable: false,
 		onRetry: action("retry"),
 	},
@@ -37,19 +35,4 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The sandbox could not be made. */
-export const Failed: Story = {};
-
-export const UntitledWithoutBranch: Story = {
-	args: { cloud: cloudRow({ name: "", branch: "" }) },
-};
-
-export const LongName: Story = {
-	args: {
-		cloud: cloudRow({
-			name: "Move every cloud workspace status write into one transaction",
-			branch:
-				"kiet/move-cloud-workspace-status-writes-into-one-transaction-for-wake-stop-archive",
-		}),
-	},
-};
+export const Starting: Story = {};

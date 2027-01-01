@@ -46,6 +46,7 @@ export interface ViewProps {
 	isActive: boolean;
 	onChangeView: (viewId: string) => void;
 	onForceView: (viewId: string) => void;
+	onFramePointerDown?: () => void;
 	/**
 	 * MarkdownPreviewView-specific: whether it should render its own inline
 	 * "front matter hidden" notice. Defaults to true; hosts with their own

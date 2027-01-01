@@ -1,8 +1,11 @@
 import {
 	type OutboxEntry,
+	pendingInput,
+	stoppedByUser,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
+	transcriptTurnStatus,
 } from "@superset/chat/core";
 import {
 	type Item,
@@ -23,8 +26,24 @@ export type ChatRow =
 			message: string | undefined;
 	  }
 	| { kind: "outbox"; key: string; entry: OutboxEntry }
-	| { kind: "working"; key: string }
-	| { kind: "activity"; key: string; rows: ChatRow[] };
+	| { kind: "turn_end"; key: string; durationMs: number; stopped: boolean }
+	| { kind: "working"; key: string; working: WorkingState }
+	| {
+			kind: "activity";
+			key: string;
+			rows: ChatRow[];
+			/** Set while the running turn's live step is in this row, which then stands in for the working line. */
+			working?: WorkingState;
+	  };
+
+export interface WorkingState {
+	startedAtMs: number;
+	/** False for a stored or unconnected copy, whose turn can have ended since. */
+	live: boolean;
+	phase: "working" | "input" | "background";
+	/** The agent asked something but works on without the answer. */
+	inputRequested: boolean;
+}
 
 type TurnStatus =
 	| "failed"
@@ -47,17 +66,41 @@ function endedStatus(turn: Turn, status: "failed" | "interrupted"): TurnStatus {
 	return status;
 }
 
-function lastRowIsLive(group: TurnGroup): boolean {
-	const entry = group.entries.at(-1);
-	if (!entry) return false;
-	if (entry.kind === "tool_run")
-		return entry.items.some((item) => item.status === "running");
-	const item = entry.item;
-	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
-	if (item.kind === "reasoning") return item.completedAtMs === undefined;
-	if (item.kind === "approval_request")
-		return (item as { status: string }).status === "pending";
-	return false;
+interface ChatRowsOptions {
+	awaitingBackground: boolean;
+	live: boolean;
+}
+
+function workingState(
+	group: TurnGroup,
+	turn: Turn,
+	{ awaitingBackground, live }: ChatRowsOptions,
+): WorkingState {
+	const input = pendingInput(group);
+	return {
+		startedAtMs: turn.startedAtMs,
+		live,
+		phase:
+			input === "waiting"
+				? "input"
+				: awaitingBackground
+					? "background"
+					: "working",
+		inputRequested: input === "requested",
+	};
+}
+
+/**
+ * Null when nothing measurable passed, or an older host did not say when the
+ * turn ended. A crashed host ends its turns when it starts again, so that time
+ * is not when the work stopped.
+ */
+function turnDurationMs(turn: Turn): number | null {
+	if (turn.error?.kind === "host_stopped") return null;
+	if (turn.status === "running" || turn.completedAtMs === undefined)
+		return null;
+	const durationMs = turn.completedAtMs - turn.startedAtMs;
+	return durationMs >= 1000 ? durationMs : null;
 }
 
 /**
@@ -78,17 +121,24 @@ function repeatedTurnFailure(item: Item, turn: Turn | null): string | null {
 /**
  * One flat list for the transcript. A user message is keyed by its client id
  * so the bubble sent from the outbox and its echo are the same row. A running
- * turn whose newest row does not animate on its own ends with a working line.
+ * turn ends with a working line, a finished one with how long it took.
  */
 export function chatRows(
 	groups: readonly TurnGroup[],
 	outbox: readonly OutboxEntry[],
+	options: ChatRowsOptions,
 ): ChatRow[] {
 	const rows: ChatRow[] = [];
 	const echoed = new Set<string>();
 	const itemKeys = new Set<string>();
 
 	for (const group of groups) {
+		const turn = group.turn;
+		const durationMs = turn && turnDurationMs(turn);
+		const stopped = turn !== null && stoppedByUser(turn);
+		const lastStop = group.entries.findLastIndex(
+			(entry) => entry.kind === "user_stop",
+		);
 		let failureText: string | undefined;
 		group.entries.forEach((entry, index) => {
 			if (entry.kind === "item") {
@@ -109,6 +159,7 @@ export function chatRows(
 				return;
 			}
 			if (entry.kind === "user_stop") {
+				if (stopped && durationMs !== null && index === lastStop) return;
 				rows.push({
 					kind: "turn_status",
 					key: `stop:${entry.item.id}`,
@@ -123,26 +174,35 @@ export function chatRows(
 				items: entry.items,
 			});
 		});
-		const turn = group.turn;
+		if (durationMs !== null) {
+			rows.push({
+				kind: "turn_end",
+				key: `end:${group.turnId}`,
+				durationMs,
+				stopped,
+			});
+		}
 		const stopShown =
 			turn?.status === "interrupted" &&
-			group.entries.some((entry) => entry.kind === "user_stop");
-		if (
-			(turn?.status === "failed" || turn?.status === "interrupted") &&
-			!stopShown
-		) {
+			(lastStop !== -1 || (stopped && durationMs !== null));
+		const status = turn && transcriptTurnStatus(turn, group === groups.at(-1));
+		if (turn && status && !stopShown) {
 			rows.push({
 				kind: "turn_status",
 				key: `status:${group.turnId}`,
-				status: endedStatus(turn, turn.status),
+				status: endedStatus(turn, status),
 				message: failureText || turn.error?.message,
 			});
 		}
 	}
 
 	const last = groups.at(-1);
-	if (last?.turn?.status === "running" && !lastRowIsLive(last)) {
-		rows.push({ kind: "working", key: `working:${last.turnId}` });
+	if (last?.turn?.status === "running") {
+		rows.push({
+			kind: "working",
+			key: `working:${last.turnId}`,
+			working: workingState(last, last.turn, options),
+		});
 	}
 
 	for (const entry of outbox) {
@@ -158,7 +218,7 @@ function isActivity(row: ChatRow): boolean {
 	return row.item.kind === "tool_call" || row.item.kind === "reasoning";
 }
 
-export function isActivityLive(rows: readonly ChatRow[]): boolean {
+function isActivityLive(rows: readonly ChatRow[]): boolean {
 	return rows.some((row) => {
 		if (row.kind === "tool_run")
 			return row.items.some((item) => item.status === "running");
@@ -190,6 +250,7 @@ function foldRun(run: ChatRow[]): ChatRow[] {
 /**
  * Folds the agent's work between two prompts into one row, keeping only its
  * latest message on screen. Steps after that message fold into a second row.
+ * A row with a live step takes the working line, so only one line counts.
  */
 export function groupActivity(rows: readonly ChatRow[]): ChatRow[] {
 	const grouped: ChatRow[] = [];
@@ -211,6 +272,16 @@ export function groupActivity(rows: readonly ChatRow[]): ChatRow[] {
 			continue;
 		}
 		flush();
+		const above = grouped.at(-1);
+		if (
+			row.kind === "working" &&
+			row.working.phase === "working" &&
+			above?.kind === "activity" &&
+			isActivityLive(above.rows)
+		) {
+			grouped[grouped.length - 1] = { ...above, working: row.working };
+			continue;
+		}
 		grouped.push(row);
 	}
 	flush();
@@ -226,6 +297,7 @@ function rowSide(row: ChatRow): RowSide {
 		case "outbox":
 			return "user";
 		case "turn_status":
+		case "turn_end":
 			return "system";
 		case "working":
 		case "tool_run":
@@ -248,21 +320,4 @@ export function groupPositions(rows: readonly ChatRow[]): GroupPosition[] {
 		if (joinsNext) return "first";
 		return "single";
 	});
-}
-
-/** The last agent reply before each of the user's turns, past any activity after it. */
-export function lastReplyKeys(rows: readonly ChatRow[]): Set<string> {
-	const keys = new Set<string>();
-	let lastReply: string | null = null;
-	for (const row of rows) {
-		if (rowSide(row) !== "agent") {
-			if (lastReply) keys.add(lastReply);
-			lastReply = null;
-			continue;
-		}
-		if (row.kind === "item" && row.item.kind === "agent_message")
-			lastReply = row.key;
-	}
-	if (lastReply) keys.add(lastReply);
-	return keys;
 }

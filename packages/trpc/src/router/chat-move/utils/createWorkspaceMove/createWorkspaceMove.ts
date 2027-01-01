@@ -5,6 +5,7 @@ import {
 	v2UsersHosts,
 	v2Workspaces,
 } from "@superset/db/schema";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import type { NewChatMove } from "@superset/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
@@ -13,7 +14,6 @@ import {
 	type SelectChatMove,
 	type SelectWorkspaceMove,
 } from "../../../../lib/moves";
-import { isLiveStatus } from "../../../cloud-workspace/live";
 import { findMovableChat, lastTurnSeq } from "../findMovableChat";
 
 type Owner = { organizationId: string; userId: string };
@@ -33,6 +33,7 @@ export async function beginWorkspaceMove(
 		fromHostId?: string;
 		/** The computer it moves to; omitted when it moves to a new cloud workspace. */
 		toHostId?: string;
+		chatsOnly?: boolean;
 	},
 ): Promise<{ workspaceMoveId: string }> {
 	await assertSourceInOrganization(args, args.fromWorkspaceId);
@@ -51,6 +52,7 @@ export async function beginWorkspaceMove(
 		fromWorkspaceId: args.fromWorkspaceId,
 		fromHostId,
 		toHostId: args.toHostId ?? null,
+		...(args.chatsOnly ? { chatsOnly: true } : {}),
 	});
 	return { workspaceMoveId: move.id };
 }
@@ -178,7 +180,7 @@ export async function retryChatMove(
 		if (
 			!(
 				destination &&
-				(isLiveStatus(destination.status) ||
+				(isLiveCloudWorkspaceStatus(destination.status) ||
 					destination.status === "provisioning")
 			)
 		) {

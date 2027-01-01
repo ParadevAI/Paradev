@@ -638,7 +638,7 @@ export function TerminalPane({
 				/>
 				<div
 					ref={containerRef}
-					className="ph-no-capture h-full w-full"
+					className="h-full w-full"
 					style={{ backgroundColor: appearance.background }}
 				/>
 				<ScrollToBottomButton terminal={terminal} />

@@ -295,7 +295,7 @@ function hostService(): void {
 		if (!version) throw new Error(`${dep} is not a host-service dependency`);
 		return `${dep}@${version}`;
 	};
-	const natives = ["better-sqlite3", "node-pty"].map(pinned);
+	const natives = ["better-sqlite3", "node-pty", "sharp"].map(pinned);
 	const acpAdapters = [
 		"@agentclientprotocol/claude-agent-acp",
 		"@agentclientprotocol/codex-acp",
@@ -358,7 +358,7 @@ function hostService(): void {
 			"cd /rt/node_modules/node-pty/prebuilds && find . -mindepth 1 -maxdepth 1 ! -name linux-x64 -exec rm -rf {} + && cd /rt",
 			"rm -rf node_modules/node-pty/third_party node_modules/node-pty/src node_modules/better-sqlite3/deps node_modules/better-sqlite3/src node_modules/zod/src",
 			"test -d node_modules/node-pty/prebuilds/linux-x64 || (echo 'node-pty prebuild missing' && exit 1)",
-			'./node -e \'require("better-sqlite3");require("node-pty");new (require("better-sqlite3"))(":memory:").close()\' || (echo "natives do not load after pruning" && exit 1)',
+			'./node -e \'require("better-sqlite3");require("node-pty");require("sharp");new (require("better-sqlite3"))(":memory:").close()\' || (echo "natives do not load after pruning" && exit 1)',
 			...acpAdapters.map(
 				(adapter) =>
 					`test -f node_modules/${adapter}/dist/index.js || (echo '${adapter} missing' && exit 1)`,

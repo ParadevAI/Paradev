@@ -27,4 +27,13 @@ describe("withPendingCloudMoves", () => {
 			withPendingCloudMoves("active", [row("a", "ready")]).map((r) => r.id),
 		).toEqual(["a"]);
 	});
+
+	test("a list fetched during a retry does not bring the failed row back", () => {
+		const starting = row("a", "provisioning");
+		beginCloudMove("active", starting);
+		expect(withPendingCloudMoves("active", [row("a", "failed")])).toEqual([
+			starting,
+		]);
+		endCloudMove("a");
+	});
 });

@@ -12,6 +12,7 @@ export function WrapLinesButton({
 	const { t } = useLingui();
 	return (
 		<FenceButton
+			className="chat-wrap-lines"
 			icon={WrapText}
 			label={t({ message: "Wrap lines" })}
 			onClick={() => onChange(!wrap)}

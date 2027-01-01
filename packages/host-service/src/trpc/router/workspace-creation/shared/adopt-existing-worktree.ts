@@ -4,6 +4,7 @@ import { and, eq, ne, or } from "drizzle-orm";
 import { workspaces } from "../../../../db/schema";
 import type { HostServiceContext } from "../../../../types";
 import {
+	assertWorkspaceOwner,
 	isUserArchived,
 	notTombstoned,
 } from "../../../../workspaces/archive-state";
@@ -104,6 +105,7 @@ export async function adoptExistingWorktree(
 				message: "This workspace cannot be relinked to a worktree.",
 			});
 		}
+		if (existing) assertWorkspaceOwner(existing, ctx.userId);
 		if (existing)
 			requireIndependentWorktree(project.repoPath, existing.worktreePath);
 	}
@@ -160,6 +162,8 @@ export async function adoptExistingWorktree(
 		and(eq(workspaces.projectId, projectId), eq(workspaces.type, "worktree")),
 	);
 	const existingByPath = match && getLocalWorkspace(ctx.db, match.id);
+	if (existingByPath && isUserArchived(existingByPath))
+		assertWorkspaceOwner(existingByPath, ctx.userId);
 	if (existingByPath?.branch === branch) {
 		const moved =
 			existingByPath.worktreePath === worktreePath
@@ -179,9 +183,6 @@ export async function adoptExistingWorktree(
 
 	// Same path, different branch — the branch was renamed in place.
 	if (existingByPath) {
-		if (isUserArchived(existingByPath)) {
-			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
-		}
 		deleteLocalWorkspaceConflicts(store, {
 			projectId,
 			worktreePath,
@@ -189,6 +190,9 @@ export async function adoptExistingWorktree(
 			keepWorkspaceId: existingByPath.id,
 			repoPath: project.repoPath,
 		});
+		if (isUserArchived(existingByPath)) {
+			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
+		}
 		const updated = updateLocalWorkspace(store, existingByPath.id, {
 			branch,
 			worktreePath,
@@ -253,7 +257,11 @@ function deleteLocalWorkspaceConflicts(
 	},
 ): void {
 	const conflicts = store.db
-		.select({ id: workspaces.id, worktreePath: workspaces.worktreePath })
+		.select({
+			id: workspaces.id,
+			worktreePath: workspaces.worktreePath,
+			createdByUserId: workspaces.createdByUserId,
+		})
 		.from(workspaces)
 		.where(
 			and(
@@ -270,14 +278,14 @@ function deleteLocalWorkspaceConflicts(
 			),
 		)
 		.all();
-	for (const conflict of conflicts) {
-		if (
+	const removable = conflicts.filter(
+		(conflict) =>
 			normalizeWorktreePath(conflict.worktreePath) !==
-			normalizeWorktreePath(args.repoPath)
-		) {
-			deleteLocalWorkspace(store, conflict.id);
-		}
-	}
+			normalizeWorktreePath(args.repoPath),
+	);
+	for (const conflict of removable)
+		assertWorkspaceOwner(conflict, store.userId);
+	for (const conflict of removable) deleteLocalWorkspace(store, conflict.id);
 }
 
 async function recordBaseBranch(

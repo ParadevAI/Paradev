@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
+import { githubAccessFailure } from "@/lib/github-connection";
 import { useWorkspacePullRequestDetail } from "../../hooks/useWorkspacePullRequestDetail";
 import { useWorkspaceRepo } from "../../hooks/useWorkspaceRepo";
+import { pullRequestView } from "./utils/pullRequestView";
 
 /**
  * The pull request behind whichever of these routes is showing. The sheets are
@@ -26,10 +28,18 @@ export function usePullRequestRoute() {
 	const owner = hasExplicitRepo ? (params.owner ?? null) : workspaceRepo.owner;
 	const repo = hasExplicitRepo ? (params.repo ?? null) : workspaceRepo.repo;
 	const detail = useWorkspacePullRequestDetail({
-		workspaceId,
 		owner,
 		repo,
 		pullNumber,
+		isResolvingRepo: workspaceRepo.isResolving,
+		retryRepo: workspaceRepo.retry,
 	});
-	return { workspaceId, pullNumber, owner, repo, ...detail };
+	const view = pullRequestView({
+		hasDetail: detail.detail !== null,
+		isLoading: detail.isLoading,
+		access: githubAccessFailure(detail.error),
+		pullNumber,
+		hasNoRepo: !hasExplicitRepo && workspaceRepo.hasNoRepo,
+	});
+	return { workspaceId, pullNumber, owner, repo, view, ...detail };
 }

@@ -121,7 +121,7 @@ test("refuses a worktree holding a nested repository", async () => {
 			ref,
 			message: "snapshot",
 		}),
-	).rejects.toThrow(/nested repository/);
+	).rejects.toMatchObject({ code: "NESTED_REPOSITORY" });
 	expect(git("for-each-ref", ref)).toBe("");
 });
 

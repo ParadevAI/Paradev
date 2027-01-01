@@ -21,7 +21,10 @@ export type AcpHarness = {
 	failureReply?: RegExp;
 	/** Plan mode entered from this mode is entered again from Ask (see `AcpAdapterOptions`). */
 	replanFromModeId?: string;
+	startModelMeta?: (modelId: string) => Record<string, unknown>;
 	clientApprovalModes?: boolean;
+	/** The agent's modes that Full access runs as, widest first (see `AcpAdapterOptions`). */
+	fullAccessOverModeIds?: readonly string[];
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
@@ -58,6 +61,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		upgrade: "npm i -g @anthropic-ai/claude-code@latest",
 		startModeId: "bypassPermissions",
 		replanFromModeId: "bypassPermissions",
+		startModelMeta: (model) => ({ claudeCode: { options: { model } } }),
 		forkAtMessage: true,
 		note: "2.1.226 verified against adapter 0.85.0: session/new returns the same modes and configOptions as 2.1.286. Adapter 0.107.0 verified with 2.1.226 and 2.1.311: a background subagent ends the turn at its reply, the follow-up arrives as a `turn` async task, and steering is advertised.",
 	},
@@ -89,9 +93,10 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		args: ["acp"],
 		minVersion: "1.5.13",
 		upgrade: "agy update",
-		startModeId: "auto",
+		startModeId: "bypassPermissions",
+		fullAccessOverModeIds: ["auto", "accept-edits", "default"],
 		failureReply: /^⚠\uFE0F?\s*/,
-		note: "1.5.14 verified: `agy acp` is its own ACP server on protocol v1 and returns modes and model, thought_level and mode config options. 1.5.13 is the floor because it fixed shell commands running outside the session folder and ignored attached file contents, and it includes the 1.5.10 fix for permission requests held back until the next prompt, which hangs a chat. There is no unrestricted mode id: `--dangerously-skip-permissions` covers the whole process and cannot follow a mode change, so chats start in `auto`.",
+		note: "1.5.14 verified: `agy acp` is its own ACP server on protocol v1 and returns modes and model, thought_level and mode config options. 1.5.13 is the floor because it fixed shell commands running outside the session folder and ignored attached file contents, and it includes the 1.5.10 fix for permission requests held back until the next prompt, which hangs a chat. There is no unrestricted mode id, and `--dangerously-skip-permissions` covers the whole process and cannot follow a mode change. Full access is the widest mode on offer with each permission request approved by the adapter: `auto` is absent in a container that blocks user namespaces and on business accounts.",
 	},
 	"opencode-acp": {
 		registryId: "opencode",

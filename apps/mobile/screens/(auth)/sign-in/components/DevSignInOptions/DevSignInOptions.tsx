@@ -1,12 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
 import { authClient, signIn, signUp } from "@/lib/auth/client";
 import { env } from "@/lib/env";
 import { errorCopy } from "@/lib/errors";
+import { DevSignInButtons } from "./components/DevSignInButtons";
 
 const DEV_EMAIL = "admin@local.test";
 const DEV_PASSWORD = "supersetdev";
@@ -104,37 +102,11 @@ export function DevSignInOptions() {
 	};
 
 	return (
-		<View className="w-full items-center gap-2">
-			<Button
-				testID="dev-sign-in-button"
-				onPress={() => void signInWithEmail(DEV_EMAIL, DEV_PASSWORD)}
-				disabled={isLoading}
-				variant="outline"
-				size="lg"
-				className="w-4/5 max-w-sm"
-			>
-				<Text>
-					{isLoading
-						? t({ message: "Signing in..." })
-						: t({ message: "Sign in as Local Admin (dev)" })}
-				</Text>
-			</Button>
-			<Button
-				onPress={() => void handlePromptSignIn()}
-				disabled={isLoading}
-				variant="outline"
-				size="lg"
-				className="w-4/5 max-w-sm"
-			>
-				<Text>
-					{isLoading
-						? t({ message: "Signing in..." })
-						: t({ message: "Sign in with email (dev)" })}
-				</Text>
-			</Button>
-			{error && (
-				<Text className="text-center text-sm text-destructive">{error}</Text>
-			)}
-		</View>
+		<DevSignInButtons
+			isLoading={isLoading}
+			error={error}
+			onLocalAdmin={() => void signInWithEmail(DEV_EMAIL, DEV_PASSWORD)}
+			onEmail={() => void handlePromptSignIn()}
+		/>
 	);
 }

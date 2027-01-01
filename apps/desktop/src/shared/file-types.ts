@@ -150,6 +150,7 @@ export function isMarkdownFile(filePath: string): boolean {
 	return MARKDOWN_EXTENSIONS.has(getFileExtension(filePath));
 }
 
-/**
- * Checks if a file supports rendered preview (markdown or image)
- */
+export function isHtmlFile(filePath: string): boolean {
+	const extension = getFileExtension(filePath);
+	return extension === "html" || extension === "htm";
+}

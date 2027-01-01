@@ -67,3 +67,29 @@ export const LongNames: Story = {
 		],
 	},
 };
+
+/** More matches than the room above the composer: the panel shrinks and scrolls. */
+export const Overflowing: Story = {
+	args: {
+		commands: [
+			...COMMANDS,
+			{
+				id: "release",
+				name: "release",
+				descriptionText: "Recommend the next desktop version",
+				trigger: "$",
+			},
+			{
+				id: "simplify",
+				name: "simplify",
+				descriptionText: "Clean up the changed code without changing behavior",
+				trigger: "/",
+			},
+		],
+	},
+	render: (args) => (
+		<View className="max-h-56 px-3">
+			<ComposerSlashSuggestions {...args} />
+		</View>
+	),
+};

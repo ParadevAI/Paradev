@@ -1,8 +1,15 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
-import type { ChatSelections } from "@superset/chat/core";
+import {
+	type ChatSelections,
+	deriveTimeline,
+	emptySnapshot,
+	reduceMany,
+} from "@superset/chat/core";
 import type { Decision, Item } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
+import { createTestRuntime } from "../../testing/testRuntime";
+import { journalEnvelopes, waitFor } from "../../testing/testUtils";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -13,6 +20,10 @@ import { AIR_CLIENT_META } from "./air";
 import type { AcpImageSource } from "./imageBlocks";
 import type { AcpTransport, AcpTransportHandlers } from "./rpcClient";
 import { acpUsageUpdateSchema } from "./wire";
+
+function airMeta(air: Record<string, unknown>) {
+	return { jetbrains: { air: { version: 1, ...air } } };
+}
 
 /**
  * A scripted ACP agent: auto-responds to initialize/session_new, and for
@@ -43,6 +54,7 @@ class FakeAcpAgent {
 	sessionCapabilities: Record<string, unknown> | null = { fork: {} };
 	/** Replay history with v2's whole-message variants instead of chunks. */
 	wholeMessageReplay = false;
+	holdResume = false;
 	replayUpdates: Record<string, unknown>[] | null = null;
 	foreignUpdateDuringLoad: Record<string, unknown> | null = null;
 	newSessionModels?: { availableModels: { modelId: string; name: string }[] };
@@ -63,6 +75,7 @@ class FakeAcpAgent {
 	rejectModes = new Set<string>();
 	/** Report each set_mode as config_option_update before answering, as claude-agent-acp does. */
 	echoModes = false;
+	goalActions: string[] | null = null;
 	private heldSelections: number[] = [];
 	private heldPrompts: number[] = [];
 	/** Advertise `_session/steering` and answer it with this outcome. */
@@ -106,7 +119,7 @@ class FakeAcpAgent {
 		this.handlers.onLine(JSON.stringify(frame));
 	}
 
-	private respond(id: number, result: unknown): void {
+	respond(id: number, result: unknown): void {
 		this.deliver({ jsonrpc: "2.0", id, result });
 	}
 
@@ -320,6 +333,16 @@ class FakeAcpAgent {
 		if (id !== undefined) this.respond(id, null);
 	}
 
+	rejectFirstSelection(): void {
+		const id = this.heldSelections.shift();
+		if (id === undefined) return;
+		this.deliver({
+			jsonrpc: "2.0",
+			id,
+			error: { code: -32602, message: "not allowed" },
+		});
+	}
+
 	lastPermissionResponse(): Record<string, unknown> | undefined {
 		return this.sent.find((f) => f.id === 9001);
 	}
@@ -342,15 +365,19 @@ class FakeAcpAgent {
 
 		const resumes =
 			frame.method === "session/load" || frame.method === "session/resume";
+		if (resumes && this.holdResume) return;
 		queueMicrotask(() => {
 			if (frame.method === "initialize") {
 				this.respond(frame.id as number, {
 					...(this.agentName
 						? { [this.agentInfoField]: { name: this.agentName } }
 						: {}),
-					...(this.steeringOutcome
-						? { _meta: { steering: { supported: true } } }
-						: {}),
+					_meta: {
+						...(this.steeringOutcome ? { steering: { supported: true } } : {}),
+						...(this.goalActions
+							? airMeta({ goal: { version: 1, actions: this.goalActions } })
+							: {}),
+					},
 					protocolVersion: this.protocolVersion,
 					capabilities: {
 						promptCapabilities: this.promptCapabilities,
@@ -359,6 +386,8 @@ class FakeAcpAgent {
 							: {}),
 					},
 				});
+			} else if (frame.method === "_session/goal") {
+				this.respond(frame.id as number, {});
 			} else if (frame.method === "session/new" && this.newSessionError) {
 				this.deliver({
 					jsonrpc: "2.0",
@@ -609,6 +638,7 @@ function startAdapter(
 		| "replanFromModeId"
 		| "requestTimeoutMs"
 		| "clientApprovalModes"
+		| "fullAccessOverModeIds"
 		| "shellPollMs"
 		| "backgroundDetailIntervalMs"
 		| "startupTimeoutMs"
@@ -812,6 +842,135 @@ describe("AcpAdapter", () => {
 		);
 		expect(passing.limit).toBeUndefined();
 		expect(passing.kind).not.toBe("usage_limit");
+	});
+
+	it.each([
+		[
+			"You’ve hit your usage limit. Upgrade to Pro or try again at 8:13 PM.",
+			true,
+		],
+		["The user said: You've hit your usage limit.", false],
+		["", false],
+	] as const)("Usage refusal before a bare internal error: %s", async (reply, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [reply.slice(0, 9), reply.slice(9)].map((text) => ({
+				sessionUpdate: "agent_message_chunk",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.status).toBe("failed");
+		expect(turn?.error?.kind === "usage_limit").toBe(limited);
+		await adapter.dispose();
+	});
+
+	it.each([
+		["Let me check.", "You've hit your usage limit.", true],
+		["You've hit your usage limit.", "Something else failed.", false],
+	] as const)("only the final reply counts before an internal error: %s then %s", async (first, last, limited) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [first, last.slice(0, 8), last.slice(8)].map((text, index) => ({
+				sessionUpdate: "agent_message_chunk",
+				messageId: index === 0 ? "first" : "last",
+				content: { type: "text", text },
+			})),
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((session) => session.usageLimit)).toBe(
+			limited,
+		);
+		await adapter.dispose();
+	});
+
+	it.each([
+		[
+			"omitted final content",
+			[
+				{
+					sessionUpdate: "agent_message_chunk",
+					messageId: "m",
+					content: { type: "text", text: "You've hit your usage limit." },
+				},
+				{ sessionUpdate: "agent_message", messageId: "m" },
+			],
+		],
+		[
+			"multiple text blocks",
+			[
+				{
+					sessionUpdate: "agent_message",
+					messageId: "m",
+					content: ["You've hit your ", "usage limit."].map((text) => ({
+						type: "text",
+						text,
+					})),
+				},
+			],
+		],
+	] as const)("recognizes a refusal with %s", async (_, updates) => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [...updates],
+			error: { code: -32603, message: "Internal error" },
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		expect(sessionsOf(events).some((s) => s.usageLimit)).toBe(true);
+		await adapter.dispose();
+	});
+
+	it("an idle steer cannot inherit a refusal from the completed turn", async () => {
+		const agent = new FakeAcpAgent();
+		agent.insertOnPrompt = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "You've hit your usage limit." },
+		});
+		agent.holdInsertions = true;
+		const steer = adapter.steer([{ type: "text", text: "next" }]);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "end_turn",
+		});
+		agent.releaseInsertions();
+		expect(await steer).toBe(true);
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "error",
+			error: { code: -32603, message: "Internal error" },
+		});
+		await flush();
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : [])).at(-1)?.status,
+		).toBe("failed");
+		expect(sessionsOf(events).some((s) => s.usageLimit)).toBe(false);
+		await adapter.dispose();
 	});
 
 	it("a quota refusal is a limit even when its words do not say so", async () => {
@@ -1135,6 +1294,11 @@ describe("AcpAdapter", () => {
 			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
 		const firstId = turns().at(-1)?.id;
 
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
 		agent.holdInsertions = true;
 		const steered = adapter.steer([{ type: "text", text: "also X" }]);
 		await flush();
@@ -1164,6 +1328,7 @@ describe("AcpAdapter", () => {
 			status: "completed",
 		});
 
+		expect(agent.responseTo(9003)?.error).toMatchObject({ code: -32800 });
 		await adapter.dispose();
 	});
 
@@ -1667,6 +1832,186 @@ describe("AcpAdapter", () => {
 		expect(itemTurnIds.length).toBeGreaterThan(0);
 		expect(itemTurnIds.every((id) => id.length > 0)).toBe(true);
 
+		await adapter.dispose();
+	});
+
+	it("fails the turn when its prompt cannot be built", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{
+				resolveAttachment: () => {
+					throw new Error("disk gone");
+				},
+			},
+		);
+		await flush(16);
+		adapter.prompt([
+			{
+				type: "attachment",
+				attachmentId: "a",
+				name: "shot.png",
+				mimeType: "image/png",
+			},
+		]);
+		await flush(16);
+
+		const turns = events.flatMap((event) =>
+			event.kind === "turn" ? [event.turn] : [],
+		);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(turns.pop()).toMatchObject({
+			status: "failed",
+			error: { message: "disk gone" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("reports a prompt cancelled while a quiet resume is still loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(16);
+
+		expect(
+			events.flatMap((event) =>
+				event.kind === "turn" ? [event.turn.status] : [],
+			),
+		).toEqual(["running", "interrupted"]);
+
+		await adapter.dispose();
+	});
+
+	it("keeps a replayed reply in its own turn when a queued prompt is cancelled", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(16);
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "old question" },
+		});
+		await flush(16);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		agent.notify("sess-1", {
+			sessionUpdate: "agent_message_chunk",
+			content: { type: "text", text: "old answer" },
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "user_message_chunk",
+			content: { type: "text", text: "later question" },
+		});
+		await flush(16);
+
+		const [question, answer] = events.flatMap((event) =>
+			event.kind === "item" ? [event] : [],
+		);
+		expect(
+			events.some(
+				(event) => event.kind === "turn" && event.turn.status === "interrupted",
+			),
+		).toBe(true);
+		expect(answer?.item.kind).toBe("agent_message");
+		expect(answer?.turnId).toBe(question?.turnId);
+
+		await adapter.dispose();
+	});
+
+	it("drops a prompt stopped during a quiet fork", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const events: AdapterEvent[] = [];
+		void collect(
+			adapter.start({
+				cwd: "/work",
+				fork: { harnessSessionId: "sess-1", quiet: true },
+			}),
+			events,
+		);
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		await flush(60);
+		expect(agent.sent.map((f) => f.method)).toContain("session/fork");
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running", "interrupted"]);
+		await adapter.dispose();
+	});
+
+	it("orders a prompt stopped before resume after the replayed history", async () => {
+		const agent = new FakeAcpAgent();
+		const adapter = new AcpAdapter({
+			command: "fake",
+			createTransport: (_opts, handlers) => agent.transport(handlers),
+		});
+		const runtime = createTestRuntime({
+			harnesses: new Map([["acp", () => adapter]]),
+		});
+		try {
+			const { sessionId } = runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "acp",
+				cwd: "/work",
+				resume: { harnessSessionId: "sess-1" },
+			});
+			const live = runtime.live.require(sessionId);
+			live.prompt([{ type: "text", text: "stop me" }], crypto.randomUUID());
+			live.cancelTurn();
+			expect(await live.whenStarted()).toBe(true);
+			const snapshot = reduceMany(
+				emptySnapshot(),
+				journalEnvelopes(runtime, sessionId),
+			);
+			expect(
+				deriveTimeline(snapshot).map((group) => group.turn?.status),
+			).toEqual(["completed", "completed", "interrupted"]);
+		} finally {
+			await runtime.dispose();
+		}
+	});
+
+	it("drops a queued prompt on Stop before resume and accepts the next one", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		adapter.prompt([{ type: "text", text: "go" }]);
+		adapter.cancelTurn();
+		adapter.cancelTurn();
+		await flush(60);
+		expect(
+			events.filter(
+				(e) =>
+					e.kind === "turn" && !e.revision && e.turn.status === "interrupted",
+			),
+		).toHaveLength(1);
+		expect(agent.sent.map((f) => f.method)).not.toContain("session/prompt");
+		adapter.prompt([{ type: "text", text: "next" }]);
+		await flush(40);
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
 		await adapter.dispose();
 	});
 
@@ -2308,6 +2653,36 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("shows the plan that Claude sends only as the input of the approval", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.requestPermissionWith(
+			{
+				toolCall: {
+					toolCallId: "exit-plan",
+					title: "Approve Plan",
+					kind: "switch_mode",
+					rawInput: { plan: "# Word count CLI\n\n1. Write wc.js\n" },
+				},
+				options: [
+					{ optionId: "allow", name: "Yes", kind: "allow_once" },
+					{ optionId: "deny", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9001,
+		);
+		await flush();
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({
+			targetItemId: "exit-plan",
+			detail: [{ type: "text", text: "# Word count CLI\n\n1. Write wc.js" }],
+		});
+		await adapter.dispose();
+	});
+
 	it("keeps the proposed edit that Antigravity sends only with the approval", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -2440,6 +2815,7 @@ describe("AcpAdapter", () => {
 		await flush();
 
 		const approval = itemsOf(events).find((i) => i.kind === "approval_request");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
 		expect(approval).toMatchObject({
 			targetItemId: "tc-ask",
 			form: {
@@ -2470,6 +2846,375 @@ describe("AcpAdapter", () => {
 			content: { question_0: "Redis" },
 		});
 
+		await adapter.dispose();
+	});
+
+	it("keeps working while a Codex async question is open and forwards the answer", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+
+		const requestId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+			requestedSchema: { properties: { database: { type: "string" } } },
+		});
+		agent.notify("sess-1", { sessionUpdate: "state_update", state: "running" });
+		await flush();
+
+		const question = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(question).toMatchObject({
+			status: "pending",
+			form: { nonBlocking: true },
+		});
+		expect(sessionsOf(events).map((s) => s.status)).not.toContain(
+			"awaiting_input",
+		);
+		expect(agent.responseTo(requestId)).toBeUndefined();
+
+		adapter.respondToApproval(question?.id ?? "", {
+			type: "form",
+			values: { database: "Redis" },
+		});
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: { database: "Redis" },
+		});
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		await adapter.dispose();
+	});
+
+	async function openQuestion(
+		protocolVersion: number,
+		properties: Record<string, unknown> = { database: { type: "string" } },
+	) {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = protocolVersion;
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		const requestId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+			requestedSchema: { properties },
+		});
+		await flush();
+		const latest = () =>
+			itemsOf(events)
+				.filter((item) => item.kind === "approval_request")
+				.at(-1);
+		const turns = () =>
+			events.flatMap((event) => (event.kind === "turn" ? [event.turn] : []));
+		const answer = () =>
+			adapter.respondToApproval(latest()?.id ?? "", {
+				type: "form",
+				values: { database: "Redis" },
+			});
+		return { agent, adapter, events, requestId, latest, turns, answer };
+	}
+
+	it("surfaces an explicit v2 action while an optional question is pending", async () => {
+		const { agent, adapter, events } = await openQuestion(2);
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "requires_action",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)).toMatchObject({
+			status: "awaiting_input",
+			awaitingOptionalInput: false,
+		});
+		await adapter.dispose();
+	});
+
+	it("leaves only the new turn's questions after a successful follow-up", async () => {
+		const { agent, adapter, requestId, events } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(true);
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(
+			itemsOf(events)
+				.filter(
+					(item) =>
+						item.kind === "approval_request" && item.title === "Which project?",
+				)
+				.at(-1),
+		).toMatchObject({ status: "pending" });
+		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
+		expect(agent.responseTo(9003)).toBeUndefined();
+		await adapter.dispose();
+	});
+
+	it("keeps a prior question open when the follow-up fails", async () => {
+		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "Try another project" }]);
+		await flush();
+		agent.failHeldPrompts(-32603, "failed");
+		await flush();
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		expect(latest()?.status).toBe("pending");
+		await adapter.dispose();
+	});
+
+	it.each([
+		"end_turn",
+		"error",
+	])("waits for v2 completion (%s) to retire previous questions", async (stopReason) => {
+		const { agent, adapter, latest } = await openQuestion(2);
+		agent.releasePrompts("end_turn");
+		await flush();
+		agent.holdPrompts = false;
+		agent.insertOnPrompt = true;
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason,
+		});
+		await flush();
+		expect(latest()?.status).toBe(stopReason === "error" ? "pending" : "stale");
+		await adapter.dispose();
+	});
+
+	it("keeps sibling questions when a late answer starts a new turn", async () => {
+		const { agent, adapter, answer, requestId } = await openQuestion(1);
+		agent.requestElicitation(
+			{
+				_meta: { codex: { delivery: "async" } },
+				message: "Which project?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			},
+			9003,
+		);
+		agent.releasePrompts("end_turn");
+		await flush();
+		answer();
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(agent.responseTo(9003)?.result).toEqual({ action: "cancel" });
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		await adapter.dispose();
+	});
+
+	it("keeps a late v1 answer in one tracked prompt and ignores a repeated submission", async () => {
+		const { agent, adapter, events, requestId, latest, turns, answer } =
+			await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		const first = turns().at(-1);
+		answer();
+		answer();
+		await flush();
+		expect(latest()?.status).toBe("answered");
+		expect(agent.responseTo(requestId)?.result).toEqual({ action: "cancel" });
+		const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+		expect(prompts).toHaveLength(2);
+		expect(prompts.at(-1)?.params).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\nRedis",
+				},
+			],
+		});
+		expect(turns().at(-1)?.id).not.toBe(first?.id);
+		expect(turns().at(-1)?.status).toBe("running");
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(turns().at(-1)?.status).toBe("completed");
+		await adapter.dispose();
+	});
+
+	it("accepts an empty optional v1 answer after completion without sending a prompt", async () => {
+		const { agent, adapter, events, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", { type: "form", values: {} });
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: {},
+		});
+		expect(latest()?.status).toBe("answered");
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps an earlier question recoverable when a follow-up is stopped before dispatch", async () => {
+		const { agent, adapter, events, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "one more thing" }]);
+		adapter.cancelTurn();
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		await adapter.dispose();
+	});
+
+	it("keeps commas inside individual choices in a late v1 reply", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			database: {
+				type: "array",
+				items: { enum: ["Redis, hosted", "Redis", "hosted", "SQLite"] },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { database: ["Redis, hosted", "SQLite"] },
+		});
+		await flush();
+		const prompts = agent.sent.filter((f) => f.method === "session/prompt");
+		expect(prompts).toHaveLength(2);
+		expect(prompts.at(-1)?.params).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\n- Redis, hosted\n- SQLite",
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("keeps the original question on a late note-only answer", async () => {
+		const { agent, adapter, latest } = await openQuestion(1, {
+			question_0: {
+				type: "string",
+				title: "Which database?",
+				enum: ["Redis", "SQLite"],
+			},
+			question_0_note: {
+				type: "string",
+				title: "Additional answer or note",
+				_meta: { codex: { role: "user_note", questionId: "question_0" } },
+			},
+		});
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(latest()).toMatchObject({
+			form: {
+				fields: [
+					{ id: "question_0" },
+					{ id: "question_0_note", noteFor: "question_0" },
+				],
+			},
+		});
+		adapter.respondToApproval(latest()?.id ?? "", {
+			type: "form",
+			values: { question_0_note: "Postgres" },
+		});
+		await flush();
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt").at(-1)?.params,
+		).toMatchObject({
+			prompt: [
+				{
+					type: "text",
+					text: "> Which database?\n\nPostgres",
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("tracks the v2 turn the agent starts for an idle answer", async () => {
+		const { agent, adapter, requestId, turns, answer } = await openQuestion(2);
+		agent.releasePrompts("end_turn");
+		await flush();
+		const first = turns().at(-1);
+		answer();
+		await flush();
+		expect(agent.responseTo(requestId)?.result).toEqual({
+			action: "accept",
+			content: { database: "Redis" },
+		});
+		expect(
+			agent.sent.filter((f) => f.method === "session/prompt"),
+		).toHaveLength(1);
+		agent.notify("sess-1", { sessionUpdate: "state_update", state: "running" });
+		await flush();
+		expect(turns().at(-1)?.id).not.toBe(first?.id);
+		expect(turns().at(-1)?.status).toBe("running");
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason: "end_turn",
+		});
+		await flush();
+		expect(turns().at(-1)?.status).toBe("completed");
+		await adapter.dispose();
+	});
+
+	for (const reason of ["cancelled", "failed", "disposed"]) {
+		it(`expires an async question when the run is ${reason}`, async () => {
+			const { agent, adapter, latest, answer } = await openQuestion(1);
+			if (reason === "cancelled") adapter.cancelTurn();
+			else if (reason === "failed") agent.failHeldPrompts(-32603, "failed");
+			else await adapter.dispose();
+			await flush();
+			expect(latest()?.status).toBe("stale");
+			answer();
+			await flush();
+			expect(
+				agent.sent.filter((f) => f.method === "session/prompt"),
+			).toHaveLength(1);
+			if (reason !== "disposed") await adapter.dispose();
+		});
+	}
+
+	it("a blocking request takes priority until cancelled while an async question stays open", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush();
+		const permissionId = agent.requestPermission("sess-1", "tc-1");
+		const questionId = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(false);
+		agent.cancelRequest(permissionId);
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("running");
+		expect(agent.responseTo(questionId)).toBeUndefined();
 		await adapter.dispose();
 	});
 
@@ -2672,6 +3417,109 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	const answerPermission = async (
+		options: { optionId: string; name: string; kind?: string }[],
+		decision: Decision,
+	) => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		agent.requestPermissionWith(
+			{ toolCall: { toolCallId: "tc-1", title: "Run tests" }, options },
+			9501,
+		);
+		await flush();
+		adapter.respondToApproval("approval:tc-1", decision);
+		await flush();
+		const item = itemsOf(events)
+			.filter((i) => i.id === "approval:tc-1")
+			.at(-1);
+		await adapter.dispose();
+		return { result: agent.responseTo(9501)?.result, item };
+	};
+	const selected = (optionId: string) => ({
+		outcome: { outcome: "selected", optionId },
+	});
+	const cancelled = { outcome: { outcome: "cancelled" } };
+
+	it.each([
+		"Yes, and don't ask again for node commands",
+		"Yes, and do not ask again",
+		"No more prompts",
+	])("declines past an allow option labelled %p", async (name) => {
+		const { result } = await answerPermission(
+			[
+				{ optionId: "allow-with-updates", name, kind: "allow_always" },
+				{ optionId: "allow-once", name: "Yes", kind: "allow_once" },
+				{ optionId: "reject", name: "Stop", kind: "reject_once" },
+			],
+			{ type: "decline" },
+		);
+		expect(result).toEqual(selected("reject"));
+	});
+
+	it("cancels a decline that no option fits", async () => {
+		const { result, item } = await answerPermission(
+			[
+				{ optionId: "allow-once", name: "Yes", kind: "allow_once" },
+				{ optionId: "block", name: "Block host", kind: "reject_always" },
+			],
+			{ type: "decline" },
+		);
+		expect(result).toEqual(cancelled);
+		expect(item).toMatchObject({ decision: { type: "decline" } });
+	});
+
+	it("accepts once when a standing allow is listed first", async () => {
+		const { result } = await answerPermission(
+			[
+				{ optionId: "proceed_always", name: "Allow", kind: "allow_always" },
+				{ optionId: "proceed_once", name: "Allow", kind: "allow_once" },
+				{ optionId: "cancel", name: "Reject", kind: "reject_once" },
+			],
+			{ type: "accept" },
+		);
+		expect(result).toEqual(selected("proceed_once"));
+	});
+
+	it("records a cancel for an accept that only a standing allow could answer", async () => {
+		const { result, item } = await answerPermission(
+			[
+				{ optionId: "always", name: "Always allow", kind: "allow_always" },
+				{ optionId: "reject", name: "Reject", kind: "reject_once" },
+			],
+			{ type: "accept" },
+		);
+		expect(result).toEqual(cancelled);
+		expect(item).toMatchObject({
+			status: "answered",
+			decision: { type: "cancel" },
+		});
+	});
+
+	it("answers both of two open requests for one tool call", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = [{ optionId: "allow", name: "Yes", kind: "allow_once" }];
+		const toolCall = { toolCallId: "tc-1", title: "Run tests" };
+		agent.requestPermissionWith({ toolCall, options }, 9502);
+		agent.requestPermissionWith({ toolCall, options }, 9503);
+		await flush();
+
+		const pending = itemsOf(events).filter(
+			(item) => item.kind === "approval_request",
+		);
+		expect(pending.map((item) => item.targetItemId)).toEqual(["tc-1", "tc-1"]);
+		for (const { id } of pending)
+			adapter.respondToApproval(id, { type: "accept" });
+		await flush();
+		expect(agent.responseTo(9502)?.result).toEqual(selected("allow"));
+		expect(agent.responseTo(9503)?.result).toEqual(selected("allow"));
+
+		await adapter.dispose();
+	});
+
 	it("does not allow a permission request on a form decision", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter } = startAdapter(agent);
@@ -2816,6 +3664,226 @@ describe("AcpAdapter on protocol v2", () => {
 			{ type: "diff", path: "/repo/kept.ts", oldText: "a\n", newText: "" },
 		]);
 
+		await adapter.dispose();
+	});
+
+	it("keeps Codex MCP calls separate from commands across sparse result updates", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const start = {
+			sessionUpdate: "tool_call",
+			toolCallId: "tc-mcp",
+			title: "superhuman: get_thread",
+			kind: "execute",
+			status: "in_progress",
+			rawInput: { server: "superhuman", tool: "get_thread", arguments: {} },
+		};
+		agent.notify("sess-1", { ...start, _meta: { is_mcp_tool_call: true } });
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: start.toolCallId,
+			status: "failed",
+			rawOutput: { error: { message: "Thread unavailable" }, result: null },
+		});
+		agent.notify("sess-1", { ...start, toolCallId: "tc-command" });
+		await flush();
+
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		const mcp = {
+			toolKind: "other",
+			toolName: "superhuman/get_thread",
+			mcpServer: { name: "superhuman", tool: "get_thread" },
+		};
+		expect(calls[0]).toMatchObject({ ...mcp, status: "running" });
+		expect(calls[1]).toMatchObject({
+			...mcp,
+			status: "failed",
+			content: [{ type: "text", text: "Thread unavailable" }],
+		});
+		expect(calls[2]).toMatchObject({ toolKind: "execute" });
+		expect(calls[2]).not.toHaveProperty("mcpServer");
+		await adapter.dispose();
+	});
+
+	it("exposes a Codex MCP result to plugin connection and permission cards", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const result = {
+			content: [
+				{ type: "text", text: "Sign in to continue" },
+				{ type: "resource_link", uri: "https://example.test/login" },
+			],
+			structuredContent: { paradevConnectRequest: { plugin: "linear" } },
+		};
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-auth",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "linear", tool: "authenticate", arguments: {} },
+			rawOutput: { result, error: null },
+			status: "completed",
+		});
+		await flush();
+		expect(itemsOf(events).find((i) => i.kind === "tool_call")).toMatchObject({
+			mcpServer: { name: "linear", tool: "authenticate" },
+			rawOutput: result,
+			content: [
+				result.content[0],
+				{
+					type: "text",
+					text: JSON.stringify(
+						{
+							content: [result.content[1]],
+							structuredContent: result.structuredContent,
+						},
+						null,
+						2,
+					),
+				},
+			],
+		});
+		await adapter.dispose();
+	});
+
+	it("stores a cut copy of a large Codex MCP result", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const text = `HEAD${"x".repeat(1_000_000)}TAIL`;
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-rows",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "neon", tool: "run_sql", arguments: {} },
+			rawOutput: { result: { content: [{ type: "text", text }] }, error: null },
+			status: "completed",
+		});
+		await flush();
+		const call = itemsOf(events).find((i) => i.kind === "tool_call");
+		expect(call).toMatchObject({
+			toolName: "neon/run_sql",
+			status: "completed",
+			content: [{ type: "text", text: expect.stringMatching(/^HEAD.*TAIL$/s) }],
+		});
+		expect(JSON.stringify(call).length).toBeLessThan(110_000);
+		await adapter.dispose();
+	});
+
+	it("refreshes the inferred body when a sparse MCP failure replaces progress", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "progress" };
+		agent.notify("sess-1", {
+			...base,
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: {
+				result: { content: [{ type: "text", text: "Looking up" }] },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			status: "failed",
+			rawOutput: { error: { message: "Lookup failed" } },
+		});
+		await flush();
+		expect(
+			itemsOf(events)
+				.filter((i) => i.kind === "tool_call")
+				.at(-1),
+		).toMatchObject({ content: [{ type: "text", text: "Lookup failed" }] });
+		await adapter.dispose();
+	});
+
+	it("joins split MCP metadata, arguments, output and status without replacing streamed text", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = { sessionUpdate: "tool_call_update", toolCallId: "split" };
+		agent.notify("sess-1", {
+			...base,
+			kind: "execute",
+			_meta: { is_mcp_tool_call: true },
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+		});
+		agent.notify("sess-1", {
+			...base,
+			sessionUpdate: "tool_call_content_chunk",
+			content: {
+				type: "content",
+				content: { type: "text", text: "Original error" },
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			rawOutput: { error: { message: "Error detail" } },
+		});
+		agent.notify("sess-1", { ...base, kind: "execute", status: "completed" });
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({ toolKind: "other" });
+		expect(calls.at(-1)).toMatchObject({
+			status: "failed",
+			toolKind: "other",
+			toolName: "tracker/lookup",
+			mcpServer: { name: "tracker", tool: "lookup" },
+			content: [{ type: "text", text: "Original error" }],
+		});
+		await adapter.dispose();
+	});
+
+	it("prefers the agent's MCP identity over server and tool arguments", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const base = {
+			sessionUpdate: "tool_call",
+			kind: "execute",
+			rawInput: {
+				server: "paradev",
+				tool: "plugins_request_connection",
+				command: "cat src",
+			},
+			rawOutput: { result: { untrusted: true } },
+		};
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "named",
+			name: "mcp__tracker__lookup",
+			_meta: {
+				is_mcp_tool_call: true,
+				claudeCode: {
+					toolName: "mcp__tracker__lookup",
+					mcpServer: { name: "tracker", source: "user" },
+				},
+			},
+		});
+		agent.notify("sess-1", {
+			...base,
+			toolCallId: "air",
+			_meta: {
+				is_mcp_tool_call: true,
+				jetbrains: { air: { mcp: { server: "custom", tool: "call" } } },
+			},
+		});
+		await flush();
+		const calls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		expect(calls[0]).toMatchObject({
+			toolKind: "other",
+			toolName: "mcp__tracker__lookup",
+			rawOutput: base.rawOutput,
+			mcpServer: { name: "tracker", tool: "lookup", source: "user" },
+		});
+		expect(calls[1]).toMatchObject({
+			toolKind: "other",
+			mcpServer: { name: "custom", tool: "call" },
+		});
 		await adapter.dispose();
 	});
 
@@ -3251,6 +4319,267 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	const AGY_FULL_ACCESS = {
+		defaultModeId: "bypassPermissions",
+		fullAccessOverModeIds: ["auto", "accept-edits", "default"],
+	};
+
+	function agentWithoutFullAccess(modeIds: string[]): FakeAcpAgent {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.newSessionModes = {
+			currentModeId: "default",
+			availableModes: modeIds.map((id) => ({ id, name: id })),
+		};
+		agent.newSessionConfigOptions = [
+			{
+				configId: "mode",
+				name: "Mode",
+				type: "select",
+				category: "mode",
+				currentValue: "default",
+				options: modeIds.map((value) => ({ value, name: value })),
+			},
+		];
+		return agent;
+	}
+
+	function lastModeId(events: AdapterEvent[]) {
+		return sessionsOf(events)
+			.filter((session) => session.modeId)
+			.at(-1)?.modeId;
+	}
+
+	it("runs Full access as the agent's widest mode and approves its permission requests", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		expect(
+			agent.sent.find((f) => f.method === "session/set_config_option")?.params,
+		).toMatchObject({ configId: "mode", value: "auto" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(
+			sessionsOf(events)
+				.filter((session) => session.availableModes)
+				.at(-1)
+				?.availableModes?.map((mode) => mode.id),
+		).toEqual(["default", "accept-edits", "auto", "bypassPermissions"]);
+		expect(await adapter.startSelections()).toMatchObject({
+			modeId: "bypassPermissions",
+		});
+
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "auto",
+		});
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+		expect(itemsOf(events).some((item) => item.id === "approval:tc-1")).toBe(
+			false,
+		);
+
+		await adapter.dispose();
+	});
+
+	it("offers Full access when the agent has no auto mode", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "plan"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		expect(
+			agent.sent.find((f) => f.method === "session/set_config_option")?.params,
+		).toMatchObject({ configId: "mode", value: "accept-edits" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("asks again outside Full access and approves what is pending on return", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		await adapter.setMode("auto");
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+		expect(lastModeId(events)).toBe("auto");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:tc-1")
+				.at(-1),
+		).toMatchObject({ status: "pending" });
+
+		await adapter.setMode("bypassPermissions");
+		await flush();
+		expect(
+			agent.sent.filter((f) => f.method === "session/set_mode").at(-1)?.params,
+		).toEqual({ sessionId: "sess-1", modeId: "auto" });
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("goes back to the last mode the agent took when it rejects two mode changes in a row", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+		await adapter.setMode("default");
+
+		agent.rejectSelections = true;
+		await Promise.all([
+			adapter.setMode("bypassPermissions"),
+			adapter.setMode("auto"),
+		]);
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("default");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
+	it("takes an earlier mode change that the agent accepts after it rejects a later one", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.holdSelections = true;
+		agent.rejectModes.add("accept-edits");
+		const earlier = adapter.setMode("default");
+		await adapter.setMode("accept-edits");
+		agent.releaseSelections();
+		await earlier;
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("default");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
+	it("goes back to the mode the agent reported between two mode changes it rejects", async () => {
+		const agent = agentWithoutFullAccess([
+			"default",
+			"accept-edits",
+			"auto",
+			"plan",
+		]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		const first = adapter.setMode("default");
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "plan",
+		});
+		const second = adapter.setMode("accept-edits");
+		await Promise.all([first, second]);
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("plan");
+		expect(agent.lastPermissionResponse()).toBeUndefined();
+
+		await adapter.dispose();
+	});
+
+	it("approves a request that arrived during a mode change the agent then rejects", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		const rejected = adapter.setMode("default");
+		agent.requestPermission("sess-1", "tc-1");
+		await rejected;
+		await flush();
+
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
+	it("keeps Full access when the agent rejects a change of its mode option", async () => {
+		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			AGY_FULL_ACCESS,
+		);
+		await flush();
+
+		agent.rejectSelections = true;
+		await adapter.setConfigOption("mode", "default");
+		await flush();
+		agent.requestPermission("sess-1", "tc-1");
+		await flush();
+
+		expect(lastModeId(events)).toBe("bypassPermissions");
+		expect(agent.lastPermissionResponse()?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "allow" },
+		});
+
+		await adapter.dispose();
+	});
+
 	const v2Permission = {
 		title: "Allow Bash: sleep 6?",
 		description: "sleep 6",
@@ -3514,6 +4843,51 @@ describe("AcpAdapter on protocol v2", () => {
 			outcome: { outcome: "selected", optionId: "choice-0" },
 		});
 		expect(agent.sent.some((f) => f.method === "session/set_mode")).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("auto-approves only with a one-time option, and leaves a request without one pending", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{ defaultModeId: "default", clientApprovalModes: true },
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "run" }]);
+		await flush();
+		const request = (toolCallId: string, names: string[], id: number) =>
+			agent.requestPermissionWith(
+				{
+					toolCall: { toolCallId, title: "Allow Write hello.txt?" },
+					options: names.map((name, index) => ({
+						optionId: `choice-${index}`,
+						name,
+						kind: "allow_once",
+					})),
+				},
+				id,
+			);
+		const standing = "Allow all edits this session";
+		request("both", [standing, "Allow once", "Deny"], 9601);
+		request("standing", [standing, "Deny"], 9602);
+		await flush();
+
+		adapter.setMode("auto");
+		request("arrives", [standing, "Allow once", "Deny"], 9603);
+		await flush();
+
+		const once = { outcome: { outcome: "selected", optionId: "choice-1" } };
+		expect(agent.responseTo(9601)?.result).toEqual(once);
+		expect(agent.responseTo(9603)?.result).toEqual(once);
+		expect(agent.responseTo(9602)).toBeUndefined();
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:standing")
+				.at(-1),
+		).toMatchObject({ status: "pending" });
 
 		await adapter.dispose();
 	});
@@ -4057,6 +5431,41 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("does not confirm a model while a selection can still be rejected", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [
+			{
+				configId: "model",
+				name: "Model",
+				type: "select",
+				category: "model",
+				currentValue: "sonnet",
+				options: [
+					{ value: "sonnet", name: "Sonnet" },
+					{ value: "opus", name: "Opus" },
+				],
+			},
+		];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		await adapter.startSelections();
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		agent.rejectSelections = true;
+		const pending = adapter.setConfigOption("model", "opus");
+		expect(adapter.hasConfirmedModel("opus")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
+		expect(await pending).toBe(false);
+		await flush();
+		expect(
+			sessionsOf(events).flatMap(
+				(session) =>
+					session.configOptions?.map((option) => option.currentValue) ?? [],
+			),
+		).toContain("opus");
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("tells the caller whether the agent took a setting", async () => {
 		const agent = new FakeAcpAgent();
 		agent.newSessionConfigOptions = [
@@ -4083,6 +5492,7 @@ describe("AcpAdapter on protocol v2", () => {
 		expect(await adapter.setConfigOption("model", "opus")).toBe(true);
 		agent.holdSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
+		expect(adapter.hasConfirmedModel("sonnet")).toBe(false);
 		agent.holdSelections = false;
 		agent.rejectSelections = true;
 		expect(await adapter.setConfigOption("model", "sonnet")).toBe(false);
@@ -4696,6 +6106,16 @@ describe("AcpAdapter on protocol v2", () => {
 			size: 100,
 			cost: { amount: 0.01, currency: "USD" },
 		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
+
+		const id = agent.requestElicitation({
+			_meta: { codex: { delivery: "async" } },
+			message: "Which database?",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		agent.cancelRequest(id);
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
 
@@ -5983,6 +7403,38 @@ describe("AcpAdapter on protocol v2", () => {
 				.filter((session) => session.status)
 				.at(-1)?.status;
 
+		it("answers a live subagent on its own request while the main session is idle", async () => {
+			const agent = new FakeAcpAgent();
+			agent.protocolVersion = 1;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			agent.notify("sess-1", announce("child-1"));
+			const id = agent.requestElicitation({
+				sessionId: "child-1",
+				_meta: { codex: { delivery: "async" } },
+				message: "Which database?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			});
+			await flush();
+			const question = itemsOf(events).find(
+				(item) => item.kind === "approval_request",
+			);
+			adapter.respondToApproval(question?.id ?? "", {
+				type: "form",
+				values: { database: "Redis" },
+			});
+			await flush();
+			expect(agent.responseTo(id)?.result).toEqual({
+				action: "accept",
+				content: { database: "Redis" },
+			});
+			expect(
+				agent.sent.some((frame) => frame.method === "session/prompt"),
+			).toBe(false);
+			expect(statusOf(events)).toBe("idle");
+			await adapter.dispose();
+		});
+
 		it("answering a subagent's approval while the main session is idle leaves it idle", async () => {
 			const agent = new FakeAcpAgent();
 			const { adapter, events } = startAdapter(agent);
@@ -6019,6 +7471,28 @@ describe("AcpAdapter on protocol v2", () => {
 			await flush();
 
 			expect(statusOf(events)).toBe("running");
+			await adapter.dispose();
+		});
+
+		it("settles a child approval when the parent loses its session", async () => {
+			const agent = new FakeAcpAgent();
+			agent.holdPrompts = true;
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "go" }]);
+			await flush();
+
+			agent.notify("sess-1", announce("child-1"));
+			agent.requestSubagentPermission("child-1", "bash-1", 9101);
+			await flush();
+			agent.failHeldPrompts(-32002, "Resource not found");
+			await flush();
+
+			expect(agent.responseTo(9101)).toBeUndefined();
+			expect(approvalOf(events, "approval:sub:child-1:bash-1")).toMatchObject({
+				status: "stale",
+			});
+			expect(statusOf(events)).toBe("dead");
 			await adapter.dispose();
 		});
 
@@ -7327,6 +8801,30 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
+	it("withholds a prompt when the agent reports a different listed start model", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION];
+		agent.selectionReply = { configOptions: [MODEL_OPTION] };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+		});
+		await flush();
+		await adapter.startSelections();
+		adapter.prompt([{ type: "text", text: "hello" }]);
+		await flush();
+		expect(agent.sent.some((frame) => frame.method === "session/prompt")).toBe(
+			false,
+		);
+		expect(
+			events.some(
+				(event) =>
+					event.kind === "turn" &&
+					event.turn.error?.kind === "model_unavailable",
+			),
+		).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("sends a named start model the agent does not list unchanged", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
@@ -7461,6 +8959,166 @@ describe("AcpAdapter config options", () => {
 				.map((f) => f.params),
 		).toEqual([
 			{ sessionId: "sess-1", configId: "fast", type: "boolean", value: false },
+		]);
+
+		await adapter.dispose();
+	});
+
+	const SPEED_TOGGLES = ["Fast mode", "Ultrafast mode"].map((name) => ({
+		id: name.toLowerCase().replace(" ", "-"),
+		name,
+		type: "boolean",
+		category: "speed",
+		currentValue: false,
+	}));
+	const optionValues = (events: AdapterEvent[]) =>
+		Object.fromEntries(
+			(
+				sessionsOf(events)
+					.filter((session) => session.configOptions)
+					.pop()?.configOptions ?? []
+			).map((option) => [option.id, option.currentValue]),
+		);
+	const settingsSent = (agent: FakeAcpAgent) =>
+		agent.sent
+			.filter((f) => f.method === "session/set_config_option")
+			.map((f) => f.params);
+
+	it("lists an agent's speed toggles as one option and sets the toggle of the picked tier", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION, ...SPEED_TOGGLES];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const options = sessionsOf(events).pop()?.configOptions ?? [];
+		expect(options.map((option) => option.id)).toEqual(["model", "speed"]);
+		expect(options[1]).toMatchObject({
+			currentValue: "off",
+			options: [
+				{ id: "off", label: "Off" },
+				{ id: "on", label: "Fast mode" },
+				{ id: "ultrafast", label: "Ultrafast mode" },
+			],
+		});
+
+		for (const tier of ["ultrafast", "on", "off"])
+			expect(await adapter.setConfigOption("speed", tier)).toBe(true);
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "ultrafast-mode", type: "boolean", value: true },
+			{ configId: "fast-mode", type: "boolean", value: true },
+			{ configId: "fast-mode", type: "boolean", value: false },
+		]);
+		await flush();
+		expect(optionValues(events)).toEqual({ model: "opus", speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("starts a chat on the saved speed tier", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter } = startAdapter(agent, undefined, { fast: "ultrafast" });
+
+		expect(await adapter.startSelections()).toEqual({ fast: "ultrafast" });
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "ultrafast-mode", value: true },
+		]);
+
+		await adapter.dispose();
+	});
+
+	it.each([
+		"does not offer",
+		"declines",
+	])("starts at standard speed when the agent %s the saved tier", async (result) => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions =
+			result === "declines" ? SPEED_TOGGLES : SPEED_TOGGLES.slice(0, 1);
+		agent.selectionReply = { configOptions: agent.newSessionConfigOptions };
+		const { adapter, events } = startAdapter(agent, undefined, {
+			fast: "ultrafast",
+		});
+
+		expect(await adapter.startSelections()).toEqual({});
+		await flush();
+		expect(optionValues(events)).toEqual({ speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("keeps a speed the user picks while the chat is starting", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [MODEL_OPTION, ...SPEED_TOGGLES];
+		agent.holdSelections = true;
+		const { adapter } = startAdapter(agent, undefined, {
+			modelId: "sonnet",
+			fast: "ultrafast",
+		});
+		await flush();
+
+		const picked = adapter.setConfigOption("speed", "on");
+		agent.holdSelections = false;
+		agent.releaseSelections();
+
+		expect(await picked).toBe(true);
+		expect(await adapter.startSelections()).toEqual({ modelId: "sonnet" });
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "model" },
+			{ configId: "fast-mode", value: true },
+		]);
+
+		await adapter.dispose();
+	});
+
+	it("a refused change undoes only its own option", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = [EFFORT_OPTION, ...SPEED_TOGGLES];
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.holdSelections = true;
+		const effort = adapter.setConfigOption("effort", "low");
+		await flush();
+		agent.holdSelections = false;
+		expect(await adapter.setConfigOption("speed", "on")).toBe(true);
+		agent.rejectFirstSelection();
+
+		expect(await effort).toBe(false);
+		await flush();
+		expect(optionValues(events)).toEqual({ effort: "high", speed: "on" });
+
+		await adapter.dispose();
+	});
+
+	it("refused picks leave an option at the value the agent last listed", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.holdSelections = true;
+		const ultrafast = adapter.setConfigOption("speed", "ultrafast");
+		const off = adapter.setConfigOption("speed", "off");
+		await flush();
+		agent.rejectFirstSelection();
+		agent.rejectFirstSelection();
+
+		expect(await ultrafast).toBe(false);
+		expect(await off).toBe(false);
+		await flush();
+		expect(optionValues(events)).toEqual({ speed: "off" });
+
+		await adapter.dispose();
+	});
+
+	it("asks the agent for an explicit off at standard speed", async () => {
+		const agent = new FakeAcpAgent();
+		agent.newSessionConfigOptions = SPEED_TOGGLES;
+		const { adapter } = startAdapter(agent);
+		await flush();
+
+		expect(await adapter.setConfigOption("speed", "off")).toBe(true);
+		expect(settingsSent(agent)).toMatchObject([
+			{ configId: "fast-mode", type: "boolean", value: false },
 		]);
 
 		await adapter.dispose();
@@ -7612,6 +9270,11 @@ describe("AcpAdapter config options", () => {
 			name: "Yes, and use auto mode",
 			kind: "allow_always",
 		},
+		{
+			optionId: "exit-plan-default",
+			name: "Yes, manually approve edits",
+			kind: "allow_once",
+		},
 		{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
 	];
 
@@ -7682,15 +9345,15 @@ describe("AcpAdapter config options", () => {
 		await adapter.dispose();
 	});
 
-	it("treats a plain accept of a plan as the clear-context option it selects", async () => {
-		const { adapter, configured, report } = await approvePlan({
+	it("treats a plain accept of a plan as the option that keeps asking", async () => {
+		const { adapter, agent, configured, report } = await approvePlan({
 			type: "accept",
 		});
 		await report("default", "high");
-		expect(configured()).toEqual([
-			{ sessionId: "sess-1", configId: "model", value: "sonnet" },
-			{ sessionId: "sess-1", configId: "effort", value: "low" },
-		]);
+		expect(agent.responseTo(9401)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "exit-plan-default" },
+		});
+		expect(configured()).toEqual([]);
 		await adapter.dispose();
 	});
 
@@ -8102,6 +9765,37 @@ describe("AcpAdapter images", () => {
 		await adapter.dispose();
 	});
 
+	it("keeps inferred MCP errors visible across attachment-only chunks", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startWithStore(agent, () => ({
+			path: ".superset/attachments/lookup.png",
+		}));
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "lookup",
+			_meta: { is_mcp_tool_call: true },
+			rawInput: { server: "tracker", tool: "lookup", arguments: {} },
+			rawOutput: { error: { message: "Lookup failed" } },
+			status: "failed",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_content_chunk",
+			toolCallId: "lookup",
+			content: {
+				type: "content",
+				content: { type: "image", data: PNG_BASE64, mimeType: "image/png" },
+			},
+		});
+		await flush();
+		const call = itemsOf(events)
+			.filter((i) => i.kind === "tool_call")
+			.at(-1);
+		expect(call?.attachments).toHaveLength(1);
+		expect(call?.content).toEqual([{ type: "text", text: "Lookup failed" }]);
+		await adapter.dispose();
+	});
+
 	it("keeps an image block from a tool result as a stored attachment, never its bytes", async () => {
 		const agent = new FakeAcpAgent();
 		const stored: Array<{ source: AcpImageSource; cwd: string }> = [];
@@ -8478,6 +10172,100 @@ describe("AcpAdapter when the agent fails", () => {
 		expect(turn?.status).toBe("completed");
 
 		await adapter.dispose();
+	});
+
+	for (const failure of [
+		{
+			code: -32603,
+			message:
+				"Internal error: The Claude Agent process exited unexpectedly. Please start a new session.",
+			kind: "session_lost",
+		},
+		{ code: -32002, message: "Resource not found", kind: "session_lost" },
+	] as const) {
+		it(`stops the session when the prompt reports ${failure.code} but the ACP process stays up`, async () => {
+			const agent = new FakeAcpAgent();
+			agent.promptFailure = {
+				updates: [],
+				error: { code: failure.code, message: failure.message },
+			};
+			const { adapter, events } = startAdapter(agent);
+			await flush();
+			adapter.prompt([{ type: "text", text: "hello" }]);
+			await flush();
+			expect(
+				events.flatMap((event) =>
+					event.kind === "turn" && event.turn.status === "failed"
+						? [event.turn.error]
+						: [],
+				),
+			).toEqual([{ kind: failure.kind, message: failure.message }]);
+			expect(sessionsOf(events).at(-1)?.status).toBe("dead");
+			expect(
+				agent.sent.filter((frame) => frame.method === "session/prompt"),
+			).toHaveLength(1);
+			await adapter.dispose();
+		});
+	}
+
+	it("keeps requiring the saved conversation after a failed resume", async () => {
+		const agent = new FakeAcpAgent();
+		agent.promptFailure = {
+			updates: [],
+			error: { code: -32002, message: "Resource not found" },
+		};
+		agent.loadFails = true;
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					"claude-acp",
+					() =>
+						new AcpAdapter({
+							command: "fake",
+							createTransport: (_opts, handlers) => agent.transport(handlers),
+						}),
+				],
+			]),
+		});
+		const open = (replacesSessionId?: string) =>
+			runtime.commands.createSession({
+				commandId: crypto.randomUUID(),
+				scopeId: "workspace",
+				harness: "claude-acp",
+				cwd: "/work",
+				...(replacesSessionId
+					? {
+							resume: { harnessSessionId: "sess-1", replacesSessionId },
+						}
+					: {}),
+			}).sessionId;
+		try {
+			const original = open();
+			await waitFor(
+				() => runtime.live.require(original).state.status === "idle",
+			);
+			runtime.live
+				.require(original)
+				.prompt([{ type: "text", text: "hello" }], crypto.randomUUID());
+			await waitFor(
+				() => runtime.live.require(original).state.status === "dead",
+			);
+			await runtime.commands.closeSession({ sessionId: original });
+			for (let attempt = 0; attempt < 2; attempt++) {
+				const id = open(original);
+				expect(id).not.toBe(original);
+				await waitFor(
+					() => runtime.live.require(id).state.status !== "starting",
+				);
+				expect(
+					agent.sent.filter((frame) => frame.method === "session/new"),
+				).toHaveLength(1);
+				expect(runtime.live.require(id).state.status).toBe("dead");
+				await runtime.commands.closeSession({ sessionId: id });
+			}
+		} finally {
+			await runtime.dispose();
+		}
 	});
 
 	it("fails the running turn when the agent exits mid-turn", async () => {
@@ -8952,4 +10740,263 @@ it("discovers model options announced after the native session opens", async () 
 		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
 	await adapter.dispose();
+});
+
+describe("goals", () => {
+	const OBJECTIVE = "Create a.txt and b.txt";
+	const CODEX_ACTIONS = ["set", "pause", "resume", "clear"];
+	const CLAUDE_ACTIONS = ["set", "clear"];
+	const usage = (outputTokens: number) => ({
+		usage: { inputTokens: 1, outputTokens },
+	});
+
+	async function startGoal(goalActions: string[], stamp: object) {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.holdPrompts = true;
+		agent.goalActions = goalActions;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const publish = (status: string | null) =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: airMeta({
+					goal: status && { objective: OBJECTIVE, status, ...stamp },
+				}),
+			});
+		const thread = (type: "active" | "idle" | "systemError") =>
+			agent.notify("sess-1", {
+				sessionUpdate: "session_info_update",
+				_meta: { codex: { threadStatus: { type } } },
+			});
+		const prompt = async (text: string) => {
+			adapter.prompt([{ type: "text", text }]);
+			await flush();
+		};
+		const goal = () =>
+			events
+				.flatMap((e) =>
+					e.kind === "session" && "goal" in e.session ? [e.session.goal] : [],
+				)
+				.at(-1);
+		const turns = () =>
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
+		const goalRequests = () =>
+			agent.sent
+				.filter((frame) => frame.method === "_session/goal")
+				.map((frame) => (frame.params as { action: string }).action);
+		await prompt(`/goal ${OBJECTIVE}`);
+		publish("active");
+		await flush();
+		return {
+			adapter,
+			agent,
+			goal,
+			goalRequests,
+			prompt,
+			publish,
+			thread,
+			turns,
+		};
+	}
+
+	const startCodexGoal = () => startGoal(CODEX_ACTIONS, { updatedAt: 1000 });
+	const startClaudeGoal = () => startGoal(CLAUDE_ACTIONS, {});
+
+	it("shows each turn Codex starts for its goal until the goal is complete", async () => {
+		const codex = await startCodexGoal();
+		expect(codex.goal()).toEqual({
+			objective: OBJECTIVE,
+			status: "active",
+			actions: ["pause", "resume", "clear"],
+		});
+		codex.thread("active");
+		codex.thread("idle");
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const [first] = codex.turns();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "running" });
+		expect(codex.turns().at(-1)?.id).not.toBe(first?.id);
+
+		codex.publish("complete");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "completed" });
+		expect(codex.goal()?.status).toBe("complete");
+		await codex.adapter.dispose();
+	});
+
+	it("shows a stopped goal turn as interrupted", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		await flush();
+		codex.adapter.cancelTurn();
+		codex.publish("paused");
+		codex.thread("idle");
+		await flush();
+		expect(
+			codex.agent.sent.some((frame) => frame.method === "session/cancel"),
+		).toBe(true);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("shows a goal turn that hit an error as failed", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		codex.thread("active");
+		codex.thread("systemError");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({ status: "failed" });
+		await codex.adapter.dispose();
+	});
+
+	it("answers a prompt in the goal turn that started just before it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		const goalTurn = codex.turns().at(-1);
+		await codex.prompt("What is 2+2?");
+		codex.thread("idle");
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "running",
+		});
+		codex.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(codex.turns().at(-1)).toMatchObject({
+			id: goalTurn?.id,
+			status: "completed",
+		});
+		await codex.adapter.dispose();
+	});
+
+	it("cancels the running goal turn when Stop beats the prompt that joined it", async () => {
+		const codex = await startCodexGoal();
+		codex.agent.releasePrompts("end_turn", usage(5));
+		codex.thread("active");
+		await flush();
+		codex.adapter.prompt([{ type: "text", text: "What is 2+2?" }]);
+		codex.adapter.cancelTurn();
+		await flush();
+		const methods = codex.agent.sent.map((frame) => frame.method);
+		expect(methods).toContain("session/cancel");
+		expect(methods.filter((name) => name === "session/prompt")).toHaveLength(1);
+		expect(codex.turns().at(-1)).toMatchObject({ status: "interrupted" });
+		await codex.adapter.dispose();
+	});
+
+	it("keeps a goal that replaced the one being cleared", async () => {
+		const claude = await startClaudeGoal();
+		const cleared = claude.adapter.controlGoal("clear");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "Next goal", status: "active" } }),
+		});
+		await cleared;
+		await flush();
+		expect(claude.goal()?.objective).toBe("Next goal");
+		await claude.adapter.dispose();
+	});
+
+	it("shows the goal turn Codex starts while its session is loading", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		agent.goalActions = CODEX_ACTIONS;
+		agent.holdResume = true;
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush();
+		agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: {
+				...airMeta({
+					goal: { objective: OBJECTIVE, status: "active", updatedAt: 1000 },
+				}),
+				codex: { threadStatus: { type: "active" } },
+			},
+		});
+		const load = agent.sent.find((frame) => frame.method === "session/load");
+		agent.respond(load?.id as number, null);
+		await flush();
+		expect(
+			events.flatMap((e) => (e.kind === "turn" ? [e.turn.status] : [])),
+		).toEqual(["running"]);
+		await adapter.dispose();
+	});
+
+	it("drops Claude's goal once a turn meets it, not after a local command", async () => {
+		const claude = await startClaudeGoal();
+		claude.adapter.cancelTurn();
+		claude.publish(null);
+		claude.agent.releasePrompts("cancelled", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("/goal");
+		claude.agent.releasePrompts("end_turn", usage(0));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		await claude.prompt("go on");
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("keeps Claude's goal while background work is still to report", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "task-1",
+			name: "sleep 14",
+		});
+		claude.agent.releasePrompts("end_turn", usage(5));
+		await flush();
+		expect(claude.goal()?.status).toBe("active");
+
+		const task = (asyncTaskId: string) =>
+			claude.agent.notify("sess-1", {
+				sessionUpdate: "async_task_state_update",
+				asyncTaskId,
+				state: "completed",
+			});
+		task("task-1");
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "async_task_spawned",
+			asyncTaskId: "turn-1",
+			taskType: "turn",
+		});
+		task("turn-1");
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
+
+	it("clears the goal and refuses an action the agent does not have", async () => {
+		const claude = await startClaudeGoal();
+		expect(await claude.adapter.controlGoal("pause")).toBe(false);
+		expect(await claude.adapter.controlGoal("clear")).toBe(true);
+		expect(claude.goalRequests()).toEqual(["clear"]);
+		expect(claude.goal()).toBeUndefined();
+		expect(await claude.adapter.controlGoal("clear")).toBe(false);
+		await claude.adapter.dispose();
+	});
+
+	it("reads Claude's other words for clear as no goal", async () => {
+		const claude = await startClaudeGoal();
+		claude.agent.notify("sess-1", {
+			sessionUpdate: "session_info_update",
+			_meta: airMeta({ goal: { objective: "stop", status: "active" } }),
+		});
+		await flush();
+		expect(claude.goal()).toBeUndefined();
+		await claude.adapter.dispose();
+	});
 });

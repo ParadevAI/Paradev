@@ -22,7 +22,10 @@ export function detailText(
 ): string {
 	return (detail ?? [])
 		.map((content) => {
-			if (content.type === "terminal") return `$ ${content.command}`;
+			if (content.type === "terminal")
+				return [`$ ${content.command}`, content.output]
+					.filter(Boolean)
+					.join("\n");
 			if (content.type === "text") return content.text;
 			const { path, oldText, newText, deleted } = content;
 			const before = oldText ?? "";

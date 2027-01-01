@@ -92,16 +92,56 @@ export const Muted: Story = {
 	},
 };
 
+export const MacUsesSystemVolume: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 60,
+			"window.getPlatform": () => "darwin",
+			"permissions.getNotificationAuthorization": () => "authorized",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("switch", { name: "Notification sounds" }),
+		).toBeChecked();
+		await canvas.findByRole("button", { name: /^(?!Play ).*Shamisen/ });
+		await expect(canvas.queryByText("Volume")).toBeNull();
+		await expect(canvas.queryByText("Not granted")).toBeNull();
+	},
+};
+
+export const MacNotificationsNotAllowed: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 60,
+			"window.getPlatform": () => "darwin",
+			"permissions.getNotificationAuthorization": () => "notDetermined",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByText("Not granted");
+		await canvas.findByRole("button", { name: "Open settings" });
+		await canvas.findByRole("combobox", { name: "Volume" });
+	},
+};
+
 export const VolumeMaximum: Story = {
 	parameters: {
 		electron: {
 			"ringtone.getCustom": () => null,
 			"settings.getNotificationSoundsMuted": () => false,
 			"settings.getNotificationVolume": () => 100,
+			"window.getPlatform": () => "linux",
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const volume = within(canvasElement).getByRole("combobox", {
+		const volume = await within(canvasElement).findByRole("combobox", {
 			name: "Volume",
 		});
 		await waitFor(() => expect(volume).toBeEnabled());
@@ -115,10 +155,11 @@ export const VolumeZeroFromCli: Story = {
 			"ringtone.getCustom": () => null,
 			"settings.getNotificationSoundsMuted": () => false,
 			"settings.getNotificationVolume": () => 0,
+			"window.getPlatform": () => "linux",
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const volume = within(canvasElement).getByRole("combobox", {
+		const volume = await within(canvasElement).findByRole("combobox", {
 			name: "Volume",
 		});
 		await waitFor(() => expect(volume).toBeEnabled());

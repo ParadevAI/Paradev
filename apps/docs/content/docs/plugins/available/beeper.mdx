@@ -1,0 +1,26 @@
+---
+title: Beeper
+seoTitle: Beeper Plugin
+description: Local only. Search chats and draft replies with Beeper Desktop running on the same machine as your agent.
+---
+
+**Local only.** Beeper Desktop must be running on the same machine as your agent. Cloud workspaces cannot reach your desktop.
+
+Use Beeper to find a conversation across chat networks or catch up on messages that need a reply. For example, ask your agent to “Summarize unread messages from today and draft replies to the ones that need an answer.”
+
+## Set up Beeper Desktop
+
+1. Open [Beeper Desktop](https://www.beeper.com/download) on the same machine as your agent. Connect the chat accounts you want to use and keep the app running.
+2. In Paradev, open **Plugins**, select **Beeper** and click **Install**. Start a new local agent session.
+3. Sign in to the `beeper` MCP server from the agent. In Claude Code, open `/mcp` and select Beeper. In Codex, run `codex mcp login beeper` in a terminal.
+4. In Beeper Desktop, check the client name and choose how long to grant access. Leave **Allow sensitive actions** off for read-only access. Turn it on only if you want the agent to send messages or make changes. Click **Approve**.
+
+Each client needs its own approval. Manage access in Beeper Desktop under **Settings → Integrations**. See [Beeper's MCP guide](https://developers.beeper.com/desktop-api/mcp/) for details.
+
+## How it works
+
+Paradev configures the agent to call Beeper Desktop directly at `http://localhost:23373/v0/mcp`. The agent handles OAuth with Beeper. You do not need a Paradev connection or a manually created token.
+
+The `paradev mcp` proxy cannot reach Beeper Desktop on your computer. If the agent cannot connect, check that Beeper Desktop is running on the agent's machine and that access has not expired.
+
+The agent can share retrieved messages with its model provider. Limit searches to the conversations you need and review the recipient, chat network and text before sending.

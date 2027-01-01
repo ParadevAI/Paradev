@@ -67,7 +67,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 }: DashboardSidebarWorkspaceContextMenuProps) {
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 	const { setContextMenuOpen } = useDashboardSidebarHoverActions();
-	const canJoinGroup = projectId !== null || isSessionWorkspace;
 	const {
 		workspaceId,
 		isLocalWorkspace,
@@ -77,6 +76,8 @@ export function DashboardSidebarWorkspaceContextMenu({
 		hasPullRequest,
 		...actions
 	} = rest;
+	const showGroupActions =
+		!isPinned && (projectId !== null || isSessionWorkspace);
 
 	return (
 		<ContextMenu onOpenChange={setContextMenuOpen}>
@@ -102,44 +103,41 @@ export function DashboardSidebarWorkspaceContextMenu({
 					groupItems={
 						// Group actions change placement (sectionId/tabOrder), which a
 						// pinned row doesn't show; the change would only appear on unpin.
-						<>
-							{!isPinned && canJoinGroup && (
-								<>
-									<ContextMenuSeparator />
-									<ContextMenuItem onSelect={onCreateSection}>
-										<LuFolderPlus className="size-4 mr-2" />
-										<Trans>New group from workspace</Trans>
-									</ContextMenuItem>
-									<ContextMenuSub>
-										<ContextMenuSubTrigger>
-											<LuFolderSymlink className="size-4 mr-2" />
-											<Trans>Move to group</Trans>
-										</ContextMenuSubTrigger>
-										<ContextMenuSubContent>
-											<MoveToGroupItems
-												projectId={projectId}
-												onMoveToSection={onMoveToSection}
-											/>
-											<ContextMenuItem onSelect={onCreateSection}>
-												<LuFolderPlus className="size-4 mr-2" />
-												<Trans>Create new group</Trans>
-											</ContextMenuItem>
-										</ContextMenuSubContent>
-									</ContextMenuSub>
-									{isInSection && (
-										<ContextMenuItem onSelect={() => onMoveToSection(null)}>
-											<LuArrowUp className="size-4 mr-2" />
-											<Trans>Ungroup</Trans>
+						showGroupActions && (
+							<>
+								<ContextMenuItem onSelect={onCreateSection}>
+									<LuFolderPlus className="size-4 mr-2" />
+									<Trans>Add to new group</Trans>
+								</ContextMenuItem>
+								<ContextMenuSub>
+									<ContextMenuSubTrigger>
+										<LuFolderSymlink className="size-4 mr-2" />
+										<Trans>Add to group</Trans>
+									</ContextMenuSubTrigger>
+									<ContextMenuSubContent>
+										<MoveToGroupItems
+											projectId={projectId}
+											onMoveToSection={onMoveToSection}
+										/>
+										<ContextMenuItem onSelect={onCreateSection}>
+											<LuFolderPlus className="size-4 mr-2" />
+											<Trans>Create new group</Trans>
 										</ContextMenuItem>
-									)}
-								</>
-							)}
-							{renderEnvironmentItems?.(runAfterClose)}
-						</>
+									</ContextMenuSubContent>
+								</ContextMenuSub>
+								{isInSection && (
+									<ContextMenuItem onSelect={() => onMoveToSection(null)}>
+										<LuArrowUp className="size-4 mr-2" />
+										<Trans>Ungroup</Trans>
+									</ContextMenuItem>
+								)}
+							</>
+						)
 					}
 					afterMoveItems={
 						isCloudWorkspace && (
 							<>
+								{renderEnvironmentItems?.(runAfterClose)}
 								<ContextMenuSeparator />
 								<ContextMenuSub>
 									<ContextMenuSubTrigger>

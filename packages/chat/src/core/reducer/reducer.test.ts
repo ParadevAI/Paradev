@@ -236,3 +236,147 @@ describe("background steps", () => {
 		expect(liveStream(idle, "background", "subagent:b")).toBe("ls");
 	});
 });
+
+test("an interrupted turn restores unfinished widget text even after a live delta", () => {
+	const turn = { id: "t1", startedAtMs: 1 };
+	const text = 'Scheduled.\n\uE200genui\uE202{"display_automation"';
+	const snapshot = reduceMany(emptySnapshot(), [
+		durable({
+			type: "session",
+			session: { status: "running", harness: "codex" },
+		}),
+		durable({ type: "turn", turn: { ...turn, status: "running" } }),
+		itemEvent(agentMessage("m", text)),
+		textDelta("m", ":"),
+	]);
+	expect(displayText(snapshot, "m")).toBe("Scheduled.\n");
+	const stopped = reduce(
+		snapshot,
+		durable({ type: "turn", turn: { ...turn, status: "interrupted" } }),
+	);
+	expect(displayText(stopped, "m")).toBe(`${text}:`);
+});
+
+describe("Codex browser completion", () => {
+	const marker = '::browser-complete{title="Opened the pilot in Stremio"}';
+	const session = (harness: string) =>
+		durable({ type: "session", session: { status: "running", harness } });
+	test("hides a streaming directive and keeps the following answer on replay", () => {
+		const live = reduceMany(emptySnapshot(), [
+			session("codex-acp"),
+			itemEvent(agentMessage("m", "")),
+			textDelta("m", marker.slice(0, 24)),
+		]);
+		expect(displayText(live, "m")).toBe("");
+		const text = `${marker}\n\nDone.`;
+		const replay = reduce(live, itemEvent(agentMessage("m", text)));
+		expect(displayText(replay, "m").trim()).toBe("Done.");
+		expect(replay.items.get("m")?.item).toMatchObject({ text });
+	});
+	test("leaves reasoning and prompt deltas alone", () => {
+		const snapshot = reduceMany(emptySnapshot(), [
+			session("codex"),
+			itemEvent({
+				id: "thought",
+				kind: "reasoning",
+				text: marker,
+				startedAtMs: 1,
+			}),
+			itemEvent({
+				id: "user",
+				kind: "user_message",
+				content: [],
+				startedAtMs: 2,
+			}),
+			textDelta("user", marker),
+		]);
+		expect(displayText(snapshot, "thought")).toBe(marker);
+		expect(displayText(snapshot, "user")).toBe(marker);
+	});
+	test("preserves examples, ordinary prose and other harnesses", () => {
+		const text = [
+			"```",
+			marker,
+			"```",
+			`> ${marker}`,
+			`Literal \`${marker}\``,
+			`${marker} isn't a command.`,
+		].join("\n");
+		const codex = reduceMany(emptySnapshot(), [
+			session("codex"),
+			itemEvent(agentMessage("m", text)),
+		]);
+		expect(displayText(codex, "m")).toBe(text);
+		const other = reduceMany(emptySnapshot(), [
+			session("claude-acp"),
+			itemEvent(agentMessage("m", marker)),
+		]);
+		expect(displayText(other, "m")).toBe(marker);
+	});
+});
+
+describe("MCP replay", () => {
+	const oldCall = {
+		...toolCall("tc", "completed"),
+		toolName: "execute",
+		title: "codex_apps: calendar.list_events",
+		rawInput: {
+			server: "codex_apps",
+			tool: "calendar.list_events",
+			arguments: {},
+		},
+		rawOutput: {
+			result: { isError: true, content: [{ type: "text", text: "Sign in" }] },
+		},
+	};
+	const replay = (item: Item, harness = "codex-acp") =>
+		reduceMany(emptySnapshot(), [
+			durable({ type: "session", session: { status: "idle", harness } }),
+			itemEvent(item),
+		]).items.get("tc")?.item;
+
+	test("recovers old Codex ACP calls before grouping without rewriting the journal", () => {
+		expect(replay(oldCall)).toMatchObject({
+			toolKind: "other",
+			mcpServer: { name: "codex_apps", tool: "calendar.list_events" },
+			content: [{ type: "text", text: "Sign in" }],
+			status: "failed",
+		});
+		expect(oldCall).not.toHaveProperty("mcpServer");
+	});
+
+	test("recovers dotted ACP titles only when the full tool identity matches", () => {
+		const dotted = { ...oldCall, title: "mcp.codex_apps.calendar.list_events" };
+		expect(replay(dotted)).toMatchObject({
+			toolKind: "other",
+			mcpServer: { name: "codex_apps", tool: "calendar.list_events" },
+		});
+		const mismatch = { ...dotted, title: "mcp.codex_apps.list_events" };
+		expect(replay(mismatch)).toBe(mismatch);
+	});
+
+	test("recovers calls when a page starts before the first session event", () => {
+		const partial = reduce(emptySnapshot(), itemEvent(oldCall));
+		const session = durable({
+			type: "session",
+			session: { status: "idle", harness: "codex-acp" },
+		});
+		const restored = reduce(partial, session);
+		expect(restored.items.get("tc")?.item).toEqual(replay(oldCall));
+		expect(partial.items.get("tc")?.item).toBe(oldCall);
+		expect(reduce(restored, session).items).toBe(restored.items);
+	});
+
+	test("never recovers a plugin from an unrelated adapter or a shell lookalike", () => {
+		expect(replay(oldCall, "other")).toBe(oldCall);
+		for (const item of [
+			{ ...oldCall, title: "Run a command" },
+			{ ...oldCall, rawInput: { ...oldCall.rawInput, command: "ls" } },
+			{
+				...oldCall,
+				rawInput: { server: "codex_apps", tool: "calendar.list_events" },
+			},
+		])
+			expect(replay(item)).toBe(item);
+	});
+});

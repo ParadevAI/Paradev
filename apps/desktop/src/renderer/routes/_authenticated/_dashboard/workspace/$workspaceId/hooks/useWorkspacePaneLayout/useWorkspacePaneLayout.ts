@@ -2,6 +2,7 @@ import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useEffect, useMemo, useRef } from "react";
+import { placeInTabs } from "renderer/routes/_authenticated/_dashboard/utils/placeInTabs";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import {
@@ -14,7 +15,6 @@ import {
 } from "renderer/stores/v2-pane-layout-stores";
 import type { PaneViewerData } from "../../types";
 import { getPaneKey } from "../../utils/getPaneKey";
-import { placeInTabs } from "./utils/placeInTabs";
 import {
 	getSharedPaneLayoutSnapshot,
 	preserveLocalPaneSelection,

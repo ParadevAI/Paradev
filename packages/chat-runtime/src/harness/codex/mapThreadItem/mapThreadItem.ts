@@ -1,10 +1,12 @@
 import { isAbsolute, relative } from "node:path";
+import { normalizeMcpCall } from "@superset/chat/core";
 import type {
 	Item,
 	ToolCall,
 	ToolContent,
 	ToolKind,
 } from "@superset/chat/protocol";
+import { limitToolOutput } from "../../limitToolOutput";
 import type {
 	CodexCommandAction,
 	CodexFileUpdateChange,
@@ -140,14 +142,6 @@ function fileChangeContent(
 	}));
 }
 
-function mcpResultText(result: unknown, error: unknown): string {
-	if (error && typeof error === "object" && "message" in error) {
-		return String((error as { message: unknown }).message);
-	}
-	if (result === null || result === undefined) return "";
-	return JSON.stringify(result, null, 2);
-}
-
 export function mapThreadItem(
 	codexItem: CodexThreadItem,
 	context: MapItemContext,
@@ -252,24 +246,26 @@ export function mapThreadItem(
 			};
 		}
 
-		case "mcpToolCall":
-			return {
+		case "mcpToolCall": {
+			const call = normalizeMcpCall({
 				...base,
 				kind: "tool_call",
 				title: `${known.tool} (${known.server})`,
 				toolKind: "other",
 				toolName: `${known.server}/${known.tool}`,
 				status: toolCallStatus(known.status),
-				content: [
-					{
-						type: "text",
-						text: mcpResultText(known.result, known.error),
-					},
-				],
+				content: [],
 				rawInput: known.arguments,
-				rawOutput: known.error ?? known.result,
+				rawOutput: limitToolOutput(known.error ?? known.result),
 				mcpServer: { name: known.server, tool: known.tool },
-			};
+			});
+			if (!call.content.length && call.rawOutput != null) {
+				call.content = [
+					{ type: "text", text: JSON.stringify(call.rawOutput, null, 2) },
+				];
+			}
+			return call;
+		}
 
 		case "dynamicToolCall":
 			return {

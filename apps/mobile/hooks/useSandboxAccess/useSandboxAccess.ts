@@ -18,6 +18,7 @@ import { neverLoaded } from "@/lib/query";
 import {
 	addressSandboxAccess,
 	holdSandboxHostUnlessKnown,
+	isSandboxHost,
 	sandboxTicketHeld,
 	wakeSandboxAccess,
 } from "@/lib/sandbox-access";
@@ -117,6 +118,7 @@ export function useSandboxAccess(
 			addressSandboxAccess(readyId),
 		);
 		setHeldUrl(openUrl);
+		return () => setHeldUrl(null);
 	}, [openUrl, readyId]);
 
 	const [failureStreak] = useState(createFailureStreak);
@@ -182,11 +184,14 @@ export function useSandboxAccess(
 	const addressedUrl = address.data?.url ?? null;
 	const ticketHeld =
 		openUrl !== null && (heldUrl === openUrl || sandboxTicketHeld(openUrl));
+	// A held ticket does not mean this workspace has its address, and without one
+	// its requests go to the relay.
+	const hasAddress = cloud !== null && isSandboxHost(cloud.id);
 	const refused = ready !== null && isCloudUsageRefusal(wakeError);
 	const addressFailed = neverLoaded(address);
 	return useMemo<SandboxAccessValue>(() => {
 		const open =
-			cloud && openUrl
+			cloud && openUrl && hasAddress
 				? openSandboxTarget({
 						row: cloud,
 						url: openUrl,
@@ -196,7 +201,7 @@ export function useSandboxAccess(
 				: null;
 		return {
 			target:
-				ready && addressedUrl
+				ready && addressedUrl && hasAddress
 					? {
 							workspaceId: ready.id,
 							organizationId: ready.organizationId,
@@ -216,6 +221,7 @@ export function useSandboxAccess(
 				wakeError != null &&
 				!refused,
 			retry: () => {
+				if (ready === null) return;
 				void address.refetch();
 				if (owner) void wake.refetch({ cancelRefetch: false });
 			},
@@ -226,6 +232,7 @@ export function useSandboxAccess(
 		ready,
 		openUrl,
 		ticketHeld,
+		hasAddress,
 		addressedUrl,
 		addressFailed,
 		owner,

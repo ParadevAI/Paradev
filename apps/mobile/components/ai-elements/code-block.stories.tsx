@@ -79,3 +79,19 @@ export const UnknownLanguageFallback: Story = {
 		</View>
 	),
 };
+
+/** Lines do not wrap: the code scrolls sideways. */
+export const LongLines: Story = {
+	args: {
+		code: `export const workspaceUrl = (organizationSlug: string, workspaceId: string) => \`https://app.paradev.com/\${organizationSlug}/workspaces/\${workspaceId}\`;
+
+export const isCloudWorkspace = (workspace: Workspace) => workspace.kind === "cloud" && workspace.archivedAt === null;`,
+		language: "typescript",
+		showLineNumbers: true,
+	},
+	render: (args) => (
+		<View className="w-full">
+			<CodeBlock {...args} />
+		</View>
+	),
+};

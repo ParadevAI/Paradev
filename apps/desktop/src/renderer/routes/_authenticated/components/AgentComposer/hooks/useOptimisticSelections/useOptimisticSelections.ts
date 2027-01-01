@@ -33,6 +33,7 @@ export function useOptimisticSelections(
 	}, []);
 
 	const forget = useCallback((key: string, entry: Pending) => {
+		clearTimeout(timers.current.get(key));
 		timers.current.delete(key);
 		setPending((current) => {
 			if (current.get(key) !== entry) return current;
@@ -41,6 +42,12 @@ export function useOptimisticSelections(
 			return next;
 		});
 	}, []);
+
+	useEffect(() => {
+		for (const [key, entry] of pending) {
+			if (settled[key] !== entry.base) forget(key, entry);
+		}
+	}, [forget, pending, settled]);
 
 	const select = useCallback(
 		(key: string, value: string, commit: () => void) => {

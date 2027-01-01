@@ -11,12 +11,14 @@ import type { ChatDb } from "../../db";
 import { chatJournal, chatSessionsLocal } from "../../db";
 import {
 	insertSessionRow,
+	markSessionClosed,
+	markSessionOpen,
 	readSessionRow,
 	removeSessionRow,
 	setHarnessSessionId,
 	writeSessionProjection,
 } from "../../projection";
-import { readSince } from "../../replay";
+import { foldSince } from "../../replay";
 import type { ChatSessionInit } from "../epoch";
 import { mintEpoch, openEpoch } from "../epoch";
 import {
@@ -25,6 +27,11 @@ import {
 	type StoppedTurn,
 	strandedEvents,
 } from "../strandedEvents";
+
+export type SessionHandoff = {
+	sourceSessionId: string;
+	launchTerminalId: string;
+};
 
 export type OpenedSession = {
 	sessionId: string;
@@ -99,7 +106,11 @@ export class ChatJournal {
 		return this.appendEnvelope(sessionId, event).cursor;
 	}
 
-	appendEnvelope(sessionId: string, event: DurableEvent): DurableEnvelope {
+	appendEnvelope(
+		sessionId: string,
+		event: DurableEvent,
+		handoff?: SessionHandoff,
+	): DurableEnvelope {
 		const parsed = durableEventSchema.parse(event);
 		const cache = this.cacheFor(sessionId);
 		const seq = cache.lastSeq + 1;
@@ -129,6 +140,10 @@ export class ChatJournal {
 				queuedCount: next.queuedItemIds.size,
 				updatedAt: ts,
 			});
+			if (handoff) {
+				markSessionClosed(this.db, handoff.sourceSessionId, ts);
+				markSessionOpen(this.db, sessionId, handoff.launchTerminalId);
+			}
 		});
 
 		cache.lastSeq = seq;
@@ -136,7 +151,7 @@ export class ChatJournal {
 		cache.title = next.title;
 		cache.harnessSessionId = next.harnessSessionId;
 		cache.queuedItemIds = next.queuedItemIds;
-		if (listingChanged) this.notify(sessionId, cache.scopeId, ts);
+		if (listingChanged || handoff) this.notify(sessionId, cache.scopeId, ts);
 
 		const envelope: DurableEnvelope = {
 			v: 1,
@@ -171,14 +186,14 @@ export class ChatJournal {
 		},
 	): DurableEnvelope[] {
 		const cache = this.cacheFor(sessionId);
-		const replay = readSince(this.db, sessionId, {
-			epoch: cache.epoch,
-			seq: 0,
-		});
-		if (!replay.ok) return [];
-		return strandedEvents(replay.envelopes, options).map((event) =>
-			this.appendEnvelope(sessionId, event),
+		const stranded = foldSince(
+			this.db,
+			sessionId,
+			{ epoch: cache.epoch, seq: 0 },
+			(envelopes) => strandedEvents(envelopes, options),
 		);
+		if (!stranded.ok) return [];
+		return stranded.value.map((event) => this.appendEnvelope(sessionId, event));
 	}
 
 	/**
@@ -405,33 +420,35 @@ export class ChatJournal {
 		if (!row) throw new Error(`chat session ${sessionId} not found`);
 
 		const epoch = knownEpoch ?? row.epoch;
-		const replay = readSince(this.db, sessionId, { epoch, seq: 0 });
-		if (!replay.ok) {
-			throw new Error(
-				`chat journal unreadable for ${sessionId}: ${replay.reset}`,
-			);
-		}
-
 		const queuedItemIds = new Set<string>();
 		let lastSeq = 0;
 		let status = row.status;
 		let title = row.title;
 		let harnessSessionId = row.harnessSessionId;
-		for (const envelope of replay.envelopes) {
-			lastSeq = envelope.cursor.seq;
-			const event = envelope.event;
-			if (event.type === "session") {
-				status = event.session.status;
-				title = event.session.title ?? title;
-				harnessSessionId = event.session.harnessSessionId ?? harnessSessionId;
-				continue;
+		const start = { epoch, seq: 0 };
+		const replay = foldSince(this.db, sessionId, start, (envelopes) => {
+			for (const { cursor, event } of envelopes) {
+				lastSeq = cursor.seq;
+				if (event.type === "session") {
+					status = event.session.status;
+					title = event.session.title ?? title;
+					harnessSessionId = event.session.harnessSessionId ?? harnessSessionId;
+					continue;
+				}
+				if (event.type !== "item" || event.item.kind !== "user_message") {
+					continue;
+				}
+				if ("queued" in event.item && event.item.queued === true) {
+					queuedItemIds.add(event.item.id);
+				} else {
+					queuedItemIds.delete(event.item.id);
+				}
 			}
-			if (event.type !== "item" || event.item.kind !== "user_message") continue;
-			if ("queued" in event.item && event.item.queued === true) {
-				queuedItemIds.add(event.item.id);
-			} else {
-				queuedItemIds.delete(event.item.id);
-			}
+		});
+		if (!replay.ok) {
+			throw new Error(
+				`chat journal unreadable for ${sessionId}: ${replay.reset}`,
+			);
 		}
 
 		// Rows written before the projection kept this id have it only in the journal.

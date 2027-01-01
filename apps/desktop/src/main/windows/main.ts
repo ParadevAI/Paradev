@@ -10,6 +10,7 @@ import { createAppRouter } from "lib/trpc/routers";
 import { getProductDisplayName } from "main/lib/app-display-name";
 import { resolveDevWorkspaceName } from "main/lib/dev-workspace-name";
 import { getIconPath } from "main/lib/dock-icon";
+import { forwardFramePresses } from "main/lib/frame-press";
 import { isExpectedRendererExit } from "main/lib/renderer-exit";
 import {
 	APP_PARTITION,
@@ -18,6 +19,7 @@ import {
 } from "shared/constants";
 import { env } from "shared/env.shared";
 import { createIPCHandler } from "trpc-electron/main";
+import { track } from "../lib/analytics";
 import {
 	isAppStateInitialized,
 	pruneWindowScopedState,
@@ -25,7 +27,7 @@ import {
 import { browserManager } from "../lib/browser/browser-manager";
 import { attachEditContextMenu } from "../lib/edit-context-menu";
 import { createApplicationMenu } from "../lib/menu";
-import { menuEmitter } from "../lib/menu-events";
+import { menuEmitter, type NewWindowEvent } from "../lib/menu-events";
 import { notificationsApp } from "../lib/notifications/server";
 import {
 	getAllWindows,
@@ -112,20 +114,29 @@ export function initAppServices(): void {
 	// File → New Window (Cmd+N): open another window on the same org as the
 	// currently focused window. Per-window org independence arrives in a later
 	// milestone; for now a new window mirrors the current org.
-	menuEmitter.on("new-window", (payload?: { orgId?: string | null }) => {
+	menuEmitter.on("new-window", (payload: NewWindowEvent) => {
 		// Prefer the org the caller passed (e.g. window.openNew, which captures the
 		// calling window deterministically). Fall back to the focused window's org
 		// for the menu-driven File → New Window.
 		const focused = getFocusedOrLastWindow();
 		const orgId =
-			payload && "orgId" in payload
+			"orgId" in payload
 				? (payload.orgId ?? null)
 				: focused
 					? getOrg(focused.id)
 					: null;
-		void createPlatformWindow({ orgId }).catch((error) => {
-			console.error("[main-window] Failed to open new window:", error);
-		});
+		createPlatformWindow({ orgId })
+			.then(() => {
+				// Only windows a person asked for: the launch window and windows
+				// restored from the last session never come through here.
+				track("window_opened", {
+					source: payload.source,
+					window_count: getAllWindows().length,
+				});
+			})
+			.catch((error) => {
+				console.error("[main-window] Failed to open new window:", error);
+			});
 	});
 }
 
@@ -318,6 +329,7 @@ export async function createPlatformWindow({
 	window.on("focus", () => markFocused(window.id));
 
 	attachEditContextMenu(window.webContents);
+	forwardFramePresses(window);
 
 	if (wasEmpty) {
 		startSharedServices();

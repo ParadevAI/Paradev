@@ -229,7 +229,7 @@ export const FAQ_ITEMS: FaqItem[] = [
 		question: msg({ message: "Do you proxy my model calls?" }),
 		answer: msg({
 			message:
-				"No. {companyName} never proxies model calls. Agents use your own subscriptions and keys.",
+				"Agents use your own subscriptions and keys, and your provider bills you directly. Calls from a Local account go straight to your provider. On your own machine, calls from a Managed Claude Code, Codex, or Antigravity account go through the {companyName} router.",
 		}),
 	},
 	{

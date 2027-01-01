@@ -87,3 +87,23 @@ export const Images: Story = {
 		],
 	},
 };
+
+export const FailedImage: Story = {
+	args: {
+		attachments: [
+			{ id: "i1", kind: "image", uri: SCREENSHOT_IMAGE, failed: true },
+			{ id: "i2", kind: "image", uri: PERSON_PHOTO },
+		],
+	},
+};
+
+/** More attachments than fit: the tray scrolls. */
+export const Overflowing: Story = {
+	args: {
+		attachments: [
+			{ id: "i1", kind: "image", uri: SCREENSHOT_IMAGE },
+			{ id: "i2", kind: "image", uri: PERSON_PHOTO },
+			...FILES,
+		],
+	},
+};

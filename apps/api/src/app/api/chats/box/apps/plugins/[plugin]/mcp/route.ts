@@ -6,6 +6,8 @@ import {
 	AmbiguousConnectionError,
 	AmbiguousPluginError,
 	buildPluginServer,
+	notInstalledServer,
+	PluginNotInstalledError,
 	PluginTargetError,
 	resolveTarget,
 } from "@superset/trpc/plugins-proxy";
@@ -63,7 +65,7 @@ async function toolFailed(answer: Response): Promise<boolean> {
 	});
 }
 
-/** One of the owner's Paradev plugins for a Dev's box, run with the owner's connection. */
+/** A Paradev plugin for a Dev's box, run with the connection of its owner, or of the member who turned it on for a group's Dev. */
 async function handle(
 	request: Request,
 	{ params }: RouteParams,
@@ -82,6 +84,7 @@ async function handle(
 			userId: caller.ownerUserId,
 			organizationId: caller.organizationId,
 			plugin,
+			allowedConnectionIds: caller.connectionIds,
 		});
 		server = await buildPluginServer(target, {
 			observe: pluginToolCallObserver({
@@ -93,21 +96,23 @@ async function handle(
 			}),
 		});
 	} catch (error) {
-		if (error instanceof PluginTargetError) {
+		if (error instanceof PluginNotInstalledError) {
+			server = notInstalledServer(plugin);
+		} else if (error instanceof PluginTargetError) {
 			return refused("plugin_unavailable", error.message, error.status);
-		}
-		if (
+		} else if (
 			error instanceof AmbiguousConnectionError ||
 			error instanceof AmbiguousPluginError
 		) {
 			return refused("ambiguous", error.message, 409);
+		} else {
+			console.error(`[chats] a Dev's ${plugin} plugin did not open:`, error);
+			return refused(
+				"plugin_unavailable",
+				"This plugin couldn't be opened just now",
+				502,
+			);
 		}
-		console.error(`[chats] a Dev's ${plugin} plugin did not open:`, error);
-		return refused(
-			"plugin_unavailable",
-			"This plugin couldn't be opened just now",
-			502,
-		);
 	}
 
 	let context: Awaited<ReturnType<typeof mcpContextForUser>>;
@@ -124,7 +129,7 @@ async function handle(
 		return error instanceof McpOwnerError
 			? refused(
 					"forbidden",
-					"This Dev's owner can't be used in this organization",
+					"The person whose access this Dev uses can't be used in this organization",
 					403,
 				)
 			: refused(

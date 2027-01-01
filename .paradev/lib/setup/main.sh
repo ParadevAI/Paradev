@@ -13,6 +13,8 @@ setup_main() {
     return 1
   fi
 
+  local close_pane=0
+  setup_runs_alone && close_pane=1
   echo "🚀 Setting up Paradev workspace..."
   echo ""
 
@@ -71,6 +73,11 @@ setup_main() {
     step_failed "Validate .env"
   fi
 
+  # Must run before the API starts: it caches the keys for 60 seconds.
+  if ! step_drop_unreadable_jwks; then
+    step_failed "Remove inherited signing keys"
+  fi
+
   # Step 10.5: Mobile dev sign-in, from whatever desktop sign-in already
   # exists on this machine. Best-effort — see the step's own comment.
   step_seed_local_mobile_token
@@ -82,6 +89,6 @@ setup_main() {
     fi
   fi
 
-  # Print summary and exit with appropriate code
-  print_summary "Setup"
+  print_summary "Setup" || return 1
+  if [ "$close_pane" = 1 ]; then close_setup_pane; fi
 }

@@ -301,7 +301,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 | `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
 | `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
 | `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
-| `workspaces_archive` | Archive workspaces by UUID, in the cloud or on a host. On a host nothing on disk changes, and `workspaces_unarchive` restores it |
+| `workspaces_archive` | Archive workspaces by UUID, in the cloud or on a host. On a host, its teardown script runs and its terminals and chats stop after a minute. A terminal that is open in a window stops when you close it. The host deletes the workspace after the [retention time](/workspaces#archived-workspaces); a session with unsaved work stays archived. Until the host deletes it, `workspaces_unarchive` restores it |
 | `workspaces_delete` | Delete workspaces on a host now, removing the worktree folder. Cloud workspaces are archived |
 | `workspaces_unarchive` | Restore an archived workspace: a cloud workspace, or one on a host with `hostId` |
 | `workspaces_sleep` | Put a cloud workspace to sleep |
@@ -373,7 +373,7 @@ publishing updates. Otherwise each publish creates a separate page.
 | `automations_get` | Get one automation's metadata (prompt body omitted) |
 | `automations_get_prompt` | Fetch the full markdown prompt for one automation |
 | `automations_create` | Create an automation that runs on an RFC 5545 RRULE schedule, on event triggers, or both |
-| `automations_update` | Update an automation (name, schedule, triggers, agent, host); `triggers` replaces the whole set. Use `automations_set_prompt` to change the prompt |
+| `automations_update` | Update an automation (name, schedule, triggers, agent, model, host); `triggers` replaces the whole set. Use `automations_set_prompt` to change the prompt |
 | `automations_set_prompt` | Replace the full markdown prompt body |
 | `automations_pause` | Pause an automation (its schedules and event triggers stop firing) |
 | `automations_resume` | Resume a paused automation |

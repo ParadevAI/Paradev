@@ -8,6 +8,8 @@ import {
 	derivePendingApprovals,
 	deriveQueuedPrompts,
 	deriveTimeline,
+	pendingInput,
+	settledToolCalls,
 } from "./deriveTimeline";
 
 function toolCall(
@@ -78,6 +80,16 @@ describe("collapseWorkLog", () => {
 });
 
 describe("deriveTimeline", () => {
+	test("shows a running turn that has no items yet", () => {
+		const turns = new Map([
+			["t1", { id: "t1", status: "completed" as const, startedAtMs: 1 }],
+			["t2", { id: "t2", status: "running" as const, startedAtMs: 2 }],
+		]);
+		expect(deriveTimeline({ items: new Map(), turns })).toEqual([
+			{ turn: turns.get("t2") ?? null, turnId: "t2", entries: [] },
+		]);
+	});
+
 	test("groups by turn, sorts items, and orders turns by start", () => {
 		seq = 0;
 		const snapshot = reduceMany(emptySnapshot(), [
@@ -329,7 +341,7 @@ describe("deriveChildrenByParent", () => {
 });
 
 describe("derivePendingApprovals", () => {
-	test("returns only pending approvals in order", () => {
+	test("returns pending approvals in order with blocking requests first", () => {
 		seq = 0;
 		const approval = (
 			id: string,
@@ -344,6 +356,13 @@ describe("derivePendingApprovals", () => {
 			startedAtMs,
 		});
 		const snapshot = reduceMany(emptySnapshot(), [
+			env(
+				{
+					...approval("q", "pending", 0),
+					form: { message: "Which color?", fields: [], nonBlocking: true },
+				},
+				"t1",
+			),
 			env(approval("a2", "pending", 2), "t1"),
 			env(approval("a1", "pending", 1), "t1"),
 			env(approval("a3", "answered", 3), "t1"),
@@ -351,7 +370,51 @@ describe("derivePendingApprovals", () => {
 		expect(derivePendingApprovals(snapshot).map((a) => a.id)).toEqual([
 			"a1",
 			"a2",
+			"q",
 		]);
+	});
+});
+
+describe("pendingInput", () => {
+	test("a blocking request outranks a question the agent works past", () => {
+		const input = (...requests: { nonBlocking?: boolean; status?: string }[]) =>
+			pendingInput({
+				turn: null,
+				turnId: "t1",
+				entries: requests.map(({ nonBlocking, status = "pending" }, index) => ({
+					kind: "item",
+					item: {
+						kind: "approval_request",
+						id: `a${index}`,
+						targetItemId: null,
+						title: "Which color?",
+						status,
+						startedAtMs: index,
+						form: { message: "Which color?", fields: [], nonBlocking },
+					},
+				})),
+			});
+		expect(input()).toBeUndefined();
+		expect(input({ status: "answered" })).toBeUndefined();
+		expect(input({ nonBlocking: true })).toBe("requested");
+		expect(input({ nonBlocking: true }, {})).toBe("waiting");
+	});
+});
+
+describe("settledToolCalls", () => {
+	test("counts a turn's finished calls, alone or in a run", () => {
+		const group = {
+			turn: null,
+			turnId: "t1",
+			entries: collapseWorkLog([
+				toolCall("a", "completed", 1),
+				message("m", 2),
+				toolCall("b", "failed", 3),
+				toolCall("c", "running", 4),
+			]),
+		};
+		expect(settledToolCalls(group)).toBe(2);
+		expect(settledToolCalls(undefined)).toBe(0);
 	});
 });
 
@@ -398,4 +461,98 @@ describe("deriveQueuedPrompts", () => {
 		};
 		expect(deriveQueuedPrompts(merged)).toEqual([]);
 	});
+});
+
+test("a standalone Codex browser completion does not split a tool run or take the reply footer", () => {
+	const marker = message('::browser-complete{title="Opened a page"}', 2);
+	const entries = collapseWorkLog(
+		[
+			toolCall("a", "completed", 1),
+			marker,
+			toolCall("b", "completed", 3),
+			message("Done", 4),
+		],
+		"codex-acp",
+	);
+	expect(entries.map((e) => e.kind)).toEqual(["tool_run", "item"]);
+	expect(collapseWorkLog([marker], "claude-acp")).toHaveLength(1);
+});
+
+test("hides metadata-only subagent replies but keeps their attachments", () => {
+	const child = { ...message("::archive-thread{}", 2), parentItemId: "parent" };
+	const image = {
+		...child,
+		id: "image",
+		attachments: [{ type: "image", path: "a.png", mimeType: "image/png" }],
+	};
+	const snapshot = reduceMany(emptySnapshot(), [
+		env(toolCall("parent", "completed", 1), "t1"),
+		env(child, "t1"),
+		env(image, "t1"),
+	]);
+	const session = { status: "idle", harness: "codex-acp" } as const;
+	expect(
+		deriveChildrenByParent({ ...snapshot, session }).get("parent"),
+	).toEqual([{ ...image, text: "" }]);
+	expect(collapseWorkLog([child, image], session.harness)).toEqual([
+		{ kind: "item", item: { ...image, text: "" } },
+	]);
+});
+
+test("passes visible reply text to timeline consumers without modifying history", () => {
+	const item = message('::browser-complete{title="Preview marker"}\nDone.', 1);
+	expect(collapseWorkLog([item], "codex")).toEqual([
+		{ kind: "item", item: { ...item, text: "Done." } },
+	]);
+	expect(item).toMatchObject({
+		text: '::browser-complete{title="Preview marker"}\nDone.',
+	});
+});
+
+test("an unrecognized agent message shape cannot crash the timeline", () => {
+	const item: Item = { kind: "agent_message", id: "unknown", startedAtMs: 1 };
+	expect(collapseWorkLog([item], "codex")).toEqual([
+		{ kind: "item", item: { ...item, text: "" } },
+	]);
+});
+
+test("a resumed message can receive text deltas after a metadata-only snapshot", () => {
+	const item = message("::archive-thread{}", 1);
+	const snapshot = reduceMany(emptySnapshot(), [env(item, "t1")]);
+	const turns = new Map([
+		["t1", { id: "t1", status: "running" as const, startedAtMs: 1 }],
+	]);
+	const timeline = deriveTimeline({ ...snapshot, turns }, { harness: "codex" });
+	expect(timeline[0]?.entries).toEqual([
+		{ kind: "item", item: { ...item, text: "" } },
+	]);
+	const finished = reduceMany(snapshot, [
+		env({ ...item, completedAtMs: 2 }, "t1"),
+	]);
+	expect(
+		deriveTimeline({ ...finished, turns }, { harness: "codex" })[0]?.entries,
+	).toEqual([]);
+});
+
+test("unchanged child replies with metadata keep their projected identity", () => {
+	const child = {
+		...message("::archive-thread{}\nDone.", 2),
+		parentItemId: "parent",
+	};
+	const first = reduceMany(emptySnapshot(), [
+		env(toolCall("parent", "completed", 1), "t1"),
+		env(child, "t1"),
+	]);
+	const session = { status: "idle", harness: "codex-acp" } as const;
+	const previous = deriveChildrenByParent({ ...first, session });
+	const next = reduceMany(first, [env(message("next", 3), "t1")]);
+	expect(
+		deriveChildrenByParent({ ...next, session }, previous).get("parent"),
+	).toBe(previous.get("parent"));
+	expect(
+		deriveChildrenByParent(
+			{ ...next, session: { ...session, harness: "claude-acp" } },
+			previous,
+		).get("parent"),
+	).toEqual([child]);
 });

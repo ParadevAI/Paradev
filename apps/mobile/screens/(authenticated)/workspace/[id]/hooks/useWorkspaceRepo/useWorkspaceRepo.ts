@@ -1,5 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { useHostProjects } from "@/hooks/useHostProjects";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
+import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
 
 /**
  * The GitHub coordinates behind a workspace. Projects are local to the host, so
@@ -8,9 +11,15 @@ import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 export function useWorkspaceRepo(workspaceId: string | null): {
 	owner: string | null;
 	repo: string | null;
+	/** The project is known and is not on GitHub, unlike one that could not be read. */
+	hasNoRepo: boolean;
+	isResolving: boolean;
+	retry: () => Promise<unknown>;
 } {
 	const { workspace, host } = useWorkspaceHost(workspaceId);
-	const { projects } = useHostProjects(
+	const { isResolving, retryHost } = useWorkspaceHostUrl(workspaceId);
+	const queryClient = useQueryClient();
+	const { projects, isReady } = useHostProjects(
 		host
 			? {
 					organizationId: host.organizationId,
@@ -22,8 +31,23 @@ export function useWorkspaceRepo(workspaceId: string | null): {
 	const project = workspace
 		? projects.find((item) => item.id === workspace.projectId)
 		: undefined;
+	const retry = useCallback(
+		() =>
+			Promise.allSettled([
+				retryHost(),
+				queryClient.refetchQueries({
+					queryKey: ["host-service", "projects", "list"],
+				}),
+			]),
+		[retryHost, queryClient],
+	);
+	const owner = project?.repoOwner ?? null;
+	const repo = project?.repoName ?? null;
 	return {
-		owner: project?.repoOwner ?? null,
-		repo: project?.repoName ?? null,
+		owner,
+		repo,
+		hasNoRepo: project !== undefined && (owner === null || repo === null),
+		isResolving: isResolving || !isReady,
+		retry,
 	};
 }

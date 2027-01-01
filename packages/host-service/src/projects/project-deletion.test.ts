@@ -65,6 +65,7 @@ function setup() {
 				worktreePath,
 				branch: id,
 				name: id,
+				createdByUserId: "alice",
 				...values,
 			})
 			.run();
@@ -89,6 +90,10 @@ function setup() {
 			broadcastProjectChanged: (e: { projectId: string; eventType: string }) =>
 				events.push({ kind: "project", id: e.projectId, type: e.eventType }),
 			broadcastTagFoldersChanged: () => {},
+			rememberHardDeletion: (id: string) =>
+				events.push({ kind: "workspace", id, type: "purged" }),
+			broadcastWorkspaceDeletionCommitted: (id: string) =>
+				events.push({ kind: "workspace", id, type: "committed" }),
 			broadcastWorkspaceChanged: (e: {
 				workspaceId: string;
 				eventType: string;
@@ -117,6 +122,66 @@ function setup() {
 }
 
 describe("soft delete", () => {
+	test("rejects the whole project deletion before changing a teammate's archive", async () => {
+		const { ctx, addWorkspace, project, workspace, events } = setup();
+		addWorkspace("mine");
+		addWorkspace("theirs", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "user",
+		});
+		await expect(softDeleteProject(ctx, PROJECT_ID)).rejects.toMatchObject({
+			code: "FORBIDDEN",
+		});
+		expect(project()?.deletedAt).toBeNull();
+		expect(workspace("mine")?.archivedAt).toBeNull();
+		expect(workspace("theirs")?.archiveReason).toBe("user");
+		expect(events).toEqual([]);
+	});
+	test("the original deleter can undo a pre-upgrade project deletion with multiple owners", () => {
+		const { ctx, db, addWorkspace, workspace, project } = setup();
+		const deletedAt = 123;
+		db.update(projects).set({ deletedAt, deletedByUserId: "alice" }).run();
+		for (const owner of ["alice", "bob", null])
+			addWorkspace(owner ?? "unknown", {
+				createdByUserId: owner,
+				archivedAt: deletedAt,
+				archiveReason: "deleted",
+			});
+		addWorkspace("personal", {
+			createdByUserId: "bob",
+			archivedAt: deletedAt,
+			archiveReason: "user",
+		});
+		addWorkspace("earlier", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "deleted",
+		});
+		expect(() =>
+			restoreProject({ ...ctx, userId: "stranger" }, PROJECT_ID),
+		).toThrow("Only the workspace owner");
+		expect(restoreProject(ctx, PROJECT_ID)?.restoredWorkspaceCount).toBe(3);
+		expect(project()?.deletedAt).toBeNull();
+		expect(workspace("bob")?.createdByUserId).toBe("bob");
+		expect(workspace("unknown")?.archivedAt).toBeNull();
+		expect(workspace("earlier")?.archivedAt).toBe(1);
+		expect(workspace("personal")?.archiveReason).toBe("user");
+	});
+	test("only the workspace owner can restore or purge a deleted project", async () => {
+		const { ctx, addWorkspace, project } = setup();
+		addWorkspace("mine");
+		await softDeleteProject(ctx, PROJECT_ID);
+		const teammate = { ...ctx, userId: "bob" };
+		expect(() => restoreProject(teammate, PROJECT_ID)).toThrow(
+			"Only the workspace owner",
+		);
+		await expect(
+			purgeDeletedProject(teammate, PROJECT_ID),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		expect(project()?.deletedAt).toBeNumber();
+	});
+
 	test("hides the project and its live workspaces, keeping their files", async () => {
 		const { ctx, addWorkspace, events, project, workspace } = setup();
 		const live = addWorkspace("live");
@@ -129,6 +194,9 @@ describe("soft delete", () => {
 		expect(workspace("live")?.archivedAt).toBe(project()?.deletedAt as number);
 		expect(workspace("earlier")?.archivedAt).toBe(1);
 		expect(existsSync(live)).toBe(true);
+		expect(events.filter((event) => event.type === "committed")).toEqual([
+			{ kind: "workspace", id: "live", type: "committed" },
+		]);
 		expect(events).toContainEqual({
 			kind: "workspace",
 			id: "live",
@@ -158,6 +226,20 @@ describe("soft delete", () => {
 });
 
 describe("restore", () => {
+	test("an affected owner can undo a legacy mixed project deletion without a recorded deleter", () => {
+		const { ctx, db, addWorkspace } = setup();
+		db.update(projects).set({ deletedAt: 123, deletedByUserId: null }).run();
+		for (const owner of ["alice", "bob"])
+			addWorkspace(owner, {
+				createdByUserId: owner,
+				archivedAt: 123,
+				archiveReason: "deleted",
+			});
+		expect(() =>
+			restoreProject({ ...ctx, userId: "other" }, PROJECT_ID),
+		).toThrow("Only the workspace owner");
+		expect(restoreProject(ctx, PROJECT_ID)?.restoredWorkspaceCount).toBe(2);
+	});
 	test("brings back only the workspaces deleted with the project", async () => {
 		const { ctx, addWorkspace, events, project, workspace } = setup();
 		addWorkspace("live");
@@ -294,6 +376,20 @@ describe("interrupted-delete reconciler", () => {
 });
 
 describe("purge", () => {
+	test("manual purge refuses another owner's earlier tombstone before removing any worktree", async () => {
+		const { ctx, addWorkspace, workspace, gitCalls } = setup();
+		addWorkspace("old", {
+			createdByUserId: "bob",
+			archivedAt: 1,
+			archiveReason: "merged",
+		});
+		await softDeleteProject(ctx, PROJECT_ID);
+		await expect(purgeDeletedProject(ctx, PROJECT_ID)).rejects.toThrow(
+			"Only the workspace owner",
+		);
+		expect(workspace("old")?.archiveReason).toBe("merged");
+		expect(gitCalls).toEqual([]);
+	});
 	test("keeps projects inside the restore window", async () => {
 		const { ctx, project } = setup();
 		await softDeleteProject(ctx, PROJECT_ID);
@@ -324,13 +420,35 @@ describe("purge", () => {
 
 describe("delete permanently", () => {
 	test("purges a deleted project right away", async () => {
-		const { ctx, addWorkspace, gitCalls, project, repoPath } = setup();
+		const { ctx, addWorkspace, gitCalls, project, repoPath, events } = setup();
 		const live = addWorkspace("live");
 		await softDeleteProject(ctx, PROJECT_ID);
 		expect(await purgeDeletedProject(ctx, PROJECT_ID)).toBe(true);
+		expect(events).toContainEqual({
+			kind: "workspace",
+			id: "live",
+			type: "purged",
+		});
 		expect(project()).toBeUndefined();
 		expect(gitCalls).toEqual([["worktree", "remove", live, "force=false"]]);
 		expect(existsSync(repoPath)).toBe(true);
+	});
+
+	test("a rejected worktree removal does not skip the next clean worktree", async () => {
+		const { ctx, addWorkspace, project, gitCalls } = setup();
+		const refused = addWorkspace("refused");
+		const clean = addWorkspace("clean");
+		const remove = cleanupGitOps.removeWorktree;
+		cleanupGitOps.removeWorktree = async (input) => {
+			if (input.worktreePath === refused) throw new Error("symbolic link");
+			return remove(input);
+		};
+		await softDeleteProject(ctx, PROJECT_ID);
+		expect(await purgeDeletedProject(ctx, PROJECT_ID)).toBe(true);
+		expect(project()).toBeUndefined();
+		expect(existsSync(refused)).toBe(true);
+		expect(existsSync(clean)).toBe(false);
+		expect(gitCalls).toEqual([["worktree", "remove", clean, "force=false"]]);
 	});
 
 	test("refuses a project that was never deleted", async () => {

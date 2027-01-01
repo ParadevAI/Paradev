@@ -53,6 +53,7 @@ export function seedProject(
 }
 
 export interface SeedWorkspaceOptions {
+	createdByUserId?: string | null;
 	id?: string;
 	projectId: string;
 	worktreePath: string;
@@ -76,6 +77,10 @@ export function seedWorkspace(
 		.values({
 			id,
 			projectId: options.projectId,
+			createdByUserId:
+				options.createdByUserId === undefined
+					? "owner"
+					: options.createdByUserId,
 			worktreePath: options.worktreePath,
 			branch: options.branch,
 			name: options.name ?? options.branch,

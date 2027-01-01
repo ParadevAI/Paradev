@@ -14,7 +14,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Input } from "@superset/ui/input";
-import { Separator } from "@superset/ui/separator";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useFeatureFlagPayload } from "posthog-js/react";
 import { type ReactNode, useMemo, useState } from "react";
@@ -67,13 +67,15 @@ export function TriggersEditor({
 		needsReauth,
 		accounts,
 		isPending: connectionsPending,
+		isUnavailable: connectionsUnavailable,
 	} = useProviderConnections(organizationId);
+	const accountsUnknown = connectionsPending || connectionsUnavailable;
 	const [connecting, setConnecting] = useState<string | null>(null);
 	const utils = cloudTrpc.useUtils();
 	const queryClient = useQueryClient();
 
 	const missingConnection = (config: DraftTrigger["config"]) => {
-		if (connectionsPending) return false;
+		if (accountsUnknown) return false;
 		const required = connectorFor(providerFor(config));
 		return required !== null && !connected[required];
 	};
@@ -114,9 +116,11 @@ export function TriggersEditor({
 	const providers = useMemo(() => {
 		const kinds = enabledTriggerKinds(enabledKinds);
 		return TRIGGER_PROVIDERS.filter(
-			(provider) => provider.kind === "schedule" || kinds.has(provider.kind),
+			(provider) =>
+				(provider.kind === "schedule" || kinds.has(provider.kind)) &&
+				(!connectionsUnavailable || connectorFor(provider) === null),
 		);
-	}, [enabledKinds]);
+	}, [enabledKinds, connectionsUnavailable]);
 
 	const [query, setQuery] = useState("");
 	// Locked providers stay in the menu but can't be added, so aren't indexed.
@@ -133,39 +137,10 @@ export function TriggersEditor({
 
 	return (
 		<div className="flex flex-col gap-1">
-			<div className="mb-2 flex min-h-7 items-center gap-3">
-				<span className="shrink-0 text-muted-foreground text-sm">Triggers</span>
-			</div>
-
-			<div className="rounded-[12px] bg-foreground/[0.04] p-1">
-				{drafts.map((trigger, index) => (
-					<TriggerSentence
-						onConnect={setConnecting}
-						key={trigger.id ?? `draft-${index}`}
-						trigger={trigger}
-						onChange={(next) =>
-							onEdit(drafts.map((t, i) => (i === index ? next : t)))
-						}
-						onRemove={() => onEdit(drafts.filter((_, i) => i !== index))}
-						options={options}
-						optionState={optionState}
-						problems={problems.filter((p) => p.index === index)}
-						nextRun={
-							trigger.config.kind === "schedule"
-								? renderNextRun?.(trigger.config)
-								: undefined
-						}
-						requiresConnection={missingConnection(trigger.config)}
-						needsReauth={expiredConnection(trigger.config)}
-						accounts={connectorAccounts(trigger.config)}
-						disabled={readOnly}
-					/>
-				))}
-
-				{drafts.length > 0 && (
-					<Separator className="mx-2 mb-1.5 bg-border/60 data-[orientation=horizontal]:w-auto" />
-				)}
-
+			<div className="flex items-center justify-between">
+				<span className="text-sm font-medium">
+					{translate(msg({ message: "Triggers" }))}
+				</span>
 				<DropdownMenu onOpenChange={() => setQuery("")}>
 					<DropdownMenuTrigger
 						asChild
@@ -175,13 +150,13 @@ export function TriggersEditor({
 							type="button"
 							variant="ghost"
 							size="sm"
-							className="h-10 w-full justify-start gap-1.5 rounded-[8px] px-2 font-normal text-[13px] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+							className="h-7 gap-1 px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground"
 						>
-							<LuPlus className="size-4" />
+							<LuPlus className="size-3.5" />
 							Add Trigger
 						</Button>
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-70">
+					<DropdownMenuContent align="end" className="w-70">
 						{/* Radix's typeahead would swallow these keys; arrows/Escape still pass. */}
 						{leaves.length > 1 && (
 							<Input
@@ -238,7 +213,35 @@ export function TriggersEditor({
 				</DropdownMenu>
 			</div>
 
-			{children}
+			<div className="rounded-lg border border-border p-1">
+				{drafts.map((trigger, index) => (
+					<TriggerSentence
+						onConnect={setConnecting}
+						key={trigger.id ?? `draft-${index}`}
+						trigger={trigger}
+						onChange={(next) =>
+							onEdit(drafts.map((t, i) => (i === index ? next : t)))
+						}
+						onRemove={() => onEdit(drafts.filter((_, i) => i !== index))}
+						options={options}
+						optionState={optionState}
+						problems={problems.filter((p) => p.index === index)}
+						nextRun={
+							trigger.config.kind === "schedule"
+								? renderNextRun?.(trigger.config)
+								: undefined
+						}
+						requiresConnection={missingConnection(trigger.config)}
+						needsReauth={expiredConnection(trigger.config)}
+						accounts={
+							accountsUnknown ? undefined : connectorAccounts(trigger.config)
+						}
+						disabled={readOnly}
+					/>
+				))}
+
+				{children}
+			</div>
 
 			{/* Below the surface and the scope line, like the save banner is above
 			    them: these outlive any save, so they cannot live in the

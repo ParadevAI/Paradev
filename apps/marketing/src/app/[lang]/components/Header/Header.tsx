@@ -1,8 +1,8 @@
 "use client";
 
 import { m } from "framer-motion";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { DesktopNav } from "./components/DesktopNav";
 import { MobileNav } from "./components/MobileNav";
 import { SupersetLogo } from "./components/SupersetLogo";
@@ -34,12 +34,12 @@ export function Header({ ctaButtons, starCounter }: HeaderProps) {
 						transition={{ duration: 0.3 }}
 						className="flex items-center"
 					>
-						<Link
+						<LocaleLink
 							href="/"
 							className="flex items-center text-foreground hover:text-foreground/80 transition-colors"
 						>
 							<SupersetLogo />
-						</Link>
+						</LocaleLink>
 					</m.div>
 
 					<m.div

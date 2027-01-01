@@ -1,0 +1,1 @@
+export { useSidePaneRegistry } from "./useSidePaneRegistry";

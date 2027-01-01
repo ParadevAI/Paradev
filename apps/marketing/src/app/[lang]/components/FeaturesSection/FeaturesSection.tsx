@@ -1,8 +1,8 @@
 "use client";
 
 import { useLingui } from "@lingui/react/macro";
-import Link from "next/link";
 import { LuArrowRight } from "react-icons/lu";
+import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { AutomationsDemo } from "./components/AutomationsDemo";
 import { CliDemo } from "./components/CliDemo";
 import { FeatureDemo } from "./components/FeatureDemo";
@@ -39,7 +39,7 @@ export function FeaturesSection() {
 								>
 									<h3 className="text-2xl sm:text-3xl font-light tracking-tight text-foreground">
 										{feature.href ? (
-											<Link
+											<LocaleLink
 												href={
 													i18n.locale === "en"
 														? feature.href
@@ -52,7 +52,7 @@ export function FeaturesSection() {
 													aria-hidden="true"
 													className="ml-2 inline size-[0.75em] -translate-x-1 align-baseline text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-60"
 												/>
-											</Link>
+											</LocaleLink>
 										) : (
 											t(feature.title)
 										)}

@@ -314,8 +314,10 @@ export function DashboardSidebarWorkspaceItem({
 							onRemoveFromSidebar={removeFromSidebarIfAllowed}
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
-							onArchive={() => requestArchive("sidebar-menu")}
-							onDelete={requestDelete}
+							onArchive={
+								isMine ? () => requestArchive("sidebar-menu") : undefined
+							}
+							onDelete={isMine ? requestDelete : undefined}
 							renderEnvironmentItems={renderEnvironmentItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
@@ -368,7 +370,9 @@ export function DashboardSidebarWorkspaceItem({
 				onWorkspaceChipsClick={handleWorkspaceChipsClick}
 				onDoubleClick={isPending ? undefined : startRename}
 				onRemoveFromSidebarClick={handleRemoveFromSidebar}
-				onCloseWorkspaceClick={() => requestArchive("sidebar")}
+				onCloseWorkspaceClick={
+					isMine ? () => requestArchive("sidebar") : handleRemoveFromSidebar
+				}
 				onRenameValueChange={setRenameValue}
 				onSubmitRename={submitRename}
 				onCancelRename={cancelRename}
@@ -408,8 +412,10 @@ export function DashboardSidebarWorkspaceItem({
 						onRemoveFromSidebar={removeFromSidebarIfAllowed}
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
-						onArchive={() => requestArchive("sidebar-menu")}
-						onDelete={requestDelete}
+						onArchive={
+							isMine ? () => requestArchive("sidebar-menu") : undefined
+						}
+						onDelete={isMine ? requestDelete : undefined}
 						renderEnvironmentItems={renderEnvironmentItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}

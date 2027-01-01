@@ -1,13 +1,22 @@
 "use client";
 
 import { authClient } from "@superset/auth/client";
+import { useQuery } from "@tanstack/react-query";
 import posthog from "posthog-js";
 import { useEffect } from "react";
 import { registerBaseProperties } from "@/lib/posthog-client";
+import { useTRPC } from "@/trpc/react";
 import { isStaleIdentity } from "./utils/isStaleIdentity";
 
 export function PostHogUserIdentifier() {
 	const { data: session, isPending, error } = authClient.useSession();
+	const trpc = useTRPC();
+	const { data: activePlan } = useQuery(
+		trpc.billing.activePlan.queryOptions(undefined, {
+			enabled: Boolean(session?.user),
+		}),
+	);
+	const planTier = activePlan?.planTier;
 
 	useEffect(() => {
 		// `session` is null while loading and can be stale after a failed
@@ -32,9 +41,13 @@ export function PostHogUserIdentifier() {
 			posthog.identify(user.id, {
 				email: user.email,
 				name: user.name,
+				...(user.onboardedAt
+					? { onboarded_at: new Date(user.onboardedAt).toISOString() }
+					: {}),
+				...(planTier ? { plan_tier: planTier } : {}),
 			});
 		}
-	}, [session, isPending, error]);
+	}, [session, isPending, error, planTier]);
 
 	return null;
 }

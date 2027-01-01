@@ -49,6 +49,8 @@ type QueueStrategy = "fifo" | "coalesce" | "latest-wins";
 interface WorkerTaskOptions {
 	dedupeKey?: string;
 	timeoutMs?: number;
+	/** Aborting ends progress refreshes without interrupting the task. */
+	refreshTimeoutWhile?: AbortSignal;
 	signal?: AbortSignal;
 	strategy?: QueueStrategy;
 }
@@ -95,6 +97,7 @@ interface QueuedTask {
 	abortHandler?: () => void;
 	timeoutMs: number;
 	timeoutHandle?: NodeJS.Timeout;
+	refreshTimeoutWhile?: AbortSignal;
 	slotId?: number;
 	/** Last phase the handler reported, if it reports any. */
 	phase?: string;
@@ -183,6 +186,7 @@ export class WorkerTaskRunner {
 				strategy,
 				generation,
 				abortSignal: options?.signal,
+				refreshTimeoutWhile: options?.refreshTimeoutWhile,
 				timeoutMs,
 			};
 
@@ -430,7 +434,15 @@ export class WorkerTaskRunner {
 		if (isWorkerTaskPhaseMessage(message)) {
 			if (slot.activeTaskId !== message.taskId) return;
 			const active = this.tasks.get(message.taskId);
-			if (active) active.phase = message.phase;
+			if (active) {
+				active.phase = message.phase;
+				if (
+					message.progress === true &&
+					active.refreshTimeoutWhile?.aborted === false
+				) {
+					active.timeoutHandle?.refresh();
+				}
+			}
 			return;
 		}
 

@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -28,7 +27,6 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { AddProjectMenuItems } from "renderer/routes/_authenticated/_dashboard/components/AddProjectMenuItems";
 import { AppMenuButton } from "renderer/routes/_authenticated/_dashboard/components/AppMenuButton";
 import { NavigationControls } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls";
-import { OfflineBadge } from "renderer/routes/_authenticated/_dashboard/components/OfflineBadge";
 import { PortsDropdown } from "renderer/routes/_authenticated/_dashboard/components/PortsDropdown";
 import { SidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/SidebarToggle";
 import {
@@ -376,7 +374,6 @@ export function DashboardSidebarHeader({
 					{/* Lives here (persistent chrome) rather than the workspace tab
 					    bar, which remounts on every navigation. */}
 					<PortsDropdown align="start" />
-					<OfflineBadge />
 				</ZoomStable>
 				<div className="drag h-full min-w-0 flex-1" />
 			</div>
@@ -398,7 +395,7 @@ export function DashboardSidebarHeader({
 					className="size-4 shrink-0 text-muted-foreground"
 					strokeWidth={1.5}
 				/>
-				<span {...recordingUnmaskProps} className="flex-1 text-left">
+				<span className="flex-1 text-left">
 					<Trans>Workspaces</Trans>
 				</span>
 			</button>
@@ -418,7 +415,7 @@ export function DashboardSidebarHeader({
 						className="size-4 shrink-0 text-muted-foreground"
 						strokeWidth={1.5}
 					/>
-					<span {...recordingUnmaskProps} className="flex-1 text-left">
+					<span className="flex-1 text-left">
 						<Trans>Automations</Trans>
 					</span>
 				</button>
@@ -451,7 +448,7 @@ export function DashboardSidebarHeader({
 				)}
 			>
 				<HiOutlineClipboardDocumentList className="size-4 shrink-0 text-muted-foreground" />
-				<span {...recordingUnmaskProps} className="flex-1 text-left">
+				<span className="flex-1 text-left">
 					<Trans>Tasks</Trans>
 				</span>
 			</button>
@@ -471,7 +468,7 @@ export function DashboardSidebarHeader({
 				)}
 			>
 				<GoGitPullRequest className="size-4 shrink-0 text-muted-foreground" />
-				<span {...recordingUnmaskProps} className="flex-1 text-left">
+				<span className="flex-1 text-left">
 					<Trans>Pull requests</Trans>
 				</span>
 			</button>
@@ -494,7 +491,7 @@ export function DashboardSidebarHeader({
 					className="size-4 shrink-0 text-muted-foreground"
 					strokeWidth={1.5}
 				/>
-				<span {...recordingUnmaskProps} className="flex-1 text-left">
+				<span className="flex-1 text-left">
 					<Trans>Pages</Trans>
 				</span>
 			</button>
@@ -518,7 +515,7 @@ export function DashboardSidebarHeader({
 						className="size-4 shrink-0 text-muted-foreground"
 						strokeWidth={1.5}
 					/>
-					<span {...recordingUnmaskProps} className="flex-1 text-left">
+					<span className="flex-1 text-left">
 						<Trans>Plugins</Trans>
 					</span>
 				</button>

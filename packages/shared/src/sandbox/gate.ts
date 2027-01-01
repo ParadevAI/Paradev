@@ -27,6 +27,7 @@ export interface SandboxGateTicketClaims {
 	target?: string;
 	/** Stamped on every forwarded request; the box trusts the gate for it. */
 	userId: string;
+	issuedAtMs?: number;
 	/** Expiry, in seconds since the epoch. */
 	exp: number;
 }
@@ -39,6 +40,7 @@ export function signSandboxGateTicket(
 		port: claims.port,
 		target: claims.target,
 		userId: claims.userId,
+		issuedAtMs: claims.issuedAtMs,
 	})
 		.setProtectedHeader({ alg: "HS256" })
 		.setSubject(claims.workspaceId)
@@ -71,6 +73,9 @@ export async function verifySandboxGateTicket(
 			port: payload.port,
 			...(typeof payload.target === "string" && { target: payload.target }),
 			userId: payload.userId,
+			...(typeof payload.issuedAtMs === "number" && {
+				issuedAtMs: payload.issuedAtMs,
+			}),
 			exp: payload.exp,
 		};
 	} catch (error) {
@@ -109,12 +114,7 @@ export function sandboxGateApiKey(secret: string): Promise<string> {
 	return derive(secret, "gate-api");
 }
 
-/** What the API presents to the log-intake worker with its own log lines. */
-export function logIntakeApiKey(secret: string): Promise<string> {
-	return derive(secret, "log-intake-api");
-}
-
-/** Where cloud boxes and the API send log lines: `<origin>/v1/logs`. */
+/** Where cloud boxes send log lines: `<origin>/v1/logs`. */
 export const LOG_INTAKE_URL = "https://logs.paradev.com";
 
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
@@ -129,8 +129,14 @@ export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
 export function sandboxApiCredential(
 	secret: string,
 	workspaceId: string,
+	version?: number,
 ): Promise<string> {
-	return derive(secret, `api:${workspaceId}`);
+	return derive(
+		secret,
+		version === undefined
+			? `api:${workspaceId}`
+			: `api-v2:${workspaceId}:${version}`,
+	);
 }
 
 export function parseSandboxGateHost(

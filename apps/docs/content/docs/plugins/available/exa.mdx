@@ -1,0 +1,20 @@
+---
+title: Exa
+seoTitle: Exa Plugin
+description: "Search the web, companies, and people with Exa from your coding agent, and read clean page content, with no Exa account or API key."
+---
+
+Search the web, companies, and people with Exa, and read clean content from the pages you find.
+
+## MCP Server
+
+Tools come from Exa's own MCP server at `https://mcp.exa.ai/mcp`. Exa decides which tools the server offers. Without an account these are `web_search_exa`, which searches the web, and `web_fetch_exa`, which reads one or more known URLs. See [Exa's MCP docs](https://exa.ai/docs/get-started/exa-mcp) for the current list.
+
+Your query text goes to Exa in both of these paths:
+
+- **Agents in your workspaces** call Exa's server directly. Paradev does not see the calls.
+- **`paradev mcp call-tool`** sends the call through the Paradev API, which passes it on to Exa. Paradev adds no credentials.
+
+## Authentication
+
+No sign-in is needed. Calls without an account have a free rate limit that Exa sets. Exa's Agent tools need an Exa account, so this plugin does not include them.
