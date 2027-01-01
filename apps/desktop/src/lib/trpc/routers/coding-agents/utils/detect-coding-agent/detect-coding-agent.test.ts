@@ -54,10 +54,9 @@ describe("detectCodingAgent", () => {
 		const warn = spyOn(console, "warn").mockImplementation(() => {});
 		try {
 			expect((await detectCodingAgent("grok", d)).grokSignedIn).toBeUndefined();
-			expect(warn).toHaveBeenCalledWith(
-				"[coding-agents] Could not check Grok sign-in",
-				"invalid JSON",
-			);
+			expect(warn.mock.calls).toEqual([
+				["[coding-agents] Could not check Grok sign-in", "invalid JSON"],
+			]);
 		} finally {
 			warn.mockRestore();
 		}

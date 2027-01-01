@@ -9,18 +9,20 @@ const grok = {
 	mode: "ask",
 };
 
-test("an older host gets a plain Grok terminal instead of a chat", async () => {
+const plainTerminal = {
+	chatHarness: undefined,
+	model: undefined,
+	effort: undefined,
+	mode: undefined,
+};
+
+test("an older host gets a plain Grok terminal without launch overrides", async () => {
 	for (const chat of [true, false]) {
 		expect(
 			await hostAgentLaunch({ ...grok, chat }, async () => ({
 				supported: false,
 			})),
-		).toEqual({
-			chatHarness: undefined,
-			model: undefined,
-			effort: undefined,
-			mode: undefined,
-		});
+		).toEqual(plainTerminal);
 	}
 });
 
@@ -28,9 +30,7 @@ test("a host predating sessions.capabilities can still run Grok in a terminal", 
 	const launch = await hostAgentLaunch(grok, async () => {
 		throw new Error('No procedure found on path "sessions.capabilities"');
 	});
-	expect(launch.chatHarness).toBeUndefined();
-	expect(launch.model).toBeUndefined();
-	expect(launch.effort).toBeUndefined();
+	expect(launch).toEqual(plainTerminal);
 });
 
 test("a Grok host keeps the selected model and effort on either surface", async () => {
