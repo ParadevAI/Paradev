@@ -9,6 +9,8 @@ export type DrawerQueue = {
 	pausedByShutdown?: boolean;
 	pausedByRecovery?: boolean;
 	actionable: boolean;
+	/** A tool approval waits, and a steer could close it. */
+	steerBlocked?: boolean;
 	remove: (itemId: string) => Promise<void>;
 	resume: () => Promise<void>;
 	steer: (itemId: string) => Promise<void>;

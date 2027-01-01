@@ -268,6 +268,19 @@ test("the handle steers the first queued prompt, and nothing while it is still s
 	expect(sending.steer).not.toHaveBeenCalled();
 });
 
+test("a queued prompt cannot be steered while a tool approval waits, only edited or removed", () => {
+	const ref = createRef<WorkDrawerHandle>();
+	const queue = { ...queueOf([prompt("q1", "first")]), steerBlocked: true };
+	const { view } = renderDrawer({ queue, ref });
+	const row = view.getByRole("option");
+	expect(row.textContent).not.toContain("Steer");
+	fireEvent.keyDown(row, { key: "Enter" });
+	ref.current?.steerFirst();
+	expect(queue.steer).not.toHaveBeenCalled();
+	fireEvent.keyDown(row, { key: "Backspace" });
+	expect(queue.remove).toHaveBeenCalledWith("q1");
+});
+
 test("a prompt still on its way to the queue shows without actions", () => {
 	const queue = {
 		...queueOf([prompt("q1", "first")]),

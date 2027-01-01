@@ -66,6 +66,7 @@ export function WorkDrawer({
 	const sending = queue?.sending ?? [];
 	const prompts = sending.length > 0 ? [...queued, ...sending] : queued;
 	const actionableQueue = queue?.actionable === true;
+	const canSteer = actionableQueue && !queue.steerBlocked;
 	const paneThird = usePaneThird(paneRef);
 
 	const showQueuedHeader = prompts.length > 1;
@@ -105,11 +106,10 @@ export function WorkDrawer({
 				return focusStop(rows.at(-1) ?? stops.at(-1));
 			},
 			steerFirst: () => {
-				if (firstQueuedId && actionableQueue)
-					queueActions.onSteer(firstQueuedId);
+				if (firstQueuedId && canSteer) queueActions.onSteer(firstQueuedId);
 			},
 		}),
-		[hasActionableEntry, firstQueuedId, actionableQueue, queueActions.onSteer],
+		[hasActionableEntry, firstQueuedId, canSteer, queueActions.onSteer],
 	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-check focus whenever the stops change
@@ -159,7 +159,7 @@ export function WorkDrawer({
 				toggle();
 				return true;
 			case "queued":
-				if (!canActOn(entry.prompt)) return false;
+				if (!canSteer || !canActOn(entry.prompt)) return false;
 				queueActions.onSteer(entry.prompt.id);
 				exit("composer");
 				return true;
@@ -307,7 +307,7 @@ export function WorkDrawer({
 										if (text !== null) queueActions.onUpdate(prompt, text);
 									}}
 									onRemove={queueActions.onRemove}
-									onSteer={queueActions.onSteer}
+									onSteer={canSteer ? queueActions.onSteer : undefined}
 									prompt={prompt}
 									rowKey={`queued:${prompt.id}`}
 									tabbable={tabbableKey === `queued:${prompt.id}`}

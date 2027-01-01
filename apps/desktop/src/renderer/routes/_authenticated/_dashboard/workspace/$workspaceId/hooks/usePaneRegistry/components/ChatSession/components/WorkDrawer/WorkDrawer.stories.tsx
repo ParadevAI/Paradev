@@ -78,6 +78,17 @@ export const OnePrompt: Story = {
 	},
 };
 
+export const SteerBlocked: Story = {
+	args: { queue: { ...queueOf(PROMPTS), steerBlocked: true } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button", { name: "Steer" })).toBeNull();
+		await expect(
+			canvas.getAllByRole("button", { name: "Remove queued message" }),
+		).toHaveLength(PROMPTS.length);
+	},
+};
+
 export const TwelvePromptsScroll: Story = {
 	args: { queue: queueOf(TWELVE_PROMPTS) },
 	play: async ({ canvasElement }) => {

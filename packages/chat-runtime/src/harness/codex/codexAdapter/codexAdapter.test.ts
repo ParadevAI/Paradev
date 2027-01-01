@@ -260,6 +260,7 @@ describe("codexAdapter fixtures", () => {
 		const pending = approvals[0];
 		expect(pending).toBeDefined();
 		expect(pending?.id).toBe("approval:call_LThMNKSLHftjsTeRtUIyAyTa");
+		expect(pending?.runsTool).toBe(true);
 		expect(pending?.targetItemId).toBe("call_LThMNKSLHftjsTeRtUIyAyTa");
 		expect(pending?.title).toBe(
 			"Do you want to allow creating approved.txt in the current directory?",

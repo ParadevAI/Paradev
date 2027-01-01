@@ -95,7 +95,7 @@ export class SessionStream {
 	>();
 	private readonly toolCalls = new Map<
 		string,
-		AcpToolState & { agentContent: ToolContent[] }
+		AcpToolState & { agentContent: ToolContent[]; agentKind?: string }
 	>();
 	private readonly planItems = new Map<string, number>();
 	private readonly compactions = new Map<
@@ -111,6 +111,11 @@ export class SessionStream {
 
 	toolCall(toolCallId: string): ToolCall | undefined {
 		return this.toolCalls.get(this.toolItemId(toolCallId))?.call;
+	}
+
+	/** The tool kind in the agent's own words, before it is mapped to ours. */
+	agentKind(toolCallId: string): string | undefined {
+		return this.toolCalls.get(this.toolItemId(toolCallId))?.agentKind;
 	}
 
 	*allToolCalls(): IterableIterator<ToolCall> {
@@ -498,7 +503,11 @@ export class SessionStream {
 			...(rawOutput !== undefined ? { rawOutput } : {}),
 		};
 		const state = resolveAcpTool(update, item, previous);
-		this.toolCalls.set(id, { ...state, agentContent: content });
+		this.toolCalls.set(id, {
+			...state,
+			agentContent: content,
+			agentKind: update.kind ?? previous?.agentKind,
+		});
 		this.emit(state.call, turnId);
 		return state.call;
 	}

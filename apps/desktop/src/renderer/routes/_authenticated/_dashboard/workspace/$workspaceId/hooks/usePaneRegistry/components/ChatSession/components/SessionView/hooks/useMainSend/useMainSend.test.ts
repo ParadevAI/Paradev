@@ -21,17 +21,31 @@ function approval(id: string, parentItemId?: string): ApprovalRequest {
 	};
 }
 
-test("sending cancels the main agent's approvals and leaves subagents' alone", () => {
+test("a send cancels a question it cannot answer and steers, leaving async questions and subagents alone", () => {
 	const respondToApproval = mock(
 		async (_approvalId: string, _decision: Decision) => {},
 	);
-	const sendPrompt = mock((_content: UserContent[]) => {});
+	const sendPrompt = mock(
+		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
+	);
 	const { result } = renderHook(() =>
 		useMainSend({
 			approvals: [
-				approval("approval:main"),
 				{
-					...approval("question"),
+					...approval("question:main"),
+					form: {
+						message: "Which color?",
+						fields: [
+							{
+								id: "color",
+								input: "single",
+								options: [{ value: "blue", label: "Blue" }],
+							},
+						],
+					},
+				},
+				{
+					...approval("question:async"),
 					form: { message: "Which color?", fields: [], nonBlocking: true },
 				},
 				approval("approval:sub", "subagent:c1"),
@@ -40,9 +54,9 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 			loaded: true,
 			onAnswerFailed: () => {},
 			respondToApproval,
-			runningTurnId: null,
+			runningTurnId: "t1",
 			sendPrompt,
-			softSteer: false,
+			softSteer: true,
 		}),
 	);
 
@@ -52,9 +66,15 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 	});
 
 	expect(respondToApproval.mock.calls).toEqual([
-		["approval:main", { type: "cancel" }],
+		["question:main", { type: "cancel" }],
 	]);
 	expect(sendPrompt).toHaveBeenCalledTimes(1);
+	expect(sendPrompt.mock.calls[0]?.[1]).toEqual({ expectedTurnId: "t1" });
+});
+
+const toolApproval = (id: string, parentItemId?: string): ApprovalRequest => ({
+	...approval(id, parentItemId),
+	runsTool: true,
 });
 
 function sentWith(
@@ -92,6 +112,69 @@ test("a steer is soft when steering is the default, and hard when asked for by h
 	expect(sentWith(true, false)).toBeUndefined();
 	expect(sentWith(false, true)).toEqual({ expectedTurnId: "t1" });
 	expect(sentWith(false, false)).toBeUndefined();
+});
+
+test("a send queues and keeps a tool approval open, for both settings and ⌘↵", () => {
+	for (const softSteer of [true, false]) {
+		for (const steer of [true, false]) {
+			expect(
+				sentWith(softSteer, steer, [toolApproval("approval:main")]),
+			).toBeUndefined();
+		}
+	}
+});
+
+test("a plan approval beside a tool approval stays open too", () => {
+	expect(
+		sentWith(true, true, [approval("plan"), toolApproval("approval:main")]),
+	).toBeUndefined();
+});
+
+test.each([
+	[
+		"a plan, or any approval from a host without the field",
+		approval("approval:main"),
+		"t1",
+		{ expectedTurnId: "t1" },
+	],
+	[
+		"a tool with no running turn",
+		toolApproval("approval:main"),
+		null,
+		undefined,
+	],
+] as const)("a message on the approval of %s cancels it and sends", (_name, request, runningTurnId, options) => {
+	const respondToApproval = mock(async (_id: string, _answer: Decision) => {});
+	const sendPrompt = mock(
+		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
+	);
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [request],
+			holdPrompt: undefined,
+			loaded: true,
+			onAnswerFailed: () => {},
+			respondToApproval,
+			runningTurnId,
+			sendPrompt,
+			softSteer: false,
+		}),
+	);
+	result.current([{ type: "text", text: "skip step 2" }], {
+		steer: false,
+		draft: { segments: [], attachments: [] },
+	});
+	expect(respondToApproval.mock.calls).toEqual([
+		["approval:main", { type: "cancel" }],
+	]);
+	expect(sendPrompt).toHaveBeenCalledTimes(1);
+	expect(sendPrompt.mock.calls[0]?.[1]).toEqual(options);
+});
+
+test("a subagent's tool approval does not stop a steer", () => {
+	expect(
+		sentWith(true, true, [toolApproval("approval:sub", "subagent:c1")]),
+	).toEqual({ expectedTurnId: "t1", soft: true });
 });
 
 test("a new prompt queues normally while Codex has an async question open", () => {

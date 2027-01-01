@@ -142,6 +142,8 @@ export type ComposerProps = {
 	onEnterDrawer?: (options: { actionableOnly: boolean }) => boolean;
 	/** Steers the first queued prompt into the running turn. */
 	onSteerQueued?: () => void;
+	/** A tool approval waits, so a message can only be queued. */
+	queueOnly?: boolean;
 	sessionUsage?: SessionUsage | null;
 	turnRunning?: boolean;
 	/** A prompt is on its way: Stop shows, disabled until there is a turn to stop. */
@@ -185,6 +187,7 @@ export const Composer = memo(function Composer({
 	onCancelTurn,
 	onEnterDrawer,
 	onSteerQueued,
+	queueOnly,
 	onFork,
 	onNewChat,
 	onOpenFind,
@@ -729,6 +732,7 @@ export const Composer = memo(function Composer({
 					}
 					stopOnEscape={!escapeGoesBack}
 					steerByDefault={steerByDefault}
+					queueOnly={queueOnly}
 					onEmptyModifierSubmit={onSteerQueued}
 					uploading={uploading}
 					toolbar={

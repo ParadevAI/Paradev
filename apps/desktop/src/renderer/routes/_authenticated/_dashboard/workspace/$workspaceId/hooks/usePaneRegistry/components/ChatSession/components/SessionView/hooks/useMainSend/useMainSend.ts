@@ -1,4 +1,5 @@
 import {
+	awaitsToolApproval,
 	composerApprovals,
 	type PromptSteer,
 	promptSteer,
@@ -55,6 +56,9 @@ export function useMainSend({
 				return respondToApproval(answer.id, answer.decision).catch(() =>
 					onAnswerFailed(draft),
 				);
+			}
+			if (awaitsToolApproval(blocking, runningTurnId)) {
+				return sendPrompt(content, undefined, draft);
 			}
 			for (const approval of blocking) {
 				void respondToApproval(approval.id, { type: "cancel" });

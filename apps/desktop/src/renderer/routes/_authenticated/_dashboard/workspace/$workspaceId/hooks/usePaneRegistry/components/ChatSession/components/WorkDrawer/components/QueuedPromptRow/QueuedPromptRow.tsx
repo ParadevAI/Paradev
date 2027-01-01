@@ -34,7 +34,7 @@ export function QueuedPromptRow({
 	onEdit: () => void;
 	onEditEnd: (text: string | null) => void;
 	onRemove: (id: string) => void;
-	onSteer: (id: string) => void;
+	onSteer?: ((id: string) => void) | undefined;
 }) {
 	const { t } = useLingui();
 	const labelId = useId();
@@ -160,14 +160,16 @@ export function QueuedPromptRow({
 					className="flex shrink-0 items-center gap-0.5 @max-[10.5rem]:-ml-1.5 @max-[10.5rem]:gap-0"
 					data-row-actions
 				>
-					<RowAction
-						icon={CornerDownRight}
-						label={t({ message: "Steer" })}
-						onClick={() => onSteer(prompt.id)}
-						showLabel
-						tabbable={tabbable}
-						tooltip={t({ message: "Stop the agent and send this now" })}
-					/>
+					{onSteer && (
+						<RowAction
+							icon={CornerDownRight}
+							label={t({ message: "Steer" })}
+							onClick={() => onSteer(prompt.id)}
+							showLabel
+							tabbable={tabbable}
+							tooltip={t({ message: "Stop the agent and send this now" })}
+						/>
+					)}
 					<RowAction
 						className="@max-[10.5rem]:hidden"
 						icon={Trash2}

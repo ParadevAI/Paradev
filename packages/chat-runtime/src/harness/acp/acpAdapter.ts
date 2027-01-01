@@ -3272,7 +3272,12 @@ export class AcpAdapter implements HarnessAdapter {
 			)
 		)
 			detail.unshift({ type: "text", text: description });
+		const stream =
+			this.subagents.get(parsed.data.sessionId)?.stream ?? this.main;
+		const agentKind =
+			toolCall?.kind ?? stream.agentKind(toolCall?.toolCallId ?? "");
 		const plan = planOfInput(toolCall?.rawInput);
+		const isPlan = plan !== undefined || agentKind === "switch_mode";
 		if (plan && !detail.length) detail.push({ type: "text", text: plan });
 		const reason = airPermissionReason(request.params);
 		const asking = [...this.main.allToolCalls()].some(
@@ -3354,7 +3359,10 @@ export class AcpAdapter implements HarnessAdapter {
 							],
 						},
 					}
-				: { options }),
+				: {
+						options,
+						...(isPlan ? {} : { runsTool: true }),
+					}),
 		};
 		this.raiseApproval({
 			requestId: request.id,

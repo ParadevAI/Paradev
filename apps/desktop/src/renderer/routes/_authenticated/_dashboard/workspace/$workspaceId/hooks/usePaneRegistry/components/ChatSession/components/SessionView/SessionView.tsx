@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
+	awaitsToolApproval,
 	buildChatHandoffTranscript,
 	deriveQueuedPrompts,
 	editableMessageIds,
@@ -561,6 +562,7 @@ export function SessionView({
 	);
 	const softSteer = useChatSendMode() === "steer";
 	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
+	const toolApprovalWaits = awaitsToolApproval(sendApprovals, runningTurnId);
 	const onSend = useMainSend({
 		approvals: sendApprovals,
 		holdPrompt,
@@ -703,6 +705,7 @@ export function SessionView({
 			pausedByShutdown: sessionState?.queuePausedByShutdown === true,
 			pausedByRecovery: sessionState?.queuePausedByRecovery === true,
 			actionable: sessionState?.queueControls === true,
+			steerBlocked: toolApprovalWaits,
 			remove: session.removeQueuedPrompt,
 			resume: session.resumeQueue,
 			steer: session.steerQueuedPrompt,
@@ -717,6 +720,7 @@ export function SessionView({
 			sessionState?.queuePausedByShutdown,
 			sessionState?.queuePausedByRecovery,
 			sessionState?.queueControls,
+			toolApprovalWaits,
 			session.removeQueuedPrompt,
 			session.resumeQueue,
 			session.steerQueuedPrompt,
@@ -1050,6 +1054,7 @@ export function SessionView({
 					escapeGoesBack={focusedSubagentId !== null}
 					onEnterDrawer={enterDrawer}
 					onSteerQueued={subagent.target ? undefined : steerFirstQueued}
+					queueOnly={subagent.target ? false : toolApprovalWaits}
 					onSend={subagent.onSend}
 					target={subagent.target}
 					onDraftBlocked={subagent.target ? onSubagentDraftBlocked : undefined}

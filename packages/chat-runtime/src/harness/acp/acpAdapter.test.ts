@@ -200,7 +200,10 @@ class FakeAcpAgent {
 		return id;
 	}
 
-	requestPermissionWith(params: Record<string, unknown>, id: number): void {
+	requestPermissionWith(
+		params: Record<string, unknown>,
+		id: number | string,
+	): void {
 		this.deliver({
 			jsonrpc: "2.0",
 			id,
@@ -2680,6 +2683,45 @@ describe("AcpAdapter", () => {
 			targetItemId: "exit-plan",
 			detail: [{ type: "text", text: "# Word count CLI\n\n1. Write wc.js" }],
 		});
+		await adapter.dispose();
+	});
+
+	it("marks an approval that runs a tool, and no plan approval", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		for (const [toolCallId, kind, rawInput] of [
+			["exit-plan", "switch_mode", {}],
+			["other-plan", "other", { plan: "1. Write wc.js" }],
+			["write", "edit", {}],
+		] as const) {
+			agent.notify("sess-1", {
+				sessionUpdate: "tool_call",
+				toolCallId,
+				title: toolCallId,
+				kind,
+				status: "pending",
+			});
+			agent.requestPermissionWith(
+				{
+					toolCall: { toolCallId, title: toolCallId, rawInput },
+					options: [{ optionId: "allow", name: "Yes", kind: "allow_once" }],
+				},
+				`request:${toolCallId}`,
+			);
+			await flush();
+		}
+		const approvals = itemsOf(events).flatMap((item) =>
+			item.kind === "approval_request"
+				? [[item.targetItemId, item.runsTool]]
+				: [],
+		);
+		expect(approvals).toEqual([
+			["exit-plan", undefined],
+			["other-plan", undefined],
+			["write", true],
+		]);
 		await adapter.dispose();
 	});
 

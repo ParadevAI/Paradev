@@ -203,6 +203,8 @@ export type PromptInputProps = {
 	stopOnEscape?: boolean;
 	/** Enter steers the running turn and ⌘↩ queues. Off, the two swap. */
 	steerByDefault?: boolean;
+	/** The running turn takes no steer now, so Enter and ⌘↩ both queue. */
+	queueOnly?: boolean;
 	/** ⌘↩ with nothing typed. */
 	onEmptyModifierSubmit?: () => void;
 	allowEmptySubmit?: boolean;

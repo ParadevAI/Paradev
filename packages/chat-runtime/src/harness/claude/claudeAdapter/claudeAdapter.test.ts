@@ -481,6 +481,33 @@ describe("ClaudeAdapter", () => {
 		});
 	});
 
+	test("marks the approval of a tool, and not the approval of a plan", async () => {
+		const harness = createHarness();
+		harness.adapter.prompt([{ type: "text", text: "first" }]);
+		harness.emit(messageStart("msg_1"));
+		await nextTurn(harness.iterator);
+
+		for (const [toolName, runsTool] of [
+			["ExitPlanMode", undefined],
+			["Write", true],
+		] as const) {
+			void harness.options()?.canUseTool?.(
+				toolName,
+				{},
+				{
+					signal: new AbortController().signal,
+					toolUseID: toolName,
+					requestId: toolName,
+				},
+			);
+			const raised = await untilStatus(harness.iterator);
+			const approval = raised.find((event) => event.kind === "item");
+			expect(approval?.kind === "item" && approval.item.runsTool).toBe(
+				runsTool,
+			);
+		}
+	});
+
 	test("AskUserQuestion asks as a form and answers the tool with the picks", async () => {
 		const harness = createHarness();
 		harness.adapter.prompt([{ type: "text", text: "first" }]);

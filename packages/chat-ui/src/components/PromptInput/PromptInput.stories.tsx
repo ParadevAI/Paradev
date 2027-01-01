@@ -1056,6 +1056,26 @@ async function dropAttachments(canvasElement: HTMLElement) {
 	);
 }
 
+export const QueueOnly: Story = {
+	args: {
+		mentionProviders: [],
+		commands: [],
+		onStop: fn(),
+		status: "streaming",
+		steerByDefault: true,
+		queueOnly: true,
+	},
+	decorators: recordingStory.decorators,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByRole("textbox"));
+		await userEvent.keyboard("Then run the tests");
+		await expect(
+			await canvas.findByRole("button", { name: "Queue message" }),
+		).toBeEnabled();
+	},
+};
+
 export const WithAttachments: Story = {
 	args: { mentionProviders: [], commands: COMMANDS },
 	render: () => <ComposerOnly />,
