@@ -52,15 +52,17 @@ export const FileActionsMenu: FileActionsMenuComponent = ({
 					systemImage="text.bubble"
 					onPress={onAddComment}
 				/>
-				{/* biome-ignore lint/a11y/useValidAriaRole: SwiftUI button role, not ARIA */}
-				<SwiftUIButton
-					label={t({
-						message: "Delete file",
-					})}
-					systemImage="trash"
-					role="destructive"
-					onPress={onDelete}
-				/>
+				{onDelete ? (
+					// biome-ignore lint/a11y/useValidAriaRole: SwiftUI button role, not ARIA
+					<SwiftUIButton
+						label={t({
+							message: "Delete file",
+						})}
+						systemImage="trash"
+						role="destructive"
+						onPress={onDelete}
+					/>
+				) : null}
 			</SwiftUIMenu>
 		</Host>
 	);

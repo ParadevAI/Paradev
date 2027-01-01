@@ -37,10 +37,9 @@ import {
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
 import { HostReadState } from "../components/HostReadState";
-import {
-	type ChangesetFile,
-	useWorkspaceChangeset,
-} from "../hooks/useWorkspaceChangeset";
+import { useChangeset } from "../hooks/useChangeset";
+import { useReviewedTurn } from "../hooks/useReviewedTurn";
+import type { ChangesetFile } from "../hooks/useWorkspaceChangeset";
 import { useWorkspacePullRequest } from "../hooks/useWorkspacePullRequest";
 import { useCommentComposerStore } from "../stores/commentComposerStore";
 import { NO_EXPANSIONS, useDiffViewStore } from "../stores/diffViewStore";
@@ -59,6 +58,7 @@ import { ExpanderRow } from "./components/ExpanderRow";
 import { FileHeaderRow } from "./components/FileHeaderRow";
 import { HunkSegmentCell } from "./components/HunkSegmentCell";
 import { ReviewOverlay } from "./components/ReviewOverlay";
+import { TurnScopeRow } from "./components/TurnScopeRow";
 import { useChangesetListItems } from "./hooks/useChangesetListItems";
 import { useHorizontalWheel } from "./hooks/useHorizontalWheel";
 import { useViewedFilesStore } from "./stores/viewedFilesStore";
@@ -98,7 +98,8 @@ export function FilesChangedScreen() {
 	const safeArea = useSafeAreaInsets();
 	const queryClient = useQueryClient();
 
-	const changeset = useWorkspaceChangeset(workspaceId);
+	const turn = useReviewedTurn();
+	const changeset = useChangeset(workspaceId, turn);
 	const { workspace } = useWorkspaceHost(workspaceId);
 	const pullRequest = useWorkspacePullRequest(workspaceId);
 
@@ -223,6 +224,7 @@ export function FilesChangedScreen() {
 				"workspace-file-diff-data",
 				workspaceId,
 				file.source,
+				file.range?.commitHash,
 				file.path,
 				file.additions,
 				file.deletions,
@@ -240,6 +242,7 @@ export function FilesChangedScreen() {
 					workspaceId: workspaceId as string,
 					path: file.path,
 					category: file.source,
+					...file.range,
 				});
 				const oldContents = expandTabs(pair.oldFile.contents ?? "");
 				const newContents = expandTabs(pair.newFile.contents ?? "");
@@ -465,8 +468,9 @@ export function FilesChangedScreen() {
 				workspace_id: workspaceId,
 				extension: file.path.split(".").pop()?.toLowerCase() ?? null,
 			});
+			const source = file.source === "commit" ? "" : `&source=${file.source}`;
 			router.push(
-				`/(authenticated)/workspace/${workspaceId}/file?path=${encodeURIComponent(file.path)}&source=${file.source}`,
+				`/(authenticated)/workspace/${workspaceId}/file?path=${encodeURIComponent(file.path)}${source}`,
 			);
 		},
 		[router, workspaceId],
@@ -546,7 +550,7 @@ export function FilesChangedScreen() {
 							onCopyPath={copyFilePath}
 							onViewFile={viewFile}
 							onAddComment={addFileComment}
-							onDelete={deleteFile}
+							onDelete={turn ? undefined : deleteFile}
 							onToggleViewed={onToggleViewed}
 						/>
 					);
@@ -620,6 +624,7 @@ export function FilesChangedScreen() {
 			copyFilePath,
 			viewFile,
 			addFileComment,
+			turn,
 			deleteFile,
 			onToggleViewed,
 			workspaceId,
@@ -722,6 +727,15 @@ export function FilesChangedScreen() {
 						refreshControl={
 							<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 						}
+						ListHeaderComponent={
+							turn ? (
+								<TurnScopeRow
+									onShowAll={() =>
+										router.setParams({ session: undefined, turn: undefined })
+									}
+								/>
+							) : null
+						}
 						ListFooterComponent={
 							changeset.status !== "ready" ? (
 								<HostReadState
@@ -737,7 +751,11 @@ export function FilesChangedScreen() {
 										strokeWidth={1.4}
 									/>
 									<Text className="text-muted-foreground text-center text-sm">
-										<Trans>No changes on this branch yet.</Trans>
+										{turn ? (
+											<Trans>None of this turn's files have changes here</Trans>
+										) : (
+											<Trans>No changes on this branch yet.</Trans>
+										)}
 									</Text>
 								</View>
 							) : null
@@ -751,7 +769,13 @@ export function FilesChangedScreen() {
 					router.push(`/(authenticated)/workspace/${workspaceId}/finish-review`)
 				}
 				onJumpToFile={() =>
-					router.push(`/(authenticated)/workspace/${workspaceId}/jump-to-file`)
+					router.push({
+						pathname: "/(authenticated)/workspace/[id]/jump-to-file",
+						params: {
+							id: workspaceId ?? "",
+							...(turn ? { session: turn.sessionId, turn: turn.turnId } : {}),
+						},
+					})
 				}
 			/>
 			<ToolbarAnchor ref={shareAnchorRef} />

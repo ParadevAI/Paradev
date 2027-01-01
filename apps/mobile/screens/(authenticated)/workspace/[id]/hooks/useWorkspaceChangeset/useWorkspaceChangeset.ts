@@ -15,7 +15,9 @@ export type ChangesetSource = "against-base" | "staged" | "unstaged";
 type StatusFile = GitStatusSnapshot["againstBase"][number];
 
 export interface ChangesetFile extends StatusFile {
-	source: ChangesetSource;
+	source: ChangesetSource | "commit";
+	/** The two snapshots a "commit" file is compared between. */
+	range?: { fromHash: string; commitHash: string };
 }
 
 export interface WorkspaceChangesetResult {

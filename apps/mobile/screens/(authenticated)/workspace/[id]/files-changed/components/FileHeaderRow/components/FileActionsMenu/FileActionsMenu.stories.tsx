@@ -19,3 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 /** Closed; a tap opens the native menu. */
 export const Default: Story = {};
+
+/** One turn's changes: the file cannot be deleted from there. */
+export const TurnChanges: Story = { args: { onDelete: undefined } };

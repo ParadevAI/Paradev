@@ -1,1 +1,1 @@
-export { type LiveChanges, useLiveChanges } from "./useLiveChanges";
+export { useLiveChanges } from "./useLiveChanges";

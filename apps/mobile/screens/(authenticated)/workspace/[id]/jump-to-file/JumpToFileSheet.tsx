@@ -8,10 +8,9 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
 import { FileStatusBadge } from "../components/FileStatusBadge";
 import { useViewedFilesStore } from "../files-changed/stores/viewedFilesStore";
-import {
-	type ChangesetFile,
-	useWorkspaceChangeset,
-} from "../hooks/useWorkspaceChangeset";
+import { useChangeset } from "../hooks/useChangeset";
+import { useReviewedTurn } from "../hooks/useReviewedTurn";
+import type { ChangesetFile } from "../hooks/useWorkspaceChangeset";
 import { useDiffViewStore } from "../stores/diffViewStore";
 import {
 	NO_COMMENTS,
@@ -34,7 +33,7 @@ export function JumpToFileSheet() {
 	const router = useRouter();
 	const workspaceId = id ?? "";
 
-	const changeset = useWorkspaceChangeset(workspaceId || null);
+	const changeset = useChangeset(workspaceId || null, useReviewedTurn());
 	const requestJump = useDiffViewStore((state) => state.requestJump);
 	const comments = useDraftCommentsStore(
 		(state) => state.commentsByWorkspace[workspaceId] ?? NO_COMMENTS,

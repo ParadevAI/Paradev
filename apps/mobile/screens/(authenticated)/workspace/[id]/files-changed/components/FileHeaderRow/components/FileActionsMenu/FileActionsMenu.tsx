@@ -49,13 +49,17 @@ export const FileActionsMenu: FileActionsMenuComponent = ({
 			icon: MessageSquareText,
 			onSelect: onAddComment,
 		},
-		{
-			key: "delete",
-			label: t({ message: "Delete file" }),
-			icon: Trash2,
-			onSelect: onDelete,
-			destructive: true,
-		},
+		...(onDelete
+			? [
+					{
+						key: "delete",
+						label: t({ message: "Delete file" }),
+						icon: Trash2,
+						onSelect: onDelete,
+						destructive: true,
+					},
+				]
+			: []),
 	];
 	return (
 		<DropdownMenu>

@@ -1404,6 +1404,8 @@ export function WorkspaceScreen() {
 		copySessionId: copyTerminalId,
 		closeSession: confirmCloseTerminal,
 		details: openActions,
+		filesChanged: () =>
+			router.push(`/(authenticated)/workspace/${id}/files-changed`),
 		renameWorkspace: () => void renameWorkspace(),
 		togglePin: () => id && togglePin(id),
 		markUnread: () => id && setManualUnread(id),

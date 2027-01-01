@@ -34,13 +34,17 @@ export const FileActionsMenu: FileActionsMenuComponent = ({
 			image: MENU_ICON.fileComment,
 			onSelect: onAddComment,
 		},
-		{
-			id: "delete",
-			title: t({ message: "Delete file" }),
-			image: MENU_ICON.delete,
-			attributes: { destructive: true },
-			onSelect: onDelete,
-		},
+		...(onDelete
+			? [
+					{
+						id: "delete",
+						title: t({ message: "Delete file" }),
+						image: MENU_ICON.delete,
+						attributes: { destructive: true },
+						onSelect: onDelete,
+					},
+				]
+			: []),
 	];
 	return (
 		<MenuView
