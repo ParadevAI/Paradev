@@ -106,6 +106,7 @@ const reactNative = {
 		addListener: () => ({ remove: () => {} }),
 		metrics: () => undefined,
 	},
+	LayoutAnimation: { configureNext: () => {}, Types: {} },
 	Linking: { openURL: async () => true },
 	Platform: {
 		OS: "ios",

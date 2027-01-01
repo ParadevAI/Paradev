@@ -1142,12 +1142,16 @@ export function WorkspaceScreen() {
 
 	const openReplacement = useCallback(
 		async (sessionId: string) => {
-			if (activeTerminalId)
-				usePendingPromptsStore.getState().move(activeTerminalId, sessionId);
+			const movePrompts = () => {
+				if (activeTerminalId)
+					usePendingPromptsStore.getState().move(activeTerminalId, sessionId);
+			};
+			movePrompts();
 			if (host)
 				await queryClient.invalidateQueries({
 					queryKey: getHostTerminalsQueryKey(host.machineId),
 				});
+			movePrompts();
 			if (chatKey) setReplacement({ sessionId, key: chatKey });
 			setScreenParams({ tab: sessionId });
 		},
@@ -1963,7 +1967,7 @@ export function WorkspaceScreen() {
 								onPendingPromptsSent={clearPendingPrompts}
 								onPromptsReturned={returnFailedPrompts}
 								onQueuePrompt={queuePrompt}
-								onReplaced={(sessionId) => void openReplacement(sessionId)}
+								onReplaced={openReplacement}
 								onStartNew={startFresh}
 								pendingPrompts={pendingPrompts}
 								onOpenPullRequests={openPullRequests}
