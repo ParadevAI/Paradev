@@ -1,3 +1,4 @@
+import type { MachineSize } from "@superset/shared/billing";
 import { create } from "zustand";
 import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 
@@ -9,14 +10,20 @@ interface PendingCloudLaunch {
 }
 
 export interface CloudCreateRequest {
+	/** Omitted: the API names the workspace. */
+	name?: string;
 	branch: string | null;
-	environmentId: string | null;
+	/** Unset = the environment's size, else the plan's default. */
+	machineSize?: MachineSize | null;
+	environmentId: string;
 	agent: string | null;
 	model: string | null;
 	effort: string | null;
 	/** The permission mode a chat starts in. */
 	mode?: string | null;
 	attachmentFileIds: string[];
+	/** The app wrote the prompt, so a failed create does not hand it back on Home. */
+	isAppPrompt?: boolean;
 	reuse?: { id: string; launch: PendingCloudLaunch };
 }
 

@@ -24,18 +24,15 @@ const PER_PAGE = 100;
 /** Enough for a query to reach deep branches without unbounded API walks. */
 const MAX_PAGES = 10;
 
+/** Null when GitHub cannot be read, which is not the same as no branches. */
 export async function listRemoteBranches(
 	repo: RepositoryRow,
 	query?: string,
-): Promise<RemoteBranchPage> {
+): Promise<RemoteBranchPage | null> {
 	const installation = await db.query.githubInstallations.findFirst({
 		where: eq(githubInstallations.id, repo.installationId),
 	});
-	// No installation to authenticate with — the default branch alone still
-	// lets a picker offer something create will accept.
-	if (!installation) {
-		return { defaultBranch: repo.defaultBranch, items: [] };
-	}
+	if (!installation) return null;
 
 	let data: Array<{ name: string }>;
 	try {
@@ -52,14 +49,11 @@ export async function listRemoteBranches(
 			if (response.data.length < PER_PAGE) break;
 		}
 	} catch (error) {
-		// An installation that stopped matching the App (uninstalled, or a dev
-		// environment pointed at another App's data) shouldn't break the
-		// picker: the default branch is still enough for create to proceed.
 		console.warn(
 			`[cloud-workspace] branch listing failed for ${repo.owner}/${repo.name}`,
 			error instanceof Error ? error.message : error,
 		);
-		return { defaultBranch: repo.defaultBranch, items: [] };
+		return null;
 	}
 
 	const needle = query?.trim().toLowerCase();

@@ -5,9 +5,8 @@ import { sandboxHostUrl } from "@superset/shared/sandbox/open";
 import type { RouterOutputs } from "@superset/trpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { usePathname, useRouter } from "expo-router";
-import { useCallback, useRef } from "react";
-import { Alert } from "react-native";
+import { useNavigationContainerRef, useRouter } from "expo-router";
+import { useCallback } from "react";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import {
@@ -18,7 +17,6 @@ import {
 import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
-	billingRefusal,
 	billingRefusalKey,
 	errorCopy,
 	transportFailureKind,
@@ -26,8 +24,8 @@ import {
 import { posthog } from "@/lib/posthog";
 import { holdSandboxHost, setSandboxTicket } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
-import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
@@ -35,17 +33,25 @@ import {
 	afterFailedCreate,
 	attemptCloudCreate,
 } from "./utils/attemptCloudCreate";
+import { isWorkspaceFocused } from "./utils/isWorkspaceFocused";
 import { knownAcpChatEnabled } from "./utils/knownAcpChatEnabled";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
 	onCreated?: () => void;
+	/** How the workspace opens: over the current screen, in its place, or not at all. */
+	show?: "push" | "replace" | "background";
+	/** Words the failure alert around the reason. */
+	describeFailure?: (reason: string) => string;
 	/** Where the create started, for analytics. */
 	source?: CreateSource;
 }
 
-type CreateSource = "mobile_composer" | "mobile_files_gone";
+type CreateSource =
+	| "mobile_composer"
+	| "mobile_files_gone"
+	| "mobile_environment_setup";
 type GateOrigin = RouterOutputs["cloudWorkspace"]["gateOrigin"];
 
 export function useCreateCloudWorkspace() {
@@ -53,10 +59,8 @@ export function useCreateCloudWorkspace() {
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
-	const { canManagePlan, openBillingSettings } = useUpgrade();
-	const pathname = usePathname();
-	const pathnameRef = useRef(pathname);
-	pathnameRef.current = pathname;
+	const alertFailure = useCloudFailureAlert();
+	const navigation = useNavigationContainerRef();
 	const captureFailure = useCallback(
 		(
 			error: unknown,
@@ -79,16 +83,13 @@ export function useCreateCloudWorkspace() {
 			message,
 			onCreated,
 			source,
+			show = "push",
+			describeFailure,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
-			const { branch, environmentId, agent, model, effort, mode, reuse } =
+			const { name, branch, environmentId, agent, model, effort, mode, reuse } =
 				request;
 			if (!organizationId) throw new Error("No active organization");
-			if (!environmentId) {
-				throw new Error(
-					"Add an environment in Settings before creating a cloud workspace",
-				);
-			}
 			const prompt = message.text.trim();
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
@@ -113,6 +114,7 @@ export function useCreateCloudWorkspace() {
 						id,
 						organizationId,
 						environmentId,
+						name,
 						branch,
 						prompt: prompt || null,
 					});
@@ -120,9 +122,10 @@ export function useCreateCloudWorkspace() {
 						.getState()
 						.put(id, { row, launch, failure: null });
 					if (!reuse) {
-						router.push(
-							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
-						);
+						const href =
+							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}` as const;
+						if (show === "replace") router.replace(href);
+						else if (show === "push") router.push(href);
 					}
 					return launch;
 				},
@@ -132,10 +135,12 @@ export function useCreateCloudWorkspace() {
 							organizationId,
 							environmentId,
 							id,
+							name,
 							prompt: prompt || undefined,
 							// Omitted when unresolved: the server falls back to the repo's
 							// actual default branch, which the client must not guess.
 							branch: branch ?? undefined,
+							machineSize: request.machineSize ?? undefined,
 							agent: launchAgent,
 							model: launchAgent ? (model ?? undefined) : undefined,
 							effort: launchAgent ? (effort ?? undefined) : undefined,
@@ -179,10 +184,11 @@ export function useCreateCloudWorkspace() {
 				rows?.filter((listed) => listed.id !== id),
 			);
 			const after = afterFailedCreate({
-				here: pathnameRef.current.startsWith(`/workspace/${id}`),
+				here: isWorkspaceFocused(navigation.getRootState(), id),
 				chat: launch !== null,
 				refused: billingRefusalKey(error) !== null,
 				resent: reuse !== undefined,
+				isAppPrompt: request.isAppPrompt,
 			});
 			if (after.leave) router.dismissTo("/");
 			if (after.textToHome)
@@ -230,27 +236,12 @@ export function useCreateCloudWorkspace() {
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});
 		},
-		onError: (error, { branch, source }) => {
+		onError: (error, { branch, source, describeFailure }) => {
 			captureFailure(error, branch, source);
-			const refusal = billingRefusal(error);
-			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
-			Alert.alert(
-				refusal?.title ??
-					i18n._(
-						msg({
-							message: "Could not create cloud workspace",
-						}),
-					),
-				errorCopy(error),
-				refusal && canManagePlan
-					? [
-							{ style: "cancel", text: i18n._(msg({ message: "Dismiss" })) },
-							{
-								onPress: openBillingSettings,
-								text: i18n._(msg({ message: "Manage plan" })),
-							},
-						]
-					: undefined,
+			alertFailure(
+				i18n._(msg({ message: "Could not create cloud workspace" })),
+				error,
+				describeFailure?.(errorCopy(error)),
 			);
 		},
 	});

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import {
 	type ChatSelections,
 	continuePrompt,
+	sameMessage,
 	sessionSelections,
-	userMessageText,
 	userStopOf,
 	withoutWaitingContinues,
 } from "@superset/chat/core";
@@ -14,7 +14,9 @@ import {
 	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
+	promptNotQueuedMessage,
 	type SessionState,
+	sessionActivityStatus,
 	sessionFailureKind,
 	sessionStateSchema,
 	type Turn,
@@ -117,15 +119,6 @@ type PendingPrompt = {
 	/** The worktree snapshot taken just before the prompt was sent. */
 	before?: string | null;
 };
-
-function matchesReplay(replayed: UserMessage, original: UserMessage) {
-	if (
-		replayed.content.every((part) => part.type === "text") &&
-		original.content.every((part) => part.type === "text")
-	)
-		return userMessageText(replayed, "") === userMessageText(original, "");
-	return JSON.stringify(replayed.content) === JSON.stringify(original.content);
-}
 
 function withoutQueued(item: UserMessage): UserMessage {
 	const next = { ...item };
@@ -807,7 +800,11 @@ export class LiveSession {
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
 		this.clearPending({ keepQueued: false });
-		await this.options.adapter.dispose();
+		const exited = this.options.adapter.dispose();
+		// Before the wait: another agent can take this chat over while this one exits.
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
+		await exited;
 		await this.pump;
 		this.settleStranded();
 	}
@@ -842,7 +839,7 @@ export class LiveSession {
 				if (this.unanswered && event.item.kind !== "notice") {
 					this.replayedPromptId =
 						event.item.kind === "user_message" &&
-						matchesReplay(event.item as UserMessage, this.unanswered)
+						sameMessage(event.item as UserMessage, this.unanswered)
 							? event.item.id
 							: undefined;
 				}
@@ -1383,7 +1380,7 @@ export class LiveSession {
 
 	private requireQueuedIndex(itemId: string): number {
 		const index = this.queue.findIndex((pending) => pending.item.id === itemId);
-		if (index === -1) throw new Error(`prompt ${itemId} is not queued`);
+		if (index === -1) throw new Error(promptNotQueuedMessage(itemId));
 		return index;
 	}
 
@@ -1406,7 +1403,8 @@ export class LiveSession {
 		const merged: SessionState = { ...this.sessionState, ...partial };
 		if (merged.status === "dead") merged.queueControls = false;
 		const status =
-			this.hasPendingWork() && merged.status !== "awaiting_input"
+			this.hasPendingWork() &&
+			sessionActivityStatus(merged) !== "awaiting_input"
 				? "running"
 				: merged.status;
 		this.sessionState = sessionStateSchema.parse({ ...merged, status });

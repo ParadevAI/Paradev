@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { ChatRow } from "../../../../utils/chatRows";
 import { withRowText } from "./withRowText";
 
-const working: ChatRow = { kind: "working", key: "working:t1" };
-const reply: ChatRow = { kind: "working", key: "reply" };
+const working: ChatRow = { kind: "tool_run", key: "tools:t1", items: [] };
+const reply: ChatRow = { kind: "tool_run", key: "reply", items: [] };
 
 describe("withRowText", () => {
 	test("gives only the row whose text changed a new entry", () => {

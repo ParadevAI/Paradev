@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type { MachineSize } from "@superset/shared/billing";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -18,6 +19,8 @@ interface NewSessionPreferencesStore {
 	baseBranch: string | null;
 	/** Cloud only: the environment last picked for each project. */
 	environmentByProject: Record<string, string>;
+	/** Cloud only: the size last picked for each environment. No entry = its default. */
+	machineSizeByEnvironment: Record<string, MachineSize>;
 	/**
 	 * Last-picked model, effort and permission mode per launch preset
 	 * ("claude", "codex", …). No entry means our default. Keyed by preset rather than
@@ -34,6 +37,8 @@ interface NewSessionPreferencesStore {
 	setProject: (placeId: string, projectId: string | null) => void;
 	setBaseBranch: (baseBranch: string | null) => void;
 	setEnvironment: (projectId: string | null, environmentId: string) => void;
+	/** Null forgets the pick. */
+	setMachineSize: (environmentId: string, size: MachineSize | null) => void;
 	setModel: (presetId: string, model: string) => void;
 	setEffort: (presetId: string, effort: string) => void;
 	setMode: (presetId: string, mode: string) => void;
@@ -48,6 +53,7 @@ export const useNewSessionPreferencesStore =
 				projectByPlace: {},
 				baseBranch: null,
 				environmentByProject: {},
+				machineSizeByEnvironment: {},
 				modelByAgent: {},
 				effortByAgent: {},
 				modeByAgent: {},
@@ -64,13 +70,25 @@ export const useNewSessionPreferencesStore =
 						},
 					})),
 				setBaseBranch: (baseBranch) => set({ baseBranch }),
+				// Another environment can open another repository, without that branch.
 				setEnvironment: (projectId, environmentId) =>
 					set((state) => ({
+						baseBranch: null,
 						environmentByProject: {
 							...state.environmentByProject,
 							[projectId ?? NO_PROJECT_KEY]: environmentId,
 						},
 					})),
+				setMachineSize: (environmentId, size) =>
+					set((state) => {
+						const { [environmentId]: _, ...others } =
+							state.machineSizeByEnvironment;
+						return {
+							machineSizeByEnvironment: size
+								? { ...others, [environmentId]: size }
+								: others,
+						};
+					}),
 				setModel: (presetId, model) =>
 					set((state) => ({
 						modelByAgent: { ...state.modelByAgent, [presetId]: model },
@@ -92,6 +110,7 @@ export const useNewSessionPreferencesStore =
 					placeId: state.placeId,
 					projectByPlace: state.projectByPlace,
 					environmentByProject: state.environmentByProject,
+					machineSizeByEnvironment: state.machineSizeByEnvironment,
 					modelByAgent: state.modelByAgent,
 					effortByAgent: state.effortByAgent,
 					modeByAgent: state.modeByAgent,

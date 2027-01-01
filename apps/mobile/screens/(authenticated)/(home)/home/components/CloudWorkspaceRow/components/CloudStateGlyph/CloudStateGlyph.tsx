@@ -19,6 +19,7 @@ export function CloudStateGlyph({ state }: { state: CloudGlyphState }) {
 	const label = useCloudGlyphLabel();
 	const opacity = useSharedValue(1);
 	const waking = state === "waking";
+	const outline = state === "asleep" ? "dashed" : "solid";
 
 	useEffect(() => {
 		if (!waking) {
@@ -39,11 +40,13 @@ export function CloudStateGlyph({ state }: { state: CloudGlyphState }) {
 			className={state === "asleep" ? "opacity-50" : undefined}
 		>
 			<Animated.View style={pulse}>
+				{/* On iOS an svg view keeps its dashes when the prop goes away, so each outline needs its own view. */}
 				<Icon
+					key={outline}
 					as={CloudIcon}
 					className="text-muted-foreground size-3.5"
 					strokeWidth={2}
-					strokeDasharray={state === "asleep" ? ASLEEP_DASH : undefined}
+					strokeDasharray={outline === "dashed" ? ASLEEP_DASH : undefined}
 				/>
 			</Animated.View>
 		</View>

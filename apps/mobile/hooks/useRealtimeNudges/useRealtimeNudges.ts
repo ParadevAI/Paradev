@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { useSession } from "@/lib/auth/client";
 import { openNudgeSocket } from "@/lib/realtime";
 import { emitRealtimeNudge } from "@/lib/realtime/nudgeBus";
+import { useBoxPressureStore } from "../useBoxPressure";
 import type { CloudWorkspaceRow } from "../useCloudWorkspaces";
 import { patchCloudWorkspaceRows } from "./patchCloudWorkspaceRows";
 
@@ -66,8 +67,10 @@ export function useRealtimeNudges(): void {
 
 	useEffect(() => {
 		if (!organizationId) return;
-		return openNudgeSocket({
+		const boxPressure = useBoxPressureStore.getState();
+		const close = openNudgeSocket({
 			organizationId,
+			onBoxPressure: boxPressure.apply,
 			onMessage: (message) => {
 				patch(queryClient, organizationId, message.updates);
 				invalidate(queryClient, organizationId, message.kinds);
@@ -75,5 +78,9 @@ export function useRealtimeNudges(): void {
 			},
 			onOpen: () => invalidate(queryClient, organizationId, ALL_KINDS),
 		});
+		return () => {
+			close();
+			boxPressure.clear();
+		};
 	}, [organizationId, queryClient]);
 }

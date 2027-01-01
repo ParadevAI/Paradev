@@ -1,13 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useRef } from "react";
-import type { ViewInstance } from "react-native";
+import { useCallback, useRef } from "react";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { ScrollView, Share, View } from "react-native";
-import { CodeBlockContent } from "@/components/ai-elements/code-block";
 import { Text } from "@/components/ui/text";
-import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import {
 	anchorOf,
@@ -15,47 +12,43 @@ import {
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
 import { HostReadState } from "../components/HostReadState";
 import type { ChangesetSource } from "../hooks/useWorkspaceChangeset";
-import { useWorkspaceHostUrl } from "../hooks/useWorkspaceHostUrl";
-import { hostReadStatus } from "../utils/hostReadStatus";
-import { languageForPath } from "../utils/languageForPath";
+import { FileCode } from "./components/FileCode";
+import { FileImage } from "./components/FileImage";
+import { FileNotice } from "./components/FileNotice";
+import { useWorkspaceFile } from "./hooks/useWorkspaceFile";
+
+/** Room above the cited line, for the header and the lines before it. */
+const LINE_CONTEXT = 200;
 
 export function FileViewerScreen() {
 	const { t } = useLingui();
-	const { id, path, source } = useLocalSearchParams<{
+	const params = useLocalSearchParams<{
 		id: string;
 		path: string;
-		source?: string;
+		source?: ChangesetSource;
+		line?: string;
 	}>();
-	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(id ?? null);
-
-	const category = (source ?? "unstaged") as ChangesetSource;
+	const {
+		status,
+		retry,
+		file,
+		foundPath: path,
+	} = useWorkspaceFile({
+		workspaceId: params.id ?? null,
+		path: params.path ?? "",
+		source: params.source,
+	});
 	const shareAnchorRef = useRef<ViewInstance>(null);
+	const scrollRef = useRef<ScrollViewInstance>(null);
+	const showLine = useCallback((y: number) => {
+		if (y > LINE_CONTEXT)
+			scrollRef.current?.scrollTo({ y: y - LINE_CONTEXT, animated: false });
+	}, []);
 
-	const query = useQuery({
-		// Distinct from the files-changed screen's diff-row cache: same procedure,
-		// different cached shape (raw file pair vs computed rows).
-		queryKey: ["workspace-file-contents", id ?? null, category, path] as const,
-		enabled: hostUrl !== null && !!id && !!path,
-		staleTime: 15_000,
-		retry: 1,
-		networkMode: "always" as const,
-		queryFn: () =>
-			getHostServiceClientByUrl(hostUrl as string).git.getDiff.query({
-				workspaceId: id as string,
-				path: path as string,
-				category,
-			}),
-	});
-
-	const status = hostReadStatus({
-		hostUrl,
-		isResolving,
-		hasData: query.data !== undefined,
-		hasFailed: query.errorUpdatedAt > 0,
-	});
-	const contents = query.data?.newFile.contents ?? "";
-	const fileName = path?.split("/").pop() ?? t({ message: "File" });
-	const directory = path?.includes("/")
+	const line = Number(params.line) || undefined;
+	const contents = file?.kind === "text" ? file.contents : "";
+	const fileName = path.split("/").pop() || t({ message: "File" });
+	const directory = path.includes("/")
 		? path.slice(0, path.lastIndexOf("/"))
 		: null;
 
@@ -86,7 +79,7 @@ export function FileViewerScreen() {
 					>
 						<HeaderToolbar.MenuAction
 							icon="copy"
-							onPress={() => void Clipboard.setStringAsync(path ?? "")}
+							onPress={() => void Clipboard.setStringAsync(path)}
 						>
 							{t({
 								message: "Copy relative path",
@@ -100,42 +93,60 @@ export function FileViewerScreen() {
 								message: "Copy file name",
 							})}
 						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="share"
-							onPress={() =>
-								void Share.share(
-									{ message: contents },
-									{ anchor: anchorOf(shareAnchorRef) },
-								)
-							}
-						>
-							{t({ message: "Share via…" })}
-						</HeaderToolbar.MenuAction>
+						{contents ? (
+							<HeaderToolbar.MenuAction
+								icon="share"
+								onPress={() =>
+									void Share.share(
+										{ message: contents },
+										{ anchor: anchorOf(shareAnchorRef) },
+									)
+								}
+							>
+								{t({ message: "Share via…" })}
+							</HeaderToolbar.MenuAction>
+						) : null}
 					</HeaderToolbar.Menu>
 				</HeaderToolbar>
 			</Stack.Screen>
 			<ScrollView
+				ref={scrollRef}
 				className="bg-background flex-1"
 				contentInsetAdjustmentBehavior="automatic"
 				contentContainerStyle={{ paddingBottom: 48 }}
 			>
-				{status !== "ready" ? (
+				{status !== "ready" || !file ? (
 					<HostReadState
 						message={t({ message: "Could not load this file." })}
-						onRetry={hostUrl === null ? retryHost : query.refetch}
-						status={status}
+						onRetry={retry}
+						status={status === "failed" ? "failed" : "pending"}
 					/>
+				) : file.kind === "missing" ? (
+					<FileNotice>{t({ message: `Path not found: ${path}` })}</FileNotice>
+				) : file.kind === "folder" ? (
+					<FileNotice>
+						<Trans>Folders can't be opened here.</Trans>
+					</FileNotice>
+				) : file.kind === "binary" ? (
+					<FileNotice>
+						<Trans>Binary file. Cannot display</Trans>
+					</FileNotice>
+				) : file.kind === "too-large" ? (
+					<FileNotice>
+						<Trans>File is too large to preview</Trans>
+					</FileNotice>
+				) : file.kind === "image" ? (
+					<FileImage base64={file.base64} fileName={fileName} />
 				) : contents.length === 0 ? (
-					<View className="items-center px-10 py-20">
-						<Text className="text-muted-foreground text-center text-sm">
-							<Trans>This file is empty or was deleted.</Trans>
-						</Text>
-					</View>
+					<FileNotice>
+						<Trans>This file is empty or was deleted.</Trans>
+					</FileNotice>
 				) : (
-					<CodeBlockContent
-						code={contents}
-						language={languageForPath(path ?? "")}
-						showLineNumbers
+					<FileCode
+						contents={contents}
+						line={line}
+						onLineReady={showLine}
+						path={path}
 					/>
 				)}
 			</ScrollView>

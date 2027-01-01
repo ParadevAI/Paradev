@@ -21,6 +21,7 @@ export interface ActiveChat {
 	currentModeId: string | undefined;
 	/** The model, effort and other settings the agent lists for this chat. */
 	configOptions: SessionConfigOption[];
+	/** A turn runs that Stop can end; one that only waits on background work cannot. */
 	running: boolean;
 	queued: UserMessage[];
 	queuePaused: boolean;
@@ -34,6 +35,9 @@ export interface ActiveChat {
 	stop: () => void;
 	steerQueued: (itemId: string) => void;
 	removeQueued: (itemId: string) => void;
+	/** Resolves to whether the host took the new text; the user was told why not. */
+	updateQueued: (prompt: UserMessage, text: string) => Promise<boolean>;
+	clearQueued: (prompts: readonly UserMessage[]) => void;
 	resumeQueue: () => void;
 }
 
@@ -55,6 +59,8 @@ const EMPTY: ActiveChat = {
 	stop: noop,
 	steerQueued: noop,
 	removeQueued: noop,
+	updateQueued: async () => false,
+	clearQueued: noop,
 	resumeQueue: noop,
 };
 

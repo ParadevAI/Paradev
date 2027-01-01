@@ -24,6 +24,12 @@ export default function NewSessionLayout() {
 				}}
 			/>
 			<Stack.Screen
+				name="cloud-settings"
+				options={{
+					title: t({ message: "Cloud settings" }),
+				}}
+			/>
+			<Stack.Screen
 				name="agent"
 				options={{
 					title: t({ message: "Agent" }),

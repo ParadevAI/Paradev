@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# failed} other {# failed}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# failing} other {# failing}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file changed} other {# files changed}}"
@@ -1043,6 +1044,12 @@ msgstr "{count} variables can't be saved. See the highlighted rows"
 msgid "{count}/day"
 msgstr "{count}/day"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} created this workspace and needs to sign in under Settings → Agents."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} of credit goes toward your next invoices."
 
@@ -1692,6 +1699,9 @@ msgstr "{used} used of {held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} used of {held} ({over} overage)"
+
+msgid "{values}, changed"
+msgstr "{values}, changed"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -2634,6 +2644,9 @@ msgstr "Against Main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent accounts"
+msgstr "Agent accounts"
+
 msgid "Agent Configs"
 msgstr "Agent Configs"
 
@@ -2742,6 +2755,9 @@ msgstr "Agents running at once"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
 
 msgid "Agents that run while you're away"
 msgstr "Agents that run while you're away"
@@ -3949,6 +3965,9 @@ msgstr "Baking the chip style into tooltip.tsx"
 msgid "Bar"
 msgstr "Bar"
 
+msgid "Base branch"
+msgstr "Base branch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Base directory for new worktree workspaces on this host."
 
@@ -4480,6 +4499,9 @@ msgstr "Cancel"
 msgid "Cancel download"
 msgstr "Cancel download"
 
+msgid "Cancel edit"
+msgstr "Cancel edit"
+
 msgid "Cancel edits"
 msgstr "Cancel edits"
 
@@ -4577,6 +4599,9 @@ msgstr "Certificate Error"
 
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
+
+msgid "Change account"
+msgstr "Change account"
 
 msgid "Change automatic deletion to {duration}?"
 msgstr "Change automatic deletion to {duration}?"
@@ -5044,6 +5069,9 @@ msgstr "Clear list"
 msgid "Clear notice preview"
 msgstr "Clear notice preview"
 
+msgid "Clear queued messages?"
+msgstr "Clear queued messages?"
+
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -5339,6 +5367,9 @@ msgstr "Cloud environments are not included in your plan."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud GB-hours per seat each month"
 
@@ -5350,6 +5381,15 @@ msgstr "Cloud not ready"
 
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
+
+msgid "Cloud settings"
+msgstr "Cloud settings"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cloud settings: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cloud settings: branch {branch}, size {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
@@ -5408,6 +5448,9 @@ msgstr "Cloud workspaces are not enabled for {account}. They come with every pai
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud workspaces are not included in your plan."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Cloud workspaces can no longer use it to run {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
@@ -6482,8 +6525,8 @@ msgstr "Could not load billing."
 msgid "Could not load branches"
 msgstr "Could not load branches"
 
-msgid "Could not load chats"
-msgstr "Could not load chats"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Could not load chats from {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Could not load environments"
@@ -6496,6 +6539,9 @@ msgstr "Could not load image"
 
 msgid "Could not load invitations."
 msgstr "Could not load invitations."
+
+msgid "Could not load machine sizes"
+msgstr "Could not load machine sizes"
 
 msgid "Could not load members."
 msgstr "Could not load members."
@@ -6514,6 +6560,9 @@ msgstr "Could not load presets from the host"
 
 msgid "Could not load projects"
 msgstr "Could not load projects"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Could not load repositories from GitHub."
 
 msgid "Could not load repositories."
 msgstr "Could not load repositories."
@@ -6593,8 +6642,8 @@ msgstr "Could not reach the host to start the update. Check that it is online an
 msgid "Could not reach the provider. Try again."
 msgstr "Could not reach the provider. Try again."
 
-msgid "Could not reach the server."
-msgstr "Could not reach the server."
+msgid "Could not reach the server. Check your connection."
+msgstr "Could not reach the server. Check your connection."
 
 msgid "Could not reach the workspace host"
 msgstr "Could not reach the workspace host"
@@ -6637,6 +6686,9 @@ msgstr "Could not remove access"
 
 msgid "Could not remove repository"
 msgstr "Could not remove repository"
+
+msgid "Could not remove the account"
+msgstr "Could not remove the account"
 
 msgid "Could not rename the session"
 msgstr "Could not rename the session"
@@ -6770,6 +6822,9 @@ msgstr "Couldn't branch the conversation"
 
 msgid "Couldn't cancel the move"
 msgstr "Couldn't cancel the move"
+
+msgid "Couldn't change machine size"
+msgstr "Couldn't change machine size"
 
 msgid "Couldn't change the group color"
 msgstr "Couldn't change the group color"
@@ -7017,6 +7072,9 @@ msgstr "Couldn't post reply"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Couldn’t publish leaderboard usage. We’ll retry automatically."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Couldn't put workspace to sleep"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Couldn't reach {vendor}. Check your internet connection and try again."
 
@@ -7064,6 +7122,9 @@ msgstr "Couldn't restart the host service"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Couldn't restart the workspace: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Couldn't restart workspace"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Couldn't restore \"{projectName}\""
@@ -9158,6 +9219,9 @@ msgstr "Everything in Ultra plus custom cloud GB-hours, SSO & SAML, SCIM provisi
 msgid "Everything moved."
 msgstr "Everything moved."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Everything we built on top of the primitives — Paradev originals, the"
 
@@ -10140,6 +10204,9 @@ msgstr "Folder links"
 msgid "Folder view"
 msgstr "Folder view"
 
+msgid "Folders can't be opened here."
+msgstr "Folders can't be opened here."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 
@@ -10341,6 +10408,9 @@ msgstr "Frequently<0/>asked questions"
 
 msgid "From"
 msgstr "From"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "From {baseBranch}: what do you want to do?"
 
 msgid "from {parentName}"
 msgstr "from {parentName}"
@@ -12950,6 +13020,9 @@ msgstr "Low"
 msgid "Low severity"
 msgstr "Low severity"
 
+msgid "Machine"
+msgstr "Machine"
+
 msgid "Machine resources"
 msgstr "Machine resources"
 
@@ -13070,8 +13143,14 @@ msgstr "Managed agent accounts in Orca. Sign in to each agent again"
 msgid "Manual"
 msgstr "Manual"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Manual mode is on. Sign it in with your script, then continue."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Manual mode is on. Sign it in with your script."
 
 msgid "Manual order"
 msgstr "Manual order"
@@ -14275,9 +14354,6 @@ msgstr "No emoji found"
 msgid "No environment variables yet"
 msgstr "No environment variables yet"
 
-msgid "No environments available"
-msgstr "No environments available"
-
 msgid "No environments found."
 msgstr "No environments found."
 
@@ -14959,8 +15035,8 @@ msgstr "Nothing here."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Nothing installed yet. Start the agent later or write the install script."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Nothing is running. Archive it and create a new one."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Nothing is running. Try again, or archive it."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Nothing lives at {pathname}."
@@ -17463,9 +17539,15 @@ msgstr "Pushing..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 
+msgid "Put to sleep"
+msgstr "Put to sleep"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Put workspace to sleep"
+
+msgid "Put workspace to sleep?"
+msgstr "Put workspace to sleep?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18265,6 +18347,9 @@ msgstr "remove the agent"
 
 msgid "remove the PR link"
 msgstr "remove the PR link"
+
+msgid "Remove this account?"
+msgstr "Remove this account?"
 
 msgid "Remove trigger"
 msgstr "Remove trigger"
@@ -19278,6 +19363,9 @@ msgstr "Running coding agents in parallel"
 msgid "Running now"
 msgstr "Running now"
 
+msgid "Running tasks"
+msgstr "Running tasks"
+
 msgid "Running…"
 msgstr "Running…"
 
@@ -19358,6 +19446,9 @@ msgstr "Save as view"
 
 msgid "Save checkpoint"
 msgstr "Save checkpoint"
+
+msgid "Save edit"
+msgstr "Save edit"
 
 msgid "Save edits"
 msgstr "Save edits"
@@ -19916,6 +20007,9 @@ msgstr "Select an organization"
 msgid "Select at least one repository"
 msgstr "Select at least one repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+
 msgid "Select base branch…"
 msgstr "Select base branch…"
 
@@ -19996,6 +20090,9 @@ msgstr "Select teams"
 
 msgid "Select terminal script directory"
 msgstr "Select terminal script directory"
+
+msgid "Select text"
+msgstr "Select text"
 
 msgid "Select worktree location"
 msgstr "Select worktree location"
@@ -22323,11 +22420,17 @@ msgstr "The 2026 bet"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "The account each agent uses when it runs in the cloud."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "The accounts your cloud workspaces use"
+
 msgid "the active organization"
 msgstr "the active organization"
 
 msgid "The address is unreachable"
 msgstr "The address is unreachable"
+
+msgid "The agent already has this message."
+msgstr "The agent already has this message."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "The agent clicks and types in the same pane to test the change. You watch it happen."
@@ -22364,6 +22467,9 @@ msgstr "The agent uses its skills and tools. The issue lands in Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "The agent watching the page reads each comment. It updates the page and replies in the thread."
+
+msgid "The agent will not get them."
+msgstr "The agent will not get them."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
@@ -22407,6 +22513,9 @@ msgstr "The chat stays as it is. Files edited since this turn, by anyone, are le
 msgid "the cloud"
 msgstr "the cloud"
 
+msgid "The cloud machine could not be created."
+msgstr "The cloud machine could not be created."
+
 msgid "The cloud workspace could not start"
 msgstr "The cloud workspace could not start"
 
@@ -22415,6 +22524,9 @@ msgstr "The cloud workspace is not running. Start it, then try again."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "The cloud workspace should have started but didn't answer in time. The next run tries again."
+
+msgid "The code expired. Start again."
+msgstr "The code expired. Start again."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
@@ -22618,6 +22730,15 @@ msgstr "The local host service isn't running, so nothing on this device can serv
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "The local host service just came up. Reconnecting to it now."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "The machine ran out of memory and stopped answering."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "The machine started, but the workspace did not answer in time."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "The majority of merged agent PRs need review only, with zero human edits."
 
@@ -22701,6 +22822,9 @@ msgstr "The Paradev GitHub app can see only 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "The Paradev GitHub app cannot see any repositories yet."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "The Paradev GitHub app could not read your repositories."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
@@ -22833,11 +22957,11 @@ msgstr "The workspace could not be created."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "The workspace creator needs to sign in under Settings → Agents."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "The workspace creator needs to sign in under Settings → Agents. Then continue here."
 
 msgid "The workspace did not become ready."
 msgstr "The workspace did not become ready."
@@ -22850,6 +22974,9 @@ msgstr "The workspace may still have been created. This screen opens it if it ap
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "The workspace started while it was being saved. Try again."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
@@ -23432,6 +23559,12 @@ msgstr "This workspace moved"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "This workspace runs on your agent account. Sign in again."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "This workspace runs on your agent account. Sign in, then continue."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "This workspace's files could not be kept, so it can't start again."
@@ -24342,6 +24475,9 @@ msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Updating task"
 
+msgid "Updating the workspace…"
+msgstr "Updating the workspace…"
+
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "Updating to {0}"
@@ -24785,6 +24921,9 @@ msgstr "Wait for the limit to reset, or switch account"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Wait for workspace setup before starting agents"
+
+msgid "Wait until the chat has loaded."
+msgstr "Wait until the chat has loaded."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
@@ -25614,6 +25753,9 @@ msgstr "You are offline"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "You are signed in as {email}. This account is not a member of the organization this link is for."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "You are signed in, but the workspace did not get the new sign-in."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 
@@ -25833,6 +25975,9 @@ msgstr "Your chat history stays. Only the agent restarts."
 msgid "Your cloud usage"
 msgstr "Your cloud usage"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Your cloud workspaces will no longer be able to reach this host."
 
@@ -25932,6 +26077,12 @@ msgstr "Your running app, in a browser your agents can drive."
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Your sign-in couldn't be refreshed. Check your connection, then try again."
+
+msgid "Your sign-in is up to date."
+msgstr "Your sign-in is up to date."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Your sign-in is up to date. Continue to use it."
 
 msgid "Your signed-in session"
 msgstr "Your signed-in session"

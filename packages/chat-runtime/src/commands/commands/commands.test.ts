@@ -345,6 +345,26 @@ describe("chat commands", () => {
 		expect(sessionsTitled(rows, "")).toHaveLength(4);
 	});
 
+	test("lists a live chat waiting only for an optional answer as idle without changing its journal status", async () => {
+		const { harnesses } = fakeHarnessRegistry({
+			turns: [],
+			start: [
+				{
+					kind: "session",
+					session: { status: "awaiting_input", awaitingOptionalInput: true },
+				},
+			],
+		});
+		const runtime = createTestRuntime({ harnesses });
+		const { sessionId } = createSession(runtime);
+		await waitFor(
+			() => runtime.sessions.get(sessionId)?.status === "awaiting_input",
+		);
+		expect(runtime.commands.listSessions({})[0]?.status).toBe("idle");
+		expect(runtime.sessions.get(sessionId)?.status).toBe("awaiting_input");
+		await runtime.dispose();
+	});
+
 	test("listSessions reports which sessions are live and their terminal", async () => {
 		const { runtime } = newRuntime();
 		const withTerminal = runtime.commands.createSession({

@@ -388,6 +388,8 @@ export const cloudWorkspaceRouter = {
 				organizationId: z.string().uuid(),
 				repositoryId: z.string().uuid(),
 				query: z.string().max(200).optional(),
+				/** Fail when GitHub cannot be read. Released mobile builds omit it and need the default branch. */
+				checkAccess: z.boolean().optional(),
 			}),
 		)
 		.query(async ({ ctx, input }) => {
@@ -397,8 +399,16 @@ export const cloudWorkspaceRouter = {
 				organizationId: input.organizationId,
 				repositoryIds: [input.repositoryId],
 			}).catch(() => []);
-			if (!repo) return { defaultBranch: null, items: [] };
-			return listRemoteBranches(repo, input.query);
+			const page = repo ? await listRemoteBranches(repo, input.query) : null;
+			if (page) return page;
+			if (input.checkAccess) {
+				throw userError({
+					code: "BAD_GATEWAY",
+					message: "The Paradev GitHub app could not read your repositories.",
+					i18nKey: "serverError.integration.githubRepositoriesUnavailable",
+				});
+			}
+			return { defaultBranch: repo?.defaultBranch ?? null, items: [] };
 		}),
 
 	/** See {@link startCloudWorkspace}. */

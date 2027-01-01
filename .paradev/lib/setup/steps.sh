@@ -862,6 +862,26 @@ step_validate_env() {
   return 0
 }
 
+step_drop_unreadable_jwks() {
+  echo "🔑 Removing signing keys this workspace cannot decrypt..."
+
+  if ! (
+    current_neon_api_key="${NEON_API_KEY:-}"
+    set -a
+    . ./.env
+    # .env keeps the key from the first boot, which can be revoked since.
+    [ -z "$current_neon_api_key" ] || NEON_API_KEY="$current_neon_api_key"
+    set +a
+    NODE_ENV=development bun run db:drop-unreadable-jwks
+  ); then
+    error "Could not remove the inherited signing keys; sessions on the local API will return 500"
+    return 1
+  fi
+
+  success "Signing keys match this workspace's BETTER_AUTH_SECRET"
+  return 0
+}
+
 # A no-op anywhere this machine has never signed into desktop — see
 # packages/auth/src/seed-local-mobile-token.ts. Never worth failing setup over.
 step_seed_local_mobile_token() {

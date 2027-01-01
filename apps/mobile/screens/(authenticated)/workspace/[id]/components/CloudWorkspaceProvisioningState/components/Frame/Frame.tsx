@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,11 @@ export function Frame({
 	children: ReactNode;
 }) {
 	return (
-		<View className="flex-1 items-center justify-center px-8">
+		<ScrollView
+			alwaysBounceVertical={false}
+			className="flex-1"
+			contentContainerClassName="grow items-center justify-center px-8 py-6"
+		>
 			<View className="w-full max-w-md items-center gap-5">
 				<Icon
 					as={icon}
@@ -23,6 +27,6 @@ export function Frame({
 				/>
 				{children}
 			</View>
-		</View>
+		</ScrollView>
 	);
 }

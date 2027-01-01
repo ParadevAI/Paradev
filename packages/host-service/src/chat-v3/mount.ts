@@ -239,6 +239,7 @@ export function createChatV3Mount(options: {
 			observer,
 			checkpoints: createGitCheckpoints(),
 			onSessionChanged: options.onSessionChanged,
+			onSessionClosed: options.agents?.closed,
 			onAppend: options.onAppend,
 		});
 		return built;
@@ -259,6 +260,7 @@ export function createChatV3Mount(options: {
 				: null),
 		closeScope: async (scopeId) => {
 			await built?.commands.closeScope(scopeId);
+			options.agents?.scopeClosed(scopeId);
 		},
 		resumeAfterUpdate: () => {
 			const update = resumeUnfinishedChats({

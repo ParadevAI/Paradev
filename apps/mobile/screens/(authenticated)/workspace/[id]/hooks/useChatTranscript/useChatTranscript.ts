@@ -2,6 +2,7 @@ import {
 	displayText,
 	type OutboxEntry,
 	type SessionSnapshot,
+	type TurnGroup,
 } from "@superset/chat/core";
 import { type RequestItemBodies, useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
@@ -12,7 +13,6 @@ import {
 	chatRows,
 	groupActivity,
 	groupPositions,
-	lastReplyKeys,
 } from "../../utils/chatRows";
 import { type TextRow, withRowText } from "./utils/withRowText";
 
@@ -31,9 +31,9 @@ function activityTexts(
 }
 
 export interface ChatTranscript {
+	groups: TurnGroup[];
 	textRows: TextRow[];
 	positions: ReturnType<typeof groupPositions>;
-	replyEnds: Set<string>;
 	openActivity: (key: string) => void;
 }
 
@@ -41,12 +41,14 @@ export function useChatTranscript(
 	snapshot: SessionSnapshot,
 	outbox: readonly OutboxEntry[],
 	workspaceId: string,
+	live: boolean,
 	requestItemBodies: RequestItemBodies | null = null,
 ): ChatTranscript {
 	const groups = useTimeline(snapshot);
+	const awaitingBackground = snapshot.session?.awaitingBackground === true;
 	const rows = useMemo(
-		() => groupActivity(chatRows(groups, outbox)),
-		[groups, outbox],
+		() => groupActivity(chatRows(groups, outbox, { awaitingBackground, live })),
+		[groups, outbox, awaitingBackground, live],
 	);
 	const [textRowCache] = useState(() => new WeakMap<ChatRow, TextRow>());
 	const textRows = useMemo(
@@ -63,7 +65,6 @@ export function useChatTranscript(
 		[rows, snapshot, textRowCache],
 	);
 	const positions = useMemo(() => groupPositions(rows), [rows]);
-	const replyEnds = useMemo(() => lastReplyKeys(rows), [rows]);
 
 	const router = useRouter();
 	const latest = useRef({ rows, snapshot, requestItemBodies });
@@ -95,5 +96,5 @@ export function useChatTranscript(
 			.publish(row.rows, activityTexts(row.rows, snapshot), requestItemBodies);
 	}, [openActivityKey, rows, snapshot, requestItemBodies]);
 
-	return { textRows, positions, replyEnds, openActivity };
+	return { groups, textRows, positions, openActivity };
 }

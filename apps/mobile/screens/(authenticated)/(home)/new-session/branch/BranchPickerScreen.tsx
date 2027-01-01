@@ -1,24 +1,18 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
-import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useTheme } from "@/hooks/useTheme";
-import {
-	getHostServiceClientByUrl,
-	hostServiceUrl,
-} from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
-import { queryAnswer } from "@/lib/query";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
+import { useBranchOptions } from "./hooks/useBranchOptions";
 
 function BranchRow({
 	name,
@@ -59,69 +53,44 @@ export function BranchPickerScreen() {
 	const params = useLocalSearchParams<{
 		projectId?: string;
 		machineId?: string;
+		repositoryId?: string;
+		defaultBranch?: string;
 	}>();
 	const baseBranch = useNewSessionPreferencesStore((state) => state.baseBranch);
 	const setBaseBranch = useNewSessionPreferencesStore(
 		(state) => state.setBaseBranch,
 	);
 
-	const { query: hostsQuery } = useOrgHosts();
-	const host = params.machineId
-		? (hostsQuery.data?.find((entry) => entry.machineId === params.machineId) ??
-			null)
-		: null;
-	const hostUrl = host
-		? hostServiceUrl(host.organizationId, host.machineId)
-		: null;
-	const projectId = params.projectId || null;
-
+	const isCloud = !!params.repositoryId;
 	const trimmedQuery = query.trim();
-	const branchesQuery = useQuery({
-		queryKey: ["host-service", "branches", hostUrl, projectId, trimmedQuery],
-		enabled: projectId !== null && !!hostUrl,
-		placeholderData: (previous) => previous,
-		networkMode: "always" as const,
-		queryFn: async (): Promise<{
-			defaultBranch: string | null;
-			items: Array<{ name: string }>;
-		} | null> => {
-			if (!projectId || !hostUrl) return null;
-			return getHostServiceClientByUrl(
-				hostUrl,
-			).workspaceCreation.searchBranches.query({
-				projectId,
-				query: trimmedQuery || undefined,
-				limit: 50,
-				refresh: trimmedQuery === "",
-			});
-		},
+	const { defaultBranch, branches, answer, retry } = useBranchOptions({
+		repositoryId: params.repositoryId || null,
+		repositoryDefault: params.defaultBranch || null,
+		projectId: params.projectId || null,
+		machineId: params.machineId || null,
+		query: trimmedQuery,
 	});
-
-	const { data } = branchesQuery;
-	const answer = queryAnswer([hostsQuery, branchesQuery]);
-	const defaultBranch = data?.defaultBranch ?? null;
-	const branches = useMemo(
-		() => (data?.items ?? []).filter((branch) => branch.name !== defaultBranch),
-		[data, defaultBranch],
-	);
 
 	const selectAndClose = (branch: string | null) => {
 		setBaseBranch(branch);
 		posthog.capture("new_session_branch_selected", {
-			is_default_branch: branch === null || branch === defaultBranch,
+			is_default_branch: branch === null,
 		});
 		router.back();
 	};
 
 	return (
 		<>
-			<HeaderToolbar placement="left">
-				<HeaderToolbar.Button
-					icon="close"
-					accessibilityLabel={t({ message: "Close" })}
-					onPress={() => router.back()}
-				/>
-			</HeaderToolbar>
+			{/* A cloud session opens this from the cloud settings sheet, which has a back button. */}
+			{isCloud ? null : (
+				<HeaderToolbar placement="left">
+					<HeaderToolbar.Button
+						icon="close"
+						accessibilityLabel={t({ message: "Close" })}
+						onPress={() => router.back()}
+					/>
+				</HeaderToolbar>
+			)}
 			{/* The formSheet's content wrapper special-cases its direct subviews:
 			    it expects [header, ScrollView] and sizes the ScrollView to the
 			    remainder (react-native-screens RNSScreenContentWrapper). Any
@@ -173,17 +142,17 @@ export function BranchPickerScreen() {
 						className="pb-1 pt-3 text-sm font-semibold"
 						style={{ color: theme.mutedForeground }}
 					>
-						{trimmedQuery
+						{trimmedQuery || isCloud
 							? t({ message: "Branches" })
 							: t({ message: "Recents" })}
 					</Text>
 				) : null}
 				{branches.map((branch) => (
 					<BranchRow
-						key={branch.name}
-						name={branch.name}
-						isSelected={baseBranch === branch.name}
-						onPress={() => selectAndClose(branch.name)}
+						key={branch}
+						name={branch}
+						isSelected={baseBranch === branch}
+						onPress={() => selectAndClose(branch)}
 					/>
 				))}
 				{answer === "loading" ? (
@@ -194,11 +163,7 @@ export function BranchPickerScreen() {
 				{answer === "failed" ? (
 					<LoadFailedNotice
 						message={t({ message: "Could not load branches" })}
-						onRetry={() =>
-							void (
-								hostsQuery.isLoadingError ? hostsQuery : branchesQuery
-							).refetch()
-						}
+						onRetry={retry}
 					/>
 				) : null}
 				{answer === "answered" && !defaultBranch && branches.length === 0 ? (
