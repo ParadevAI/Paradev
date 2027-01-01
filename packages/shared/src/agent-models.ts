@@ -232,6 +232,8 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		models: [
 			{ id: "grok-5-beta", label: "Grok 5 Beta" },
 			{ id: "grok-4.7", label: "Grok 4.7" },
+			{ id: "grok-4.6", label: "Grok 4.6" },
+			{ id: "grok-4.5", label: "Grok 4.5" },
 		],
 	},
 	{
@@ -637,8 +639,6 @@ const AGY_EFFORT_MODELS = [
 	"gemini-3.8-flash",
 ] as const;
 
-const GROK_EFFORT_MODELS = ["grok-5-beta", "grok-4.7"] as const;
-
 const PI_THINKING_LEVELS: AgentModelOption[] = [
 	{ id: "off", label: "Off" },
 	{ id: "minimal", label: "Minimal" },
@@ -762,10 +762,10 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 		requiresModel: true,
 		// Grok Build 2.0.31 rejects max unless the account's model lists it.
 		efforts: [
-			{ id: "low", label: "Low", models: GROK_EFFORT_MODELS },
-			{ id: "medium", label: "Medium", models: GROK_EFFORT_MODELS },
-			{ id: "high", label: "High", models: GROK_EFFORT_MODELS },
-			{ id: "xhigh", label: "xHigh", models: ["grok-4.7"] },
+			{ id: "low", label: "Low" },
+			{ id: "medium", label: "Medium" },
+			{ id: "high", label: "High" },
+			{ id: "xhigh", label: "xHigh", models: ["grok-4.7", "grok-4.6"] },
 		],
 	},
 	{

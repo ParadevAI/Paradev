@@ -358,18 +358,23 @@ describe("buildTerminalAgentLaunch", () => {
 		expect(launch.fullCommand).toBe("grok --always-approve hello");
 	});
 
-	it("launches Grok 5 Beta with the selected effort and the prompt last", () => {
+	it.each([
+		["grok-5-beta", "medium"],
+		["grok-4.7", "xhigh"],
+		["grok-4.6", "xhigh"],
+		["grok-4.5", "medium"],
+	])("launches %s with the selected effort and the prompt last", (model, effort) => {
 		const db = createTestDb();
 		ensurePresetRow(db, "grok");
 		const launch = buildTerminalAgentLaunch(db, {
 			workspaceId: "workspace",
 			agent: "grok",
 			prompt: "read this",
-			model: "grok-5-beta",
-			effort: "medium",
+			model,
+			effort,
 		});
 		expect(launch.fullCommand).toBe(
-			"grok --always-approve --model grok-5-beta --effort medium 'read this'",
+			`grok --always-approve --model ${model} --effort ${effort} 'read this'`,
 		);
 	});
 

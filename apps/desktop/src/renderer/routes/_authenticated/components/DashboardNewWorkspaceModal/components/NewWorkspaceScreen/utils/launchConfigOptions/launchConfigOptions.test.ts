@@ -14,6 +14,8 @@ describe("launchConfigOptions", () => {
 	test.each([
 		["grok-5-beta", "Grok 5 Beta", "medium"],
 		["grok-4.7", "Grok 4.7", "xhigh"],
+		["grok-4.6", "Grok 4.6", "xhigh"],
+		["grok-4.5", "Grok 4.5", "medium"],
 	])("the %s picker and launch use the same model and effort", (id, label, level) => {
 		const selection = resolveLaunchSelection({
 			presetId: "grok",

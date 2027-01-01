@@ -837,7 +837,7 @@ describe("resolveModel", () => {
 });
 
 describe("resolveLaunchSelection", () => {
-	it("offers Grok 4.7 and 5 Beta offline and leaves Auto to the CLI", () => {
+	it("offers Grok 4.x and 5 Beta offline and leaves Auto to the CLI", () => {
 		const selection = resolveLaunchSelection({ presetId: "grok", saved: {} });
 		expect(selection.model).toEqual({ id: "default", label: "Auto" });
 		expect(selection.launchModel).toBeNull();
@@ -846,6 +846,8 @@ describe("resolveLaunchSelection", () => {
 			{ id: "default", label: "Auto" },
 			{ id: "grok-5-beta", label: "Grok 5 Beta" },
 			{ id: "grok-4.7", label: "Grok 4.7" },
+			{ id: "grok-4.6", label: "Grok 4.6" },
+			{ id: "grok-4.5", label: "Grok 4.5" },
 		]);
 	});
 
@@ -872,6 +874,20 @@ describe("resolveLaunchSelection", () => {
 			"high",
 			"xhigh",
 		]);
+	});
+
+	it("drops xHigh when switching from Grok 4.6 to 4.5", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: "grok-4.5", effort: "xhigh" },
+		});
+		expect(selection.efforts.map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(selection.launchModel).toBe("grok-4.5");
+		expect(selection.launchEffort).toBe("high");
 	});
 
 	it("offers only Auto when Grok reports no named models", () => {

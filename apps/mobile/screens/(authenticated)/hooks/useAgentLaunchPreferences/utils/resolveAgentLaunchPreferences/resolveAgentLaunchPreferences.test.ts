@@ -34,6 +34,8 @@ test("Grok Auto does not send a literal model or effort to a new session", () =>
 test.each([
 	["grok-5-beta", "Grok 5 Beta", "high"],
 	["grok-4.7", "Grok 4.7", "xhigh"],
+	["grok-4.6", "Grok 4.6", "xhigh"],
+	["grok-4.5", "Grok 4.5", "medium"],
 ])("the remembered %s pick launches in chat and terminal", (id, label, effort) => {
 	const launch = resolveAgentLaunchPreferences({
 		presetId: "grok",
