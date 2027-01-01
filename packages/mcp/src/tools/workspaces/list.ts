@@ -2,9 +2,12 @@ import { lastAgentMessageAt } from "@superset/shared/cloud-workspace-groups";
 import { getWorkspaceActivityTime } from "@superset/shared/workspace-activity";
 import { defineOperation } from "@superset/tools";
 import { workspacesList } from "@superset/tools/operations/workspaces/list";
+import { z } from "zod";
+import type { McpToolContext } from "../../tool-context";
 
 /** Chat hosts cut large tool results, and the workspace board then gets no rows. */
 const DEFAULT_LIMIT = 50;
+const MAX_LIMIT = 100;
 const DESCRIPTION_LENGTH = 500;
 
 type Workspace = Awaited<ReturnType<typeof workspacesList.run>>[number];
@@ -43,23 +46,54 @@ function toListedRow(workspace: Workspace) {
 
 export const mcpWorkspacesList = defineOperation({
 	...workspacesList,
-	description: `${workspacesList.description} They also cut the description at ${DESCRIPTION_LENGTH} characters; workspaces_get returns all of it. Rows come most recently active first, ${DEFAULT_LIMIT} by default; when there are more, \`total\` says how many.`,
+	description: `List workspaces, most recently active first. Without hostId, the cloud workspaces the user created, with their status ('provisioning', 'awake', 'asleep', 'failed'; an asleep one wakes when used) — use it to watch one created by workspaces_create reach 'awake'. Pass scope "all" for every cloud workspace in the organization that the user can see. With hostId, the workspaces on that host (see hosts_list), including the host-served projectName and tags; use this to find a workspace ID for automations_create's v2WorkspaceId. \`search\` matches name or branch; \`project\` and \`tag\` filter a host's workspaces only. \`archived\` lists archived workspaces instead, which workspaces_unarchive restores. When rows are left out, \`note\` says how to get them. Cloud rows leave out the launch prompt and cut the description at ${DESCRIPTION_LENGTH} characters; workspaces_get returns all of it.`,
 	input: workspacesList.input.extend({
+		scope: z
+			.enum(["mine", "all"])
+			.optional()
+			.describe(
+				"`mine` for the workspaces the user created (default for cloud workspaces), `all` for every one the user can see (default with hostId).",
+			),
 		limit: workspacesList.input.shape.limit.describe(
-			`Return at most this many rows, after the filters. Default ${DEFAULT_LIMIT}.`,
+			`Return at most this many rows, after the filters. Default ${DEFAULT_LIMIT}, and never more than ${MAX_LIMIT}.`,
 		),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe("Skip this many rows, to get the ones after an earlier call."),
 	}),
-	async run({ limit = DEFAULT_LIMIT, ...filters }, ctx) {
-		const workspaces: Workspace[] = await workspacesList.run(filters, ctx);
-		const result = workspaces
+	async run(
+		{ scope, limit = DEFAULT_LIMIT, offset = 0, ...filters },
+		ctx: McpToolContext,
+	) {
+		const visible: Workspace[] = await workspacesList.run(filters, ctx);
+		const listedScope = scope ?? (filters.hostId ? "all" : "mine");
+		const inScope =
+			listedScope === "mine"
+				? visible.filter(
+						(workspace) => workspace.createdByUserId === ctx.userId,
+					)
+				: visible;
+		const end = offset + Math.min(limit, MAX_LIMIT);
+		const result = inScope
 			.sort((a, b) => lastActiveAt(b) - lastActiveAt(a))
-			.slice(0, limit)
+			.slice(offset, end)
 			.map(toListedRow);
-		if (result.length === workspaces.length) return result;
-		return {
-			total: workspaces.length,
-			note: `These are the ${result.length} most recently active of ${workspaces.length} workspaces. Use search to find another one, or a higher limit if the user needs more.`,
-			result,
-		};
+		if (result.length === visible.length) return result;
+
+		const total = inScope.length;
+		const notCreatedByUser = visible.length - total;
+		const note = [
+			`${result.length} of ${total} workspaces.`,
+			end < total &&
+				`Pass offset ${end} for the next ones, or search by name or branch.`,
+			notCreatedByUser > 0 &&
+				`This leaves out ${notCreatedByUser} that the user did not create; scope "all" includes them.`,
+		]
+			.filter(Boolean)
+			.join(" ");
+		return { total, note, result };
 	},
 });
