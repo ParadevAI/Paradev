@@ -210,6 +210,7 @@ export type ComposerBodyProps = Required<
 		| "onStop"
 		| "stopOnEscape"
 		| "steerByDefault"
+		| "queueOnly"
 		| "onEmptyModifierSubmit"
 		| "onAttachmentClick"
 		| "chipForPaste"
@@ -277,6 +278,7 @@ export function ComposerBody({
 	onStop,
 	stopOnEscape = true,
 	steerByDefault = false,
+	queueOnly = false,
 	onEmptyModifierSubmit,
 	onAttachmentClick,
 	chipForPaste,
@@ -1390,16 +1392,18 @@ export function ComposerBody({
 			aria-label={
 				status === "ready"
 					? t({ message: "Send message" })
-					: steerByDefault
+					: steerByDefault && !queueOnly
 						? t({ message: "Steer message" })
 						: t({ message: "Queue message" })
 			}
 			title={
 				!dictating &&
 				((status === "streaming" && onStop) || status === "background")
-					? steerByDefault
-						? t({ message: "Steer the running turn; ⌘↩ to queue" })
-						: t({ message: "Queue; ⌘↩ to steer the running turn" })
+					? queueOnly
+						? t({ message: "Queue message" })
+						: steerByDefault
+							? t({ message: "Steer the running turn; ⌘↩ to queue" })
+							: t({ message: "Queue; ⌘↩ to steer the running turn" })
 					: undefined
 			}
 			disabled={sendBlocked}

@@ -253,6 +253,11 @@ export function isBlockingApproval(approval: ApprovalRequest): boolean {
 	return approval.form?.nonBlocking !== true;
 }
 
+/** The agent wants to run a tool, as opposed to asking the user something. */
+export function isToolApproval(approval: ApprovalRequest): boolean {
+	return !approval.form && !approval.link;
+}
+
 export function isPendingApproval(
 	item: Item,
 ): item is ApprovalRequest & { status: "pending" } {

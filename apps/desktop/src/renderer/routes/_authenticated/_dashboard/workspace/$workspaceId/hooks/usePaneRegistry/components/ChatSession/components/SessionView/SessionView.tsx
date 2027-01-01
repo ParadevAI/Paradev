@@ -6,6 +6,7 @@ import {
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
 	isBlockingApproval,
+	isToolApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
@@ -554,6 +555,9 @@ export function SessionView({
 	);
 	const softSteer = useChatSendMode() === "steer";
 	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
+	const toolApprovalWaits = sendApprovals.some(
+		(approval) => !approval.parentItemId && isToolApproval(approval),
+	);
 	const onSend = useMainSend({
 		approvals: sendApprovals,
 		holdPrompt,
@@ -1046,6 +1050,7 @@ export function SessionView({
 					escapeGoesBack={focusedSubagentId !== null}
 					onEnterDrawer={enterDrawer}
 					onSteerQueued={subagent.target ? undefined : steerFirstQueued}
+					queueOnly={subagent.target ? false : toolApprovalWaits}
 					onSend={subagent.onSend}
 					target={subagent.target}
 					onDraftBlocked={subagent.target ? onSubagentDraftBlocked : undefined}

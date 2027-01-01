@@ -56,6 +56,7 @@ export function PromptInput({
 	onStop,
 	stopOnEscape = true,
 	steerByDefault = false,
+	queueOnly = false,
 	onEmptyModifierSubmit,
 	allowEmptySubmit = false,
 	disabled = false,
@@ -98,6 +99,7 @@ export function PromptInput({
 						onStop={onStop}
 						stopOnEscape={stopOnEscape}
 						steerByDefault={steerByDefault}
+						queueOnly={queueOnly}
 						onEmptyModifierSubmit={onEmptyModifierSubmit}
 						allowEmptySubmit={allowEmptySubmit}
 						disabled={disabled}

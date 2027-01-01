@@ -1,5 +1,6 @@
 import {
 	composerApprovals,
+	isToolApproval,
 	type PromptSteer,
 	promptSteer,
 } from "@superset/chat/core";
@@ -55,6 +56,9 @@ export function useMainSend({
 				return respondToApproval(answer.id, answer.decision).catch(() =>
 					onAnswerFailed(draft),
 				);
+			}
+			if (blocking.some(isToolApproval)) {
+				return sendPrompt(content, undefined, draft);
 			}
 			for (const approval of blocking) {
 				void respondToApproval(approval.id, { type: "cancel" });

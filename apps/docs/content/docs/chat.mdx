@@ -63,12 +63,14 @@ Click the microphone in the composer to record a prompt. This also works in the 
 
 ## Send While the Agent Works
 
-A message sent during a turn follows **Settings → Behavior → Follow-up messages**:
+A message sent during a turn follows **Settings → General → Follow-up messages**:
 
 - **Steer** (default): the message joins the turn in progress. If the agent can't take it, it is queued.
 - **Queue**: the message waits for the turn to end.
 
 **⌘↵** (Ctrl+↵ on Windows and Linux) does the opposite for one message. On an empty composer, it steers the first queued message. The setting is per account, so mobile follows it too.
+
+On desktop, a message sent while a file or command approval waits is queued under both settings. The approval stays open, and the message sends when the turn ends. A message sent while the agent asks a question answers the question.
 
 Queued messages show above the composer. **Steer** on a queued message sends it now: into the turn if the agent can take it, otherwise after stopping the agent.
 
