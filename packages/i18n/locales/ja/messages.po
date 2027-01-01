@@ -2492,11 +2492,11 @@ msgstr "テストのない危険なコードにテストを追加…"
 msgid "Add tests where they're missing"
 msgstr "テストが不足している箇所に追加"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "/{commandName} の質問をメッセージに戻しますか？"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation のプロンプトをメッセージに戻しますか？"
+
+msgid "Add the /btw question back to your message?"
+msgstr "/btw の質問をメッセージに戻しますか？"
 
 msgid "Add this label"
 msgstr "このラベルを追加"
@@ -3546,12 +3546,6 @@ msgstr "メンバーにこのチャンネルへの追加を依頼してくださ
 
 msgid "Ask a quick question"
 msgstr "ちょっとした質問をする"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "「{mainTitle}」について質問"
-
-msgid "Ask about the main chat"
-msgstr "メインのチャットについて質問"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "エージェントにデザインドキュメントやレポートを頼みます。ページを作って公開します。"
@@ -23174,9 +23168,6 @@ msgstr "このチャットは空です。"
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "このチャットは長いため、最新の部分だけを表示しています。ワークスペースが起動するとすべて開きます。"
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "このチャットはまだ実行されていません。開いてからもう一度お試しください。"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"

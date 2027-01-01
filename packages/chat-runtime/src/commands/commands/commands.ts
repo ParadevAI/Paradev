@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
-	askOnlyModeId,
 	type ChatSelections,
 	continuePrompt,
 	deriveQueuedPrompts,
@@ -11,7 +10,6 @@ import {
 	isContinuePrompt,
 	isStartingMode,
 	outlineSnapshot,
-	promptCount,
 	reduceMany,
 	SELECTION_CATEGORIES,
 	type SelectionCategory,
@@ -45,7 +43,6 @@ import type {
 	ResumeQueueInput,
 	SetConfigOptionInput,
 	SetModeInput,
-	SideChat,
 	SteerSubagentInput,
 	StopBackgroundTaskInput,
 	Turn,
@@ -275,9 +272,6 @@ export type DiscoverSessionsCommandInput = z.input<
 	typeof discoverSessionsCommandSchema
 >;
 
-/** `modeId` is the mode a side chat started in. */
-export type ForkSessionResult = CreateSessionResult & { modeId?: string };
-
 export type CreateSessionResult = {
 	sessionId: string;
 	epoch: string;
@@ -362,7 +356,7 @@ export type ChatCommands = {
 	relaunchSession(sessionId: string, accountKey?: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
-	): Promise<ForkSessionResult | null>;
+	): Promise<CreateSessionResult | null>;
 	rewindSession(input: RewindSessionCommandInput): Promise<CreateSessionResult>;
 	getSession(input: GetSessionInput): GetSessionResult;
 	getTurnChanges(
@@ -740,27 +734,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
-	const withCopied = (sideChat: SideChat, sessionId: string): SideChat => {
-		const replay = replaySession(sessionId);
-		const copied = replay.ok ? promptCount(deriveTimeline(replay.snapshot)) : 0;
-		return copied > 0 ? { ...sideChat, copiedPrompts: copied } : sideChat;
-	};
-
-	/** A conversation that was opened as a side chat is one each time it is resumed. */
-	const sideChatOf = (
-		input: z.output<typeof createSessionCommandSchema>,
-		replacedRow: ChatSessionRow | null,
-	): SideChat | null =>
-		input.sideChat ??
-		(input.resume
-			? (options.sessions.findByHarnessSession(
-					input.scopeId,
-					input.harness,
-					input.resume.harnessSessionId,
-				)?.sideChat ??
-				(replacedRow?.scopeId === input.scopeId ? replacedRow.sideChat : null))
-			: null);
-
 	/** A chat resumed in place of another takes over the tab that showed it. */
 	const inheritedTerminalId = (
 		input: z.output<typeof createSessionCommandSchema>,
@@ -917,11 +890,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!selections.modeId && parsed.fallbackModeId) {
 					selections.modeId = parsed.fallbackModeId;
 				}
-				const sideChat = sideChatOf(parsed, replacedRow);
-				// Never the remembered mode, which can have more access than the side chat had.
-				if (sideChat)
-					selections.modeId =
-						parsed.modeId ?? continued?.modeId ?? sideChat.modeId;
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const source =
 					replay?.ok &&
@@ -970,7 +938,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								: parsed.resume,
 						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
-						...(sideChat ? { sideChat } : {}),
 					});
 				} catch (error) {
 					options.journal.discard(sessionId);
@@ -1100,12 +1067,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					...(recovering ? { requireHistory: true } : {}),
 				},
 				terminalId: input.terminalId,
-				...(session.sideChat
-					? {
-							sideChat: session.sideChat,
-							modeId: selections.modeId ?? session.sideChat.modeId,
-						}
-					: {}),
 			});
 			if (
 				replay.ok &&
@@ -1405,8 +1366,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		/**
 		 * The new chat's own agent copies the source's session and opens the
-		 * copy. Null when the harness cannot fork, or has no mode for a
-		 * side chat — the caller shows the conversation it already has rather than a dead one.
+		 * copy. Null when the harness cannot fork — the caller shows the
+		 * conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
@@ -1417,17 +1378,13 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (parsed.harness && parsed.harness !== source.harness) return null;
 				const forkFrom = await live.forkSource();
 				if (!forkFrom) return null;
-				const modeId =
-					parsed.sideChat && askOnlyModeId(live.state.availableModes);
-				if (parsed.sideChat && !modeId) return null;
-				const sideChat = modeId ? { ...parsed.sideChat, modeId } : undefined;
 				const created = this.createSession({
 					commandId: randomUUID(),
 					scopeId: source.scopeId,
 					cwd: parsed.cwd,
 					harness: source.harness,
 					...sessionSelections(live.state),
-					...(sideChat ? { sideChat, modeId: sideChat.modeId } : {}),
+					...(parsed.modeId ? { modeId: parsed.modeId } : {}),
 					...(source.agentConfigId
 						? { agentConfigId: source.agentConfigId }
 						: {}),
@@ -1436,14 +1393,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				});
 				const copy = options.live.get(created.sessionId);
 				if (await copy?.whenStarted()) {
-					copy?.settleCopiedItems();
-					if (!modeId) return created;
-					const taken = await copy?.startSelections();
-					if (taken?.modeId === modeId) {
-						if (copy && sideChat)
-							copy.setSideChat(withCopied(sideChat, created.sessionId));
-						return { ...created, modeId };
-					}
+					if (parsed.modeId) await copy?.startSelections();
+					return created;
 				}
 				await discardFailedStart(created.sessionId);
 				throw new Error("Could not branch this conversation");
@@ -1497,7 +1448,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								sourceLive?.state ?? replay.snapshot.session,
 							),
 							...explicitSelections(parsed),
-							...(source.sideChat ? { sideChat: source.sideChat } : {}),
 							terminalId: sourceLive?.terminalId,
 							...(cut && forkFrom && forked
 								? { fork: { harnessSessionId: forkFrom, cut, quiet: true } }
@@ -1520,16 +1470,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					try {
 						const live = options.live.require(created.sessionId);
 						live.seed(before.events);
-						const { sideChat } = live.state;
-						if (sideChat?.copiedPrompts) {
-							const kept = withCopied(sideChat, created.sessionId);
-							live.setSideChat({
-								...sideChat,
-								copiedPrompts:
-									Math.min(sideChat.copiedPrompts, kept.copiedPrompts ?? 0) ||
-									undefined,
-							});
-						}
 						live.prompt(
 							[
 								...(parsed.handoffPrompt && !forked

@@ -1,4 +1,4 @@
-import type { TurnGroup } from "./deriveTimeline";
+import type { TurnGroup } from "@superset/chat/core";
 
 function promptsIn(group: TurnGroup): number {
 	return group.entries.filter(

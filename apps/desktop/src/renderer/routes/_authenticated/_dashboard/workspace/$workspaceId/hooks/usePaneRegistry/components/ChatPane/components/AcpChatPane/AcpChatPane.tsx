@@ -1,11 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { createWhenReachable } from "@superset/chat/client";
 import { acpHarnessForPreset, isUnrestrictedMode } from "@superset/chat/core";
-import {
-	AGENT_DEFAULT_MODE,
-	type SideChat,
-	type UserContent,
-} from "@superset/chat/protocol";
+import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
 import { getAgentModelSupport } from "@superset/shared/agent-models";
@@ -29,6 +25,7 @@ import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useHostChatPresets } from "renderer/hooks/useHostChatSupport";
 import { readPresetChoice } from "renderer/hooks/usePresetChoice";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import {
 	isCodingAgentId,
 	useAgentInstallRunning,
@@ -125,6 +122,7 @@ export function AcpChatPane({
 	getOpenFilePaths,
 	onOpenHistory,
 	onOpenSideChat,
+	sideChat,
 	onNewChat,
 	onModeChange,
 	onSessionCreated,
@@ -143,7 +141,6 @@ export function AcpChatPane({
 	modelId,
 	effortId,
 	modeId,
-	sideChat,
 }: {
 	workspaceId: string;
 	terminalId: string;
@@ -179,6 +176,7 @@ export function AcpChatPane({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onOpenSideChat?: (question: string) => Promise<boolean>;
+	sideChat?: ChatPaneData["sideChat"];
 	/** Opens a fresh chat with this pane's agent, titled with its label. */
 	onNewChat?: (label: string | undefined) => void;
 	onSwitchAgent?: (target: AgentSwitchTarget) => void;
@@ -188,8 +186,6 @@ export function AcpChatPane({
 	modelId?: string;
 	effortId?: string;
 	modeId?: string;
-	/** Set in a side chat: a session started over in this pane is ask-only again. */
-	sideChat?: SideChat;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -298,7 +294,7 @@ export function AcpChatPane({
 					resume || !agent ? undefined : readSavedChatMode(agent.id);
 				const startModeId = resume
 					? modeId
-					: (sideChat?.modeId ?? freshStartMode(modeId, savedModeId));
+					: freshStartMode(modeId, savedModeId);
 				const fresh = !resume && agent;
 				const startModelId =
 					modelId ??
@@ -321,10 +317,7 @@ export function AcpChatPane({
 										...(startModelId ? { modelId: startModelId } : {}),
 										...(startEffortId ? { effortId: startEffortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
-										...(resume || sideChat ? {} : { rememberSelections: true }),
-										...(sideChat && !resume
-											? { sideChat: { ...sideChat, copiedPrompts: undefined } }
-											: {}),
+										...(resume ? {} : { rememberSelections: true }),
 										...(resume
 											? {
 													resume: {
@@ -380,7 +373,6 @@ export function AcpChatPane({
 			agent,
 			sessionId,
 			hostInfo.data?.version,
-			sideChat,
 		],
 	);
 
@@ -1280,6 +1272,7 @@ export function AcpChatPane({
 				getOpenFilePaths={getOpenFilePaths}
 				onOpenHistory={onOpenHistory}
 				onOpenSideChat={onOpenSideChat}
+				sideChat={sideChat}
 				onNewChat={newChat}
 				onSessionState={(state) => {
 					if (!mounted.current) return;

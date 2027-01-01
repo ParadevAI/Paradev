@@ -8,8 +8,6 @@ import { chatHasMessages } from "../../utils/chatHasMessages";
 export interface ForkedChat {
 	sessionId: string;
 	terminalId: string;
-	/** The mode a side chat started in. */
-	modeId?: string;
 }
 
 /**
@@ -18,15 +16,12 @@ export interface ForkedChat {
  */
 export function useForkChatSession(
 	workspaceId: string,
-): (
-	sessionId: string,
-	options?: { sideChat?: { title?: string } },
-) => Promise<ForkedChat | null> {
+): (sessionId: string, modeId?: string) => Promise<ForkedChat | null> {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
 
 	return useCallback(
-		async (sessionId, options) => {
+		async (sessionId, modeId) => {
 			if (!(await chatHasMessages(transport, sessionId).catch(() => true))) {
 				toast.error(
 					t({ message: "Nothing to open yet. Send a message first." }),
@@ -41,30 +36,16 @@ export function useForkChatSession(
 					sessionId,
 					workspaceId,
 					terminalId,
-					...(options?.sideChat ? { sideChat: options.sideChat } : {}),
+					...(modeId ? { modeId } : {}),
 				});
-				if (forked) {
-					return {
-						sessionId: forked.sessionId,
-						terminalId,
-						...(forked.modeId ? { modeId: forked.modeId } : {}),
-					};
-				}
+				if (forked) return { sessionId: forked.sessionId, terminalId };
 				// The adapter declines rather than sending a `session/fork` an
 				// agent would reject, and a button that does nothing is worse
 				// than one that says why.
-				toast.error(
-					options?.sideChat
-						? t({ message: "This agent can't open a side chat" })
-						: t({ message: "This agent can't branch a conversation" }),
-				);
+				toast.error(t({ message: "This agent can't branch a conversation" }));
 			} catch (error) {
 				console.error("[chat-fork] fork failed", error);
-				toast.error(
-					options?.sideChat
-						? t({ message: "Couldn't open the side chat" })
-						: t({ message: "Couldn't branch the conversation" }),
-				);
+				toast.error(t({ message: "Couldn't branch the conversation" }));
 			}
 			return null;
 		},

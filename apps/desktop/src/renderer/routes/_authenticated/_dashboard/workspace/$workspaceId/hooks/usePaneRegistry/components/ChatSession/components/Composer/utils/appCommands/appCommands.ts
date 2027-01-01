@@ -34,7 +34,7 @@ export type AppCommandContext = {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
 	};
-	openSideChat?: (question: string, commandName: string) => void;
+	openSideChat?: (question: string) => void;
 	openHistory?: () => void;
 	openMcp?: (composer: ComposerActionContext) => void;
 	openFind?: () => void;
@@ -67,8 +67,6 @@ export type AppCommand = {
 		context: AppCommandContext,
 		args: string,
 		composer: ComposerActionContext,
-		/** The name or alias the user typed. */
-		typedName?: string,
 	) => AppCommandOutcome;
 };
 
@@ -188,8 +186,8 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		hint: msg({ message: "[question]" }),
 		takesText: true,
 		available: (context) => context.openSideChat !== undefined,
-		run: (context, args, _composer, typedName = "btw") => {
-			context.openSideChat?.(args, typedName);
+		run: (context, args) => {
+			context.openSideChat?.(args);
 			return "done";
 		},
 	},

@@ -199,11 +199,9 @@ function withSelections(
 	const { modeId, modelId } = outline.ok
 		? sessionSelections(outline.outline.session)
 		: {};
-	const sideChat = outline.ok ? outline.outline.session?.sideChat : undefined;
 	if (!modeId && !modelId) return manifest;
 	return {
 		...manifest,
-		...(sideChat ? { sideChat } : {}),
 		selections: {
 			...(modeId ? { modeId } : {}),
 			...(modelId ? { modelId } : {}),
@@ -1058,29 +1056,27 @@ export const teleportRouter = router({
 				});
 			}
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
-			const { selections, sideChat, continuation } = await withStage(
-				async (stageDir) => {
-					const manifest = await downloadBundle({
-						bundle: {
-							...input.bundle,
-							harnessSessionId: input.session.harnessSessionId,
-						},
+			const { selections, continuation } = await withStage(async (stageDir) => {
+				const manifest = await downloadBundle({
+					bundle: {
+						...input.bundle,
+						harnessSessionId: input.session.harnessSessionId,
+					},
+					stageDir,
+				});
+				await getHostWorkerPool().run(
+					harnessPlaceSessionTask,
+					{
+						harness: input.session.harness,
+						manifest,
+						worktreePath,
+						env: resolveDefaultAccountTerminalEnv(ctx.db),
 						stageDir,
-					});
-					await getHostWorkerPool().run(
-						harnessPlaceSessionTask,
-						{
-							harness: input.session.harness,
-							manifest,
-							worktreePath,
-							env: resolveDefaultAccountTerminalEnv(ctx.db),
-							stageDir,
-						},
-						{ timeoutMs: 120_000 },
-					);
-					return manifest;
-				},
-			);
+					},
+					{ timeoutMs: 120_000 },
+				);
+				return manifest;
+			});
 			if (chat.live.get(input.chatSessionId)) {
 				await chat.commands.closeSession({ sessionId: input.chatSessionId });
 			}
@@ -1093,7 +1089,6 @@ export const teleportRouter = router({
 					title: input.session.title ?? undefined,
 					status: "idle",
 					lastSeq: input.session.lastSeq,
-					...(sideChat ? { sideChat } : {}),
 				},
 				events: input.events as { seq: number; event: DurableEvent }[],
 				replace: true,
@@ -1110,7 +1105,6 @@ export const teleportRouter = router({
 						status: "idle",
 						harness: input.session.harness,
 						...selections,
-						...(sideChat ? { sideChat } : {}),
 					},
 				});
 			}

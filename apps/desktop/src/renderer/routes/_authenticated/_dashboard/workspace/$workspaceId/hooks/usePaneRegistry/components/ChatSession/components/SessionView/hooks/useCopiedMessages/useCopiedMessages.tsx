@@ -1,6 +1,7 @@
-import { copiedTurnCount, type TurnGroup } from "@superset/chat/core";
-import type { SideChat } from "@superset/chat/protocol";
+import type { TurnGroup } from "@superset/chat/core";
 import { useEffect, useMemo, useState } from "react";
+import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
+import { copiedTurnCount } from "../../../../../../utils/copiedTurns";
 import { SideChatCopyRow } from "../../components/SideChatCopyRow";
 
 /** Folds the messages a side chat copied behind one row, until the reader asks for them. */
@@ -10,7 +11,7 @@ export function useCopiedMessages({
 	sending,
 }: {
 	groups: TurnGroup[];
-	sideChat: SideChat | undefined;
+	sideChat: ChatPaneData["sideChat"];
 	sending: boolean;
 }) {
 	const [open, setOpen] = useState(false);

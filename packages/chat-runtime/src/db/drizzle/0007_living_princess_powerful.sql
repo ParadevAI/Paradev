@@ -1,1 +1,0 @@
-ALTER TABLE `chat_sessions_local` ADD `side_chat` text;

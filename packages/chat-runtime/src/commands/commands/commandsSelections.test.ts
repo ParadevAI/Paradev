@@ -4,7 +4,6 @@ import type { ChatSelections } from "@superset/chat/core";
 import {
 	AGENT_DEFAULT_MODE,
 	type SessionConfigOption,
-	type SideChat,
 } from "@superset/chat/protocol";
 import type { HarnessStartOptions } from "../../harness";
 import { FakeHarness } from "../../harness/fake";
@@ -130,7 +129,6 @@ function selectionRuntime() {
 			rememberSelections?: boolean;
 			resumes?: boolean;
 			fallbackModeId?: string;
-			sideChat?: SideChat;
 		} = {},
 	) =>
 		runtime.commands.createSession({
@@ -143,7 +141,6 @@ function selectionRuntime() {
 			...(extra.modeId ? { modeId: extra.modeId } : {}),
 			...(extra.rememberSelections ? { rememberSelections: true } : {}),
 			...(extra.fallbackModeId ? { fallbackModeId: extra.fallbackModeId } : {}),
-			...(extra.sideChat ? { sideChat: extra.sideChat } : {}),
 			...(extra.resumes ? { resume: { harnessSessionId: "agent-1" } } : {}),
 			...(extra.replacesSessionId
 				? {
@@ -207,16 +204,6 @@ describe("chat selections", () => {
 			{ modelId: "default", modeId: "acceptEdits" },
 			{},
 		]);
-		await runtime.dispose();
-	});
-
-	test("a side chat that starts over is ask-only, not in the mode last picked", async () => {
-		const { runtime, starts, create, pick } = selectionRuntime();
-		await pick(create(FAKE_HARNESS).sessionId);
-
-		create(FAKE_HARNESS, { sideChat: { modeId: "plan" } });
-
-		expect(starts.at(-1)).toEqual({ modeId: "plan" });
 		await runtime.dispose();
 	});
 

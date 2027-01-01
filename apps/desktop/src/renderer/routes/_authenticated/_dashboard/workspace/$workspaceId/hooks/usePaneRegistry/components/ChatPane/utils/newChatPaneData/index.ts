@@ -1,1 +1,0 @@
-export { newChatPaneData } from "./newChatPaneData";

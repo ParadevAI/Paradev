@@ -78,7 +78,6 @@ import {
 	type SubagentPaneData,
 	type TerminalPaneData,
 } from "../../types";
-import { chatPaneLabel } from "../../utils/chatPaneLabel";
 import { ignoreChatTerminal } from "../../utils/closedChatSessions";
 import { isTerminalClosingInThisWindow } from "../../utils/closingTerminals";
 import {
@@ -126,7 +125,6 @@ import { TerminalPaneHeaderExtras } from "./components/TerminalPane/components/T
 import { TerminalPaneIcon } from "./components/TerminalPane/components/TerminalPaneIcon";
 import { TerminalSessionDropdown } from "./components/TerminalPane/components/TerminalSessionDropdown";
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
-import { useMainChatSource } from "./hooks/useMainChatSource";
 import { useSideChat } from "./hooks/useSideChat";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
@@ -217,7 +215,6 @@ export function usePaneRegistry({
 		workspaceId,
 		store,
 		linkedStores,
-		revealLinkedStores,
 	});
 	const host = useWorkspaceHostTarget(workspaceId);
 	const desktopUrl =
@@ -277,50 +274,18 @@ export function usePaneRegistry({
 		createNewAgentSession,
 	);
 
-	const mainChatSource = useMainChatSource(store, linkedStores);
 	const openSideChat = useSideChat(workspaceId);
 	const openSideChatBeside = useCallback(
 		(ctx: RendererContext<PaneViewerData>, question: string) =>
-			openSideChat(
-				ctx.pane,
-				question,
-				(pane) => {
-					if (rightStore && ctx.store !== rightStore) {
-						rightStore.getState().addTab({ panes: [pane] });
-						revealLinkedStores?.();
-						return;
-					}
-					const state = ctx.store.getState();
-					const source = state.getPane(ctx.pane.id);
-					if (!source) {
-						state.addTab({ panes: [pane] });
-						return;
-					}
-					state.splitPane({
-						tabId: source.tabId,
-						paneId: ctx.pane.id,
-						position: "right",
-						newPane: pane,
-					});
-				},
-				{
-					panes: () =>
-						[store, ...(rightStore ? [rightStore] : [])].flatMap((paneStore) =>
-							paneStore
-								.getState()
-								.tabs.flatMap((tab) => Object.values(tab.panes)),
-						),
-					focus: (paneId) => {
-						if (store.getState().getPane(paneId)) {
-							store.getState().focusPane(paneId);
-							return;
-						}
-						rightStore?.getState().focusPane(paneId);
-						revealLinkedStores?.();
-					},
-				},
-			),
-		[openSideChat, rightStore, store, revealLinkedStores],
+			openSideChat(ctx.pane, question, (pane) => {
+				if (rightStore && ctx.store !== rightStore) {
+					rightStore.getState().addTab({ panes: [pane] });
+					revealLinkedStores?.();
+					return;
+				}
+				ctx.store.getState().addTab({ panes: [pane] });
+			}),
+		[openSideChat, rightStore, revealLinkedStores],
 	);
 
 	const startNewShell = useCallback(
@@ -968,7 +933,8 @@ export function usePaneRegistry({
 					hideHeader: (ctx) => ctx.pane.parentDirection === null,
 					renderPane: (ctx: RendererContext<PaneViewerData>) => (
 						<RightPaneNewTab
-							mainChatSource={mainChatSource}
+							mainStore={store}
+							onOpenSideChat={openSideChat}
 							onOpen={(pane) =>
 								replaceNewTabPane(
 									ctx.store,
@@ -976,22 +942,6 @@ export function usePaneRegistry({
 									pane,
 									getPaneKey,
 								)
-							}
-							onOpenSideChat={(mainChat) =>
-								openSideChat(mainChat, "", (pane) => {
-									const state = ctx.store.getState();
-									const target = state.getPane(ctx.pane.id);
-									if (!target) {
-										state.addTab({ panes: [pane] });
-										return;
-									}
-									replaceNewTabPane(
-										ctx.store,
-										{ tabId: target.tabId, paneId: ctx.pane.id },
-										pane,
-										getPaneKey,
-									);
-								})
 							}
 						/>
 					),
@@ -1031,10 +981,10 @@ export function usePaneRegistry({
 							message: "Chat",
 						}),
 					titleSource: (pane) => {
-						const label = chatPaneLabel(pane.data as ChatPaneData);
+						const { chatTitle } = pane.data as ChatPaneData;
 						return {
 							subscribe: () => () => {},
-							getSnapshot: () => label,
+							getSnapshot: () => chatTitle,
 						};
 					},
 					onAfterClose: (pane) => {
@@ -1254,7 +1204,6 @@ export function usePaneRegistry({
 			chatPaneIcon,
 			onOpenSubagent,
 			rightStore,
-			mainChatSource,
 			openSideChat,
 			openSideChatBeside,
 		],

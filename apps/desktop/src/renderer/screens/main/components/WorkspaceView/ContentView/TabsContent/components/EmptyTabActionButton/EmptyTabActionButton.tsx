@@ -6,8 +6,6 @@ import type { IconType } from "react-icons";
 interface EmptyTabActionButtonProps {
 	label: string;
 	display: string[];
-	hint?: string;
-	disabled?: boolean;
 	icon: IconType;
 	onClick: () => void;
 	className?: string;
@@ -16,8 +14,6 @@ interface EmptyTabActionButtonProps {
 export function EmptyTabActionButton({
 	label,
 	display,
-	hint,
-	disabled,
 	icon: Icon,
 	onClick,
 	className,
@@ -30,7 +26,6 @@ export function EmptyTabActionButton({
 				"group h-9 w-full justify-between rounded-[6px] px-3 text-sm text-muted-foreground/80 transition-colors hover:bg-tertiary/60 hover:text-foreground",
 				className,
 			)}
-			disabled={disabled}
 			onClick={onClick}
 		>
 			<span className="flex items-center gap-2">
@@ -39,14 +34,6 @@ export function EmptyTabActionButton({
 				</span>
 				<span>{label}</span>
 			</span>
-			{hint && (
-				<span
-					className="ml-2 min-w-24 flex-1 basis-0 truncate text-right text-xs text-muted-foreground/70"
-					title={hint}
-				>
-					{hint}
-				</span>
-			)}
 			<KbdGroup className="ml-2 shrink-0">
 				{display.map((key) => (
 					<Kbd

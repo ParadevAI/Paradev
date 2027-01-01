@@ -2492,11 +2492,11 @@ msgstr "Ajoute des tests pour le code non testé le plus risqué…"
 msgid "Add tests where they're missing"
 msgstr "Ajouter des tests là où il en manque"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "Rajouter la question /{commandName} à votre message ?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "Rajouter le prompt /automation à votre message ?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "Rajouter la question /btw à votre message ?"
 
 msgid "Add this label"
 msgstr "Ajouter ce libellé"
@@ -3546,12 +3546,6 @@ msgstr "Demandez à un membre de vous ajouter à ce canal"
 
 msgid "Ask a quick question"
 msgstr "Posez une question rapide"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Poser une question sur « {mainTitle} »"
-
-msgid "Ask about the main chat"
-msgstr "Poser une question sur la discussion principale"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Demandez à un agent un document de design ou un rapport. Il crée la page et la publie."
@@ -23174,9 +23168,6 @@ msgstr "Cette discussion est vide."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Cette discussion est longue, seule sa partie la plus récente est affichée. Elle s’ouvre en entier dès que l’espace de travail démarre."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Cette discussion n’est pas encore active. Ouvrez-la, puis réessayez."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Cette discussion a peut-être été supprimée, ou vous n’y avez pas accès."

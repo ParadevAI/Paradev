@@ -19,13 +19,6 @@ test("records the model, effort and mode the session runs on, so a resume restar
 	});
 });
 
-test("marks a pane whose session the host says is a side chat", () => {
-	const sideChat = { modeId: "plan" };
-	expect(
-		sessionInfoPaneData({ terminalId: "t", sessionId: "s" }, { sideChat }),
-	).toMatchObject({ sideChat });
-});
-
 test("returns null when nothing changed", () => {
 	expect(
 		sessionInfoPaneData(

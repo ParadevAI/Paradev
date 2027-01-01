@@ -74,61 +74,6 @@ function rewindTranscript(): Parameters<LiveSession["seed"]>[0] {
 	];
 }
 
-function forkingRuntime({
-	availableModes,
-	onStart,
-	taken,
-}: {
-	availableModes: string[];
-	onStart?: (modeId: string | undefined) => void;
-	taken?: string;
-}) {
-	class ForkingHarness extends FakeHarness {
-		override start(options: Parameters<FakeHarness["start"]>[0]) {
-			onStart?.(options.modeId);
-			return super.start(options);
-		}
-		canFork() {
-			return true;
-		}
-		async startSelections() {
-			return taken ? { modeId: taken } : {};
-		}
-	}
-	return createTestRuntime({
-		harnesses: new Map([
-			[
-				FAKE_HARNESS,
-				(options) =>
-					new ForkingHarness({
-						...SCRIPT,
-						start: [
-							...["one", "two"].map((text) => ({
-								kind: "item" as const,
-								item: userMessage(text, text),
-								turnId: text,
-							})),
-							{
-								kind: "session",
-								session: {
-									status: "idle",
-									modeId: options.modeId ?? "bypassPermissions",
-									availableModes: availableModes.map((id) => ({
-										id,
-										label: id,
-									})),
-									harnessSessionId: options.fork
-										? "agent-copy"
-										: (options.resume?.harnessSessionId ?? "agent-source"),
-								},
-							},
-						],
-					}),
-			],
-		]),
-	});
-}
-
 function failingForkRuntime() {
 	class FailingForkHarness extends FakeHarness {
 		override start(options: Parameters<FakeHarness["start"]>[0]) {
@@ -933,7 +878,7 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
-	test("forkSession starts the branch in the source's mode", async () => {
+	test("forkSession starts the branch in the source's mode, or the one asked for", async () => {
 		const startModes: (string | undefined)[] = [];
 		class ForkingHarness extends FakeHarness {
 			override start(options: Parameters<FakeHarness["start"]>[0]) {
@@ -978,194 +923,14 @@ describe("chat commands", () => {
 			cwd: "/tmp/workspace",
 		});
 
-		expect(startModes).toEqual([undefined, "bypassPermissions"]);
-		await runtime.dispose();
-	});
-
-	test.each([
-		{
-			name: "opens in the mode the agent took",
-			offered: "plan",
-			taken: "plan",
-			opens: true,
-		},
-		{
-			name: "is removed when the agent takes no mode",
-			offered: "plan",
-			taken: undefined,
-			opens: false,
-		},
-	])("a side chat fork $name", async ({ offered, taken, opens }) => {
-		const startModes: (string | undefined)[] = [];
-		const runtime = forkingRuntime({
-			availableModes: ["bypassPermissions", offered],
-			onStart: (modeId) => startModes.push(modeId),
-			taken,
-		});
-		const source = createSession(runtime);
-		const forked = await runtime.commands
-			.forkSession({
-				commandId: randomUUID(),
-				sessionId: source.sessionId,
-				cwd: "/tmp/workspace",
-				sideChat: { title: "Fix the build" },
-			})
-			.catch((error: Error) => error.message);
-
-		expect(startModes).toEqual([undefined, offered]);
-		if (opens) expect(forked).toMatchObject({ modeId: offered });
-		else expect(forked).toBe("Could not branch this conversation");
-		expect(runtime.commands.listSessions({})).toHaveLength(opens ? 2 : 1);
-		await runtime.dispose();
-	});
-
-	test("a side chat starts ask-only, and resumed from history keeps the mode the user chose", async () => {
-		const startModes: (string | undefined)[] = [];
-		const runtime = forkingRuntime({
-			availableModes: ["bypassPermissions", "plan"],
-			onStart: (modeId) => startModes.push(modeId),
-			taken: "plan",
-		});
-		const { commands } = runtime;
-		const source = createSession(runtime);
-		const forked = await commands.forkSession({
+		await runtime.commands.forkSession({
 			commandId: randomUUID(),
 			sessionId: source.sessionId,
 			cwd: "/tmp/workspace",
-			sideChat: { title: "Fix the build" },
-		});
-		const sessionId = forked?.sessionId ?? "";
-		expect(startModes.at(-1)).toBe("plan");
-		const sideChatOf = (id: string) =>
-			commands.getSession({ sessionId: id }).session?.sideChat;
-		expect(sideChatOf(sessionId)).toEqual({
 			modeId: "plan",
-			title: "Fix the build",
-			copiedPrompts: 2,
 		});
 
-		expect(runtime.live.require(sessionId).state.modeId).toBe("plan");
-		commands.setMode({
-			commandId: randomUUID(),
-			sessionId,
-			modeId: "bypassPermissions",
-		});
-		await waitFor(
-			() => runtime.live.get(sessionId)?.state.modeId === "bypassPermissions",
-		);
-		await commands.closeSession({ sessionId, userClosed: true });
-		const reopened = commands.createSession({
-			commandId: randomUUID(),
-			scopeId: "workspace-1",
-			harness: FAKE_HARNESS,
-			cwd: "/tmp/workspace",
-			resume: { harnessSessionId: "agent-copy", replacesSessionId: sessionId },
-		});
-
-		expect(startModes.at(-1)).toBe("bypassPermissions");
-		expect(sideChatOf(reopened.sessionId)).toMatchObject({
-			title: "Fix the build",
-			copiedPrompts: 2,
-		});
-		await runtime.dispose();
-	});
-
-	test("editing a copied prompt leaves only the prompts before it as copied", async () => {
-		const runtime = forkingRuntime({
-			availableModes: ["bypassPermissions", "plan"],
-			taken: "plan",
-		});
-		const { commands } = runtime;
-		const source = createSession(runtime);
-		const forked = await commands.forkSession({
-			commandId: randomUUID(),
-			sessionId: source.sessionId,
-			cwd: "/tmp/workspace",
-			sideChat: {},
-		});
-		const edited = await commands
-			.rewindSession({
-				commandId: randomUUID(),
-				sessionId: forked?.sessionId ?? "",
-				itemId: "two",
-				cwd: "/tmp/workspace",
-				prompt: "two, edited",
-			})
-			.catch(() => null);
-		expect(
-			commands.getSession({ sessionId: edited?.sessionId ?? "" }).session
-				?.sideChat?.copiedPrompts,
-		).toBe(1);
-		await runtime.dispose();
-	});
-
-	test("a side chat fork is declined when the agent has no ask-only mode", async () => {
-		const runtime = forkingRuntime({ availableModes: ["bypassPermissions"] });
-		const source = createSession(runtime);
-		expect(
-			await runtime.commands.forkSession({
-				commandId: randomUUID(),
-				sessionId: source.sessionId,
-				cwd: "/tmp/workspace",
-				sideChat: { title: "Fix the build" },
-			}),
-		).toBeNull();
-		expect(runtime.commands.listSessions({})).toHaveLength(1);
-		await runtime.dispose();
-	});
-
-	test("forkSession settles a tool call the source was still running", async () => {
-		class ForkingHarness extends FakeHarness {
-			canFork() {
-				return true;
-			}
-		}
-		const runtime = createTestRuntime({
-			harnesses: new Map([
-				[
-					FAKE_HARNESS,
-					() =>
-						new ForkingHarness({
-							...SCRIPT,
-							start: [
-								{
-									kind: "item",
-									turnId: "history",
-									item: {
-										id: "copied-tool",
-										kind: "tool_call",
-										title: "sleep 30",
-										status: "running",
-										startedAtMs: 1,
-									},
-								},
-								{
-									kind: "session",
-									session: { status: "idle", harnessSessionId: "agent-source" },
-								},
-							],
-						}),
-				],
-			]),
-		});
-		const source = createSession(runtime);
-		const forked = await runtime.commands.forkSession({
-			commandId: randomUUID(),
-			sessionId: source.sessionId,
-			cwd: "/tmp/workspace",
-		});
-
-		const page = runtime.commands.getItems({
-			sessionId: forked?.sessionId ?? "",
-		});
-		const statuses = page.ok
-			? page.envelopes.flatMap(({ event }) =>
-					event.type === "item" && event.item.id === "copied-tool"
-						? [(event.item as { status?: string }).status]
-						: [],
-				)
-			: [];
-		expect(statuses.at(-1)).toBe("canceled");
+		expect(startModes).toEqual([undefined, "bypassPermissions", "plan"]);
 		await runtime.dispose();
 	});
 

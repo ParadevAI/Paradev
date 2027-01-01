@@ -2492,11 +2492,11 @@ msgstr "Tambahkan tes untuk kode paling berisiko yang belum diuji…"
 msgid "Add tests where they're missing"
 msgstr "Tambahkan tes yang belum ada"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "Tambahkan lagi pertanyaan /{commandName} ke pesan Anda?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "Tambahkan lagi prompt /automation ke pesan Anda?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "Tambahkan lagi pertanyaan /btw ke pesan Anda?"
 
 msgid "Add this label"
 msgstr "Tambahkan label ini"
@@ -3546,12 +3546,6 @@ msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 
 msgid "Ask a quick question"
 msgstr "Ajukan pertanyaan singkat"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Tanyakan tentang “{mainTitle}”"
-
-msgid "Ask about the main chat"
-msgstr "Tanyakan tentang obrolan utama"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Minta agen membuat dokumen desain atau laporan. Agen membuat halamannya lalu menerbitkannya."
@@ -23174,9 +23168,6 @@ msgstr "Obrolan ini kosong."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Chat ini panjang, jadi hanya bagian terbarunya yang ditampilkan. Semuanya terbuka setelah workspace mulai."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Obrolan ini belum berjalan. Buka obrolan, lalu coba lagi."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Obrolan ini mungkin telah dihapus atau Anda tidak memiliki akses."

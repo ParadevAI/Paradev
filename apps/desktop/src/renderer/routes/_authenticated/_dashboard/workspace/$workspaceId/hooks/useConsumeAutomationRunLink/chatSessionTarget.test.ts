@@ -17,7 +17,6 @@ const session: NonNullable<SessionResult["session"]> = {
 	updatedAt: 1,
 	closedAt: null,
 	closedByUser: false,
-	sideChat: null,
 };
 const result: SessionResult = { session, cursor: null, live: true };
 const liveSession: Awaited<ReturnType<ChatTransport["listSessions"]>>[number] =

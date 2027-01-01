@@ -94,9 +94,9 @@ describe("APP_COMMANDS", () => {
 		const btw = command("btw");
 		expect(btw.aliases).toContain("side");
 		expect(btw.run({ openSideChat }, "why UTC?", COMPOSER)).toBe("done");
-		expect(openSideChat).toHaveBeenLastCalledWith("why UTC?", "btw");
-		expect(btw.run({ openSideChat }, "", COMPOSER, "side")).toBe("done");
-		expect(openSideChat).toHaveBeenLastCalledWith("", "side");
+		expect(openSideChat).toHaveBeenLastCalledWith("why UTC?");
+		expect(btw.run({ openSideChat }, "", COMPOSER)).toBe("done");
+		expect(openSideChat).toHaveBeenLastCalledWith("");
 	});
 
 	test("explains an unavailable fast mode instead of passing /fast to the agent", () => {

@@ -2492,11 +2492,11 @@ msgstr "Test edilmemiş en riskli kod için test ekle…"
 msgid "Add tests where they're missing"
 msgstr "Eksik olan yerlere test ekle"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "/{commandName} sorusu mesajınıza geri eklensin mi?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation istemi mesajınıza geri eklensin mi?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "/btw sorusu mesajınıza geri eklensin mi?"
 
 msgid "Add this label"
 msgstr "Bu etiketi ekle"
@@ -3546,12 +3546,6 @@ msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
 msgid "Ask a quick question"
 msgstr "Kısa bir soru sorun"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "“{mainTitle}” hakkında sorun"
-
-msgid "Ask about the main chat"
-msgstr "Ana sohbet hakkında sorun"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Bir ajandan tasarım belgesi veya rapor isteyin. Sayfayı oluşturup yayınlar."
@@ -23174,9 +23168,6 @@ msgstr "Bu sohbet boş."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çalışma alanı başlayınca tamamı açılır."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Bu sohbet henüz çalışmıyor. Sohbeti açıp tekrar deneyin."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."

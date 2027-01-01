@@ -159,7 +159,7 @@ export function TranscriptStage({
 	const copied = useCopiedMessages({
 		groups,
 		sideChat: copiedPrompts
-			? { modeId: "plan", title: "Tidy the settings page", copiedPrompts }
+			? { title: "Tidy the settings page", copiedPrompts }
 			: undefined,
 		sending: outbox.length > 0,
 	});

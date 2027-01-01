@@ -2492,11 +2492,11 @@ msgstr "Voeg tests toe voor de riskantste ongeteste code…"
 msgid "Add tests where they're missing"
 msgstr "Tests toevoegen waar ze ontbreken"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "De /{commandName}-vraag weer aan je bericht toevoegen?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "De /automation-prompt weer aan je bericht toevoegen?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "De /btw-vraag weer aan je bericht toevoegen?"
 
 msgid "Add this label"
 msgstr "Dit label toevoegen"
@@ -3546,12 +3546,6 @@ msgstr "Vraag een lid om je aan dit kanaal toe te voegen"
 
 msgid "Ask a quick question"
 msgstr "Stel een korte vraag"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Stel een vraag over ‘{mainTitle}’"
-
-msgid "Ask about the main chat"
-msgstr "Stel een vraag over de hoofdchat"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Vraag een agent om een ontwerpdocument of rapport. Hij maakt de pagina en publiceert die."
@@ -23174,9 +23168,6 @@ msgstr "Deze chat is leeg."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Deze chat is lang, dus alleen het nieuwste deel wordt getoond. Alles opent zodra de werkruimte is gestart."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Deze chat is nog niet actief. Open de chat en probeer het opnieuw."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Deze chat is mogelijk verwijderd of je hebt geen toegang."

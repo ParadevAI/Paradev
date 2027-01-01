@@ -21,7 +21,6 @@ import type {
 	ChatPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
-import { chatPaneLabel } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/chatPaneLabel";
 import type { StoreApi } from "zustand/vanilla";
 import type { SurfaceForkSource } from "../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../hooks/useSurfaceForkSource";
@@ -62,7 +61,7 @@ export function ChatPaneTitle({
 	const data = context.pane.data as ChatPaneData;
 	const chatKey = data.terminalId;
 	const paneId = context.pane.id;
-	const chatName = context.pane.titleOverride ?? chatPaneLabel(data);
+	const chatName = context.pane.titleOverride ?? data.chatTitle;
 	const title = chatName ?? t({ message: "Chat" });
 	const path = useChatSubagentStore((state) => state.paths[chatKey] ?? NO_PATH);
 	const openSubagent = useChatSubagentStore((state) => state.open);

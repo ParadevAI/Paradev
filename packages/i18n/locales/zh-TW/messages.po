@@ -2492,11 +2492,11 @@ msgstr "給風險最高又沒測試的程式碼補上測試…"
 msgid "Add tests where they're missing"
 msgstr "給缺測試的地方補測試"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "要把 /{commandName} 問題加回你的訊息嗎？"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "要把 /automation 提示詞加回你的訊息嗎？"
+
+msgid "Add the /btw question back to your message?"
+msgstr "要把 /btw 問題加回你的訊息嗎？"
 
 msgid "Add this label"
 msgstr "新增此標籤"
@@ -3546,12 +3546,6 @@ msgstr "請讓成員將你加入此頻道"
 
 msgid "Ask a quick question"
 msgstr "快速提問"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "詢問「{mainTitle}」"
-
-msgid "Ask about the main chat"
-msgstr "詢問主聊天的內容"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "請代理程式寫一份設計文件或報告。它會建立頁面並發布。"
@@ -23174,9 +23168,6 @@ msgstr "此聊天為空。"
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "此聊天較長，因此只顯示最新部分。工作區啟動後會完整開啟。"
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "此聊天尚未執行。請開啟它，然後再試一次。"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被移除，或你沒有存取權限。"

@@ -2492,11 +2492,11 @@ msgstr "테스트가 없는 가장 위험한 코드에 테스트 추가…"
 msgid "Add tests where they're missing"
 msgstr "빠진 테스트 추가하기"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "/{commandName} 질문을 메시지에 다시 추가할까요?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation 프롬프트를 메시지에 다시 추가할까요?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "/btw 질문을 메시지에 다시 추가할까요?"
 
 msgid "Add this label"
 msgstr "이 라벨 추가"
@@ -3546,12 +3546,6 @@ msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
 
 msgid "Ask a quick question"
 msgstr "간단한 질문하기"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "“{mainTitle}”에 대해 질문하기"
-
-msgid "Ask about the main chat"
-msgstr "기본 채팅에 대해 질문하기"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "에이전트에게 디자인 문서나 보고서를 요청하세요. 페이지를 만들고 게시합니다."
@@ -23174,9 +23168,6 @@ msgstr "이 채팅은 비어 있습니다."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "이 채팅은 길어서 최신 부분만 표시합니다. 워크스페이스가 시작되면 전체가 열립니다."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "이 채팅은 아직 실행 중이 아닙니다. 채팅을 연 다음 다시 시도하세요."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "이 채팅은 삭제되었거나 접근 권한이 없을 수 있습니다."

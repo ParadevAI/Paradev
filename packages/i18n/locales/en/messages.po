@@ -2492,11 +2492,11 @@ msgstr "Add tests for the riskiest untested code…"
 msgid "Add tests where they're missing"
 msgstr "Add tests where they're missing"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "Add the /{commandName} question back to your message?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "Add the /automation prompt back to your message?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "Add the /btw question back to your message?"
 
 msgid "Add this label"
 msgstr "Add this label"
@@ -3546,12 +3546,6 @@ msgstr "Ask a member to add you to this channel"
 
 msgid "Ask a quick question"
 msgstr "Ask a quick question"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Ask about “{mainTitle}”"
-
-msgid "Ask about the main chat"
-msgstr "Ask about the main chat"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Ask an agent for a design doc or a report. It builds the page and publishes it."
@@ -23174,9 +23168,6 @@ msgstr "This chat is empty."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "This chat isn't running yet. Open it, then try again."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "This chat may have been removed or you may not have access."

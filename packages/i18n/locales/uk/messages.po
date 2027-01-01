@@ -2486,11 +2486,11 @@ msgstr "Додай тести для найризикованішого непе
 msgid "Add tests where they're missing"
 msgstr "Додай тести там, де їх немає"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "Повернути запитання /{commandName} у ваше повідомлення?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "Повернути запитання /btw у ваше повідомлення?"
 
 msgid "Add this label"
 msgstr "Додати цю мітку"
@@ -3540,12 +3540,6 @@ msgstr "Попросіть учасника додати вас до цього 
 
 msgid "Ask a quick question"
 msgstr "Поставте коротке запитання"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Запитати про «{mainTitle}»"
-
-msgid "Ask about the main chat"
-msgstr "Запитати про основний чат"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Попросіть агента підготувати дизайн-документ або звіт. Він створить сторінку й опублікує її."
@@ -23168,9 +23162,6 @@ msgstr "Цей чат порожній."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Цей чат довгий, тому показано лише останню частину. Повністю він відкриється, коли робочий простір запуститься."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Цей чат ще не запущено. Відкрийте його та спробуйте ще раз."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Можливо, цей чат видалено або у вас немає до нього доступу."

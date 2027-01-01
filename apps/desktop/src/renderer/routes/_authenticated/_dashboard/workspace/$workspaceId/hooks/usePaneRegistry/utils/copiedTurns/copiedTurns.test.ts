@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
+import type { TurnGroup } from "@superset/chat/core";
 import { copiedTurnCount, promptCount } from "./copiedTurns";
-import type { TurnGroup } from "./deriveTimeline";
 
 const group = (turnId: string, ...kinds: string[]) =>
 	({

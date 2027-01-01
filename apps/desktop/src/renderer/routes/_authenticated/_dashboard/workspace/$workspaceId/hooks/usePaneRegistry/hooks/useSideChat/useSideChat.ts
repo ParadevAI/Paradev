@@ -1,21 +1,19 @@
 import { useLingui } from "@lingui/react/macro";
+import { deriveTimeline, snapshotFromOutline } from "@superset/chat/core";
 import type { CreatePaneInput, Pane } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
 import { useCallback, useRef } from "react";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
+import { promptCount } from "../../utils/copiedTurns";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
 import { useForkChatSession } from "../useForkChatSession";
-import { copyMark, unaskedSideChat } from "./utils/unaskedSideChat";
+import { askOnlyModeId } from "./utils/askOnlyModeId";
 
 export type OpenSideChat = (
 	source: Pane<PaneViewerData>,
 	question: string,
 	place: (pane: CreatePaneInput<PaneViewerData>) => void,
-	reuse?: {
-		panes: () => Pane<PaneViewerData>[];
-		focus: (paneId: string) => void;
-	},
 ) => Promise<boolean>;
 
 /** Forks a chat in an ask-only mode. Explains a failure in a toast and resolves to false. */
@@ -23,74 +21,51 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
 	const forkChatSession = useForkChatSession(workspaceId);
-	const opening = useRef(new Set<string>());
+	const opening = useRef(false);
 
 	return useCallback(
-		async (source, question, place, reuse) => {
+		async (source, question, place) => {
 			const data = source.data as ChatPaneData;
-			const { sessionId } = data;
-			if (!sessionId || opening.current.has(sessionId)) return false;
-			opening.current.add(sessionId);
+			if (!data.sessionId || opening.current) return false;
+			opening.current = true;
 			let copyId: string | undefined;
+			let failure = t({ message: "Couldn't open the side chat" });
 			const toastId = toast.loading(t({ message: "Opening side chat…" }));
 			try {
-				const main = await transport.getSession({ sessionId });
-				if (main.session && !("sideChat" in main.session)) {
-					toast.error(t({ message: "Update this host to open a side chat" }));
+				const main = await transport.getOutline({ sessionId: data.sessionId });
+				const modeId = askOnlyModeId(
+					main.ok
+						? snapshotFromOutline(main.outline).session?.availableModes
+						: undefined,
+				);
+				if (!modeId) {
+					toast.error(t({ message: "This agent can't open a side chat" }));
 					return false;
 				}
-				const readOutline = async (id: string) => {
-					const outline = await transport
-						.getOutline({ sessionId: id })
-						.catch((error: unknown) => {
-							console.warn("[side-chat] could not read a chat", error);
-							return null;
-						});
-					return outline?.ok ? outline.outline : null;
-				};
-				const mark = question ? null : copyMark(await readOutline(sessionId));
-				if (reuse && mark) {
-					const open = await unaskedSideChat(
-						reuse.panes(),
-						{ sessionId, mark },
-						readOutline,
-					);
-					if (open) {
-						reuse.focus(open.id);
-						return true;
-					}
-				}
-				if (!main.live) {
-					toast.error(
-						t({
-							message: "This chat isn't running yet. Open it, then try again.",
-						}),
-					);
-					return false;
+				const forked = await forkChatSession(data.sessionId, modeId);
+				if (!forked) return false;
+				copyId = forked.sessionId;
+				const copy = await transport.getOutline({ sessionId: copyId });
+				if (!copy.ok) throw new Error(copy.reset);
+				const copied = snapshotFromOutline(copy.outline);
+				if (copied.session?.modeId !== modeId) {
+					failure = t({ message: "Update this host to open a side chat" });
+					throw new Error("the copy did not start in the ask-only mode");
 				}
 				const title = data.sideChat
 					? data.sideChat.title
 					: (source.titleOverride ?? data.chatTitle);
-				const forked = await forkChatSession(sessionId, {
-					sideChat: title ? { title } : {},
-				});
-				if (!forked) return false;
-				copyId = forked.sessionId;
-				const { modeId } = forked;
-				if (!modeId)
-					throw new Error(
-						"the host did not say which mode the side chat started in",
-					);
 				place({
 					kind: "chat-v3",
+					titleOverride: title
+						? t({ message: `Side chat: ${title}` })
+						: t({ message: "Side chat" }),
 					data: {
 						...forkedChatPaneData(data, forked),
 						chatModeId: modeId,
-						sideChat: { modeId, ...(title ? { title } : {}) },
-						copiedFrom: {
-							sessionId,
-							at: Date.now(),
-							...(mark ? { mark } : {}),
+						sideChat: {
+							...(title ? { title } : {}),
+							copiedPrompts: promptCount(deriveTimeline(copied)),
 						},
 						...(question ? { pendingPrompt: question } : {}),
 					} satisfies ChatPaneData,
@@ -98,17 +73,12 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				return true;
 			} catch (error) {
 				console.error("[side-chat] could not open", error);
-				if (copyId) {
-					void transport
-						.closeSession({ sessionId: copyId })
-						.catch((closeError: unknown) =>
-							console.warn("[side-chat] could not close the copy", closeError),
-						);
-				}
-				toast.error(t({ message: "Couldn't open the side chat" }));
+				if (copyId)
+					void transport.closeSession({ sessionId: copyId }).catch(() => {});
+				toast.error(failure);
 				return false;
 			} finally {
-				opening.current.delete(sessionId);
+				opening.current = false;
 				toast.dismiss(toastId);
 			}
 		},

@@ -2492,11 +2492,11 @@ msgstr "Doplň testy pro nejrizikovější netestovaný kód…"
 msgid "Add tests where they're missing"
 msgstr "Doplnit testy tam, kde chybí"
 
-msgid "Add the /{commandName} question back to your message?"
-msgstr "Přidat otázku /{commandName} zpět do vaší zprávy?"
-
 msgid "Add the /automation prompt back to your message?"
 msgstr "Přidat prompt /automation zpět do vaší zprávy?"
+
+msgid "Add the /btw question back to your message?"
+msgstr "Přidat otázku /btw zpět do vaší zprávy?"
 
 msgid "Add this label"
 msgstr "Přidat tento štítek"
@@ -3546,12 +3546,6 @@ msgstr "Požádejte člena, aby vás do kanálu přidal"
 
 msgid "Ask a quick question"
 msgstr "Položte rychlou otázku"
-
-msgid "Ask about “{mainTitle}”"
-msgstr "Zeptat se na „{mainTitle}“"
-
-msgid "Ask about the main chat"
-msgstr "Zeptejte se na hlavní chat"
 
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Požádejte agenta o designový dokument nebo report. Vytvoří stránku a publikuje ji."
@@ -23174,9 +23168,6 @@ msgstr "Tento chat je prázdný."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Tento chat je dlouhý, proto se zobrazuje jen jeho nejnovější část. Celý se otevře, jakmile se pracovní prostor spustí."
-
-msgid "This chat isn't running yet. Open it, then try again."
-msgstr "Tento chat ještě neběží. Otevřete ho a zkuste to znovu."
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Tento chat mohl být odstraněn, nebo k němu nemáte přístup."

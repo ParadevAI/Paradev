@@ -17,15 +17,6 @@ const session = {
 const newStore = () => createWorkspaceStore<PaneViewerData>();
 
 describe("focusChatSession", () => {
-	it("opens a side chat from history as one, and leaves its mode to the host", () => {
-		const store = newStore();
-		const sideChat = { modeId: "plan", title: "Fix the build" };
-		focusChatSession({ store, session: { ...session, sideChat } });
-		const pane = store.getState().getActivePane()?.pane;
-		expect(pane?.data).toMatchObject({ sideChat });
-		expect(pane?.data).not.toHaveProperty("chatModeId");
-	});
-
 	it("opens an exact runtime session with its native id, title, and a fresh terminal id", () => {
 		const store = newStore();
 		markChatSessionClosed(session.sessionId);

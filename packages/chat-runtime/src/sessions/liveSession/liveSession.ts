@@ -16,7 +16,6 @@ import {
 	isUsageLimitMessage,
 	promptNotQueuedMessage,
 	type SessionState,
-	type SideChat,
 	sessionActivityStatus,
 	sessionFailureKind,
 	sessionStateSchema,
@@ -45,7 +44,6 @@ export type LiveSessionOptions = {
 	harness: string;
 	agentConfigId?: string;
 	terminalId?: string;
-	sideChat?: SideChat;
 	journal: ChatJournal;
 	publish: (envelope: Envelope) => void;
 	adapter: HarnessAdapter;
@@ -190,11 +188,7 @@ export class LiveSession {
 	private settleStarted: (started: boolean) => void = () => {};
 
 	constructor(private readonly options: LiveSessionOptions) {
-		this.sessionState = {
-			status: "starting",
-			harness: options.harness,
-			...(options.sideChat ? { sideChat: options.sideChat } : {}),
-		};
+		this.sessionState = { status: "starting", harness: options.harness };
 		this.started = new Promise((resolve) => {
 			this.settleStarted = resolve;
 		});
@@ -789,15 +783,6 @@ export class LiveSession {
 	/** False when the agent died before it reported any other status. */
 	whenStarted(): Promise<boolean> {
 		return this.started;
-	}
-
-	setSideChat(sideChat: SideChat): void {
-		this.emitSession({ sideChat });
-	}
-
-	/** A copy taken during a turn holds tool calls that only the source will finish. */
-	settleCopiedItems(): void {
-		this.settleStranded();
 	}
 
 	/** Null when this agent cannot branch the session. */

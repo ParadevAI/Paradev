@@ -1,19 +1,21 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CreatePaneInput, Pane } from "@superset/panes";
+import type { CreatePaneInput, WorkspaceStore } from "@superset/panes";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { toast } from "@superset/ui/sonner";
 import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useState, useSyncExternalStore } from "react";
 import { LuMessagesSquare } from "react-icons/lu";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { type HotkeyId, useHotkeyDisplay } from "renderer/hotkeys";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { EmptyTabActionButton } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/components/EmptyTabActionButton";
+import type { StoreApi } from "zustand/vanilla";
 import { useDefaultBrowserUrl } from "../../hooks/useDefaultBrowserUrl";
 import { useNewTabLists } from "../../hooks/useNewTabLists";
-import type { MainChatSource } from "../../hooks/usePaneRegistry/hooks/useMainChatSource";
+import type { OpenSideChat } from "../../hooks/usePaneRegistry/hooks/useSideChat";
+import { visibleMainChat } from "../../hooks/usePaneRegistry/utils/visibleMainChat";
 import { useTerminalLauncher } from "../../hooks/useTerminalLauncher";
-import type { ChatPaneData, PaneViewerData } from "../../types";
+import type { PaneViewerData } from "../../types";
 import { NewTabPagesSection } from "./components/NewTabPagesSection";
 import { NewTabPullRequestsSection } from "./components/NewTabPullRequestsSection";
 import { createRightPane, getRightPaneOptions } from "./paneOptions";
@@ -22,23 +24,16 @@ const TILE_CLASS =
 	"h-auto min-h-9 min-w-0 flex-wrap gap-y-1 bg-muted/40 py-1.5 hover:bg-accent/60 [&>span:first-child]:min-w-0 [&>span:first-child]:max-w-full [&>span:first-child>span:last-child]:whitespace-normal [&>span:first-child>span:last-child]:break-words [&>span:last-child]:ml-auto";
 
 interface RightPaneNewTabProps {
-	mainChatSource: MainChatSource;
+	mainStore: StoreApi<WorkspaceStore<PaneViewerData>>;
+	onOpenSideChat: OpenSideChat;
 	onOpen: (pane: CreatePaneInput<PaneViewerData>) => void;
-	onOpenSideChat: (mainChat: Pane<PaneViewerData>) => Promise<unknown>;
 }
 
 export function RightPaneNewTab({
-	mainChatSource,
+	mainStore,
 	onOpen,
 	onOpenSideChat,
 }: RightPaneNewTabProps) {
-	const mainChat = useSyncExternalStore(
-		mainChatSource.subscribe,
-		mainChatSource.getSnapshot,
-	);
-	const mainTitle =
-		mainChat?.titleOverride ?? (mainChat?.data as ChatPaneData)?.chatTitle;
-	const [openingSideChat, setOpeningSideChat] = useState(false);
 	const { i18n, t } = useLingui();
 	const { workspace } = useWorkspace();
 	const host = useWorkspaceHostTarget(workspace.id);
@@ -83,23 +78,13 @@ export function RightPaneNewTab({
 						))}
 						<EmptyTabActionButton
 							label={t({ message: "Side chat" })}
-							hint={
-								mainChat
-									? mainTitle
-										? t({ message: `Ask about “${mainTitle}”` })
-										: t({ message: "Ask about the main chat" })
-									: t({ message: "Open a chat first" })
-							}
 							icon={LuMessagesSquare}
 							display={[]}
 							className={TILE_CLASS}
-							disabled={!mainChat || openingSideChat}
 							onClick={() => {
-								if (!mainChat) return;
-								setOpeningSideChat(true);
-								void onOpenSideChat(mainChat).finally(() =>
-									setOpeningSideChat(false),
-								);
+								const mainChat = visibleMainChat(mainStore.getState());
+								if (mainChat) void onOpenSideChat(mainChat, "", onOpen);
+								else toast.error(t({ message: "Open a chat first" }));
 							}}
 						/>
 					</div>

@@ -1271,14 +1271,11 @@ export class AcpAdapter implements HarnessAdapter {
 			});
 		return request.then(
 			() => {
-				// Callers rely on the speed and the mode they get, so a reply that lists another one does not count.
+				// A speed is saved for later chats, so a reply that lists another speed does not count.
 				const reported = this.configOptions.find(
 					(option) => option.id === configId,
 				);
-				if (
-					(category === "fast" || category === "mode") &&
-					reported?.currentValue !== value
-				)
+				if (category === "fast" && reported?.currentValue !== value)
 					return false;
 				if (changesModel) {
 					if (
@@ -3370,9 +3367,9 @@ export class AcpAdapter implements HarnessAdapter {
 
 	/** After a replan the agent thinks the plan began in Ask and leads with auto;
 	 * offer what it offers from Full access, as the clear option returns there. */
-	private planExitOptions<
-		T extends { optionId: string; name: string; kind?: string | null },
-	>(options: T[]): T[] {
+	private planExitOptions<T extends { optionId: string; name: string }>(
+		options: T[],
+	): T[] {
 		if (this.replannedFrom !== FULL_ACCESS_MODE_ID) return options;
 		const auto = options.findIndex((o) => o.optionId === EXIT_PLAN_AUTO);
 		const bypass = options.findIndex((o) => o.optionId === EXIT_PLAN_BYPASS);

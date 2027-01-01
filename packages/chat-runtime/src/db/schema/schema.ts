@@ -1,4 +1,4 @@
-import type { SessionStatus, SideChat } from "@superset/chat/protocol";
+import type { SessionStatus } from "@superset/chat/protocol";
 import {
 	index,
 	integer,
@@ -39,7 +39,6 @@ export const chatSessionsLocal = sqliteTable(
 		queuedCount: integer("queued_count").notNull().default(0),
 		updatedAt: integer("updated_at").notNull(),
 		closedAt: integer("closed_at").default(0),
-		sideChat: text("side_chat", { mode: "json" }).$type<SideChat>(),
 		closedByUser: integer("closed_by_user", { mode: "boolean" })
 			.notNull()
 			.default(false),

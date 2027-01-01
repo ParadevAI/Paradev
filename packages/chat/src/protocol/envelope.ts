@@ -88,15 +88,6 @@ export const sessionGoalSchema = z.looseObject({
 });
 export type SessionGoal = z.infer<typeof sessionGoalSchema>;
 
-/** A chat to ask about another one. `modeId` is the ask-only mode it starts in, also when it starts over; the user can leave it. */
-export const sideChatSchema = z.object({
-	modeId: z.string().min(1),
-	title: z.string().optional(),
-	/** How many of its first prompts are copied from the main chat. Absent when nothing was copied. */
-	copiedPrompts: z.number().int().positive().optional(),
-});
-export type SideChat = z.infer<typeof sideChatSchema>;
-
 export const sessionStateSchema = z.looseObject({
 	status: sessionStatusSchema,
 	harness: z.string().min(1),
@@ -126,7 +117,6 @@ export const sessionStateSchema = z.looseObject({
 	/** Keep open requests recoverable by the journal even when the turn is finished. */
 	awaitingOptionalInput: z.boolean().optional(),
 	goal: sessionGoalSchema.optional().catch(undefined),
-	sideChat: sideChatSchema.optional().catch(undefined),
 });
 export type SessionState = z.infer<typeof sessionStateSchema>;
 

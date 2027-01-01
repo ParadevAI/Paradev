@@ -49,6 +49,7 @@ import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions"
 import { useStableList } from "renderer/hooks/useStableList";
 import { authClient } from "renderer/lib/auth-client";
 import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
+import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -153,6 +154,7 @@ export function SessionView({
 	getOpenFilePaths,
 	onOpenHistory,
 	onOpenSideChat,
+	sideChat,
 	terminalId,
 	onNewChat,
 	workspaceId,
@@ -221,6 +223,7 @@ export function SessionView({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onOpenSideChat?: (question: string) => Promise<boolean>;
+	sideChat?: ChatPaneData["sideChat"];
 	onNewChat?: () => void;
 	hostReady?: boolean;
 }) {
@@ -303,7 +306,6 @@ export function SessionView({
 	useRestoreUnsentPrompts(draftKey, outbox, draftOf);
 	const shownSnapshot = useStoredHistory(storedSnapshot, session.snapshot);
 	const timeline = useTimeline(shownSnapshot, { nestChildItems: true });
-	const sideChat = session.snapshot.session?.sideChat;
 	const copied = useCopiedMessages({
 		groups: timeline,
 		sideChat: session.hasOlder ? undefined : sideChat,
