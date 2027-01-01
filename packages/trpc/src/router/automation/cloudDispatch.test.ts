@@ -6,6 +6,7 @@ import * as plan from "../../lib/billing/plan";
 import * as meter from "../cloud-workspace/meter";
 import * as transition from "../cloud-workspace/transition";
 import * as wake from "../cloud-workspace/wake";
+import { WakeReadinessError } from "../cloud-workspace/wake-readiness";
 import { reachablePin, sandboxAnswer, withDeadline } from "./cloudDispatch";
 import { HostTimeoutError } from "./relay-client";
 import { classifyDispatchError } from "./run";
@@ -163,5 +164,28 @@ describe("a pinned workspace recently restored and still provisioning", () => {
 
 		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
 		expect(failure.retryable).toBe(true);
+	});
+});
+
+describe("a pinned workspace with a provider startup failure", () => {
+	let retryable = false;
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({ id: "ws", status: "awake" }),
+	});
+	stub(wake, {
+		wakeCloudWorkspace: async () => {
+			throw new WakeReadinessError(new Error("startup failed"), retryable);
+		},
+	});
+	test.each([
+		true,
+		false,
+	])("reports cloud_not_ready and preserves retryable=%s before launch", async (value) => {
+		retryable = value;
+		await expect(reachablePin("ws")).rejects.toMatchObject({
+			code: "cloud_not_ready",
+			retryable: value,
+			message: "startup failed",
+		});
 	});
 });

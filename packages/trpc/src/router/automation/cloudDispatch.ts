@@ -33,6 +33,7 @@ import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
 import { wakeCloudWorkspace } from "../cloud-workspace/wake";
+import { WakeReadinessError } from "../cloud-workspace/wake-readiness";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
 import {
@@ -331,6 +332,9 @@ export async function reachablePin(
 	const { hostTarget } = await wakeCloudWorkspace(row, {
 		caller: "automation.dispatch",
 	}).catch((error) => {
+		if (error instanceof WakeReadinessError) {
+			throw new RunFailure(error.message, "cloud_not_ready", error.retryable);
+		}
 		if (!isBurstRefusal(error)) throw error;
 		throw new RunFailure(
 			"too many cloud workspaces are starting at once",
