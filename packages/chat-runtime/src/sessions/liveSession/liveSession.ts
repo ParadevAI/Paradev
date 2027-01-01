@@ -19,6 +19,7 @@ import {
 	sessionActivityStatus,
 	sessionFailureKind,
 	sessionStateSchema,
+	type SideChat,
 	type Turn,
 	type TurnError,
 	type UsageLimit,
@@ -44,6 +45,7 @@ export type LiveSessionOptions = {
 	harness: string;
 	agentConfigId?: string;
 	terminalId?: string;
+	sideChat?: SideChat;
 	journal: ChatJournal;
 	publish: (envelope: Envelope) => void;
 	adapter: HarnessAdapter;
@@ -188,7 +190,11 @@ export class LiveSession {
 	private settleStarted: (started: boolean) => void = () => {};
 
 	constructor(private readonly options: LiveSessionOptions) {
-		this.sessionState = { status: "starting", harness: options.harness };
+		this.sessionState = {
+			status: "starting",
+			harness: options.harness,
+			...(options.sideChat ? { sideChat: options.sideChat } : {}),
+		};
 		this.started = new Promise((resolve) => {
 			this.settleStarted = resolve;
 		});
@@ -724,7 +730,14 @@ export class LiveSession {
 	}
 
 	setMode(modeId: string): Promise<boolean> {
+		this.keepSideChatMode(modeId);
 		return this.options.adapter.setMode(modeId);
+	}
+
+	private keepSideChatMode(modeId: string): void {
+		const { sideChat } = this.options;
+		if (sideChat && modeId !== sideChat.modeId)
+			throw new Error("A side chat cannot change its mode");
 	}
 
 	/** Null when the agent cannot say which start selections it took. */
@@ -736,6 +749,12 @@ export class LiveSession {
 		if (!this.options.adapter.setConfigOption) {
 			throw new Error("this agent has no settings to change");
 		}
+		if (
+			this.sessionState.configOptions?.some(
+				(option) => option.id === configId && option.category === "mode",
+			)
+		)
+			this.keepSideChatMode(value);
 		const limited = this.sessionState.usageLimit !== undefined;
 		const picksOtherModel = this.sessionState.configOptions?.some(
 			(option) =>

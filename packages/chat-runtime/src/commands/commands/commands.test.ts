@@ -99,7 +99,7 @@ function forkingRuntime({
 		harnesses: new Map([
 			[
 				FAKE_HARNESS,
-				() =>
+				(options) =>
 					new ForkingHarness({
 						...SCRIPT,
 						start: [
@@ -112,7 +112,9 @@ function forkingRuntime({
 										id,
 										label: id,
 									})),
-									harnessSessionId: "agent-source",
+									harnessSessionId: options.fork
+										? "agent-copy"
+										: (options.resume?.harnessSessionId ?? "agent-source"),
 								},
 							},
 						],
@@ -988,7 +990,7 @@ describe("chat commands", () => {
 			taken: undefined,
 			opens: false,
 		},
-	])("an askOnly fork $name", async ({ offered, taken, opens }) => {
+	])("a side chat fork $name", async ({ offered, taken, opens }) => {
 		const startModes: (string | undefined)[] = [];
 		const runtime = forkingRuntime({
 			availableModes: ["bypassPermissions", offered],
@@ -1001,7 +1003,7 @@ describe("chat commands", () => {
 				commandId: randomUUID(),
 				sessionId: source.sessionId,
 				cwd: "/tmp/workspace",
-				askOnly: true,
+				sideChat: { title: "Fix the build" },
 			})
 			.catch((error: Error) => error.message);
 
@@ -1012,7 +1014,52 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
-	test("an askOnly fork is declined when the agent has no ask-only mode", async () => {
+	test("a side chat closed and resumed from history is still a side chat, locked to its mode", async () => {
+		const startModes: (string | undefined)[] = [];
+		const runtime = forkingRuntime({
+			availableModes: ["bypassPermissions", "plan"],
+			onStart: (modeId) => startModes.push(modeId),
+			taken: "plan",
+		});
+		const { commands } = runtime;
+		const source = createSession(runtime);
+		const forked = await commands.forkSession({
+			commandId: randomUUID(),
+			sessionId: source.sessionId,
+			cwd: "/tmp/workspace",
+			sideChat: { title: "Fix the build" },
+		});
+		await commands.closeSession({
+			sessionId: forked?.sessionId ?? "",
+			userClosed: true,
+		});
+
+		const reopened = commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			modeId: "bypassPermissions",
+			resume: { harnessSessionId: "agent-copy" },
+		});
+
+		expect(startModes.at(-1)).toBe("plan");
+		const listed = commands
+			.listSessions({})
+			.find((session) => session.sessionId === reopened.sessionId);
+		expect(listed?.sideChat).toEqual({ modeId: "plan", title: "Fix the build" });
+		const setMode = (modeId: string) =>
+			commands.setMode({
+				commandId: randomUUID(),
+				sessionId: reopened.sessionId,
+				modeId,
+			});
+		expect(() => setMode("bypassPermissions")).toThrow("cannot change its mode");
+		expect(() => setMode("plan")).not.toThrow();
+		await runtime.dispose();
+	});
+
+	test("a side chat fork is declined when the agent has no ask-only mode", async () => {
 		const runtime = forkingRuntime({ availableModes: ["bypassPermissions"] });
 		const source = createSession(runtime);
 		expect(
@@ -1020,7 +1067,7 @@ describe("chat commands", () => {
 				commandId: randomUUID(),
 				sessionId: source.sessionId,
 				cwd: "/tmp/workspace",
-				askOnly: true,
+				sideChat: { title: "Fix the build" },
 			}),
 		).toBeNull();
 		expect(runtime.commands.listSessions({})).toHaveLength(1);

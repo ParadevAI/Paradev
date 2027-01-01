@@ -278,6 +278,7 @@ const STDERR_TAIL_CHARS = 4000;
 const ASK_MODE_ID = "default";
 const PLAN_MODE_ID = "plan";
 const FULL_ACCESS_MODE_ID = "bypassPermissions";
+const EXIT_PLAN = "exit-plan";
 const EXIT_PLAN_CLEAR_AUTO = "exit-plan-clear-auto";
 const EXIT_PLAN_AUTO = "exit-plan-auto";
 const EXIT_PLAN_BYPASS = "exit-plan-bypass";
@@ -615,6 +616,7 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The v2 config option that stands in for v1's session mode, once seen. */
 	private modeConfigId: string | null = null;
 	private modeId: string | undefined;
+	private lockedModeId: string | undefined;
 	/** The user picked Full access, which the agent runs as one of `fullAccessOverModeIds`. */
 	private fullAccessPicked = false;
 	private agentModeIds: readonly string[] = [];
@@ -755,6 +757,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
+		this.lockedModeId = startOptions.lockedModeId;
 		this.cwd = startOptions.cwd;
 		this.resuming =
 			startOptions.resume !== undefined || startOptions.fork !== undefined;
@@ -1815,6 +1818,12 @@ export class AcpAdapter implements HarnessAdapter {
 		return turnId;
 	}
 
+	/** An agent can change its own mode; a locked session goes back before it takes a prompt. */
+	private async enterMode(modeId: string): Promise<boolean> {
+		if (this.modeId === modeId) return true;
+		return (await this.setMode(modeId)) && this.modeId === modeId;
+	}
+
 	private async runTurn(
 		content: UserContent[],
 		{
@@ -1827,6 +1836,13 @@ export class AcpAdapter implements HarnessAdapter {
 		const turnId = earlyTurnId ?? this.joinGoalTurn() ?? this.openTurn();
 		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
+		if (this.lockedModeId && !(await this.enterMode(this.lockedModeId))) {
+			this.failTurn(turnId, {
+				message: "The agent left ask-only mode, so the message was not sent.",
+			});
+			this.heldTurnId = null;
+			return;
+		}
 		if (this.heldTurnId !== turnId) return;
 		if (this.unavailableStartModel) {
 			this.failTurn(turnId, {
@@ -3370,9 +3386,16 @@ export class AcpAdapter implements HarnessAdapter {
 
 	/** After a replan the agent thinks the plan began in Ask and leads with auto;
 	 * offer what it offers from Full access, as the clear option returns there. */
-	private planExitOptions<T extends { optionId: string; name: string }>(
+	private planExitOptions<
+		T extends { optionId: string; name: string; kind?: string | null },
+	>(
 		options: T[],
 	): T[] {
+		if (
+			this.lockedModeId &&
+			options.some((option) => option.optionId.startsWith(EXIT_PLAN))
+		)
+			return options.filter((option) => option.kind?.startsWith("reject"));
 		if (this.replannedFrom !== FULL_ACCESS_MODE_ID) return options;
 		const auto = options.findIndex((o) => o.optionId === EXIT_PLAN_AUTO);
 		const bypass = options.findIndex((o) => o.optionId === EXIT_PLAN_BYPASS);

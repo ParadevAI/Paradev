@@ -1,4 +1,4 @@
-import type { SessionStatus } from "@superset/chat/protocol";
+import type { SessionStatus, SideChat } from "@superset/chat/protocol";
 import { and, desc, eq, isNull, or } from "drizzle-orm";
 import type { ChatDb, ChatSessionRow } from "../db";
 import { chatSessionsLocal } from "../db";
@@ -11,6 +11,7 @@ export type SessionProjection = {
 	status: SessionStatus;
 	title: string | null;
 	harnessSessionId: string | null;
+	sideChat: SideChat | null;
 	queuedCount: number;
 	updatedAt: number;
 };

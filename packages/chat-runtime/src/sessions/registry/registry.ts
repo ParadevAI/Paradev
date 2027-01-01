@@ -3,6 +3,7 @@ import type { ChatSelections } from "@superset/chat/core";
 import type {
 	DiscoverSessionsResult,
 	Envelope,
+	SideChat,
 	TurnError,
 } from "@superset/chat/protocol";
 import { sessionNotRunningMessage } from "@superset/chat/protocol";
@@ -29,6 +30,7 @@ export type HarnessFactoryOptions = ChatSelections & {
 	resume?: HarnessStartOptions["resume"];
 	fork?: HarnessStartOptions["fork"];
 	terminalId?: string;
+	sideChat?: SideChat;
 };
 
 export type HarnessFactory = (options: HarnessFactoryOptions) => HarnessAdapter;
@@ -158,6 +160,7 @@ export class LiveSessionRegistry {
 				? { agentConfigId: options.agentConfigId }
 				: {}),
 			terminalId: options.terminalId,
+			...(options.sideChat ? { sideChat: options.sideChat } : {}),
 			journal: this.options.journal,
 			publish: (envelope) => {
 				this.observe(() => this.options.publish(envelope));
@@ -188,6 +191,7 @@ export class LiveSessionRegistry {
 				...(options.fast ? { fast: options.fast } : {}),
 				resume: options.resume,
 				fork: options.fork,
+				...(options.sideChat ? { lockedModeId: options.sideChat.modeId } : {}),
 			});
 		} catch (error) {
 			this.live.delete(options.sessionId);

@@ -167,8 +167,8 @@ export const forkSessionInputSchema = z.object({
 	fromItemId: z.string().min(1).optional(),
 	harness: z.string().min(1).optional(),
 	terminalId: z.string().min(1).optional(),
-	/** Starts the copy in a mode that changes no files, and fails if the agent does not take it. */
-	askOnly: z.boolean().optional(),
+	/** Makes the copy a side chat, locked to a mode that changes no files. Fails if the agent does not take it. */
+	sideChat: z.object({ title: z.string().optional() }).optional(),
 });
 export type ForkSessionInput = z.infer<typeof forkSessionInputSchema>;
 

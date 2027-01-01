@@ -44,6 +44,7 @@ import type {
 	ResumeQueueInput,
 	SetConfigOptionInput,
 	SetModeInput,
+	SideChat,
 	SteerSubagentInput,
 	StopBackgroundTaskInput,
 	Turn,
@@ -75,6 +76,7 @@ import {
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
 	setModeInputSchema,
+	sideChatSchema,
 	steerSubagentInputSchema,
 	stopBackgroundTaskInputSchema,
 	type UndoTurnFilesInput,
@@ -132,6 +134,7 @@ export const createSessionCommandSchema = createSessionInputSchema
 				quiet: z.boolean().optional(),
 			})
 			.optional(),
+		sideChat: sideChatSchema.optional(),
 	});
 export type CreateSessionCommandInput = z.input<
 	typeof createSessionCommandSchema
@@ -273,7 +276,7 @@ export type DiscoverSessionsCommandInput = z.input<
 	typeof discoverSessionsCommandSchema
 >;
 
-/** `modeId` is the mode an `askOnly` copy started in. */
+/** `modeId` is the mode a side chat is locked to. */
 export type ForkSessionResult = CreateSessionResult & { modeId?: string };
 
 export type CreateSessionResult = {
@@ -738,6 +741,21 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
+	/** A conversation that was opened as a side chat is one each time it is resumed. */
+	const sideChatOf = (
+		input: z.output<typeof createSessionCommandSchema>,
+		replacedRow: ChatSessionRow | null,
+	): SideChat | null =>
+		input.sideChat ??
+		(input.resume
+			? (options.sessions.findByHarnessSession(
+					input.scopeId,
+					input.harness,
+					input.resume.harnessSessionId,
+				)?.sideChat ??
+				(replacedRow?.scopeId === input.scopeId ? replacedRow.sideChat : null))
+			: null);
+
 	/** A chat resumed in place of another takes over the tab that showed it. */
 	const inheritedTerminalId = (
 		input: z.output<typeof createSessionCommandSchema>,
@@ -894,6 +912,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!selections.modeId && parsed.fallbackModeId) {
 					selections.modeId = parsed.fallbackModeId;
 				}
+				const sideChat = sideChatOf(parsed, replacedRow);
+				if (sideChat) selections.modeId = sideChat.modeId;
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const source =
 					replay?.ok &&
@@ -942,6 +962,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								: parsed.resume,
 						fork: parsed.fork,
 						...(terminalId ? { terminalId } : {}),
+						...(sideChat ? { sideChat } : {}),
 					});
 				} catch (error) {
 					options.journal.discard(sessionId);
@@ -1071,6 +1092,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					...(recovering ? { requireHistory: true } : {}),
 				},
 				terminalId: input.terminalId,
+				...(session.sideChat
+					? { sideChat: session.sideChat, modeId: session.sideChat.modeId }
+					: {}),
 			});
 			if (
 				replay.ok &&
@@ -1370,8 +1394,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		/**
 		 * The new chat's own agent copies the source's session and opens the
-		 * copy. Null when the harness cannot fork, or has no mode for an
-		 * `askOnly` copy — the caller shows the conversation it already has rather than a dead one.
+		 * copy. Null when the harness cannot fork, or has no mode for a
+		 * side chat — the caller shows the conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
@@ -1382,17 +1406,17 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (parsed.harness && parsed.harness !== source.harness) return null;
 				const forkFrom = await live.forkSource();
 				if (!forkFrom) return null;
-				const modeId = parsed.askOnly
-					? askOnlyModeId(live.state.availableModes)
-					: undefined;
-				if (parsed.askOnly && !modeId) return null;
+				const modeId =
+					parsed.sideChat && askOnlyModeId(live.state.availableModes);
+				if (parsed.sideChat && !modeId) return null;
+				const sideChat = modeId ? { ...parsed.sideChat, modeId } : undefined;
 				const created = this.createSession({
 					commandId: randomUUID(),
 					scopeId: source.scopeId,
 					cwd: parsed.cwd,
 					harness: source.harness,
 					...sessionSelections(live.state),
-					...(modeId ? { modeId } : {}),
+					...(sideChat ? { sideChat } : {}),
 					...(source.agentConfigId
 						? { agentConfigId: source.agentConfigId }
 						: {}),
@@ -1458,6 +1482,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 								sourceLive?.state ?? replay.snapshot.session,
 							),
 							...explicitSelections(parsed),
+							...(source.sideChat ? { sideChat: source.sideChat } : {}),
 							terminalId: sourceLive?.terminalId,
 							...(cut && forkFrom && forked
 								? { fork: { harnessSessionId: forkFrom, cut, quiet: true } }

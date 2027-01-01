@@ -3,6 +3,7 @@ import type {
 	DurableEnvelope,
 	DurableEvent,
 	SessionStatus,
+	SideChat,
 	TurnError,
 } from "@superset/chat/protocol";
 import { durableEventSchema } from "@superset/chat/protocol";
@@ -72,12 +73,14 @@ type SessionCache = {
 	status: SessionStatus;
 	title: string | null;
 	harnessSessionId: string | null;
+	sideChat: SideChat | null;
 };
 
 type NextProjection = {
 	status: SessionStatus;
 	title: string | null;
 	harnessSessionId: string | null;
+	sideChat: SideChat | null;
 	queuedItemIds: Set<string>;
 };
 
@@ -137,6 +140,7 @@ export class ChatJournal {
 				status: next.status,
 				title: next.title,
 				harnessSessionId: next.harnessSessionId,
+				sideChat: next.sideChat,
 				queuedCount: next.queuedItemIds.size,
 				updatedAt: ts,
 			});
@@ -150,6 +154,7 @@ export class ChatJournal {
 		cache.status = next.status;
 		cache.title = next.title;
 		cache.harnessSessionId = next.harnessSessionId;
+		cache.sideChat = next.sideChat;
 		cache.queuedItemIds = next.queuedItemIds;
 		if (listingChanged || handoff) this.notify(sessionId, cache.scopeId, ts);
 
@@ -254,6 +259,17 @@ export class ChatJournal {
 		const epoch = mintEpoch();
 		const now = Date.now();
 		const status = session.status ?? "idle";
+		const moved = events.map((row) => ({
+			seq: row.seq,
+			event: durableEventSchema.parse(row.event),
+		}));
+		const sideChat =
+			moved
+				.map(({ event }) =>
+					event.type === "session" ? event.session.sideChat : undefined,
+				)
+				.filter((found) => found !== undefined)
+				.at(-1) ?? null;
 		const sessionEvent = durableEventSchema.parse({
 			type: "session",
 			session: {
@@ -263,14 +279,12 @@ export class ChatJournal {
 				...(session.harnessSessionId
 					? { harnessSessionId: session.harnessSessionId }
 					: {}),
+				...(sideChat ? { sideChat } : {}),
 			},
 		});
 		const taken = new Set(events.map((row) => row.seq));
 		const rows = [
-			...events.map((row) => ({
-				seq: row.seq,
-				event: durableEventSchema.parse(row.event),
-			})),
+			...moved,
 			...(session.lastSeq > 0 && !taken.has(session.lastSeq)
 				? [{ seq: session.lastSeq, event: sessionEvent }]
 				: []),
@@ -299,6 +313,7 @@ export class ChatJournal {
 				epoch,
 				status,
 				title: session.title ?? null,
+				sideChat,
 				queuedCount: queued.size,
 				updatedAt: now,
 				closedAt: null,
@@ -385,6 +400,7 @@ export class ChatJournal {
 				title: event.session.title ?? cache.title,
 				harnessSessionId:
 					event.session.harnessSessionId ?? cache.harnessSessionId,
+				sideChat: event.session.sideChat ?? cache.sideChat,
 				queuedItemIds: cache.queuedItemIds,
 			};
 		}
@@ -400,6 +416,7 @@ export class ChatJournal {
 				status: cache.status,
 				title: cache.title,
 				harnessSessionId: cache.harnessSessionId,
+				sideChat: cache.sideChat,
 				queuedItemIds,
 			};
 		}
@@ -408,6 +425,7 @@ export class ChatJournal {
 			status: cache.status,
 			title: cache.title,
 			harnessSessionId: cache.harnessSessionId,
+				sideChat: cache.sideChat,
 			queuedItemIds: cache.queuedItemIds,
 		};
 	}
@@ -425,6 +443,7 @@ export class ChatJournal {
 		let status = row.status;
 		let title = row.title;
 		let harnessSessionId = row.harnessSessionId;
+		let sideChat = row.sideChat;
 		const start = { epoch, seq: 0 };
 		const replay = foldSince(this.db, sessionId, start, (envelopes) => {
 			for (const { cursor, event } of envelopes) {
@@ -433,6 +452,7 @@ export class ChatJournal {
 					status = event.session.status;
 					title = event.session.title ?? title;
 					harnessSessionId = event.session.harnessSessionId ?? harnessSessionId;
+					sideChat = event.session.sideChat ?? sideChat;
 					continue;
 				}
 				if (event.type !== "item" || event.item.kind !== "user_message") {
@@ -464,6 +484,7 @@ export class ChatJournal {
 			status,
 			title,
 			harnessSessionId,
+			sideChat,
 		};
 		this.sessions.set(sessionId, cache);
 		return cache;

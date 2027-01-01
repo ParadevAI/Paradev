@@ -628,7 +628,7 @@ async function flush(times = 8): Promise<void> {
 function startAdapter(
 	agent: FakeAcpAgent,
 	resume?: string,
-	selections: ChatSelections = {},
+	selections: ChatSelections & { lockedModeId?: string } = {},
 	adapterOptions: Pick<
 		AcpAdapterOptions,
 		| "defaultModeId"
@@ -4349,6 +4349,59 @@ describe("AcpAdapter on protocol v2", () => {
 			.filter((session) => session.modeId)
 			.at(-1)?.modeId;
 	}
+
+	it.each([
+		{ refused: false, sent: true },
+		{ refused: true, sent: false },
+	])("a locked session returns to its mode before a prompt, or does not send it: $sent", async ({
+		refused,
+		sent,
+	}) => {
+		const agent = agentWithoutFullAccess(["default", "plan"]);
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modeId: "plan",
+			lockedModeId: "plan",
+		});
+		await adapter.startSelections();
+		agent.notify("sess-1", {
+			sessionUpdate: "current_mode_update",
+			currentModeId: "default",
+		});
+		await flush();
+		agent.rejectSelections = refused;
+
+		adapter.prompt([{ type: "text", text: "edit the file" }]);
+		await flush();
+
+		expect(agent.sent.some((f) => f.method === "session/prompt")).toBe(sent);
+		if (sent) expect(lastModeId(events)).toBe("plan");
+		await adapter.dispose();
+	});
+
+	it("a locked session offers no way out of plan mode", async () => {
+		const agent = agentWithoutFullAccess(["default", "plan"]);
+		const { adapter, events } = startAdapter(agent, undefined, {
+			modeId: "plan",
+			lockedModeId: "plan",
+		});
+		await adapter.startSelections();
+		agent.requestPermissionWith(
+			{
+				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
+				options: [
+					{ optionId: "exit-plan-auto", name: "Yes", kind: "allow_always" },
+					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+				],
+			},
+			9502,
+		);
+		await flush();
+
+		expect(
+			itemsOf(events).find((item) => item.kind === "approval_request"),
+		).toMatchObject({ options: [{ optionId: "plan" }] });
+		await adapter.dispose();
+	});
 
 	it("does not count a start mode that the agent answers with another mode", async () => {
 		const agent = agentWithoutFullAccess(["default", "plan"]);
