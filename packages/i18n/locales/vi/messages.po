@@ -1694,6 +1694,9 @@ msgstr "Đã dùng {used} trên {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Đã dùng {used} trên {held} (dùng thêm {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, đã thay đổi"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Đưa kiểu chip vào thẳng tooltip.tsx"
 msgid "Bar"
 msgstr "Thanh"
 
+msgid "Base branch"
+msgstr "Nhánh gốc"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Thư mục gốc cho workspace worktree mới trên host này."
 
@@ -5361,6 +5367,15 @@ msgstr "Đám mây chưa sẵn sàng"
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
 
+msgid "Cloud settings"
+msgstr "Cài đặt cloud"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cài đặt cloud: nhánh {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cài đặt cloud: nhánh {branch}, kích thước {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Thiết lập cloud chưa xong nên prompt của bạn chưa được gửi. Prompt vẫn còn trong ô soạn thảo."
 
@@ -6507,6 +6522,9 @@ msgstr "Không thể tải ảnh"
 msgid "Could not load invitations."
 msgstr "Không thể tải lời mời."
 
+msgid "Could not load machine sizes"
+msgstr "Không thể tải các kích thước máy"
+
 msgid "Could not load members."
 msgstr "Không thể tải danh sách thành viên."
 
@@ -6783,6 +6801,9 @@ msgstr "Không thể tạo nhánh hội thoại"
 
 msgid "Couldn't cancel the move"
 msgstr "Không thể hủy việc chuyển"
+
+msgid "Couldn't change machine size"
+msgstr "Không thể đổi kích thước máy"
 
 msgid "Couldn't change the group color"
 msgstr "Không thể đổi màu nhóm"
@@ -10366,6 +10387,9 @@ msgstr "Câu hỏi<0/>thường gặp"
 
 msgid "From"
 msgstr "Từ"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Từ {baseBranch}: bạn muốn làm gì?"
 
 msgid "from {parentName}"
 msgstr "từ {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "Dịch vụ host cục bộ không chạy nên không có gì trên thi�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Dịch vụ host cục bộ vừa khởi động. Đang kết nối lại tới nó."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Máy đã hết bộ nhớ và ngừng phản hồi."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Máy đã hết bộ nhớ và ngừng phản hồi. Kích thước lớn hơn sẽ khởi động lại máy với nhiều bộ nhớ hơn."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Máy đã khởi động nhưng workspace không phản hồi kịp thời."
 
@@ -22905,6 +22935,9 @@ msgstr "Workspace vẫn có thể đã được tạo. Màn hình này sẽ mở
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Workspace đã khởi động trong khi đang được lưu. Hãy thử lại."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Workspace vẫn ngủ và sẽ thức dậy với kích thước mới. Tệp và các thay đổi chưa commit được giữ nguyên."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Workspace mà tự động hóa này ghim vào không còn tồn tại trên host của nó. Hãy ghim workspace khác trong cài đặt của tự động hóa."

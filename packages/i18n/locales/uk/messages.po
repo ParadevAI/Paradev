@@ -1688,6 +1688,9 @@ msgstr "Використано {used} з {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Використано {used} з {held} (перевитрата {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, змінено"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
@@ -3944,6 +3947,9 @@ msgstr "Вбудовуємо стиль чипа в tooltip.tsx"
 msgid "Bar"
 msgstr "Смужка"
 
+msgid "Base branch"
+msgstr "Базова гілка"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базова папка для нових робочих просторів із worktree на цьому хості."
 
@@ -5355,6 +5361,15 @@ msgstr "Хмара не готова"
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
 
+msgid "Cloud settings"
+msgstr "Налаштування хмари"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Налаштування хмари: гілка {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Налаштування хмари: гілка {branch}, розмір {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
 
@@ -6501,6 +6516,9 @@ msgstr "Не вдалося завантажити зображення"
 msgid "Could not load invitations."
 msgstr "Не вдалося завантажити запрошення."
 
+msgid "Could not load machine sizes"
+msgstr "Не вдалося завантажити розміри машини"
+
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
 
@@ -6777,6 +6795,9 @@ msgstr "Не вдалося створити гілку розмови"
 
 msgid "Couldn't cancel the move"
 msgstr "Не вдалося скасувати перенесення"
+
+msgid "Couldn't change machine size"
+msgstr "Не вдалося змінити розмір машини"
 
 msgid "Couldn't change the group color"
 msgstr "Не вдалося змінити колір групи"
@@ -10360,6 +10381,9 @@ msgstr "Поширені<0/>запитання"
 
 msgid "From"
 msgstr "Звідки"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Від {baseBranch}: що ви хочете зробити?"
 
 msgid "from {parentName}"
 msgstr "від {parentName}"
@@ -22661,6 +22685,12 @@ msgstr "Локальна служба хоста не працює, тож ні�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальна служба хоста щойно запустилася. Під'єднуємося до неї."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати. З більшим розміром вона перезапуститься з більшим обсягом пам'яті."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Машина запустилася, але робочий простір не відповів вчасно."
 
@@ -22899,6 +22929,9 @@ msgstr "Можливо, робочий простір усе ж створено
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Робочий простір запустився під час збереження. Спробуйте ще раз."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Робочий простір залишиться в режимі сну й прокинеться з новим розміром. Файли й незакомічені зміни збережуться."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Робочого простору, до якого закріплено цю автоматизацію, більше немає на його хості. Закріпіть інший у налаштуваннях автоматизації."

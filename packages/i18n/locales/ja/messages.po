@@ -1694,6 +1694,9 @@ msgstr "{used} 使用済み／{held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} 使用済み／{held}（超過 {over}）"
 
+msgid "{values}, changed"
+msgstr "{values}、変更あり"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "チップスタイルをtooltip.tsxに組み込む"
 msgid "Bar"
 msgstr "バー"
 
+msgid "Base branch"
+msgstr "ベースブランチ"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースのベースディレクトリ。"
 
@@ -5361,6 +5367,15 @@ msgstr "クラウドの準備未完了"
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
 
+msgid "Cloud settings"
+msgstr "クラウド設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "クラウド設定: ブランチ {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "クラウド設定: ブランチ {branch}、サイズ {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "クラウドの設定が完了していないため、プロンプトは送信されませんでした。プロンプトは入力欄に残っています。"
 
@@ -6507,6 +6522,9 @@ msgstr "画像を読み込めませんでした"
 msgid "Could not load invitations."
 msgstr "招待を読み込めませんでした。"
 
+msgid "Could not load machine sizes"
+msgstr "マシンサイズを読み込めませんでした"
+
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
 
@@ -6783,6 +6801,9 @@ msgstr "会話を分岐できませんでした"
 
 msgid "Couldn't cancel the move"
 msgstr "移動をキャンセルできませんでした"
+
+msgid "Couldn't change machine size"
+msgstr "マシンサイズを変更できませんでした"
 
 msgid "Couldn't change the group color"
 msgstr "グループの色を変更できませんでした"
@@ -10366,6 +10387,9 @@ msgstr "よくある<0/>ご質問"
 
 msgid "From"
 msgstr "移動元"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch} から: 何をしますか?"
 
 msgid "from {parentName}"
 msgstr "{parentName} から"
@@ -22667,6 +22691,12 @@ msgstr "ローカルのホストサービスが実行されていないため、
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "ローカルのホストサービスが起動しました。今すぐ再接続します。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "マシンがメモリ不足になり、応答しなくなりました。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "マシンがメモリ不足になり、応答しなくなりました。サイズを大きくすると、より多くのメモリで再起動します。"
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "マシンは起動しましたが、ワークスペースが時間内に応答しませんでした。"
 
@@ -22905,6 +22935,9 @@ msgstr "ワークスペースは作成されている可能性があります。
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "保存中にワークスペースが起動しました。もう一度お試しください。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "ワークスペースはスリープしたままで、次に起動したときに新しいサイズになります。ファイルと未コミットの変更は保持されます。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "このオートメーションがピン留めされているワークスペースは、ホスト上に存在しなくなりました。オートメーションの設定で別のワークスペースをピン留めしてください。"

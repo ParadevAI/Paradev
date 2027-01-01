@@ -1694,6 +1694,9 @@ msgstr "{used} gebruikt van {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} gebruikt van {held} ({over} extra gebruik)"
 
+msgid "{values}, changed"
+msgstr "{values}, gewijzigd"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "De chipstijl inbakken in tooltip.tsx"
 msgid "Bar"
 msgstr "Streep"
 
+msgid "Base branch"
+msgstr "Basisbranch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Basismap voor nieuwe worktree-werkruimtes op deze host."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud niet gereed"
 msgid "Cloud sandboxes"
 msgstr "Cloudsandboxen"
 
+msgid "Cloud settings"
+msgstr "Cloudinstellingen"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cloudinstellingen: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cloudinstellingen: branch {branch}, grootte {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "De cloudconfiguratie is niet voltooid, dus je prompt is niet verstuurd. Hij staat nog in het invoerveld."
 
@@ -6507,6 +6522,9 @@ msgstr "Afbeelding kon niet worden geladen"
 msgid "Could not load invitations."
 msgstr "Uitnodigingen konden niet worden geladen."
 
+msgid "Could not load machine sizes"
+msgstr "Kan machinegroottes niet laden"
+
 msgid "Could not load members."
 msgstr "Leden konden niet worden geladen."
 
@@ -6783,6 +6801,9 @@ msgstr "Kon het gesprek niet afsplitsen"
 
 msgid "Couldn't cancel the move"
 msgstr "Kan het verplaatsen niet annuleren"
+
+msgid "Couldn't change machine size"
+msgstr "Kan de machinegrootte niet wijzigen"
 
 msgid "Couldn't change the group color"
 msgstr "Kan de groepskleur niet wijzigen"
@@ -10366,6 +10387,9 @@ msgstr "Veelgestelde<0/>vragen"
 
 msgid "From"
 msgstr "Van"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Vanaf {baseBranch}: wat wil je doen?"
 
 msgid "from {parentName}"
 msgstr "van {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "De lokale hostservice draait niet, dus niets op dit apparaat kan de werk
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "De lokale hostservice is net gestart. Er wordt nu opnieuw verbinding mee gemaakt."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "De machine had geen geheugen meer en reageert niet meer."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "De machine had geen geheugen meer en reageert niet meer. Een grotere machine start opnieuw met meer geheugen."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "De machine is gestart, maar de werkruimte reageerde niet op tijd."
 
@@ -22905,6 +22935,9 @@ msgstr "De werkruimte is mogelijk toch aangemaakt. Dit scherm opent hem zodra hi
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "De werkruimte is gestart terwijl hij werd opgeslagen. Probeer het opnieuw."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "De werkruimte blijft in slaapstand en wordt wakker met de nieuwe grootte. Bestanden en niet-gecommitte wijzigingen blijven bewaard."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "De workspace waaraan deze automatisering is vastgezet, bestaat niet meer op de host. Zet een andere vast in de instellingen van de automatisering."

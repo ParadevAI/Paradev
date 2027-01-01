@@ -1694,6 +1694,9 @@ msgstr "{used} utilizzato di {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} utilizzato di {held} ({over} di eccedenza)"
 
+msgid "{values}, changed"
+msgstr "{values}, modificate"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Integrazione dello stile chip in tooltip.tsx"
 msgid "Bar"
 msgstr "Barra"
 
+msgid "Base branch"
+msgstr "Branch di base"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Directory di base per i nuovi workspace worktree su questo host."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud non pronto"
 msgid "Cloud sandboxes"
 msgstr "Sandbox nel cloud"
 
+msgid "Cloud settings"
+msgstr "Impostazioni cloud"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Impostazioni cloud: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Impostazioni cloud: branch {branch}, dimensione {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configurazione cloud non è completa, quindi il prompt non è stato inviato. È ancora nel campo di scrittura."
 
@@ -6507,6 +6522,9 @@ msgstr "Impossibile caricare l'immagine"
 msgid "Could not load invitations."
 msgstr "Impossibile caricare gli inviti."
 
+msgid "Could not load machine sizes"
+msgstr "Impossibile caricare le dimensioni della macchina"
+
 msgid "Could not load members."
 msgstr "Impossibile caricare i membri."
 
@@ -6783,6 +6801,9 @@ msgstr "Non è stato possibile diramare la conversazione"
 
 msgid "Couldn't cancel the move"
 msgstr "Impossibile annullare lo spostamento"
+
+msgid "Couldn't change machine size"
+msgstr "Impossibile cambiare la dimensione della macchina"
 
 msgid "Couldn't change the group color"
 msgstr "Impossibile cambiare il colore del gruppo"
@@ -10366,6 +10387,9 @@ msgstr "Domande<0/>frequenti"
 
 msgid "From"
 msgstr "Da"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Da {baseBranch}: cosa vuoi fare?"
 
 msgid "from {parentName}"
 msgstr "da {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "Il servizio host locale non è in esecuzione, quindi niente su questo di
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Il servizio host locale è appena partito. Riconnessione in corso."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "La macchina ha esaurito la memoria e ha smesso di rispondere."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "La macchina ha esaurito la memoria e ha smesso di rispondere. Una dimensione maggiore la riavvia con più memoria."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "La macchina si è avviata, ma il workspace non ha risposto in tempo."
 
@@ -22905,6 +22935,9 @@ msgstr "Il workspace potrebbe essere stato creato comunque. Questa schermata lo 
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Il workspace si è avviato durante il salvataggio. Riprova."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Il workspace resta in sospensione e si riattiverà con la nuova dimensione. I file e le modifiche non salvate in commit vengono conservati."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Il workspace a cui è fissata questa automazione non esiste più sul suo host. Fissa un altro workspace nelle impostazioni dell'automazione."

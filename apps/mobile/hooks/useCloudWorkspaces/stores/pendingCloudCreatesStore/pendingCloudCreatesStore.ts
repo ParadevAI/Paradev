@@ -1,3 +1,4 @@
+import type { MachineSize } from "@superset/shared/billing";
 import { create } from "zustand";
 import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 
@@ -12,6 +13,8 @@ export interface CloudCreateRequest {
 	/** Omitted: the API names the workspace. */
 	name?: string;
 	branch: string | null;
+	/** Unset = the environment's size, else the plan's default. */
+	machineSize?: MachineSize | null;
 	environmentId: string;
 	agent: string | null;
 	model: string | null;

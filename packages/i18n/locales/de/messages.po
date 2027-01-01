@@ -1694,6 +1694,9 @@ msgstr "{used} verbraucht von {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} verbraucht von {held} ({over} Mehrnutzung)"
 
+msgid "{values}, changed"
+msgstr "{values}, geändert"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Den Chip-Stil in tooltip.tsx festschreiben"
 msgid "Bar"
 msgstr "Strich"
 
+msgid "Base branch"
+msgstr "Basis-Branch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Basisverzeichnis für neue Worktree-Arbeitsbereiche auf diesem Host."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud nicht bereit"
 msgid "Cloud sandboxes"
 msgstr "Cloud-Sandboxes"
 
+msgid "Cloud settings"
+msgstr "Cloud-Einstellungen"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cloud-Einstellungen: Branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cloud-Einstellungen: Branch {branch}, Größe {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Die Cloud-Einrichtung ist nicht abgeschlossen, daher wurde dein Prompt nicht gesendet. Er ist noch im Eingabefeld."
 
@@ -6507,6 +6522,9 @@ msgstr "Bild konnte nicht geladen werden"
 msgid "Could not load invitations."
 msgstr "Einladungen konnten nicht geladen werden."
 
+msgid "Could not load machine sizes"
+msgstr "Maschinengrößen konnten nicht geladen werden"
+
 msgid "Could not load members."
 msgstr "Mitglieder konnten nicht geladen werden."
 
@@ -6783,6 +6801,9 @@ msgstr "Unterhaltung konnte nicht verzweigt werden"
 
 msgid "Couldn't cancel the move"
 msgstr "Das Verschieben konnte nicht abgebrochen werden"
+
+msgid "Couldn't change machine size"
+msgstr "Maschinengröße konnte nicht geändert werden"
 
 msgid "Couldn't change the group color"
 msgstr "Gruppenfarbe konnte nicht geändert werden"
@@ -10366,6 +10387,9 @@ msgstr "Häufig<0/>gestellte Fragen"
 
 msgid "From"
 msgstr "Von"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Von {baseBranch}: Was möchtest du tun?"
 
 msgid "from {parentName}"
 msgstr "von {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "Der lokale Host-Dienst läuft nicht, daher kann nichts auf diesem Gerät
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Der lokale Host-Dienst ist gerade hochgekommen. Die Verbindung wird jetzt hergestellt."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Der Maschine ist der Arbeitsspeicher ausgegangen und sie antwortet nicht mehr."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Der Maschine ist der Arbeitsspeicher ausgegangen und sie antwortet nicht mehr. Eine größere Maschine startet sie mit mehr Speicher neu."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Die Maschine ist gestartet, aber der Arbeitsbereich hat nicht rechtzeitig geantwortet."
 
@@ -22905,6 +22935,9 @@ msgstr "Der Arbeitsbereich wurde möglicherweise trotzdem erstellt. Dieser Bilds
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Der Arbeitsbereich wurde während des Speicherns gestartet. Versuche es erneut."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Der Arbeitsbereich bleibt im Ruhezustand und wacht mit der neuen Größe auf. Dateien und nicht committete Änderungen bleiben erhalten."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Der Workspace, an den diese Automatisierung angeheftet ist, existiert auf ihrem Host nicht mehr. Hefte in den Einstellungen der Automatisierung einen anderen an."

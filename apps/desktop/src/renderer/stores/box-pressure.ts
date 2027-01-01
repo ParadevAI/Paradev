@@ -1,36 +1,21 @@
-import type {
-	BoxPressure,
-	BoxPressureMessage,
+import {
+	applyBoxPressureMessage,
+	type BoxPressure,
+	type BoxPressureMessage,
+	type BoxPressureState,
 } from "@superset/shared/box-pressure";
 import { create } from "zustand";
 
-interface BoxPressureState {
-	workspaces: Record<string, BoxPressure>;
-	dismissed: Record<string, true>;
+interface BoxPressureStore extends BoxPressureState {
 	apply: (message: BoxPressureMessage) => void;
 	dismiss: (workspaceId: string) => void;
 	clear: () => void;
 }
 
-export const useBoxPressureStore = create<BoxPressureState>()((set) => ({
+export const useBoxPressureStore = create<BoxPressureStore>()((set) => ({
 	workspaces: {},
 	dismissed: {},
-	apply: (message) =>
-		set((state) => {
-			const next = message.snapshot ? {} : { ...state.workspaces };
-			for (const [workspaceId, pressure] of Object.entries(
-				message.workspaces,
-			)) {
-				if (pressure) next[workspaceId] = pressure;
-				else delete next[workspaceId];
-			}
-			const dismissed = Object.fromEntries(
-				Object.entries(state.dismissed).filter(
-					([workspaceId]) => next[workspaceId]?.level === "critical",
-				),
-			);
-			return { workspaces: next, dismissed };
-		}),
+	apply: (message) => set((state) => applyBoxPressureMessage(state, message)),
 	dismiss: (workspaceId) =>
 		set((state) => ({
 			dismissed: { ...state.dismissed, [workspaceId]: true },

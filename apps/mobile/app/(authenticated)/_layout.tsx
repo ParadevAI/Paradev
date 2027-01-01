@@ -22,6 +22,7 @@ import {
 import { useWorkspaceDrawerEnabled } from "@/screens/(authenticated)/hooks/useWorkspaceDrawerEnabled";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { useForgetBaseBranch } from "@/screens/(authenticated)/hooks/useForgetBaseBranch";
 
 const HOME_SCREEN = "(home)/index";
 
@@ -50,6 +51,7 @@ const settingsScreenOptions = (title: string) => ({
 export default function AuthenticatedLayout() {
 	usePrimeRelayUrl();
 	useRealtimeNudges();
+	useForgetBaseBranch();
 
 	const { t } = useLingui();
 	const { data: session } = useSession();
@@ -130,7 +132,10 @@ export default function AuthenticatedLayout() {
 					name="(home)/new-session"
 					options={sheetScreenOptions({
 						headerShown: false,
-						sheetAllowedDetents: [1.0],
+						sheetAllowedDetents:
+							pathname === "/new-session/cloud-settings"
+								? sheetDetents([0.5, 1.0])
+								: [1.0],
 						sheetGrabberVisible: true,
 					})}
 				/>
@@ -324,6 +329,15 @@ export default function AuthenticatedLayout() {
 						// the bar carries no title — only the native close button.
 						...sheetHeaderOptions,
 						title: "",
+					})}
+				/>
+				<Stack.Screen
+					name="workspace/[id]/machine-size"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.5, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: t({ message: "Machine size" }),
 					})}
 				/>
 				<Stack.Screen

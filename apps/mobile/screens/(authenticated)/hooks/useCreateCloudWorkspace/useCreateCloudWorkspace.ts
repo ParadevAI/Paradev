@@ -140,6 +140,7 @@ export function useCreateCloudWorkspace() {
 							// Omitted when unresolved: the server falls back to the repo's
 							// actual default branch, which the client must not guess.
 							branch: branch ?? undefined,
+							machineSize: request.machineSize ?? undefined,
 							agent: launchAgent,
 							model: launchAgent ? (model ?? undefined) : undefined,
 							effort: launchAgent ? (effort ?? undefined) : undefined,

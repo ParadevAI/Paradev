@@ -1694,6 +1694,9 @@ msgstr "{used} kullanıldı / {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} kullanıldı / {held} ({over} aşım)"
 
+msgid "{values}, changed"
+msgstr "{values}, değiştirildi"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Çip stilini tooltip.tsx içine gömme"
 msgid "Bar"
 msgstr "Çubuk"
 
+msgid "Base branch"
+msgstr "Temel dal"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Bu host'taki yeni worktree çalışma alanları için temel dizin."
 
@@ -5361,6 +5367,15 @@ msgstr "Bulut hazır değil"
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
 
+msgid "Cloud settings"
+msgstr "Bulut ayarları"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Bulut ayarları: dal {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Bulut ayarları: dal {branch}, boyut {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
 
@@ -6507,6 +6522,9 @@ msgstr "Görsel yüklenemedi"
 msgid "Could not load invitations."
 msgstr "Davetler yüklenemedi."
 
+msgid "Could not load machine sizes"
+msgstr "Makine boyutları yüklenemedi"
+
 msgid "Could not load members."
 msgstr "Üyeler yüklenemedi."
 
@@ -6783,6 +6801,9 @@ msgstr "Konuşma çatallanamadı"
 
 msgid "Couldn't cancel the move"
 msgstr "Taşıma iptal edilemedi"
+
+msgid "Couldn't change machine size"
+msgstr "Makine boyutu değiştirilemedi"
 
 msgid "Couldn't change the group color"
 msgstr "Grup rengi değiştirilemedi"
@@ -10366,6 +10387,9 @@ msgstr "Sık sorulan<0/>sorular"
 
 msgid "From"
 msgstr "Kaynak"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch} dalından: ne yapmak istiyorsunuz?"
 
 msgid "from {parentName}"
 msgstr "{parentName} tarafından"
@@ -22667,6 +22691,12 @@ msgstr "Yerel host hizmeti çalışmıyor, bu yüzden bu cihazda hiçbir şey ç
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Yerel host hizmeti yeni açıldı. Şimdi ona yeniden bağlanılıyor."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Makinenin belleği doldu ve yanıt vermeyi bıraktı."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Makinenin belleği doldu ve yanıt vermeyi bıraktı. Daha büyük bir boyut, makineyi daha fazla bellekle yeniden başlatır."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Makine başladı ancak çalışma alanı zamanında yanıt vermedi."
 
@@ -22905,6 +22935,9 @@ msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu 
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Çalışma alanı kaydedilirken başlatıldı. Tekrar deneyin."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Çalışma alanı uykuda kalır ve yeni boyutla uyanır. Dosyalar ve commit edilmemiş değişiklikler korunur."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Bu otomasyonun sabitlendiği çalışma alanı artık ana makinesinde yok. Otomasyonun ayarlarından başka bir tanesini sabitleyin."

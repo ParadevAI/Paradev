@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	applyBoxPressureMessage,
 	type BoxPressure,
 	parseBoxPressure,
 	parseBoxPressureMessage,
@@ -47,4 +48,40 @@ test("parseBoxPressureMessage keeps clears and drops malformed entries", () => {
 		workspaces: { a: busy, b: null },
 	});
 	expect(parseBoxPressureMessage(JSON.stringify({ type: "nudge" }))).toBeNull();
+});
+
+describe("applyBoxPressureMessage", () => {
+	const critical: BoxPressure = {
+		level: "critical",
+		limitedBy: ["memory"],
+		at: 1,
+	};
+	const message = (
+		snapshot: boolean,
+		workspaces: Record<string, BoxPressure | null>,
+	) => ({ type: "box-pressure" as const, snapshot, workspaces });
+
+	test("a snapshot replaces the map and a change merges into it", () => {
+		const first = applyBoxPressureMessage(
+			{ workspaces: { old: busy }, dismissed: {} },
+			message(true, { a: busy, b: busy }),
+		);
+		const second = applyBoxPressureMessage(
+			first,
+			message(false, { b: null, c: busy }),
+		);
+		expect(second.workspaces).toEqual({ a: busy, c: busy });
+	});
+
+	test("a dismissal survives a reconnect while the box is critical and ends with it", () => {
+		const reconnected = applyBoxPressureMessage(
+			{ workspaces: { a: critical }, dismissed: { a: true } },
+			message(true, { a: { ...critical, at: 2 } }),
+		);
+		expect(reconnected.dismissed).toEqual({ a: true });
+		expect(
+			applyBoxPressureMessage(reconnected, message(false, { a: null }))
+				.dismissed,
+		).toEqual({});
+	});
 });

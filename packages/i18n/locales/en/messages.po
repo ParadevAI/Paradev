@@ -1694,6 +1694,9 @@ msgstr "{used} used of {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} used of {held} ({over} overage)"
 
+msgid "{values}, changed"
+msgstr "{values}, changed"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Baking the chip style into tooltip.tsx"
 msgid "Bar"
 msgstr "Bar"
 
+msgid "Base branch"
+msgstr "Base branch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Base directory for new worktree workspaces on this host."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud not ready"
 msgid "Cloud sandboxes"
 msgstr "Cloud sandboxes"
 
+msgid "Cloud settings"
+msgstr "Cloud settings"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cloud settings: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cloud settings: branch {branch}, size {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 
@@ -6507,6 +6522,9 @@ msgstr "Could not load image"
 msgid "Could not load invitations."
 msgstr "Could not load invitations."
 
+msgid "Could not load machine sizes"
+msgstr "Could not load machine sizes"
+
 msgid "Could not load members."
 msgstr "Could not load members."
 
@@ -6783,6 +6801,9 @@ msgstr "Couldn't branch the conversation"
 
 msgid "Couldn't cancel the move"
 msgstr "Couldn't cancel the move"
+
+msgid "Couldn't change machine size"
+msgstr "Couldn't change machine size"
 
 msgid "Couldn't change the group color"
 msgstr "Couldn't change the group color"
@@ -10366,6 +10387,9 @@ msgstr "Frequently<0/>asked questions"
 
 msgid "From"
 msgstr "From"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "From {baseBranch}: what do you want to do?"
 
 msgid "from {parentName}"
 msgstr "from {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "The local host service isn't running, so nothing on this device can serv
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "The local host service just came up. Reconnecting to it now."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "The machine ran out of memory and stopped answering."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "The machine started, but the workspace did not answer in time."
 
@@ -22905,6 +22935,9 @@ msgstr "The workspace may still have been created. This screen opens it if it ap
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "The workspace started while it was being saved. Try again."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."

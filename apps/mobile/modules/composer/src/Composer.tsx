@@ -3,7 +3,6 @@ import { Image } from "expo-image";
 import {
 	ArrowUp,
 	Check,
-	ChevronDown,
 	ClipboardPaste,
 	Mic,
 	Plus,
@@ -32,17 +31,18 @@ import type {
 	ComposerAttachment,
 	ComposerComponent,
 	ComposerHandle,
-	ComposerMenuOption,
 	ComposerProps,
 	PresentImage,
 } from "./Composer.types";
 import { ComposerAttachmentTray } from "./components/ComposerAttachmentTray";
 import { ComposerDictationPill } from "./components/ComposerDictationPill";
 import { ComposerEditBar } from "./components/ComposerEditBar";
+import { ComposerHeaderRow } from "./components/ComposerHeaderRow";
 import {
 	ComposerImageViewer,
 	showImage,
 } from "./components/ComposerImageViewer";
+import { ComposerMenuButton } from "./components/ComposerMenuButton";
 import { ComposerModeMenu } from "./components/ComposerModeMenu";
 import { ComposerQuickKeys } from "./components/ComposerQuickKeys";
 import { ComposerSessionTabs } from "./components/ComposerSessionTabs";
@@ -82,6 +82,7 @@ export const Composer: ComposerComponent = forwardRef<
 		selectedModeId,
 		canStop = false,
 		headerChips,
+		cloudSettings,
 		quickKeys,
 		quickKeysAction,
 		slashCommands,
@@ -110,6 +111,7 @@ export const Composer: ComposerComponent = forwardRef<
 		onNewSessionPress,
 		onAllSessionsPress,
 		onQuickKeysActionPress,
+		onCloudSettingsPress,
 		onHeightChange,
 		onPaste,
 		onDraftChange,
@@ -306,16 +308,12 @@ export const Composer: ComposerComponent = forwardRef<
 							/>
 						) : null}
 						{expanded && headerChips && headerChips.length > 0 ? (
-							<View style={styles.chips}>
-								{headerChips.map((chip) => (
-									<MenuButton
-										key={chip.id}
-										plain
-										option={chip}
-										onPress={() => onChipPress?.(chip.id)}
-									/>
-								))}
-							</View>
+							<ComposerHeaderRow
+								chips={headerChips}
+								cloudSettings={cloudSettings}
+								onChipPress={(id) => onChipPress?.(id)}
+								onCloudSettingsPress={() => onCloudSettingsPress?.()}
+							/>
 						) : null}
 						{expanded && attachments.length > 0 ? (
 							<ComposerAttachmentTray
@@ -382,10 +380,13 @@ export const Composer: ComposerComponent = forwardRef<
 							{expanded ? (
 								<View style={styles.pickers}>
 									{selectedModel ? (
-										<MenuButton option={selectedModel} onPress={onModelPress} />
+										<ComposerMenuButton
+											option={selectedModel}
+											onPress={onModelPress}
+										/>
 									) : null}
 									{launchOptions?.map((option) => (
-										<MenuButton
+										<ComposerMenuButton
 											key={option.id}
 											option={option}
 											onPress={() => onLaunchOptionPress?.(option.id)}
@@ -536,46 +537,6 @@ function RoundButton({
 	);
 }
 
-function MenuButton({
-	option,
-	plain = false,
-	onPress,
-}: {
-	option: ComposerMenuOption;
-	/** No fill: a header chip, which sits on the card itself. */
-	plain?: boolean;
-	onPress?: () => void;
-}) {
-	return (
-		<Pressable
-			accessibilityRole="button"
-			onPress={onPress}
-			style={({ pressed }) => [
-				styles.menuButton,
-				plain && styles.menuButtonPlain,
-				pressed && styles.pressed,
-			]}
-		>
-			{option.iconUri ? (
-				<Image source={{ uri: option.iconUri }} style={styles.menuIcon} />
-			) : option.avatar ? (
-				<View style={[styles.menuIcon, styles.avatar]}>
-					<Text style={styles.avatarLetter}>
-						{option.label.charAt(0).toUpperCase()}
-					</Text>
-				</View>
-			) : null}
-			<Text
-				numberOfLines={1}
-				style={[styles.menuLabel, option.muted && styles.menuLabelMuted]}
-			>
-				{option.label}
-			</Text>
-			<ChevronDown color={COMPOSER_COLORS.muted} size={14} />
-		</Pressable>
-	);
-}
-
 function CollapsedThumbs({
 	attachments,
 }: {
@@ -613,12 +574,6 @@ const styles = StyleSheet.create({
 		paddingTop: COMPOSER_METRICS.gap,
 		paddingBottom: COMPOSER_METRICS.gap,
 		gap: COMPOSER_METRICS.gap,
-	},
-	chips: {
-		flexDirection: "row",
-		flexWrap: "wrap",
-		paddingHorizontal: COMPOSER_METRICS.edgeInset - 2,
-		paddingTop: 10,
 	},
 	card: {
 		backgroundColor: COMPOSER_COLORS.card,
@@ -680,30 +635,6 @@ const styles = StyleSheet.create({
 	},
 	roundFilled: { backgroundColor: COMPOSER_COLORS.foreground },
 	pressed: { opacity: 0.5 },
-	menuButton: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		maxWidth: 200,
-		paddingHorizontal: 10,
-		height: 32,
-		borderRadius: 16,
-		backgroundColor: COMPOSER_COLORS.control,
-	},
-	menuButtonPlain: { backgroundColor: "transparent", paddingHorizontal: 6 },
-	menuIcon: { width: 16, height: 16, borderRadius: 4 },
-	avatar: {
-		backgroundColor: COMPOSER_COLORS.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	avatarLetter: {
-		color: COMPOSER_COLORS.foreground,
-		fontSize: 10,
-		fontWeight: "600",
-	},
-	menuLabel: { flexShrink: 1, color: COMPOSER_COLORS.foreground, fontSize: 14 },
-	menuLabelMuted: { color: COMPOSER_COLORS.muted },
 	miniThumbs: { flexDirection: "row", alignItems: "center", gap: 4 },
 	miniThumb: {
 		width: COMPOSER_METRICS.miniThumbSize,

@@ -1694,6 +1694,9 @@ msgstr "Využito {used} z {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Využito {used} z {held} (překročení {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, změněno"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -3950,6 +3953,9 @@ msgstr "Zapékám styl čipu do tooltip.tsx"
 msgid "Bar"
 msgstr "Čára"
 
+msgid "Base branch"
+msgstr "Základní větev"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Základní adresář pro nové pracovní prostory s worktree na tomto hostu."
 
@@ -5361,6 +5367,15 @@ msgstr "Cloud není připraven"
 msgid "Cloud sandboxes"
 msgstr "Cloudové sandboxy"
 
+msgid "Cloud settings"
+msgstr "Nastavení cloudu"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Nastavení cloudu: větev {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Nastavení cloudu: větev {branch}, velikost {sizeName}"
+
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Nastavení cloudu není dokončené, proto se prompt neodeslal. Je stále v poli pro psaní."
 
@@ -6507,6 +6522,9 @@ msgstr "Obrázek se nepodařilo načíst"
 msgid "Could not load invitations."
 msgstr "Pozvánky se nepodařilo načíst."
 
+msgid "Could not load machine sizes"
+msgstr "Nepodařilo se načíst velikosti stroje"
+
 msgid "Could not load members."
 msgstr "Členy se nepodařilo načíst."
 
@@ -6783,6 +6801,9 @@ msgstr "Konverzaci se nepodařilo rozvětvit"
 
 msgid "Couldn't cancel the move"
 msgstr "Přesun se nepodařilo zrušit"
+
+msgid "Couldn't change machine size"
+msgstr "Velikost stroje se nepodařilo změnit"
 
 msgid "Couldn't change the group color"
 msgstr "Barvu skupiny se nepodařilo změnit"
@@ -10366,6 +10387,9 @@ msgstr "Často<0/>kladené otázky"
 
 msgid "From"
 msgstr "Z"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Z {baseBranch}: co chcete udělat?"
 
 msgid "from {parentName}"
 msgstr "od {parentName}"
@@ -22667,6 +22691,12 @@ msgstr "Místní host service neběží, takže pracovní prostor nemá na tomto
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Místní host service právě naběhla. Připojuji se k ní."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Stroji došla paměť a přestal odpovídat."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Stroji došla paměť a přestal odpovídat. Větší velikost ho restartuje s větší pamětí."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "Stroj se spustil, ale pracovní prostor včas neodpověděl."
 
@@ -22905,6 +22935,9 @@ msgstr "Pracovní prostor mohl přesto vzniknout. Tato obrazovka ho otevře, jak
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Pracovní prostor se spustil během ukládání. Zkuste to znovu."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Pracovní prostor zůstane uspaný a probudí se v nové velikosti. Soubory a necommitnuté změny zůstanou zachovány."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Pracovní prostor, ke kterému je tato automatizace připnutá, na jeho hostiteli už neexistuje. Připněte v nastavení automatizace jiný."
