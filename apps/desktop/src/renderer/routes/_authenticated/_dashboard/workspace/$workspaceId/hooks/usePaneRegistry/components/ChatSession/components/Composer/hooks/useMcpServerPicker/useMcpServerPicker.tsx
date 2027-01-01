@@ -106,7 +106,7 @@ export function useMcpServerPicker({
 						close();
 					}}
 					onAction={(row) => {
-						close();
+						close({ focusEditor: row.action !== "connect" });
 						void runActionRef.current(row);
 					}}
 					onManage={() => {
