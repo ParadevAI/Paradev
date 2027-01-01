@@ -5533,10 +5533,6 @@ msgstr "Blok Kode"
 msgid "Codex at OpenAI"
 msgstr "Codex di OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agen Coding"
-
 msgid "Collapse"
 msgstr "Ciutkan"
 
@@ -10123,6 +10119,9 @@ msgstr "Perbaiki kegagalan CI"
 msgid "Fix findings"
 msgstr "Perbaiki temuan"
 
+msgid "Fix flaky auth tests"
+msgstr "Stabilkan pengujian autentikasi"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "Perbaiki error baru di web. Reproduksi masing-masing dalam tes dan buka draft pull request."
 
@@ -10131,6 +10130,9 @@ msgstr "Perbaiki bug produksi"
 
 msgid "Fix the failing tests"
 msgstr "Perbaiki tes yang gagal"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Perbaiki pengujian login. Pengujian ini sering gagal saat CI berjalan lambat."
 
 msgid "Fix the typo in the page title"
 msgstr "Perbaiki salah ketik di judul halaman"
@@ -11230,6 +11232,15 @@ msgstr "Saya juga senang bisa menjalankan lingkungan pohon kerja lokal di Mac la
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Saya bisa duduk di kafe sambil minum kopi sementara pekerjaan terus berjalan."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Saya mengganti jeda tetap dengan pemeriksaan apakah dasbor sudah muncul. Saya sedang menjalankan ulang pengujian."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "Saya sudah menyimpan tema di penyimpanan lokal. Saya sedang menguji mode terang dan gelap."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "Saya sudah mengatur agar setiap halaman menampilkan 25 faktur. Perlukah pengguna diberi opsi untuk mengubah jumlahnya?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Saya memulai jalan pagi dengan sebuah ide dan mengakhirinya dengan sebuah pull request."
 
@@ -12102,6 +12113,9 @@ msgstr "Jaga dokumentasi tetap segar"
 
 msgid "Keep editing"
 msgstr "Lanjutkan mengedit"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Pertahankan tema saya saat saya memuat ulang halaman."
 
 msgid "Keep paused"
 msgstr "Biarkan dijeda"
@@ -16275,6 +16289,9 @@ msgstr "Halaman yang dipantau agen ini untuk komentar"
 msgid "Pages you archive are kept here."
 msgstr "Halaman yang Anda arsipkan disimpan di sini."
 
+msgid "Paginate invoices"
+msgstr "Bagi daftar faktur per halaman"
+
 msgid "pagination"
 msgstr "paginasi"
 
@@ -18192,6 +18209,9 @@ msgstr "Sisa saldo"
 msgid "rematch"
 msgstr "tanding ulang"
 
+msgid "Remember dark mode"
+msgstr "Ingat mode gelap"
+
 msgid "Reminder"
 msgstr "Pengingat"
 
@@ -19221,10 +19241,6 @@ msgstr "Jalankan agen sesuai jadwal atau saat sesuatu terjadi."
 msgid "Run agents side by side"
 msgstr "Jalankan agen berdampingan"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Jalankan Pasukan"
-
 msgid "Run an army of coding agents"
 msgstr "Jalankan pasukan agen coding"
 
@@ -19242,6 +19258,9 @@ msgstr "Jalankan otomatisasi saat pesan diposting atau channel dibuat di tenant 
 
 msgid "Run automations when Sentry issues change."
 msgstr "Jalankan otomatisasi saat issue Sentry berubah."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Jalankan agen coding <0>secara paralel.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Jalankan agen coding di workspace cloud Paradev yang tetap bekerja saat laptop Anda tertutup, dengan satu mesin per workspace. Termasuk dalam semua paket berbayar."
@@ -19976,6 +19995,9 @@ msgstr "Pilih proyek untuk melihat pull request."
 
 msgid "Select a pull request to preview it here."
 msgstr "Pilih pull request untuk melihat pratinjaunya di sini."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Pilih tugas untuk melihat branch dan diff-nya."
 
 msgid "Select a team"
 msgstr "Pilih sebuah tim"
@@ -21325,6 +21347,9 @@ msgstr "Bagi panel saat ini ke bawah"
 
 msgid "Split the current pane to the right"
 msgstr "Bagi panel saat ini ke kanan"
+
+msgid "Split the invoice list into pages."
+msgstr "Bagi daftar faktur menjadi beberapa halaman."
 
 msgid "Split Vertically"
 msgstr "Bagi Vertikal"
@@ -24597,6 +24622,9 @@ msgstr "Pakai sebagai run workspace"
 
 msgid "Use cases"
 msgstr "Kasus penggunaan"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Gunakan Claude Code, Codex, atau agen CLI apa pun. Paradev memberi setiap tugas Git worktree dan branch tersendiri."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Pakai Claude Code, Codex, atau agen coding apa pun. Pilih per tugas atau jalankan beberapa berdampingan."

@@ -5533,10 +5533,6 @@ msgstr "Kod bloğu"
 msgid "Codex at OpenAI"
 msgstr "OpenAI’da Codex"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "bir ordu çalıştırın"
-
 msgid "Collapse"
 msgstr "Daralt"
 
@@ -10123,6 +10119,9 @@ msgstr "CI hatalarını düzelt"
 msgid "Fix findings"
 msgstr "Bulguları düzelt"
 
+msgid "Fix flaky auth tests"
+msgstr "Kararsız kimlik doğrulama testlerini düzelt"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "web'deki yeni hataları düzelt. Her birini bir testte yeniden üret ve taslak bir pull request aç."
 
@@ -10131,6 +10130,9 @@ msgstr "Üretim hatalarını düzelt"
 
 msgid "Fix the failing tests"
 msgstr "Başarısız testleri düzelt"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Giriş testini düzelt. CI yavaş çalıştığında test sürekli başarısız oluyor."
 
 msgid "Fix the typo in the page title"
 msgstr "Sayfa başlığındaki yazım hatasını düzelt"
@@ -11230,6 +11232,15 @@ msgstr "Doğrudan telefonumdan Mac’imde yerel bir çalışma ağacı ortamı b
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Ben kafede kahvemi içerken iş ilerlemeye devam edebiliyor."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Test artık sabit bir süre beklemek yerine panonun görünüp görünmediğini kontrol ediyor. Testi yeniden çalıştırıyorum."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "Temayı yerel depolama alanına kaydettim. Hem açık hem de koyu modu test ediyorum."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "Sayfa başına fatura sayısını 25 olarak ayarladım. Kullanıcılar bu sayıyı değiştirebilsin mi?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Sabah yürüyüşlerime bir fikirle başlıyor, bir pull request ile bitiriyorum."
 
@@ -12102,6 +12113,9 @@ msgstr "Belgeleri güncel tut"
 
 msgid "Keep editing"
 msgstr "Düzenlemeye devam et"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Sayfayı yenilediğimde seçtiğim temayı koru."
 
 msgid "Keep paused"
 msgstr "Duraklatılmış kalsın"
@@ -16275,6 +16289,9 @@ msgstr "Bu ajanın yorumlar için izlediği sayfalar"
 msgid "Pages you archive are kept here."
 msgstr "Arşivlediğiniz sayfalar burada saklanır."
 
+msgid "Paginate invoices"
+msgstr "Faturaları sayfalara böl"
+
 msgid "pagination"
 msgstr "sayfalama"
 
@@ -18192,6 +18209,9 @@ msgstr "Kalan bakiye"
 msgid "rematch"
 msgstr "rövanş"
 
+msgid "Remember dark mode"
+msgstr "Koyu mod ayarını hatırla"
+
 msgid "Reminder"
 msgstr "Hatırlatma"
 
@@ -19221,10 +19241,6 @@ msgstr "Ajanları bir zamanlamayla veya bir şey olduğunda çalıştırın."
 msgid "Run agents side by side"
 msgstr "Ajanları yan yana çalıştırın"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Kodlama ajanlarından"
-
 msgid "Run an army of coding agents"
 msgstr "Bir kodlama ajanı ordusu yönetin"
 
@@ -19242,6 +19258,9 @@ msgstr "Microsoft Teams kiracınızda mesaj gönderildiğinde veya kanal oluştu
 
 msgid "Run automations when Sentry issues change."
 msgstr "Sentry issue'ları değiştiğinde otomasyon çalıştırın."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Kodlama ajanlarını <0>paralel çalıştırın.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışan Paradev bulut çalışma alanlarında, her çalışma alanına bir makineyle çalıştırın. Tüm ücretli planlara dahildir."
@@ -19976,6 +19995,9 @@ msgstr "Pull request'leri görmek için bir proje seçin."
 
 msgid "Select a pull request to preview it here."
 msgstr "Burada önizlemek için bir pull request seçin."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Bir görev seçerek ilgili dalı ve kod farklarını görün."
 
 msgid "Select a team"
 msgstr "Bir takım seçin"
@@ -21325,6 +21347,9 @@ msgstr "Geçerli bölmeyi aşağı doğru böl"
 
 msgid "Split the current pane to the right"
 msgstr "Geçerli bölmeyi sağa doğru böl"
+
+msgid "Split the invoice list into pages."
+msgstr "Fatura listesini sayfalara böl."
 
 msgid "Split Vertically"
 msgstr "Dikey böl"
@@ -24597,6 +24622,9 @@ msgstr "Çalışma alanı çalıştırması olarak kullan"
 
 msgid "Use cases"
 msgstr "Kullanım alanları"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Claude Code, Codex veya istediğiniz CLI ajanını kullanın. Paradev her görev için ayrı bir Git worktree'si ve dal oluşturur."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Claude Code, Codex veya herhangi bir kodlama ajanını kullanın. Göreve göre seçin ya da birkaçını yan yana çalıştırın."

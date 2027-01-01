@@ -5533,10 +5533,6 @@ msgstr "Blok kódu"
 msgid "Codex at OpenAI"
 msgstr "Codex v OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Kódovacích agentů"
-
 msgid "Collapse"
 msgstr "Sbalit"
 
@@ -10123,6 +10119,9 @@ msgstr "Opravovat selhání CI"
 msgid "Fix findings"
 msgstr "Opravit nálezy"
 
+msgid "Fix flaky auth tests"
+msgstr "Stabilizovat testy ověřování"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "Opravuj nové chyby ve web. Každou zreprodukuj testem a otevři draft pull request."
 
@@ -10131,6 +10130,9 @@ msgstr "Opravovat produkční chyby"
 
 msgid "Fix the failing tests"
 msgstr "Opravit neúspěšné testy"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Oprav test přihlášení. Při pomalejším běhu CI často selhává."
 
 msgid "Fix the typo in the page title"
 msgstr "Oprav překlep v titulku stránky"
@@ -11230,6 +11232,15 @@ msgstr "Také se mi moc líbí, že můžu přímo z telefonu spustit na svém M
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Můžu sedět v kavárně s kávou, zatímco práce pokračuje dál."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Místo pevné čekací doby teď test kontroluje, jestli se zobrazil dashboard. Spouštím ho znovu."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "Motiv je uložený v místním úložišti. Testuji světlý i tmavý režim."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "Na stránce se teď zobrazuje 25 faktur. Mají mít uživatelé možnost tento počet změnit?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Ranní procházky začínám s nápadem a končím s pull requestem."
 
@@ -12102,6 +12113,9 @@ msgstr "Udržovat dokumentaci aktuální"
 
 msgid "Keep editing"
 msgstr "Pokračovat v úpravách"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Při opětovném načtení stránky zachovej můj motiv."
 
 msgid "Keep paused"
 msgstr "Ponechat pozastavené"
@@ -16275,6 +16289,9 @@ msgstr "Stránky, které tento agent sleduje kvůli komentářům"
 msgid "Pages you archive are kept here."
 msgstr "Stránky, které archivujete, zůstávají zde."
 
+msgid "Paginate invoices"
+msgstr "Přidat stránkování faktur"
+
 msgid "pagination"
 msgstr "stránkování"
 
@@ -18192,6 +18209,9 @@ msgstr "Zbývající zůstatek"
 msgid "rematch"
 msgstr "odveta"
 
+msgid "Remember dark mode"
+msgstr "Zapamatovat si tmavý režim"
+
 msgid "Reminder"
 msgstr "Připomenutí"
 
@@ -19221,10 +19241,6 @@ msgstr "Spouštějte agenty podle plánu nebo když se něco stane."
 msgid "Run agents side by side"
 msgstr "Spouštějte agenty vedle sebe"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Spusťte armádu"
-
 msgid "Run an army of coding agents"
 msgstr "Řiďte armádu kódovacích agentů"
 
@@ -19242,6 +19258,9 @@ msgstr "Spouštějte automatizace při odeslání zpráv nebo vytvoření kanál
 
 msgid "Run automations when Sentry issues change."
 msgstr "Spouštějte automatizace při změnách issues v Sentry."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Spouštějte kódovací agenty <0>paralelně.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které běží i se zavřeným notebookem, jeden stroj na pracovní prostor. V každém placeném plánu."
@@ -19976,6 +19995,9 @@ msgstr "Vyberte projekt a uvidíte pull requesty."
 
 msgid "Select a pull request to preview it here."
 msgstr "Vyberte pull request a zobrazí se tady jeho náhled."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Vyberte úkol a zobrazí se jeho větev a diff."
 
 msgid "Select a team"
 msgstr "Vyberte tým"
@@ -21325,6 +21347,9 @@ msgstr "Rozdělit aktuální panel dolů"
 
 msgid "Split the current pane to the right"
 msgstr "Rozdělit aktuální panel doprava"
+
+msgid "Split the invoice list into pages."
+msgstr "Rozděl seznam faktur na stránky."
 
 msgid "Split Vertically"
 msgstr "Rozdělit svisle"
@@ -24597,6 +24622,9 @@ msgstr "Použít jako spuštění pracovního prostoru"
 
 msgid "Use cases"
 msgstr "Případy použití"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Použijte Claude Code, Codex nebo libovolného jiného CLI agenta. Paradev každému úkolu přidělí vlastní Git worktree a větev."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Použijte Claude Code, Codex nebo libovolného kódovacího agenta. Vyberte podle úkolu nebo jich spusťte několik vedle sebe."

@@ -5533,10 +5533,6 @@ msgstr "Code Block"
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex担当"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "コードを書こう"
-
 msgid "Collapse"
 msgstr "折りたたむ"
 
@@ -10123,6 +10119,9 @@ msgstr "CIの失敗を修正"
 msgid "Fix findings"
 msgstr "指摘を修正"
 
+msgid "Fix flaky auth tests"
+msgstr "不安定な認証テストを修正"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "webの新しいエラーを修正してください。それぞれをテストで再現し、ドラフトのプルリクエストを作成してください。"
 
@@ -10131,6 +10130,9 @@ msgstr "本番環境のバグを修正"
 
 msgid "Fix the failing tests"
 msgstr "失敗しているテストを修正"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "ログインテストを直して。CI の実行に時間がかかると何度も失敗する。"
 
 msgid "Fix the typo in the page title"
 msgstr "ページタイトルのタイプミスを修正"
@@ -11230,6 +11232,15 @@ msgstr "スマートフォンから直接、自分のMacにローカルのワー
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "カフェでコーヒーを飲んでいる間も、作業は進み続けます。"
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "一定時間待つ代わりに、ダッシュボードが表示されたかどうかを確認するようにしました。テストを再実行しています。"
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "テーマをローカルストレージに保存しました。ライトモードとダークモードの両方をテストしています。"
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "1 ページあたり 25 件に設定しました。ユーザーが件数を変更できるようにしますか？"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "朝の散歩をアイデアとともに始め、プルリクエストとともに終えます。"
 
@@ -12102,6 +12113,9 @@ msgstr "ドキュメントを最新に保つ"
 
 msgid "Keep editing"
 msgstr "編集を続ける"
+
+msgid "Keep my theme when I reload the page."
+msgstr "ページを再読み込みしても、選んだテーマを維持して。"
 
 msgid "Keep paused"
 msgstr "一時停止のままにする"
@@ -16275,6 +16289,9 @@ msgstr "このエージェントがコメントを監視しているページ"
 msgid "Pages you archive are kept here."
 msgstr "アーカイブしたページはここに保管されます。"
 
+msgid "Paginate invoices"
+msgstr "請求書一覧にページ送りを追加"
+
 msgid "pagination"
 msgstr "ページネーション"
 
@@ -18192,6 +18209,9 @@ msgstr "残高"
 msgid "rematch"
 msgstr "再戦"
 
+msgid "Remember dark mode"
+msgstr "ダークモードの設定を保存"
+
 msgid "Reminder"
 msgstr "リマインダー"
 
@@ -19221,10 +19241,6 @@ msgstr "スケジュールで、または何かが起きたときにエージェ
 msgid "Run agents side by side"
 msgstr "エージェントを並べて実行"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "エージェント軍団で"
-
 msgid "Run an army of coding agents"
 msgstr "コーディングエージェント軍団を動かす"
 
@@ -19242,6 +19258,9 @@ msgstr "Microsoft Teamsのテナントでメッセージが投稿されたとき
 
 msgid "Run automations when Sentry issues change."
 msgstr "Sentryのissueが変化したときにオートメーションを実行します。"
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "コーディングエージェントを<0>並列で実行。</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "ノートパソコンを閉じても動き続けるParadevのクラウドワークスペースで、コーディングエージェントを実行しましょう。ワークスペースごとに1台のマシンを使います。すべての有料プランに含まれています。"
@@ -19976,6 +19995,9 @@ msgstr "プロジェクトを選択するとプルリクエストが表示され
 
 msgid "Select a pull request to preview it here."
 msgstr "プルリクエストを選択するとここでプレビューできます。"
+
+msgid "Select a task to see its branch and diff."
+msgstr "タスクを選択すると、そのブランチと差分が表示されます。"
 
 msgid "Select a team"
 msgstr "チームを選択"
@@ -21325,6 +21347,9 @@ msgstr "現在のペインを下方向に分割する"
 
 msgid "Split the current pane to the right"
 msgstr "現在のペインを右方向に分割する"
+
+msgid "Split the invoice list into pages."
+msgstr "請求書の一覧をページごとに分けて。"
 
 msgid "Split Vertically"
 msgstr "垂直に分割"
@@ -24597,6 +24622,9 @@ msgstr "ワークスペースの実行に使用"
 
 msgid "Use cases"
 msgstr "ユースケース"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Claude Code や Codex など、どの CLI エージェントでも使えます。Paradev はタスクごとに専用の Git ワークツリーとブランチを用意します。"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Claude Code、Codex、その他どのコーディングエージェントでも使えます。タスクごとに選ぶことも、複数を並べて実行することもできます。"

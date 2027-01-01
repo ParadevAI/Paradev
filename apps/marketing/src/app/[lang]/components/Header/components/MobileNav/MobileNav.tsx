@@ -24,8 +24,8 @@ export function MobileNav({ ctaButtons, starCounter }: MobileNavProps) {
 	const close = () => setIsOpen(false);
 
 	return (
-		<div className="lg:hidden flex items-center gap-2">
-			<div className="hidden sm:flex items-center gap-2 shrink-0">
+		<div className="lg:hidden flex flex-1 items-center justify-end gap-2">
+			<div className="hidden sm:flex items-center gap-2 shrink-0 [&>button]:min-w-50 [&>button]:justify-between">
 				{ctaButtons}
 			</div>
 			<button

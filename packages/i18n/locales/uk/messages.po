@@ -5527,10 +5527,6 @@ msgstr "Блок коду"
 msgid "Codex at OpenAI"
 msgstr "Codex в OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "кодинг-агентів"
-
 msgid "Collapse"
 msgstr "Згорнути"
 
@@ -10117,6 +10113,9 @@ msgstr "Виправляти збої CI"
 msgid "Fix findings"
 msgstr "Виправити зауваження"
 
+msgid "Fix flaky auth tests"
+msgstr "Стабілізувати тести автентифікації"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "Виправляй нові помилки у web. Відтвори кожну в тесті й відкрий чернетку пул-реквесту."
 
@@ -10125,6 +10124,9 @@ msgstr "Виправляти баги в продакшені"
 
 msgid "Fix the failing tests"
 msgstr "Виправити тести, що падають"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Виправ тест входу. Він постійно падає, коли CI працює повільно."
 
 msgid "Fix the typo in the page title"
 msgstr "Виправ друкарську помилку в заголовку сторінки"
@@ -11224,6 +11226,15 @@ msgstr "Мені також дуже подобається, що я можу з
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Я можу сидіти в кав'ярні з кавою, а робота тим часом рухається далі."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Замість фіксованої затримки тест тепер перевіряє, чи з'явився дашборд. Запускаю тест ще раз."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "Я зберіг тему в локальному сховищі. Тестую світлу й темну теми."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "Я встановив по 25 рахунків на сторінку. Чи дозволити користувачам змінювати цю кількість?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Я починаю ранкову прогулянку з ідеї, а закінчую пул-реквестом."
 
@@ -12096,6 +12107,9 @@ msgstr "Підтримувати документацію актуальною"
 
 msgid "Keep editing"
 msgstr "Продовжити редагування"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Зберігай обрану тему, коли я перезавантажую сторінку."
 
 msgid "Keep paused"
 msgstr "Залишити на паузі"
@@ -16269,6 +16283,9 @@ msgstr "Сторінки, на яких цей агент стежить за к
 msgid "Pages you archive are kept here."
 msgstr "Архівовані сторінки зберігаються тут."
 
+msgid "Paginate invoices"
+msgstr "Розбити список рахунків на сторінки"
+
 msgid "pagination"
 msgstr "пагінація"
 
@@ -18186,6 +18203,9 @@ msgstr "Залишок балансу"
 msgid "rematch"
 msgstr "реванш"
 
+msgid "Remember dark mode"
+msgstr "Запам'ятовувати темну тему"
+
 msgid "Reminder"
 msgstr "Нагадування"
 
@@ -19215,10 +19235,6 @@ msgstr "Запускайте агентів за розкладом або ко�
 msgid "Run agents side by side"
 msgstr "Запускайте агентів пліч-о-пліч"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Запустіть армію"
-
 msgid "Run an army of coding agents"
 msgstr "Запускайте цілу армію кодинг-агентів"
 
@@ -19236,6 +19252,9 @@ msgstr "Запускайте автоматизації, коли у вашом�
 
 msgid "Run automations when Sentry issues change."
 msgstr "Запускайте автоматизації, коли змінюються issues у Sentry."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Запускайте кодинг-агентів <0>паралельно.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Запускайте кодинг-агентів у хмарних робочих просторах Paradev, які працюють і при закритому ноутбуці, по машині на робочий простір. Входить в усі платні тарифи."
@@ -19970,6 +19989,9 @@ msgstr "Виберіть проєкт, щоб побачити пул-рекве
 
 msgid "Select a pull request to preview it here."
 msgstr "Виберіть пул-реквест, щоб переглянути його тут."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Виберіть завдання, щоб переглянути його гілку й diff."
 
 msgid "Select a team"
 msgstr "Виберіть команду"
@@ -21319,6 +21341,9 @@ msgstr "Розділити поточну панель донизу"
 
 msgid "Split the current pane to the right"
 msgstr "Розділити поточну панель праворуч"
+
+msgid "Split the invoice list into pages."
+msgstr "Розбий список рахунків на сторінки."
 
 msgid "Split Vertically"
 msgstr "Розділити вертикально"
@@ -24591,6 +24616,9 @@ msgstr "Використати як запуск робочого простор
 
 msgid "Use cases"
 msgstr "Сценарії використання"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Використовуйте Claude Code, Codex або будь-який інший CLI-агент. Paradev виділяє для кожного завдання окремий Git worktree і власну гілку."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Використовуйте Claude Code, Codex або будь-якого кодинг-агента. Вибирайте для кожного завдання окремо або запускайте кількох паралельно."

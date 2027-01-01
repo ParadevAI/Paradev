@@ -1,40 +1,50 @@
+import { msg } from "@lingui/core/macro";
 import { getI18nInstance } from "@superset/i18n/server";
-import type { Metadata } from "next";
-import dynamic from "next/dynamic";
-import { localizedAlternates } from "@/app/[lang]/metadata";
+import { BRAND } from "@superset/shared/brand";
+import { SOCIAL } from "@superset/shared/constants";
+import type { Metadata, ResolvingMetadata } from "next";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
 	FAQPageJsonLd,
 	HomeWebPageJsonLd,
 	ServiceJsonLd,
 } from "@/components/JsonLd";
-import { FAQ_ITEMS } from "./components/FAQSection";
+import { BuilderLogos } from "./components/BuilderLogos";
+import { FAQ_ITEMS, FAQSection } from "./components/FAQSection";
+import { FeaturesSection } from "./components/FeaturesSection";
 import { HeroSection } from "./components/HeroSection";
+import { SecuritySection } from "./components/SecuritySection";
 import { WebMcpTools } from "./components/WebMcpTools";
 
-// Lazy load below-fold sections to reduce initial JS bundle (~304 KiB unused JS)
-const TrustedBySection = dynamic(() =>
-	import("./components/TrustedBySection").then((mod) => mod.TrustedBySection),
-);
-const MobileSection = dynamic(() =>
-	import("./components/MobileSection").then((mod) => mod.MobileSection),
-);
-const FeaturesSection = dynamic(() =>
-	import("./components/FeaturesSection").then((mod) => mod.FeaturesSection),
-);
-const WallOfLoveSection = dynamic(() =>
-	import("./components/WallOfLoveSection").then((mod) => mod.WallOfLoveSection),
-);
-const SecuritySection = dynamic(() =>
-	import("./components/SecuritySection").then((mod) => mod.SecuritySection),
-);
-const FAQSection = dynamic(() =>
-	import("./components/FAQSection").then((mod) => mod.FAQSection),
-);
+const headline = msg({ message: "Running coding agents in parallel" });
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata(
+	_props: { params: Promise<{ lang: string }> },
+	parent: ResolvingMetadata,
+): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const title = `${BRAND.INTRO_NAME} | ${getI18nInstance(lang)._(headline)}`;
+	const description = (await parent).description ?? undefined;
 	return {
+		title: { absolute: title },
+		openGraph: pageOpenGraph({
+			title,
+			description,
+			locale: lang,
+			url: localeUrl(lang, "/"),
+		}),
+		twitter: {
+			card: "summary_large_image",
+			creator: SOCIAL.X.handle,
+			title,
+			description,
+			images: ["/og-image.png"],
+		},
 		alternates: localizedAlternates(lang, "/"),
 	};
 }
@@ -51,16 +61,16 @@ export default async function Home() {
 					answer: i18n._(item.answer),
 				}))}
 			/>
-			<HomeWebPageJsonLd />
+			<HomeWebPageJsonLd headline={i18n._(headline)} />
 			<ServiceJsonLd />
 			<WebMcpTools />
 			<HeroSection />
-			<MobileSection />
-			<TrustedBySection />
+			<BuilderLogos />
 			<FeaturesSection />
-			<WallOfLoveSection />
 			<SecuritySection />
-			<FAQSection />
+			<div className="border-t border-border">
+				<FAQSection />
+			</div>
 		</main>
 	);
 }
