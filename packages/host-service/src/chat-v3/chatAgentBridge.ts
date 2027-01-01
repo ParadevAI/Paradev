@@ -60,7 +60,7 @@ type BoundChat = {
 };
 
 /** An agent that can pause its goal starts each further turn for it; Claude waits for a prompt. */
-function startsNextTurnItself(goal: SessionGoal | undefined): boolean {
+export function startsNextTurnItself(goal: SessionGoal | undefined): boolean {
 	return goal?.status === "active" && goal.actions.includes("pause");
 }
 

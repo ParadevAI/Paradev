@@ -232,6 +232,51 @@ describe("chat activity across host restarts", () => {
 		});
 		expect(readChatActivity(runtime.db)).toEqual([]);
 	});
+	test("closing a workspace before the first read excludes its saved activity", async () => {
+		const { bridge, store } = await restartAfter("idle", "completed");
+		bridge.scopeClosed(chat.scopeId);
+		expect(store.list(activity)).toEqual([]);
+	});
+
+	test("an unstarted replacement cannot hide the original chat on first read", async () => {
+		const { bridge, store, runtime } = await restartAfter("idle", "completed");
+		const replacement = { ...chat, sessionId: "replacement" };
+		runtime.journal.open({ ...replacement, launchTerminalId: chat.terminalId });
+		bridge.started({
+			...replacement,
+			resume: { harnessSessionId: chat.harnessSessionId },
+		});
+		bridge.stopped(replacement.sessionId);
+		runtime.journal.discard(replacement.sessionId);
+		expect(store.list(activity)).toMatchObject([
+			{ chatSessionId: chat.sessionId, lastEventAt: 400 },
+		]);
+	});
+
+	test("a goal becomes unread at completion even if it went idle earlier", async () => {
+		const { runtime, store } = await restartAfter("idle", "completed");
+		const session = (status: "active" | "complete") =>
+			runtime.journal.append(chat.sessionId, {
+				type: "session",
+				session: {
+					harness: chat.harness,
+					status: "idle",
+					goal: { objective: "ship it", status, actions: ["pause", "clear"] },
+				},
+			});
+		runtime.journal.append(chat.sessionId, {
+			type: "session",
+			session: { status: "running", harness: chat.harness },
+		});
+		session("active");
+		session("complete");
+		session("complete");
+		runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventAt: 800, lastEventType: "Stop" },
+		]);
+	});
+
 	test("a user interruption stays quiet", async () => {
 		const { store } = await restartAfter("idle", "interrupted");
 		expect(store.list(activity)).toEqual([]);

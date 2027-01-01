@@ -327,9 +327,10 @@ export class TerminalAgentStore extends EventEmitter {
 
 	forgetChats(match: (chat: TerminalAgentBinding) => boolean) {
 		let workspaceId: string | undefined;
-		for (const [id, chat] of this.restoredChats ?? []) {
+		const restored = this.chatActivity();
+		for (const [id, chat] of restored) {
 			if (!match(chat)) continue;
-			this.restoredChats?.delete(id);
+			restored.delete(id);
 			workspaceId = chat.workspaceId;
 		}
 		if (workspaceId) this.emit("change", workspaceId);

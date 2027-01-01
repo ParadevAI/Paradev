@@ -1,7 +1,8 @@
+import { sessionGoalSchema } from "@superset/chat/protocol";
 import type { ChatDb } from "@superset/chat-runtime";
 import { sql } from "drizzle-orm";
 import type { TerminalAgentBinding } from "../terminal-agents";
-import { agentIdForHarness } from "./chatAgentBridge";
+import { agentIdForHarness, startsNextTurnItself } from "./chatAgentBridge";
 
 type Chat = {
 	sessionId: string;
@@ -10,6 +11,7 @@ type Chat = {
 	harness: string;
 	agentSessionId: string | null;
 	epoch: string;
+	status: string;
 };
 
 // Seek back to the last active session, then forward to its first idle event.
@@ -21,7 +23,7 @@ export function readChatActivity(
 	if (!db) return [];
 	const chats = db.all<Chat>(sql`
 		SELECT session_id AS sessionId, terminal_id AS terminalId, scope_id AS workspaceId,
-			harness, harness_session_id AS agentSessionId, epoch
+			harness, harness_session_id AS agentSessionId, epoch, status
 		FROM chat_sessions_local
 		WHERE terminal_id IS NOT NULL AND (closed_at IS NULL OR closed_at = 0)
 		${onlySessionId ? sql`AND session_id = ${onlySessionId}` : sql.empty()}
@@ -32,6 +34,8 @@ export function readChatActivity(
 		const { sessionId, terminalId, workspaceId, harness, agentSessionId } =
 			chat;
 		if (seen.has(terminalId)) continue;
+		// A replacement opens its journal before the adapter can fail to start.
+		if (!onlySessionId && chat.status === "starting") continue;
 		seen.add(terminalId);
 		const agentId = agentIdForHarness(harness);
 		if (!agentId) continue;
@@ -83,38 +87,47 @@ function lastResult(db: ChatDb, chat: Chat) {
 	}
 	if (!activity) return;
 	const { sessionId, epoch } = source;
-	const end =
-		activity.status === "dead"
-			? activity
-			: db.all<{ seq: number; ts: number }>(sql`
-			SELECT seq, ts FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
-				AND seq > ${activity.seq} AND CASE WHEN json_valid(event_json) THEN
-					json_extract(event_json,'$.session.status') IN ('idle','awaiting_input','dead')
-				END
-			ORDER BY seq LIMIT 1`)[0];
-	if (!end) return;
+	if (activity.status === "dead")
+		return {
+			startedAt: activity.ts,
+			lastEventAt: activity.ts,
+			lastEventType: "Failed",
+		};
+	const endings = db.all<{ seq: number; ts: number; goal: string | null }>(sql`
+		SELECT seq, ts, CASE WHEN json_type(event_json,'$.session.goal') = 'object'
+			THEN json_extract(event_json,'$.session.goal') END AS goal
+		FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
+			AND seq > ${activity.seq} AND CASE WHEN json_valid(event_json) THEN
+				json_extract(event_json,'$.session.status') IN ('idle','awaiting_input')
+			END
+		ORDER BY seq`);
+	const first = endings[0];
+	if (!first) return;
 	const turn = db.all<{ status: string; kind: string | null }>(sql`
 			SELECT json_extract(event_json,'$.turn.status') AS status,
 				json_extract(event_json,'$.turn.error.kind') AS kind
 			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
-				AND seq < ${end.seq}
+				AND seq < ${first.seq}
 				AND CASE WHEN json_valid(event_json) THEN
 					json_extract(event_json,'$.type') = 'turn'
 					OR json_extract(event_json,'$.session.status') IN ('idle','starting','dead')
 				END
 			ORDER BY seq DESC LIMIT 1`)[0];
-	if (
-		activity.status !== "dead" &&
-		turn?.status === "interrupted" &&
-		turn.kind !== "host_stopped"
-	)
-		return;
+	if (turn?.status === "interrupted" && turn.kind !== "host_stopped") return;
+	const failed = turn?.status === "failed";
+	const end = failed
+		? first
+		: endings.find(
+				({ goal }) =>
+					!goal ||
+					!startsNextTurnItself(
+						sessionGoalSchema.safeParse(JSON.parse(goal)).data,
+					),
+			);
+	if (!end) return;
 	return {
 		startedAt: activity.ts,
 		lastEventAt: end.ts,
-		lastEventType:
-			activity.status === "dead" || turn?.status === "failed"
-				? "Failed"
-				: "Stop",
+		lastEventType: failed ? "Failed" : "Stop",
 	};
 }
