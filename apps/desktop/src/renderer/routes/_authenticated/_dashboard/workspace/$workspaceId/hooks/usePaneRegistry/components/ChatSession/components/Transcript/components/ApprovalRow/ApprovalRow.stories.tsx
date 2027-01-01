@@ -241,7 +241,9 @@ export const PendingWithDetail: Story = {
 		const canvas = within(canvasElement);
 		const note = "This changes the database schema.";
 		await expect(canvas.queryByText(note)).toBeNull();
-		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Details" })) }),
+		);
 		await expect(await canvas.findByText(note)).toBeVisible();
 	},
 };
@@ -254,11 +256,15 @@ export const PendingEditShowsTheDiff: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
-		await userEvent.click(canvas.getByRole("button", { name: "Changes" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Changes" })) }),
+		);
 		await waitFor(() =>
 			expect(canvasElement.querySelector("diffs-container")).not.toBeNull(),
 		);
-		await userEvent.click(canvas.getByRole("button", { name: "Changes" }));
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Changes" })) }),
+		);
 		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
 	},
 };
