@@ -1,9 +1,14 @@
+import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useMemo } from "react";
 
 const STALE_MS = 60_000;
 
 type AskHost = (presetId: string) => Promise<{ supported: boolean }>;
+
+function requiresNewerHost(presetId: string, error: unknown): boolean {
+	return presetId === "grok" && isMissingProcedureError(error);
+}
 
 /** A host that does not answer keeps the chat, which waits for it to come back. */
 export async function hostChatsWith(
@@ -12,7 +17,7 @@ export async function hostChatsWith(
 ): Promise<boolean> {
 	return askHost(presetId)
 		.then(({ supported }) => supported)
-		.catch(() => true);
+		.catch((error) => !requiresNewerHost(presetId, error));
 }
 
 /** The first candidate the workspace's host can run as a chat. */
@@ -46,7 +51,11 @@ export function useHostChatPresets(presetIds: readonly string[]): string[] {
 		),
 	);
 	const unsupported = presetIds
-		.filter((_, index) => answers[index]?.data?.supported === false)
+		.filter(
+			(presetId, index) =>
+				answers[index]?.data?.supported === false ||
+				requiresNewerHost(presetId, answers[index]?.error),
+		)
 		.join("\n");
 	return useMemo(() => {
 		const dropped = new Set(unsupported.split("\n"));

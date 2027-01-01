@@ -125,9 +125,8 @@ access, `--agent grok --model grok-5-beta`. Omit both `--model` and `--effort`
 to use Grok's defaults. Update Paradev on the host to start a Grok chat or
 set a model or effort when launching a terminal.
 
-For agents with a fixed model list, the host rejects an unknown ID and
-lists the accepted IDs. For a Grok terminal, the host passes well-formed
-model IDs, including unknown ones, to Grok for validation.
+When a terminal agent supports model overrides, the host passes well-formed
+model IDs to the agent for validation, including IDs outside the bundled list.
 
 | Agent | Supported levels |
 | --- | --- |
