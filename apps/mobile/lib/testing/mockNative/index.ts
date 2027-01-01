@@ -1,1 +1,1 @@
-export { alerts, mockNative } from "./mockNative";
+export { alerts, mockNative, reactNative } from "./mockNative";

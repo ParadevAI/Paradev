@@ -72,9 +72,15 @@ export function useLoadOlderOnStart({
 		[fill],
 	);
 
+	const loading = state === "loading";
 	return {
-		listProps: { onStartReached, onLayout, onContentSizeChange },
-		loading: state === "loading",
+		listProps: {
+			onStartReached,
+			onLayout,
+			onContentSizeChange,
+			loadingOlder: loading,
+		},
+		loading,
 		failed,
 		retry: load,
 	};

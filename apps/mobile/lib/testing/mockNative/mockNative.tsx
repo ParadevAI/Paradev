@@ -93,7 +93,7 @@ function List<T>({
 	);
 }
 
-const reactNative = {
+export const reactNative = {
 	ActivityIndicator: () => <div role="progressbar" />,
 	Alert: {
 		alert: (...args: unknown[]) =>
