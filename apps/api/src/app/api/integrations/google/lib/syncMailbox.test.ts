@@ -35,13 +35,17 @@ function harness(pages: GmailHistoryPage[], overrides = {}) {
 		fetched: [] as string[],
 		saved: [] as string[],
 		reset: [] as unknown[],
+		profiles: 0,
 		queued: [] as string[],
 	};
 	let nextPage = 0;
 	const deps: MailboxSyncDeps = {
 		now: () => NOW,
 		isMailboxInUse: async () => true,
-		getProfile: async () => ({ emailAddress: "a@b.test", historyId: "950" }),
+		getProfile: async () => {
+			calls.profiles += 1;
+			return { emailAddress: "a@b.test", historyId: "950" };
+		},
 		listAddedMessages: async () => pages[nextPage++] as GmailHistoryPage,
 		getMessage: async (_connectionId, id) => {
 			calls.fetched.push(id);
@@ -181,6 +185,7 @@ describe("syncMailbox", () => {
 		expect(calls.saved).toEqual(["900"]);
 		expect(calls.fetched).toEqual([]);
 		expect(nextPageRead()).toBe(0);
+		expect(calls.profiles).toBe(0);
 	});
 
 	test("mail older than a week is not recorded", async () => {
@@ -202,5 +207,17 @@ describe("syncMailbox", () => {
 		const { calls, deps } = harness([], { isMailboxInUse: async () => false });
 		await syncMailbox(connection, {}, deps);
 		expect(calls.saved).toEqual(["950"]);
+	});
+
+	test("over quota while it resets: queues a run instead of failing", async () => {
+		const { calls, deps } = harness([{ expired: true }], {
+			getProfile: async () => {
+				throw new Error("quota");
+			},
+		});
+		expect(await syncMailbox(connection, OPTIONS, deps)).toMatchObject({
+			complete: false,
+		});
+		expect(calls.queued).toEqual(["conn-1"]);
 	});
 });

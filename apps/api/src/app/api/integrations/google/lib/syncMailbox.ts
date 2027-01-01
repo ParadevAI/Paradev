@@ -68,8 +68,23 @@ export type MailboxSyncDeps = typeof defaultDeps;
  */
 export async function syncMailbox(
 	connection: SelectConnection,
-	{ deadline, latestHistoryId }: MailboxSyncOptions = {},
+	options: MailboxSyncOptions = {},
 	deps: MailboxSyncDeps = defaultDeps,
+): Promise<MailboxSyncResult> {
+	try {
+		return await syncOnce(connection, options, deps);
+	} catch (error) {
+		if (!deps.isQuotaError(error)) throw error;
+		console.warn(`[google/gmail] ${connection.id}: over_quota, retrying later`);
+		await deps.enqueueMailboxSync(connection.id);
+		return { baseline: false, complete: false, recorded: 0, matched: 0 };
+	}
+}
+
+async function syncOnce(
+	connection: SelectConnection,
+	{ deadline, latestHistoryId }: MailboxSyncOptions,
+	deps: MailboxSyncDeps,
 ): Promise<MailboxSyncResult> {
 	const stopAt = deadline ?? deps.now() + SYNC_TIME_BUDGET_MS;
 	const idle = { baseline: false, complete: true, recorded: 0, matched: 0 };
@@ -188,18 +203,24 @@ async function findRecordedMessages(
 	connectionId: string,
 	messageIds: string[],
 ): Promise<string[]> {
-	if (messageIds.length === 0) return [];
-	const rows = await db
-		.select({ id: automationEvents.externalEventId })
-		.from(automationEvents)
-		.where(
-			and(
-				eq(automationEvents.integrationConnectionId, connectionId),
-				eq(automationEvents.provider, "gmail"),
-				inArray(automationEvents.externalEventId, messageIds),
-			),
-		);
-	return rows.map((row) => row.id);
+	const recorded: string[] = [];
+	for (let i = 0; i < messageIds.length; i += 500) {
+		const rows = await db
+			.select({ id: automationEvents.externalEventId })
+			.from(automationEvents)
+			.where(
+				and(
+					eq(automationEvents.integrationConnectionId, connectionId),
+					eq(automationEvents.provider, "gmail"),
+					inArray(
+						automationEvents.externalEventId,
+						messageIds.slice(i, i + 500),
+					),
+				),
+			);
+		for (const row of rows) recorded.push(row.id);
+	}
+	return recorded;
 }
 
 /**

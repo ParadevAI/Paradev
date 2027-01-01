@@ -22,6 +22,7 @@ function harness() {
 	const calls = {
 		watched: [] as string[],
 		patched: [] as unknown[],
+		advanced: [] as string[],
 		synced: [] as string[],
 	};
 	const deps: GmailWatchDeps = {
@@ -33,6 +34,9 @@ function harness() {
 		},
 		patch: async (_connectionId, patch) => {
 			calls.patched.push(patch);
+		},
+		advance: async (_connectionId, historyId) => {
+			calls.advanced.push(historyId);
 		},
 		sync: async (synced, options) => {
 			calls.synced.push(`${synced.id}@${options?.latestHistoryId}`);
@@ -75,9 +79,8 @@ describe("reconcileGmailWatch", () => {
 			deps,
 		);
 		expect(outcome).toEqual({ status: "watched" });
-		expect(calls.patched).toEqual([
-			{ watchExpiresAt: RENEWED_EXPIRATION, historyId: "1" },
-		]);
+		expect(calls.patched).toEqual([{ watchExpiresAt: RENEWED_EXPIRATION }]);
+		expect(calls.advanced).toEqual([]);
 		expect(calls.synced).toEqual([]);
 	});
 
@@ -85,9 +88,8 @@ describe("reconcileGmailWatch", () => {
 		const { calls, deps } = harness();
 		const outcome = await reconcileGmailWatch(connection(null), deps);
 		expect(outcome).toEqual({ status: "watched" });
-		expect(calls.patched).toEqual([
-			{ watchExpiresAt: RENEWED_EXPIRATION, historyId: "fresh" },
-		]);
+		expect(calls.patched).toEqual([{ watchExpiresAt: RENEWED_EXPIRATION }]);
+		expect(calls.advanced).toEqual(["fresh"]);
 		expect(calls.synced).toEqual([]);
 	});
 
@@ -101,9 +103,7 @@ describe("reconcileGmailWatch", () => {
 			status: "rewatched_after_lapse",
 			catchUp: { baseline: false, complete: true, recorded: 3, matched: 1 },
 		});
-		expect(calls.patched).toEqual([
-			{ watchExpiresAt: RENEWED_EXPIRATION, historyId: "1" },
-		]);
+		expect(calls.patched).toEqual([{ watchExpiresAt: RENEWED_EXPIRATION }]);
 		expect(calls.synced).toEqual(["conn-1@fresh"]);
 	});
 

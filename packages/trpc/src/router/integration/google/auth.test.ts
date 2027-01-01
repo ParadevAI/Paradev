@@ -33,6 +33,7 @@ test("a 403 is a quota error only when Google says so", () => {
 		"Quota exceeded for quota metric 'Queries' and limit 'Units per minute per user'";
 	expect(isGoogleQuotaError(apiError(403, quota))).toBe(true);
 	expect(isGoogleQuotaError(apiError(429, "Too Many Requests"))).toBe(true);
+	expect(isGoogleQuotaError(apiError(403, "Daily Limit Exceeded"))).toBe(true);
 	expect(isGoogleQuotaError(apiError(403, "Insufficient Permission"))).toBe(
 		false,
 	);

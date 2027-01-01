@@ -20,6 +20,11 @@ const notificationSchema = z.object({
 	historyId: z.union([z.string(), z.number()]),
 });
 
+function safeHistoryId(historyId: string | number): string | undefined {
+	if (typeof historyId === "string") return historyId;
+	return Number.isSafeInteger(historyId) ? String(historyId) : undefined;
+}
+
 /**
  * Gmail's change notification, delivered by Cloud Pub/Sub push.
  *
@@ -75,7 +80,7 @@ export async function POST(request: Request) {
 		try {
 			const result = await syncMailbox(connection, {
 				deadline,
-				latestHistoryId: String(notification.historyId),
+				latestHistoryId: safeHistoryId(notification.historyId),
 			});
 			if (result.recorded > 0) {
 				console.log(

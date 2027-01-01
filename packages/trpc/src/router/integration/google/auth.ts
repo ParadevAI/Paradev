@@ -38,7 +38,7 @@ export function googleErrorStatus(error: unknown): number | undefined {
 	return typeof error.status === "number" ? error.status : undefined;
 }
 
-const QUOTA_MESSAGE = /quota exceeded|rate limit exceeded/i;
+const QUOTA_MESSAGE = /(?:quota|rate limit|daily limit).*exceeded/i;
 
 /** Gmail reports its per-minute quota as 403 as well as 429. */
 export function isGoogleQuotaError(error: unknown): boolean {
