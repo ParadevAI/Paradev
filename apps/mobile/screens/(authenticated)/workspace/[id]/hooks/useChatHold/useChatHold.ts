@@ -17,8 +17,6 @@ export interface ChatHold {
 	checkedAt: number;
 	/** The box's row for the chat: undefined until it answers, null when it has none. */
 	session: ChatLiveness["session"] | undefined;
-	/** The box has the chat and no agent runs it. */
-	agentGone: boolean;
 }
 
 /** Desktop AcpChatPane's checks for one chat: whether the box runs it, and its resume. */
@@ -28,6 +26,7 @@ export function useChatHold({
 	host,
 	hostUrl,
 	hostReady,
+	reconnects = 0,
 	onReplaced,
 }: {
 	sessionId: string;
@@ -35,6 +34,8 @@ export function useChatHold({
 	host: ChatHost;
 	hostUrl: string;
 	hostReady?: boolean;
+	/** Times the chat's stream opened again: the box can have restarted, so it is checked again. */
+	reconnects?: number;
 	/** The resumed chat runs under a new session id. */
 	onReplaced: (sessionId: string) => void;
 }): ChatHold {
@@ -48,7 +49,7 @@ export function useChatHold({
 	const liveness = useChatLiveness(
 		hostUrl,
 		answers ? sessionId : null,
-		connection,
+		connection + reconnects,
 	);
 	const checking = !answers || liveness.checking;
 
@@ -82,7 +83,5 @@ export function useChatHold({
 		checking,
 		checkedAt: liveness.checkedAt,
 		session: liveness.check?.session,
-		agentGone:
-			liveness.check?.live === false && liveness.check.session !== null,
 	};
 }

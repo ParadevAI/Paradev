@@ -58,9 +58,7 @@ export const RunningTasks: Story = {
 		count: 3,
 		icon: Activity,
 		iconClassName: "text-amber-500",
-		children: (
-			<Text className="text-muted-foreground/60 text-[15px]">20m ago</Text>
-		),
+		children: <Text className="text-muted-foreground/60 text-[15px]">20m</Text>,
 	},
 };
 

@@ -1,4 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import {
+	CHATGPT_SECURITY_SETTINGS,
+	SETUP_TOKEN_COMMAND,
+} from "@superset/shared/agent-credentials";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -12,8 +16,6 @@ import { Input } from "@superset/ui/input";
 import { Spinner } from "@superset/ui/spinner";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CHATGPT_SECURITY_SETTINGS } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
-import { SETUP_TOKEN_COMMAND } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { CopyButton } from "../../../../../../../../../../components/CopyButton";
 import type {
 	AgentSignIn,

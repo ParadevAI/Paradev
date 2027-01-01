@@ -15,7 +15,6 @@ import { COMPANY } from "@superset/shared/constants";
 import { toast } from "@superset/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
-import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import type { ChatForkTarget } from "../../../../types";
 import { commandChip } from "../../../../utils/commandChip";
 import {
@@ -42,6 +41,14 @@ export type UseAppCommandsOptions = {
 	inputRef: RefObject<PromptInputHandle | null>;
 	availableCommands: AvailableCommand[];
 	presetId?: string;
+	/** The project an automation made here belongs to. */
+	projectId?: string | null;
+	/** The configured agent an automation made here runs; the preset when absent. */
+	automationAgent?: string;
+	/** Where an automation made here runs; this device when absent. */
+	automationHost?: { id: string; environmentId?: string };
+	/** False where an automation would not run on the host shown. */
+	canCreateAutomation?: boolean;
 	configOptions?: SessionConfigOption[];
 	onSetConfigOption?: (configId: string, value: string) => unknown;
 	modes?: { id: string }[];
@@ -65,6 +72,10 @@ export function useAppCommands({
 	inputRef,
 	availableCommands,
 	presetId,
+	projectId,
+	automationAgent,
+	automationHost,
+	canCreateAutomation = true,
 	configOptions,
 	onSetConfigOption,
 	modes,
@@ -87,9 +98,7 @@ export function useAppCommands({
 	runTyped: (text: string, withAttachments: boolean) => TypedCommandOutcome;
 } {
 	const { t, i18n } = useLingui();
-	const { workspace } = useWorkspace();
 	const { create: createAutomation } = useCreateAutomation();
-	const projectId = workspace.projectId;
 
 	const [modeBeforePlan, setModeBeforePlan] = useState(currentModeId);
 	if (
@@ -192,29 +201,46 @@ export function useAppCommands({
 			...(onOpenHistory ? { openHistory: leaveComposer(onOpenHistory) } : {}),
 			...(onOpenFind ? { openFind: leaveComposer(onOpenFind) } : {}),
 			...(openStatus ? { openStatus: leaveComposer(openStatus) } : {}),
-			createAutomation: (prompt: string) => {
-				void createAutomation({
-					prompt,
-					...(presetId ? { agent: presetId } : {}),
-					projectId,
-				}).then((created) => {
-					if (created) return;
-					restoreCommand(inputRef, `/automation ${prompt}`.trim(), (restore) =>
-						toast(
-							t({
-								message: "Add the /automation prompt back to your message?",
-							}),
-							{
-								action: { label: t({ message: "Add back" }), onClick: restore },
-								duration: 15_000,
-							},
-						),
-					);
-				});
-			},
+			...(canCreateAutomation
+				? {
+						createAutomation: (prompt: string) => {
+							void createAutomation({
+								prompt,
+								...((automationAgent ?? presetId)
+									? { agent: automationAgent ?? presetId }
+									: {}),
+								projectId,
+								...(automationHost ? { host: automationHost } : {}),
+							}).then((created) => {
+								if (created) return;
+								restoreCommand(
+									inputRef,
+									`/automation ${prompt}`.trim(),
+									(restore) =>
+										toast(
+											t({
+												message:
+													"Add the /automation prompt back to your message?",
+											}),
+											{
+												action: {
+													label: t({ message: "Add back" }),
+													onClick: restore,
+												},
+												duration: 15_000,
+											},
+										),
+								);
+							});
+						},
+					}
+				: {}),
 		};
 	}, [
+		automationAgent,
+		automationHost,
 		availableCommands,
+		canCreateAutomation,
 		canForkToWorktree,
 		configOptions,
 		createAutomation,

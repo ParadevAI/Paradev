@@ -251,6 +251,19 @@ export default function AuthenticatedLayout() {
 					options={settingsScreenOptions(t({ message: "New environment" }))}
 				/>
 				<Stack.Screen
+					name="settings/agents/index"
+					options={settingsScreenOptions(t({ message: "Agent accounts" }))}
+				/>
+				<Stack.Screen
+					name="settings/agents/[agent]"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.75, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: "",
+					})}
+				/>
+				<Stack.Screen
 					name={WORKSPACE_ROUTE_NAME}
 					options={{
 						headerShown: true,

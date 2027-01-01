@@ -515,6 +515,7 @@ describe("useChatSession", () => {
 			stack.server.openConnections()[0]?.drop();
 		});
 		expect(session().connection).toBe("closed");
+		expect(session().reconnects).toBe(0);
 
 		await waitFor(
 			() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
@@ -523,6 +524,7 @@ describe("useChatSession", () => {
 			manual.flush();
 		});
 		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(session().reconnects).toBe(1);
 		await domWaitFor(() =>
 			expect(session().snapshot).toEqual(
 				reduceMany(emptySnapshot(), always.envelopes),

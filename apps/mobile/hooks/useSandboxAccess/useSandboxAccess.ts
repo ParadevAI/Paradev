@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
+import { useSandboxWakesStore } from "@/hooks/useCloudWorkspaces/stores/sandboxWakesStore";
 import { type BillingRefusal, billingRefusal } from "@/lib/errors";
 import { neverLoaded } from "@/lib/query";
 import {
@@ -128,7 +129,10 @@ export function useSandboxAccess(
 		networkMode: "always" as const,
 		gcTime: 0,
 		queryFn: async () => {
-			const access = await wakeSandboxAccess(readyId as string);
+			const id = readyId as string;
+			const access = await wakeSandboxAccess(id);
+			const { byId, put } = useSandboxWakesStore.getState();
+			if (byId[id] !== "restarting") put(id, "answered");
 			queryClient.setQueryData(addressKey, { url: access.url });
 			return { url: access.url };
 		},

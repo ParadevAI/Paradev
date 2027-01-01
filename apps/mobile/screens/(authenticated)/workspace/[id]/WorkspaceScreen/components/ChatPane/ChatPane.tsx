@@ -1,15 +1,21 @@
 import { useLingui } from "@lingui/react/macro";
+import type { OutboxEntry } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
-import { useSessionGoneHandoff } from "@superset/chat/react";
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { useChatSession, useSessionGoneHandoff } from "@superset/chat/react";
+import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 import {
 	type ChatAttachment,
 	ChatSessionView,
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
+import { useChatClient } from "../../../hooks/useChatClient";
 import { useChatHold } from "../../../hooks/useChatHold";
 import { useBackgroundChatsStore } from "../../../stores/backgroundChatsStore";
+import {
+	type UnsentPrompt,
+	usePendingPromptsStore,
+} from "../../../stores/pendingPromptsStore";
 
 export interface ChatPaneHandle {
 	/** `attachments` is read only when the chat takes the prompt now. */
@@ -22,34 +28,58 @@ export interface ChatPaneHandle {
 
 type ChatPaneProps = Omit<
 	ChatSessionViewProps,
-	| "agentGone"
-	| "holdPendingPrompts"
-	| "onReconnect"
-	| "onSessionGone"
-	| "notice"
-	| "onNewChat"
+	"chat" | "holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
 	onReplaced: (sessionId: string) => void;
 	onStartNew: (chat: { harness: string; agentConfigId?: string }) => void;
+	onPromptsUnsent?: (prompts: UnsentPrompt[]) => void;
 	notice?: ChatSessionViewProps["notice"];
 };
 
 /** One chat, from its stored copy to its live session: desktop AcpChatPane's checks, resume and held prompts. */
 export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 	function ChatPane(
-		{ onQueuePrompt, onReplaced, onStartNew, notice, ...view },
+		{ onQueuePrompt, onReplaced, onStartNew, onPromptsUnsent, notice, ...view },
 		ref,
 	) {
 		const { t } = useLingui();
 		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
+		const client = useChatClient({ sessionId, host, hostUrl });
+		const onUnsent = useCallback(
+			(entries: OutboxEntry[]) =>
+				onPromptsUnsent?.(
+					entries.map(({ commandId, content }) => ({ commandId, content })),
+				),
+			[onPromptsUnsent],
+		);
+		const onPromptHeld = useCallback(
+			({ commandId, content }: OutboxEntry) =>
+				usePendingPromptsStore
+					.getState()
+					.hold(sessionId, workspaceId, { commandId, content }),
+			[sessionId, workspaceId],
+		);
+		const onPromptReleased = useCallback(
+			(entry: OutboxEntry) =>
+				usePendingPromptsStore.getState().release(entry.commandId),
+			[],
+		);
+		const chat = useChatSession({
+			client,
+			hostReady,
+			onUnsent,
+			onPromptHeld,
+			onPromptReleased,
+		});
 		const hold = useChatHold({
 			sessionId,
 			workspaceId,
 			host,
 			hostUrl,
 			hostReady,
+			reconnects: chat.reconnects,
 			onReplaced,
 		});
 		const sessionGone = useSessionGoneHandoff({
@@ -99,9 +129,8 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		return (
 			<ChatSessionView
 				{...view}
-				agentGone={hold.agentGone}
+				chat={chat}
 				holdPendingPrompts={held}
-				onReconnect={hold.recheck}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined
 				}

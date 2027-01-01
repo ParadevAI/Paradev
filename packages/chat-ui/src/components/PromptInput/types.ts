@@ -158,6 +158,8 @@ export type PromptInputHandle = {
 	isEmpty(): boolean;
 	addFiles(files: File[]): void;
 	restoreDraft(draft: ComposerDraft): void;
+	/** Removes the typed text and chips; attachments and quotes stay. */
+	clearText(): void;
 	insertChip(chip: ComposerChip): void;
 	/** Adds a quote card and focuses the prompt; a quote already there is kept once. */
 	addQuote(text: string): void;

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { BackgroundTask } from "../../protocol/envelope";
-import { runningBackgroundTasks } from "./backgroundTasks";
+import type { ToolCall } from "../../protocol/items";
+import { foregroundSubagents, runningBackgroundTasks } from "./backgroundTasks";
 
 const task = (
 	id: string,
@@ -63,4 +64,36 @@ test("subagents that name each other as parent are both listed", () => {
 		["a", 0],
 		["b", 0],
 	]);
+});
+
+const call = (id: string, subagent: boolean): ToolCall => ({
+	kind: "tool_call",
+	id,
+	startedAtMs: 1,
+	toolName: "Agent",
+	toolKind: "other",
+	title: id,
+	status: "running",
+	content: [],
+	subagent,
+});
+
+const runningGroup = {
+	turn: null,
+	turnId: "t1",
+	entries: [
+		{ kind: "item" as const, item: call("review", true) },
+		{
+			kind: "tool_run" as const,
+			items: [call("explore", true), call("shell", false)],
+		},
+	],
+};
+
+test("the running turn shows its own subagents until it waits on background work", () => {
+	expect([...foregroundSubagents(runningGroup, false)]).toEqual([
+		"review",
+		"explore",
+	]);
+	expect([...foregroundSubagents(runningGroup, true)]).toEqual([]);
 });

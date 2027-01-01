@@ -60,3 +60,15 @@ test("holds the buttons until the answer arrives, and declining opens nothing", 
 	await act(async () => finish());
 	expect(view.result.current.sending).toBe(false);
 });
+
+test("two taps before the card draws again open the link and answer once", async () => {
+	const { view, opened, sent, finish } = render(true);
+	const { respond } = view.result.current;
+	await act(async () => {
+		void respond({ type: "accept" });
+		void respond({ type: "accept" });
+	});
+	expect(opened).toEqual(["https://linear.app/oauth/authorize"]);
+	expect(sent).toEqual([{ type: "accept" }]);
+	await act(async () => finish());
+});

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { approvalOutcome } from "@superset/chat/core";
 import type { ApprovalRequest } from "@superset/chat/protocol";
 import type { LucideIcon } from "lucide-react-native";
 import { useWindowDimensions, View } from "react-native";
@@ -9,34 +10,41 @@ import { cn } from "@/lib/utils";
 
 export function ApprovalOutcome({
 	approval,
+	titleAbove = false,
 	icon,
 }: {
 	approval: ApprovalRequest;
+	titleAbove?: boolean;
 	icon: LucideIcon;
 }) {
 	const { t } = useLingui();
-	const { decision, form, link, options, status, title } = approval;
-	const stacked = useWindowDimensions().fontScale > 1.5;
+	const { status, title } = approval;
+	const largeText = useWindowDimensions().fontScale > 1.5;
+	const stacked = largeText && !titleAbove;
 
-	const outcome = () => {
-		if (status === "stale") return t({ message: "Expired" });
-		if (form && decision?.type !== "form") return t({ message: "Skipped" });
-		switch (decision?.type) {
-			case "accept":
-				return link ? t({ message: "Opened" }) : t({ message: "Allowed" });
-			case "accept_for_session":
+	const label = () => {
+		const outcome = approvalOutcome(approval);
+		switch (outcome.kind) {
+			case "allowed":
+				return t({ message: "Allowed" });
+			case "allowed_for_session":
 				return t({ message: "Allowed for session" });
-			case "decline":
-				return link ? t({ message: "Declined" }) : t({ message: "Denied" });
-			case "cancel":
-				return t({ message: "Canceled" });
-			case "option":
-				return (
-					options?.find((option) => option.optionId === decision.optionId)
-						?.label ?? decision.optionId
-				);
-			default:
+			case "answered":
 				return t({ message: "Answered" });
+			case "canceled":
+				return t({ message: "Canceled" });
+			case "declined":
+				return t({ message: "Declined" });
+			case "denied":
+				return t({ message: "Denied" });
+			case "expired":
+				return t({ message: "Expired" });
+			case "opened":
+				return t({ message: "Opened" });
+			case "skipped":
+				return t({ message: "Skipped" });
+			case "option":
+				return outcome.label;
 		}
 	};
 
@@ -50,26 +58,29 @@ export function ApprovalOutcome({
 			<View
 				className={cn(
 					"flex-row items-center gap-1.5",
-					stacked ? "w-full" : "min-w-0 flex-1",
+					stacked ? "w-full" : !titleAbove && "min-w-0 flex-1",
 				)}
 			>
 				<Icon as={icon} className="text-muted-foreground size-3" />
-				<Text
-					className="text-muted-foreground min-w-0 flex-1 text-xs"
-					numberOfLines={1}
-				>
-					{title}
-				</Text>
+				{titleAbove ? null : (
+					<Text
+						className="text-muted-foreground min-w-0 flex-1 text-xs"
+						numberOfLines={1}
+					>
+						{title}
+					</Text>
+				)}
 			</View>
 			<Badge
 				className={cn(
 					"shrink",
-					stacked ? "max-w-full rounded-2xl px-3" : "max-w-[50%]",
+					largeText && "rounded-2xl px-3",
+					stacked ? "max-w-full" : !titleAbove && "max-w-[50%]",
 				)}
 				variant={status === "stale" ? "outline" : "secondary"}
 			>
-				<Text className="shrink" numberOfLines={stacked ? 2 : 1}>
-					{outcome()}
+				<Text className="shrink" numberOfLines={largeText ? 2 : 1}>
+					{label()}
 				</Text>
 			</Badge>
 		</View>
