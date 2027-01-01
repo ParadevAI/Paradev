@@ -72,7 +72,9 @@ export function useCreateAutomation(): {
 				isRemote && draft.agent
 					? draft.agent
 					: choice
-						? portableAgentValue(agentChoices, choice)
+						? isRemote && choice.presetId && choice.presetId !== "custom"
+							? choice.presetId
+							: portableAgentValue(agentChoices, choice)
 						: null;
 			if (!agent) throw new Error("No agent available yet");
 			return apiTrpcClient.automation.create.mutate({

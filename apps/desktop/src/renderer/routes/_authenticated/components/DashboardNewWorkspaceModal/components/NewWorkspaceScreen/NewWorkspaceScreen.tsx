@@ -689,10 +689,11 @@ export function NewWorkspaceScreen({
 	const planAgentKey = `${selectedAgent}:${selectedPresetId}`;
 	const planForAgent = draft.planForAgent;
 	useEffect(() => {
+		if (!agentsFetched) return;
 		if (planForAgent !== null && planForAgent !== planAgentKey) {
 			updateDraft({ planForAgent: null });
 		}
-	}, [planForAgent, planAgentKey, updateDraft]);
+	}, [agentsFetched, planForAgent, planAgentKey, updateDraft]);
 	const agentCommands = useLaunchAgentCommands({
 		hostUrl:
 			acpChatEnabled && acpHarnessForPreset(selectedPresetId) && !isCloudHost
@@ -1212,7 +1213,14 @@ export function NewWorkspaceScreen({
 			}),
 		[appCommands, agentCommands, t],
 	);
-	const runTypedCommand = appCommands.runTyped;
+	const runAppCommand = appCommands.runTyped;
+	const runTypedCommand = useCallback(
+		(text: string, withAttachments: boolean) =>
+			automationHost === null && /^\/automation(\s|$)/.test(text.trim())
+				? "kept"
+				: runAppCommand(text, withAttachments),
+		[automationHost, runAppCommand],
+	);
 	const submitPrompt = useCallback(
 		({ text, files }: PromptInputSubmitPayload) => {
 			const typed = runTypedCommand(text, files.length > 0);
@@ -1237,7 +1245,10 @@ export function NewWorkspaceScreen({
 			if (typed === "not-app") handleSubmit();
 			if (typed === "ran") {
 				updateDraft({ promptDraft: [] });
-				setPromptSeed((seed) => seed + 1);
+				composerRef.current?.restoreDraft({
+					segments: [],
+					attachments: draft.promptAttachments,
+				});
 			}
 		};
 		window.addEventListener("keydown", handler);
@@ -1248,6 +1259,7 @@ export function NewWorkspaceScreen({
 		handleSubmit,
 		runTypedCommand,
 		draft.promptDraft,
+		draft.promptAttachments,
 		draftHasAttachments,
 		updateDraft,
 	]);
