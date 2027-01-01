@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
+import { useMarkdownPreferencesStore } from "renderer/stores/markdown-preferences";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
 	expectInside,
@@ -27,6 +28,9 @@ const longFile = {
 const meta = {
 	component: HtmlPreviewBlock,
 	decorators: [withAppTheme, paneOf(640), withPierreWorkerPool],
+	beforeEach: () => {
+		useMarkdownPreferencesStore.setState({ wrapCodeBlocks: false });
+	},
 	args: { fence: { language: "html", file: null }, text: HTML_PAGE },
 } satisfies Meta<typeof HtmlPreviewBlock>;
 

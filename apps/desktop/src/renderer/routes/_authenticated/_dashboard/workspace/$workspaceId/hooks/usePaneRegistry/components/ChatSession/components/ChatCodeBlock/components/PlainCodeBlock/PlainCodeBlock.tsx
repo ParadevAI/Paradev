@@ -2,6 +2,10 @@ import { useLingui } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
+import {
+	useSetWrapCodeBlocks,
+	useWrapCodeBlocks,
+} from "renderer/stores/markdown-preferences";
 import { useIsCodeFenceIncomplete } from "streamdown";
 import { CopyControl } from "../../../CopyButton";
 import { CODE_CARD_CLASSNAME, FENCE_BUTTON_CLASSNAME } from "../../constants";
@@ -16,17 +20,15 @@ export function PlainCodeBlock({
 	text,
 	actions,
 	preview,
-	wrapState,
 }: {
 	fence: Fence;
 	text: string;
 	actions?: ReactNode;
 	preview?: ReactNode;
-	wrapState?: [boolean, (wrap: boolean) => void];
 }) {
 	const { t } = useLingui();
-	const localWrap = useState(false);
-	const [wrap, setWrap] = wrapState ?? localWrap;
+	const wrap = useWrapCodeBlocks();
+	const setWrap = useSetWrapCodeBlocks();
 	const showSource = !preview;
 	const incomplete = useIsCodeFenceIncomplete();
 	const clipboard = useCopyToClipboard(1500);

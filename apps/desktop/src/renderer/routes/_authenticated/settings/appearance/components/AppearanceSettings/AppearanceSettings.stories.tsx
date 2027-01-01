@@ -4,7 +4,8 @@ import {
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
 import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
-import { expect, waitFor, within } from "storybook/test";
+import { useMarkdownPreferencesStore } from "renderer/stores/markdown-preferences";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { SETTING_ITEM_ID } from "../../../utils/settings-search";
 import { AppearanceSettings } from "./AppearanceSettings";
 
@@ -29,6 +30,9 @@ const DEFAULT_FONTS = {
 const meta = {
 	component: AppearanceSettings,
 	args: { visibleItems: null },
+	beforeEach: () => {
+		useMarkdownPreferencesStore.setState({ wrapCodeBlocks: false });
+	},
 	parameters: {
 		electron: {
 			"settings.getLanguage": () => null,
@@ -69,6 +73,21 @@ export const Loading: Story = {
 
 export const SearchFiltered: Story = {
 	args: { visibleItems: [SETTING_ITEM_ID.APPEARANCE_MARKDOWN] },
+};
+
+export const WrapCodeBlocks: Story = {
+	args: { visibleItems: [SETTING_ITEM_ID.APPEARANCE_CODE_BLOCK_WRAP] },
+	play: async ({ canvasElement }) => {
+		const toggle = within(canvasElement).getByRole("switch", {
+			name: "Wrap code blocks",
+		});
+		await expect(toggle).toHaveAttribute("aria-checked", "false");
+		await userEvent.click(toggle);
+		await expect(toggle).toHaveAttribute("aria-checked", "true");
+		await expect(useMarkdownPreferencesStore.getState().wrapCodeBlocks).toBe(
+			true,
+		);
+	},
 };
 
 export const Narrow: Story = {

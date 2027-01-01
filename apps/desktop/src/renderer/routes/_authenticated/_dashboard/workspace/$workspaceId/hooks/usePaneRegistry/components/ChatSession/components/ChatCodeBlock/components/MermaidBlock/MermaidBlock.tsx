@@ -27,7 +27,6 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 	const incomplete = useIsCodeFenceIncomplete();
 	const [view, setView] = useState<View>("diagram");
 
-	const wrapState = useState(false);
 	const [expanded, setExpanded] = useState(false);
 	const diagram = useMermaidDiagram(incomplete ? null : text);
 	const drawn = diagram.status === "ready" ? diagram.svg : null;
@@ -86,7 +85,6 @@ export function MermaidBlock({ fence, text }: { fence: Fence; text: string }) {
 				</pre>
 			)}
 			<PlainCodeBlock
-				wrapState={wrapState}
 				fence={fence}
 				text={text}
 				actions={
