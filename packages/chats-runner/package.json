@@ -20,7 +20,7 @@
 		"@superset/dev-runtime": "workspace:*",
 		"jose": "6.2.13",
 		"typebox": "1.3.27",
-		"ws": "8.23.0"
+		"ws": "8.23.2"
 	},
 	"devDependencies": {
 		"@superset/typescript": "workspace:*",
