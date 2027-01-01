@@ -54,13 +54,12 @@ const sentLength = (listed: unknown) =>
 
 test("stays small enough for chat hosts however many workspaces there are", async () => {
 	const rows = Array.from({ length: 1000 }, (_, index) => cloudRow(index));
-	const byDefault = await list({}, rows);
-	const atMost = await list({ limit: 1000 }, rows);
 
-	expect(byDefault).toHaveProperty("result.length", 50);
-	expect(sentLength(byDefault)).toBeLessThan(150_000);
-	expect(atMost).toHaveProperty("result.length", 100);
-	expect(sentLength(atMost)).toBeLessThan(300_000);
+	for (const input of [{}, { limit: 1000 }]) {
+		const listed = await list(input, rows);
+		expect(listed).toHaveProperty("result.length", 50);
+		expect(sentLength(listed)).toBeLessThan(150_000);
+	}
 });
 
 test("lists the user's own cloud workspaces, and everyone's with scope all", async () => {

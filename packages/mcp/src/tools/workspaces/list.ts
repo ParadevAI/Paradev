@@ -6,8 +6,7 @@ import { z } from "zod";
 import type { McpToolContext } from "../../tool-context";
 
 /** Chat hosts cut large tool results, and the workspace board then gets no rows. */
-const DEFAULT_LIMIT = 50;
-const MAX_LIMIT = 100;
+const MAX_ROWS = 50;
 const DESCRIPTION_LENGTH = 500;
 
 type Workspace = Awaited<ReturnType<typeof workspacesList.run>>[number];
@@ -55,7 +54,7 @@ export const mcpWorkspacesList = defineOperation({
 				"`mine` for the workspaces the user created (default for cloud workspaces), `all` for every one the user can see (default with hostId).",
 			),
 		limit: workspacesList.input.shape.limit.describe(
-			`Return at most this many rows, after the filters. Default ${DEFAULT_LIMIT}, and never more than ${MAX_LIMIT}.`,
+			`Return at most this many rows, after the filters. Default ${MAX_ROWS}, and never more.`,
 		),
 		offset: z
 			.number()
@@ -65,7 +64,7 @@ export const mcpWorkspacesList = defineOperation({
 			.describe("Skip this many rows, to get the ones after an earlier call."),
 	}),
 	async run(
-		{ scope, limit = DEFAULT_LIMIT, offset = 0, ...filters },
+		{ scope, limit = MAX_ROWS, offset = 0, ...filters },
 		ctx: McpToolContext,
 	) {
 		const visible: Workspace[] = await workspacesList.run(filters, ctx);
@@ -76,7 +75,7 @@ export const mcpWorkspacesList = defineOperation({
 						(workspace) => workspace.createdByUserId === ctx.userId,
 					)
 				: visible;
-		const end = offset + Math.min(limit, MAX_LIMIT);
+		const end = offset + Math.min(limit, MAX_ROWS);
 		const result = inScope
 			.sort((a, b) => lastActiveAt(b) - lastActiveAt(a))
 			.slice(offset, end)

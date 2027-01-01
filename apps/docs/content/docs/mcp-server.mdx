@@ -297,7 +297,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 | Tool | Description |
 |------|-------------|
-| `workspaces_list` | List the cloud workspaces you created (`scope: "all"` for every one you can see), or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag`; `archived` lists archived ones instead. Returns the 50 most recently active; pass `limit` for up to 100, and `offset` for the next ones. When rows are left out, the result is `{ total, note, result }` instead of the array of rows |
+| `workspaces_list` | List the cloud workspaces you created (`scope: "all"` for every one you can see), or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag`; `archived` lists archived ones instead. Returns the 50 most recently active, or fewer with `limit`; pass `offset` for the next ones. When rows are left out, the result is `{ total, note, result }` instead of the array of rows |
 | `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
 | `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
 | `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
