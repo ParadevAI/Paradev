@@ -1,0 +1,1 @@
+export { DevsStripItem } from "./DevsStripItem";
