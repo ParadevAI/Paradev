@@ -6576,6 +6576,9 @@ msgstr "Tidak bisa memuat perubahan."
 msgid "Could not load the pull requests."
 msgstr "Tidak bisa memuat pull request."
 
+msgid "Could not load the running tasks."
+msgstr "Tidak bisa memuat tugas yang berjalan."
+
 msgid "Could not load the sessions"
 msgstr "Tidak bisa memuat sesi"
 

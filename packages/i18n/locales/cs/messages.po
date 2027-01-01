@@ -6576,6 +6576,9 @@ msgstr "Změny se nepodařilo načíst."
 msgid "Could not load the pull requests."
 msgstr "Pull requesty se nepodařilo načíst."
 
+msgid "Could not load the running tasks."
+msgstr "Spuštěné úlohy se nepodařilo načíst."
+
 msgid "Could not load the sessions"
 msgstr "Relace se nepodařilo načíst"
 

@@ -1,4 +1,7 @@
 import type { BackgroundTask } from "../../protocol/envelope";
+import type { Item } from "../../protocol/items";
+import { isSubagentCall } from "../subagents/subagents";
+import type { TurnGroup } from "../timeline/deriveTimeline";
 
 export type RunningBackgroundTask = {
 	task: BackgroundTask;
@@ -12,6 +15,18 @@ export function isRunningTask(task: BackgroundTask): boolean {
 		task.subagentStatus === undefined ||
 		task.subagentStatus === "running"
 	);
+}
+
+/** Subagents the running turn waits on and shows itself, so lists of running work leave them out. */
+export function foregroundSubagents(
+	runningGroup: TurnGroup | undefined,
+	awaitingBackground: boolean,
+): ReadonlySet<string> {
+	if (awaitingBackground) return new Set();
+	const items = (runningGroup?.entries ?? []).flatMap((entry): Item[] =>
+		entry.kind === "tool_run" ? entry.items : [entry.item],
+	);
+	return new Set(items.filter(isSubagentCall).map((item) => item.id));
 }
 
 /** The session's running work, with nested subagents counted on their topmost parent. */

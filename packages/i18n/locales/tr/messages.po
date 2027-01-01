@@ -6576,6 +6576,9 @@ msgstr "Değişiklikler yüklenemedi."
 msgid "Could not load the pull requests."
 msgstr "Pull request'ler yüklenemedi."
 
+msgid "Could not load the running tasks."
+msgstr "Çalışan görevler yüklenemedi."
+
 msgid "Could not load the sessions"
 msgstr "Oturumlar yüklenemedi"
 

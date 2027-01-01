@@ -6576,6 +6576,9 @@ msgstr "Không thể tải các thay đổi."
 msgid "Could not load the pull requests."
 msgstr "Không thể tải các pull request."
 
+msgid "Could not load the running tasks."
+msgstr "Không thể tải các tác vụ đang chạy."
+
 msgid "Could not load the sessions"
 msgstr "Không thể tải các phiên"
 

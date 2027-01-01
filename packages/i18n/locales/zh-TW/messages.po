@@ -6576,6 +6576,9 @@ msgstr "無法載入變更。"
 msgid "Could not load the pull requests."
 msgstr "無法載入拉取請求。"
 
+msgid "Could not load the running tasks."
+msgstr "無法載入執行中的工作。"
+
 msgid "Could not load the sessions"
 msgstr "無法載入會話"
 

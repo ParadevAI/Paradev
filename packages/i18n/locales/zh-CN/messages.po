@@ -6576,6 +6576,9 @@ msgstr "无法加载更改。"
 msgid "Could not load the pull requests."
 msgstr "无法加载拉取请求。"
 
+msgid "Could not load the running tasks."
+msgstr "无法加载正在运行的任务。"
+
 msgid "Could not load the sessions"
 msgstr "无法加载会话"
 

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatCompactRelativeTime, formatNumber } from "@superset/i18n/format";
+import { formatAge, formatNumber } from "@superset/i18n/format";
 import { Bot, SquareTerminal } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -81,7 +81,7 @@ export function RunningTasks({
 							) : null}
 						</View>
 						<Text className="text-muted-foreground text-[13px]">
-							{formatCompactRelativeTime(task.startedAtMs, now)}
+							{formatAge(task.startedAtMs, now)}
 						</Text>
 						{task.canStop ? (
 							<Pressable

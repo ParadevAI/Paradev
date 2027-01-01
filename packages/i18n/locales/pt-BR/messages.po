@@ -6576,6 +6576,9 @@ msgstr "Não foi possível carregar as alterações."
 msgid "Could not load the pull requests."
 msgstr "Não foi possível carregar os pull requests."
 
+msgid "Could not load the running tasks."
+msgstr "Não foi possível carregar as tarefas em execução."
+
 msgid "Could not load the sessions"
 msgstr "Não foi possível carregar as sessões"
 

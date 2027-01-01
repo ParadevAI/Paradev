@@ -6576,6 +6576,9 @@ msgstr "Не удалось загрузить изменения."
 msgid "Could not load the pull requests."
 msgstr "Не удалось загрузить пул-реквесты."
 
+msgid "Could not load the running tasks."
+msgstr "Не удалось загрузить выполняющиеся задачи."
+
 msgid "Could not load the sessions"
 msgstr "Не удалось загрузить сессии"
 
