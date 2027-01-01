@@ -148,7 +148,7 @@ describe("claudeSessionFiles.parseTurns", () => {
 		const raw = [
 			record(
 				"user",
-				"<command-name>/review</command-name><command-args>PR 42 auth flow</command-args>",
+				"<command-message>review</command-message>\n<command-name>/review</command-name>\n<command-args>PR 42 auth flow</command-args>",
 			),
 			record("user", "<bash-input>bun test</bash-input>"),
 			JSON.stringify({
@@ -166,5 +166,57 @@ describe("claudeSessionFiles.parseTurns", () => {
 			"User: ! bun test",
 			"User: Also add a regression test.",
 		]);
+	});
+
+	test("preserves ordinary prompts that quote command or shell tags", () => {
+		const quotedCommand =
+			"Fix how we parse <command-name>/clear</command-name> in claude.ts";
+		const leadingQuotedCommand =
+			"<command-name>/clear</command-name> should be ignored only when it is an envelope";
+		const quotedBash =
+			"Explain this example; do not execute it: <bash-input>echo example</bash-input>";
+		const twoBashTags =
+			"<bash-input>a</bash-input> vs <bash-input>b</bash-input>";
+		const raw = [
+			record("user", quotedCommand),
+			record("user", leadingQuotedCommand),
+			record("user", quotedBash),
+			record("user", twoBashTags),
+			JSON.stringify({
+				type: "attachment",
+				attachment: {
+					type: "queued_command",
+					commandMode: "prompt",
+					prompt: quotedBash,
+				},
+			}),
+		].join("\n");
+
+		expect(parseTurns(raw)).toEqual([
+			`User: ${quotedCommand}`,
+			`User: ${leadingQuotedCommand}`,
+			`User: ${quotedBash}`,
+			`User: ${twoBashTags}`,
+			`User: ${quotedBash}`,
+		]);
+	});
+
+	test("handles repeated unmatched tags in linear time without dropping text", () => {
+		const unmatchedReminders = "<system-reminder>".repeat(5_000);
+		const unmatchedCommands = "<command-name>".repeat(5_000);
+		const raw = [
+			record("user", `keep ${unmatchedReminders}`),
+			record("user", unmatchedCommands),
+		].join("\n");
+
+		const start = performance.now();
+		const turns = parseTurns(raw);
+		const elapsedMs = performance.now() - start;
+
+		expect(turns).toEqual([
+			`User: keep ${unmatchedReminders}`,
+			`User: ${unmatchedCommands}`,
+		]);
+		expect(elapsedMs).toBeLessThan(100);
 	});
 });
