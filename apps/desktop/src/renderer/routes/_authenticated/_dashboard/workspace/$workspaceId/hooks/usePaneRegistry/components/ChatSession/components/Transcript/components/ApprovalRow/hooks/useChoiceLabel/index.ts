@@ -1,0 +1,1 @@
+export { useChoiceLabel } from "./useChoiceLabel";

@@ -1,5 +1,6 @@
 import type { ChatSelections } from "@superset/chat/core";
 import type {
+	AvailableCommand,
 	Decision,
 	Delta,
 	DiscoverSessionsResult,
@@ -63,6 +64,8 @@ export type DiscoveredModels = {
 
 export interface HarnessAdapter {
 	discoverModels?(cwd: string): Promise<DiscoveredModels>;
+	/** After `discoverModels`: the commands the agent reports for that session, or none when `waitMs` passes first. */
+	discoverCommands?(waitMs: number): Promise<AvailableCommand[]>;
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;

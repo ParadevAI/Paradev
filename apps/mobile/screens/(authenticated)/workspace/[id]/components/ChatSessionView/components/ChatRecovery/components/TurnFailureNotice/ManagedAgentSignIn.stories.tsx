@@ -184,7 +184,13 @@ function ManagedAgentSignIn({ scenario }: { scenario: Scenario }) {
 							<TurnFailureNotice
 								kind="auth"
 								label={label}
-								cloud={scenario !== "local"}
+								cloudSignIn={
+									scenario === "local"
+										? undefined
+										: scenario === "guest"
+											? { by: "creator", name: null }
+											: { by: "viewer", state: "needed" }
+								}
 								onDismiss={() => setDismissed(true)}
 								onSignIn={() => go("terminal")}
 								onContinue={

@@ -18,7 +18,7 @@ const FAILED_RECHECK_MS = 2_000;
 
 /**
  * The box's answer for one chat, as desktop's useChatSessionLiveness asks it; `check` is undefined while unanswered.
- * `connection` changes when the box comes back from a wake, so an answer from before it is not used, as desktop keys its check on the connection.
+ * `connection` changes when the box wakes or the chat's stream opens again after a drop, so an answer from before it is not used, as desktop keys its check on the connection.
  */
 export function useChatLiveness(
 	hostUrl: string | null,

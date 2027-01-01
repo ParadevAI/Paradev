@@ -5,6 +5,7 @@ import {
 	deriveQueuedPrompts,
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
+	foregroundSubagents,
 	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
@@ -59,6 +60,7 @@ import {
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
+import { filesChangedFrom } from "../../utils/filesChangedFrom";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
@@ -111,7 +113,6 @@ import { contentDraft } from "./utils/contentDraft";
 import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
-import { subagentsInTurn } from "./utils/subagentsInTurn";
 
 const RESUME_FOLLOW_PX = 24;
 const NO_COMMANDS: AvailableCommand[] = [];
@@ -350,9 +351,10 @@ export function SessionView({
 		() => settledToolCalls(runningGroup),
 		[runningGroup],
 	);
-	const runningTurnSubagents = useMemo(
-		() => subagentsInTurn(runningGroup),
-		[runningGroup],
+	const awaitingBackground = sessionState?.awaitingBackground === true;
+	const hiddenSubagents = useMemo(
+		() => foregroundSubagents(runningGroup, awaitingBackground),
+		[runningGroup, awaitingBackground],
 	);
 	const turnChanges = useMemo<TurnChangesSource>(
 		() => ({
@@ -525,6 +527,11 @@ export function SessionView({
 								snapshotRef.current,
 								agentLabel ?? "Agent",
 							),
+							filesLeftChanged: filesChangedFrom(
+								timelineRef.current,
+								itemId,
+								snapshotRef.current.items,
+							),
 						});
 					}
 				: undefined,
@@ -668,7 +675,6 @@ export function SessionView({
 			onBackgroundSubagent,
 		],
 	);
-	const awaitingBackground = sessionState?.awaitingBackground === true;
 	const onCancelTurn = useMemo(
 		() =>
 			loaded && runningTurnId && !awaitingBackground && !held
@@ -959,9 +965,7 @@ export function SessionView({
 				{!focusedSubagentId && (
 					<ComposerChips
 						backgroundTasks={sessionState?.backgroundTasks}
-						hiddenSubagents={
-							awaitingBackground ? undefined : runningTurnSubagents
-						}
+						hiddenSubagents={hiddenSubagents}
 						liveRefreshKey={liveRefreshKey}
 						onMoveToBackground={onBackgroundSubagent}
 						onOpenSubagent={openSubagent}

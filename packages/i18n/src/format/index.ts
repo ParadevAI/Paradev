@@ -1,5 +1,6 @@
 import { i18n } from "@lingui/core";
-import { DEFAULT_LOCALE } from "../locales";
+import { DEFAULT_LOCALE, resolveLocale } from "../locales";
+import { type AgeUnit, UNIT_PATTERNS } from "./unitPatterns";
 
 // Locale-aware wrappers around Intl.*. Every user-facing number, currency,
 // and date goes through these instead of hardcoding a locale — the active
@@ -207,9 +208,7 @@ const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
 const YEAR_MS = 365 * DAY_MS;
 
-function ageUnit(
-	elapsedMs: number,
-): [Intl.NumberFormatOptions["unit"], number] | null {
+function ageUnit(elapsedMs: number): [AgeUnit, number] | null {
 	if (elapsedMs >= YEAR_MS) return ["year", Math.floor(elapsedMs / YEAR_MS)];
 	if (elapsedMs >= 2 * WEEK_MS)
 		return ["week", Math.floor(elapsedMs / WEEK_MS)];
@@ -220,15 +219,14 @@ function ageUnit(
 	return null;
 }
 
-const formatUnit = (
-	locale: string,
-	unit: Intl.NumberFormatOptions["unit"],
-	count: number,
-	unitDisplay: "narrow" | "short",
-) =>
-	new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay }).format(
-		count,
-	);
+function formatUnit(locale: string, unit: AgeUnit, count: number): string {
+	const pattern = UNIT_PATTERNS[resolveLocale([locale])][unit];
+	const form =
+		typeof pattern === "string"
+			? pattern
+			: (pattern[new Intl.PluralRules(locale).select(count)] ?? pattern.other);
+	return form.replace("#", formatNumber(count, undefined, locale));
+}
 
 // Days hand over to weeks at two weeks, so English never needs a third digit.
 export function formatAge(
@@ -247,21 +245,7 @@ export function formatAge(
 		);
 	}
 	const [unit, count] = age;
-	return formatNarrowUnit(locale, unit, count);
-}
-
-function formatNarrowUnit(
-	locale: string,
-	unit: Intl.NumberFormatOptions["unit"],
-	count: number,
-): string {
-	const narrow = formatUnit(locale, unit, count, "narrow");
-	// Some locales have no narrow form for a unit and fall back to English
-	// letters ("4w" in Japanese).
-	const isLatinScript = new Intl.Locale(locale).maximize().script === "Latn";
-	return !isLatinScript && /[a-z]/i.test(narrow)
-		? formatUnit(locale, unit, count, "short")
-		: narrow;
+	return formatUnit(locale, unit, count);
 }
 
 export function formatElapsed(
@@ -275,7 +259,7 @@ export function formatElapsed(
 			(start instanceof Date ? start.getTime() : start),
 	);
 	if (elapsedMs >= MINUTE_MS) return formatAge(start, now, locale);
-	return formatNarrowUnit(locale, "second", Math.floor(elapsedMs / 1000));
+	return formatUnit(locale, "second", Math.floor(elapsedMs / 1000));
 }
 
 export function formatRelativePeriod(

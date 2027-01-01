@@ -29,6 +29,7 @@ export const Default: Story = {};
 
 export const Command: Story = { args: { command: true } };
 
+/** The agent's own warning waits behind Show more. */
 export const Deletion: Story = {
 	args: {
 		command: true,

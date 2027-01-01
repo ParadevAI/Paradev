@@ -13,13 +13,11 @@ import type {
 	ComposerDraft,
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-	PromptInputCommand,
 	PromptInputHandle,
 	PromptInputSubmitPayload,
 } from "@superset/chat-ui/PromptInput";
 import { formatRelativeTime } from "@superset/i18n/format";
 import { usePaneFocus } from "@superset/panes";
-import { foldLegacyPluginCommands } from "@superset/shared/slash-commands";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
@@ -41,6 +39,7 @@ import { env } from "renderer/env.renderer";
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { formatHotkeyDisplay, PLATFORM, useHotkey } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import {
 	type AgentSwitcher,
@@ -59,12 +58,9 @@ import { CHAT_COLUMN_CLASSNAME, CHAT_GUTTER_CLASSNAME } from "../../constants";
 import { useChatWiring } from "../../hooks/useSessionClient";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import type { ChatForkTarget } from "../../types";
+import { composerMenuCommands } from "../../utils/agentMenuCommands";
 import { chatContextLine, chatReferenceChip } from "../../utils/chatReference";
-import {
-	commandChip,
-	isSigilSkill,
-	LEADING_COMMAND,
-} from "../../utils/commandChip";
+import { LEADING_COMMAND } from "../../utils/commandChip";
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
@@ -155,35 +151,6 @@ export type ComposerProps = {
 	terminalId?: string;
 	agentLabel?: string;
 };
-
-const HIDDEN_AGENT_COMMANDS = new Set(["rewind"]);
-
-/**
- * The agent's own slash commands, in the shape the composer's menu takes.
- * Selecting one inserts a chip that serializes back to `/name`, or `$name` for
- * an agent whose skills carry that sigil, so the agent receives what it
- * advertised. Such an agent's other commands only run at the message start.
- */
-function toMenuCommands(
-	commands: AvailableCommand[],
-	groups: { commands: string; mcp: string },
-): PromptInputCommand[] {
-	const sigilSkills = commands.some((command) => isSigilSkill(command.name));
-	return foldLegacyPluginCommands(commands).map(
-		({ command, legacyAliases }) => ({
-			id: command.name,
-			title: isSigilSkill(command.name) ? command.name : `/${command.name}`,
-			...(legacyAliases.length > 0 ? { searchAliases: legacyAliases } : {}),
-			...(command.hint ? { hint: command.hint } : {}),
-			description: command.description ?? "",
-			group: command.category === "mcp" ? groups.mcp : groups.commands,
-			inline: !sigilSkills || isSigilSkill(command.name),
-			onSelect: (ctx) => {
-				ctx.insertChip(commandChip(command.name, command.description));
-			},
-		}),
-	);
-}
 
 const FOCUS_HANDOFF_MS = 1000;
 
@@ -567,9 +534,11 @@ export const Composer = memo(function Composer({
 		(ctx: ComposerActionContext) => mcpPicker.open.current(ctx),
 		[mcpPicker.open],
 	);
+	const { projectId } = useWorkspace().workspace;
 	const appCommands = useAppCommands({
 		inputRef: promptInputRef,
 		availableCommands,
+		projectId,
 		...(presetId ? { presetId } : {}),
 		...(configOptions ? { configOptions } : {}),
 		...(onSetConfigOption ? { onSetConfigOption } : {}),
@@ -589,23 +558,18 @@ export const Composer = memo(function Composer({
 		...(onControlGoal ? { onControlGoal } : {}),
 		toSubagent: target !== undefined,
 	});
-	const { hiddenAgentNames, runTyped } = appCommands;
+	const { runTyped, commands: appMenuCommands, hiddenAgentNames } = appCommands;
 	const commands = useMemo(
-		() => [
-			...appCommands.commands,
-			...toMenuCommands(
-				availableCommands.filter(
-					(command) =>
-						!hiddenAgentNames.has(command.name) &&
-						!HIDDEN_AGENT_COMMANDS.has(command.name),
-				),
+		() =>
+			composerMenuCommands(
+				{ commands: appMenuCommands, hiddenAgentNames },
+				availableCommands,
 				{
 					commands: t({ message: "Commands" }),
 					mcp: t({ message: "MCP Server Commands" }),
 				},
 			),
-		],
-		[appCommands.commands, availableCommands, hiddenAgentNames, t],
+		[appMenuCommands, hiddenAgentNames, availableCommands, t],
 	);
 
 	const send = useCallback(

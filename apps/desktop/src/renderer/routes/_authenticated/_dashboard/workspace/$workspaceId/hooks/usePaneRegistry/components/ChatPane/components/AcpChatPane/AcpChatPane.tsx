@@ -991,6 +991,12 @@ export function AcpChatPane({
 				rewound = null;
 			}
 			if (!mounted.current) return;
+			if (request.filesLeftChanged > 0)
+				toast(
+					t({
+						message: "Only the chat was rewound. Your files were not changed.",
+					}),
+				);
 			if (rewound) {
 				onSessionCreated(rewound.sessionId);
 			} else {
