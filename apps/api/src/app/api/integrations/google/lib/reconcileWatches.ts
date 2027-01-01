@@ -104,7 +104,9 @@ export async function reconcileGmailWatch(
 	if (expiresAt === undefined || expiresAt > now) return { status: "watched" };
 
 	// Nothing pushed while the watch was dead; record that mail now.
-	const catchUp = await sync(connection).catch((error: unknown) => ({
+	const catchUp = await sync(connection, {
+		latestHistoryId: watched.historyId,
+	}).catch((error: unknown) => ({
 		error: error instanceof Error ? error.message : String(error),
 	}));
 	return { status: "rewatched_after_lapse", catchUp };

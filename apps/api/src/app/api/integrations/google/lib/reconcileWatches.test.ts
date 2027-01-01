@@ -34,9 +34,9 @@ function harness() {
 		patch: async (_connectionId, patch) => {
 			calls.patched.push(patch);
 		},
-		sync: async (synced) => {
-			calls.synced.push(synced.id);
-			return { baseline: false, added: 3, recorded: 3, matched: 1 };
+		sync: async (synced, options) => {
+			calls.synced.push(`${synced.id}@${options?.latestHistoryId}`);
+			return { baseline: false, complete: true, recorded: 3, matched: 1 };
 		},
 	};
 	return { calls, deps };
@@ -99,12 +99,12 @@ describe("reconcileGmailWatch", () => {
 		);
 		expect(outcome).toEqual({
 			status: "rewatched_after_lapse",
-			catchUp: { baseline: false, added: 3, recorded: 3, matched: 1 },
+			catchUp: { baseline: false, complete: true, recorded: 3, matched: 1 },
 		});
 		expect(calls.patched).toEqual([
 			{ watchExpiresAt: RENEWED_EXPIRATION, historyId: "1" },
 		]);
-		expect(calls.synced).toEqual(["conn-1"]);
+		expect(calls.synced).toEqual(["conn-1@fresh"]);
 	});
 
 	test("reports a failed catch-up without losing the new watch", async () => {

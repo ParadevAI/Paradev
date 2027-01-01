@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { GaxiosError } from "gaxios";
 import {
 	type GoogleOAuthClient,
+	isGoogleQuotaError,
 	refreshClientsFor,
 	refreshWithIssuingClient,
 } from "./auth";
@@ -22,6 +23,20 @@ function oauthError(code: string): GaxiosError {
 		} as never,
 	);
 }
+
+function apiError(status: number, message: string): Error {
+	return Object.assign(new Error(message), { status });
+}
+
+test("a 403 is a quota error only when Google says so", () => {
+	const quota =
+		"Quota exceeded for quota metric 'Queries' and limit 'Units per minute per user'";
+	expect(isGoogleQuotaError(apiError(403, quota))).toBe(true);
+	expect(isGoogleQuotaError(apiError(429, "Too Many Requests"))).toBe(true);
+	expect(isGoogleQuotaError(apiError(403, "Insufficient Permission"))).toBe(
+		false,
+	);
+});
 
 describe("refreshClientsFor", () => {
 	test("legacy rows try the primary client first", () => {

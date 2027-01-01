@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { accountConnections } from "@superset/trpc/connectors";
 import { z } from "zod";
 import { env } from "@/env";
-import { syncMailbox } from "../../lib/syncMailbox";
+import { SYNC_TIME_BUDGET_MS, syncMailbox } from "../../lib/syncMailbox";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -68,11 +68,15 @@ export async function POST(request: Request) {
 	// Per connection, so one mailbox failing does not make Pub/Sub replay the
 	// ones that already advanced their history ids. Any failure still answers
 	// non-2xx, which is what asks for the redelivery.
+	const deadline = Date.now() + SYNC_TIME_BUDGET_MS;
 	const results = [];
 	let failed = 0;
 	for (const connection of mailboxes) {
 		try {
-			const result = await syncMailbox(connection);
+			const result = await syncMailbox(connection, {
+				deadline,
+				latestHistoryId: String(notification.historyId),
+			});
 			if (result.recorded > 0) {
 				console.log(
 					`[google/gmail/push] ${connection.id}: ${result.recorded} recorded, ${result.matched} matched`,

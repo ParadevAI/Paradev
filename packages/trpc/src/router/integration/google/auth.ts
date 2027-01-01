@@ -33,7 +33,22 @@ export type GoogleTokenResponse = z.infer<typeof googleTokenResponseSchema>;
 
 /** The HTTP status of a failed Google API call, for 404/410 protocol signals. */
 export function googleErrorStatus(error: unknown): number | undefined {
-	return error instanceof GaxiosError ? error.status : undefined;
+	// The Gmail client bundles its own gaxios, so `instanceof` never matches it.
+	if (!(error instanceof Error) || !("status" in error)) return undefined;
+	return typeof error.status === "number" ? error.status : undefined;
+}
+
+const QUOTA_MESSAGE = /quota exceeded|rate limit exceeded/i;
+
+/** Gmail reports its per-minute quota as 403 as well as 429. */
+export function isGoogleQuotaError(error: unknown): boolean {
+	const status = googleErrorStatus(error);
+	if (status === 429) return true;
+	return (
+		status === 403 &&
+		error instanceof Error &&
+		QUOTA_MESSAGE.test(error.message)
+	);
 }
 
 type GetTokenResponse = { tokens: Credentials; res: GaxiosResponse | null };
