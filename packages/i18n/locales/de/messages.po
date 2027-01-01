@@ -2120,6 +2120,9 @@ msgstr "Eine laufende Maschine startet neu. Dateien und nicht committete Änderu
 msgid "A selection of integrations curated by our team."
 msgstr "Eine von unserem Team kuratierte Auswahl an Integrationen."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Ein Nebenchat ist nur für Fragen da. Änderungen machst du im Hauptchat."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ein Aufgabenschlüssel hat 1 bis 5 Buchstaben oder Ziffern und beginnt mit einem Buchstaben."
 
@@ -2493,11 +2496,11 @@ msgstr "Tests für den riskantesten ungetesteten Code schreiben…"
 msgid "Add tests where they're missing"
 msgstr "Tests ergänzen, wo sie fehlen"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Die /{commandName}-Frage wieder zu deiner Nachricht hinzufügen?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Den /automation-Prompt wieder zu deiner Nachricht hinzufügen?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Die /btw-Frage wieder zu deiner Nachricht hinzufügen?"
 
 msgid "Add this label"
 msgstr "Dieses Label hinzufügen"
@@ -3545,6 +3548,9 @@ msgstr "Bitte einen Dev im Chat darum, dann fügt er sie hier hinzu."
 msgid "Ask a member to add you to this channel"
 msgstr "Bitte ein Mitglied, dich zu diesem Kanal hinzuzufügen"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Zu „{mainTitle}“ fragen"
+
 msgid "Ask about the main chat"
 msgstr "Fragen zum Hauptchat stellen"
 
@@ -3592,6 +3598,9 @@ msgstr "Bitte um Änderungen, erwähne Dateien mit @, führe /commands aus"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Frag, was deine Agenten gerade tun, oder sag einem, was er als Nächstes machen soll."
+
+msgid "Ask-only"
+msgstr "Nur Fragen"
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> gefragt"
@@ -21500,6 +21509,9 @@ msgstr "Startet eine neue Agent-Sitzung mit dem jüngsten Kontext dieses Termina
 msgid "Start a new chat"
 msgstr "Neuen Chat starten"
 
+msgid "Start a new chat from the main chat"
+msgstr "Starte einen neuen Chat aus dem Hauptchat"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Neuen Arbeitsbereich aus {branch} starten"
 
@@ -23158,6 +23170,9 @@ msgstr "Dieser Chat ist leer."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Dieser Chat ist lang, daher wird nur der neueste Teil angezeigt. Alles öffnet sich, sobald der Arbeitsbereich gestartet ist."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Dieser Chat läuft noch nicht. Öffne ihn und versuche es erneut."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Dieser Chat wurde möglicherweise entfernt oder du hast keinen Zugriff."
 
@@ -23456,6 +23471,9 @@ msgstr "Diese Sitzung enthält lokale Commits. Auch der erste Commit zählt."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Diese Sitzung enthält nicht committete Änderungen. Stelle die Sitzung wieder her, um sie zu prüfen."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Dieser Nebenchat kann nicht fortgesetzt werden. Öffne einen neuen aus dem Hauptchat."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Dieser Slack-Workspace wurde bereits von {owner} verbunden. Bitte diese Person, die Verbindung zuerst zu trennen."

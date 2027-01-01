@@ -2120,6 +2120,9 @@ msgstr "Mesin yang sedang berjalan akan dimulai ulang. File dan perubahan yang b
 msgid "A selection of integrations curated by our team."
 msgstr "Pilihan integrasi yang dikurasi tim kami."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Obrolan samping hanya untuk bertanya. Gunakan obrolan utama untuk membuat perubahan."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Kunci tugas terdiri dari 1 hingga 5 huruf atau angka dan diawali huruf."
 
@@ -2493,11 +2496,11 @@ msgstr "Tambahkan tes untuk kode paling berisiko yang belum diuji…"
 msgid "Add tests where they're missing"
 msgstr "Tambahkan tes yang belum ada"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Tambahkan lagi pertanyaan /{commandName} ke pesan Anda?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Tambahkan lagi prompt /automation ke pesan Anda?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Tambahkan lagi pertanyaan /btw ke pesan Anda?"
 
 msgid "Add this label"
 msgstr "Tambahkan label ini"
@@ -3545,6 +3548,9 @@ msgstr "Minta Dev di chat, dan ia menambahkannya di sini."
 msgid "Ask a member to add you to this channel"
 msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Tanyakan tentang “{mainTitle}”"
+
 msgid "Ask about the main chat"
 msgstr "Tanyakan tentang obrolan utama"
 
@@ -3592,6 +3598,9 @@ msgstr "Minta perubahan, @mention file, jalankan /command"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Tanyakan apa yang sedang dikerjakan agenmu, atau beri tahu salah satunya apa yang harus dilakukan berikutnya."
+
+msgid "Ask-only"
+msgstr "Hanya bertanya"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Bertanya kepada <0>{name}</0>"
@@ -21500,6 +21509,9 @@ msgstr "Memulai sesi agen baru dengan konteks terbaru dari terminal ini. Berkas 
 msgid "Start a new chat"
 msgstr "Mulai chat baru"
 
+msgid "Start a new chat from the main chat"
+msgstr "Mulai obrolan baru dari obrolan utama"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Mulai workspace baru dari {branch}"
 
@@ -23158,6 +23170,9 @@ msgstr "Obrolan ini kosong."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Chat ini panjang, jadi hanya bagian terbarunya yang ditampilkan. Semuanya terbuka setelah workspace mulai."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Obrolan ini belum berjalan. Buka obrolan, lalu coba lagi."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Obrolan ini mungkin telah dihapus atau Anda tidak memiliki akses."
 
@@ -23456,6 +23471,9 @@ msgstr "Sesi ini memiliki commit lokal. Commit awal pun ikut dihitung."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Sesi ini memiliki perubahan yang belum di-commit. Pulihkan sesi untuk meninjaunya."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Obrolan samping ini tidak dapat dilanjutkan. Buka yang baru dari obrolan utama."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack ini sudah terhubung oleh {owner}. Minta mereka memutuskannya dulu."

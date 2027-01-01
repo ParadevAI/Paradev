@@ -204,7 +204,19 @@ export function useAppCommands({
 							leave: () => apply(plan.leave),
 						},
 					}
-				: {}),
+				: inSideChat
+					? {
+							plan: {
+								explainUnavailable: () =>
+									toast.info(
+										t({
+											message:
+												"A side chat stays ask-only. Use the main chat to make changes.",
+										}),
+									),
+							},
+						}
+					: {}),
 			...(onFork
 				? {
 						fork: {

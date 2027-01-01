@@ -2120,6 +2120,9 @@ msgstr "Çalışan bir makine yeniden başlar. Dosyalar ve commit edilmemiş de�
 msgid "A selection of integrations curated by our team."
 msgstr "Ekibimizin seçtiği entegrasyonlardan bir derleme."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Yan sohbet yalnızca soru sormak içindir. Değişiklikler için ana sohbeti kullanın."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başlar."
 
@@ -2493,11 +2496,11 @@ msgstr "Test edilmemiş en riskli kod için test ekle…"
 msgid "Add tests where they're missing"
 msgstr "Eksik olan yerlere test ekle"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "/{commandName} sorusu mesajınıza geri eklensin mi?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation istemi mesajınıza geri eklensin mi?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "/btw sorusu mesajınıza geri eklensin mi?"
 
 msgid "Add this label"
 msgstr "Bu etiketi ekle"
@@ -3545,6 +3548,9 @@ msgstr "Sohbette bir Dev'den isteyin, buraya ekler."
 msgid "Ask a member to add you to this channel"
 msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "“{mainTitle}” hakkında sorun"
+
 msgid "Ask about the main chat"
 msgstr "Ana sohbet hakkında sorun"
 
@@ -3592,6 +3598,9 @@ msgstr "Değişiklik isteyin, dosyaları @ ile anın, /komut çalıştırın"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Ajanlarının ne yaptığını sor ya da birine sırada ne yapacağını söyle."
+
+msgid "Ask-only"
+msgstr "Yalnızca soru"
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> adlı Dev'e soruldu"
@@ -21500,6 +21509,9 @@ msgstr "Bu terminalin son bağlamıyla yeni bir ajan oturumu başlatır. Çalı�
 msgid "Start a new chat"
 msgstr "Yeni sohbet başlat"
 
+msgid "Start a new chat from the main chat"
+msgstr "Yeni sohbeti ana sohbetten başlatın"
+
 msgid "Start a new workspace from {branch}"
 msgstr "{branch} dalından yeni bir çalışma alanı başlat"
 
@@ -23158,6 +23170,9 @@ msgstr "Bu sohbet boş."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çalışma alanı başlayınca tamamı açılır."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Bu sohbet henüz çalışmıyor. Sohbeti açıp tekrar deneyin."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."
 
@@ -23456,6 +23471,9 @@ msgstr "Bu oturumda yerel commit’ler var. İlk commit de buna dahil."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Bu oturumda commit edilmemiş değişiklikler var. İncelemek için oturumu geri yükleyin."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Bu yan sohbet devam edemez. Ana sohbetten yeni bir tane açın."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Bu Slack çalışma alanı {owner} tarafından zaten bağlanmış. Önce bağlantıyı kesmesini isteyin."

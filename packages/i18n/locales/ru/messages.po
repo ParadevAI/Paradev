@@ -2120,6 +2120,9 @@ msgstr "Работающая машина перезапустится. Файл
 msgid "A selection of integrations curated by our team."
 msgstr "Подборка интеграций от нашей команды."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Побочный чат — только для вопросов. Вносите изменения в основном чате."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ключ задач — от 1 до 5 букв или цифр, первая — буква."
 
@@ -2493,11 +2496,11 @@ msgstr "Добавь тесты для самого рискованного н�
 msgid "Add tests where they're missing"
 msgstr "Добавить тесты там, где их нет"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Вернуть вопрос /{commandName} в ваше сообщение?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Вернуть промпт /automation в ваше сообщение?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Вернуть вопрос /btw в ваше сообщение?"
 
 msgid "Add this label"
 msgstr "Добавить эту метку"
@@ -3545,6 +3548,9 @@ msgstr "Попросите Dev в чате, и он добавит их сюда
 msgid "Ask a member to add you to this channel"
 msgstr "Попросите участника добавить вас в этот канал"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Спросить о «{mainTitle}»"
+
 msgid "Ask about the main chat"
 msgstr "Спросить об основном чате"
 
@@ -3592,6 +3598,9 @@ msgstr "Попросите внести изменения, упоминайте
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Спросите, чем заняты ваши агенты, или скажите одному из них, что делать дальше."
+
+msgid "Ask-only"
+msgstr "Только вопросы"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Спросил у <0>{name}</0>"
@@ -21500,6 +21509,9 @@ msgstr "Запускает новую сессию агента с недавн�
 msgid "Start a new chat"
 msgstr "Начать новый чат"
 
+msgid "Start a new chat from the main chat"
+msgstr "Начните новый чат из основного чата"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Создать новую рабочую область из {branch}"
 
@@ -23158,6 +23170,9 @@ msgstr "Этот чат пуст."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Этот чат длинный, поэтому показана только последняя часть. Целиком он откроется, когда рабочая область запустится."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Этот чат ещё не запущен. Откройте его и повторите попытку."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Возможно, этот чат удалён или у вас нет к нему доступа."
 
@@ -23456,6 +23471,9 @@ msgstr "В этом сеансе есть локальные коммиты. У�
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "В этом сеансе есть незакоммиченные изменения. Восстановите сеанс, чтобы просмотреть их."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Этот побочный чат нельзя продолжить. Откройте новый из основного чата."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Это рабочее пространство Slack уже подключено пользователем {owner}. Попросите отключить его."

@@ -2120,6 +2120,9 @@ msgstr "正在运行的机器会重启。文件和未提交的更改会保留。
 msgid "A selection of integrations curated by our team."
 msgstr "我们团队精选的一组集成。"
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "侧边聊天仅用于提问。请在主聊天中进行更改。"
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "任务键为 1 到 5 个字母或数字，且以字母开头。"
 
@@ -2493,11 +2496,11 @@ msgstr "给风险最高又没测试的代码补上测试…"
 msgid "Add tests where they're missing"
 msgstr "给缺测试的地方补测试"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "要把 /{commandName} 问题加回你的消息吗？"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "要把 /automation 提示词加回你的消息吗？"
-
-msgid "Add the /btw question back to your message?"
-msgstr "要把 /btw 问题加回你的消息吗？"
 
 msgid "Add this label"
 msgstr "添加此标签"
@@ -3545,6 +3548,9 @@ msgstr "在聊天中请 Dev 添加，它会出现在这里。"
 msgid "Ask a member to add you to this channel"
 msgstr "请让成员将你加入此频道"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "询问“{mainTitle}”"
+
 msgid "Ask about the main chat"
 msgstr "询问主聊天的内容"
 
@@ -3592,6 +3598,9 @@ msgstr "说明要做的修改，用@提及文件，用/运行命令"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "问问智能体在做什么，或者告诉它下一步该做什么。"
+
+msgid "Ask-only"
+msgstr "仅提问"
 
 msgid "Asked <0>{name}</0>"
 msgstr "已询问 <0>{name}</0>"
@@ -21500,6 +21509,9 @@ msgstr "以该终端最近的上下文启动一个新的智能体会话。工作
 msgid "Start a new chat"
 msgstr "开始新的聊天"
 
+msgid "Start a new chat from the main chat"
+msgstr "请从主聊天开始新聊天"
+
 msgid "Start a new workspace from {branch}"
 msgstr "从 {branch} 新建工作区"
 
@@ -23158,6 +23170,9 @@ msgstr "此聊天为空。"
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "此聊天较长，因此只显示最新部分。工作区启动后会完整打开。"
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "此聊天尚未运行。请打开它，然后重试。"
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被删除，或你没有访问权限。"
 
@@ -23456,6 +23471,9 @@ msgstr "此会话有本地提交，初始提交也算在内。"
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "此会话有未提交的更改。请恢复会话以查看更改。"
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "此侧边聊天无法继续。请从主聊天打开新的侧边聊天。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "这个Slack工作区已被{owner}连接。请让对方先断开连接。"

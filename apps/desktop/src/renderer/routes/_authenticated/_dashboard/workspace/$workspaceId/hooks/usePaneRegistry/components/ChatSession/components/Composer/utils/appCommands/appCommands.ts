@@ -29,7 +29,9 @@ export type AppCommandContext = {
 	fast?:
 		| { on: boolean; set: (on: boolean) => void }
 		| { explainUnavailable: () => void };
-	plan?: { active: boolean; enter: () => void; leave: () => void };
+	plan?:
+		| { active: boolean; enter: () => void; leave: () => void }
+		| { explainUnavailable: () => void };
 	fork?: {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
@@ -79,6 +81,16 @@ function withoutArgs(
 	if (args) return "bad-args";
 	action?.();
 	return "done";
+}
+
+function planSwitch({ plan }: AppCommandContext) {
+	return plan && "enter" in plan ? plan : undefined;
+}
+
+function explainPlan({ plan }: AppCommandContext): (() => void) | undefined {
+	return plan && "explainUnavailable" in plan
+		? plan.explainUnavailable
+		: undefined;
 }
 
 function goalControl(
@@ -142,16 +154,18 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		icon: NotebookPen,
 		description: msg({ message: "Read and plan without changing anything" }),
 		available: (context) => context.plan !== undefined,
-		listed: (context) => context.plan?.active === false,
-		run: (context, args) => withoutArgs(args, context.plan?.enter),
+		listed: (context) => planSwitch(context)?.active === false,
+		run: (context, args) =>
+			withoutArgs(args, planSwitch(context)?.enter ?? explainPlan(context)),
 	},
 	{
 		name: "default",
 		icon: Undo2,
 		description: msg({ message: "Leave plan mode" }),
 		available: (context) => context.plan !== undefined,
-		listed: (context) => context.plan?.active === true,
-		run: (context, args) => withoutArgs(args, context.plan?.leave),
+		listed: (context) => planSwitch(context)?.active === true,
+		run: (context, args) =>
+			withoutArgs(args, planSwitch(context)?.leave ?? explainPlan(context)),
 	},
 	{
 		name: "goal",

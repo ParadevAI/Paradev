@@ -41,7 +41,7 @@ export function EmptyTabActionButton({
 			</span>
 			{hint && (
 				<span
-					className="ml-2 min-w-0 max-w-full truncate text-xs text-muted-foreground/70"
+					className="ml-2 min-w-24 flex-1 basis-0 truncate text-right text-xs text-muted-foreground/70"
 					title={hint}
 				>
 					{hint}

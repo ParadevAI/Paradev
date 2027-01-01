@@ -2120,6 +2120,9 @@ msgstr "Běžící stroj se restartuje. Soubory a necommitnuté změny zůstanou
 msgid "A selection of integrations curated by our team."
 msgstr "Výběr integrací sestavený naším týmem."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Vedlejší chat slouží jen k dotazům. Změny proveďte v hlavním chatu."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Klíč úkolů má 1 až 5 písmen nebo číslic a začíná písmenem."
 
@@ -2493,11 +2496,11 @@ msgstr "Doplň testy pro nejrizikovější netestovaný kód…"
 msgid "Add tests where they're missing"
 msgstr "Doplnit testy tam, kde chybí"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Přidat otázku /{commandName} zpět do vaší zprávy?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Přidat prompt /automation zpět do vaší zprávy?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Přidat otázku /btw zpět do vaší zprávy?"
 
 msgid "Add this label"
 msgstr "Přidat tento štítek"
@@ -3545,6 +3548,9 @@ msgstr "Požádejte Deva v chatu a přidá je sem."
 msgid "Ask a member to add you to this channel"
 msgstr "Požádejte člena, aby vás do kanálu přidal"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Zeptat se na „{mainTitle}“"
+
 msgid "Ask about the main chat"
 msgstr "Zeptejte se na hlavní chat"
 
@@ -3592,6 +3598,9 @@ msgstr "Požádejte o změny, zmiňte soubory přes @, spouštějte /commands"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Zeptej se, co dělají tvoji agenti, nebo jednomu řekni, co má dělat dál."
+
+msgid "Ask-only"
+msgstr "Jen dotazy"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Dotaz na <0>{name}</0> odeslán"
@@ -21500,6 +21509,9 @@ msgstr "Spustí novou relaci agenta s nedávným kontextem tohoto terminálu. Zd
 msgid "Start a new chat"
 msgstr "Zahájit nový chat"
 
+msgid "Start a new chat from the main chat"
+msgstr "Nový chat začněte z hlavního chatu"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Založit nový pracovní prostor z {branch}"
 
@@ -23158,6 +23170,9 @@ msgstr "Tento chat je prázdný."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Tento chat je dlouhý, proto se zobrazuje jen jeho nejnovější část. Celý se otevře, jakmile se pracovní prostor spustí."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Tento chat ještě neběží. Otevřete ho a zkuste to znovu."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Tento chat mohl být odstraněn, nebo k němu nemáte přístup."
 
@@ -23456,6 +23471,9 @@ msgstr "Tato relace obsahuje místní commity. Počítá se i první commit."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Tato relace obsahuje změny bez commitu. Obnovte ji a zkontrolujte je."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "V tomto vedlejším chatu nelze pokračovat. Otevřete nový z hlavního chatu."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Tento Slack workspace už má připojený {owner}. Požádejte je, ať se nejdřív odpojí."

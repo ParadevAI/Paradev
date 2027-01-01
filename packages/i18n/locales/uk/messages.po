@@ -2114,6 +2114,9 @@ msgstr "Запущена машина перезапуститься. Файли
 msgid "A selection of integrations curated by our team."
 msgstr "Добірка інтеграцій від нашої команди."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Побічний чат — лише для запитань. Вносьте зміни в основному чаті."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ключ завдань містить від 1 до 5 літер або цифр і починається з літери."
 
@@ -2487,11 +2490,11 @@ msgstr "Додай тести для найризикованішого непе
 msgid "Add tests where they're missing"
 msgstr "Додай тести там, де їх немає"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Повернути запитання /{commandName} у ваше повідомлення?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Повернути запитання /btw у ваше повідомлення?"
 
 msgid "Add this label"
 msgstr "Додати цю мітку"
@@ -3539,6 +3542,9 @@ msgstr "Попросіть Dev у чаті, і він додасть їх сюд
 msgid "Ask a member to add you to this channel"
 msgstr "Попросіть учасника додати вас до цього каналу"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Запитати про «{mainTitle}»"
+
 msgid "Ask about the main chat"
 msgstr "Запитати про основний чат"
 
@@ -3586,6 +3592,9 @@ msgstr "Попросіть внести зміни, @згадайте файли
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Запитайте, чим зайняті ваші агенти, або скажіть одному з них, що робити далі."
+
+msgid "Ask-only"
+msgstr "Лише запитання"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Запитав у <0>{name}</0>"
@@ -21494,6 +21503,9 @@ msgstr "Запускає новий сеанс агента з недавнім 
 msgid "Start a new chat"
 msgstr "Почати новий чат"
 
+msgid "Start a new chat from the main chat"
+msgstr "Почніть новий чат з основного чату"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Створити новий робочий простір з {branch}"
 
@@ -23152,6 +23164,9 @@ msgstr "Цей чат порожній."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Цей чат довгий, тому показано лише останню частину. Повністю він відкриється, коли робочий простір запуститься."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Цей чат ще не запущено. Відкрийте його та спробуйте ще раз."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Можливо, цей чат видалено або у вас немає до нього доступу."
 
@@ -23450,6 +23465,9 @@ msgstr "У цьому сеансі є локальні коміти. Врахо�
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "У цьому сеансі є незакомічені зміни. Відновіть сеанс, щоб переглянути їх."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Цей побічний чат не можна продовжити. Відкрийте новий з основного чату."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Цей робочий простір Slack уже підключив {owner}. Попросіть спершу відключити його."

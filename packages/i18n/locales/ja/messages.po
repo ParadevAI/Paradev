@@ -2120,6 +2120,9 @@ msgstr "実行中のマシンは再起動します。ファイルと未コミッ
 msgid "A selection of integrations curated by our team."
 msgstr "チームが厳選した連携です。"
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "サイドチャットは質問専用です。変更はメインのチャットで行ってください。"
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "タスクキーは英字で始まる 1〜5 文字の英数字です。"
 
@@ -2493,11 +2496,11 @@ msgstr "テストのない危険なコードにテストを追加…"
 msgid "Add tests where they're missing"
 msgstr "テストが不足している箇所に追加"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "/{commandName} の質問をメッセージに戻しますか？"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation のプロンプトをメッセージに戻しますか？"
-
-msgid "Add the /btw question back to your message?"
-msgstr "/btw の質問をメッセージに戻しますか？"
 
 msgid "Add this label"
 msgstr "このラベルを追加"
@@ -3545,6 +3548,9 @@ msgstr "チャットで Dev に頼むと、ここに追加されます。"
 msgid "Ask a member to add you to this channel"
 msgstr "メンバーにこのチャンネルへの追加を依頼してください"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "「{mainTitle}」について質問"
+
 msgid "Ask about the main chat"
 msgstr "メインのチャットについて質問"
 
@@ -3592,6 +3598,9 @@ msgstr "変更を依頼、@でファイルをメンション、/でコマンド�
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "エージェントの様子を聞いたり、次にやることを指示したりできます。"
+
+msgid "Ask-only"
+msgstr "質問専用"
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> に質問しました"
@@ -21500,6 +21509,9 @@ msgstr "このターミナルの直近のコンテキストを引き継いで、
 msgid "Start a new chat"
 msgstr "新しいチャットを開始"
 
+msgid "Start a new chat from the main chat"
+msgstr "新しいチャットはメインのチャットから始めてください"
+
 msgid "Start a new workspace from {branch}"
 msgstr "{branch} から新しいワークスペースを開始"
 
@@ -23158,6 +23170,9 @@ msgstr "このチャットは空です。"
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "このチャットは長いため、最新の部分だけを表示しています。ワークスペースが起動するとすべて開きます。"
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "このチャットはまだ実行されていません。開いてからもう一度お試しください。"
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"
 
@@ -23456,6 +23471,9 @@ msgstr "このセッションにはローカルコミットがあります。初
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "このセッションには未コミットの変更があります。復元して確認してください。"
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "このサイドチャットは続行できません。メインのチャットから新しく開いてください。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "このSlackワークスペースは{owner}がすでに接続しています。先に接続を解除してもらってください。"

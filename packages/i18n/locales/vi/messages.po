@@ -2120,6 +2120,9 @@ msgstr "Máy đang chạy sẽ khởi động lại. Tệp và các thay đổi 
 msgid "A selection of integrations curated by our team."
 msgstr "Một số tích hợp do đội ngũ của chúng tôi tuyển chọn."
 
+msgid "A side chat stays ask-only. Use the main chat to make changes."
+msgstr "Cuộc trò chuyện phụ chỉ để hỏi. Hãy dùng cuộc trò chuyện chính để thay đổi."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Khóa nhiệm vụ gồm 1 đến 5 chữ cái hoặc chữ số và bắt đầu bằng chữ cái."
 
@@ -2493,11 +2496,11 @@ msgstr "Thêm test cho phần code rủi ro nhất chưa được test…"
 msgid "Add tests where they're missing"
 msgstr "Thêm test ở những chỗ còn thiếu"
 
+msgid "Add the /{commandName} question back to your message?"
+msgstr "Thêm lại câu hỏi /{commandName} vào tin nhắn của bạn?"
+
 msgid "Add the /automation prompt back to your message?"
 msgstr "Thêm lại prompt /automation vào tin nhắn của bạn?"
-
-msgid "Add the /btw question back to your message?"
-msgstr "Thêm lại câu hỏi /btw vào tin nhắn của bạn?"
 
 msgid "Add this label"
 msgstr "Thêm nhãn này"
@@ -3545,6 +3548,9 @@ msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đ�
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 
+msgid "Ask about “{mainTitle}”"
+msgstr "Hỏi về “{mainTitle}”"
+
 msgid "Ask about the main chat"
 msgstr "Hỏi về cuộc trò chuyện chính"
 
@@ -3592,6 +3598,9 @@ msgstr "Yêu cầu thay đổi, @nhắc đến tệp, chạy /commands"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Hỏi xem các agent đang làm gì, hoặc bảo một agent làm gì tiếp theo."
+
+msgid "Ask-only"
+msgstr "Chỉ hỏi"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Đã hỏi <0>{name}</0>"
@@ -21500,6 +21509,9 @@ msgstr "Bắt đầu một phiên agent mới với ngữ cảnh gần đây c�
 msgid "Start a new chat"
 msgstr "Bắt đầu trò chuyện mới"
 
+msgid "Start a new chat from the main chat"
+msgstr "Bắt đầu cuộc trò chuyện mới từ cuộc trò chuyện chính"
+
 msgid "Start a new workspace from {branch}"
 msgstr "Bắt đầu workspace mới từ {branch}"
 
@@ -23158,6 +23170,9 @@ msgstr "Cuộc trò chuyện này trống."
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Cuộc trò chuyện này dài nên chỉ hiển thị phần mới nhất. Toàn bộ sẽ mở khi không gian làm việc khởi động."
 
+msgid "This chat isn't running yet. Open it, then try again."
+msgstr "Cuộc trò chuyện này chưa chạy. Hãy mở nó rồi thử lại."
+
 msgid "This chat may have been removed or you may not have access."
 msgstr "Cuộc trò chuyện này có thể đã bị xóa hoặc bạn không có quyền truy cập."
 
@@ -23456,6 +23471,9 @@ msgstr "Phiên này có các commit cục bộ. Ngay cả commit đầu tiên c�
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Phiên này có các thay đổi chưa được commit. Hãy khôi phục phiên để xem lại."
+
+msgid "This side chat can't continue. Open a new one from the main chat."
+msgstr "Không thể tiếp tục cuộc trò chuyện phụ này. Hãy mở cuộc mới từ cuộc trò chuyện chính."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Workspace Slack này đã được {owner} kết nối. Hãy nhờ họ ngắt kết nối trước."
