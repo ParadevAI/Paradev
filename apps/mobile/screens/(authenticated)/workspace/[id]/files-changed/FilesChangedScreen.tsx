@@ -224,6 +224,7 @@ export function FilesChangedScreen() {
 				"workspace-file-diff-data",
 				workspaceId,
 				file.source,
+				file.range?.fromHash,
 				file.range?.commitHash,
 				file.path,
 				file.additions,

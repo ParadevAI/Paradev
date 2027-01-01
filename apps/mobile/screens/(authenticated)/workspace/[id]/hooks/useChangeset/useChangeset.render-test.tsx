@@ -16,25 +16,30 @@ const TURN_FILE = {
 	deletions: 1,
 };
 
+const askedTurns: unknown[] = [];
+let statusReads = 0;
+
 mockNative({
 	"@/lib/chat": {
 		getChatTransport: () => ({
-			getTurnChanges: async () => ({
-				before: "before",
-				after: "after",
-				files: [TURN_FILE],
-			}),
+			getTurnChanges: async (input: unknown) => {
+				askedTurns.push(input);
+				return { before: "before", after: "after", files: [TURN_FILE] };
+			},
 		}),
 	},
 	"@/lib/host-service/client": {
 		getHostServiceClientByUrl: () => ({
 			git: {
 				getStatus: {
-					query: async () => ({
-						againstBase: [],
-						staged: [],
-						unstaged: [TURN_FILE, { ...TURN_FILE, path: "README.md" }],
-					}),
+					query: async () => {
+						statusReads += 1;
+						return {
+							againstBase: [],
+							staged: [],
+							unstaged: [TURN_FILE, { ...TURN_FILE, path: "README.md" }],
+						};
+					},
 				},
 			},
 		}),
@@ -49,7 +54,11 @@ mockNative({
 });
 const { cleanup, renderHook, waitFor } = await import("@testing-library/react");
 const { useChangeset } = await import("./useChangeset");
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	askedTurns.length = 0;
+	statusReads = 0;
+});
 
 test("a turn narrows the list to its files, and leaving it lists the whole workspace", async () => {
 	const client = new QueryClient();
@@ -78,10 +87,46 @@ test("a turn narrows the list to its files, and leaving it lists the whole works
 		],
 	});
 
+	expect(askedTurns).toEqual([
+		{
+			workspaceId: "ws-1",
+			sessionId: "chat-1",
+			turnId: "turn-1",
+			live: true,
+		},
+	]);
+
 	view.rerender({ turn: null });
 	await waitFor(() => expect(view.result.current.status).toBe("ready"));
 	expect(view.result.current.files.map((file) => file.path)).toEqual([
 		"README.md",
 		"src/a.ts",
 	]);
+});
+
+test("opening the changes again reads them again", async () => {
+	const client = new QueryClient();
+	const wrapper = ({ children }: { children: ReactNode }) => (
+		<QueryClientProvider client={client}>{children}</QueryClientProvider>
+	);
+	const open = async (turn: ChatTurn | null) => {
+		const view = renderHook(() => useChangeset("ws-1", turn), { wrapper });
+		await waitFor(() => expect(view.result.current.status).toBe("ready"));
+		await waitFor(() => expect(client.isFetching()).toBe(0));
+		view.unmount();
+	};
+	const turn = { sessionId: "chat-1", turnId: "turn-1" };
+
+	await open(turn);
+	await waitFor(() =>
+		expect(
+			client.getQueryCache().findAll({ queryKey: ["chat-turn-changes"] }),
+		).toEqual([]),
+	);
+	await open(turn);
+	expect(askedTurns).toHaveLength(2);
+
+	await open(null);
+	await open(null);
+	expect(statusReads).toBe(2);
 });

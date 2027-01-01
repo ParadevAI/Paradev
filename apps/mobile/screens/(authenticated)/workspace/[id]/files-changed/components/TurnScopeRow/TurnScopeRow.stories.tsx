@@ -3,7 +3,7 @@ import { action } from "storybook/actions";
 import { TurnScopeRow } from "./TurnScopeRow";
 
 const meta = {
-	title: "files-changed/TurnScopeRow",
+	title: "workspace/TurnScopeRow",
 	component: TurnScopeRow,
 	args: { onShowAll: action("show all") },
 } satisfies Meta<typeof TurnScopeRow>;

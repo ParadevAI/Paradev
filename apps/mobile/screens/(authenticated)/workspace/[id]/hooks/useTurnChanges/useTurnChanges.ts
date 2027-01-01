@@ -8,8 +8,8 @@ export interface ChatTurn {
 
 /**
  * What one turn changed, from the host's snapshots of the worktree: null when
- * the turn has none. `reader` keeps an open review on the snapshot it loaded
- * while the chat behind it reads newer ones.
+ * the turn has none. A review stays on the snapshot it opened with while the
+ * chat behind it reads newer ones, and takes a new one when it opens again.
  */
 export function useTurnChanges({
 	workspaceId,
@@ -31,7 +31,9 @@ export function useTurnChanges({
 			reader,
 		] as const,
 		enabled: workspaceId !== null && hostUrl !== null && turn !== null,
-		staleTime: reader === "review" ? Number.POSITIVE_INFINITY : 0,
+		...(reader === "review"
+			? { staleTime: Number.POSITIVE_INFINITY, gcTime: 0 }
+			: { staleTime: 0 }),
 		retry: false,
 		networkMode: "always" as const,
 		queryFn: () => {

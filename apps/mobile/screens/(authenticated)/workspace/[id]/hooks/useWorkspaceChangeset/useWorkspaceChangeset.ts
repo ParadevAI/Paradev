@@ -53,6 +53,7 @@ export function useWorkspaceChangeset(
 		queryKey: getWorkspaceChangesetQueryKey(workspaceId),
 		enabled: hostUrl !== null && workspaceId !== null,
 		staleTime: CHANGESET_STALE_MS,
+		refetchOnMount: "always",
 		refetchInterval: CHANGESET_REFETCH_MS,
 		retry: 1,
 		networkMode: "always" as const,
