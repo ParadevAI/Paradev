@@ -89,6 +89,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		"src/renderer/stores/markdown-preferences/store.ts",
 		["markdown-preferences"],
 	],
+	[
+		"src/renderer/stores/file-editor-preferences/store.ts",
+		["file-editor-preferences"],
+	],
 	["src/renderer/stores/ports/store.ts", ["ports-store"]],
 	[
 		"src/renderer/stores/workspace-sidebar-state.ts",
