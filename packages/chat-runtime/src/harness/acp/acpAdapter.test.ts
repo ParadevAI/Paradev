@@ -4350,6 +4350,16 @@ describe("AcpAdapter on protocol v2", () => {
 			.at(-1)?.modeId;
 	}
 
+	it("does not count a start mode that the agent answers with another mode", async () => {
+		const agent = agentWithoutFullAccess(["default", "plan"]);
+		agent.selectionReply = { configOptions: agent.newSessionConfigOptions ?? [] };
+		const { adapter } = startAdapter(agent, undefined, { modeId: "plan" });
+
+		expect(await adapter.startSelections()).toEqual({});
+
+		await adapter.dispose();
+	});
+
 	it("runs Full access as the agent's widest mode and approves its permission requests", async () => {
 		const agent = agentWithoutFullAccess(["default", "accept-edits", "auto"]);
 		const { adapter, events } = startAdapter(

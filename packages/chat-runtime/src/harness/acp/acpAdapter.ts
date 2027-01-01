@@ -1257,11 +1257,14 @@ export class AcpAdapter implements HarnessAdapter {
 			});
 		return request.then(
 			() => {
-				// A speed is saved for later chats, so a reply that lists another speed does not count.
+				// Callers rely on the speed and the mode they get, so a reply that lists another one does not count.
 				const reported = this.configOptions.find(
 					(option) => option.id === configId,
 				);
-				if (category === "fast" && reported?.currentValue !== value)
+				if (
+					(category === "fast" || category === "mode") &&
+					reported?.currentValue !== value
+				)
 					return false;
 				if (changesModel) {
 					if (

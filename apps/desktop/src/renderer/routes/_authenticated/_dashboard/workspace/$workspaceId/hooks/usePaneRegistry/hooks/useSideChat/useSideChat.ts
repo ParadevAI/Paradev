@@ -24,17 +24,21 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 			const data = source.data as ChatPaneData;
 			const { sessionId } = data;
 			if (!sessionId) return false;
+			const closeCopy = (copyId: string) =>
+				void transport
+					.closeSession({ sessionId: copyId })
+					.catch((error: unknown) =>
+						console.warn("[side-chat] could not close the copy", error),
+					);
+			let copyId: string | undefined;
 			const toastId = toast.loading(t({ message: "Opening side chat…" }));
 			try {
 				const forked = await forkChatSession(sessionId, { askOnly: true });
 				if (!forked) return false;
+				copyId = forked.sessionId;
 				const { modeId } = forked;
 				if (!modeId) {
-					void transport
-						.closeSession({ sessionId: forked.sessionId })
-						.catch((error: unknown) =>
-							console.warn("[side-chat] could not close the copy", error),
-						);
+					closeCopy(forked.sessionId);
 					toast.error(
 						t({
 							message: "Update this host to open a side chat",
@@ -61,6 +65,7 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				return true;
 			} catch (error) {
 				console.error("[side-chat] could not open", error);
+				if (copyId) closeCopy(copyId);
 				toast.error(t({ message: "Couldn't open the side chat" }));
 				return false;
 			} finally {

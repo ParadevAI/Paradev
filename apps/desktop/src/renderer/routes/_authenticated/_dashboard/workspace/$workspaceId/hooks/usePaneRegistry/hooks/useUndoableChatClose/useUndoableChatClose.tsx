@@ -104,6 +104,8 @@ export function useUndoableChatClose({
 		const unsubscribes = [store, ...(linkedStores ?? [])].map((paneStore) => {
 			tracked.set(paneStore, paneStore.getState().tabs);
 			return paneStore.subscribe((_state, previous) => {
+				// Newest last: a moved pane is also in the tabs of the store it left.
+				tracked.delete(paneStore);
 				tracked.set(paneStore, previous.tabs);
 			});
 		});
@@ -207,7 +209,7 @@ export function useUndoableChatClose({
 			if (!sessionId || isChatSessionClosed(sessionId)) return;
 			let owner = store;
 			let index = -1;
-			for (const [paneStore, tabs] of previousTabs.current) {
+			for (const [paneStore, tabs] of [...previousTabs.current].reverse()) {
 				index = tabs.findIndex((tab) => tab.panes[pane.id] !== undefined);
 				if (index === -1) continue;
 				owner = paneStore;
