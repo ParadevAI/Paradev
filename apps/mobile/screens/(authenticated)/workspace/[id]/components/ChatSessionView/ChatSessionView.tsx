@@ -192,8 +192,9 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
-	const live =
-		chat.status === "ready" && chat.snapshot.session?.status !== "dead";
+	// Until the host answers, a reopened chat is only what this device remembers.
+	const loaded = chat.status === "ready";
+	const live = loaded && chat.snapshot.session?.status !== "dead";
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -203,7 +204,7 @@ export const ChatSessionView = forwardRef<
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
-		ready: chat.status === "ready",
+		ready: loaded,
 		sendPrompt: chat.sendPrompt,
 	});
 	const sentOutbox = chat.outbox;
@@ -272,10 +273,12 @@ export const ChatSessionView = forwardRef<
 		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
-	const queueControls = session?.queueControls === true;
+	const queueControls = loaded && session?.queueControls === true;
 	const harness = session?.harness;
-	const { turnId, tasks } = useRunningWork(chat.snapshot);
-	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
+	const { turnId, tasks: knownTasks } = useRunningWork(chat.snapshot);
+	const tasks = loaded ? knownTasks : [];
+	const stoppableTurnId =
+		loaded && !session?.awaitingBackground ? turnId : null;
 	const settledTools = useMemo(
 		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
 		[groups, turnId],
@@ -314,25 +317,22 @@ export const ChatSessionView = forwardRef<
 	);
 
 	const { respondToApproval } = chat;
-	const loaded = chat.status === "ready";
 	const onRespond = useCallback(
 		(approvalId: string, decision: Decision) =>
-			loaded
-				? respondToApproval(approvalId, decision).catch(
-						failAlert(t({ message: "Could not answer the agent" })),
-					)
-				: Promise.resolve(),
-		[respondToApproval, loaded, failAlert, t],
+			respondToApproval(approvalId, decision).catch(
+				failAlert(t({ message: "Could not answer the agent" })),
+			),
+		[respondToApproval, failAlert, t],
 	);
 
 	const stopTurn = useCallback(
 		(id: string | null) => {
-			if (!id || !loaded) return;
+			if (!id) return;
 			void chat
 				.cancelTurn(id, { pauseQueue: true })
 				.catch(failAlert(t({ message: "Could not stop the agent" })));
 		},
-		[chat, loaded, failAlert, t],
+		[chat, failAlert, t],
 	);
 	const stop = useCallback(
 		() => stopTurn(stoppableTurnId),
@@ -379,7 +379,7 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 		hostUrl,
 		snapshot: history,
-		running: turnId !== null,
+		running: loaded && turnId !== null,
 		onStop: () => stopTurn(turnId),
 		ready:
 			loaded &&
@@ -630,7 +630,7 @@ export const ChatSessionView = forwardRef<
 				editing={row.kind === "item" && row.item.id === editingId}
 				onEditMessage={editMessage}
 				onOpenActivity={openActivity}
-				onRespond={onRespond}
+				onRespond={loaded ? onRespond : undefined}
 				onRetryPrompt={chat.retryPrompt}
 				position={positions[index] ?? "single"}
 				row={row}
@@ -645,6 +645,7 @@ export const ChatSessionView = forwardRef<
 			hostUrl,
 			chat,
 			shown,
+			loaded,
 			onRespond,
 			branchFrom,
 			editMessage,
@@ -661,8 +662,8 @@ export const ChatSessionView = forwardRef<
 			)
 		: -1;
 	const rowState = useMemo(
-		() => ({ editMessage, editingId }),
-		[editMessage, editingId],
+		() => ({ editMessage, editingId, loaded }),
+		[editMessage, editingId, loaded],
 	);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();

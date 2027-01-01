@@ -140,6 +140,21 @@ test("the sheet closes when the chat says its last task ended", async () => {
 	await waitFor(() => expect(wentBack).toBe(1));
 });
 
+test("tasks remembered from an earlier open cannot be stopped until the chat has loaded", async () => {
+	session = "chat-3";
+	const view = render(<RunningTasksSheet />);
+	await view.findByText("Stop");
+	view.unmount();
+	const box = Promise.withResolvers<unknown>();
+	getSession = () => box.promise;
+	const reopened = render(<RunningTasksSheet />);
+	await reopened.findByText("bun run dev");
+	expect(reopened.queryByText("Stop")).toBeNull();
+
+	box.resolve({ session: null, cursor: cursor(1) });
+	await reopened.findByText("Stop");
+});
+
 test("a refused stop says so at once, with no cause", async () => {
 	stop = async () => false;
 	await pressStop();

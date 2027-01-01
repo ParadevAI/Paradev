@@ -15,14 +15,14 @@ export function RunningTasks({
 }: {
 	tasks: RunningTask[];
 	now: number;
-	onStop: (taskId: string) => Promise<void>;
+	onStop?: (taskId: string) => Promise<void>;
 }) {
 	const { t } = useLingui();
 	const [stopping, setStopping] = useState<ReadonlySet<string>>(new Set());
 
-	const stop = (taskId: string) => {
+	const stop = (taskId: string, stopTask: NonNullable<typeof onStop>) => {
 		setStopping((ids) => new Set(ids).add(taskId));
-		void onStop(taskId).finally(() =>
+		void stopTask(taskId).finally(() =>
 			setStopping((ids) => {
 				const next = new Set(ids);
 				next.delete(taskId);
@@ -83,7 +83,7 @@ export function RunningTasks({
 						<Text className="text-muted-foreground text-[13px]">
 							{formatAge(task.startedAtMs, now)}
 						</Text>
-						{task.canStop ? (
+						{task.canStop && onStop ? (
 							<Pressable
 								accessibilityLabel={t({ message: `Stop ${name}` })}
 								accessibilityRole="button"
@@ -91,7 +91,7 @@ export function RunningTasks({
 								className="ml-auto rounded-full bg-white/10 px-3 py-1.5 active:opacity-70"
 								disabled={pending}
 								hitSlop={6}
-								onPress={() => stop(task.id)}
+								onPress={() => stop(task.id, onStop)}
 							>
 								<Text className="text-foreground text-[13px] font-medium">
 									<Trans>Stop</Trans>
