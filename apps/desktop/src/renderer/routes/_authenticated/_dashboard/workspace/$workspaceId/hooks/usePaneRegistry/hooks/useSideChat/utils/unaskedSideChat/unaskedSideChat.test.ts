@@ -14,18 +14,19 @@ function outline(
 		turns: ids.map((id) => ({
 			id: `t-${id}`,
 			status: "completed",
-			startedAt: 1,
+			startedAtMs: 1,
 		})),
 		items: ids.map((id) => ({
 			turnId: `t-${id}`,
 			item: {
 				id,
 				kind: "user_message",
+				startedAtMs: 1,
 				content: [{ type: "text", text: id }],
 			},
 		})),
 		cursor: null,
-	} as SessionOutline;
+	};
 }
 
 const mark = copyMark(outline(2)) as string;
