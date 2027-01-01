@@ -24,13 +24,10 @@ import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
-import {
-	agentLaunchPreset,
-	useResolveOpenAsChat,
-} from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
+import { useTaskAgentLaunch } from "renderer/routes/_authenticated/_dashboard/tasks/hooks/useTaskAgentLaunch";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -81,7 +78,6 @@ export function RunInWorkspacePopover({
 	const { machineId, activeHostUrl } = hostService;
 	const { otherHosts } = useWorkspaceHostOptions();
 	const { submit } = useWorkspaceCreates();
-	const resolveOpenAsChat = useResolveOpenAsChat();
 
 	const lastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.lastHostId,
@@ -179,7 +175,11 @@ export function RunInWorkspacePopover({
 	};
 
 	const [open, setOpen] = useState(false);
-	const [checkingHost, setCheckingHost] = useState(false);
+	const { checkingHost, resolveLaunch } = useTaskAgentLaunch(
+		agentConfigs,
+		selectedAgent,
+		launchHostUrl,
+	);
 	const [projectPickerOpen, setProjectPickerOpen] = useState(false);
 
 	const submitBlocker = useMemo<string | null>(() => {
@@ -285,7 +285,6 @@ export function RunInWorkspacePopover({
 	};
 
 	const handleRun = async () => {
-		if (checkingHost) return;
 		if (isCloud) {
 			if (submitBlocker || !selectedEnvironment || !organizationId) {
 				if (submitBlocker) toast.error(submitBlocker);
@@ -323,24 +322,8 @@ export function RunInWorkspacePopover({
 			return;
 		}
 
-		const agentChoice = agentConfigs.find(
-			(agent) => agent.id === selectedAgent,
-		);
-		let openAsChat = false;
-		if (agentChoice) {
-			setCheckingHost(true);
-			try {
-				openAsChat = await resolveOpenAsChat(
-					agentLaunchPreset(agentChoice),
-					launchHostUrl,
-				);
-			} catch (error) {
-				toast.error(errorMessage(error));
-				return;
-			} finally {
-				setCheckingHost(false);
-			}
-		}
+		const launch = await resolveLaunch();
+		if (!launch) return;
 		setOpen(false);
 		onComplete();
 
@@ -365,7 +348,7 @@ export function RunInWorkspacePopover({
 									{
 										agent: selectedAgent,
 										prompt: synthesizeTaskPrompt(task),
-										...(openAsChat ? { surface: "chat" as const } : {}),
+										...launch,
 									},
 								],
 				},

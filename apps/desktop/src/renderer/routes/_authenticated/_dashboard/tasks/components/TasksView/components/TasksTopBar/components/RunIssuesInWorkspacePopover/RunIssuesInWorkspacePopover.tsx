@@ -20,12 +20,9 @@ import { AgentSelect } from "renderer/components/AgentSelect";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
-import {
-	agentLaunchPreset,
-	useResolveOpenAsChat,
-} from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
+import { useTaskAgentLaunch } from "renderer/routes/_authenticated/_dashboard/tasks/hooks/useTaskAgentLaunch";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -69,7 +66,6 @@ export function RunIssuesInWorkspacePopover({
 	const { machineId, activeHostUrl } = hostService;
 	const { otherHosts } = useWorkspaceHostOptions();
 	const { submit } = useWorkspaceCreates();
-	const resolveOpenAsChat = useResolveOpenAsChat();
 
 	const lastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.lastHostId,
@@ -149,7 +145,11 @@ export function RunIssuesInWorkspacePopover({
 	};
 
 	const [open, setOpen] = useState(false);
-	const [checkingHost, setCheckingHost] = useState(false);
+	const { checkingHost, resolveLaunch } = useTaskAgentLaunch(
+		agentConfigs,
+		selectedAgent,
+		launchHostUrl,
+	);
 	const [projectPickerOpen, setProjectPickerOpen] = useState(false);
 
 	// Workspaces launch against one project; a mixed-repo selection would
@@ -224,7 +224,6 @@ export function RunIssuesInWorkspacePopover({
 	]);
 
 	const handleRun = async () => {
-		if (checkingHost) return;
 		if (!selectedProjectId || !hostId) return;
 		if (submitBlocker) {
 			if (hostId === machineId && !activeHostUrl) {
@@ -238,24 +237,8 @@ export function RunIssuesInWorkspacePopover({
 		}
 
 		setLastProjectId(selectedProjectId);
-		const agentChoice = agentConfigs.find(
-			(agent) => agent.id === selectedAgent,
-		);
-		let openAsChat = false;
-		if (agentChoice) {
-			setCheckingHost(true);
-			try {
-				openAsChat = await resolveOpenAsChat(
-					agentLaunchPreset(agentChoice),
-					launchHostUrl,
-				);
-			} catch (error) {
-				toast.error(errorMessage(error));
-				return;
-			} finally {
-				setCheckingHost(false);
-			}
-		}
+		const launch = await resolveLaunch();
+		if (!launch) return;
 		setOpen(false);
 		onComplete();
 
@@ -277,7 +260,7 @@ export function RunIssuesInWorkspacePopover({
 									{
 										agent: selectedAgent,
 										prompt: synthesizeIssuePrompt(issue),
-										...(openAsChat ? { surface: "chat" as const } : {}),
+										...launch,
 									},
 								],
 				},
