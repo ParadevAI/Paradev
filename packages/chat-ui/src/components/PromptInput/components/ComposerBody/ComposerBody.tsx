@@ -345,6 +345,9 @@ export function ComposerBody({
 				if (restored.usedDictation) usedDictationRef.current = true;
 				editor.focus();
 			},
+			clearText() {
+				editor.update(() => $getRoot().clear());
+			},
 			isEmpty() {
 				return (
 					editor

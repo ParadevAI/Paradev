@@ -555,14 +555,18 @@ export const Composer = memo(function Composer({
 		...(onControlGoal ? { onControlGoal } : {}),
 		toSubagent: target !== undefined,
 	});
-	const { runTyped } = appCommands;
+	const { runTyped, commands: appMenuCommands, hiddenAgentNames } = appCommands;
 	const commands = useMemo(
 		() =>
-			composerMenuCommands(appCommands, availableCommands, {
-				commands: t({ message: "Commands" }),
-				mcp: t({ message: "MCP Server Commands" }),
-			}),
-		[appCommands, availableCommands, t],
+			composerMenuCommands(
+				{ commands: appMenuCommands, hiddenAgentNames },
+				availableCommands,
+				{
+					commands: t({ message: "Commands" }),
+					mcp: t({ message: "MCP Server Commands" }),
+				},
+			),
+		[appMenuCommands, hiddenAgentNames, availableCommands, t],
 	);
 
 	const send = useCallback(

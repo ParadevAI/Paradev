@@ -44,17 +44,16 @@ const execFileAsync = promisify(execFile);
 const caches = new WeakMap<HostDb, ModelCatalogCache>();
 const COMMANDS_WAIT_MS = 10_000;
 /** The commands of the latest chat probe for each probe key, until a command query takes them. */
-const probedCommands = new WeakMap<
-	HostDb,
-	Map<string, Promise<AvailableCommand[]>>
->();
+type ProbedCommands = { at: number; commands: Promise<AvailableCommand[]> };
+const probedCommands = new WeakMap<HostDb, Map<string, ProbedCommands>>();
 const commandCaches = new WeakMap<
 	HostDb,
 	ModelCatalogCache<AvailableCommand[]>
 >();
+const PROBED_COMMANDS_TTL_MS = 60_000;
 class NoCommands extends Error {}
 
-function commandsOf(db: HostDb): Map<string, Promise<AvailableCommand[]>> {
+function commandsOf(db: HostDb): Map<string, ProbedCommands> {
 	let commands = probedCommands.get(db);
 	if (!commands) {
 		commands = new Map();
@@ -315,10 +314,10 @@ export async function discoverAgentModels(
 					input.surface,
 					signal,
 					(commands) =>
-						commandsOf(db).set(
-							ctx.key,
-							commands.catch(() => []),
-						),
+						commandsOf(db).set(ctx.key, {
+							at: Date.now(),
+							commands: commands.catch(() => []),
+						}),
 				);
 				const pinned =
 					input.surface === "chat"
@@ -381,8 +380,12 @@ export async function discoverAgentCommands(
 		);
 		return await cache.get(ctx.key, async () => {
 			await discoverAgentModels(db, { ...input, surface: "chat" });
-			let reported = commandsOf(db).get(ctx.key);
+			const probed = commandsOf(db).get(ctx.key);
 			commandsOf(db).delete(ctx.key);
+			let reported =
+				probed && Date.now() - probed.at < PROBED_COMMANDS_TTL_MS
+					? probed.commands
+					: undefined;
 			// A cached model list ran no probe, so nothing was reported for this query.
 			if (!reported)
 				await discover(db, ctx, "chat", signal, (commands) => {

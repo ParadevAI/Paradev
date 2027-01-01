@@ -54,6 +54,7 @@ import { track } from "renderer/lib/analytics";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
+import { portableAgentValue } from "renderer/routes/_authenticated/_dashboard/automations/utils/agentIdentity";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { useAppCommands } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/components/Composer/hooks/useAppCommands";
 import { composerMenuCommands } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePaneRegistry/components/ChatSession/utils/agentMenuCommands";
@@ -1172,11 +1173,16 @@ export function NewWorkspaceScreen({
 		[launchOptions],
 	);
 	const onThisDevice = hostId === machineId;
+	const selectedAgentConfig = agentConfigs.find(
+		(candidate) => candidate.id === selectedAgent,
+	);
 	const automationAgent = onThisDevice
 		? selectedAgent !== "none"
 			? selectedAgent
 			: undefined
-		: (selectedPresetId ?? undefined);
+		: selectedAgentConfig
+			? portableAgentValue(agentConfigs, selectedAgentConfig)
+			: undefined;
 	const cloudEnvironmentId = resolvedEnvironment?.id;
 	const automationHost = useMemo(() => {
 		if (!hostId) return null;
@@ -1205,13 +1211,18 @@ export function NewWorkspaceScreen({
 		...(agentSwitcher ? { openModelPicker } : {}),
 		toSubagent: false,
 	});
+	const { commands: appMenuCommands, hiddenAgentNames } = appCommands;
 	const composerCommands = useMemo(
 		() =>
-			composerMenuCommands(appCommands, agentCommands, {
-				commands: t({ message: "Commands" }),
-				mcp: t({ message: "MCP Server Commands" }),
-			}),
-		[appCommands, agentCommands, t],
+			composerMenuCommands(
+				{ commands: appMenuCommands, hiddenAgentNames },
+				agentCommands,
+				{
+					commands: t({ message: "Commands" }),
+					mcp: t({ message: "MCP Server Commands" }),
+				},
+			),
+		[appMenuCommands, hiddenAgentNames, agentCommands, t],
 	);
 	const runAppCommand = appCommands.runTyped;
 	const runTypedCommand = useCallback(
@@ -1245,7 +1256,7 @@ export function NewWorkspaceScreen({
 			if (typed === "not-app") handleSubmit();
 			if (typed === "ran") {
 				updateDraft({ promptDraft: [] });
-				setPromptSeed((seed) => seed + 1);
+				composerRef.current?.clearText();
 			}
 		};
 		window.addEventListener("keydown", handler);

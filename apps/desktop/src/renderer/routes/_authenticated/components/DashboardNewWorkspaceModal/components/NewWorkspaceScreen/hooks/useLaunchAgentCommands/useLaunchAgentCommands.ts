@@ -1,6 +1,10 @@
 import type { AvailableCommand } from "@superset/chat/protocol";
 import { useQuery } from "@tanstack/react-query";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import {
+	getHostServiceClientByUrl,
+	hostServiceQueryRetry,
+	hostServiceQueryRetryDelay,
+} from "renderer/lib/host-service-client";
 
 const NONE: AvailableCommand[] = [];
 
@@ -18,17 +22,14 @@ export function useLaunchAgentCommands({
 		queryKey: ["launch-agent-commands", hostUrl, agent, projectId],
 		enabled: Boolean(hostUrl && agent),
 		staleTime: 60_000,
-		retry: false,
+		retry: hostServiceQueryRetry,
+		retryDelay: hostServiceQueryRetryDelay,
 		queryFn: async (): Promise<AvailableCommand[]> => {
 			if (!hostUrl || !agent) return NONE;
-			try {
-				const { commands } = await getHostServiceClientByUrl(
-					hostUrl,
-				).agents.commands.query({ agent, projectId });
-				return commands;
-			} catch {
-				return NONE;
-			}
+			const { commands } = await getHostServiceClientByUrl(
+				hostUrl,
+			).agents.commands.query({ agent, projectId });
+			return commands;
 		},
 	});
 	return query.data ?? NONE;
