@@ -521,19 +521,25 @@ export function FilesChangedScreen() {
 
 	// The per-file diff queries key on +/− counts with infinite staleTime, so a
 	// same-count content change needs an explicit invalidation to show up.
+	const refreshDiffs = useCallback(
+		() =>
+			queryClient.invalidateQueries({
+				queryKey: ["workspace-file-diff-data", workspaceId],
+			}),
+		[queryClient, workspaceId],
+	);
+	useEffect(() => {
+		void refreshDiffs();
+	}, [refreshDiffs]);
+
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true);
 		try {
-			await Promise.all([
-				changeset.refetch(),
-				queryClient.invalidateQueries({
-					queryKey: ["workspace-file-diff-data", workspaceId],
-				}),
-			]);
+			await Promise.all([changeset.refetch(), refreshDiffs()]);
 		} finally {
 			setRefreshing(false);
 		}
-	}, [changeset.refetch, queryClient, workspaceId]);
+	}, [changeset.refetch, refreshDiffs]);
 
 	const renderItem = useCallback(
 		({ item }: { item: ListItem }) => {

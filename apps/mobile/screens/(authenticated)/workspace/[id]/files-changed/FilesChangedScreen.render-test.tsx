@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, type ReactNode, useSyncExternalStore } from "react";
 import { mockNative } from "@/lib/testing/mockNative";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
+import type { HunkSegment } from "./utils/buildListItems";
 
 registerDom();
 afterAll(unregisterDom);
@@ -33,6 +34,7 @@ const Pressable = ({
 );
 
 let params: Record<string, string | undefined> = TURN;
+let newContents = "";
 const paramReaders = new Set<() => void>();
 const router = {
 	push: () => {},
@@ -69,7 +71,9 @@ mockNative({
 	"@superset/i18n/react": { useFormat: () => ({ formatNumber: String }) },
 	"@/components/ai-elements/code-block": { tokenizeCode: async () => [] },
 	[`${SCREEN}/files-changed/components/HunkSegmentCell`]: {
-		HunkSegmentCell: () => <pre>diff</pre>,
+		HunkSegmentCell: ({ segment }: { segment: HunkSegment }) => (
+			<pre>{segment.lines.map((line) => line.text).join(" ")}</pre>
+		),
 	},
 	[`${SCREEN}/files-changed/components/AnimatedCellContainer`]: {
 		AnimatedCellContainer: Nothing,
@@ -114,8 +118,8 @@ mockNative({
 				},
 				getDiff: {
 					query: async () => ({
-						oldFile: { contents: "a" },
-						newFile: { contents: "b" },
+						oldFile: { contents: "old" },
+						newFile: { contents: newContents },
 					}),
 				},
 			},
@@ -137,12 +141,13 @@ const { FilesChangedScreen } = await import("./FilesChangedScreen");
 
 beforeEach(() => {
 	params = TURN;
+	newContents = "new";
 });
 afterEach(cleanup);
 
-const open = () =>
+const open = (client = new QueryClient()) =>
 	render(
-		<QueryClientProvider client={new QueryClient()}>
+		<QueryClientProvider client={client}>
 			<FilesChangedScreen />
 		</QueryClientProvider>,
 	);
@@ -155,7 +160,7 @@ test("a file marked viewed in a turn is open and not viewed in all changes", asy
 
 	fireEvent.click(view.getByLabelText("Show all changes"));
 	expect(await view.findByLabelText("Mark as viewed")).not.toBeNull();
-	expect(await view.findByText("diff")).not.toBeNull();
+	expect(await view.findByText("old new")).not.toBeNull();
 });
 
 test("only the list of all changes offers to delete a file", async () => {
@@ -165,4 +170,15 @@ test("only the list of all changes offers to delete a file", async () => {
 
 	fireEvent.click(view.getByLabelText("Show all changes"));
 	expect(await view.findByText("Delete file")).not.toBeNull();
+});
+
+test("opening again shows an edit that kept the line counts", async () => {
+	params = { id: "ws-1" };
+	const client = new QueryClient();
+	const first = open(client);
+	await first.findByText("old new");
+	first.unmount();
+
+	newContents = "newer";
+	expect(await open(client).findByText("old newer")).not.toBeNull();
 });
