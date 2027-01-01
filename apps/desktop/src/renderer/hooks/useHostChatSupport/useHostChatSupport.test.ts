@@ -1,9 +1,26 @@
 import { describe, expect, it } from "bun:test";
-import { firstHostChatPreset, hostChatsWith } from "./useHostChatSupport";
+import {
+	canSwitchToChatAgent,
+	firstHostChatPreset,
+	hostChatsWith,
+} from "./useHostChatSupport";
 
 const hostWithout =
 	(...missing: string[]) =>
 	async (presetId: string) => ({ supported: !missing.includes(presetId) });
+
+it("only offers a switch to Grok after the host confirms support", () => {
+	const supported = { data: { supported: true } };
+	expect(canSwitchToChatAgent("grok", undefined)).toBe(false);
+	expect(canSwitchToChatAgent("grok", { data: { supported: false } })).toBe(
+		false,
+	);
+	expect(
+		canSwitchToChatAgent("grok", { ...supported, error: new Error("offline") }),
+	).toBe(false);
+	expect(canSwitchToChatAgent("grok", supported)).toBe(true);
+	expect(canSwitchToChatAgent("claude", undefined)).toBe(true);
+});
 
 describe("hostChatsWith", () => {
 	it("is false for a preset the host has no chat harness for", async () => {

@@ -6,10 +6,6 @@ const STALE_MS = 60_000;
 
 type AskHost = (presetId: string) => Promise<{ supported: boolean }>;
 
-function requiresNewerHost(presetId: string, error: unknown): boolean {
-	return presetId === "grok" && isMissingProcedureError(error);
-}
-
 /** A host that does not answer keeps the chat, which waits for it to come back. */
 export async function hostChatsWith(
 	presetId: string,
@@ -17,7 +13,7 @@ export async function hostChatsWith(
 ): Promise<boolean> {
 	return askHost(presetId)
 		.then(({ supported }) => supported)
-		.catch((error) => !requiresNewerHost(presetId, error));
+		.catch((error) => presetId !== "grok" || !isMissingProcedureError(error));
 }
 
 /** The first candidate the workspace's host can run as a chat. */
@@ -43,7 +39,15 @@ export function useAskHostChatSupport(): AskHost {
 	);
 }
 
-/** Drops the presets the workspace's host reports it cannot run as a chat. */
+export function canSwitchToChatAgent(
+	presetId: string,
+	answer: { data?: { supported: boolean }; error?: unknown } | undefined,
+): boolean {
+	if (presetId === "grok")
+		return answer?.data?.supported === true && !answer.error;
+	return answer?.data?.supported !== false;
+}
+
 export function useHostChatPresets(presetIds: readonly string[]): string[] {
 	const answers = workspaceTrpc.useQueries((t) =>
 		presetIds.map((presetId) =>
@@ -52,9 +56,7 @@ export function useHostChatPresets(presetIds: readonly string[]): string[] {
 	);
 	const unsupported = presetIds
 		.filter(
-			(presetId, index) =>
-				answers[index]?.data?.supported === false ||
-				requiresNewerHost(presetId, answers[index]?.error),
+			(presetId, index) => !canSwitchToChatAgent(presetId, answers[index]),
 		)
 		.join("\n");
 	return useMemo(() => {
