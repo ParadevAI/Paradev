@@ -33,9 +33,7 @@ export type GoogleTokenResponse = z.infer<typeof googleTokenResponseSchema>;
 
 /** The HTTP status of a failed Google API call, for 404/410 protocol signals. */
 export function googleErrorStatus(error: unknown): number | undefined {
-	// The Gmail client bundles its own gaxios, so `instanceof` never matches it.
-	if (!(error instanceof Error) || !("status" in error)) return undefined;
-	return typeof error.status === "number" ? error.status : undefined;
+	return error instanceof GaxiosError ? error.status : undefined;
 }
 
 const QUOTA_MESSAGE = /(?:quota|rate limit|daily limit).*exceeded/i;

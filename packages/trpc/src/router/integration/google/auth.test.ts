@@ -24,8 +24,12 @@ function oauthError(code: string): GaxiosError {
 	);
 }
 
-function apiError(status: number, message: string): Error {
-	return Object.assign(new Error(message), { status });
+function apiError(status: number, message: string): GaxiosError {
+	return new GaxiosError(
+		message,
+		{ url: new URL("https://gmail.test"), headers: new Headers() },
+		{ status, data: {} } as never,
+	);
 }
 
 test("a 403 is a quota error only when Google says so", () => {
