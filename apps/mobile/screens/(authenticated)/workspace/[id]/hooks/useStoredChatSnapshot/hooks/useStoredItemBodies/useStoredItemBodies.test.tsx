@@ -1,13 +1,12 @@
 import { afterAll, afterEach, expect, test } from "bun:test";
 import { loadStoredFirstPage, type StoredChat } from "@superset/chat/core";
 import type { DurableEvent, ToolCall } from "@superset/chat/protocol";
-import { useItemBody } from "@superset/chat/react";
+import { ItemBodiesProvider, useItemBody } from "@superset/chat/react";
 import type { AppRouter } from "@superset/trpc";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCProxyClient, httpLink } from "@trpc/client";
 import superjson from "superjson";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
-import { ChatBodiesProvider } from "../../../../components/ChatBodiesProvider";
 import { storedSnapshotKey } from "../../utils/storedSnapshotKey";
 import { useStoredItemBodies } from "./useStoredItemBodies";
 
@@ -81,9 +80,11 @@ test("a tool row of a stored chat gets its body from chatHistory.itemBodies", as
 	}
 	function View() {
 		return (
-			<ChatBodiesProvider bodies={useStoredItemBodies(api, CHAT_ID)}>
+			<ItemBodiesProvider
+				requestItemBodies={useStoredItemBodies(api, CHAT_ID).request}
+			>
 				<Row />
-			</ChatBodiesProvider>
+			</ItemBodiesProvider>
 		);
 	}
 	render(

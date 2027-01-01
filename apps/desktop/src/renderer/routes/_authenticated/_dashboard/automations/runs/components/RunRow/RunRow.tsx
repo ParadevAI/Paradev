@@ -122,19 +122,24 @@ export function RunRow({
 
 				<TableCell>
 					<span className="flex items-center gap-1.5 text-xs">
-						<span className={cn("size-1.5 rounded-full", meta.dot)} />
-						<span>{i18n._(meta.label)}</span>
+						<span className={cn("size-1.5 shrink-0 rounded-full", meta.dot)} />
+						<span className="first-letter:uppercase">{i18n._(meta.label)}</span>
+						{run.error && (
+							<>
+								<span aria-hidden="true" className="text-muted-foreground">
+									·
+								</span>
+								<RunErrorPopover
+									automationId={run.automationId}
+									error={run.error}
+									errorCode={run.errorCode}
+								/>
+							</>
+						)}
 					</span>
-					{run.error && (
-						<RunErrorPopover
-							automationId={run.automationId}
-							error={run.error}
-							errorCode={run.errorCode}
-						/>
-					)}
 				</TableCell>
 
-				<TableCell className="pr-4">
+				<TableCell className="py-0 pr-4">
 					<span className="flex items-center justify-end gap-1">
 						{workspaceId && (
 							<Tooltip>

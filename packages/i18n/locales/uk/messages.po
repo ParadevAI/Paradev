@@ -162,6 +162,7 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
@@ -1687,6 +1688,9 @@ msgstr "Використано {used} з {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Використано {used} з {held} (перевитрата {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, змінено"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
@@ -1985,6 +1989,12 @@ msgstr "Чат не можна перемкнути на іншого прова
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Чат-інтерфейс для Claude Code, Codex, OpenCode і Pi. Підхоплює ваші сеанси Claude Code."
+
+msgid "A chat is moving to another workspace…"
+msgstr "Чат переміщується до іншого робочого простору…"
+
+msgid "A chat moved to another workspace"
+msgstr "Чат переміщено до іншого робочого простору"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
@@ -2669,6 +2679,9 @@ msgstr "налаштування агента"
 
 msgid "Agent settings"
 msgstr "Налаштування агентів"
+
+msgid "Agent unavailable"
+msgstr "Агент недоступний"
 
 msgid "Agent usage"
 msgstr "Використання агентів"
@@ -3934,6 +3947,9 @@ msgstr "Вбудовуємо стиль чипа в tooltip.tsx"
 msgid "Bar"
 msgstr "Смужка"
 
+msgid "Base branch"
+msgstr "Базова гілка"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базова папка для нових робочих просторів із worktree на цьому хості."
 
@@ -3996,6 +4012,9 @@ msgstr "Питання щодо оплати?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не дозволила запустити хмарний робочий простір: тариф не містить хмарних робочих просторів, або організація використала все хмарне використання за цей період. Перегляньте Налаштування, Оплата або запустіть автоматизацію на пристрої."
+
+msgid "Billing restriction"
+msgstr "Обмеження оплати"
 
 msgid "Binary"
 msgstr "Двійковий"
@@ -4461,6 +4480,9 @@ msgstr "Скасувати"
 
 msgid "Cancel download"
 msgstr "Скасувати завантаження"
+
+msgid "Cancel edit"
+msgstr "Скасувати редагування"
 
 msgid "Cancel edits"
 msgstr "Скасувати зміни"
@@ -5026,6 +5048,9 @@ msgstr "Очистити список"
 msgid "Clear notice preview"
 msgstr "Очистити попередній перегляд сповіщення"
 
+msgid "Clear queued messages?"
+msgstr "Очистити повідомлення в черзі?"
+
 msgid "Clear search"
 msgstr "Очистити пошук"
 
@@ -5321,14 +5346,29 @@ msgstr "Хмарні середовища не входять у ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу підключіть їх; це потрібно зробити лише один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу встановіть GitHub App Paradev; це потрібно зробити лише один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
 
 msgid "Cloud is already set up."
 msgstr "Хмару вже налаштовано."
 
+msgid "Cloud not ready"
+msgstr "Хмара не готова"
+
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
+
+msgid "Cloud settings"
+msgstr "Налаштування хмари"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Налаштування хмари: гілка {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Налаштування хмари: гілка {branch}, розмір {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
@@ -6461,8 +6501,8 @@ msgstr "Не вдалося завантажити дані про оплату.
 msgid "Could not load branches"
 msgstr "Не вдалося завантажити гілки"
 
-msgid "Could not load chats"
-msgstr "Не вдалося завантажити чати"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Не вдалося завантажити чати: {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
@@ -6475,6 +6515,9 @@ msgstr "Не вдалося завантажити зображення"
 
 msgid "Could not load invitations."
 msgstr "Не вдалося завантажити запрошення."
+
+msgid "Could not load machine sizes"
+msgstr "Не вдалося завантажити розміри машини"
 
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
@@ -6493,6 +6536,9 @@ msgstr "Не вдалося завантажити пресети з хоста"
 
 msgid "Could not load projects"
 msgstr "Не вдалося завантажити проєкти"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Не вдалося завантажити репозиторії з GitHub."
 
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
@@ -6572,8 +6618,8 @@ msgstr "Не вдалося зв'язатися з хостом, щоб поча
 msgid "Could not reach the provider. Try again."
 msgstr "Не вдалося зв'язатися з провайдером. Спробуйте ще раз."
 
-msgid "Could not reach the server."
-msgstr "Не вдалося зв'язатися із сервером."
+msgid "Could not reach the server. Check your connection."
+msgstr "Не вдалося зв'язатися із сервером. Перевірте з'єднання."
 
 msgid "Could not reach the workspace host"
 msgstr "Не вдалося зв'язатися з хостом робочого простору"
@@ -6749,6 +6795,9 @@ msgstr "Не вдалося створити гілку розмови"
 
 msgid "Couldn't cancel the move"
 msgstr "Не вдалося скасувати перенесення"
+
+msgid "Couldn't change machine size"
+msgstr "Не вдалося змінити розмір машини"
 
 msgid "Couldn't change the group color"
 msgstr "Не вдалося змінити колір групи"
@@ -6999,6 +7048,9 @@ msgstr "Не вдалося опублікувати відповідь"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не вдалося опублікувати дані про використання в рейтингу. Ми автоматично повторимо спробу."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Не вдалося перевести робочий простір у режим сну"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не вдалося під’єднатися до {vendor}. Перевірте підключення до інтернету й спробуйте ще раз."
 
@@ -7046,6 +7098,9 @@ msgstr "Не вдалося перезапустити службу хоста"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Не вдалося перезапустити робочий простір: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Не вдалося перезапустити робочий простір"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
@@ -8151,6 +8206,12 @@ msgstr "Розробники"
 msgid "Development build"
 msgstr "Збірка для розробки"
 
+msgid "Device offline"
+msgstr "Пристрій не в мережі"
+
+msgid "Device timeout"
+msgstr "Час очікування пристрою вичерпано"
+
 msgid "Device: {selectedLabel}"
 msgstr "Пристрій: {selectedLabel}"
 
@@ -8996,6 +9057,9 @@ msgstr "Середовище не знайдено"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Налаштування середовища, нестабільні тести та морока з обліковими даними, нудні причини збоїв, що зривали автономні запуски у 2025-му, здебільшого усунено інженерними засобами, а не моделлю."
 
+msgid "Environment unavailable"
+msgstr "Середовище недоступне"
+
 msgid "Environment Variables"
 msgstr "Змінні середовища"
 
@@ -9133,6 +9197,9 @@ msgstr "Усе з Ultra, а також індивідуальні хмарні �
 
 msgid "Everything moved."
 msgstr "Усе переміщено."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Усе, що в ньому працює, зупиниться. Файли й незакомічені зміни збережуться. Він прокинеться, коли ви його відкриєте."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Усе, що ми збудували поверх примітивів — власні компоненти Paradev, а також"
@@ -10116,6 +10183,9 @@ msgstr "Посилання на папки"
 msgid "Folder view"
 msgstr "Перегляд папок"
 
+msgid "Folders can't be opened here."
+msgstr "Папки не можна відкрити тут."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки, що потрапляють у нові worktree, по одній у рядку, відносно кореня репозиторію. Файли в корені включаються завжди. Якщо поле порожнє, буде включено все."
 
@@ -10317,6 +10387,9 @@ msgstr "Поширені<0/>запитання"
 
 msgid "From"
 msgstr "Звідки"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Від {baseBranch}: що ви хочете зробити?"
 
 msgid "from {parentName}"
 msgstr "від {parentName}"
@@ -12926,6 +12999,9 @@ msgstr "Низький"
 msgid "Low severity"
 msgstr "Низький рівень серйозності"
 
+msgid "Machine"
+msgstr "Машина"
+
 msgid "Machine resources"
 msgstr "Ресурси машини"
 
@@ -13619,6 +13695,10 @@ msgstr "Повернув до «До виконання»"
 msgid "Moving {name} to {destination}"
 msgstr "Переміщення {name}: {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Переміщення сеансу чату"
+
 msgid "Moving its terminals…"
 msgstr "Перенесення терміналів…"
 
@@ -13627,6 +13707,10 @@ msgstr "Перенесення цього чату сюди"
 
 msgid "Moving this workspace…"
 msgstr "Цей робочий простір переміщується…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Переміщення робочого простору"
 
 msgid "Multi-select"
 msgstr "Множинний вибір"
@@ -14243,9 +14327,6 @@ msgstr "Емодзі не знайдено"
 msgid "No environment variables yet"
 msgstr "Змінних середовища ще немає"
 
-msgid "No environments available"
-msgstr "Немає доступних середовищ"
-
 msgid "No environments found."
 msgstr "Середовищ не знайдено."
 
@@ -14317,6 +14398,9 @@ msgstr "Немає відповідних значків."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Жодного встановленого агента не можна відкрити як чат"
+
+msgid "No instructions"
+msgstr "Немає інструкцій"
 
 msgid "No Internet Connection"
 msgstr "Немає підключення до інтернету"
@@ -14924,8 +15008,8 @@ msgstr "Тут нічого немає."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Поки нічого не встановлено. Запустіть агента пізніше або напишіть скрипт встановлення."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Нічого не запущено. Заархівуйте його й створіть новий."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Нічого не запущено. Спробуйте ще раз або архівуйте його."
 
 msgid "Nothing lives at {pathname}."
 msgstr "За адресою {pathname} нічого немає."
@@ -17425,9 +17509,15 @@ msgstr "Пуш..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Запускайте регулярну роботу за розкладом або за подією. Агенти працюють самостійно, а результат з'являється в робочому просторі для вашого рев'ю."
 
+msgid "Put to sleep"
+msgstr "Перевести в режим сну"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Переведено робочий простір у сплячий режим"
+
+msgid "Put workspace to sleep?"
+msgstr "Перевести робочий простір у режим сну?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17730,6 +17820,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Прочитано активність робочого простору"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Прочитано переміщення робочого простору"
+
 msgid "Read your browsing history"
 msgstr "Читати історію переглядів"
 
@@ -17792,6 +17886,10 @@ msgstr "Читання робочого простору"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Читання активності робочого простору"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Читання переміщення робочого простору"
 
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
@@ -19232,6 +19330,9 @@ msgstr "Паралельний запуск кодинг-агентів"
 msgid "Running now"
 msgstr "Виконується зараз"
 
+msgid "Running tasks"
+msgstr "Запущені завдання"
+
 msgid "Running…"
 msgstr "Виконується…"
 
@@ -19312,6 +19413,9 @@ msgstr "Зберегти як подання"
 
 msgid "Save checkpoint"
 msgstr "Зберегти контрольну точку"
+
+msgid "Save edit"
+msgstr "Зберегти зміни"
 
 msgid "Save edits"
 msgstr "Зберегти правки"
@@ -19870,6 +19974,9 @@ msgstr "Виберіть організацію"
 msgid "Select at least one repository"
 msgstr "Виберіть принаймні один репозиторій"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Виберіть не більше {MAX_ENVIRONMENT_REPOSITORIES} репозиторіїв"
+
 msgid "Select base branch…"
 msgstr "Виберіть базову гілку…"
 
@@ -19950,6 +20057,9 @@ msgstr "Виберіть команди"
 
 msgid "Select terminal script directory"
 msgstr "Виберіть папку скрипта термінала"
+
+msgid "Select text"
+msgstr "Вибрати текст"
 
 msgid "Select worktree location"
 msgstr "Виберіть розташування worktree"
@@ -21409,8 +21519,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Запущено сеанс чату"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Розпочато переміщення сеансу чату"
+
 msgid "Started it"
 msgstr "Почав"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Розпочато переміщення робочого простору"
 
 msgid "starting"
 msgstr "запускається"
@@ -22275,6 +22393,9 @@ msgstr "активна організація"
 msgid "The address is unreachable"
 msgstr "Адреса недоступна"
 
+msgid "The agent already has this message."
+msgstr "Агент уже отримав це повідомлення."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент клацає й вводить текст у тій самій панелі, щоб перевірити зміну. Ви бачите все наживо."
 
@@ -22310,6 +22431,9 @@ msgstr "Агент використовує свої навички й інст�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Агент, який стежить за сторінкою, читає кожен коментар. Він оновлює сторінку й відповідає в треді."
+
+msgid "The agent will not get them."
+msgstr "Агент їх не отримає."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Застосунок має версію {appVersion}, але під'єднаний до служби хоста, яку запустило щось інше, імовірно старіший CLI або інша збірка Paradev. Перезапуск замінить її копією з цього застосунку."
@@ -22352,6 +22476,9 @@ msgstr "Чат залишиться без змін. Файли, які будь
 
 msgid "the cloud"
 msgstr "хмара"
+
+msgid "The cloud machine could not be created."
+msgstr "Не вдалося створити хмарну машину."
 
 msgid "The cloud workspace could not start"
 msgstr "Не вдалося запустити хмарний робочий простір"
@@ -22564,6 +22691,15 @@ msgstr "Локальна служба хоста не працює, тож ні�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальна служба хоста щойно запустилася. Під'єднуємося до неї."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати. З більшим розміром вона перезапуститься з більшим обсягом пам'яті."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Машина запустилася, але робочий простір не відповів вчасно."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Більшість злитих PR від агентів потребують лише рев'ю, без жодної правки людиною."
 
@@ -22647,6 +22783,9 @@ msgstr "Застосунок Paradev для GitHub бачить лише 1 ре�
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Застосунок Paradev для GitHub поки не бачить жодного репозиторію."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Застосунок Paradev для GitHub не зміг прочитати ваші репозиторії."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."
@@ -22796,6 +22935,9 @@ msgstr "Можливо, робочий простір усе ж створено
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Робочий простір запустився під час збереження. Спробуйте ще раз."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Робочий простір залишиться в режимі сну й прокинеться з новим розміром. Файли й незакомічені зміни збережуться."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Робочого простору, до якого закріплено цю автоматизацію, більше немає на його хості. Закріпіть інший у налаштуваннях автоматизації."
@@ -24731,6 +24873,9 @@ msgstr "Дочекайтеся скидання ліміту або змініт
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Чекати на налаштування робочого простору перед запуском агентів"
+
+msgid "Wait until the chat has loaded."
+msgstr "Зачекайте, доки чат завантажиться."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

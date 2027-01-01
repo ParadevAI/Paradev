@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { createWhenReachable } from "@superset/chat/client";
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { acpHarnessForPreset, isUnrestrictedMode } from "@superset/chat/core";
 import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
@@ -34,7 +34,6 @@ import {
 	MODEL_STORAGE_KEY,
 } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import { StoredChatTranscript } from "../../../../../../components/StoredChatTranscript";
 import type { OpenFile } from "../../../../../../types";

@@ -6,11 +6,14 @@ import {
 } from "@superset/chat/client";
 import type { StoredItem } from "@superset/chat/core";
 import type { ToolCall } from "@superset/chat/protocol";
-import { useChatSession, useItemBody } from "@superset/chat/react";
+import {
+	ItemBodiesProvider,
+	useChatSession,
+	useItemBody,
+} from "@superset/chat/react";
 import { useMemo, useState } from "react";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
-import { useChatActivityStore } from "../../../../stores/chatActivityStore";
-import { ChatBodiesProvider } from "../../../ChatBodiesProvider";
+import type { ActivityBodies } from "../../../../stores/chatActivityStore";
 import { useFilledHistory } from "../useFilledHistory";
 import { useShownBodies } from "./useShownBodies";
 
@@ -72,31 +75,27 @@ function liveChat() {
 	return { asked, client };
 }
 
-test("the activity sheet reads a live chat's tool bodies from the host, and nothing once the chat closes", async () => {
+test("the host reads a live chat's tool bodies once the chat has loaded", async () => {
 	const { asked, client } = liveChat();
 	const stored = { request: () => {} };
-	const sheetBodies = () => useChatActivityStore.getState().bodies;
+	let shown: ActivityBodies = stored;
 	function View() {
 		const chat = useChatSession({ client, hostReady: true });
-		return (
-			<ChatBodiesProvider bodies={useShownBodies(chat, stored, true)}>
-				{chat.snapshot.items.size}
-			</ChatBodiesProvider>
-		);
+		shown = useShownBodies(chat, stored, true);
+		return chat.snapshot.items.size;
 	}
 
 	const { container, unmount } = render(<View />);
-	expect(sheetBodies()).toBe(stored);
+	expect(shown).toBe(stored);
 	await waitFor(() => expect(container.textContent).toBe("1"));
-	act(() => sheetBodies()?.request(["call"]));
+	act(() => shown.request(["call"]));
 	await waitFor(() => expect(asked).toEqual([["call"]]));
-	expect(sheetBodies()).toMatchObject({
+	expect(shown).toMatchObject({
 		status: "ok",
 		retry: expect.any(Function),
 	});
 
 	unmount();
-	expect(sheetBodies()).toBeNull();
 	client.close();
 });
 
@@ -122,9 +121,11 @@ test("while the box sleeps, a step of the saved chat opens with the body the API
 		const history = useFilledHistory(chat.snapshot, read);
 		const item = history.items.get("call")?.item as ToolCall | undefined;
 		return (
-			<ChatBodiesProvider bodies={useShownBodies(chat, stored, hostAnswers)}>
+			<ItemBodiesProvider
+				requestItemBodies={useShownBodies(chat, stored, hostAnswers).request}
+			>
 				{item ? <Step item={item} /> : null}
-			</ChatBodiesProvider>
+			</ItemBodiesProvider>
 		);
 	}
 

@@ -29,13 +29,13 @@ If your CLI is older than the minimum, Paradev tells you and shows the upgrade c
 
 Chats start in **Full access** when the agent offers it.
 
-### Antigravity Auto mode
+### Antigravity modes
 
-To use Antigravity's **Auto** mode with Gemini, select **Approve for me** in the composer's approval menu. Paradev requests this mode by default for new Antigravity chats. You can keep your current model and reasoning effort.
+New Antigravity chats start in **Full access**. Antigravity has no unrestricted mode of its own, so Paradev runs it in the widest mode it offers and approves each permission request for you.
 
-Auto approves workspace edits and safe commands. Antigravity can still ask before risky actions or when your [permission rules](https://antigravity.google/docs/permissions/) require review. To review commands while allowing workspace edits, choose **Approve edits**.
+To have Antigravity decide what needs your approval, select **Approve for me** in the composer's approval menu. This is Antigravity's **Auto** mode: it approves workspace edits and safe commands, and can still ask before risky actions or when your [permission rules](https://antigravity.google/docs/permissions/) require review. To review commands while allowing workspace edits, choose **Approve edits**. You can keep your current model and reasoning effort in each mode.
 
-If **Approve for me** is missing, check [Antigravity's Auto mode requirements](https://antigravity.google/docs/cli/modes/). Auto requires a working terminal sandbox and may be unavailable on managed accounts.
+If **Approve for me** is missing, check [Antigravity's Auto mode requirements](https://antigravity.google/docs/cli/modes/). Auto requires a working terminal sandbox, so it is missing in most cloud workspaces, and it is not available on business accounts. **Full access** does not need it.
 
 On your own machine, Antigravity uses your Google sign-in. If a chat reports that you are not signed in, run `agy acp --login` on the machine that hosts the chat. In a cloud workspace, Antigravity uses a Gemini API key: Paradev asks for one the first time you pick Antigravity for a cloud workspace. Add, switch, or remove keys in **Settings → Agents**.
 

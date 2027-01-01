@@ -2,17 +2,20 @@ import {
 	displayText,
 	type OutboxEntry,
 	type SessionSnapshot,
+	type TurnGroup,
 } from "@superset/chat/core";
 import { useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useChatActivityStore } from "../../stores/chatActivityStore";
+import {
+	type ActivityBodies,
+	useChatActivityStore,
+} from "../../stores/chatActivityStore";
 import {
 	type ChatRow,
 	chatRows,
 	groupActivity,
 	groupPositions,
-	lastReplyKeys,
 } from "../../utils/chatRows";
 import { type TextRow, withRowText } from "./utils/withRowText";
 
@@ -31,9 +34,9 @@ function activityTexts(
 }
 
 export interface ChatTranscript {
+	groups: TurnGroup[];
 	textRows: TextRow[];
 	positions: ReturnType<typeof groupPositions>;
-	replyEnds: Set<string>;
 	openActivity: (key: string) => void;
 }
 
@@ -41,11 +44,14 @@ export function useChatTranscript(
 	snapshot: SessionSnapshot,
 	outbox: readonly OutboxEntry[],
 	workspaceId: string,
+	live: boolean,
+	bodies: ActivityBodies | null,
 ): ChatTranscript {
 	const groups = useTimeline(snapshot);
+	const awaitingBackground = snapshot.session?.awaitingBackground === true;
 	const rows = useMemo(
-		() => groupActivity(chatRows(groups, outbox)),
-		[groups, outbox],
+		() => groupActivity(chatRows(groups, outbox, { awaitingBackground, live })),
+		[groups, outbox, awaitingBackground, live],
 	);
 	const [textRowCache] = useState(() => new WeakMap<ChatRow, TextRow>());
 	const textRows = useMemo(
@@ -62,11 +68,10 @@ export function useChatTranscript(
 		[rows, snapshot, textRowCache],
 	);
 	const positions = useMemo(() => groupPositions(rows), [rows]);
-	const replyEnds = useMemo(() => lastReplyKeys(rows), [rows]);
 
 	const router = useRouter();
-	const latest = useRef({ rows, snapshot });
-	latest.current = { rows, snapshot };
+	const latest = useRef({ rows, snapshot, bodies });
+	latest.current = { rows, snapshot, bodies };
 	const openActivity = useCallback(
 		(key: string) => {
 			const { rows: current, snapshot: shown } = latest.current;
@@ -74,7 +79,12 @@ export function useChatTranscript(
 			if (row?.kind !== "activity") return;
 			useChatActivityStore
 				.getState()
-				.open(key, row.rows, activityTexts(row.rows, shown));
+				.open(
+					key,
+					row.rows,
+					activityTexts(row.rows, shown),
+					latest.current.bodies,
+				);
 			router.push(`/(authenticated)/workspace/${workspaceId}/activity`);
 		},
 		[router, workspaceId],
@@ -86,8 +96,8 @@ export function useChatTranscript(
 		if (row?.kind !== "activity") return;
 		useChatActivityStore
 			.getState()
-			.publish(row.rows, activityTexts(row.rows, snapshot));
-	}, [openActivityKey, rows, snapshot]);
+			.publish(row.rows, activityTexts(row.rows, snapshot), bodies);
+	}, [openActivityKey, rows, snapshot, bodies]);
 
-	return { textRows, positions, replyEnds, openActivity };
+	return { groups, textRows, positions, openActivity };
 }

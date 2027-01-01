@@ -842,6 +842,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					if (cancelled) return;
 					connectedRef.current = next === "open" ? client : null;
 					setConnection(next);
+					if (next === "open") bodies.retry();
 				},
 			});
 		};

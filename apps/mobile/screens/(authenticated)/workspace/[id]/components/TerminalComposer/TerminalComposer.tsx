@@ -25,6 +25,7 @@ import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAtt
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { QUICK_KEYS, type TerminalQuickKey } from "./constants";
+import { useComposerEdit } from "./hooks/useComposerEdit";
 import {
 	type TerminalAttachmentTarget,
 	useWriteTerminalAttachments,
@@ -41,6 +42,9 @@ interface TerminalComposerProps {
 	 * two sessions to hold different drafts.
 	 */
 	workspaceId: string;
+	/** The open tab: a sent message being edited belongs to its chat. */
+	sessionId: string | null;
+	onSaveEdit: () => Promise<string | null>;
 	placeholder?: string;
 	/** Submit the current draft to the PTY. Rejects if it never got there. */
 	onSubmit: (
@@ -110,6 +114,8 @@ export const TerminalComposer = forwardRef<
 >(function TerminalComposer(
 	{
 		workspaceId,
+		sessionId,
+		onSaveEdit,
 		placeholder,
 		onSubmit,
 		onQuickKey,
@@ -158,6 +164,11 @@ export const TerminalComposer = forwardRef<
 	// What was typed here last time, pinned at mount: a starting value handed to
 	// the composer as it is set up, never a binding.
 	const [initialDraft] = useState(() => draft.readText());
+	const editing = useComposerEdit({
+		sessionId,
+		composerRef,
+		onSave: onSaveEdit,
+	});
 	const wasExpanded = useRef(false);
 	const writeAttachments = useWriteTerminalAttachments();
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -258,20 +269,21 @@ export const TerminalComposer = forwardRef<
 				// More of the transcript stays visible when the composer is
 				// collapsed to its minimum, unlike the home screen's generous floor.
 				compactEditor
-				modeOptions={modeOptions}
+				{...editing}
+				modeOptions={editing ? undefined : modeOptions}
 				selectedModeId={selectedModeId}
 				onModeSelect={onModeSelect}
-				selectedModel={selectedModel}
+				selectedModel={editing ? undefined : selectedModel}
 				onModelPress={onModelPress}
-				launchOptions={launchOptions}
+				launchOptions={editing ? undefined : launchOptions}
 				onLaunchOptionPress={onLaunchOptionPress}
 				canStop={canStop}
 				onStop={onStop}
-				showAttachments={allowAttachments}
+				showAttachments={allowAttachments && !editing}
 				quickKeys={quickKeys}
 				quickKeysAction={quickKeysAction}
 				onQuickKeysActionPress={onQuickKeysActionPress}
-				slashCommands={slashCommands.map(
+				slashCommands={(editing ? [] : slashCommands).map(
 					(command): ComposerSlashCommand => ({
 						id: `${command.trigger}${command.name}`,
 						name: command.name,
@@ -282,12 +294,14 @@ export const TerminalComposer = forwardRef<
 						aliases: command.aliases.length > 0 ? command.aliases : undefined,
 					}),
 				)}
-				isSending={writeAttachments.isPending || isSubmitting}
+				isSending={
+					editing?.isSending ?? (writeAttachments.isPending || isSubmitting)
+				}
 				// Hidden in a plain shell rather than shown and silently dropped: the
 				// draft is the workspace's, so a tray filled in an agent session is
 				// still there after switching, and submit will not send it.
 				attachments={
-					allowAttachments
+					allowAttachments && !editing
 						? draft.attachments.map((item) => ({
 								id: item.id,
 								uri: item.uri ?? "",
@@ -313,7 +327,7 @@ export const TerminalComposer = forwardRef<
 					wasExpanded.current = expanded;
 					onActiveChange?.(expanded);
 				}}
-				onPaste={addPasted}
+				onPaste={editing ? undefined : addPasted}
 				onAttachmentsPress={() => {
 					const restore = wasExpanded.current;
 					openAttachmentsSheet({

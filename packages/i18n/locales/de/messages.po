@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# Datei geändert} other {# Dateien geändert}}"
@@ -1693,6 +1694,9 @@ msgstr "{used} verbraucht von {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} verbraucht von {held} ({over} Mehrnutzung)"
 
+msgid "{values}, changed"
+msgstr "{values}, geändert"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -1991,6 +1995,12 @@ msgstr "Ein Chat kann nicht mittendrin zu einem anderen Anbieter wechseln. Start
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Eine Chat-Oberfläche für Claude Code, Codex, OpenCode und Pi. Übernimmt deine Claude-Code-Sitzungen."
+
+msgid "A chat is moving to another workspace…"
+msgstr "Ein Chat wird in einen anderen Arbeitsbereich verschoben…"
+
+msgid "A chat moved to another workspace"
+msgstr "Ein Chat wurde in einen anderen Arbeitsbereich verschoben"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Eine Cloud-Automatisierung braucht eine Umgebung oder einen Cloud-Arbeitsbereich"
@@ -2675,6 +2685,9 @@ msgstr "Agenten-Einstellungen"
 
 msgid "Agent settings"
 msgstr "Agenten-Einstellungen"
+
+msgid "Agent unavailable"
+msgstr "Agent nicht verfügbar"
 
 msgid "Agent usage"
 msgstr "Agent-Nutzung"
@@ -3940,6 +3953,9 @@ msgstr "Den Chip-Stil in tooltip.tsx festschreiben"
 msgid "Bar"
 msgstr "Strich"
 
+msgid "Base branch"
+msgstr "Basis-Branch"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Basisverzeichnis für neue Worktree-Arbeitsbereiche auf diesem Host."
 
@@ -4002,6 +4018,9 @@ msgstr "Fragen zur Abrechnung?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Die Abrechnung hat den Start eines Cloud-Workspaces abgelehnt: Der Plan enthält keine Cloud-Workspaces, oder die Organisation hat in diesem Zeitraum ihre gesamte Cloud-Nutzung verbraucht. Sehen Sie in Einstellungen, Abrechnung nach, oder führen Sie die Automatisierung auf einem Gerät aus."
+
+msgid "Billing restriction"
+msgstr "Abrechnungsbeschränkung"
 
 msgid "Binary"
 msgstr "Binär"
@@ -4467,6 +4486,9 @@ msgstr "Abbrechen"
 
 msgid "Cancel download"
 msgstr "Download abbrechen"
+
+msgid "Cancel edit"
+msgstr "Bearbeitung abbrechen"
 
 msgid "Cancel edits"
 msgstr "Bearbeitung abbrechen"
@@ -5032,6 +5054,9 @@ msgstr "Liste leeren"
 msgid "Clear notice preview"
 msgstr "Hinweisvorschau löschen"
 
+msgid "Clear queued messages?"
+msgstr "Nachrichten in der Warteschlange entfernen?"
+
 msgid "Clear search"
 msgstr "Suche zurücksetzen"
 
@@ -5327,14 +5352,29 @@ msgstr "Cloud-Umgebungen sind in Ihrem Tarif nicht enthalten."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Cloud-Umgebungen checken deine Repositories von GitHub aus. Verbinde zuerst diese beiden; das machst du nur einmal."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Cloud-Umgebungen checken deine Repositories von GitHub aus. Installiere zuerst die Paradev GitHub-App; das machst du nur einmal."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Cloud-GB-Stunden pro Platz und Monat"
 
 msgid "Cloud is already set up."
 msgstr "Die Cloud ist bereits eingerichtet."
 
+msgid "Cloud not ready"
+msgstr "Cloud nicht bereit"
+
 msgid "Cloud sandboxes"
 msgstr "Cloud-Sandboxes"
+
+msgid "Cloud settings"
+msgstr "Cloud-Einstellungen"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cloud-Einstellungen: Branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cloud-Einstellungen: Branch {branch}, Größe {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Die Cloud-Einrichtung ist nicht abgeschlossen, daher wurde dein Prompt nicht gesendet. Er ist noch im Eingabefeld."
@@ -6467,8 +6507,8 @@ msgstr "Abrechnung konnte nicht geladen werden."
 msgid "Could not load branches"
 msgstr "Branches konnten nicht geladen werden"
 
-msgid "Could not load chats"
-msgstr "Chats konnten nicht geladen werden"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Chats von {failedAgents} konnten nicht geladen werden."
 
 msgid "Could not load environments"
 msgstr "Umgebungen konnten nicht geladen werden"
@@ -6481,6 +6521,9 @@ msgstr "Bild konnte nicht geladen werden"
 
 msgid "Could not load invitations."
 msgstr "Einladungen konnten nicht geladen werden."
+
+msgid "Could not load machine sizes"
+msgstr "Maschinengrößen konnten nicht geladen werden"
 
 msgid "Could not load members."
 msgstr "Mitglieder konnten nicht geladen werden."
@@ -6499,6 +6542,9 @@ msgstr "Presets konnten nicht vom Host geladen werden"
 
 msgid "Could not load projects"
 msgstr "Projekte konnten nicht geladen werden"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Repositorys konnten nicht von GitHub geladen werden."
 
 msgid "Could not load repositories."
 msgstr "Repositorys konnten nicht geladen werden."
@@ -6578,8 +6624,8 @@ msgstr "Der Host konnte nicht erreicht werden, um das Update zu starten. Prüfe,
 msgid "Could not reach the provider. Try again."
 msgstr "Der Anbieter war nicht erreichbar. Versuche es erneut."
 
-msgid "Could not reach the server."
-msgstr "Server nicht erreichbar."
+msgid "Could not reach the server. Check your connection."
+msgstr "Server nicht erreichbar. Prüfe deine Verbindung."
 
 msgid "Could not reach the workspace host"
 msgstr "Arbeitsbereich-Host nicht erreichbar"
@@ -6755,6 +6801,9 @@ msgstr "Unterhaltung konnte nicht verzweigt werden"
 
 msgid "Couldn't cancel the move"
 msgstr "Das Verschieben konnte nicht abgebrochen werden"
+
+msgid "Couldn't change machine size"
+msgstr "Maschinengröße konnte nicht geändert werden"
 
 msgid "Couldn't change the group color"
 msgstr "Gruppenfarbe konnte nicht geändert werden"
@@ -7005,6 +7054,9 @@ msgstr "Antwort konnte nicht gesendet werden"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Die Nutzung konnte nicht in der Rangliste veröffentlicht werden. Wir versuchen es automatisch erneut."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Arbeitsbereich konnte nicht in den Ruhezustand versetzt werden"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
 
@@ -7052,6 +7104,9 @@ msgstr "Der Host-Dienst konnte nicht neu gestartet werden"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Arbeitsbereich konnte nicht neu gestartet werden: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Arbeitsbereich konnte nicht neu gestartet werden"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "„{projectName}“ konnte nicht wiederhergestellt werden"
@@ -8157,6 +8212,12 @@ msgstr "Entwickler"
 msgid "Development build"
 msgstr "Entwicklungs-Build"
 
+msgid "Device offline"
+msgstr "Gerät offline"
+
+msgid "Device timeout"
+msgstr "Zeitüberschreitung beim Gerät"
+
 msgid "Device: {selectedLabel}"
 msgstr "Gerät: {selectedLabel}"
 
@@ -9002,6 +9063,9 @@ msgstr "Umgebung nicht gefunden"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Umgebungs-Setup, flaky Tests und Zugangsdaten-Verkabelung — die langweiligen Fehlerquellen, die 2025 unbeaufsichtigte Läufe zerlegt haben — werden größtenteils wegkonstruiert statt wegmodelliert."
 
+msgid "Environment unavailable"
+msgstr "Umgebung nicht verfügbar"
+
 msgid "Environment Variables"
 msgstr "Umgebungsvariablen"
 
@@ -9139,6 +9203,9 @@ msgstr "Alles aus Ultra plus individuelle Cloud-GB-Stunden, SSO & SAML, SCIM-Pro
 
 msgid "Everything moved."
 msgstr "Alles wurde verschoben."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Alles, was darin läuft, wird beendet. Dateien und nicht committete Änderungen bleiben erhalten. Er wacht auf, wenn Sie ihn öffnen."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Alles, was wir auf den Primitives aufgebaut haben — Paradev-Originale, die"
@@ -10122,6 +10189,9 @@ msgstr "Ordner-Links"
 msgid "Folder view"
 msgstr "Ordneransicht"
 
+msgid "Folders can't be opened here."
+msgstr "Ordner können hier nicht geöffnet werden."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Ordner, die in neue Worktrees ausgecheckt werden, einer pro Zeile, relativ zur Repo-Wurzel. Dateien im Wurzelverzeichnis sind immer dabei. Leer checkt alles aus."
 
@@ -10323,6 +10393,9 @@ msgstr "Häufig<0/>gestellte Fragen"
 
 msgid "From"
 msgstr "Von"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Von {baseBranch}: Was möchtest du tun?"
 
 msgid "from {parentName}"
 msgstr "von {parentName}"
@@ -12932,6 +13005,9 @@ msgstr "Niedrig"
 msgid "Low severity"
 msgstr "Niedriger Schweregrad"
 
+msgid "Machine"
+msgstr "Maschine"
+
 msgid "Machine resources"
 msgstr "Rechnerressourcen"
 
@@ -13625,6 +13701,10 @@ msgstr "Zurück zu „Zu erledigen“ verschoben"
 msgid "Moving {name} to {destination}"
 msgstr "{name} wird nach {destination} verschoben"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Chat-Sitzung wird verschoben"
+
 msgid "Moving its terminals…"
 msgstr "Terminals werden verschoben…"
 
@@ -13633,6 +13713,10 @@ msgstr "Dieser Chat wird hierher verschoben"
 
 msgid "Moving this workspace…"
 msgstr "Dieser Arbeitsbereich wird verschoben…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Arbeitsbereich wird verschoben"
 
 msgid "Multi-select"
 msgstr "Mehrfachauswahl"
@@ -14249,9 +14333,6 @@ msgstr "Kein Emoji gefunden"
 msgid "No environment variables yet"
 msgstr "Noch keine Umgebungsvariablen"
 
-msgid "No environments available"
-msgstr "Keine Umgebungen verfügbar"
-
 msgid "No environments found."
 msgstr "Keine Umgebungen gefunden."
 
@@ -14323,6 +14404,9 @@ msgstr "Keine passenden Symbole."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Kein installierter Agent kann als Chat geöffnet werden"
+
+msgid "No instructions"
+msgstr "Keine Anweisungen"
 
 msgid "No Internet Connection"
 msgstr "Keine Internetverbindung"
@@ -14930,8 +15014,8 @@ msgstr "Hier ist nichts."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Noch nichts installiert. Starte den Agent später oder schreib das Installationsskript."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Es läuft nichts. Archiviere ihn und erstelle einen neuen."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Es läuft nichts. Versuchen Sie es erneut oder archivieren Sie ihn."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Unter {pathname} liegt nichts."
@@ -17431,9 +17515,15 @@ msgstr "Wird gepusht…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Plane wiederkehrende Arbeit nach einem Zeitplan oder löse sie durch ein Ereignis aus. Agenten laufen von selbst und landen in einem Arbeitsbereich, den du prüfst."
 
+msgid "Put to sleep"
+msgstr "In den Ruhezustand versetzen"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Arbeitsbereich in Ruhezustand versetzt"
+
+msgid "Put workspace to sleep?"
+msgstr "Arbeitsbereich in den Ruhezustand versetzen?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17736,6 +17826,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Arbeitsbereich-Aktivität gelesen"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Verschiebung des Arbeitsbereichs gelesen"
+
 msgid "Read your browsing history"
 msgstr "Browserverlauf lesen"
 
@@ -17798,6 +17892,10 @@ msgstr "Arbeitsbereich wird gelesen"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Arbeitsbereich-Aktivität wird gelesen"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Verschiebung des Arbeitsbereichs wird gelesen"
 
 msgid "Reading your local usage…"
 msgstr "Lokale Nutzungsdaten werden gelesen…"
@@ -19238,6 +19336,9 @@ msgstr "Coding-Agenten parallel ausführen"
 msgid "Running now"
 msgstr "Läuft jetzt"
 
+msgid "Running tasks"
+msgstr "Laufende Aufgaben"
+
 msgid "Running…"
 msgstr "Läuft…"
 
@@ -19318,6 +19419,9 @@ msgstr "Als Ansicht speichern"
 
 msgid "Save checkpoint"
 msgstr "Checkpoint speichern"
+
+msgid "Save edit"
+msgstr "Bearbeitung speichern"
 
 msgid "Save edits"
 msgstr "Bearbeitung speichern"
@@ -19876,6 +19980,9 @@ msgstr "Organisation auswählen"
 msgid "Select at least one repository"
 msgstr "Wähle mindestens ein Repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Wähle höchstens {MAX_ENVIRONMENT_REPOSITORIES} Repositorys"
+
 msgid "Select base branch…"
 msgstr "Basis-Branch auswählen…"
 
@@ -19956,6 +20063,9 @@ msgstr "Teams auswählen"
 
 msgid "Select terminal script directory"
 msgstr "Verzeichnis für Terminal-Skript wählen"
+
+msgid "Select text"
+msgstr "Text auswählen"
 
 msgid "Select worktree location"
 msgstr "Worktree-Speicherort wählen"
@@ -21415,8 +21525,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Chat-Sitzung gestartet"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Verschieben der Chat-Sitzung gestartet"
+
 msgid "Started it"
 msgstr "Begonnen"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Verschieben des Arbeitsbereichs gestartet"
 
 msgid "starting"
 msgstr "startet"
@@ -22281,6 +22399,9 @@ msgstr "die aktive Organisation"
 msgid "The address is unreachable"
 msgstr "Die Adresse ist nicht erreichbar"
 
+msgid "The agent already has this message."
+msgstr "Der Agent hat diese Nachricht bereits."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Der Agent klickt und tippt im selben Bereich, um die Änderung zu testen. Du siehst dabei zu."
 
@@ -22316,6 +22437,9 @@ msgstr "Der Agent nutzt seine Skills und Tools. Das Issue landet in Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Der Agent, der die Seite beobachtet, liest jeden Kommentar. Er aktualisiert die Seite und antwortet im Thread."
+
+msgid "The agent will not get them."
+msgstr "Der Agent erhält sie nicht."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Die App ist auf {appVersion}, hängt aber an einem Host-Dienst, den etwas anderes gestartet hat, vermutlich eine ältere CLI oder ein anderer Paradev-Build. Ein Neustart ersetzt ihn durch die Kopie dieser App."
@@ -22358,6 +22482,9 @@ msgstr "Der Chat bleibt, wie er ist. Dateien, die seit diesem Durchlauf jemand b
 
 msgid "the cloud"
 msgstr "die Cloud"
+
+msgid "The cloud machine could not be created."
+msgstr "Die Cloud-Maschine konnte nicht erstellt werden."
 
 msgid "The cloud workspace could not start"
 msgstr "Der Cloud-Arbeitsbereich konnte nicht gestartet werden"
@@ -22570,6 +22697,15 @@ msgstr "Der lokale Host-Dienst läuft nicht, daher kann nichts auf diesem Gerät
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Der lokale Host-Dienst ist gerade hochgekommen. Die Verbindung wird jetzt hergestellt."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Der Maschine ist der Arbeitsspeicher ausgegangen und sie antwortet nicht mehr."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Der Maschine ist der Arbeitsspeicher ausgegangen und sie antwortet nicht mehr. Eine größere Maschine startet sie mit mehr Speicher neu."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Die Maschine ist gestartet, aber der Arbeitsbereich hat nicht rechtzeitig geantwortet."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Die Mehrheit der gemergten Agenten-PRs braucht nur Review, ohne menschliche Bearbeitung."
 
@@ -22653,6 +22789,9 @@ msgstr "Die Paradev-GitHub-App sieht nur 1 Repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Die Paradev-GitHub-App sieht noch keine Repositorys."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Die Paradev-GitHub-App konnte deine Repositorys nicht lesen."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Der Paradev-Host-Dienst für {organization} wurde unerwartet beendet ({cause}) und konnte nicht automatisch neu gestartet werden."
@@ -22802,6 +22941,9 @@ msgstr "Der Arbeitsbereich wurde möglicherweise trotzdem erstellt. Dieser Bilds
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Der Arbeitsbereich wurde während des Speicherns gestartet. Versuche es erneut."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Der Arbeitsbereich bleibt im Ruhezustand und wacht mit der neuen Größe auf. Dateien und nicht committete Änderungen bleiben erhalten."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Der Workspace, an den diese Automatisierung angeheftet ist, existiert auf ihrem Host nicht mehr. Hefte in den Einstellungen der Automatisierung einen anderen an."
@@ -24737,6 +24879,9 @@ msgstr "Warte, bis das Limit zurückgesetzt wird, oder wechsle das Konto"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Auf das Arbeitsbereich-Setup warten, bevor Agenten starten"
+
+msgid "Wait until the chat has loaded."
+msgstr "Warte, bis der Chat geladen ist."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

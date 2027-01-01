@@ -1,5 +1,5 @@
+import { effectiveToolKind } from "@superset/chat/core";
 import type { ToolCall, ToolKind } from "@superset/chat/protocol";
-import { effectiveToolKind } from "../../../../../../utils/shellIntent";
 
 const TIE_ORDER: readonly ToolKind[] = [
 	"edit",

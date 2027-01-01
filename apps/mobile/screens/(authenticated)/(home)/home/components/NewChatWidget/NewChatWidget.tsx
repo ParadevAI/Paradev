@@ -15,7 +15,7 @@ import { awaitAttachmentUploads } from "@/lib/attachments/upload";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
-import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
+import { useCloudSettings } from "@/screens/(authenticated)/(home)/hooks/useCloudSettings";
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import {
 	agentLaunchPresetId,
@@ -23,6 +23,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
 import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
@@ -38,6 +39,7 @@ import { useHeldSend } from "./hooks/useHeldSend";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
 import { useScreenShown } from "./hooks/useScreenShown";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
+import { cloudSettingsControl } from "./utils/cloudSettingsControl";
 import { sendReadiness } from "./utils/sendReadiness";
 
 /** The built-in preset a cloud workspace launches, in the shape a host config has. */
@@ -101,10 +103,11 @@ export function NewChatWidget({
 		useNewChatTargets(workspaces);
 	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const { environment: selectedEnvironment, environmentsQuery } =
-		useCloudCreateSelection(
-			isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
-		);
+	const cloud = useCloudSettings(
+		isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
+		{ enabled: isCloudTarget },
+	);
+	const { environment: selectedEnvironment, environmentsQuery } = cloud;
 	const readiness = sendReadiness({
 		hasTarget: selectedTarget !== null,
 		targets: targetsAnswer,
@@ -136,6 +139,7 @@ export function NewChatWidget({
 	const createTerminalWorkspace = useCreateTerminalWorkspace();
 	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	const createCloudWorkspace = useCreateCloudWorkspace();
+	const alertCloudFailure = useCloudFailureAlert();
 	const { data: agentConfigs } = useHostAgentConfigs({
 		machineId: selectedTarget?.machineId ?? null,
 		hostUrl: selectedTarget?.hostUrl ?? null,
@@ -257,10 +261,17 @@ export function NewChatWidget({
 			return;
 		}
 		if (readiness === "environmentsFailed") {
-			Alert.alert(
+			alertCloudFailure(
 				t({ message: "Could not load environments" }),
-				errorCopy(environmentsQuery.error),
+				environmentsQuery.error,
 			);
+			return;
+		}
+		if (selectedTarget.kind === "cloud" && !selectedEnvironment) {
+			router.push({
+				pathname: "/(authenticated)/settings/environments/new",
+				params: { forNewSession: "1" },
+			});
 			return;
 		}
 		// Before the create is recorded, so the failed screen's retry replays
@@ -281,11 +292,12 @@ export function NewChatWidget({
 			);
 			return;
 		}
-		if (selectedTarget.kind === "cloud") {
+		if (selectedEnvironment && selectedTarget.kind === "cloud") {
 			await createCloudWorkspace
 				.mutateAsync({
-					branch: null,
-					environmentId: selectedEnvironment?.id ?? null,
+					branch: baseBranch,
+					machineSize: cloud.pickedSize,
+					environmentId: selectedEnvironment.id,
 					agent: effectiveAgentId,
 					model,
 					effort,
@@ -348,9 +360,11 @@ export function NewChatWidget({
 	return (
 		<Composer
 			ref={composerRef}
-			placeholder={t({
-				message: "What do you want to do?",
-			})}
+			placeholder={
+				isCloudTarget && baseBranch
+					? t({ message: `From ${baseBranch}: what do you want to do?` })
+					: t({ message: "What do you want to do?" })
+			}
 			initialDraft={initialDraft}
 			isSending={isSending}
 			onDictationError={(message: string) => Alert.alert(message)}
@@ -369,6 +383,22 @@ export function NewChatWidget({
 				failed: uploads[item.id]?.error !== undefined,
 			}))}
 			headerChips={headerChips}
+			cloudSettings={
+				selectedTarget && isCloudTarget
+					? cloudSettingsControl({
+							branch: cloud.branch,
+							sizeName: cloud.sizeName,
+							changed: cloud.changed,
+						})
+					: undefined
+			}
+			onCloudSettingsPress={() => {
+				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+				pushSheet({
+					pathname: "/(authenticated)/(home)/new-session/cloud-settings",
+					params: { projectId: selectedTarget?.projectId ?? "" },
+				});
+			}}
 			selectedModel={selectedModel}
 			launchOptions={launchOptions}
 			onLaunchOptionPress={(optionId: string) => {

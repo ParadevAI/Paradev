@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#件のファイルを変更} other {#件のファイルを変更}}"
@@ -1693,6 +1694,9 @@ msgstr "{used} 使用済み／{held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} 使用済み／{held}（超過 {over}）"
 
+msgid "{values}, changed"
+msgstr "{values}、変更あり"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -1991,6 +1995,12 @@ msgstr "チャットの途中で別のプロバイダーに切り替えること
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code、Codex、OpenCode、Pi のためのチャットインターフェース。Claude Code のセッションを引き継ぎます。"
+
+msgid "A chat is moving to another workspace…"
+msgstr "チャットを別のワークスペースに移動しています…"
+
+msgid "A chat moved to another workspace"
+msgstr "チャットは別のワークスペースに移動しました"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
@@ -2675,6 +2685,9 @@ msgstr "エージェント設定"
 
 msgid "Agent settings"
 msgstr "エージェント設定"
+
+msgid "Agent unavailable"
+msgstr "エージェント利用不可"
 
 msgid "Agent usage"
 msgstr "エージェントの使用量"
@@ -3940,6 +3953,9 @@ msgstr "チップスタイルをtooltip.tsxに組み込む"
 msgid "Bar"
 msgstr "バー"
 
+msgid "Base branch"
+msgstr "ベースブランチ"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "このホストの新規ワークツリーワークスペースのベースディレクトリ。"
 
@@ -4002,6 +4018,9 @@ msgstr "お支払いのご質問？"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "請求によりクラウドワークスペースの起動が拒否されました。プランにクラウドワークスペースが含まれていないか、組織がこの期間のクラウド使用量をすべて使い切っています。設定の請求を確認するか、デバイスでオートメーションを実行してください。"
+
+msgid "Billing restriction"
+msgstr "請求に伴う制限"
 
 msgid "Binary"
 msgstr "バイナリ"
@@ -4467,6 +4486,9 @@ msgstr "キャンセル"
 
 msgid "Cancel download"
 msgstr "ダウンロードをキャンセル"
+
+msgid "Cancel edit"
+msgstr "編集をキャンセル"
 
 msgid "Cancel edits"
 msgstr "編集をキャンセル"
@@ -5032,6 +5054,9 @@ msgstr "リストをクリア"
 msgid "Clear notice preview"
 msgstr "通知プレビューをクリア"
 
+msgid "Clear queued messages?"
+msgstr "キュー内のメッセージをクリアしますか？"
+
 msgid "Clear search"
 msgstr "検索をクリア"
 
@@ -5327,14 +5352,29 @@ msgstr "クラウド環境はご利用のプランに含まれていません。
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まずこれらを接続してください。一度だけで済みます。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まず Paradev GitHub App をインストールしてください。一度だけで済みます。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "1席あたりの毎月のクラウド GB 時間"
 
 msgid "Cloud is already set up."
 msgstr "クラウドはすでに設定されています。"
 
+msgid "Cloud not ready"
+msgstr "クラウドの準備未完了"
+
 msgid "Cloud sandboxes"
 msgstr "クラウドサンドボックス"
+
+msgid "Cloud settings"
+msgstr "クラウド設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "クラウド設定: ブランチ {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "クラウド設定: ブランチ {branch}、サイズ {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "クラウドの設定が完了していないため、プロンプトは送信されませんでした。プロンプトは入力欄に残っています。"
@@ -6467,8 +6507,8 @@ msgstr "請求情報を読み込めませんでした。"
 msgid "Could not load branches"
 msgstr "ブランチを読み込めませんでした"
 
-msgid "Could not load chats"
-msgstr "チャットを読み込めませんでした"
+msgid "Could not load chats from {failedAgents}."
+msgstr "{failedAgents} のチャットを読み込めませんでした。"
 
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
@@ -6481,6 +6521,9 @@ msgstr "画像を読み込めませんでした"
 
 msgid "Could not load invitations."
 msgstr "招待を読み込めませんでした。"
+
+msgid "Could not load machine sizes"
+msgstr "マシンサイズを読み込めませんでした"
 
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
@@ -6499,6 +6542,9 @@ msgstr "ホストからプリセットを読み込めませんでした"
 
 msgid "Could not load projects"
 msgstr "プロジェクトを読み込めませんでした"
+
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub からリポジトリを読み込めませんでした。"
 
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
@@ -6578,8 +6624,8 @@ msgstr "更新を開始するためにホストに接続できませんでした
 msgid "Could not reach the provider. Try again."
 msgstr "プロバイダーに接続できませんでした。再試行してください。"
 
-msgid "Could not reach the server."
-msgstr "サーバーに接続できませんでした。"
+msgid "Could not reach the server. Check your connection."
+msgstr "サーバーに接続できませんでした。接続を確認してください。"
 
 msgid "Could not reach the workspace host"
 msgstr "ワークスペースのホストに接続できません"
@@ -6755,6 +6801,9 @@ msgstr "会話を分岐できませんでした"
 
 msgid "Couldn't cancel the move"
 msgstr "移動をキャンセルできませんでした"
+
+msgid "Couldn't change machine size"
+msgstr "マシンサイズを変更できませんでした"
 
 msgid "Couldn't change the group color"
 msgstr "グループの色を変更できませんでした"
@@ -7005,6 +7054,9 @@ msgstr "返信を投稿できませんでした"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "使用状況をランキングに公開できませんでした。自動的に再試行します。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "ワークスペースをスリープできませんでした"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} に接続できませんでした。インターネット接続を確認して、もう一度お試しください。"
 
@@ -7052,6 +7104,9 @@ msgstr "ホストサービスを再起動できませんでした"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "ワークスペースを再起動できませんでした: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "ワークスペースを再起動できませんでした"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "「{projectName}」を復元できませんでした"
@@ -8157,6 +8212,12 @@ msgstr "開発者"
 msgid "Development build"
 msgstr "開発ビルド"
 
+msgid "Device offline"
+msgstr "デバイスがオフライン"
+
+msgid "Device timeout"
+msgstr "デバイス応答タイムアウト"
+
 msgid "Device: {selectedLabel}"
 msgstr "デバイス: {selectedLabel}"
 
@@ -9002,6 +9063,9 @@ msgstr "環境が見つかりません"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境構築、不安定なテスト、認証情報の受け渡し。2025年に無人実行を潰していた退屈な失敗要因は、モデルの進歩ではなくエンジニアリングでほぼ取り除かれます。"
 
+msgid "Environment unavailable"
+msgstr "環境利用不可"
+
 msgid "Environment Variables"
 msgstr "環境変数"
 
@@ -9139,6 +9203,9 @@ msgstr "Ultra のすべてに加えて、カスタムのクラウド GB 時間�
 
 msgid "Everything moved."
 msgstr "すべて移動しました。"
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "実行中のものはすべて停止します。ファイルと未コミットの変更は保持されます。開くとスリープが解除されます。"
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "プリミティブの上に作ったもの一式 — Paradev独自のコンポーネント、エージェントUI向けの"
@@ -10122,6 +10189,9 @@ msgstr "フォルダリンク"
 msgid "Folder view"
 msgstr "フォルダ表示"
 
+msgid "Folders can't be opened here."
+msgstr "ここではフォルダを開けません。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "新しいワークツリーにチェックアウトするフォルダを、リポジトリルートからの相対パスで1行に1つずつ。ルートのファイルは常に含まれます。空欄ですべてをチェックアウトします。"
 
@@ -10323,6 +10393,9 @@ msgstr "よくある<0/>ご質問"
 
 msgid "From"
 msgstr "移動元"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch} から: 何をしますか?"
 
 msgid "from {parentName}"
 msgstr "{parentName} から"
@@ -12932,6 +13005,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "重要度: 低"
 
+msgid "Machine"
+msgstr "マシン"
+
 msgid "Machine resources"
 msgstr "マシンリソース"
 
@@ -13625,6 +13701,10 @@ msgstr "「未着手」に戻しました"
 msgid "Moving {name} to {destination}"
 msgstr "{name} を {destination} に移動しています"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "チャットセッションを移動中"
+
 msgid "Moving its terminals…"
 msgstr "ターミナルを移動しています…"
 
@@ -13633,6 +13713,10 @@ msgstr "このチャットをここに移動しています"
 
 msgid "Moving this workspace…"
 msgstr "このワークスペースを移動しています…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "ワークスペースを移動中"
 
 msgid "Multi-select"
 msgstr "複数選択"
@@ -14249,9 +14333,6 @@ msgstr "絵文字が見つかりません"
 msgid "No environment variables yet"
 msgstr "環境変数はまだありません"
 
-msgid "No environments available"
-msgstr "利用可能な環境はありません"
-
 msgid "No environments found."
 msgstr "環境が見つかりません。"
 
@@ -14323,6 +14404,9 @@ msgstr "一致するアイコンはありません。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "チャットとして開けるエージェントがインストールされていません"
+
+msgid "No instructions"
+msgstr "指示なし"
 
 msgid "No Internet Connection"
 msgstr "インターネット接続がありません"
@@ -14930,8 +15014,8 @@ msgstr "何もありません。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "まだ何もインストールされていません。あとでエージェントを開始するか、インストールスクリプトを書いてください。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "何も実行されていません。アーカイブして新しく作成してください。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "実行中のものはありません。もう一度試すか、アーカイブしてください。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}には何もありません。"
@@ -17431,9 +17515,15 @@ msgstr "プッシュ中…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "繰り返しの作業をスケジュールやイベントで実行しましょう。エージェントは自動で動き、結果はレビュー用のワークスペースに入ります。"
 
+msgid "Put to sleep"
+msgstr "スリープ"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "ワークスペースをスリープさせました"
+
+msgid "Put workspace to sleep?"
+msgstr "ワークスペースをスリープしますか？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17736,6 +17826,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "ワークスペースのアクティビティを読み取りました"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "ワークスペースの移動状況を読み取りました"
+
 msgid "Read your browsing history"
 msgstr "閲覧履歴の読み取り"
 
@@ -17798,6 +17892,10 @@ msgstr "ワークスペースを読み取り中"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "ワークスペースのアクティビティを読み取り中"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "ワークスペースの移動状況を読み取り中"
 
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
@@ -19238,6 +19336,9 @@ msgstr "コーディングエージェントの並列実行"
 msgid "Running now"
 msgstr "実行中"
 
+msgid "Running tasks"
+msgstr "実行中のタスク"
+
 msgid "Running…"
 msgstr "実行中…"
 
@@ -19318,6 +19419,9 @@ msgstr "ビューとして保存"
 
 msgid "Save checkpoint"
 msgstr "チェックポイントを保存"
+
+msgid "Save edit"
+msgstr "編集を保存"
 
 msgid "Save edits"
 msgstr "編集を保存"
@@ -19876,6 +19980,9 @@ msgstr "組織を選択"
 msgid "Select at least one repository"
 msgstr "リポジトリを 1 つ以上選択してください"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "選択できるリポジトリは {MAX_ENVIRONMENT_REPOSITORIES} 個までです"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
@@ -19956,6 +20063,9 @@ msgstr "チームを選択"
 
 msgid "Select terminal script directory"
 msgstr "ターミナルスクリプトのディレクトリを選択"
+
+msgid "Select text"
+msgstr "テキストを選択"
 
 msgid "Select worktree location"
 msgstr "ワークツリーの場所を選択"
@@ -21415,8 +21525,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "チャットセッションを開始しました"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "チャットセッションの移動を開始しました"
+
 msgid "Started it"
 msgstr "着手しました"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "ワークスペースの移動を開始しました"
 
 msgid "starting"
 msgstr "起動中"
@@ -22281,6 +22399,9 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
+msgid "The agent already has this message."
+msgstr "エージェントはすでにこのメッセージを受け取っています。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
 
@@ -22316,6 +22437,9 @@ msgstr "エージェントがスキルとツールを使い、IssueがLinearに�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "ページを見ているエージェントが各コメントを読み、ページを更新してスレッドで返信します。"
+
+msgid "The agent will not get them."
+msgstr "エージェントには送信されません。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "アプリは{appVersion}ですが、別のもの（古いCLIや別のParadevビルドの可能性）が起動したホストサービスに接続しています。再起動するとこのアプリのコピーに置き換わります。"
@@ -22358,6 +22482,9 @@ msgstr "チャットはそのまま残ります。このターンの後に誰か
 
 msgid "the cloud"
 msgstr "クラウド"
+
+msgid "The cloud machine could not be created."
+msgstr "クラウドマシンを作成できませんでした。"
 
 msgid "The cloud workspace could not start"
 msgstr "クラウドワークスペースを起動できませんでした"
@@ -22570,6 +22697,15 @@ msgstr "ローカルのホストサービスが実行されていないため、
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "ローカルのホストサービスが起動しました。今すぐ再接続します。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "マシンがメモリ不足になり、応答しなくなりました。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "マシンがメモリ不足になり、応答しなくなりました。サイズを大きくすると、より多くのメモリで再起動します。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "マシンは起動しましたが、ワークスペースが時間内に応答しませんでした。"
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "マージされたエージェントのPRの過半数が、レビューのみで済み、人間の編集がゼロである。"
 
@@ -22653,6 +22789,9 @@ msgstr "Paradev GitHub アプリが参照できるリポジトリは 1 件だけ
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub アプリが参照できるリポジトリはまだありません。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub アプリがリポジトリを読み取れませんでした。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のParadevホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
@@ -22802,6 +22941,9 @@ msgstr "ワークスペースは作成されている可能性があります。
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "保存中にワークスペースが起動しました。もう一度お試しください。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "ワークスペースはスリープしたままで、次に起動したときに新しいサイズになります。ファイルと未コミットの変更は保持されます。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "このオートメーションがピン留めされているワークスペースは、ホスト上に存在しなくなりました。オートメーションの設定で別のワークスペースをピン留めしてください。"
@@ -24737,6 +24879,9 @@ msgstr "上限のリセットを待つか、アカウントを切り替えてく
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"
+
+msgid "Wait until the chat has loaded."
+msgstr "チャットの読み込みが終わるまでお待ちください。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

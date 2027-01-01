@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { ItemBodiesProvider } from "@superset/chat/react";
 import { Stack, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
@@ -8,6 +7,7 @@ import { HeaderToolbar } from "@/lib/navigation";
 import { ChatNotice } from "../components/ChatNotice";
 import { ChatRowView } from "../components/ChatRowView";
 import { useChatActivityStore } from "../stores/chatActivityStore";
+import { ActivityItemBodies } from "./components/ActivityItemBodies";
 
 const noop = () => {};
 const respondNoop = async () => {};
@@ -45,23 +45,21 @@ export function ActivitySheet() {
 						{t({ message: "Details of some steps aren't available." })}
 					</Text>
 				) : null}
-				<ItemBodiesProvider requestItemBodies={bodies?.request ?? noop}>
+				<ActivityItemBodies>
 					{rows.map((row) => (
 						<View key={row.key}>
 							<ChatRowView
 								harness={undefined}
 								onDiscardPrompt={noop}
-								onLongPressMessage={noop}
 								onOpenActivity={noop}
 								onRespond={respondNoop}
 								onRetryPrompt={noop}
-								isLastReply={false}
 								row={row}
 								text={row.kind === "item" ? (texts[row.item.id] ?? "") : ""}
 							/>
 						</View>
 					))}
-				</ItemBodiesProvider>
+				</ActivityItemBodies>
 			</ScrollView>
 		</>
 	);

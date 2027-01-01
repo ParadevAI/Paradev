@@ -1,0 +1,1 @@
+export { ComposerEditBar } from "./ComposerEditBar";

@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionSnapshot } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
+import { ItemBodiesProvider } from "@superset/chat/react";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { useColumnInset } from "@/lib/layout";
-import { ChatBodiesProvider } from "../../../components/ChatBodiesProvider";
 import { ChatNotice } from "../../../components/ChatNotice";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import { OlderMessages } from "../../../components/OlderMessages";
@@ -81,10 +81,12 @@ export function StoredChatView({
 	const columnInset = useColumnInset(16);
 	const tapHandlers = useTapHandlers(onTap);
 	const outbox = useMemo(() => pendingOutbox(pendingPrompts), [pendingPrompts]);
-	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
+	const { textRows, positions, openActivity } = useChatTranscript(
 		snapshot,
 		outbox,
 		workspaceId,
+		false,
+		bodies ?? null,
 	);
 	useTranscriptCommitLog("stored", textRows.length);
 	const onRowsDrawn = useRowsDrawn("stored", textRows.length);
@@ -107,8 +109,8 @@ export function StoredChatView({
 			<ChatTranscriptRow
 				harness={harness}
 				hostUrl={hostUrl}
-				isLastReply={replyEnds.has(row.key)}
 				items={snapshot.items}
+				modeId={snapshot.session?.modeId}
 				onDiscardPrompt={ignore}
 				onOpenActivity={openActivity}
 				onRetryPrompt={ignore}
@@ -117,12 +119,12 @@ export function StoredChatView({
 				text={text}
 			/>
 		),
-		[harness, hostUrl, snapshot, positions, replyEnds, openActivity],
+		[harness, hostUrl, snapshot, positions, openActivity],
 	);
 
 	return (
 		<View className="flex-1">
-			<ChatBodiesProvider bodies={bodies}>
+			<ItemBodiesProvider requestItemBodies={bodies?.request ?? ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
@@ -158,7 +160,7 @@ export function StoredChatView({
 						</View>
 					) : null}
 				</View>
-			</ChatBodiesProvider>
+			</ItemBodiesProvider>
 			{notice ? <ChatNotice {...notice} /> : null}
 		</View>
 	);

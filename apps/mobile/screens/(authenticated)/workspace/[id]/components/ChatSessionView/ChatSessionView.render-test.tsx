@@ -1,9 +1,14 @@
 import { afterAll, afterEach, expect, mock, test } from "bun:test";
+import type { SessionClient } from "@superset/chat/client";
 import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
-import type { ReactNode } from "react";
-import { mockNative } from "@/lib/testing/mockNative";
+import type { ToolCall, UserMessage } from "@superset/chat/protocol";
+import { prefetchChatSession } from "@superset/chat/react";
+import { createRef, type ReactElement, type ReactNode, type Ref } from "react";
+import { alerts, mockNative } from "@/lib/testing/mockNative";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
+import type { TextRow } from "../../hooks/useChatTranscript";
 import type { StoredChat } from "../../hooks/useStoredChatSnapshot";
+import type { ChatSessionViewHandle } from "./ChatSessionView";
 
 Object.assign(globalThis, { __DEV__: false });
 registerDom();
@@ -15,7 +20,13 @@ const Nothing = () => null;
 const ignore = () => {};
 
 let stored: StoredChat;
-let list: { onStartReached: () => void };
+let list: {
+	data: readonly TextRow[];
+	onStartReached: () => void;
+	renderItem: (row: { item: TextRow; index: number }) => ReactElement<{
+		onOpenActivity: (key: string) => void;
+	}>;
+};
 
 mockNative({
 	"expo-crypto": { randomUUID: () => crypto.randomUUID() },
@@ -25,8 +36,7 @@ mockNative({
 			...props
 		}: {
 			ListHeaderComponent: ReactNode;
-			onStartReached: () => void;
-		}) => {
+		} & typeof list) => {
 			list = props;
 			return ListHeaderComponent;
 		},
@@ -64,13 +74,20 @@ mockNative({
 	[`${VIEW}/components/ChatRecovery`]: { ChatRecovery: Nothing },
 	[`${VIEW}/components/DockChip`]: { DockChip: Nothing },
 	[`${VIEW}/components/DockRow`]: { DockRow: Nothing },
+	[`${VIEW}/components/LiveChangesPill`]: { LiveChangesPill: Nothing },
+	[`${VIEW}/components/RevealEditedMessage`]: { RevealEditedMessage: Nothing },
+	[`${VIEW}/components/RunningTasksChip`]: { RunningTasksChip: Nothing },
 	[`${VIEW}/components/ScrollToBottom`]: { ScrollToBottom: Nothing },
+	[`${VIEW}/hooks/useLiveChanges`]: { useLiveChanges: () => null },
 	[`${VIEW}/components/StickToBottom`]: { StickToBottom: Nothing },
 });
 const { act, cleanup, fireEvent, render } = await import(
 	"@testing-library/react"
 );
 const { ChatSessionView } = await import("./ChatSessionView");
+const { useChatActivityStore } = await import("../../stores/chatActivityStore");
+const { useActiveChatStore } = await import("../../stores/activeChatStore");
+const { useMessageEditStore } = await import("../../stores/messageEditStore");
 afterEach(cleanup);
 
 const ROWS: SessionSnapshot = {
@@ -104,8 +121,9 @@ function storedChat(state: Partial<StoredChat>): StoredChat {
 }
 
 /** The chat of a cloud box that has no address yet. */
-const chatOfStartingBox = () => (
+const chatOfStartingBox = (ref?: Ref<ChatSessionViewHandle>) => (
 	<ChatSessionView
+		ref={ref}
 		cloud
 		hostReady={false}
 		hostUrl={null}
@@ -136,4 +154,74 @@ test("while the box starts, stored messages that failed to load say so and load 
 	expect(view.container.textContent).not.toContain("Loading chat");
 	fireEvent.click(view.getByText("Couldn't load earlier messages. Retry"));
 	expect(retry).toHaveBeenCalledTimes(1);
+});
+
+test("while the box starts, the activity sheet reads tool output from the stored copy and can retry a failed read", () => {
+	const step: ToolCall = {
+		id: "call",
+		kind: "tool_call",
+		title: "ls",
+		toolKind: "execute",
+		toolName: "Bash",
+		status: "completed",
+		content: [],
+		bodyOmitted: true,
+		startedAtMs: 1,
+		completedAtMs: 2,
+	};
+	const snapshot: SessionSnapshot = {
+		...emptySnapshot(),
+		items: new Map([["call", { turnId: "t1", item: step }]]),
+	};
+	stored = storedChat({ snapshot });
+	const view = render(chatOfStartingBox());
+	const [item] = list.data;
+	if (item?.row.kind !== "activity") throw new Error("no activity row");
+	list.renderItem({ item, index: 0 }).props.onOpenActivity(item.row.key);
+	expect(useChatActivityStore.getState().bodies).toBe(stored.bodies);
+
+	stored = storedChat({
+		snapshot,
+		bodies: { ...stored.bodies, status: "failed" },
+	});
+	view.rerender(chatOfStartingBox());
+	expect(useChatActivityStore.getState().bodies?.status).toBe("failed");
+});
+
+test("while the box has no address, a saved chat's edit and queue change say to wait and lose no text", async () => {
+	const message: UserMessage = {
+		id: "u1",
+		kind: "user_message",
+		startedAtMs: 1,
+		content: [{ type: "text", text: "Fix the build" }],
+	};
+	await prefetchChatSession({
+		sessionId: "s1",
+		getSession: async () => ({ session: null, cursor: null }),
+		getOutline: async () => ({
+			ok: true,
+			outline: {
+				session: { status: "running", harness: "claude" },
+				turns: [{ id: "t1", status: "running", startedAtMs: 1 }],
+				items: [{ item: message, turnId: "t1" }],
+				cursor: { epoch: "e1", seq: 3 },
+			},
+		}),
+	} as unknown as SessionClient);
+	useMessageEditStore.getState().start("s1", message);
+	stored = storedChat({});
+	const ref = createRef<ChatSessionViewHandle>();
+	render(chatOfStartingBox(ref));
+
+	await expect(ref.current?.saveEdit()).rejects.toThrow(
+		"Wait until the chat has loaded.",
+	);
+	expect(useMessageEditStore.getState().edits.s1).toBeDefined();
+
+	const chat = useActiveChatStore.getState().bySessionId.s1;
+	expect(await chat?.updateQueued(message, "Fix the tests")).toBe(false);
+	expect(alerts.at(-1)).toEqual([
+		"Couldn't update the queue",
+		"Wait until the chat has loaded.",
+	]);
 });

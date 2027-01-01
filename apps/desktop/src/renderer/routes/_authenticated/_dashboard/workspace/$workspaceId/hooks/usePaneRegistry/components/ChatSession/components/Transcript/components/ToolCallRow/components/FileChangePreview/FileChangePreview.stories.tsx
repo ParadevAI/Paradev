@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fileName } from "@superset/chat/core";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { fileName } from "../../../../utils/fileChange";
 import {
 	diffContent,
 	LONG_PATH,

@@ -13,11 +13,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
+import { useSandboxWakesStore } from "@/hooks/useCloudWorkspaces/stores/sandboxWakesStore";
 import { type BillingRefusal, billingRefusal } from "@/lib/errors";
 import { neverLoaded } from "@/lib/query";
 import {
 	addressSandboxAccess,
 	holdSandboxHostUnlessKnown,
+	isSandboxHost,
 	sandboxTicketHeld,
 	wakeSandboxAccess,
 } from "@/lib/sandbox-access";
@@ -117,6 +119,7 @@ export function useSandboxAccess(
 			addressSandboxAccess(readyId),
 		);
 		setHeldUrl(openUrl);
+		return () => setHeldUrl(null);
 	}, [openUrl, readyId]);
 
 	const [failureStreak] = useState(createFailureStreak);
@@ -126,7 +129,10 @@ export function useSandboxAccess(
 		networkMode: "always" as const,
 		gcTime: 0,
 		queryFn: async () => {
-			const access = await wakeSandboxAccess(readyId as string);
+			const id = readyId as string;
+			const access = await wakeSandboxAccess(id);
+			const { byId, put } = useSandboxWakesStore.getState();
+			if (byId[id] !== "restarting") put(id, "answered");
 			queryClient.setQueryData(addressKey, { url: access.url });
 			return { url: access.url };
 		},
@@ -182,11 +188,14 @@ export function useSandboxAccess(
 	const addressedUrl = address.data?.url ?? null;
 	const ticketHeld =
 		openUrl !== null && (heldUrl === openUrl || sandboxTicketHeld(openUrl));
+	// A held ticket does not mean this workspace has its address, and without one
+	// its requests go to the relay.
+	const hasAddress = cloud !== null && isSandboxHost(cloud.id);
 	const refused = ready !== null && isCloudUsageRefusal(wakeError);
 	const addressFailed = neverLoaded(address);
 	return useMemo<SandboxAccessValue>(() => {
 		const open =
-			cloud && openUrl
+			cloud && openUrl && hasAddress
 				? openSandboxTarget({
 						row: cloud,
 						url: openUrl,
@@ -196,7 +205,7 @@ export function useSandboxAccess(
 				: null;
 		return {
 			target:
-				ready && addressedUrl
+				ready && addressedUrl && hasAddress
 					? {
 							workspaceId: ready.id,
 							organizationId: ready.organizationId,
@@ -227,6 +236,7 @@ export function useSandboxAccess(
 		ready,
 		openUrl,
 		ticketHeld,
+		hasAddress,
 		addressedUrl,
 		addressFailed,
 		owner,

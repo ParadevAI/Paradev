@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { useBoxOutOfMemory, useBoxPressureStore } from "@/hooks/useBoxPressure";
 import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { useSession } from "@/lib/auth/client";
@@ -12,7 +13,9 @@ import { useDelayElapsed } from "../../hooks/useDelayElapsed";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
 import { BranchLine } from "./components/BranchLine";
+import { CloudWorkspaceFailedState } from "./components/CloudWorkspaceFailedState";
 import { CloudWorkspaceFilesGoneState } from "./components/CloudWorkspaceFilesGoneState";
+import { CloudWorkspaceOutOfMemoryState } from "./components/CloudWorkspaceOutOfMemoryState";
 import { Frame } from "./components/Frame";
 import { Heading } from "./components/Heading";
 import { cloudWaitView } from "./utils/cloudWaitView";
@@ -45,6 +48,10 @@ export function CloudWorkspaceProvisioningState({
 	retrying?: boolean;
 	waitLabel?: string;
 }) {
+	const outOfMemory = useBoxOutOfMemory(cloud.id);
+	const resizing = useBoxPressureStore(
+		(state) => state.resizing[cloud.id] === true,
+	);
 	const stuck = useDelayElapsed(true, STUCK_AFTER_MS);
 
 	// A booting sandbox fails its first requests too; only a stuck one is unreachable.
@@ -54,11 +61,20 @@ export function CloudWorkspaceProvisioningState({
 		unreachable,
 		stuck,
 		wakeFailed,
+		resizing,
 	});
 	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
 	if (view === "files-gone")
 		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
 	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
+	if (view === "unreachable" && outOfMemory)
+		return (
+			<CloudWorkspaceOutOfMemoryState
+				cloud={cloud}
+				onRetry={onRetry}
+				retrying={retrying}
+			/>
+		);
 	if (view === "unreachable")
 		return (
 			<CloudWorkspaceUnreachableState
@@ -91,6 +107,7 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 			/>
 			{viewerId && viewerId === cloud.createdByUserId && (
 				<Button
+					className="h-auto min-h-10"
 					onPress={() =>
 						void unarchive(cloud.id).catch(() =>
 							Alert.alert(t({ message: "Unarchive failed" })),
@@ -106,40 +123,6 @@ function CloudWorkspaceArchivedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 					</Text>
 				</Button>
 			)}
-		</Frame>
-	);
-}
-
-/**
- * Provisioning gave up. The row is all that is left of the workspace — the
- * sandbox behind it was torn down when it failed — so the only thing to offer
- * is archiving it, which is also the only way to clear it from the list.
- */
-function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
-	const { t } = useLingui();
-	const { data: viewer } = useSession();
-	const isOwner = !!viewer?.user.id && viewer.user.id === cloud.createdByUserId;
-
-	return (
-		<Frame icon={AlertCircle} iconClassName="text-destructive">
-			<Heading
-				title={t({
-					message: "Couldn't start workspace",
-				})}
-				name={cloud.name}
-			/>
-			<BranchLine branch={cloud.branch} />
-			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				{isOwner ? (
-					<Trans>Nothing is running. Archive it and create a new one.</Trans>
-				) : (
-					<Trans>Ask the owner to archive this workspace.</Trans>
-				)}
-			</Text>
-			<ArchiveWorkspaceButton
-				workspaceId={cloud.id}
-				ownerId={cloud.createdByUserId}
-			/>
 		</Frame>
 	);
 }
@@ -177,8 +160,9 @@ function CloudWorkspaceUnreachableState({
 					<Trans>Ask the owner to archive this workspace.</Trans>
 				)}
 			</Text>
-			<View className="flex-row gap-2">
+			<View className="flex-row flex-wrap justify-center gap-2">
 				<Button
+					className="h-auto min-h-10"
 					variant="secondary"
 					onPress={onRetry}
 					disabled={retrying}

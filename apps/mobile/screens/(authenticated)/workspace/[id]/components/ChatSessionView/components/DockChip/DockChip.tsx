@@ -27,7 +27,7 @@ export function DockChip({
 	const content = (
 		<View
 			className="flex-row items-center gap-2 px-4"
-			style={{ height: DOCK_CHIP_HEIGHT }}
+			style={{ minHeight: DOCK_CHIP_HEIGHT }}
 		>
 			{icon ? (
 				<Icon

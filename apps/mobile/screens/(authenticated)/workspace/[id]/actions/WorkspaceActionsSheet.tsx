@@ -17,6 +17,7 @@ import { anchorOf } from "@/screens/(authenticated)/components/ToolbarAnchor";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
 import { useWorkspaceChangeset } from "../hooks/useWorkspaceChangeset";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
+import { WorkspaceMachine } from "./components/WorkspaceMachine";
 import { WorkspacePages } from "./components/WorkspacePages";
 import { WorkspacePullRequests } from "./components/WorkspacePullRequests";
 
@@ -212,6 +213,8 @@ export function WorkspaceActionsSheet() {
 						isLast
 					/>
 				) : null}
+
+				{cloud ? <WorkspaceMachine cloud={cloud} /> : null}
 
 				<WorkspacePullRequests workspaceId={id ?? null} />
 

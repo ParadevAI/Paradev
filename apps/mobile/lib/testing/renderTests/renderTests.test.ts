@@ -15,7 +15,7 @@ test("every *.render-test.tsx passes in its own process", async () => {
 		[
 			process.execPath,
 			"test",
-			"--isolate",
+			"--parallel",
 			...files.map((file) => `./${file}`),
 		],
 		{ cwd: MOBILE_DIR, stdout: "ignore", stderr: "pipe" },

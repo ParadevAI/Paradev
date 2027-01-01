@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# thất bại} other {# thất bại}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# thất bại} other {# thất bại}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# tệp thay đổi} other {# tệp thay đổi}}"
@@ -1693,6 +1694,9 @@ msgstr "Đã dùng {used} trên {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Đã dùng {used} trên {held} (dùng thêm {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, đã thay đổi"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -1991,6 +1995,12 @@ msgstr "Không thể chuyển chat sang nhà cung cấp khác giữa chừng. H�
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Giao diện chat cho Claude Code, Codex, OpenCode và Pi. Tiếp tục các phiên Claude Code của bạn."
+
+msgid "A chat is moving to another workspace…"
+msgstr "Một cuộc trò chuyện đang được chuyển sang không gian làm việc khác…"
+
+msgid "A chat moved to another workspace"
+msgstr "Một cuộc trò chuyện đã được chuyển sang không gian làm việc khác"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"
@@ -2675,6 +2685,9 @@ msgstr "cài đặt agent"
 
 msgid "Agent settings"
 msgstr "Cài đặt agent"
+
+msgid "Agent unavailable"
+msgstr "Agent không khả dụng"
 
 msgid "Agent usage"
 msgstr "Mức sử dụng agent"
@@ -3940,6 +3953,9 @@ msgstr "Đưa kiểu chip vào thẳng tooltip.tsx"
 msgid "Bar"
 msgstr "Thanh"
 
+msgid "Base branch"
+msgstr "Nhánh gốc"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Thư mục gốc cho workspace worktree mới trên host này."
 
@@ -4002,6 +4018,9 @@ msgstr "Câu hỏi về thanh toán?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Thanh toán đã từ chối khởi động không gian làm việc trên đám mây: gói không bao gồm không gian làm việc trên đám mây, hoặc tổ chức đã dùng hết mức sử dụng đám mây của kỳ này. Xem Cài đặt, Thanh toán, hoặc chạy tự động hóa trên một thiết bị."
+
+msgid "Billing restriction"
+msgstr "Hạn chế thanh toán"
 
 msgid "Binary"
 msgstr "Nhị phân"
@@ -4467,6 +4486,9 @@ msgstr "Hủy"
 
 msgid "Cancel download"
 msgstr "Hủy tải xuống"
+
+msgid "Cancel edit"
+msgstr "Hủy chỉnh sửa"
 
 msgid "Cancel edits"
 msgstr "Hủy chỉnh sửa"
@@ -5032,6 +5054,9 @@ msgstr "Xóa danh sách"
 msgid "Clear notice preview"
 msgstr "Xóa bản xem trước thông báo"
 
+msgid "Clear queued messages?"
+msgstr "Xóa các tin nhắn đang chờ?"
+
 msgid "Clear search"
 msgstr "Xóa tìm kiếm"
 
@@ -5327,14 +5352,29 @@ msgstr "Gói của bạn không bao gồm môi trường đám mây."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Environment đám mây lấy các repository của bạn từ GitHub. Hãy kết nối những thứ này trước; bạn chỉ làm một lần."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Environment đám mây lấy các repository của bạn từ GitHub. Hãy cài Paradev GitHub App trước; bạn chỉ làm một lần."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
 msgid "Cloud is already set up."
 msgstr "Cloud đã được thiết lập."
 
+msgid "Cloud not ready"
+msgstr "Đám mây chưa sẵn sàng"
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
+
+msgid "Cloud settings"
+msgstr "Cài đặt cloud"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Cài đặt cloud: nhánh {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Cài đặt cloud: nhánh {branch}, kích thước {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Thiết lập cloud chưa xong nên prompt của bạn chưa được gửi. Prompt vẫn còn trong ô soạn thảo."
@@ -6467,8 +6507,8 @@ msgstr "Không thể tải thông tin thanh toán."
 msgid "Could not load branches"
 msgstr "Không thể tải nhánh"
 
-msgid "Could not load chats"
-msgstr "Không thể tải cuộc trò chuyện"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Không thể tải các cuộc trò chuyện từ {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Không thể tải environment"
@@ -6481,6 +6521,9 @@ msgstr "Không thể tải ảnh"
 
 msgid "Could not load invitations."
 msgstr "Không thể tải lời mời."
+
+msgid "Could not load machine sizes"
+msgstr "Không thể tải các kích thước máy"
 
 msgid "Could not load members."
 msgstr "Không thể tải danh sách thành viên."
@@ -6499,6 +6542,9 @@ msgstr "Không thể tải preset từ host"
 
 msgid "Could not load projects"
 msgstr "Không thể tải dự án"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Không tải được repository từ GitHub."
 
 msgid "Could not load repositories."
 msgstr "Không tải được kho mã."
@@ -6578,8 +6624,8 @@ msgstr "Không thể kết nối tới máy chủ để bắt đầu cập nhậ
 msgid "Could not reach the provider. Try again."
 msgstr "Không kết nối được tới nhà cung cấp. Hãy thử lại."
 
-msgid "Could not reach the server."
-msgstr "Không thể kết nối tới máy chủ."
+msgid "Could not reach the server. Check your connection."
+msgstr "Không thể kết nối tới máy chủ. Hãy kiểm tra kết nối."
 
 msgid "Could not reach the workspace host"
 msgstr "Không thể kết nối tới máy chủ workspace"
@@ -6755,6 +6801,9 @@ msgstr "Không thể tạo nhánh hội thoại"
 
 msgid "Couldn't cancel the move"
 msgstr "Không thể hủy việc chuyển"
+
+msgid "Couldn't change machine size"
+msgstr "Không thể đổi kích thước máy"
 
 msgid "Couldn't change the group color"
 msgstr "Không thể đổi màu nhóm"
@@ -7005,6 +7054,9 @@ msgstr "Không thể đăng trả lời"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Không thể đăng dữ liệu sử dụng lên bảng xếp hạng. Chúng tôi sẽ tự động thử lại."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Không thể chuyển workspace sang chế độ ngủ"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Không thể kết nối với {vendor}. Hãy kiểm tra kết nối internet rồi thử lại."
 
@@ -7052,6 +7104,9 @@ msgstr "Không thể khởi động lại dịch vụ host"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Không thể khởi động lại workspace: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Không thể khởi động lại workspace"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Không thể khôi phục \"{projectName}\""
@@ -8157,6 +8212,12 @@ msgstr "Lập trình viên"
 msgid "Development build"
 msgstr "Bản dựng phát triển"
 
+msgid "Device offline"
+msgstr "Thiết bị ngoại tuyến"
+
+msgid "Device timeout"
+msgstr "Hết thời gian chờ thiết bị"
+
 msgid "Device: {selectedLabel}"
 msgstr "Thiết bị: {selectedLabel}"
 
@@ -9002,6 +9063,9 @@ msgstr "Không tìm thấy environment"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Thiết lập môi trường, test chập chờn và việc đấu nối thông tin đăng nhập, những kiểu hỏng buồn tẻ đã giết các lần chạy không giám sát năm 2025, phần lớn được xử lý bằng kỹ thuật chứ không phải bằng mô hình."
 
+msgid "Environment unavailable"
+msgstr "Môi trường không khả dụng"
+
 msgid "Environment Variables"
 msgstr "Biến môi trường"
 
@@ -9139,6 +9203,9 @@ msgstr "Mọi thứ trong Ultra, cùng GB-giờ đám mây tùy chỉnh, SSO và
 
 msgid "Everything moved."
 msgstr "Đã chuyển xong tất cả."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Mọi thứ đang chạy trong đó sẽ dừng. Tệp và các thay đổi chưa commit được giữ nguyên. Workspace sẽ thức dậy khi bạn mở."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Mọi thứ chúng tôi dựng trên nền các primitive — thành phần riêng của Paradev, bộ"
@@ -10122,6 +10189,9 @@ msgstr "Liên kết thư mục"
 msgid "Folder view"
 msgstr "Xem theo thư mục"
 
+msgid "Folders can't be opened here."
+msgstr "Không thể mở thư mục tại đây."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Các thư mục sẽ được checkout vào worktree mới, mỗi dòng một thư mục, tính từ gốc repo. Tệp ở gốc luôn được đưa vào. Để trống sẽ checkout tất cả."
 
@@ -10323,6 +10393,9 @@ msgstr "Câu hỏi<0/>thường gặp"
 
 msgid "From"
 msgstr "Từ"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Từ {baseBranch}: bạn muốn làm gì?"
 
 msgid "from {parentName}"
 msgstr "từ {parentName}"
@@ -12932,6 +13005,9 @@ msgstr "Thấp"
 msgid "Low severity"
 msgstr "Mức độ nghiêm trọng thấp"
 
+msgid "Machine"
+msgstr "Máy"
+
 msgid "Machine resources"
 msgstr "Tài nguyên máy"
 
@@ -13625,6 +13701,10 @@ msgstr "Đã chuyển lại về Cần làm"
 msgid "Moving {name} to {destination}"
 msgstr "Đang chuyển {name} sang {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Đang chuyển phiên chat"
+
 msgid "Moving its terminals…"
 msgstr "Đang di chuyển các terminal…"
 
@@ -13633,6 +13713,10 @@ msgstr "Đang chuyển cuộc trò chuyện này đến đây"
 
 msgid "Moving this workspace…"
 msgstr "Đang chuyển không gian làm việc này…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Đang chuyển workspace"
 
 msgid "Multi-select"
 msgstr "Chọn nhiều"
@@ -14249,9 +14333,6 @@ msgstr "Không tìm thấy emoji"
 msgid "No environment variables yet"
 msgstr "Chưa có biến môi trường nào"
 
-msgid "No environments available"
-msgstr "Không có environment nào"
-
 msgid "No environments found."
 msgstr "Không tìm thấy environment nào."
 
@@ -14323,6 +14404,9 @@ msgstr "Không có biểu tượng phù hợp."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Không có tác tử nào đã cài có thể mở dưới dạng chat"
+
+msgid "No instructions"
+msgstr "Không có chỉ dẫn"
 
 msgid "No Internet Connection"
 msgstr "Không có kết nối internet"
@@ -14930,8 +15014,8 @@ msgstr "Không có gì ở đây."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Chưa cài đặt gì. Hãy bắt đầu agent sau hoặc viết script cài đặt."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Không có gì đang chạy. Hãy lưu trữ nó và tạo cái mới."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Không có gì đang chạy. Hãy thử lại hoặc lưu trữ workspace."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Không có gì ở {pathname}."
@@ -17431,9 +17515,15 @@ msgstr "Đang push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Đặt công việc lặp lại theo lịch hoặc sự kiện. Agent tự chạy và kết quả nằm trong một workspace để bạn xem lại."
 
+msgid "Put to sleep"
+msgstr "Chuyển sang chế độ ngủ"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Đã cho workspace ngủ"
+
+msgid "Put workspace to sleep?"
+msgstr "Chuyển workspace sang chế độ ngủ?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17736,6 +17826,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Đã đọc hoạt động của workspace"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Đã đọc trạng thái chuyển workspace"
+
 msgid "Read your browsing history"
 msgstr "Đọc lịch sử duyệt web của bạn"
 
@@ -17798,6 +17892,10 @@ msgstr "Đang đọc workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Đang đọc hoạt động của workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Đang đọc trạng thái chuyển workspace"
 
 msgid "Reading your local usage…"
 msgstr "Đang đọc mức sử dụng cục bộ của bạn…"
@@ -19238,6 +19336,9 @@ msgstr "Chạy song song các agent lập trình"
 msgid "Running now"
 msgstr "Đang chạy ngay"
 
+msgid "Running tasks"
+msgstr "Tác vụ đang chạy"
+
 msgid "Running…"
 msgstr "Đang chạy…"
 
@@ -19318,6 +19419,9 @@ msgstr "Lưu thành chế độ xem"
 
 msgid "Save checkpoint"
 msgstr "Lưu checkpoint"
+
+msgid "Save edit"
+msgstr "Lưu chỉnh sửa"
 
 msgid "Save edits"
 msgstr "Lưu chỉnh sửa"
@@ -19876,6 +19980,9 @@ msgstr "Chọn một tổ chức"
 msgid "Select at least one repository"
 msgstr "Chọn ít nhất một repository"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Chọn tối đa {MAX_ENVIRONMENT_REPOSITORIES} repository"
+
 msgid "Select base branch…"
 msgstr "Chọn nhánh gốc…"
 
@@ -19956,6 +20063,9 @@ msgstr "Chọn nhóm"
 
 msgid "Select terminal script directory"
 msgstr "Chọn thư mục cho script terminal"
+
+msgid "Select text"
+msgstr "Chọn văn bản"
 
 msgid "Select worktree location"
 msgstr "Chọn vị trí worktree"
@@ -21415,8 +21525,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Đã bắt đầu phiên trò chuyện"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Đã bắt đầu chuyển phiên chat"
+
 msgid "Started it"
 msgstr "Đã bắt đầu"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Đã bắt đầu chuyển workspace"
 
 msgid "starting"
 msgstr "đang khởi động"
@@ -22281,6 +22399,9 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
+msgid "The agent already has this message."
+msgstr "Tác nhân đã nhận tin nhắn này."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
 
@@ -22316,6 +22437,9 @@ msgstr "Agent dùng skill và công cụ của nó. Issue xuất hiện trong Li
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agent theo dõi trang sẽ đọc từng bình luận. Agent cập nhật trang và trả lời trong luồng."
+
+msgid "The agent will not get them."
+msgstr "Agent sẽ không nhận được chúng."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Ứng dụng đang ở {appVersion} nhưng kết nối với dịch vụ máy chủ do thứ khác khởi động, có thể là CLI cũ hoặc bản dựng Paradev khác. Khởi động lại sẽ thay thế nó bằng bản của ứng dụng này."
@@ -22358,6 +22482,9 @@ msgstr "Chat vẫn giữ nguyên. Các tệp đã được bất kỳ ai sửa k
 
 msgid "the cloud"
 msgstr "cloud"
+
+msgid "The cloud machine could not be created."
+msgstr "Không thể tạo máy trên cloud."
 
 msgid "The cloud workspace could not start"
 msgstr "Không thể khởi động không gian làm việc trên cloud"
@@ -22570,6 +22697,15 @@ msgstr "Dịch vụ host cục bộ không chạy nên không có gì trên thi�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Dịch vụ host cục bộ vừa khởi động. Đang kết nối lại tới nó."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Máy đã hết bộ nhớ và ngừng phản hồi."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Máy đã hết bộ nhớ và ngừng phản hồi. Kích thước lớn hơn sẽ khởi động lại máy với nhiều bộ nhớ hơn."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Máy đã khởi động nhưng workspace không phản hồi kịp thời."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Phần lớn PR của agent được merge chỉ cần review, không có chỉnh sửa của con người."
 
@@ -22653,6 +22789,9 @@ msgstr "Ứng dụng GitHub của Paradev chỉ thấy 1 repository."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Ứng dụng GitHub của Paradev chưa thấy repository nào."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Ứng dụng GitHub của Paradev không đọc được repository của bạn."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Paradev cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."
@@ -22802,6 +22941,9 @@ msgstr "Workspace vẫn có thể đã được tạo. Màn hình này sẽ mở
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Workspace đã khởi động trong khi đang được lưu. Hãy thử lại."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Workspace vẫn ngủ và sẽ thức dậy với kích thước mới. Tệp và các thay đổi chưa commit được giữ nguyên."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Workspace mà tự động hóa này ghim vào không còn tồn tại trên host của nó. Hãy ghim workspace khác trong cài đặt của tự động hóa."
@@ -24737,6 +24879,9 @@ msgstr "Hãy chờ giới hạn được đặt lại, hoặc chuyển tài kho�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Chờ setup workspace xong rồi mới khởi động agent"
+
+msgid "Wait until the chat has loaded."
+msgstr "Hãy đợi cuộc trò chuyện tải xong."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

@@ -30,11 +30,14 @@ export interface ChatPaneHandle {
 		text: string,
 		attachments?: () => Promise<ChatAttachment[]>,
 	) => Promise<void>;
+	saveEdit: ChatSessionViewHandle["saveEdit"];
 }
 
 type ChatPaneProps = Omit<
 	ChatSessionViewProps,
+	| "agentGone"
 	| "holdPendingPrompts"
+	| "onReconnect"
 	| "onSessionGone"
 	| "notice"
 	| "onNewChat"
@@ -139,6 +142,10 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 					if (!chatRef.current) throw new Error("Chat is not connected");
 					await chatRef.current.send(text, (await attachments?.()) ?? []);
 				},
+				saveEdit: async () => {
+					if (!chatRef.current) throw new Error("Chat is not connected");
+					return chatRef.current.saveEdit();
+				},
 			}),
 			[stopped, held, onQueuePrompt, t],
 		);
@@ -147,7 +154,11 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 			<ChatSessionView
 				{...view}
 				readSession={liveness.read}
+				agentGone={
+					liveness.check?.live === false && liveness.check.session !== null
+				}
 				holdPendingPrompts={held}
+				onReconnect={liveness.recheck}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined
 				}

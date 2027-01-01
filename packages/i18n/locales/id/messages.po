@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# gagal} other {# gagal}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# gagal} other {# gagal}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file berubah} other {# file berubah}}"
@@ -1693,6 +1694,9 @@ msgstr "{used} terpakai dari {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} terpakai dari {held} (kelebihan {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, diubah"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
@@ -1991,6 +1995,12 @@ msgstr "Chat tidak bisa beralih ke penyedia lain di tengah jalan. Mulai chat {la
 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Antarmuka chat untuk Claude Code, Codex, OpenCode, dan Pi. Melanjutkan sesi Claude Code Anda."
+
+msgid "A chat is moving to another workspace…"
+msgstr "Sebuah obrolan sedang dipindahkan ke workspace lain…"
+
+msgid "A chat moved to another workspace"
+msgstr "Sebuah obrolan telah dipindahkan ke workspace lain"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
@@ -2675,6 +2685,9 @@ msgstr "pengaturan agen"
 
 msgid "Agent settings"
 msgstr "Pengaturan agen"
+
+msgid "Agent unavailable"
+msgstr "Agen tidak tersedia"
 
 msgid "Agent usage"
 msgstr "Penggunaan agen"
@@ -3940,6 +3953,9 @@ msgstr "Menanamkan gaya chip ke tooltip.tsx"
 msgid "Bar"
 msgstr "Batang"
 
+msgid "Base branch"
+msgstr "Branch dasar"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Direktori dasar untuk workspace worktree baru di host ini."
 
@@ -4002,6 +4018,9 @@ msgstr "Pertanyaan tagihan?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Penagihan menolak memulai workspace cloud: paket tidak menyertakan workspace cloud, atau organisasi telah memakai seluruh penggunaan cloud untuk periode ini. Lihat Pengaturan, Penagihan, atau jalankan otomatisasi di perangkat."
+
+msgid "Billing restriction"
+msgstr "Batasan penagihan"
 
 msgid "Binary"
 msgstr "Biner"
@@ -4467,6 +4486,9 @@ msgstr "Batal"
 
 msgid "Cancel download"
 msgstr "Batalkan unduhan"
+
+msgid "Cancel edit"
+msgstr "Batalkan edit"
 
 msgid "Cancel edits"
 msgstr "Batalkan suntingan"
@@ -5032,6 +5054,9 @@ msgstr "Bersihkan daftar"
 msgid "Clear notice preview"
 msgstr "Hapus pratinjau pemberitahuan"
 
+msgid "Clear queued messages?"
+msgstr "Hapus pesan dalam antrean?"
+
 msgid "Clear search"
 msgstr "Bersihkan pencarian"
 
@@ -5327,14 +5352,29 @@ msgstr "Lingkungan cloud tidak termasuk dalam paket Anda."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Environment cloud mengambil repositori Anda dari GitHub. Hubungkan ini dulu; Anda hanya melakukannya sekali."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Environment cloud mengambil repositori Anda dari GitHub. Pasang Paradev GitHub App dulu; Anda hanya melakukannya sekali."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-jam cloud per kursi setiap bulan"
 
 msgid "Cloud is already set up."
 msgstr "Cloud sudah disiapkan."
 
+msgid "Cloud not ready"
+msgstr "Cloud belum siap"
+
 msgid "Cloud sandboxes"
 msgstr "Sandbox cloud"
+
+msgid "Cloud settings"
+msgstr "Pengaturan cloud"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Pengaturan cloud: branch {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Pengaturan cloud: branch {branch}, ukuran {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Pengaturan cloud belum selesai, jadi prompt Anda tidak dikirim. Prompt masih ada di kolom penulisan."
@@ -6467,8 +6507,8 @@ msgstr "Tidak dapat memuat penagihan."
 msgid "Could not load branches"
 msgstr "Tidak dapat memuat branch"
 
-msgid "Could not load chats"
-msgstr "Tidak dapat memuat obrolan"
+msgid "Could not load chats from {failedAgents}."
+msgstr "Tidak dapat memuat obrolan dari {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
@@ -6481,6 +6521,9 @@ msgstr "Gambar tidak dapat dimuat"
 
 msgid "Could not load invitations."
 msgstr "Tidak dapat memuat undangan."
+
+msgid "Could not load machine sizes"
+msgstr "Tidak dapat memuat ukuran mesin"
 
 msgid "Could not load members."
 msgstr "Tidak dapat memuat anggota."
@@ -6499,6 +6542,9 @@ msgstr "Tidak bisa memuat preset dari host"
 
 msgid "Could not load projects"
 msgstr "Tidak dapat memuat proyek"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Tidak dapat memuat repositori dari GitHub."
 
 msgid "Could not load repositories."
 msgstr "Tidak dapat memuat repositori."
@@ -6578,8 +6624,8 @@ msgstr "Tidak dapat menjangkau host untuk memulai pembaruan. Pastikan host onlin
 msgid "Could not reach the provider. Try again."
 msgstr "Tidak bisa menghubungi penyedia. Coba lagi."
 
-msgid "Could not reach the server."
-msgstr "Tidak dapat menjangkau server."
+msgid "Could not reach the server. Check your connection."
+msgstr "Tidak dapat menjangkau server. Periksa koneksi Anda."
 
 msgid "Could not reach the workspace host"
 msgstr "Tidak dapat menjangkau host workspace"
@@ -6755,6 +6801,9 @@ msgstr "Tidak dapat mencabangkan percakapan"
 
 msgid "Couldn't cancel the move"
 msgstr "Tidak dapat membatalkan pemindahan"
+
+msgid "Couldn't change machine size"
+msgstr "Tidak dapat mengubah ukuran mesin"
 
 msgid "Couldn't change the group color"
 msgstr "Tidak dapat mengubah warna grup"
@@ -7005,6 +7054,9 @@ msgstr "Tidak bisa mengirim balasan"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Gagal memublikasikan penggunaan di papan peringkat. Kami akan mencoba lagi secara otomatis."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Tidak dapat menidurkan workspace"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Tidak dapat menjangkau {vendor}. Periksa koneksi internet Anda, lalu coba lagi."
 
@@ -7052,6 +7104,9 @@ msgstr "Tidak bisa memulai ulang layanan host"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Tidak dapat memulai ulang workspace: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Tidak dapat memulai ulang workspace"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Tidak dapat memulihkan \"{projectName}\""
@@ -8157,6 +8212,12 @@ msgstr "Developer"
 msgid "Development build"
 msgstr "Build pengembangan"
 
+msgid "Device offline"
+msgstr "Perangkat luring"
+
+msgid "Device timeout"
+msgstr "Waktu respons perangkat habis"
+
 msgid "Device: {selectedLabel}"
 msgstr "Perangkat: {selectedLabel}"
 
@@ -9002,6 +9063,9 @@ msgstr "Environment tidak ditemukan"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Penyiapan environment, tes flaky, dan urusan kredensial — mode kegagalan membosankan yang mematikan run tanpa pengawasan pada 2025 — sebagian besar diselesaikan lewat rekayasa, bukan lewat model."
 
+msgid "Environment unavailable"
+msgstr "Lingkungan tidak tersedia"
+
 msgid "Environment Variables"
 msgstr "Variabel Environment"
 
@@ -9139,6 +9203,9 @@ msgstr "Semua fitur Ultra ditambah GB-jam cloud khusus, SSO & SAML, provisioning
 
 msgid "Everything moved."
 msgstr "Semuanya sudah dipindahkan."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Semua yang berjalan di dalamnya akan berhenti. File dan perubahan yang belum di-commit tetap disimpan. Workspace bangun saat Anda membukanya."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Semua yang kami bangun di atas primitif — orisinal Paradev, suite"
@@ -10122,6 +10189,9 @@ msgstr "Tautan folder"
 msgid "Folder view"
 msgstr "Tampilan folder"
 
+msgid "Folders can't be opened here."
+msgstr "Folder tidak dapat dibuka di sini."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Folder yang di-checkout ke worktree baru, satu per baris, relatif terhadap root repo. File di root selalu disertakan. Kosong berarti checkout semuanya."
 
@@ -10323,6 +10393,9 @@ msgstr "Pertanyaan<0/>yang sering diajukan"
 
 msgid "From"
 msgstr "Dari"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Dari {baseBranch}: apa yang ingin Anda lakukan?"
 
 msgid "from {parentName}"
 msgstr "dari {parentName}"
@@ -12932,6 +13005,9 @@ msgstr "Rendah"
 msgid "Low severity"
 msgstr "Tingkat keparahan rendah"
 
+msgid "Machine"
+msgstr "Mesin"
+
 msgid "Machine resources"
 msgstr "Sumber daya mesin"
 
@@ -13625,6 +13701,10 @@ msgstr "Mengembalikannya ke Belum dikerjakan"
 msgid "Moving {name} to {destination}"
 msgstr "Memindahkan {name} ke {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Sedang memindahkan sesi chat"
+
 msgid "Moving its terminals…"
 msgstr "Memindahkan terminalnya…"
 
@@ -13633,6 +13713,10 @@ msgstr "Memindahkan chat ini ke sini"
 
 msgid "Moving this workspace…"
 msgstr "Memindahkan workspace ini…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Sedang memindahkan workspace"
 
 msgid "Multi-select"
 msgstr "Pilih banyak"
@@ -14249,9 +14333,6 @@ msgstr "Emoji tidak ditemukan"
 msgid "No environment variables yet"
 msgstr "Belum ada variabel environment"
 
-msgid "No environments available"
-msgstr "Tidak ada environment yang tersedia"
-
 msgid "No environments found."
 msgstr "Environment tidak ditemukan."
 
@@ -14323,6 +14404,9 @@ msgstr "Tidak ada ikon yang cocok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Tidak ada agen terpasang yang bisa dibuka sebagai chat"
+
+msgid "No instructions"
+msgstr "Tanpa instruksi"
 
 msgid "No Internet Connection"
 msgstr "Tidak Ada Koneksi Internet"
@@ -14930,8 +15014,8 @@ msgstr "Tidak ada apa-apa di sini."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Belum ada yang dipasang. Mulai agen nanti atau tulis skrip pemasangan."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Tidak ada yang berjalan. Arsipkan dan buat yang baru."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Tidak ada yang berjalan. Coba lagi, atau arsipkan."
 
 msgid "Nothing lives at {pathname}."
 msgstr "Tidak ada apa pun di {pathname}."
@@ -17431,9 +17515,15 @@ msgstr "Melakukan push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Jadwalkan pekerjaan berulang berdasarkan waktu atau picu lewat event. Agen berjalan sendiri dan hasilnya mendarat di sebuah workspace untuk Anda tinjau."
 
+msgid "Put to sleep"
+msgstr "Tidurkan"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Workspace ditidurkan"
+
+msgid "Put workspace to sleep?"
+msgstr "Tidurkan workspace?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17736,6 +17826,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Aktivitas workspace dibaca"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Pemindahan workspace dibaca"
+
 msgid "Read your browsing history"
 msgstr "Membaca histori penjelajahan Anda"
 
@@ -17798,6 +17892,10 @@ msgstr "Sedang membaca workspace"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Sedang membaca aktivitas workspace"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Sedang membaca pemindahan workspace"
 
 msgid "Reading your local usage…"
 msgstr "Membaca penggunaan lokal Anda…"
@@ -19238,6 +19336,9 @@ msgstr "Menjalankan agen coding secara paralel"
 msgid "Running now"
 msgstr "Berjalan sekarang"
 
+msgid "Running tasks"
+msgstr "Tugas yang berjalan"
+
 msgid "Running…"
 msgstr "Berjalan…"
 
@@ -19318,6 +19419,9 @@ msgstr "Simpan sebagai tampilan"
 
 msgid "Save checkpoint"
 msgstr "Simpan checkpoint"
+
+msgid "Save edit"
+msgstr "Simpan edit"
 
 msgid "Save edits"
 msgstr "Simpan suntingan"
@@ -19876,6 +19980,9 @@ msgstr "Pilih sebuah organisasi"
 msgid "Select at least one repository"
 msgstr "Pilih setidaknya satu repositori"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Pilih paling banyak {MAX_ENVIRONMENT_REPOSITORIES} repositori"
+
 msgid "Select base branch…"
 msgstr "Pilih branch dasar…"
 
@@ -19956,6 +20063,9 @@ msgstr "Pilih tim"
 
 msgid "Select terminal script directory"
 msgstr "Pilih direktori skrip terminal"
+
+msgid "Select text"
+msgstr "Pilih teks"
 
 msgid "Select worktree location"
 msgstr "Pilih lokasi worktree"
@@ -21415,8 +21525,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sesi chat dimulai"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Pemindahan sesi chat dimulai"
+
 msgid "Started it"
 msgstr "Memulainya"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Pemindahan workspace dimulai"
 
 msgid "starting"
 msgstr "memulai"
@@ -22281,6 +22399,9 @@ msgstr "organisasi aktif"
 msgid "The address is unreachable"
 msgstr "Alamatnya tidak bisa dijangkau"
 
+msgid "The agent already has this message."
+msgstr "Agen sudah menerima pesan ini."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agen mengklik dan mengetik di panel yang sama untuk menguji perubahan. Anda bisa melihatnya."
 
@@ -22316,6 +22437,9 @@ msgstr "Agen memakai skill dan tool-nya. Issue-nya masuk ke Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Agen yang memantau halaman membaca setiap komentar. Agen memperbarui halaman dan membalas di utas."
+
+msgid "The agent will not get them."
+msgstr "Agen tidak akan menerimanya."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Aplikasi berada di {appVersion} tetapi terhubung ke layanan host yang dimulai oleh hal lain, kemungkinan CLI lama atau build Paradev lain. Memulai ulang akan menggantinya dengan salinan dari aplikasi ini."
@@ -22358,6 +22482,9 @@ msgstr "Chat tetap seperti adanya. File yang diedit sejak giliran ini, oleh siap
 
 msgid "the cloud"
 msgstr "cloud"
+
+msgid "The cloud machine could not be created."
+msgstr "Mesin cloud tidak dapat dibuat."
 
 msgid "The cloud workspace could not start"
 msgstr "Workspace cloud tidak dapat dijalankan"
@@ -22570,6 +22697,15 @@ msgstr "Layanan host lokal tidak berjalan, jadi tidak ada yang bisa melayani wor
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Layanan host lokal baru saja aktif. Menyambungkan kembali sekarang."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Mesin kehabisan memori dan berhenti merespons."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Mesin kehabisan memori dan berhenti merespons. Ukuran yang lebih besar memulai ulang mesin dengan memori lebih banyak."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Mesin sudah berjalan, tetapi workspace tidak merespons tepat waktu."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Mayoritas PR agen yang di-merge hanya perlu direview, tanpa suntingan manusia."
 
@@ -22653,6 +22789,9 @@ msgstr "Aplikasi GitHub Paradev hanya dapat melihat 1 repositori."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Aplikasi GitHub Paradev belum dapat melihat repositori apa pun."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Aplikasi GitHub Paradev tidak dapat membaca repositori Anda."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Paradev untuk {organization} berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."
@@ -22802,6 +22941,9 @@ msgstr "Workspace mungkin tetap dibuat. Layar ini akan membukanya jika muncul."
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Workspace dimulai saat sedang disimpan. Coba lagi."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Workspace tetap tidur dan akan bangun dengan ukuran baru. File dan perubahan yang belum di-commit tetap disimpan."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Ruang kerja yang disematkan untuk otomatisasi ini sudah tidak ada di host-nya. Sematkan ruang kerja lain di pengaturan otomatisasi."
@@ -24737,6 +24879,9 @@ msgstr "Tunggu hingga batas direset, atau ganti akun"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Tunggu setup workspace sebelum menjalankan agen"
+
+msgid "Wait until the chat has loaded."
+msgstr "Tunggu hingga obrolan selesai dimuat."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
