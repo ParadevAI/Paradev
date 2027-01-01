@@ -1,0 +1,1 @@
+export { useHasPanelRoom } from "./useHasPanelRoom";

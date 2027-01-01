@@ -149,6 +149,17 @@ while :; do
 done
 `;
 
+// Redraws as Claude Code does: Node emits `resize` only when the size it reads
+// after the signal differs from the last one.
+const SIZED_TUI_SCRIPT = String.raw`
+process.stdout.on("resize", () => {
+  const { rows, columns } = process.stdout;
+  process.stdout.write("\x1b[2J\x1b[HDRAWN " + rows + "x" + columns + "\r\n");
+});
+setInterval(() => {}, 1000);
+process.stdout.write("READY-SIZED\r\n");
+`;
+
 // Echo-free line reader that reports focus escapes. Focus sequences arrive
 // with no newline, so they surface glued to the front of the next input
 // line — the pattern match catches them there. `$1 = on` enables mode 1004.
@@ -505,6 +516,7 @@ before(async () => {
 	fs.writeFileSync(path.join(TEST_HOME, "tui.sh"), TUI_SCRIPT);
 	fs.writeFileSync(path.join(TEST_HOME, "focus.sh"), FOCUS_SCRIPT);
 	fs.writeFileSync(path.join(TEST_HOME, "size.sh"), SIZE_SCRIPT);
+	fs.writeFileSync(path.join(TEST_HOME, "sized-tui.cjs"), SIZED_TUI_SCRIPT);
 
 	server = new Server({
 		socketPath: SOCK,
@@ -938,6 +950,140 @@ test(
 		} finally {
 			await renderer.disconnect().catch(() => {});
 			renderer.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
+	},
+);
+
+test(
+	"redraw: rows that change and come straight back still redraw",
+	{ timeout: 20_000 },
+	async () => {
+		const terminalId = `seq-redraw-${randomUUID().slice(0, 8)}`;
+		const script = path.join(TEST_HOME, "sized-tui.cjs");
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: 120,
+			rows: 30,
+			initialCommand: `ELECTRON_RUN_AS_NODE=1 exec '${process.execPath}' '${script}'`,
+		});
+		if ("error" in session) assert.fail(session.error);
+		const client = new SeqRenderer({ cols: 120, rows: 30 });
+		try {
+			await client.connect(terminalId);
+			await client.waitVisible("READY-SIZED");
+			await quiesce(client);
+
+			client.sendResize(120, 25);
+			client.sendResize(120, 30);
+			client.sendResize(120, 30);
+			await client.waitVisible("DRAWN 30x120", 4_000);
+		} finally {
+			await client.disconnect().catch(() => {});
+			client.dispose();
+			await disposeSessionAndWait(terminalId, db).catch(() => {});
+		}
+	},
+);
+
+for (const [start, steps] of [
+	[25, [30, 25, 30]],
+	[30, [29, 25, 29]],
+] as const) {
+	test(
+		`redraw: ${start}→${steps.join("→")} rows in a burst redraws the last size`,
+		{ timeout: 20_000 },
+		async () => {
+			const terminalId = `seq-burst-${randomUUID().slice(0, 8)}`;
+			const script = path.join(TEST_HOME, "sized-tui.cjs");
+			const session = await createTerminalSessionInternal({
+				terminalId,
+				workspaceId,
+				db,
+				listed: true,
+				cols: 120,
+				rows: start,
+				initialCommand: `ELECTRON_RUN_AS_NODE=1 exec '${process.execPath}' '${script}'`,
+			});
+			if ("error" in session) assert.fail(session.error);
+			const client = new SeqRenderer({ cols: 120, rows: start });
+			try {
+				await client.connect(terminalId);
+				await client.waitVisible("READY-SIZED");
+				await quiesce(client);
+
+				const [first, brief, last] = steps;
+				client.sendResize(120, first);
+				await client.waitVisible(`DRAWN ${first}x120`, 4_000);
+				client.term.reset();
+				client.sendResize(120, brief);
+				client.sendResize(120, last);
+				await client.waitVisible(`DRAWN ${last}x120`, 4_000);
+			} finally {
+				await client.disconnect().catch(() => {});
+				client.dispose();
+				await disposeSessionAndWait(terminalId, db).catch(() => {});
+			}
+		},
+	);
+}
+
+test(
+	"redraw: a size wobble keeps the output above a long zsh prompt",
+	{ timeout: 20_000, skip: !fs.existsSync("/bin/zsh") },
+	async () => {
+		const terminalId = `seq-zsh-${randomUUID().slice(0, 8)}`;
+		const session = await createTerminalSessionInternal({
+			terminalId,
+			workspaceId,
+			db,
+			listed: true,
+			cols: 145,
+			rows: 56,
+			initialCommand: "PS1='zsh%% ' exec /bin/zsh -f",
+		});
+		if ("error" in session) assert.fail(session.error);
+		const client = new SeqRenderer({ cols: 145, rows: 56 });
+		const resize = (cols: number, rows: number) => {
+			client.term.resize(cols, rows);
+			client.sendResize(cols, rows);
+		};
+		const lines = Array.from({ length: 80 }, (_, i) => `LINE-${100 + i}-END`);
+		try {
+			await client.connect(terminalId);
+			await client.waitVisible("zsh% ");
+			client.sendInput("for i in {100..179}; do echo LINE-$i-END; done\r");
+			await client.waitVisible("LINE-179-END");
+			// Three rows at 145 columns, four at 144.
+			client.sendInput("x".repeat(429));
+			await quiesce(client);
+
+			for (let i = 0; i < 5; i++) {
+				resize(186, 56);
+				await sleep(45);
+				resize(145, 56);
+				await sleep(150);
+				resize(145, 40);
+				resize(145, 56);
+				await sleep(150);
+			}
+			await quiesce(client);
+
+			const buffer = client.term.buffer.active;
+			const text = Array.from(
+				{ length: buffer.length },
+				(_, y) => buffer.getLine(y)?.translateToString(true) ?? "",
+			);
+			assert.deepEqual(
+				lines.filter((line) => !text.includes(line)),
+				[],
+			);
+		} finally {
+			await client.disconnect().catch(() => {});
+			client.dispose();
 			await disposeSessionAndWait(terminalId, db).catch(() => {});
 		}
 	},

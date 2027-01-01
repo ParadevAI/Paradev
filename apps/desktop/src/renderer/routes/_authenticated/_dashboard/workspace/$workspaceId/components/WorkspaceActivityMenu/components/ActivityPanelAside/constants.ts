@@ -1,0 +1,8 @@
+import {
+	PANEL_CONTENT_GAP_PX,
+	PANEL_EDGE_GAP_PX,
+	PANEL_WIDTH_PX,
+} from "../../constants";
+
+export const INSET_PX =
+	PANEL_WIDTH_PX + PANEL_EDGE_GAP_PX + PANEL_CONTENT_GAP_PX;

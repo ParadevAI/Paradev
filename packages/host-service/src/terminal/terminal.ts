@@ -363,8 +363,8 @@ const CATCHUP_RING_CAP_BYTES = 2 * 1024 * 1024;
  * repaint nudge anyway.
  */
 const REPAINT_NUDGE_FALLBACK_MS = 2_000;
-/** Gap between the nudge's shrink and restore resizes. */
-const REPAINT_NUDGE_RESTORE_MS = 60;
+/** How long the PTY keeps a brief size, so the program can see it. */
+const BRIEF_SIZE_MS = 60;
 // Dim separator delivered ahead of a respawned shell's output so users can
 // tell restored scrollback from the fresh session (cf. VS Code's "History
 // restored" line).
@@ -699,6 +699,15 @@ interface TerminalSession {
 	pendingRepaintNudge: ReturnType<typeof setTimeout> | null;
 	/** Bumped on every client resize; guards the nudge's delayed restore. */
 	resizeGeneration: number;
+	/** Rows the PTY has. Differs from `rows` while a brief size is held. */
+	ptyRows: number;
+	/** Set while the PTY's rows are newer than BRIEF_SIZE_MS. */
+	recentRowsChange: {
+		/** Rows the program may have read before this change. */
+		seen: ReadonlySet<number>;
+		heldRows: number | null;
+		timer: ReturnType<typeof setTimeout>;
+	} | null;
 	/**
 	 * Stream position of the last PTY resize. A resize is a sync boundary:
 	 * bytes before and after it were laid out for different widths, so a
@@ -1776,7 +1785,43 @@ function nudgeRepaint(session: TerminalSession) {
 		if (!isCurrentLiveSession(session)) return;
 		if (session.resizeGeneration !== generation) return;
 		session.pty.resize(cols, rows);
-	}, REPAINT_NUDGE_RESTORE_MS);
+	}, BRIEF_SIZE_MS);
+}
+
+/**
+ * Resize the PTY, but hold rows that come back at once until the program can see
+ * that they changed. A program that sees no change does not redraw, and a client
+ * that shrank has already dropped its bottom rows. The columns are never held:
+ * a shell that redraws a wrapped prompt for a width the client does not have
+ * erases the output above it.
+ */
+function resizePty(session: TerminalSession, cols: number, rows: number) {
+	const recent = session.recentRowsChange;
+	if (recent && rows !== session.ptyRows && recent.seen.has(rows)) {
+		recent.heldRows = rows;
+		session.pty.resize(cols, session.ptyRows);
+		return;
+	}
+	if (rows !== session.ptyRows) {
+		if (recent) clearTimeout(recent.timer);
+		const timer = setTimeout(() => {
+			const heldRows = session.recentRowsChange?.heldRows ?? null;
+			session.recentRowsChange = null;
+			if (!isCurrentLiveSession(session)) return;
+			if (session.rows === session.ptyRows) {
+				if (heldRows === null) return;
+				resizePty(session, session.cols, heldRows);
+			}
+			resizePty(session, session.cols, session.rows);
+		}, BRIEF_SIZE_MS);
+		session.recentRowsChange = {
+			seen: new Set(recent?.seen).add(session.ptyRows),
+			heldRows: null,
+			timer,
+		};
+		session.ptyRows = rows;
+	}
+	session.pty.resize(cols, rows);
 }
 
 /** False once the session exited or was disposed/replaced in the map —
@@ -1845,7 +1890,7 @@ function applyEffectiveDims(
 		}
 	}
 	session.resizeGeneration += 1;
-	session.pty.resize(next.cols, next.rows);
+	resizePty(session, next.cols, next.rows);
 	session.modeTracker.resize(next.cols, next.rows);
 	session.cols = next.cols;
 	session.rows = next.rows;
@@ -3627,6 +3672,8 @@ async function createTerminalSessionUnlocked({
 		retainedStartSeq: 0,
 		pendingRepaintNudge: null,
 		resizeGeneration: 0,
+		ptyRows: rows,
+		recentRowsChange: null,
 		lastResizeSeq: -1,
 		focusedSockets: new Set(),
 		clientDims: new Map(),
