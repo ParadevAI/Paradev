@@ -9,7 +9,7 @@ import { Alert, Linking } from "react-native";
  * whether the URL opened.
  */
 export async function openUrl(url: string): Promise<boolean> {
-	if (hasProtocol(url, EXTERNAL_PROTOCOLS)) {
+	if (isExternalUrl(url)) {
 		try {
 			await Linking.openURL(url);
 			return true;
@@ -19,16 +19,11 @@ export async function openUrl(url: string): Promise<boolean> {
 	return false;
 }
 
-const WEB_PROTOCOLS = ["http:", "https:"];
-const EXTERNAL_PROTOCOLS = [...WEB_PROTOCOLS, "mailto:", "tel:"];
+const EXTERNAL_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 
-export function isWebUrl(url: string): boolean {
-	return hasProtocol(url, WEB_PROTOCOLS);
-}
-
-function hasProtocol(url: string, protocols: string[]): boolean {
+function isExternalUrl(url: string): boolean {
 	try {
-		return protocols.includes(new URL(url).protocol);
+		return EXTERNAL_PROTOCOLS.includes(new URL(url).protocol);
 	} catch {
 		return false;
 	}

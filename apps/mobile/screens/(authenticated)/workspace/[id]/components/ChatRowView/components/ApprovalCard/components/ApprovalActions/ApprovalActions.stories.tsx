@@ -18,7 +18,6 @@ const meta = {
 	args: {
 		approval: MIGRATION_APPROVAL,
 		command: false,
-		linkOpenable: false,
 		onDecide: action("decide"),
 		sending: false,
 	},
@@ -55,6 +54,14 @@ export const Link: Story = {
 			...MIGRATION_APPROVAL,
 			link: { url: "https://linear.app/oauth/authorize" },
 		},
-		linkOpenable: true,
+	},
+};
+
+export const UnopenableLink: Story = {
+	args: {
+		approval: {
+			...MIGRATION_APPROVAL,
+			link: { url: "file:///workspace/report.html" },
+		},
 	},
 };
