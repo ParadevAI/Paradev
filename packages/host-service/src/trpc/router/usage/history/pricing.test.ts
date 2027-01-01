@@ -52,11 +52,13 @@ describe("matchModelRate", () => {
 		const long = matchModelRate("grok", "grok-5-beta", 256_000);
 		expect(standard).toMatchObject({
 			inputPerM: 1,
+			cacheReadPerM: 0.1,
 			outputPerM: 3,
 			approximate: false,
 		});
 		expect(long).toMatchObject({
 			inputPerM: 2,
+			cacheReadPerM: 0.2,
 			outputPerM: 6,
 			approximate: false,
 		});

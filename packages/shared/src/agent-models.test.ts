@@ -851,7 +851,7 @@ describe("resolveLaunchSelection", () => {
 		]);
 	});
 
-	it("uses the Grok account's models when the CLI reports them", () => {
+	it("launches Grok 4.7 when the account has no Grok 5 Beta access", () => {
 		expect(getAgentModelListing("grok")).toEqual({
 			via: "acp",
 			args: ["agent", "stdio"],
@@ -874,6 +874,23 @@ describe("resolveLaunchSelection", () => {
 			"high",
 			"xhigh",
 		]);
+	});
+
+	it("offers Grok 5 Beta max only when the runtime lists it", () => {
+		const saved = { model: "grok-5-beta", effort: "max" };
+		const offline = resolveLaunchSelection({ presetId: "grok", saved });
+		expect(offline.launchEffort).toBe("high");
+		const beta = {
+			id: saved.model,
+			label: "Grok 5 Beta",
+			efforts: [{ id: "max", label: "Max" }],
+		};
+		const reported = resolveLaunchSelection({
+			presetId: "grok",
+			saved,
+			catalog: { availability: "reported", models: [beta] },
+		});
+		expect(reported.launchEffort).toBe("max");
 	});
 
 	it("drops xHigh when switching from Grok 4.6 to 4.5", () => {

@@ -21,10 +21,13 @@ test("a Grok chat never falls back to an auto-approving terminal", async () => {
 	).rejects.toThrow(updateRequired);
 });
 
-test("a host predating sessions.capabilities cannot silently drop a Grok pick", async () => {
+test.each([
+	["chat", true],
+	["terminal", false],
+] as const)("a host without sessions.capabilities cannot drop a Grok %s pick", async (_, chat) => {
 	await expect(
 		hostAgentLaunch(
-			{ ...grok, chat: false },
+			{ ...grok, chat },
 			async () => {
 				throw new Error('No procedure found on path "sessions.capabilities"');
 			},

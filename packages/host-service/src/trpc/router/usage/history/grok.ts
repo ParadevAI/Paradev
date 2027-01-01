@@ -9,13 +9,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import type { UsageLogEntry } from "./parse";
-import {
-	entryTimestamp,
-	forEachLine,
-	MAX_LINE_LENGTH,
-	num,
-	toSessionLabel,
-} from "./parse";
+import { entryTimestamp, forEachLine, num, toSessionLabel } from "./parse";
 
 export function grokHomes(): string[] {
 	const homes = new Set<string>([join(homedir(), ".grok")]);
@@ -43,6 +37,8 @@ interface GrokSessionMeta {
 }
 
 const MAX_SESSION_FILES = 4096;
+const MAX_METADATA_BYTES = 32 * 1024 * 1024;
+const MAX_USAGE_FILE_BYTES = 64 * 1024 * 1024;
 
 /**
  * Indexes `<home>/sessions/<encoded-cwd>/<sid>` by sid. Only summary.json is
@@ -155,6 +151,7 @@ async function collectLegacyEntries(
 }
 
 interface GrokUsage {
+	modelCalls?: number;
 	inputTokens?: number;
 	outputTokens?: number;
 	cachedReadTokens?: number;
@@ -209,12 +206,12 @@ async function* sessionDirectories(home: string) {
 async function readSessionFile<T>(
 	path: string,
 	parse: (raw: string) => T,
-	cutoffMs = 0,
+	{ cutoffMs = 0, maxBytes = MAX_METADATA_BYTES } = {},
 ) {
 	try {
 		const file = await stat(path);
 		if (!file.isFile() || file.mtimeMs < cutoffMs || !file.size) return;
-		if (file.size > MAX_LINE_LENGTH) {
+		if (file.size > maxBytes) {
 			console.warn("[usage] Skipping oversized Grok file", path);
 			return;
 		}
@@ -269,7 +266,7 @@ export async function collectGrokEntries(
 		const file = await readSessionFile<GrokUsageFile>(
 			join(dir, "usage.json"),
 			JSON.parse,
-			cutoffMs,
+			{ cutoffMs, maxBytes: MAX_USAGE_FILE_BYTES },
 		);
 		if (!file || !Array.isArray(file.value?.turns)) continue;
 		remaining--;
@@ -315,6 +312,7 @@ export async function collectGrokEntries(
 					agent: "grok",
 					sessionId,
 					model: modelId,
+					modelCalls: num(usage.modelCalls) || num(turn.modelCalls),
 					cwd: typeof cwd === "string" ? cwd : null,
 					timestampMs,
 					uncachedInput: inputIncludesCache

@@ -106,9 +106,10 @@ const CODEX_RATES: Record<string, ModelRate> = {
 const GROK_RATES: Record<string, ModelRate> = {
 	"grok-5-beta": {
 		inputPerM: 1,
+		cacheReadPerM: 0.1,
 		outputPerM: 3,
 		longContextThreshold: 256_000 - 1,
-		longContext: { inputPerM: 2, outputPerM: 6 },
+		longContext: { inputPerM: 2, cacheReadPerM: 0.2, outputPerM: 6 },
 	},
 	"grok-4.7": {
 		inputPerM: 2,
@@ -216,7 +217,7 @@ function cheapestRate(agent: UsageAgent): ModelRate {
 }
 
 export interface MatchedRate extends ModelRate {
-	/** True when the model wasn't in the table and got the cheapest fallback. */
+	/** A fallback model rate or a context tier inferred from multiple calls. */
 	approximate: boolean;
 }
 
@@ -224,6 +225,7 @@ export function matchModelRate(
 	agent: UsageAgent,
 	model: string,
 	promptTokens = 0,
+	modelCalls = 1,
 ): MatchedRate {
 	const rates = RATES_BY_AGENT[agent];
 	const normalized = model.toLowerCase();
@@ -247,12 +249,11 @@ export function matchModelRate(
 		}
 	}
 	if (best) {
-		const rate =
-			promptTokens > (best.rate.longContextThreshold ?? 200_000) &&
-			best.rate.longContext
-				? best.rate.longContext
-				: best.rate;
-		return { ...rate, approximate: false };
+		const { longContext, longContextThreshold = 200_000 } = best.rate;
+		if (longContext && promptTokens > longContextThreshold) {
+			return { ...longContext, approximate: modelCalls > 1 };
+		}
+		return { ...best.rate, approximate: false };
 	}
 	return {
 		...(UNKNOWN_MODEL_RATES[agent] ?? cheapestRate(agent)),

@@ -129,6 +129,12 @@ or set a model or effort when launching a terminal.
 When a terminal agent supports model overrides, the host passes well-formed
 model IDs to the agent for validation, including IDs outside the bundled list.
 
+Replace the description of effort validation under **Agent effort levels**.
+
+The host checks the format of the effort ID. For a terminal launch, it also
+checks that the agent supports an effort override. Grok decides whether the
+selected model accepts the requested level.
+
 | Agent | Supported levels |
 | --- | --- |
 | Grok | `low`, `medium`, `high` with `grok-4.5`, `grok-4.6`, `grok-4.7`, or `grok-5-beta`, plus `xhigh` with `grok-4.6` and `grok-4.7` |

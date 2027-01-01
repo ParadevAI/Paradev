@@ -9,6 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { collectGrokEntries } from "./grok";
+import { groupEntriesByDay } from "./leaderboard-days";
 import type { UsageLogEntry } from "./parse";
 
 const home = mkdtempSync(join(tmpdir(), "grok-usage-"));
@@ -53,6 +54,34 @@ function writeFixture({
 }
 
 describe("collectGrokEntries", () => {
+	test("marks a long-context price inferred from multiple calls as approximate", async () => {
+		const root = join(home, "multi-call");
+		const dir = join(root, "agent-host", "sessions", "long");
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(
+			join(dir, "usage.json"),
+			JSON.stringify({
+				turns: [
+					{
+						modelCalls: 3,
+						modelUsage: {
+							"grok-4.7": { inputTokens: 210_000, modelCalls: 2 },
+							"grok-5-beta": { inputTokens: 260_000, modelCalls: 1 },
+						},
+					},
+				],
+			}),
+		);
+		const out: UsageLogEntry[] = [];
+		await collectGrokEntries(root, 0, out);
+		expect(groupEntriesByDay(out)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ model: "grok-4.7", approximate: true }),
+				expect.objectContaining({ model: "grok-5-beta", approximate: false }),
+			]),
+		);
+	});
+
 	test("uses turn totals to split cached input when models omit their totals", async () => {
 		const root = join(home, "turn-cache");
 		const dir = join(root, "agent-host", "sessions", "cached");
