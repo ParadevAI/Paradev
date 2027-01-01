@@ -229,13 +229,29 @@ function turnModels(
 	turn: GrokTurn,
 	sessionModel: string,
 ): [string, GrokUsage][] {
-	const models = Object.entries(turn.modelUsage ?? {}).filter(
-		([id, usage]) => id.trim() && usage,
-	);
-	if (models.length) return models;
 	const primary =
 		typeof turn.primaryModelId === "string" ? turn.primaryModelId.trim() : "";
-	return [[primary || sessionModel, turn]];
+	const models = Object.entries(turn.modelUsage ?? {}).filter(
+		([id, usage]) => id.trim() && usage && typeof usage === "object",
+	);
+	if (!models.length) return [[primary || sessionModel, turn]];
+
+	const aggregate: GrokUsage = { ...turn };
+	let incomplete = false;
+	for (const field of [
+		"inputTokens",
+		"outputTokens",
+		"cachedReadTokens",
+		"cacheCreationTokens",
+		"reasoningTokens",
+	] as const) {
+		const sum = models.reduce((n, [, usage]) => n + num(usage[field]), 0);
+		if (!num(turn[field])) aggregate[field] = sum;
+		else if (num(turn[field]) !== sum) incomplete = true;
+	}
+	if (!incomplete) return models;
+	const onlyModel = models.length === 1 ? models[0]?.[0] : undefined;
+	return [[primary || onlyModel || sessionModel, aggregate]];
 }
 
 export async function collectGrokEntries(
@@ -276,16 +292,25 @@ export async function collectGrokEntries(
 			if (timestampMs < cutoffMs) continue;
 			const key = turn.turnId || (turn.turnNumber ?? index + 1);
 			if (seen.has(key)) continue;
-			for (const [modelId, usage] of turnModels(
-				turn,
-				model?.value || "unknown",
-			)) {
+			const models = turnModels(turn, model?.value || "unknown");
+			const turnTotal = num(turn.totalTokens);
+			const turnIncludesCache =
+				turnTotal > 0 &&
+				turnTotal ===
+					models.reduce(
+						(sum, [, usage]) =>
+							sum + num(usage.inputTokens) + num(usage.outputTokens),
+						0,
+					);
+			for (const [modelId, usage] of models) {
 				const input = num(usage.inputTokens);
 				const output = num(usage.outputTokens);
 				const cached = num(usage.cachedReadTokens);
 				const created = num(usage.cacheCreationTokens);
 				if (input + output + cached + created === 0) continue;
-				const inputIncludesCache = num(usage.totalTokens) === input + output;
+				const inputIncludesCache = num(usage.totalTokens)
+					? num(usage.totalTokens) === input + output
+					: turnIncludesCache;
 				out.push({
 					agent: "grok",
 					sessionId,

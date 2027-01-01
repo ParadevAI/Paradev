@@ -53,6 +53,87 @@ function writeFixture({
 }
 
 describe("collectGrokEntries", () => {
+	test("uses turn totals to split cached input when models omit their totals", async () => {
+		const root = join(home, "turn-cache");
+		const dir = join(root, "agent-host", "sessions", "cached");
+		mkdirSync(dir, { recursive: true });
+		const usage = { inputTokens: 100, cachedReadTokens: 60, outputTokens: 40 };
+		writeFileSync(
+			join(dir, "usage.json"),
+			JSON.stringify({
+				turns: [
+					{ ...usage, totalTokens: 140, modelUsage: { "grok-5-beta": usage } },
+					{
+						...usage,
+						cacheCreationTokens: 5,
+						totalTokens: 140,
+						modelUsage: {
+							"grok-5-beta": {
+								inputTokens: 70,
+								cachedReadTokens: 50,
+								outputTokens: 25,
+							},
+							"grok-4.6": {
+								inputTokens: 30,
+								cachedReadTokens: 10,
+								cacheCreationTokens: 5,
+								outputTokens: 15,
+							},
+						},
+					},
+					{ ...usage, totalTokens: 200, modelUsage: { "grok-5-beta": usage } },
+				],
+			}),
+		);
+		const out: UsageLogEntry[] = [];
+		await collectGrokEntries(root, 0, out);
+		expect(
+			out.map(({ model, uncachedInput, cachedInput, cacheWrite5m, output }) => [
+				model,
+				uncachedInput,
+				cachedInput,
+				cacheWrite5m,
+				output,
+			]),
+		).toEqual([
+			["grok-5-beta", 40, 60, 0, 40],
+			["grok-5-beta", 20, 50, 0, 25],
+			["grok-4.6", 15, 10, 5, 15],
+			["grok-5-beta", 100, 60, 0, 40],
+		]);
+	});
+
+	test("keeps the turn's cache when the model breakdown is incomplete", async () => {
+		const root = join(home, "missing-cache");
+		const dir = join(root, "agent-host", "sessions", "partial");
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(
+			join(dir, "usage.json"),
+			JSON.stringify({
+				turns: [
+					{
+						inputTokens: 100,
+						cachedReadTokens: 60,
+						outputTokens: 40,
+						totalTokens: 140,
+						modelUsage: {
+							"grok-5-beta": { inputTokens: 100, outputTokens: 40 },
+						},
+					},
+				],
+			}),
+		);
+		const out: UsageLogEntry[] = [];
+		await collectGrokEntries(root, 0, out);
+		expect(out).toHaveLength(1);
+		expect(out[0]).toMatchObject({
+			model: "grok-5-beta",
+			uncachedInput: 40,
+			cachedInput: 60,
+			output: 40,
+		});
+	});
+
 	test("only recent usage files count toward the session limit across hosts", async () => {
 		const root = join(home, "expired");
 		const expired = join(root, "agent-host", "sessions", "old");
