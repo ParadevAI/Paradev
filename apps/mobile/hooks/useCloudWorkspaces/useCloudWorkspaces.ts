@@ -14,6 +14,7 @@ import {
 	usePendingCloudCreatesStore,
 	withPendingCloudCreates,
 } from "./stores/pendingCloudCreatesStore";
+import { useSandboxWakesStore } from "./stores/sandboxWakesStore";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
@@ -115,6 +116,18 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		for (const row of rows)
 			if (pendingRowDone(byId[row.id], true)) put(row.id, { row: null });
 	}, [rows, created]);
+
+	const woken = useSandboxWakesStore((state) =>
+		Object.keys(state.byId)
+			.filter((id) => state.byId[id] === "answered")
+			.join(),
+	);
+	useEffect(() => {
+		if (!rows || !woken) return;
+		const { byId, end } = useSandboxWakesStore.getState();
+		for (const row of rows)
+			if (byId[row.id] === "answered" && row.status !== "asleep") end(row.id);
+	}, [rows, woken]);
 
 	return {
 		workspaces: query.data ?? NO_ROWS,

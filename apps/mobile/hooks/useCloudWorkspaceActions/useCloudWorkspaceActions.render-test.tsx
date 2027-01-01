@@ -5,7 +5,10 @@ import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 registerDom();
 afterAll(unregisterDom);
 
-const answer = Promise.withResolvers<{ restarted: boolean }>();
+const answer = Promise.withResolvers<{
+	running: boolean;
+	restarted: boolean;
+}>();
 mockNative({
 	"@/hooks/useArchivedCloudWorkspaces": {
 		getArchivedCloudWorkspacesQueryKey: () => ["archived"],
@@ -62,12 +65,14 @@ test("a low-memory report from before a resize no longer counts, a new one does"
 
 	let resize: Promise<unknown> = Promise.resolve();
 	act(() => {
-		resize = result.current.resize("box", "medium");
+		resize = result.current.resize("box", "medium", {
+			asleep: false,
+		});
 	});
 	seen.push(result.current.outOfMemory);
 
 	await act(async () => {
-		answer.resolve({ restarted: false });
+		answer.resolve({ running: true, restarted: false });
 		await resize;
 	});
 	// The hub refreshes the time of a report it already holds.
