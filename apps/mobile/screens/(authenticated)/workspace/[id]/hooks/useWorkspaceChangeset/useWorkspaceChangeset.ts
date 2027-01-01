@@ -35,10 +35,6 @@ export interface WorkspaceChangesetResult {
 const CHANGESET_STALE_MS = 15_000;
 const CHANGESET_REFETCH_MS = 30_000;
 
-export function getWorkspaceChangesetQueryKey(workspaceId: string | null) {
-	return ["workspace-changeset", workspaceId] as const;
-}
-
 /**
  * The workspace's working-tree changeset: one row per path (last write wins
  * across against-base → staged → unstaged), tagged with the source category
@@ -46,14 +42,14 @@ export function getWorkspaceChangesetQueryKey(workspaceId: string | null) {
  */
 export function useWorkspaceChangeset(
 	workspaceId: string | null,
+	{ staleTime = CHANGESET_STALE_MS }: { staleTime?: number } = {},
 ): WorkspaceChangesetResult {
 	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(workspaceId);
 
 	const query = useQuery({
-		queryKey: getWorkspaceChangesetQueryKey(workspaceId),
+		queryKey: ["workspace-changeset", workspaceId] as const,
 		enabled: hostUrl !== null && workspaceId !== null,
-		staleTime: CHANGESET_STALE_MS,
-		refetchOnMount: "always",
+		staleTime,
 		refetchInterval: CHANGESET_REFETCH_MS,
 		retry: 1,
 		networkMode: "always" as const,

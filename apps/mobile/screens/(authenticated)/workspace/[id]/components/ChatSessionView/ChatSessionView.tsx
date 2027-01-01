@@ -24,7 +24,6 @@ import {
 	useStoredHistory,
 } from "@superset/chat/react";
 import { rawErrorMessage } from "@superset/i18n/errors";
-import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -66,7 +65,6 @@ import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useRunningWork } from "../../hooks/useRunningWork";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
-import { getWorkspaceChangesetQueryKey } from "../../hooks/useWorkspaceChangeset";
 import { useActiveChatStore } from "../../stores/activeChatStore";
 import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
@@ -293,7 +291,6 @@ export const ChatSessionView = forwardRef<
 		settledTools,
 	});
 
-	const queryClient = useQueryClient();
 	const { items: pages, refetch: refetchPages } =
 		useWorkspacePagesQuery(workspaceId);
 	const pageCount = pages.length;
@@ -301,12 +298,8 @@ export const ChatSessionView = forwardRef<
 	useEffect(() => {
 		const endedTurnId = previousTurnId.current;
 		previousTurnId.current = turnId;
-		if (endedTurnId === null || endedTurnId === turnId) return;
-		void refetchPages();
-		void queryClient.invalidateQueries({
-			queryKey: getWorkspaceChangesetQueryKey(workspaceId),
-		});
-	}, [turnId, refetchPages, queryClient, workspaceId]);
+		if (endedTurnId !== null && endedTurnId !== turnId) void refetchPages();
+	}, [turnId, refetchPages]);
 
 	const hasPendingLaunch = usePendingChatLaunchStore(
 		(state) => sessionId in state.bySessionId,

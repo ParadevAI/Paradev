@@ -104,13 +104,18 @@ test("a turn narrows the list to its files, and leaving it lists the whole works
 	]);
 });
 
-test("opening the changes again reads them again", async () => {
+test("the changes screen reads again each time it opens, a sheet only when they are old", async () => {
 	const client = new QueryClient();
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<QueryClientProvider client={client}>{children}</QueryClientProvider>
 	);
-	const open = async (turn: ChatTurn | null) => {
-		const view = renderHook(() => useChangeset("ws-1", turn), { wrapper });
+	const open = async (
+		turn: ChatTurn | null,
+		options?: { staleTime: number },
+	) => {
+		const view = renderHook(() => useChangeset("ws-1", turn, options), {
+			wrapper,
+		});
 		await waitFor(() => expect(view.result.current.status).toBe("ready"));
 		await waitFor(() => expect(client.isFetching()).toBe(0));
 		view.unmount();
@@ -126,7 +131,9 @@ test("opening the changes again reads them again", async () => {
 	await open(turn);
 	expect(askedTurns).toHaveLength(2);
 
-	await open(null);
+	await open(null, { staleTime: 0 });
+	await open(null, { staleTime: 0 });
+	expect(statusReads).toBe(2);
 	await open(null);
 	expect(statusReads).toBe(2);
 });

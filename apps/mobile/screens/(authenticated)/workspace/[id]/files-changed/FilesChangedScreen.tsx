@@ -61,7 +61,7 @@ import { ReviewOverlay } from "./components/ReviewOverlay";
 import { TurnScopeRow } from "./components/TurnScopeRow";
 import { useChangesetListItems } from "./hooks/useChangesetListItems";
 import { useHorizontalWheel } from "./hooks/useHorizontalWheel";
-import { useViewedFilesStore } from "./stores/viewedFilesStore";
+import { useViewedFilesStore, useViewedPaths } from "./stores/viewedFilesStore";
 import type { LineRow, ListItem } from "./utils/buildListItems";
 import {
 	attachDiffTokens,
@@ -78,7 +78,6 @@ import {
 } from "./utils/diffMetrics";
 
 const MAX_HIGHLIGHT_BYTES = 200_000;
-const NO_VIEWED_PATHS: string[] = [];
 const FETCH_PIPELINE_START = 10;
 const FETCH_PIPELINE_STEP = 6;
 const FETCH_PIPELINE_LOOKAHEAD = 3;
@@ -99,7 +98,7 @@ export function FilesChangedScreen() {
 	const queryClient = useQueryClient();
 
 	const turn = useReviewedTurn();
-	const changeset = useChangeset(workspaceId, turn);
+	const changeset = useChangeset(workspaceId, turn, { staleTime: 0 });
 	const { workspace } = useWorkspaceHost(workspaceId);
 	const pullRequest = useWorkspacePullRequest(workspaceId);
 
@@ -117,9 +116,7 @@ export function FilesChangedScreen() {
 		posthog.capture("files_changed_viewed", { workspace_id: workspaceId });
 	}, [workspaceId]);
 
-	const viewedPaths = useViewedFilesStore(
-		(state) => state.viewedByWorkspace[workspaceId ?? ""] ?? NO_VIEWED_PATHS,
-	);
+	const viewedPaths = useViewedPaths(workspaceId, turn);
 	const toggleViewed = useViewedFilesStore((state) => state.toggleViewed);
 	const viewedSet = useMemo(() => new Set(viewedPaths), [viewedPaths]);
 
@@ -202,7 +199,7 @@ export function FilesChangedScreen() {
 		(path: string) => {
 			if (!workspaceId) return;
 			animateToggleIfSmall(path);
-			toggleViewed(workspaceId, path);
+			toggleViewed(workspaceId, turn, path);
 			setCollapsedToggles((previous) => {
 				if (!previous.has(path)) return previous;
 				const next = new Set(previous);
@@ -210,7 +207,7 @@ export function FilesChangedScreen() {
 				return next;
 			});
 		},
-		[workspaceId, toggleViewed, animateToggleIfSmall],
+		[workspaceId, turn, toggleViewed, animateToggleIfSmall],
 	);
 
 	const fetchableFiles = useMemo(
@@ -731,9 +728,10 @@ export function FilesChangedScreen() {
 						ListHeaderComponent={
 							turn ? (
 								<TurnScopeRow
-									onShowAll={() =>
-										router.setParams({ session: undefined, turn: undefined })
-									}
+									onShowAll={() => {
+										setCollapsedToggles(new Set());
+										router.setParams({ session: undefined, turn: undefined });
+									}}
 								/>
 							) : null
 						}

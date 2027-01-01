@@ -18,8 +18,9 @@ export type ChangesetResult = Pick<
 export function useChangeset(
 	workspaceId: string | null,
 	turn: ChatTurn | null,
+	options?: { staleTime?: number },
 ): ChangesetResult {
-	const workspace = useWorkspaceChangeset(turn ? null : workspaceId);
+	const workspace = useWorkspaceChangeset(turn ? null : workspaceId, options);
 	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(workspaceId);
 	const { data, errorUpdatedAt, refetch } = useTurnChanges({
 		workspaceId,

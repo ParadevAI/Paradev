@@ -7,7 +7,7 @@ import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
 import { FileStatusBadge } from "../components/FileStatusBadge";
-import { useViewedFilesStore } from "../files-changed/stores/viewedFilesStore";
+import { useViewedPaths } from "../files-changed/stores/viewedFilesStore";
 import { useChangeset } from "../hooks/useChangeset";
 import { useReviewedTurn } from "../hooks/useReviewedTurn";
 import type { ChangesetFile } from "../hooks/useWorkspaceChangeset";
@@ -16,10 +16,6 @@ import {
 	NO_COMMENTS,
 	useDraftCommentsStore,
 } from "../stores/draftCommentsStore";
-
-// Stable fallback: an inline `?? []` makes the zustand snapshot a fresh array
-// every read, which useSyncExternalStore treats as an endless store change.
-const NO_VIEWED_PATHS: string[] = [];
 
 function splitPath(path: string): { name: string; dir: string | null } {
 	const separator = path.lastIndexOf("/");
@@ -33,14 +29,13 @@ export function JumpToFileSheet() {
 	const router = useRouter();
 	const workspaceId = id ?? "";
 
-	const changeset = useChangeset(workspaceId || null, useReviewedTurn());
+	const turn = useReviewedTurn();
+	const changeset = useChangeset(workspaceId || null, turn);
 	const requestJump = useDiffViewStore((state) => state.requestJump);
 	const comments = useDraftCommentsStore(
 		(state) => state.commentsByWorkspace[workspaceId] ?? NO_COMMENTS,
 	);
-	const viewedPaths = useViewedFilesStore(
-		(state) => state.viewedByWorkspace[workspaceId] ?? NO_VIEWED_PATHS,
-	);
+	const viewedPaths = useViewedPaths(workspaceId, turn);
 
 	const commentCounts = new Map<string, number>();
 	for (const comment of comments) {
