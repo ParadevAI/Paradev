@@ -6552,6 +6552,9 @@ msgstr "Не вдалося завантажити зміни."
 msgid "Could not load the pull requests."
 msgstr "Не вдалося завантажити пул-реквести."
 
+msgid "Could not load the running tasks."
+msgstr "Не вдалося завантажити запущені завдання."
+
 msgid "Could not load the sessions"
 msgstr "Не вдалося завантажити сеанси"
 

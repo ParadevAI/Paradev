@@ -5,7 +5,6 @@ import {
 	editedPromptContent,
 	promptSteer,
 	removeQueuedPrompts,
-	runningTurnId,
 	type SessionSnapshot,
 	settledToolCalls,
 } from "@superset/chat/core";
@@ -17,9 +16,9 @@ import {
 	type UserMessage,
 } from "@superset/chat/protocol";
 import {
+	type ChatSession,
 	ItemBodiesProvider,
 	useApprovals,
-	useChatSession,
 	usePendingPrompts,
 	useQueuedPrompts,
 	useStoredHistory,
@@ -44,11 +43,7 @@ import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { showActionSheet } from "@/lib/action-sheet";
 import type { ChatAttachmentPart } from "@/lib/attachments/chatParts";
-import {
-	type ChatHost,
-	createChatSessionClient,
-	getChatTransport,
-} from "@/lib/chat";
+import { type ChatHost, getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
@@ -67,6 +62,7 @@ import {
 	useLoadOlderOnStart,
 } from "../../hooks/useLoadOlderOnStart";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
+import { useRunningWork } from "../../hooks/useRunningWork";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
@@ -75,7 +71,6 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { runningTasks } from "../../utils/runningTasks";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
@@ -90,8 +85,6 @@ import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { useLiveChanges } from "./hooks/useLiveChanges";
 import { useMessageEdit } from "./hooks/useMessageEdit";
-import { useOnReconnect } from "./hooks/useOnReconnect";
-import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -107,15 +100,12 @@ export interface ChatSessionViewHandle {
 }
 
 export interface ChatSessionViewProps {
+	chat: ChatSession;
 	sessionId: string;
 	/** A cloud box: its stored copy shows, and its wake shows no connection state. */
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
-	/** The host says no agent runs behind this chat, so its stored running work is over. */
-	agentGone?: boolean;
-	/** The stream opened again after a drop, so the host can have restarted. */
-	onReconnect?: () => void;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -153,6 +143,7 @@ export const ChatSessionView = forwardRef<
 	ChatSessionViewProps
 >(function ChatSessionView(
 	{
+		chat,
 		sessionId,
 		placeholder,
 		onSessionGone,
@@ -171,8 +162,6 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		cloud,
 		hostReady,
-		agentGone = false,
-		onReconnect,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -180,19 +169,6 @@ export const ChatSessionView = forwardRef<
 	ref,
 ) {
 	const { t } = useLingui();
-	const { organizationId, machineId } = host;
-	const client = useMemo(
-		() =>
-			createChatSessionClient({
-				sessionId,
-				host: { organizationId, machineId },
-				hostUrl,
-			}),
-		[sessionId, organizationId, machineId, hostUrl],
-	);
-	useEffect(() => () => client.close(), [client]);
-
-	const chat = useChatSession({ client, hostReady });
 	const olderPages = useLoadOlderOnStart({
 		hasOlder: chat.hasOlder,
 		onLoadOlder: chat.loadOlder,
@@ -216,11 +192,8 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
-	useOnReconnect(chat.connection === "open", onReconnect);
 	const live =
-		chat.status === "ready" &&
-		chat.snapshot.session?.status !== "dead" &&
-		!agentGone;
+		chat.status === "ready" && chat.snapshot.session?.status !== "dead";
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -301,10 +274,8 @@ export const ChatSessionView = forwardRef<
 	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
-	const turnId = runningTurnId(chat.snapshot.turns);
+	const { turnId, tasks } = useRunningWork(chat.snapshot);
 	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
-	const backgroundTasks = live ? session?.backgroundTasks : undefined;
-	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
 	const settledTools = useMemo(
 		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
 		[groups, turnId],
@@ -367,21 +338,6 @@ export const ChatSessionView = forwardRef<
 		() => stopTurn(stoppableTurnId),
 		[stopTurn, stoppableTurnId],
 	);
-
-	const { stopBackgroundTask } = chat;
-	const stopTaskFailed = useCallback(
-		(cause?: unknown) =>
-			Alert.alert(
-				t({ message: "Couldn't stop the background task" }),
-				cause === undefined ? undefined : errorCopy(cause),
-			),
-		[t],
-	);
-	const stopTask = useStopTask({
-		tasks,
-		stop: stopBackgroundTask,
-		onFail: stopTaskFailed,
-	});
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
@@ -861,7 +817,6 @@ export const ChatSessionView = forwardRef<
 						) : null}
 						{tasks.length > 0 ? (
 							<RunningTasksChip
-								onStop={stopTask}
 								sessionId={sessionId}
 								tasks={tasks}
 								workspaceId={workspaceId}

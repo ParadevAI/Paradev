@@ -6558,6 +6558,9 @@ msgstr "変更を読み込めませんでした。"
 msgid "Could not load the pull requests."
 msgstr "プルリクエストを読み込めませんでした。"
 
+msgid "Could not load the running tasks."
+msgstr "実行中のタスクを読み込めませんでした。"
+
 msgid "Could not load the sessions"
 msgstr "セッションを読み込めませんでした"
 

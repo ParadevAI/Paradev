@@ -1,0 +1,149 @@
+import { afterAll, afterEach, beforeEach, expect, test } from "bun:test";
+import type {
+	SessionClient,
+	SessionSubscribeOptions,
+} from "@superset/chat/client";
+import type { BackgroundTask, SessionState } from "@superset/chat/protocol";
+import { alerts, mockNative } from "@/lib/testing/mockNative";
+import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
+
+registerDom();
+afterAll(unregisterDom);
+
+const SCREEN = "@/screens/(authenticated)/workspace/[id]";
+const HOST = { organizationId: "org", machineId: "mac" };
+
+const devServer: BackgroundTask = {
+	id: "t1",
+	kind: "process",
+	name: "bun run dev",
+	startedAtMs: 1,
+	canStop: true,
+};
+
+let tasks: BackgroundTask[] = [];
+let stop: (taskId: string) => Promise<boolean>;
+let stream: SessionSubscribeOptions;
+let opened: unknown[] = [];
+let closed = 0;
+let wentBack = 0;
+
+const state = (backgroundTasks: BackgroundTask[]): SessionState => ({
+	status: "running",
+	harness: "claude",
+	backgroundTasks,
+});
+const cursor = (seq: number) => ({ epoch: "e1", seq });
+
+const router = { back: () => (wentBack += 1), canGoBack: () => true };
+
+mockNative({
+	"expo-router": {
+		Stack: { Screen: () => null },
+		useFocusEffect: () => {},
+		useIsFocused: () => true,
+		useLocalSearchParams: () => ({ id: "ws-1", session: "chat-1" }),
+		useRouter: () => router,
+	},
+	"@/hooks/useWorkspaceHost": { useWorkspaceHost: () => ({ host: HOST }) },
+	[`${SCREEN}/hooks/useWorkspaceHostUrl`]: {
+		useWorkspaceHostUrl: () => ({
+			hostUrl: "https://relay.test/hosts/a",
+			isResolving: false,
+			retryHost: async () => {},
+		}),
+	},
+	"@/screens/(authenticated)/hooks/useMinuteClock": {
+		useMinuteClock: () => 120_001,
+	},
+	"@/lib/chat": {
+		createChatSessionClient: (options: { sessionId: string }) => {
+			opened.push(options);
+			return {
+				sessionId: options.sessionId,
+				getSession: async () => ({ session: null, cursor: cursor(1) }),
+				getOutline: async () => ({
+					ok: true,
+					outline: {
+						session: state(tasks),
+						turns: [],
+						items: [],
+						cursor: cursor(1),
+					},
+				}),
+				subscribe: (options: SessionSubscribeOptions) => {
+					stream = options;
+					return { close: () => {} };
+				},
+				stopBackgroundTask: (taskId: string) => stop(taskId),
+				close: () => {
+					closed += 1;
+				},
+			} as unknown as SessionClient;
+		},
+	},
+});
+const { act, cleanup, fireEvent, render, waitFor } = await import(
+	"@testing-library/react"
+);
+const { RunningTasksSheet } = await import("./RunningTasksSheet");
+
+beforeEach(() => {
+	tasks = [devServer];
+	stop = async () => true;
+	opened = [];
+	closed = 0;
+	wentBack = 0;
+	alerts.length = 0;
+});
+afterEach(cleanup);
+
+async function pressStop() {
+	const view = render(<RunningTasksSheet />);
+	fireEvent.click(await view.findByText("Stop"));
+	await waitFor(() => expect(alerts).toHaveLength(1));
+}
+
+test("the sheet reads the tasks from the chat it was opened for", async () => {
+	const view = render(<RunningTasksSheet />);
+	expect(view.queryByRole("progressbar")).not.toBeNull();
+	await view.findByText("bun run dev");
+	expect(view.queryByText("2m")).not.toBeNull();
+	expect(opened).toEqual([
+		{
+			sessionId: "chat-1",
+			host: HOST,
+			hostUrl: "https://relay.test/hosts/a",
+		},
+	]);
+	view.unmount();
+	expect(closed).toBe(1);
+});
+
+test("the sheet closes when the chat says its last task ended", async () => {
+	const view = render(<RunningTasksSheet />);
+	await view.findByText("bun run dev");
+	expect(wentBack).toBe(0);
+	act(() =>
+		stream.onEnvelope({
+			v: 3,
+			sessionId: "chat-1",
+			cursor: cursor(2),
+			at: 1,
+			event: { type: "session", session: state([]) },
+		} as unknown as Parameters<SessionSubscribeOptions["onEnvelope"]>[0]),
+	);
+	await waitFor(() => expect(wentBack).toBe(1));
+});
+
+test("a refused stop says so at once, with no cause", async () => {
+	stop = async () => false;
+	await pressStop();
+	expect(alerts).toEqual([["Couldn't stop the background task"]]);
+});
+
+test("a stop that cannot reach the host gives no cause either", async () => {
+	stop = () => Promise.reject(new Error("Host is not online"));
+	await pressStop();
+	expect(alerts).toEqual([["Couldn't stop the background task"]]);
+});

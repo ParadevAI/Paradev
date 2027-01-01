@@ -6558,6 +6558,9 @@ msgstr "Kan de wijzigingen niet laden."
 msgid "Could not load the pull requests."
 msgstr "Kan de pull requests niet laden."
 
+msgid "Could not load the running tasks."
+msgstr "Kan de actieve taken niet laden."
+
 msgid "Could not load the sessions"
 msgstr "Kan de sessies niet laden"
 

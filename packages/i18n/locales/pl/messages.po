@@ -6558,6 +6558,9 @@ msgstr "Nie udało się wczytać zmian."
 msgid "Could not load the pull requests."
 msgstr "Nie udało się wczytać pull requestów."
 
+msgid "Could not load the running tasks."
+msgstr "Nie udało się wczytać uruchomionych zadań."
+
 msgid "Could not load the sessions"
 msgstr "Nie udało się wczytać sesji"
 
