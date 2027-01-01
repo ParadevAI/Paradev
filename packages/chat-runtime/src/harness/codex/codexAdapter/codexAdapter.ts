@@ -264,7 +264,7 @@ export class CodexAdapter implements HarnessAdapter {
 						"error",
 						`codex ${method} could not be read: ${error instanceof Error ? error.message : String(error)}`,
 					),
-				onExit: (code) => this.handleExit(code),
+				onExit: (code, _signal, error) => this.handleExit(code, error),
 			});
 			this.client = client;
 
@@ -645,10 +645,12 @@ export class CodexAdapter implements HarnessAdapter {
 		}
 	}
 
-	private handleExit(code: number | null): void {
+	private handleExit(code: number | null, startupError?: Error): void {
 		if (this.disposed) return;
 		this.stalePendingApprovals();
-		const message = `codex app-server exited (code ${code ?? "null"})`;
+		const message = startupError
+			? `Failed to start Codex: ${startupError.message}`
+			: `codex app-server exited (code ${code ?? "null"})`;
 		if (this.currentTurn?.status === "running") {
 			this.emitTurnState({
 				...this.currentTurn,

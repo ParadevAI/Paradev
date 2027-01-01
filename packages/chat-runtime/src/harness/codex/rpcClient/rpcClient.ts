@@ -8,6 +8,8 @@ import {
 	initializeResponseSchema,
 } from "../wire";
 
+const STDIO_DRAIN_TIMEOUT_MS = 500;
+
 export type CodexTransport = {
 	send(line: string): void;
 	close(): Promise<void>;
@@ -16,7 +18,11 @@ export type CodexTransport = {
 export type CodexTransportHandlers = {
 	onLine(line: string): void;
 	onStderr(chunk: string): void;
-	onExit(code: number | null, signal: string | null): void;
+	onExit(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void;
 };
 
 export type SpawnCodexOptions = {
@@ -41,8 +47,10 @@ export function spawnCodexTransport(
 	);
 
 	let pending = "";
+	let exitReported = false;
 	child.stdout.setEncoding("utf8");
 	child.stdout.on("data", (chunk: string) => {
+		if (exitReported) return;
 		pending += chunk;
 		let newline = pending.indexOf("\n");
 		while (newline !== -1) {
@@ -54,11 +62,45 @@ export function spawnCodexTransport(
 	});
 	child.stderr.setEncoding("utf8");
 	child.stderr.on("data", (chunk: string) => handlers.onStderr(chunk));
-	child.on("exit", (code, signal) => handlers.onExit(code, signal));
 
 	let exited = false;
-	child.on("close", () => {
+	let drainTimer: ReturnType<typeof setTimeout> | undefined;
+	const reportExit = (
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	) => {
+		if (exitReported) return;
+		exitReported = true;
+		handlers.onExit(code, signal, startupError);
+	};
+
+	child.on("error", (error) => {
+		handlers.onStderr(`Codex process error: ${error.message}\n`);
+		if (child.pid === undefined) {
+			exited = true;
+			reportExit(null, null, error);
+		}
+	});
+
+	child.stdin.on("error", (error) => {
+		handlers.onStderr(`Codex stdin error: ${error.message}\n`);
+	});
+
+	child.on("exit", (code, signal) => {
 		exited = true;
+		if (exitReported) return;
+		// Final frames can arrive after exit. A descendant can keep the pipe open.
+		drainTimer = setTimeout(
+			() => reportExit(code, signal),
+			STDIO_DRAIN_TIMEOUT_MS,
+		);
+	});
+
+	child.on("close", (code, signal) => {
+		exited = true;
+		clearTimeout(drainTimer);
+		reportExit(code, signal);
 	});
 
 	return {
@@ -97,7 +139,11 @@ export type CodexRpcClientOptions = {
 	onDispatchError?(error: unknown, method: string): void;
 	onFrame?(direction: "in" | "out", frame: unknown): void;
 	onStderr?(chunk: string): void;
-	onExit?(code: number | null, signal: string | null): void;
+	onExit?(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void;
 	clientVersion?: string;
 };
 
@@ -127,7 +173,7 @@ export class CodexRpcClient {
 		this.transport = options.createTransport({
 			onLine: (line) => this.receive(line),
 			onStderr: (chunk) => options.onStderr?.(chunk),
-			onExit: (code, signal) => this.handleExit(code, signal),
+			onExit: (code, signal, error) => this.handleExit(code, signal, error),
 		});
 	}
 
@@ -222,12 +268,18 @@ export class CodexRpcClient {
 		request.resolve(result);
 	}
 
-	private handleExit(code: number | null, signal: string | null): void {
+	private handleExit(
+		code: number | null,
+		signal: string | null,
+		startupError?: Error,
+	): void {
 		this.closed = true;
 		this.rejectPending(
-			`codex app-server exited (code ${code ?? "null"}, signal ${signal ?? "null"})`,
+			startupError
+				? `codex app-server exited before startup: ${startupError.message}`
+				: `codex app-server exited (code ${code ?? "null"}, signal ${signal ?? "null"})`,
 		);
-		this.options.onExit?.(code, signal);
+		this.options.onExit?.(code, signal, startupError);
 	}
 
 	private rejectPending(message: string): void {
