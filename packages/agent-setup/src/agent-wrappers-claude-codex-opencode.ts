@@ -503,10 +503,15 @@ export function cleanupGlobalOpenCodePlugin(): void {
  * The TUI reads `OPENCODE_CLI_CONFIG_CONTENT` itself, so it covers that case.
  * It replaces the `plugins` list in the user's `cli.json`, so skip it when they
  * have one.
+ *
+ * With both config variables taken, only V1 still needs `OPENCODE_CONFIG_DIR`,
+ * and there it adds to the user's config. The version check is slow, so it runs
+ * only in that case.
  */
 function buildOpenCodeWrapperExecLine(): string {
 	const configPath = quoteSingleShell(getOpenCodePluginConfigPath());
 	const configContent = quoteSingleShell(getOpenCodePluginConfigContent());
+	const configDir = quoteSingleShell(getOpenCodeConfigDir());
 	const cliConfigContent = quoteSingleShell(
 		JSON.stringify({ plugins: [getOpenCodeTuiPluginDir()] }),
 	);
@@ -514,6 +519,10 @@ function buildOpenCodeWrapperExecLine(): string {
   export OPENCODE_CONFIG=${configPath}
 elif [ -z "$OPENCODE_CONFIG_CONTENT" ]; then
   export OPENCODE_CONFIG_CONTENT=${configContent}
+elif [ -z "$OPENCODE_CONFIG_DIR" ]; then
+  case "$("$REAL_BIN" --version 2>/dev/null)" in
+    1.*) export OPENCODE_CONFIG_DIR=${configDir} ;;
+  esac
 fi
 _superset_opencode_dir="\${OPENCODE_CONFIG_DIR:-\${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
 if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"' "$_superset_opencode_dir/cli.json"; then

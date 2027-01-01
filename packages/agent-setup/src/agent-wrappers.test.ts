@@ -723,7 +723,14 @@ describe("agent-wrappers opencode wrapper", () => {
 			mkdirSync(dir, { recursive: true });
 		}
 		const realBin = path.join(realBinDir, "opencode");
-		writeFileSync(realBin, "#!/bin/bash\nenv | grep '^OPENCODE_'\nexit 0\n");
+		writeFileSync(
+			realBin,
+			`#!/bin/bash
+if [ "$1" = "--version" ]; then echo "$FAKE_VERSION"; exit 0; fi
+env | grep '^OPENCODE_'
+exit 0
+`,
+		);
 		chmodSync(realBin, 0o755);
 		createOpenCodePlugin();
 		createOpenCodeTuiPlugin();
@@ -784,6 +791,27 @@ describe("agent-wrappers opencode wrapper", () => {
 		expect(JSON.parse(env.OPENCODE_CONFIG_CONTENT ?? "").plugins).toEqual([
 			pluginDir,
 		]);
+	});
+
+	it("uses the config directory only for V1 when both config variables are taken", () => {
+		const both = {
+			OPENCODE_CONFIG: "/user/opencode.json",
+			OPENCODE_CONFIG_CONTENT: '{"model":"user/model"}',
+		};
+		const v1 = launch({ ...both, FAKE_VERSION: "1.19.6" });
+		expect(v1).toMatchObject(both);
+		expect(v1.OPENCODE_CONFIG_DIR).toBe(path.join(TEST_HOOKS_DIR, "opencode"));
+
+		const v2 = launch({ ...both, FAKE_VERSION: "2.3.2" });
+		expect(v2).toMatchObject(both);
+		expect(v2.OPENCODE_CONFIG_DIR).toBeUndefined();
+
+		const userDir = launch({
+			...both,
+			FAKE_VERSION: "1.19.6",
+			OPENCODE_CONFIG_DIR: "/user/dir",
+		});
+		expect(userDir.OPENCODE_CONFIG_DIR).toBe("/user/dir");
 	});
 
 	it("does not override a plugin list in the user's cli.json", () => {
