@@ -77,6 +77,11 @@ describe("unaskedSideChat", () => {
 
 	it("finds none that waits to send, left its start mode, or copied another chat", async () => {
 		expect(await find([pane("a", 1, { pendingPrompt: "hi" })])).toBeNull();
+		expect(
+			await find([
+				pane("a", 1, { queuedPrompts: [[{ type: "text", text: "hi" }]] }),
+			]),
+		).toBeNull();
 		expect(await find([pane("a", 1, { chatModeId: "default" })])).toBeNull();
 		expect(
 			await find([

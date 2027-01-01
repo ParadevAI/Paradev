@@ -42,7 +42,10 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				const readOutline = async (id: string) => {
 					const outline = await transport
 						.getOutline({ sessionId: id })
-						.catch(() => null);
+						.catch((error: unknown) => {
+							console.warn("[side-chat] could not read a chat", error);
+							return null;
+						});
 					return outline?.ok ? outline.outline : null;
 				};
 				const mark = question ? null : copyMark(await readOutline(sessionId));

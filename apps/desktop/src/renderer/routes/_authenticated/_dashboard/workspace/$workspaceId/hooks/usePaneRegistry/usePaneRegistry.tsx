@@ -305,21 +305,22 @@ export function usePaneRegistry({
 				},
 				{
 					panes: () =>
-						[store, ...(linkedStores ?? [])].flatMap((paneStore) =>
+						[store, ...(rightStore ? [rightStore] : [])].flatMap((paneStore) =>
 							paneStore
 								.getState()
 								.tabs.flatMap((tab) => Object.values(tab.panes)),
 						),
 					focus: (paneId) => {
-						const owner = [store, ...(linkedStores ?? [])].find((paneStore) =>
-							paneStore.getState().getPane(paneId),
-						);
-						owner?.getState().focusPane(paneId);
-						if (owner && owner !== store) revealLinkedStores?.();
+						if (store.getState().getPane(paneId)) {
+							store.getState().focusPane(paneId);
+							return;
+						}
+						rightStore?.getState().focusPane(paneId);
+						revealLinkedStores?.();
 					},
 				},
 			),
-		[openSideChat, rightStore, store, linkedStores, revealLinkedStores],
+		[openSideChat, rightStore, store, revealLinkedStores],
 	);
 
 	const startNewShell = useCallback(
