@@ -93,6 +93,9 @@ msgstr "[ціль|clear]"
 msgid "[prompt]"
 msgstr "[промпт]"
 
+msgid "[question]"
+msgstr "[запитання]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
@@ -2481,6 +2484,9 @@ msgstr "Додай тести там, де їх немає"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Повернути запитання /btw у ваше повідомлення?"
+
 msgid "Add this label"
 msgstr "Додати цю мітку"
 
@@ -3521,6 +3527,9 @@ msgstr "Попросіть Dev у чаті, і він додасть їх сюд
 msgid "Ask a member to add you to this channel"
 msgstr "Попросіть учасника додати вас до цього каналу"
 
+msgid "Ask about the main chat"
+msgstr "Запитати про основний чат"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Попросіть агента підготувати дизайн-документ або звіт. Він створить сторінку й опублікує її."
 
@@ -3535,6 +3544,9 @@ msgstr "Запитувати схвалення"
 
 msgid "Ask for this to be removed"
 msgstr "Попросити видалити це"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Запитати в побічному чаті — копії цього чату"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Запитайте агента, @згадайте файли, запускайте /команди"
@@ -7026,6 +7038,9 @@ msgstr "Не вдалося відкрити файл для редагуван�
 
 msgid "Couldn't open the screenshot"
 msgstr "Не вдалося відкрити знімок екрана"
+
+msgid "Couldn't open the side chat"
+msgstr "Не вдалося відкрити побічний чат"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Не вдалося відкрити браузер. Спробуйте ще раз."
@@ -15453,6 +15468,9 @@ msgstr "Відкрити {path} на панелі файлів"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Відкрийте <0>Paradev</0> з папки <1>Програми</1>"
 
+msgid "Open a chat first"
+msgstr "Спочатку відкрийте чат"
+
 msgid "Open a folder"
 msgstr "Відкрити папку"
 
@@ -15928,6 +15946,9 @@ msgstr "Відкриття в інтерфейсі чату…"
 
 msgid "Opening pages"
 msgstr "Відкриття сторінок"
+
+msgid "Opening side chat…"
+msgstr "Відкриття побічного чату…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20740,6 +20761,12 @@ msgstr "Порівняння"
 msgid "Side by Side"
 msgstr "Поруч"
 
+msgid "Side chat"
+msgstr "Побічний чат"
+
+msgid "Side chat: {title}"
+msgstr "Побічний чат: {title}"
+
 msgid "sidebar"
 msgstr "бічна панель"
 
@@ -23013,6 +23040,9 @@ msgstr "Цього агента не можна відкрити як чат."
 msgid "This agent can't branch a conversation"
 msgstr "Цей агент не може створити гілку розмови"
 
+msgid "This agent can't open a side chat"
+msgstr "Цей агент не може відкрити побічний чат"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Цей агент не може працювати в хмарному робочому просторі"
 
@@ -24372,6 +24402,9 @@ msgstr "Оновіть цей хост, щоб надсилати повідом
 
 msgid "Update this host to move subagents to the background"
 msgstr "Оновіть цей хост, щоб переводити субагентів у фоновий режим"
+
+msgid "Update this host to open a side chat"
+msgstr "Оновіть цей хост, щоб відкрити побічний чат"
 
 msgid "Updated"
 msgstr "Оновлено"

@@ -122,6 +122,8 @@ export interface ChatPaneData {
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
+	/** A copy of another chat to ask about it; never the chat a new side chat copies. */
+	sideChat?: boolean;
 	/** A Paradev agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

@@ -99,6 +99,9 @@ msgstr "[목표|clear]"
 msgid "[prompt]"
 msgstr "[프롬프트]"
 
+msgid "[question]"
+msgstr "[질문]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {채팅 #개 중 {done}개를 옮겼습니다} other {채팅 #개 중 {done}개를 옮겼습니다}}"
@@ -2487,6 +2490,9 @@ msgstr "빠진 테스트 추가하기"
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation 프롬프트를 메시지에 다시 추가할까요?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "/btw 질문을 메시지에 다시 추가할까요?"
+
 msgid "Add this label"
 msgstr "이 라벨 추가"
 
@@ -3527,6 +3533,9 @@ msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
 msgid "Ask a member to add you to this channel"
 msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
 
+msgid "Ask about the main chat"
+msgstr "기본 채팅에 대해 질문하기"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "에이전트에게 디자인 문서나 보고서를 요청하세요. 페이지를 만들고 게시합니다."
 
@@ -3541,6 +3550,9 @@ msgstr "승인 요청"
 
 msgid "Ask for this to be removed"
 msgstr "삭제 요청"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "이 채팅의 사본인 사이드 채팅에서 질문하기"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "에이전트에게 요청하고, @로 파일을 언급하고, /명령을 실행하세요"
@@ -7032,6 +7044,9 @@ msgstr "편집할 파일을 열 수 없습니다"
 
 msgid "Couldn't open the screenshot"
 msgstr "스크린샷을 열 수 없습니다"
+
+msgid "Couldn't open the side chat"
+msgstr "사이드 채팅을 열 수 없습니다"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "브라우저를 열 수 없습니다. 다시 시도하세요."
@@ -15459,6 +15474,9 @@ msgstr "파일 패널에서 {path} 열기"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "<1>응용 프로그램</1> 폴더에서 <0>Paradev</0>를 여세요"
 
+msgid "Open a chat first"
+msgstr "먼저 채팅을 여세요"
+
 msgid "Open a folder"
 msgstr "폴더 열기"
 
@@ -15934,6 +15952,9 @@ msgstr "채팅 인터페이스에서 여는 중…"
 
 msgid "Opening pages"
 msgstr "페이지 열기"
+
+msgid "Opening side chat…"
+msgstr "사이드 채팅을 여는 중…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "나란히 비교"
 msgid "Side by Side"
 msgstr "나란히 보기"
 
+msgid "Side chat"
+msgstr "사이드 채팅"
+
+msgid "Side chat: {title}"
+msgstr "사이드 채팅: {title}"
+
 msgid "sidebar"
 msgstr "사이드바"
 
@@ -23019,6 +23046,9 @@ msgstr "이 에이전트는 채팅으로 열 수 없습니다."
 msgid "This agent can't branch a conversation"
 msgstr "이 에이전트는 대화를 분기할 수 없습니다"
 
+msgid "This agent can't open a side chat"
+msgstr "이 에이전트는 사이드 채팅을 열 수 없습니다"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "이 에이전트는 클라우드 워크스페이스에서 실행할 수 없습니다"
 
@@ -24378,6 +24408,9 @@ msgstr "서브 에이전트에게 메시지를 보내려면 이 호스트를 업
 
 msgid "Update this host to move subagents to the background"
 msgstr "서브 에이전트를 백그라운드로 옮기려면 이 호스트를 업데이트하세요"
+
+msgid "Update this host to open a side chat"
+msgstr "사이드 채팅을 열려면 이 호스트를 업데이트하세요"
 
 msgid "Updated"
 msgstr "업데이트됨"

@@ -99,6 +99,9 @@ msgstr "[mục tiêu|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[câu hỏi]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Đã chuyển {done}/# cuộc trò chuyện} other {Đã chuyển {done}/# cuộc trò chuyện}}"
@@ -2487,6 +2490,9 @@ msgstr "Thêm test ở những chỗ còn thiếu"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Thêm lại prompt /automation vào tin nhắn của bạn?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Thêm lại câu hỏi /btw vào tin nhắn của bạn?"
+
 msgid "Add this label"
 msgstr "Thêm nhãn này"
 
@@ -3527,6 +3533,9 @@ msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đ�
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 
+msgid "Ask about the main chat"
+msgstr "Hỏi về cuộc trò chuyện chính"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Nhờ agent viết tài liệu thiết kế hoặc báo cáo. Agent tạo trang và xuất bản."
 
@@ -3541,6 +3550,9 @@ msgstr "Yêu cầu phê duyệt"
 
 msgid "Ask for this to be removed"
 msgstr "Yêu cầu xóa phần này"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Hỏi trong cuộc trò chuyện phụ, bản sao của cuộc trò chuyện này"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Hỏi tác nhân, @nhắc đến tệp, chạy /lệnh"
@@ -7032,6 +7044,9 @@ msgstr "Không thể mở tệp để chỉnh sửa"
 
 msgid "Couldn't open the screenshot"
 msgstr "Không thể mở ảnh chụp màn hình"
+
+msgid "Couldn't open the side chat"
+msgstr "Không thể mở cuộc trò chuyện phụ"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Không thể mở trình duyệt. Hãy thử lại."
@@ -15459,6 +15474,9 @@ msgstr "Mở {path} trong khung tệp"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Mở <0>Paradev</0> từ thư mục <1>Ứng dụng</1>"
 
+msgid "Open a chat first"
+msgstr "Hãy mở một cuộc trò chuyện trước"
+
 msgid "Open a folder"
 msgstr "Mở thư mục"
 
@@ -15934,6 +15952,9 @@ msgstr "Đang mở trong giao diện chat…"
 
 msgid "Opening pages"
 msgstr "Mở trang"
+
+msgid "Opening side chat…"
+msgstr "Đang mở cuộc trò chuyện phụ…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "So sánh song song"
 msgid "Side by Side"
 msgstr "Cạnh nhau"
 
+msgid "Side chat"
+msgstr "Trò chuyện phụ"
+
+msgid "Side chat: {title}"
+msgstr "Trò chuyện phụ: {title}"
+
 msgid "sidebar"
 msgstr "sidebar"
 
@@ -23019,6 +23046,9 @@ msgstr "Không thể mở tác nhân này dưới dạng trò chuyện."
 msgid "This agent can't branch a conversation"
 msgstr "Tác nhân này không thể tạo nhánh hội thoại"
 
+msgid "This agent can't open a side chat"
+msgstr "Tác nhân này không thể mở cuộc trò chuyện phụ"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agent này không thể chạy trong workspace cloud"
 
@@ -24378,6 +24408,9 @@ msgstr "Cập nhật host này để nhắn tin cho agent con. Văn bản của 
 
 msgid "Update this host to move subagents to the background"
 msgstr "Cập nhật máy chủ này để chuyển agent con sang chạy nền"
+
+msgid "Update this host to open a side chat"
+msgstr "Cập nhật máy chủ này để mở cuộc trò chuyện phụ"
 
 msgid "Updated"
 msgstr "Đã cập nhật"

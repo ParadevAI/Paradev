@@ -36,6 +36,7 @@ export function ChatPane({
 	onOpenDiff,
 	onOpenFile,
 	onRevealPath,
+	onOpenSideChat,
 	workspaceId,
 }: {
 	ctx: RendererContext<PaneViewerData>;
@@ -43,6 +44,10 @@ export function ChatPane({
 	onOpenDiff: OpenReviewDiff;
 	onOpenFile: OpenFile;
 	onRevealPath: (path: string, options?: { isDirectory?: boolean }) => void;
+	onOpenSideChat: (
+		ctx: RendererContext<PaneViewerData>,
+		question: string,
+	) => Promise<boolean>;
 }) {
 	const data = ctx.pane.data as ChatPaneData;
 	const openPage = useOpenChatPage(ctx.store);
@@ -68,6 +73,12 @@ export function ChatPane({
 		(filter, path) =>
 			onOpenDiff(path ?? "", false, undefined, undefined, undefined, filter),
 		[onOpenDiff],
+	);
+	const latestCtx = useRef(ctx);
+	latestCtx.current = ctx;
+	const openSideChat = useCallback(
+		(question: string) => onOpenSideChat(latestCtx.current, question),
+		[onOpenSideChat],
 	);
 	const agentId = data.agent?.id;
 	const store = ctx.store;
@@ -288,6 +299,7 @@ export function ChatPane({
 				onOpenLink={openLink}
 				getOpenFilePaths={getOpenFilePaths}
 				onOpenHistory={onOpenHistory}
+				onOpenSideChat={openSideChat}
 				onNewChat={agentId ? onNewChat : undefined}
 				sessionId={data.sessionId}
 				terminalId={data.terminalId}

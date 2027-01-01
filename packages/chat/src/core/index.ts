@@ -5,6 +5,7 @@ export * from "./bookkeeping/readBookkeeping";
 export * from "./chatHandoffTranscript/chatHandoffTranscript";
 export * from "./coalesce";
 export * from "./composerAnswer/composerAnswer";
+export * from "./config/askOnlyModeId";
 export * from "./config/sessionSelections";
 export * from "./continuePrompt/continuePrompt";
 export * from "./fileChange/fileChange";

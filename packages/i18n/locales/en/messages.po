@@ -99,6 +99,9 @@ msgstr "[goal|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[question]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
@@ -2487,6 +2490,9 @@ msgstr "Add tests where they're missing"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Add the /automation prompt back to your message?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Add the /btw question back to your message?"
+
 msgid "Add this label"
 msgstr "Add this label"
 
@@ -3527,6 +3533,9 @@ msgstr "Ask a Dev in the chat, and it adds them here."
 msgid "Ask a member to add you to this channel"
 msgstr "Ask a member to add you to this channel"
 
+msgid "Ask about the main chat"
+msgstr "Ask about the main chat"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Ask an agent for a design doc or a report. It builds the page and publishes it."
 
@@ -3541,6 +3550,9 @@ msgstr "Ask for approval"
 
 msgid "Ask for this to be removed"
 msgstr "Ask for this to be removed"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Ask in a side chat, a copy of this chat"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Ask the agent, @mention files, run /commands"
@@ -7032,6 +7044,9 @@ msgstr "Couldn't open the file for editing"
 
 msgid "Couldn't open the screenshot"
 msgstr "Couldn't open the screenshot"
+
+msgid "Couldn't open the side chat"
+msgstr "Couldn't open the side chat"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Couldn't open your browser. Try again."
@@ -15459,6 +15474,9 @@ msgstr "Open {path} in file pane"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Open <0>Paradev</0> from your <1>Applications</1> folder"
 
+msgid "Open a chat first"
+msgstr "Open a chat first"
+
 msgid "Open a folder"
 msgstr "Open a folder"
 
@@ -15934,6 +15952,9 @@ msgstr "Opening in Chat Interface…"
 
 msgid "Opening pages"
 msgstr "Opening pages"
+
+msgid "Opening side chat…"
+msgstr "Opening side chat…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Side by side"
 msgid "Side by Side"
 msgstr "Side by Side"
 
+msgid "Side chat"
+msgstr "Side chat"
+
+msgid "Side chat: {title}"
+msgstr "Side chat: {title}"
+
 msgid "sidebar"
 msgstr "sidebar"
 
@@ -23019,6 +23046,9 @@ msgstr "This agent can't be opened as a chat."
 msgid "This agent can't branch a conversation"
 msgstr "This agent can't branch a conversation"
 
+msgid "This agent can't open a side chat"
+msgstr "This agent can't open a side chat"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "This agent can't run in a cloud workspace"
 
@@ -24378,6 +24408,9 @@ msgstr "Update this host to message subagents. Your text is back in the main cha
 
 msgid "Update this host to move subagents to the background"
 msgstr "Update this host to move subagents to the background"
+
+msgid "Update this host to open a side chat"
+msgstr "Update this host to open a side chat"
 
 msgid "Updated"
 msgstr "Updated"

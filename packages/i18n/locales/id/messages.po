@@ -99,6 +99,9 @@ msgstr "[tujuan|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[pertanyaan]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} dari # chat dipindahkan} other {{done} dari # chat dipindahkan}}"
@@ -2487,6 +2490,9 @@ msgstr "Tambahkan tes yang belum ada"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Tambahkan lagi prompt /automation ke pesan Anda?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Tambahkan lagi pertanyaan /btw ke pesan Anda?"
+
 msgid "Add this label"
 msgstr "Tambahkan label ini"
 
@@ -3527,6 +3533,9 @@ msgstr "Minta Dev di chat, dan ia menambahkannya di sini."
 msgid "Ask a member to add you to this channel"
 msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 
+msgid "Ask about the main chat"
+msgstr "Tanyakan tentang obrolan utama"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Minta agen membuat dokumen desain atau laporan. Agen membuat halamannya lalu menerbitkannya."
 
@@ -3541,6 +3550,9 @@ msgstr "Minta persetujuan"
 
 msgid "Ask for this to be removed"
 msgstr "Minta ini dihapus"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Bertanya di obrolan samping, salinan obrolan ini"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Tanya agen, @sebut berkas, jalankan /perintah"
@@ -7032,6 +7044,9 @@ msgstr "Tidak dapat membuka file untuk diedit"
 
 msgid "Couldn't open the screenshot"
 msgstr "Tidak dapat membuka tangkapan layar"
+
+msgid "Couldn't open the side chat"
+msgstr "Tidak dapat membuka obrolan samping"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Tidak dapat membuka browser Anda. Coba lagi."
@@ -15459,6 +15474,9 @@ msgstr "Buka {path} di panel file"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Buka <0>Paradev</0> dari folder <1>Aplikasi</1>"
 
+msgid "Open a chat first"
+msgstr "Buka obrolan dahulu"
+
 msgid "Open a folder"
 msgstr "Buka folder"
 
@@ -15934,6 +15952,9 @@ msgstr "Membuka di antarmuka chat…"
 
 msgid "Opening pages"
 msgstr "Membuka halaman"
+
+msgid "Opening side chat…"
+msgstr "Membuka obrolan samping…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Berdampingan"
 msgid "Side by Side"
 msgstr "Berdampingan"
 
+msgid "Side chat"
+msgstr "Obrolan samping"
+
+msgid "Side chat: {title}"
+msgstr "Obrolan samping: {title}"
+
 msgid "sidebar"
 msgstr "sidebar"
 
@@ -23019,6 +23046,9 @@ msgstr "Agen ini tidak dapat dibuka sebagai chat."
 msgid "This agent can't branch a conversation"
 msgstr "Agen ini tidak dapat mencabangkan percakapan"
 
+msgid "This agent can't open a side chat"
+msgstr "Agen ini tidak dapat membuka obrolan samping"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agen ini tidak bisa berjalan di workspace cloud"
 
@@ -24378,6 +24408,9 @@ msgstr "Perbarui host ini untuk mengirim pesan ke subagen. Teks Anda kembali ke 
 
 msgid "Update this host to move subagents to the background"
 msgstr "Perbarui host ini untuk memindahkan subagen ke latar belakang"
+
+msgid "Update this host to open a side chat"
+msgstr "Perbarui host ini untuk membuka obrolan samping"
 
 msgid "Updated"
 msgstr "Diperbarui"

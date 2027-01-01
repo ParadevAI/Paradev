@@ -794,6 +794,11 @@ export class LiveSession {
 		return this.started;
 	}
 
+	/** A copy taken during a turn holds tool calls that only the source will finish. */
+	settleCopiedItems(): void {
+		this.settleStranded();
+	}
+
 	/** Null when this agent cannot branch the session. */
 	async forkSource(cut?: ForkCut): Promise<string | null> {
 		if (!(await this.started)) return null;

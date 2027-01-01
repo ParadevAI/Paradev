@@ -99,6 +99,9 @@ msgstr "[doel|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[vraag]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} van # chat verplaatst} other {{done} van # chats verplaatst}}"
@@ -2487,6 +2490,9 @@ msgstr "Tests toevoegen waar ze ontbreken"
 msgid "Add the /automation prompt back to your message?"
 msgstr "De /automation-prompt weer aan je bericht toevoegen?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "De /btw-vraag weer aan je bericht toevoegen?"
+
 msgid "Add this label"
 msgstr "Dit label toevoegen"
 
@@ -3527,6 +3533,9 @@ msgstr "Vraag het een Dev in de chat, dan zet die ze hier."
 msgid "Ask a member to add you to this channel"
 msgstr "Vraag een lid om je aan dit kanaal toe te voegen"
 
+msgid "Ask about the main chat"
+msgstr "Stel een vraag over de hoofdchat"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Vraag een agent om een ontwerpdocument of rapport. Hij maakt de pagina en publiceert die."
 
@@ -3541,6 +3550,9 @@ msgstr "Om goedkeuring vragen"
 
 msgid "Ask for this to be removed"
 msgstr "Vraag om verwijdering"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Stel een vraag in een zijchat, een kopie van deze chat"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Vraag de agent, @vermeld bestanden, gebruik /commando's"
@@ -7032,6 +7044,9 @@ msgstr "Kan het bestand niet openen om te bewerken"
 
 msgid "Couldn't open the screenshot"
 msgstr "Kan de screenshot niet openen"
+
+msgid "Couldn't open the side chat"
+msgstr "Kan de zijchat niet openen"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Je browser kon niet worden geopend. Probeer het opnieuw."
@@ -15459,6 +15474,9 @@ msgstr "{path} openen in bestandspaneel"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Open <0>Paradev</0> vanuit je map <1>Programma's</1>"
 
+msgid "Open a chat first"
+msgstr "Open eerst een chat"
+
 msgid "Open a folder"
 msgstr "Map openen"
 
@@ -15934,6 +15952,9 @@ msgstr "Openen in chatinterface…"
 
 msgid "Opening pages"
 msgstr "Pagina's openen"
+
+msgid "Opening side chat…"
+msgstr "Zijchat openen…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Naast elkaar"
 msgid "Side by Side"
 msgstr "Naast elkaar"
 
+msgid "Side chat"
+msgstr "Zijchat"
+
+msgid "Side chat: {title}"
+msgstr "Zijchat: {title}"
+
 msgid "sidebar"
 msgstr "zijbalk"
 
@@ -23019,6 +23046,9 @@ msgstr "Deze agent kan niet als chat worden geopend."
 msgid "This agent can't branch a conversation"
 msgstr "Deze agent kan een gesprek niet afsplitsen"
 
+msgid "This agent can't open a side chat"
+msgstr "Deze agent kan geen zijchat openen"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Deze agent kan niet in een cloudwerkruimte draaien"
 
@@ -24378,6 +24408,9 @@ msgstr "Werk deze host bij om subagents berichten te sturen. Je tekst staat weer
 
 msgid "Update this host to move subagents to the background"
 msgstr "Werk deze host bij om subagents naar de achtergrond te verplaatsen"
+
+msgid "Update this host to open a side chat"
+msgstr "Werk deze host bij om een zijchat te openen"
 
 msgid "Updated"
 msgstr "Bijgewerkt"

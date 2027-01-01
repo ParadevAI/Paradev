@@ -1,0 +1,66 @@
+import { useLingui } from "@lingui/react/macro";
+import type { CreatePaneInput, Pane } from "@superset/panes";
+import { toast } from "@superset/ui/sonner";
+import { useCallback } from "react";
+import type { ChatPaneData, PaneViewerData } from "../../../../types";
+import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
+import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
+import { useForkChatSession } from "../useForkChatSession";
+
+export type OpenSideChat = (
+	source: Pane<PaneViewerData>,
+	question: string,
+	place: (pane: CreatePaneInput<PaneViewerData>) => void,
+) => Promise<boolean>;
+
+/** Forks a chat in an ask-only mode. Explains a failure in a toast and resolves to false. */
+export function useSideChat(workspaceId: string): OpenSideChat {
+	const { t } = useLingui();
+	const { transport } = useChatWiring();
+	const forkChatSession = useForkChatSession(workspaceId);
+
+	return useCallback(
+		async (source, question, place) => {
+			const data = source.data as ChatPaneData;
+			const { sessionId } = data;
+			if (!sessionId) return false;
+			const toastId = toast.loading(t({ message: "Opening side chat…" }));
+			try {
+				const forked = await forkChatSession(sessionId, { askOnly: true });
+				if (!forked) return false;
+				const { modeId } = forked;
+				if (!modeId) {
+					void transport
+						.closeSession({ sessionId: forked.sessionId })
+						.catch(() => undefined);
+					toast.error(
+						t({
+							message: "Update this host to open a side chat",
+						}),
+					);
+					return false;
+				}
+				const title = data.sideChat
+					? data.chatTitle
+					: (source.titleOverride ?? data.chatTitle);
+				place({
+					kind: "chat-v3",
+					titleOverride: title
+						? t({ message: `Side chat: ${title}` })
+						: t({ message: "Side chat" }),
+					data: {
+						...forkedChatPaneData(data, forked),
+						...(title ? { chatTitle: title } : {}),
+						chatModeId: modeId,
+						sideChat: true,
+						...(question ? { pendingPrompt: question } : {}),
+					} satisfies ChatPaneData,
+				});
+				return true;
+			} finally {
+				toast.dismiss(toastId);
+			}
+		},
+		[transport, forkChatSession, t],
+	);
+}

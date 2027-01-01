@@ -150,6 +150,7 @@ export function SessionView({
 	openLink,
 	getOpenFilePaths,
 	onOpenHistory,
+	onOpenSideChat,
 	terminalId,
 	onNewChat,
 	workspaceId,
@@ -217,6 +218,7 @@ export function SessionView({
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
+	onOpenSideChat?: (question: string) => Promise<boolean>;
 	onNewChat?: () => void;
 	hostReady?: boolean;
 }) {
@@ -1058,6 +1060,7 @@ export function SessionView({
 					agentLabel={agentLabel}
 					onNewChat={onNewChat}
 					onFork={onFork ? forkWithTranscript : undefined}
+					onOpenSideChat={onOpenSideChat}
 					canForkToWorktree={canForkToWorktree}
 					onOpenFind={focusedSubagentId ? undefined : openFind}
 					workspaceId={workspaceId}

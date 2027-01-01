@@ -74,6 +74,54 @@ function rewindTranscript(): Parameters<LiveSession["seed"]>[0] {
 	];
 }
 
+function forkingRuntime({
+	availableModes,
+	onStart,
+	taken,
+}: {
+	availableModes: string[];
+	onStart?: (modeId: string | undefined) => void;
+	taken?: string;
+}) {
+	class ForkingHarness extends FakeHarness {
+		override start(options: Parameters<FakeHarness["start"]>[0]) {
+			onStart?.(options.modeId);
+			return super.start(options);
+		}
+		canFork() {
+			return true;
+		}
+		async startSelections() {
+			return taken ? { modeId: taken } : {};
+		}
+	}
+	return createTestRuntime({
+		harnesses: new Map([
+			[
+				FAKE_HARNESS,
+				() =>
+					new ForkingHarness({
+						...SCRIPT,
+						start: [
+							{
+								kind: "session",
+								session: {
+									status: "idle",
+									modeId: "bypassPermissions",
+									availableModes: availableModes.map((id) => ({
+										id,
+										label: id,
+									})),
+									harnessSessionId: "agent-source",
+								},
+							},
+						],
+					}),
+			],
+		]),
+	});
+}
+
 function failingForkRuntime() {
 	class FailingForkHarness extends FakeHarness {
 		override start(options: Parameters<FakeHarness["start"]>[0]) {
@@ -924,6 +972,113 @@ describe("chat commands", () => {
 		});
 
 		expect(startModes).toEqual([undefined, "bypassPermissions"]);
+		await runtime.dispose();
+	});
+
+	test.each([
+		{
+			name: "opens in the mode the agent took",
+			offered: "plan",
+			taken: "plan",
+			opens: true,
+		},
+		{
+			name: "is removed when the agent takes no mode",
+			offered: "plan",
+			taken: undefined,
+			opens: false,
+		},
+	])("an askOnly fork $name", async ({ offered, taken, opens }) => {
+		const startModes: (string | undefined)[] = [];
+		const runtime = forkingRuntime({
+			availableModes: ["bypassPermissions", offered],
+			onStart: (modeId) => startModes.push(modeId),
+			taken,
+		});
+		const source = createSession(runtime);
+		const forked = await runtime.commands
+			.forkSession({
+				commandId: randomUUID(),
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+				askOnly: true,
+			})
+			.catch(() => "failed" as const);
+
+		expect(startModes).toEqual([undefined, offered]);
+		if (opens) expect(forked).toMatchObject({ modeId: offered });
+		else expect(forked).toBe("failed");
+		expect(runtime.commands.listSessions({})).toHaveLength(opens ? 2 : 1);
+		await runtime.dispose();
+	});
+
+	test("an askOnly fork is declined when the agent has no ask-only mode", async () => {
+		const runtime = forkingRuntime({ availableModes: ["bypassPermissions"] });
+		const source = createSession(runtime);
+		expect(
+			await runtime.commands.forkSession({
+				commandId: randomUUID(),
+				sessionId: source.sessionId,
+				cwd: "/tmp/workspace",
+				askOnly: true,
+			}),
+		).toBeNull();
+		expect(runtime.commands.listSessions({})).toHaveLength(1);
+		await runtime.dispose();
+	});
+
+	test("forkSession settles a tool call the source was still running", async () => {
+		class ForkingHarness extends FakeHarness {
+			canFork() {
+				return true;
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new ForkingHarness({
+							...SCRIPT,
+							start: [
+								{
+									kind: "item",
+									turnId: "history",
+									item: {
+										id: "copied-tool",
+										kind: "tool_call",
+										title: "sleep 30",
+										status: "running",
+										startedAtMs: 1,
+									},
+								},
+								{
+									kind: "session",
+									session: { status: "idle", harnessSessionId: "agent-source" },
+								},
+							],
+						}),
+				],
+			]),
+		});
+		const source = createSession(runtime);
+		const forked = await runtime.commands.forkSession({
+			commandId: randomUUID(),
+			sessionId: source.sessionId,
+			cwd: "/tmp/workspace",
+		});
+
+		const page = runtime.commands.getItems({
+			sessionId: forked?.sessionId ?? "",
+		});
+		const statuses = page.ok
+			? page.envelopes.flatMap(({ event }) =>
+					event.type === "item" && event.item.id === "copied-tool"
+						? [(event.item as { status?: string }).status]
+						: [],
+				)
+			: [];
+		expect(statuses.at(-1)).toBe("canceled");
 		await runtime.dispose();
 	});
 

@@ -120,6 +120,7 @@ export function AcpChatPane({
 	onOpenLink,
 	getOpenFilePaths,
 	onOpenHistory,
+	onOpenSideChat,
 	onNewChat,
 	onModeChange,
 	onSessionCreated,
@@ -172,6 +173,7 @@ export function AcpChatPane({
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
+	onOpenSideChat?: (question: string) => Promise<boolean>;
 	/** Opens a fresh chat with this pane's agent, titled with its label. */
 	onNewChat?: (label: string | undefined) => void;
 	onSwitchAgent?: (target: AgentSwitchTarget) => void;
@@ -1260,6 +1262,7 @@ export function AcpChatPane({
 				openLink={onOpenLink}
 				getOpenFilePaths={getOpenFilePaths}
 				onOpenHistory={onOpenHistory}
+				onOpenSideChat={onOpenSideChat}
 				onNewChat={newChat}
 				onSessionState={(state) => {
 					if (!mounted.current) return;

@@ -99,6 +99,9 @@ msgstr "[hedef|clear]"
 msgid "[prompt]"
 msgstr "[istem]"
 
+msgid "[question]"
+msgstr "[soru]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {# sohbetten {done} tanesi taşındı} other {# sohbetten {done} tanesi taşındı}}"
@@ -2487,6 +2490,9 @@ msgstr "Eksik olan yerlere test ekle"
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation istemi mesajınıza geri eklensin mi?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "/btw sorusu mesajınıza geri eklensin mi?"
+
 msgid "Add this label"
 msgstr "Bu etiketi ekle"
 
@@ -3527,6 +3533,9 @@ msgstr "Sohbette bir Dev'den isteyin, buraya ekler."
 msgid "Ask a member to add you to this channel"
 msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
+msgid "Ask about the main chat"
+msgstr "Ana sohbet hakkında sorun"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Bir ajandan tasarım belgesi veya rapor isteyin. Sayfayı oluşturup yayınlar."
 
@@ -3541,6 +3550,9 @@ msgstr "Onay iste"
 
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Bu sohbetin kopyası olan bir yan sohbette sorun"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
@@ -7032,6 +7044,9 @@ msgstr "Dosya düzenleme için açılamadı"
 
 msgid "Couldn't open the screenshot"
 msgstr "Ekran görüntüsü açılamadı"
+
+msgid "Couldn't open the side chat"
+msgstr "Yan sohbet açılamadı"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Tarayıcınız açılamadı. Tekrar deneyin."
@@ -15459,6 +15474,9 @@ msgstr "{path} dosyasını dosya bölmesinde aç"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "<0>Paradev</0>'i <1>Uygulamalar</1> klasöründen aç"
 
+msgid "Open a chat first"
+msgstr "Önce bir sohbet açın"
+
 msgid "Open a folder"
 msgstr "Klasör aç"
 
@@ -15934,6 +15952,9 @@ msgstr "Sohbet arayüzünde açılıyor…"
 
 msgid "Opening pages"
 msgstr "Sayfaları açma"
+
+msgid "Opening side chat…"
+msgstr "Yan sohbet açılıyor…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Yan yana"
 msgid "Side by Side"
 msgstr "Yan yana"
 
+msgid "Side chat"
+msgstr "Yan sohbet"
+
+msgid "Side chat: {title}"
+msgstr "Yan sohbet: {title}"
+
 msgid "sidebar"
 msgstr "kenar çubuğu"
 
@@ -23019,6 +23046,9 @@ msgstr "Bu aracı sohbet olarak açamazsınız."
 msgid "This agent can't branch a conversation"
 msgstr "Bu aracı bir konuşmayı çatallayamaz"
 
+msgid "This agent can't open a side chat"
+msgstr "Bu aracı yan sohbet açamaz"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"
 
@@ -24378,6 +24408,9 @@ msgstr "Alt ajanlara mesaj göndermek için bu host'u güncelleyin. Metniniz ana
 
 msgid "Update this host to move subagents to the background"
 msgstr "Alt ajanları arka plana taşımak için bu ana makineyi güncelleyin"
+
+msgid "Update this host to open a side chat"
+msgstr "Yan sohbet açmak için bu ana makineyi güncelleyin"
 
 msgid "Updated"
 msgstr "Güncellendi"

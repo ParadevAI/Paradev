@@ -99,6 +99,9 @@ msgstr "[cel|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[pytanie]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Przeniesiono {done} z # czatu} few {Przeniesiono {done} z # czatów} many {Przeniesiono {done} z # czatów} other {Przeniesiono {done} z # czatu}}"
@@ -2487,6 +2490,9 @@ msgstr "Dodaj testy tam, gdzie ich brakuje"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Dodać prompt /automation z powrotem do Twojej wiadomości?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Dodać pytanie /btw z powrotem do Twojej wiadomości?"
+
 msgid "Add this label"
 msgstr "Dodaj tę etykietę"
 
@@ -3527,6 +3533,9 @@ msgstr "Poproś Deva na czacie, a doda je tutaj."
 msgid "Ask a member to add you to this channel"
 msgstr "Poproś członka, aby dodał Cię do tego kanału"
 
+msgid "Ask about the main chat"
+msgstr "Zapytaj o główny czat"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Poproś agenta o dokument projektowy lub raport. Utworzy stronę i ją opublikuje."
 
@@ -3541,6 +3550,9 @@ msgstr "Proś o zatwierdzenie"
 
 msgid "Ask for this to be removed"
 msgstr "Poproś o usunięcie"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Zapytaj w czacie pobocznym, kopii tego czatu"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zapytaj agenta, @wspomnij pliki, użyj /poleceń"
@@ -7032,6 +7044,9 @@ msgstr "Nie udało się otworzyć pliku do edycji"
 
 msgid "Couldn't open the screenshot"
 msgstr "Nie udało się otworzyć zrzutu ekranu"
+
+msgid "Couldn't open the side chat"
+msgstr "Nie udało się otworzyć czatu pobocznego"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Nie udało się otworzyć przeglądarki. Spróbuj ponownie."
@@ -15459,6 +15474,9 @@ msgstr "Otwórz {path} w panelu plików"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Otwórz <0>Paradev</0> z folderu <1>Aplikacje</1>"
 
+msgid "Open a chat first"
+msgstr "Najpierw otwórz czat"
+
 msgid "Open a folder"
 msgstr "Otwórz folder"
 
@@ -15934,6 +15952,9 @@ msgstr "Otwieranie w interfejsie czatu…"
 
 msgid "Opening pages"
 msgstr "Otwieranie stron"
+
+msgid "Opening side chat…"
+msgstr "Otwieranie czatu pobocznego…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Porównanie"
 msgid "Side by Side"
 msgstr "Obok siebie"
 
+msgid "Side chat"
+msgstr "Czat poboczny"
+
+msgid "Side chat: {title}"
+msgstr "Czat poboczny: {title}"
+
 msgid "sidebar"
 msgstr "pasek boczny"
 
@@ -23019,6 +23046,9 @@ msgstr "Tego agenta nie można otworzyć jako czatu."
 msgid "This agent can't branch a conversation"
 msgstr "Ten agent nie może rozgałęzić rozmowy"
 
+msgid "This agent can't open a side chat"
+msgstr "Ten agent nie może otworzyć czatu pobocznego"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Ten agent nie może działać w obszarze roboczym w chmurze"
 
@@ -24378,6 +24408,9 @@ msgstr "Zaktualizuj tego hosta, aby wysyłać wiadomości do subagentów. Twój 
 
 msgid "Update this host to move subagents to the background"
 msgstr "Zaktualizuj tego hosta, aby przenosić subagentów w tło"
+
+msgid "Update this host to open a side chat"
+msgstr "Zaktualizuj tego hosta, aby otworzyć czat poboczny"
 
 msgid "Updated"
 msgstr "Zaktualizowano"

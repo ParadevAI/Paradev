@@ -51,6 +51,8 @@ export type UseAppCommandsOptions = {
 	onNewChat?: () => void;
 	onFork?: (target: ChatForkTarget) => void;
 	canForkToWorktree?: boolean;
+	/** Resolves false when the side chat did not open. */
+	onOpenSideChat?: (question: string) => Promise<boolean>;
 	onOpenHistory?: () => void;
 	onOpenFind?: () => void;
 	openStatus?: () => void;
@@ -74,6 +76,7 @@ export function useAppCommands({
 	onNewChat,
 	onFork,
 	canForkToWorktree,
+	onOpenSideChat,
 	onOpenHistory,
 	onOpenFind,
 	openStatus,
@@ -189,6 +192,29 @@ export function useAppCommands({
 						},
 					}
 				: {}),
+			...(onOpenSideChat
+				? {
+						openSideChat: (question: string) => {
+							void onOpenSideChat(question).then((opened) => {
+								if (opened || !question) return;
+								restoreCommand(inputRef, `/btw ${question}`, (restore) =>
+									toast(
+										t({
+											message: "Add the /btw question back to your message?",
+										}),
+										{
+											action: {
+												label: t({ message: "Add back" }),
+												onClick: restore,
+											},
+											duration: 15_000,
+										},
+									),
+								);
+							});
+						},
+					}
+				: {}),
 			...(onOpenHistory ? { openHistory: leaveComposer(onOpenHistory) } : {}),
 			...(onOpenFind ? { openFind: leaveComposer(onOpenFind) } : {}),
 			...(openStatus ? { openStatus: leaveComposer(openStatus) } : {}),
@@ -228,6 +254,7 @@ export function useAppCommands({
 		onNewChat,
 		onOpenFind,
 		onOpenHistory,
+		onOpenSideChat,
 		onSetConfigOption,
 		onSetMode,
 		openMcp,

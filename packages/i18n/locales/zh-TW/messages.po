@@ -99,6 +99,9 @@ msgstr "[目標|clear]"
 msgid "[prompt]"
 msgstr "[提示詞]"
 
+msgid "[question]"
+msgstr "[問題]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {已移動 {done}/# 個聊天} other {已移動 {done}/# 個聊天}}"
@@ -2487,6 +2490,9 @@ msgstr "給缺測試的地方補測試"
 msgid "Add the /automation prompt back to your message?"
 msgstr "要把 /automation 提示詞加回你的訊息嗎？"
 
+msgid "Add the /btw question back to your message?"
+msgstr "要把 /btw 問題加回你的訊息嗎？"
+
 msgid "Add this label"
 msgstr "新增此標籤"
 
@@ -3527,6 +3533,9 @@ msgstr "在聊天中請 Dev 新增，它會出現在這裡。"
 msgid "Ask a member to add you to this channel"
 msgstr "請讓成員將你加入此頻道"
 
+msgid "Ask about the main chat"
+msgstr "詢問主聊天的內容"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "請代理程式寫一份設計文件或報告。它會建立頁面並發布。"
 
@@ -3541,6 +3550,9 @@ msgstr "要求批准"
 
 msgid "Ask for this to be removed"
 msgstr "請求移除"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "在側邊聊天（此聊天的副本）中提問"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向代理提問，用 @ 提及檔案，執行 /命令"
@@ -7032,6 +7044,9 @@ msgstr "無法開啟檔案進行編輯"
 
 msgid "Couldn't open the screenshot"
 msgstr "無法開啟螢幕擷取畫面"
+
+msgid "Couldn't open the side chat"
+msgstr "無法開啟側邊聊天"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "無法開啟瀏覽器。請再試一次。"
@@ -15459,6 +15474,9 @@ msgstr "在檔案面板中開啟{path}"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "從<1>應用程式</1>資料夾開啟 <0>Paradev</0>"
 
+msgid "Open a chat first"
+msgstr "請先開啟一個聊天"
+
 msgid "Open a folder"
 msgstr "開啟資料夾"
 
@@ -15934,6 +15952,9 @@ msgstr "正在聊天介面中開啟…"
 
 msgid "Opening pages"
 msgstr "開啟頁面"
+
+msgid "Opening side chat…"
+msgstr "正在開啟側邊聊天…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "並排比較"
 msgid "Side by Side"
 msgstr "並排"
 
+msgid "Side chat"
+msgstr "側邊聊天"
+
+msgid "Side chat: {title}"
+msgstr "側邊聊天：{title}"
+
 msgid "sidebar"
 msgstr "側邊欄"
 
@@ -23019,6 +23046,9 @@ msgstr "此代理無法以聊天方式開啟。"
 msgid "This agent can't branch a conversation"
 msgstr "此代理無法分叉對話"
 
+msgid "This agent can't open a side chat"
+msgstr "此代理無法開啟側邊聊天"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "此代理程式無法在雲端工作區中執行"
 
@@ -24378,6 +24408,9 @@ msgstr "更新此主機以傳送訊息給子代理程式。你的文字已放回
 
 msgid "Update this host to move subagents to the background"
 msgstr "請更新此主機以將子代理程式移到背景"
+
+msgid "Update this host to open a side chat"
+msgstr "請更新此主機以開啟側邊聊天"
 
 msgid "Updated"
 msgstr "已更新"

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { resolve, win32 } from "node:path";
 import {
+	askOnlyModeId,
 	type ChatSelections,
 	continuePrompt,
 	deriveQueuedPrompts,
@@ -272,6 +273,9 @@ export type DiscoverSessionsCommandInput = z.input<
 	typeof discoverSessionsCommandSchema
 >;
 
+/** `modeId` is the mode an `askOnly` copy started in. */
+export type ForkSessionResult = CreateSessionResult & { modeId?: string };
+
 export type CreateSessionResult = {
 	sessionId: string;
 	epoch: string;
@@ -356,7 +360,7 @@ export type ChatCommands = {
 	relaunchSession(sessionId: string, accountKey?: string): Promise<boolean>;
 	forkSession(
 		input: ForkSessionCommandInput,
-	): Promise<CreateSessionResult | null>;
+	): Promise<ForkSessionResult | null>;
 	rewindSession(input: RewindSessionCommandInput): Promise<CreateSessionResult>;
 	getSession(input: GetSessionInput): GetSessionResult;
 	getTurnChanges(
@@ -1366,8 +1370,8 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 
 		/**
 		 * The new chat's own agent copies the source's session and opens the
-		 * copy. Null when the harness cannot fork — the caller shows the
-		 * conversation it already has rather than a dead one.
+		 * copy. Null when the harness cannot fork, or has no mode for an
+		 * `askOnly` copy — the caller shows the conversation it already has rather than a dead one.
 		 */
 		async forkSession(input) {
 			const parsed = forkSessionCommandSchema.parse(input);
@@ -1378,20 +1382,29 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (parsed.harness && parsed.harness !== source.harness) return null;
 				const forkFrom = await live.forkSource();
 				if (!forkFrom) return null;
+				const modeId = parsed.askOnly
+					? askOnlyModeId(live.state.availableModes)
+					: undefined;
+				if (parsed.askOnly && !modeId) return null;
 				const created = this.createSession({
 					commandId: randomUUID(),
 					scopeId: source.scopeId,
 					cwd: parsed.cwd,
 					harness: source.harness,
 					...sessionSelections(live.state),
+					...(modeId ? { modeId } : {}),
 					...(source.agentConfigId
 						? { agentConfigId: source.agentConfigId }
 						: {}),
 					fork: { harnessSessionId: forkFrom },
 					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
 				});
-				if (await options.live.get(created.sessionId)?.whenStarted()) {
-					return created;
+				const copy = options.live.get(created.sessionId);
+				if (await copy?.whenStarted()) {
+					copy?.settleCopiedItems();
+					if (!modeId) return created;
+					const taken = await copy?.startSelections();
+					if (taken?.modeId === modeId) return { ...created, modeId };
 				}
 				await discardFailedStart(created.sessionId);
 				throw new Error("Could not branch this conversation");

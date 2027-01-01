@@ -99,6 +99,9 @@ msgstr "[objectif|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[question]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} discussion sur # déplacée} other {{done} discussions sur # déplacées}}"
@@ -2487,6 +2490,9 @@ msgstr "Ajouter des tests là où il en manque"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Rajouter le prompt /automation à votre message ?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Rajouter la question /btw à votre message ?"
+
 msgid "Add this label"
 msgstr "Ajouter ce libellé"
 
@@ -3527,6 +3533,9 @@ msgstr "Demandez à un Dev dans le chat, et il les ajoute ici."
 msgid "Ask a member to add you to this channel"
 msgstr "Demandez à un membre de vous ajouter à ce canal"
 
+msgid "Ask about the main chat"
+msgstr "Poser une question sur la discussion principale"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Demandez à un agent un document de design ou un rapport. Il crée la page et la publie."
 
@@ -3541,6 +3550,9 @@ msgstr "Demander une approbation"
 
 msgid "Ask for this to be removed"
 msgstr "Demander la suppression"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Poser une question dans une discussion annexe, copie de cette discussion"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Demandez à l'agent, @mentionnez des fichiers, lancez des /commandes"
@@ -7032,6 +7044,9 @@ msgstr "Impossible d’ouvrir le fichier pour le modifier"
 
 msgid "Couldn't open the screenshot"
 msgstr "Impossible d'ouvrir la capture d'écran"
+
+msgid "Couldn't open the side chat"
+msgstr "Impossible d’ouvrir la discussion annexe"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Impossible d'ouvrir votre navigateur. Réessayez."
@@ -15459,6 +15474,9 @@ msgstr "Ouvrir {path} dans le volet Fichier"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Ouvrez <0>Paradev</0> depuis votre dossier <1>Applications</1>"
 
+msgid "Open a chat first"
+msgstr "Ouvrez d’abord une discussion"
+
 msgid "Open a folder"
 msgstr "Ouvrir un dossier"
 
@@ -15934,6 +15952,9 @@ msgstr "Ouverture dans l’interface de chat…"
 
 msgid "Opening pages"
 msgstr "Ouverture des pages"
+
+msgid "Opening side chat…"
+msgstr "Ouverture de la discussion annexe…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Côte à côte"
 msgid "Side by Side"
 msgstr "Côte à côte"
 
+msgid "Side chat"
+msgstr "Discussion annexe"
+
+msgid "Side chat: {title}"
+msgstr "Discussion annexe : {title}"
+
 msgid "sidebar"
 msgstr "barre latérale"
 
@@ -23019,6 +23046,9 @@ msgstr "Cet agent ne peut pas être ouvert en tant que chat."
 msgid "This agent can't branch a conversation"
 msgstr "Cet agent ne peut pas dupliquer une conversation"
 
+msgid "This agent can't open a side chat"
+msgstr "Cet agent ne peut pas ouvrir de discussion annexe"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Cet agent ne peut pas s'exécuter dans un espace de travail cloud"
 
@@ -24378,6 +24408,9 @@ msgstr "Mettez à jour cet hôte pour envoyer des messages aux sous-agents. Votr
 
 msgid "Update this host to move subagents to the background"
 msgstr "Mettez à jour cet hôte pour passer des sous-agents en arrière-plan"
+
+msgid "Update this host to open a side chat"
+msgstr "Mettez à jour cet hôte pour ouvrir une discussion annexe"
 
 msgid "Updated"
 msgstr "Mis à jour"

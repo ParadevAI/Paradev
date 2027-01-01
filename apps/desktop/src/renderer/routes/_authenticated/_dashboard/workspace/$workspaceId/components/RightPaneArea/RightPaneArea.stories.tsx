@@ -164,6 +164,11 @@ export const MultipleTabs: Story = {
 		await expect(
 			await canvas.findByText(i18n._(msg({ message: "Tools" }))),
 		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", {
+				name: `${i18n._(msg({ message: "Side chat" }))} ${i18n._(msg({ message: "Open a chat first" }))}`,
+			}),
+		).toBeDisabled();
 	},
 };
 export const PullRequestChanges: Story = {

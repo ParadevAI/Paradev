@@ -99,6 +99,9 @@ msgstr "[cíl|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[otázka]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Přesunuto {done} z # chatu} few {Přesunuto {done} z # chatů} many {Přesunuto {done} z # chatu} other {Přesunuto {done} z # chatů}}"
@@ -2487,6 +2490,9 @@ msgstr "Doplnit testy tam, kde chybí"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Přidat prompt /automation zpět do vaší zprávy?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Přidat otázku /btw zpět do vaší zprávy?"
+
 msgid "Add this label"
 msgstr "Přidat tento štítek"
 
@@ -3527,6 +3533,9 @@ msgstr "Požádejte Deva v chatu a přidá je sem."
 msgid "Ask a member to add you to this channel"
 msgstr "Požádejte člena, aby vás do kanálu přidal"
 
+msgid "Ask about the main chat"
+msgstr "Zeptejte se na hlavní chat"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Požádejte agenta o designový dokument nebo report. Vytvoří stránku a publikuje ji."
 
@@ -3541,6 +3550,9 @@ msgstr "Žádat o schválení"
 
 msgid "Ask for this to be removed"
 msgstr "Požádat o odstranění"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Zeptat se ve vedlejším chatu, kopii tohoto chatu"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zeptejte se agenta, @zmiňte soubory, spusťte /příkazy"
@@ -7032,6 +7044,9 @@ msgstr "Soubor se nepodařilo otevřít k úpravám"
 
 msgid "Couldn't open the screenshot"
 msgstr "Snímek obrazovky se nepodařilo otevřít"
+
+msgid "Couldn't open the side chat"
+msgstr "Vedlejší chat se nepodařilo otevřít"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Prohlížeč se nepodařilo otevřít. Zkuste to znovu."
@@ -15459,6 +15474,9 @@ msgstr "Otevřít {path} v panelu souboru"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Otevřete <0>Paradev</0> ze složky <1>Aplikace</1>"
 
+msgid "Open a chat first"
+msgstr "Nejdřív otevřete chat"
+
 msgid "Open a folder"
 msgstr "Otevřít složku"
 
@@ -15934,6 +15952,9 @@ msgstr "Otevírání v rozhraní chatu…"
 
 msgid "Opening pages"
 msgstr "Otevírání stránek"
+
+msgid "Opening side chat…"
+msgstr "Otevírání vedlejšího chatu…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -20746,6 +20767,12 @@ msgstr "Srovnání"
 msgid "Side by Side"
 msgstr "Vedle sebe"
 
+msgid "Side chat"
+msgstr "Vedlejší chat"
+
+msgid "Side chat: {title}"
+msgstr "Vedlejší chat: {title}"
+
 msgid "sidebar"
 msgstr "postranní panel"
 
@@ -23019,6 +23046,9 @@ msgstr "Tohoto agenta nelze otevřít jako chat."
 msgid "This agent can't branch a conversation"
 msgstr "Tento agent neumí rozvětvit konverzaci"
 
+msgid "This agent can't open a side chat"
+msgstr "Tento agent neumí otevřít vedlejší chat"
+
 msgid "This agent can't run in a cloud workspace"
 msgstr "Tento agent nemůže běžet v cloudovém pracovním prostoru"
 
@@ -24378,6 +24408,9 @@ msgstr "Aktualizujte tohoto hostitele, abyste mohli posílat zprávy subagentům
 
 msgid "Update this host to move subagents to the background"
 msgstr "Aktualizujte tohoto hostitele, abyste mohli přesouvat subagenty na pozadí"
+
+msgid "Update this host to open a side chat"
+msgstr "Aktualizujte tohoto hostitele, abyste mohli otevřít vedlejší chat"
 
 msgid "Updated"
 msgstr "Aktualizováno"

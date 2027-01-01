@@ -133,6 +133,7 @@ export type ComposerProps = {
 	onNewChat?: () => void;
 	onFork?: (target: ChatForkTarget) => void;
 	canForkToWorktree?: boolean;
+	onOpenSideChat?: (question: string) => Promise<boolean>;
 	onOpenFind?: () => void;
 	history?: string[];
 	isActive?: boolean;
@@ -223,6 +224,7 @@ export const Composer = memo(function Composer({
 	onOpenFind,
 	onSend,
 	onOpenHistory,
+	onOpenSideChat,
 	placeholder,
 	sessionUsage,
 	target,
@@ -578,6 +580,7 @@ export const Composer = memo(function Composer({
 		...(onNewChat ? { onNewChat } : {}),
 		...(onFork ? { onFork } : {}),
 		...(canForkToWorktree ? { canForkToWorktree } : {}),
+		...(onOpenSideChat ? { onOpenSideChat } : {}),
 		...(onOpenHistory ? { onOpenHistory } : {}),
 		...(onOpenFind ? { onOpenFind } : {}),
 		...(status.available ? { openStatus: status.open } : {}),

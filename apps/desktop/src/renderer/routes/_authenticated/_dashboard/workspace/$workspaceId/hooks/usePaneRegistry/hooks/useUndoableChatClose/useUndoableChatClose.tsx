@@ -25,8 +25,11 @@ import { findStrayChatSessions } from "./utils/findStrayChatSessions";
 
 const UNDO_WINDOW_MS = 10_000;
 
+type PaneStore = StoreApi<WorkspaceStore<PaneViewerData>>;
+
 interface ClosedChat {
 	pane: Pane<PaneViewerData>;
+	store: PaneStore;
 	slot: { tab: Tab<PaneViewerData>; index: number } | null;
 	sessionId: string;
 	title: string;
@@ -38,10 +41,12 @@ export function useUndoableChatClose({
 	workspaceId,
 	store,
 	linkedStores,
+	revealLinkedStores,
 }: {
 	workspaceId: string;
-	store: StoreApi<WorkspaceStore<PaneViewerData>>;
-	linkedStores?: readonly StoreApi<WorkspaceStore<PaneViewerData>>[];
+	store: PaneStore;
+	linkedStores?: readonly PaneStore[];
+	revealLinkedStores?: () => void;
 }): (pane: Pane<PaneViewerData>) => void {
 	const { t } = useLingui();
 	const wiring = useChatWiring();
@@ -90,17 +95,23 @@ export function useUndoableChatClose({
 		},
 		[wiring.transport, workspaceId, store, linkedStores],
 	);
-	const latest = useRef({ store, stopChat, t });
-	latest.current = { store, stopChat, t };
-	const previousTabs = useRef(store.getState().tabs);
+	const latest = useRef({ mainStore: store, revealLinkedStores, stopChat, t });
+	latest.current = { mainStore: store, revealLinkedStores, stopChat, t };
+	const previousTabs = useRef(new Map<PaneStore, Tab<PaneViewerData>[]>());
 
-	useEffect(
-		() =>
-			store.subscribe((_state, previous) => {
-				previousTabs.current = previous.tabs;
-			}),
-		[store],
-	);
+	useEffect(() => {
+		const tracked = previousTabs.current;
+		const unsubscribes = [store, ...(linkedStores ?? [])].map((paneStore) => {
+			tracked.set(paneStore, paneStore.getState().tabs);
+			return paneStore.subscribe((_state, previous) => {
+				tracked.set(paneStore, previous.tabs);
+			});
+		});
+		return () => {
+			for (const unsubscribe of unsubscribes) unsubscribe();
+			tracked.clear();
+		};
+	}, [store, linkedStores]);
 
 	const [batches] = useState(() => {
 		const stopSession = (sessionId: string, showAgain?: () => void) => {
@@ -163,9 +174,11 @@ export function useUndoableChatClose({
 				if (!isChatSessionClosed(chat.sessionId)) return;
 				removePendingChatStop(chat.sessionId);
 				chat.reopen();
-				const state = latest.current.store.getState();
+				const state = chat.store.getState();
 				if (chat.slot) state.insertTab(chat.slot);
 				else state.addTab({ panes: [chat.pane] });
+				if (chat.store !== latest.current.mainStore)
+					latest.current.revealLinkedStores?.();
 			},
 			stop: (chat) => {
 				const { terminalId } = chat.pane.data as ChatPaneData;
@@ -192,14 +205,20 @@ export function useUndoableChatClose({
 			const reopenTerminal = ignoreChatTerminal(terminalId);
 			void stopStrayChats(terminalId, sessionId);
 			if (!sessionId || isChatSessionClosed(sessionId)) return;
-			const index = previousTabs.current.findIndex(
-				(tab) => tab.panes[pane.id] !== undefined,
-			);
-			const tab = previousTabs.current[index];
+			let owner = store;
+			let index = -1;
+			for (const [paneStore, tabs] of previousTabs.current) {
+				index = tabs.findIndex((tab) => tab.panes[pane.id] !== undefined);
+				if (index === -1) continue;
+				owner = paneStore;
+				break;
+			}
+			const tab = previousTabs.current.get(owner)?.[index];
 			addPendingChatStop(workspaceId, sessionId, terminalId);
 			const reopenSession = markChatSessionClosed(sessionId);
 			batches.closed.add({
 				pane,
+				store: owner,
 				slot:
 					tab && Object.keys(tab.panes).length === 1 ? { tab, index } : null,
 				sessionId,
@@ -211,6 +230,6 @@ export function useUndoableChatClose({
 				showAgain: reopenTerminal,
 			});
 		},
-		[batches, workspaceId, t, stopStrayChats],
+		[batches, workspaceId, store, t, stopStrayChats],
 	);
 }

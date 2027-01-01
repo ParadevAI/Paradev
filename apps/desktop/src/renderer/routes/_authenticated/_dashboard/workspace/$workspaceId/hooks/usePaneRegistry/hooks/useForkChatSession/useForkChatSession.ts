@@ -8,6 +8,8 @@ import { chatHasMessages } from "../../utils/chatHasMessages";
 export interface ForkedChat {
 	sessionId: string;
 	terminalId: string;
+	/** The mode an `askOnly` fork started in; absent when the host is too old to choose one. */
+	modeId?: string;
 }
 
 /**
@@ -16,12 +18,15 @@ export interface ForkedChat {
  */
 export function useForkChatSession(
 	workspaceId: string,
-): (sessionId: string) => Promise<ForkedChat | null> {
+): (
+	sessionId: string,
+	options?: { askOnly?: boolean },
+) => Promise<ForkedChat | null> {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
 
 	return useCallback(
-		async (sessionId) => {
+		async (sessionId, options) => {
 			if (!(await chatHasMessages(transport, sessionId).catch(() => true))) {
 				toast.error(
 					t({ message: "Nothing to open yet. Send a message first." }),
@@ -36,15 +41,30 @@ export function useForkChatSession(
 					sessionId,
 					workspaceId,
 					terminalId,
+					...(options?.askOnly ? { askOnly: true } : {}),
 				});
-				if (forked) return { sessionId: forked.sessionId, terminalId };
+				if (forked) {
+					return {
+						sessionId: forked.sessionId,
+						terminalId,
+						...(forked.modeId ? { modeId: forked.modeId } : {}),
+					};
+				}
 				// The adapter declines rather than sending a `session/fork` an
 				// agent would reject, and a button that does nothing is worse
 				// than one that says why.
-				toast.error(t({ message: "This agent can't branch a conversation" }));
+				toast.error(
+					options?.askOnly
+						? t({ message: "This agent can't open a side chat" })
+						: t({ message: "This agent can't branch a conversation" }),
+				);
 			} catch (error) {
 				console.error("[chat-fork] fork failed", error);
-				toast.error(t({ message: "Couldn't branch the conversation" }));
+				toast.error(
+					options?.askOnly
+						? t({ message: "Couldn't open the side chat" })
+						: t({ message: "Couldn't branch the conversation" }),
+				);
 			}
 			return null;
 		},
