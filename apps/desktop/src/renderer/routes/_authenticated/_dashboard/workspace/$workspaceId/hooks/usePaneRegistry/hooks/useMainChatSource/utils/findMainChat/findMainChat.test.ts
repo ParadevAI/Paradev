@@ -33,6 +33,11 @@ test("falls back to the chat active last when the center shows no chat", () => {
 	expect(findMainChat([center], null)?.id).toBe("a");
 });
 
+test("prefers a chat shown in the right pane when nothing was active yet", () => {
+	const right = stateWith(["a", {}], ["b", {}]);
+	expect(findMainChat([stateWith(["files"]), right], null)?.id).toBe("b");
+});
+
 test("finds nothing when only side chats and chats that never started are open", () => {
 	const center = stateWith(["new", { sessionId: null }]);
 	const right = stateWith(["side", { sideChat: true }]);

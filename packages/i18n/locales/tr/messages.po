@@ -23047,7 +23047,7 @@ msgid "This agent can't branch a conversation"
 msgstr "Bu aracı bir konuşmayı çatallayamaz"
 
 msgid "This agent can't open a side chat"
-msgstr "Bu aracı yan sohbet açamaz"
+msgstr "Bu ajan bir yan sohbet açamaz"
 
 msgid "This agent can't run in a cloud workspace"
 msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"

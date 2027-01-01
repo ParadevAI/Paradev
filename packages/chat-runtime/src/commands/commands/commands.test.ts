@@ -1003,11 +1003,11 @@ describe("chat commands", () => {
 				cwd: "/tmp/workspace",
 				askOnly: true,
 			})
-			.catch(() => "failed" as const);
+			.catch((error: Error) => error.message);
 
 		expect(startModes).toEqual([undefined, offered]);
 		if (opens) expect(forked).toMatchObject({ modeId: offered });
-		else expect(forked).toBe("failed");
+		else expect(forked).toBe("Could not branch this conversation");
 		expect(runtime.commands.listSessions({})).toHaveLength(opens ? 2 : 1);
 		await runtime.dispose();
 	});

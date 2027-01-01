@@ -32,7 +32,9 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				if (!modeId) {
 					void transport
 						.closeSession({ sessionId: forked.sessionId })
-						.catch(() => undefined);
+						.catch((error: unknown) =>
+							console.warn("[side-chat] could not close the copy", error),
+						);
 					toast.error(
 						t({
 							message: "Update this host to open a side chat",
@@ -57,6 +59,10 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 					} satisfies ChatPaneData,
 				});
 				return true;
+			} catch (error) {
+				console.error("[side-chat] could not open", error);
+				toast.error(t({ message: "Couldn't open the side chat" }));
+				return false;
 			} finally {
 				toast.dismiss(toastId);
 			}
