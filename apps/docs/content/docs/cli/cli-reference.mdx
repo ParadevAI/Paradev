@@ -2353,6 +2353,20 @@ Make a pane and its tab the active ones.
 </Command>
 
 <Command
+	name="paradev panes rename-tab"
+	options={[
+		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },
+		{ flag: "--tab <id>", required: true, description: "Tab to rename." },
+		{ flag: "--title <name>", description: "New tab title." },
+		{ flag: "--clear", description: "Remove the custom title instead." },
+		{ flag: "--host <id>", description: "Host whose desktop app to change (default: this machine)." },
+	]}
+>
+Rename a tab in the main area. `--clear` restores the title the tab shows on
+its own. Tabs in the right sidebar cannot be renamed.
+</Command>
+
+<Command
 	name="paradev panes close"
 	options={[
 		{ flag: "--workspace <id>", required: true, description: "Workspace UUID." },

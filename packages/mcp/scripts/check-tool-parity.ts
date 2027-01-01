@@ -61,6 +61,7 @@ const CLI_ONLY = new Set([
 	"panes move",
 	"panes new-tab",
 	"panes open",
+	"panes rename-tab",
 	"panes resize",
 	"panes sidebar hide",
 	"panes sidebar show",

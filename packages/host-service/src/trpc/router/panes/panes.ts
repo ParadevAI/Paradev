@@ -178,6 +178,22 @@ export const panesRouter = router({
 			}),
 		),
 
+	renameTab: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				tabId: z.string().min(1),
+				title: z.string().trim().min(1).optional(),
+			}),
+		)
+		.mutation(({ ctx, input }) =>
+			applyOp(ctx, input.workspaceId, {
+				type: "renameTab",
+				tabId: input.tabId,
+				title: input.title,
+			}),
+		),
+
 	focus: protectedProcedure
 		.input(paneInput)
 		.mutation(({ ctx, input }) =>
