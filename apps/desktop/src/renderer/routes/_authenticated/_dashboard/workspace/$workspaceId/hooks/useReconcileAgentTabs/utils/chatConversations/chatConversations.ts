@@ -1,3 +1,5 @@
+import type { SideChat } from "@superset/chat/protocol";
+
 export interface ListedChatSession {
 	sessionId: string;
 	harness: string;
@@ -9,6 +11,7 @@ export interface ListedChatSession {
 	launchTerminalId?: string | null;
 	closedAt?: number | null;
 	closedByUser?: boolean;
+	sideChat?: SideChat | null;
 }
 
 export interface ChatConversation {

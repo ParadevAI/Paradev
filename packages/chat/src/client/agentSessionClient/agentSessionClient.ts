@@ -152,6 +152,7 @@ export function createAgentSessionClient(
 					updatedAt: head.updatedAt ?? now(),
 					closedAt: null,
 					closedByUser: false,
+					sideChat: null,
 				},
 				cursor: head.cursor,
 				live: true,

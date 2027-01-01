@@ -1,3 +1,4 @@
+import type { SideChat } from "@superset/chat/protocol";
 import type { WorkspaceStore } from "@superset/panes";
 import type { StoreApi } from "zustand/vanilla";
 import type { ChatPaneData, PaneViewerData } from "../../types";
@@ -10,6 +11,7 @@ export interface ChatSessionTarget {
 	harnessSessionId?: string;
 	terminalId?: string;
 	title?: string;
+	sideChat?: SideChat | null;
 }
 
 export function focusChatSession({
@@ -71,7 +73,15 @@ export function addChatTab({
 							? { sessionId: session.harnessSessionId }
 							: {}),
 					},
-					...(session.title ? { chatTitle: session.title } : {}),
+					...(session.sideChat
+						? {
+								sideChat: session.sideChat,
+								chatModeId: session.sideChat.modeId,
+							}
+						: {}),
+					...(session.title && !session.sideChat
+						? { chatTitle: session.title }
+						: {}),
 				} satisfies ChatPaneData,
 			},
 		],

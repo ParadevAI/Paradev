@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useUndoStack } from "renderer/stores/undo-stack";
 import type { StoreApi } from "zustand/vanilla";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
+import { chatPaneLabel } from "../../../../utils/chatPaneLabel";
 import {
 	ignoreChatTerminal,
 	isChatSessionClosed,
@@ -224,7 +225,8 @@ export function useUndoableChatClose({
 				slot:
 					tab && Object.keys(tab.panes).length === 1 ? { tab, index } : null,
 				sessionId,
-				title: pane.titleOverride ?? data.chatTitle ?? t({ message: "Chat" }),
+				title:
+					pane.titleOverride ?? chatPaneLabel(data) ?? t({ message: "Chat" }),
 				reopen: () => {
 					reopenSession();
 					reopenTerminal();

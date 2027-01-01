@@ -209,6 +209,7 @@ export function ChatPane({
 				modelId={data.chatModelId}
 				effortId={data.chatEffortId}
 				modeId={data.chatModeId}
+				isSideChat={data.sideChat !== undefined}
 				onSessionInfo={(info) => {
 					const next = sessionInfoPaneData(latest.current, info);
 					if (!next) return;

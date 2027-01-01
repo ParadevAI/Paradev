@@ -1,6 +1,7 @@
 import type { ChatTransport } from "@superset/chat/client";
 import { presetForAcpHarness } from "@superset/chat/core";
-import type { DiscoveredSession } from "@superset/chat/protocol";
+import type { DiscoveredSession, SideChat } from "@superset/chat/protocol";
+import { sideChatLabel } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/chatPaneLabel";
 
 type SavedSession = Awaited<ReturnType<ChatTransport["listSessions"]>>[number];
 
@@ -11,6 +12,7 @@ export interface HistoryEntry {
 	sessionId: string | null;
 	terminalId?: string;
 	title?: string;
+	sideChat?: SideChat;
 	updatedAt: number;
 }
 
@@ -49,7 +51,10 @@ export function historyEntries(
 			harnessSessionId: session.harnessSessionId ?? undefined,
 			sessionId: session.sessionId,
 			terminalId: session.terminalId ?? undefined,
-			title: session.title ?? discovered?.title,
+			title: session.sideChat
+				? sideChatLabel(session.sideChat)
+				: (session.title ?? discovered?.title),
+			...(session.sideChat ? { sideChat: session.sideChat } : {}),
 			updatedAt: Math.max(session.updatedAt, discovered?.updatedAt ?? 0),
 		});
 	}

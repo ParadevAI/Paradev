@@ -13,7 +13,7 @@ import { useDefaultBrowserUrl } from "../../hooks/useDefaultBrowserUrl";
 import { useNewTabLists } from "../../hooks/useNewTabLists";
 import type { MainChatSource } from "../../hooks/usePaneRegistry/hooks/useMainChatSource";
 import { useTerminalLauncher } from "../../hooks/useTerminalLauncher";
-import type { PaneViewerData } from "../../types";
+import type { ChatPaneData, PaneViewerData } from "../../types";
 import { NewTabPagesSection } from "./components/NewTabPagesSection";
 import { NewTabPullRequestsSection } from "./components/NewTabPullRequestsSection";
 import { createRightPane, getRightPaneOptions } from "./paneOptions";
@@ -36,6 +36,8 @@ export function RightPaneNewTab({
 		mainChatSource.subscribe,
 		mainChatSource.getSnapshot,
 	);
+	const mainTitle =
+		mainChat?.titleOverride ?? (mainChat?.data as ChatPaneData)?.chatTitle;
 	const [openingSideChat, setOpeningSideChat] = useState(false);
 	const { i18n, t } = useLingui();
 	const { workspace } = useWorkspace();
@@ -83,7 +85,9 @@ export function RightPaneNewTab({
 							label={t({ message: "Side chat" })}
 							hint={
 								mainChat
-									? t({ message: "Ask about the main chat" })
+									? mainTitle
+										? t({ message: `Ask about “${mainTitle}”` })
+										: t({ message: "Ask about the main chat" })
 									: t({ message: "Open a chat first" })
 							}
 							icon={LuMessagesSquare}

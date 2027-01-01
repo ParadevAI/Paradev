@@ -18,6 +18,7 @@ function saved(overrides: Partial<SavedSession> = {}): SavedSession {
 		updatedAt: 1000,
 		closedAt: null,
 		closedByUser: false,
+		sideChat: null,
 		live: false,
 		terminalId: null,
 		...overrides,
@@ -25,6 +26,19 @@ function saved(overrides: Partial<SavedSession> = {}): SavedSession {
 }
 
 describe("historyEntries", () => {
+	it("names a side chat after its main chat and keeps what it is", () => {
+		const sideChat = { modeId: "plan", title: "Fix the build" };
+		const [entry] = historyEntries(
+			[saved({ title: "Fix the build (fork)", sideChat })],
+			[],
+			"claude-acp",
+		);
+		expect(entry).toMatchObject({
+			title: "Side chat: Fix the build",
+			sideChat,
+		});
+	});
+
 	it("deduplicates native history against saved chats and prefers an open session", () => {
 		const entries = historyEntries(
 			[

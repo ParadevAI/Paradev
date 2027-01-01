@@ -19,21 +19,19 @@ export function visibleMainChat(state: PaneState): Pane<PaneViewerData> | null {
 	return tab ? mainChatIn(tab) : null;
 }
 
-/** The chat shown in the center, else the one active last, else one shown elsewhere, else the first open. */
+/** The chat shown in the center, else the one active last, else the only one open. Never a guess between chats. */
 export function findMainChat(
-	[center, ...linked]: readonly PaneState[],
+	states: readonly PaneState[],
 	lastActiveId: string | null,
 ): Pane<PaneViewerData> | null {
-	const shown = center && visibleMainChat(center);
+	const shown = states[0] && visibleMainChat(states[0]);
 	if (shown) return shown;
-	const chats = [center, ...linked]
-		.flatMap((state) => state?.tabs ?? [])
+	const chats = states
+		.flatMap((state) => state.tabs)
 		.flatMap((tab) => Object.values(tab.panes))
 		.filter(isMainChat);
 	return (
 		chats.find((pane) => pane.id === lastActiveId) ??
-		linked.map(visibleMainChat).find((pane) => pane !== null) ??
-		chats[0] ??
-		null
+		(chats.length === 1 ? (chats[0] ?? null) : null)
 	);
 }

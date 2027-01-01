@@ -425,7 +425,7 @@ export class ChatJournal {
 			status: cache.status,
 			title: cache.title,
 			harnessSessionId: cache.harnessSessionId,
-				sideChat: cache.sideChat,
+			sideChat: cache.sideChat,
 			queuedItemIds: cache.queuedItemIds,
 		};
 	}

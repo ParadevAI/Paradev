@@ -78,6 +78,7 @@ import {
 	type SubagentPaneData,
 	type TerminalPaneData,
 } from "../../types";
+import { chatPaneLabel } from "../../utils/chatPaneLabel";
 import { ignoreChatTerminal } from "../../utils/closedChatSessions";
 import { isTerminalClosingInThisWindow } from "../../utils/closingTerminals";
 import {
@@ -1010,10 +1011,10 @@ export function usePaneRegistry({
 							message: "Chat",
 						}),
 					titleSource: (pane) => {
-						const { chatTitle } = pane.data as ChatPaneData;
+						const label = chatPaneLabel(pane.data as ChatPaneData);
 						return {
 							subscribe: () => () => {},
-							getSnapshot: () => chatTitle,
+							getSnapshot: () => label,
 						};
 					},
 					onAfterClose: (pane) => {

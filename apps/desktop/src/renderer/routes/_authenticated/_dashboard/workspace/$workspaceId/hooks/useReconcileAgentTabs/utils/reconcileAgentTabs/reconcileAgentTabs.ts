@@ -303,6 +303,12 @@ function tabsToAdd(
 					sessionId: current.sessionId,
 					agent: chatAgent(presetId, current),
 					...(current.title ? { chatTitle: current.title } : {}),
+					...(current.sideChat
+						? {
+								sideChat: current.sideChat,
+								chatModeId: current.sideChat.modeId,
+							}
+						: {}),
 				} satisfies ChatPaneData,
 			},
 		});

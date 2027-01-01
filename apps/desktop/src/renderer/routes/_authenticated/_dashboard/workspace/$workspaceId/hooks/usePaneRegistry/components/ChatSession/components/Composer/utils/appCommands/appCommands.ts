@@ -24,7 +24,7 @@ import { FORK_TARGET_ARGS, parseForkTarget, parseSwitch } from "../commandArgs";
 
 /** What the chat can do right now; a missing action hides its commands. */
 export type AppCommandContext = {
-	newChat?: () => void;
+	newChat?: (() => void) | { explainUnavailable: () => void };
 	openModelPicker?: () => void;
 	fast?:
 		| { on: boolean; set: (on: boolean) => void }
@@ -34,7 +34,7 @@ export type AppCommandContext = {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
 	};
-	openSideChat?: (question: string) => void;
+	openSideChat?: (question: string, commandName: string) => void;
 	openHistory?: () => void;
 	openMcp?: (composer: ComposerActionContext) => void;
 	openFind?: () => void;
@@ -67,6 +67,8 @@ export type AppCommand = {
 		context: AppCommandContext,
 		args: string,
 		composer: ComposerActionContext,
+		/** The name or alias the user typed. */
+		typedName?: string,
 	) => AppCommandOutcome;
 };
 
@@ -99,7 +101,14 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		icon: MessageSquarePlus,
 		description: msg({ message: "Start a new chat" }),
 		available: (context) => context.newChat !== undefined,
-		run: (context, args) => withoutArgs(args, context.newChat),
+		listed: (context) => typeof context.newChat === "function",
+		run: (context, args) => {
+			const { newChat } = context;
+			return withoutArgs(
+				args,
+				typeof newChat === "object" ? newChat.explainUnavailable : newChat,
+			);
+		},
 	},
 	{
 		name: "model",
@@ -186,8 +195,8 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		hint: msg({ message: "[question]" }),
 		takesText: true,
 		available: (context) => context.openSideChat !== undefined,
-		run: (context, args) => {
-			context.openSideChat?.(args);
+		run: (context, args, _composer, typedName = "btw") => {
+			context.openSideChat?.(args, typedName);
 			return "done";
 		},
 	},

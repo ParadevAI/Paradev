@@ -1,4 +1,4 @@
-import type { UserContent } from "@superset/chat/protocol";
+import type { SideChat, UserContent } from "@superset/chat/protocol";
 import type { WorkspaceStore } from "@superset/panes";
 import type { AgentIdentityId } from "@superset/shared/agent-catalog";
 import type { StoreApi } from "zustand/vanilla";
@@ -122,8 +122,8 @@ export interface ChatPaneData {
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
-	/** A copy of another chat to ask about it; never the chat a new side chat copies. */
-	sideChat?: boolean;
+	/** What the host says this side chat is; never the chat a new side chat copies. */
+	sideChat?: SideChat;
 	/** A Paradev agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

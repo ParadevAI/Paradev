@@ -58,6 +58,8 @@ export type UseAppCommandsOptions = {
 	onNewChat?: () => void;
 	onFork?: (target: ChatForkTarget) => void;
 	canForkToWorktree?: boolean;
+	/** In a side chat, which is a copy of its main chat and never starts over. */
+	inSideChat?: boolean;
 	/** Resolves false when the side chat did not open. */
 	onOpenSideChat?: (question: string) => Promise<boolean>;
 	onOpenHistory?: () => void;
@@ -87,6 +89,7 @@ export function useAppCommands({
 	onNewChat,
 	onFork,
 	canForkToWorktree,
+	inSideChat = false,
 	onOpenSideChat,
 	onOpenHistory,
 	onOpenFind,
@@ -155,7 +158,18 @@ export function useAppCommands({
 						),
 					}
 				: {}),
-			...(onNewChat ? { newChat: onNewChat } : {}),
+			...(inSideChat
+				? {
+						newChat: {
+							explainUnavailable: () =>
+								toast.info(
+									t({ message: "Start a new chat from the main chat" }),
+								),
+						},
+					}
+				: onNewChat
+					? { newChat: onNewChat }
+					: {}),
 			...(openModelPicker
 				? { openModelPicker: leaveComposer(openModelPicker) }
 				: {}),
@@ -203,22 +217,25 @@ export function useAppCommands({
 				: {}),
 			...(onOpenSideChat
 				? {
-						openSideChat: (question: string) => {
+						openSideChat: (question: string, commandName: string) => {
 							void onOpenSideChat(question).then((opened) => {
 								if (opened || !question) return;
-								restoreCommand(inputRef, `/btw ${question}`, (restore) =>
-									toast(
-										t({
-											message: "Add the /btw question back to your message?",
-										}),
-										{
-											action: {
-												label: t({ message: "Add back" }),
-												onClick: restore,
+								restoreCommand(
+									inputRef,
+									`/${commandName} ${question}`,
+									(restore) =>
+										toast(
+											t({
+												message: `Add the /${commandName} question back to your message?`,
+											}),
+											{
+												action: {
+													label: t({ message: "Add back" }),
+													onClick: restore,
+												},
+												duration: 15_000,
 											},
-											duration: 15_000,
-										},
-									),
+										),
 								);
 							});
 						},
@@ -272,6 +289,7 @@ export function useAppCommands({
 		createAutomation,
 		currentModeId,
 		goal,
+		inSideChat,
 		inputRef,
 		modeBeforePlan,
 		modes,
@@ -306,8 +324,10 @@ export function useAppCommands({
 			command: AppCommand,
 			args: string,
 			composer: ComposerActionContext,
+			typedName?: string,
 		): boolean => {
-			if (command.run(context, args, composer) === "done") return true;
+			if (command.run(context, args, composer, typedName) === "done")
+				return true;
 			const name = command.name;
 			const hint = hintText(command, i18n);
 			toast.error(
@@ -386,7 +406,9 @@ export function useAppCommands({
 				openPanel: input.openPanel,
 				query: "",
 			};
-			return run(entry.command, invocation.args, composer) ? "ran" : "kept";
+			return run(entry.command, invocation.args, composer, invocation.name)
+				? "ran"
+				: "kept";
 		},
 		[context, inputRef, resolved, run, t],
 	);

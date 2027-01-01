@@ -3388,9 +3388,7 @@ export class AcpAdapter implements HarnessAdapter {
 	 * offer what it offers from Full access, as the clear option returns there. */
 	private planExitOptions<
 		T extends { optionId: string; name: string; kind?: string | null },
-	>(
-		options: T[],
-	): T[] {
+	>(options: T[]): T[] {
 		if (
 			this.lockedModeId &&
 			options.some((option) => option.optionId.startsWith(EXIT_PLAN))

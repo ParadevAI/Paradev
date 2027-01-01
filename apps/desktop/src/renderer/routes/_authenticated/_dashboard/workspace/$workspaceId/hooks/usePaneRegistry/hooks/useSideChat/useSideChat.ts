@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { CreatePaneInput, Pane } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
@@ -18,57 +18,63 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
 	const forkChatSession = useForkChatSession(workspaceId);
+	const opening = useRef(new Set<string>());
 
 	return useCallback(
 		async (source, question, place) => {
 			const data = source.data as ChatPaneData;
 			const { sessionId } = data;
-			if (!sessionId) return false;
-			const closeCopy = (copyId: string) =>
-				void transport
-					.closeSession({ sessionId: copyId })
-					.catch((error: unknown) =>
-						console.warn("[side-chat] could not close the copy", error),
-					);
+			if (!sessionId || opening.current.has(sessionId)) return false;
+			opening.current.add(sessionId);
 			let copyId: string | undefined;
 			const toastId = toast.loading(t({ message: "Opening side chat…" }));
 			try {
-				const forked = await forkChatSession(sessionId, { askOnly: true });
-				if (!forked) return false;
-				copyId = forked.sessionId;
-				const { modeId } = forked;
-				if (!modeId) {
-					closeCopy(forked.sessionId);
+				const main = await transport.getSession({ sessionId });
+				if (main.session && !("sideChat" in main.session)) {
+					toast.error(t({ message: "Update this host to open a side chat" }));
+					return false;
+				}
+				if (!main.live) {
 					toast.error(
 						t({
-							message: "Update this host to open a side chat",
+							message: "This chat isn't running yet. Open it, then try again.",
 						}),
 					);
 					return false;
 				}
 				const title = data.sideChat
-					? data.chatTitle
+					? data.sideChat.title
 					: (source.titleOverride ?? data.chatTitle);
+				const forked = await forkChatSession(sessionId, {
+					sideChat: title ? { title } : {},
+				});
+				if (!forked) return false;
+				copyId = forked.sessionId;
+				const { modeId } = forked;
+				if (!modeId) throw new Error("the host did not lock the side chat");
 				place({
 					kind: "chat-v3",
-					titleOverride: title
-						? t({ message: `Side chat: ${title}` })
-						: t({ message: "Side chat" }),
 					data: {
 						...forkedChatPaneData(data, forked),
-						...(title ? { chatTitle: title } : {}),
 						chatModeId: modeId,
-						sideChat: true,
+						sideChat: { modeId, ...(title ? { title } : {}) },
 						...(question ? { pendingPrompt: question } : {}),
 					} satisfies ChatPaneData,
 				});
 				return true;
 			} catch (error) {
 				console.error("[side-chat] could not open", error);
-				if (copyId) closeCopy(copyId);
+				if (copyId) {
+					void transport
+						.closeSession({ sessionId: copyId })
+						.catch((closeError: unknown) =>
+							console.warn("[side-chat] could not close the copy", closeError),
+						);
+				}
 				toast.error(t({ message: "Couldn't open the side chat" }));
 				return false;
 			} finally {
+				opening.current.delete(sessionId);
 				toast.dismiss(toastId);
 			}
 		},

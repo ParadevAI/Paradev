@@ -40,7 +40,12 @@ export function EmptyTabActionButton({
 				<span>{label}</span>
 			</span>
 			{hint && (
-				<span className="ml-2 text-xs text-muted-foreground/70">{hint}</span>
+				<span
+					className="ml-2 min-w-0 max-w-full truncate text-xs text-muted-foreground/70"
+					title={hint}
+				>
+					{hint}
+				</span>
 			)}
 			<KbdGroup className="ml-2 shrink-0">
 				{display.map((key) => (

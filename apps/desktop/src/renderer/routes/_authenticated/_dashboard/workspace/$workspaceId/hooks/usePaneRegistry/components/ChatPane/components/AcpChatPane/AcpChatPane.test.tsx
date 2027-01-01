@@ -321,6 +321,16 @@ test("a stopped chat whose agent never ran gives back its unsent prompts and sta
 	expect(created).not.toHaveProperty("resume");
 });
 
+test("a side chat with nothing to resume says so, and never starts a fresh session in its pane", async () => {
+	host = startChatHost();
+	host.setSession(CHAT_ID, chat({ live: false, harness: null }));
+	const { view } = open({ agent: { id: "claude" }, isSideChat: true });
+
+	await view.findByText(/side chat can't continue/);
+	await afterAnotherCheck();
+	expect(host.callsTo("createSession")).toHaveLength(0);
+});
+
 test("a replacement that is not live yet when the pane closes is closed with it", async () => {
 	host = startChatHost();
 	host.setSession(CHAT_ID, chat({ live: false }));

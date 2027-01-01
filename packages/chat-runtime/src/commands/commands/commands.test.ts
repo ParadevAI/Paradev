@@ -1047,14 +1047,19 @@ describe("chat commands", () => {
 		const listed = commands
 			.listSessions({})
 			.find((session) => session.sessionId === reopened.sessionId);
-		expect(listed?.sideChat).toEqual({ modeId: "plan", title: "Fix the build" });
+		expect(listed?.sideChat).toEqual({
+			modeId: "plan",
+			title: "Fix the build",
+		});
 		const setMode = (modeId: string) =>
 			commands.setMode({
 				commandId: randomUUID(),
 				sessionId: reopened.sessionId,
 				modeId,
 			});
-		expect(() => setMode("bypassPermissions")).toThrow("cannot change its mode");
+		expect(() => setMode("bypassPermissions")).toThrow(
+			"cannot change its mode",
+		);
 		expect(() => setMode("plan")).not.toThrow();
 		await runtime.dispose();
 	});

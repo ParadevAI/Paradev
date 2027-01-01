@@ -1,9 +1,10 @@
 import { type ChatSelections, sessionSelections } from "@superset/chat/core";
-import type { SessionState } from "@superset/chat/protocol";
+import type { SessionState, SideChat } from "@superset/chat/protocol";
 
 export type SessionInfo = ChatSelections & {
 	harnessSessionId?: string;
 	title?: string;
+	sideChat?: SideChat;
 };
 
 export function sessionInfoFromState(
@@ -17,6 +18,7 @@ export function sessionInfoFromState(
 	return {
 		...(bound && bound !== agentSessionId ? { harnessSessionId: bound } : {}),
 		...(state?.title ? { title: state.title } : {}),
+		...(state?.sideChat ? { sideChat: state.sideChat } : {}),
 		...sessionSelections(state),
 	};
 }

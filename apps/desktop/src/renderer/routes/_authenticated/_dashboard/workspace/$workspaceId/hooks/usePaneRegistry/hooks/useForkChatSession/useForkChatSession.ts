@@ -8,7 +8,7 @@ import { chatHasMessages } from "../../utils/chatHasMessages";
 export interface ForkedChat {
 	sessionId: string;
 	terminalId: string;
-	/** The mode an `askOnly` fork started in; absent when the host is too old to choose one. */
+	/** The mode a side chat is locked to. */
 	modeId?: string;
 }
 
@@ -20,7 +20,7 @@ export function useForkChatSession(
 	workspaceId: string,
 ): (
 	sessionId: string,
-	options?: { askOnly?: boolean },
+	options?: { sideChat?: { title?: string } },
 ) => Promise<ForkedChat | null> {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
@@ -41,7 +41,7 @@ export function useForkChatSession(
 					sessionId,
 					workspaceId,
 					terminalId,
-					...(options?.askOnly ? { askOnly: true } : {}),
+					...(options?.sideChat ? { sideChat: options.sideChat } : {}),
 				});
 				if (forked) {
 					return {
@@ -54,14 +54,14 @@ export function useForkChatSession(
 				// agent would reject, and a button that does nothing is worse
 				// than one that says why.
 				toast.error(
-					options?.askOnly
+					options?.sideChat
 						? t({ message: "This agent can't open a side chat" })
 						: t({ message: "This agent can't branch a conversation" }),
 				);
 			} catch (error) {
 				console.error("[chat-fork] fork failed", error);
 				toast.error(
-					options?.askOnly
+					options?.sideChat
 						? t({ message: "Couldn't open the side chat" })
 						: t({ message: "Couldn't branch the conversation" }),
 				);

@@ -1,5 +1,6 @@
 import type { WorkspaceState } from "@superset/panes";
-import type { PaneViewerData } from "../../../../types";
+import type { ChatPaneData, PaneViewerData } from "../../../../types";
+import { chatPaneLabel } from "../../../../utils/chatPaneLabel";
 
 export function paneSourceTitle(
 	states: readonly WorkspaceState<PaneViewerData>[],
@@ -10,7 +11,11 @@ export function paneSourceTitle(
 			for (const pane of Object.values(tab.panes)) {
 				const data = pane.data as { terminalId?: string; chatTitle?: string };
 				if (data.terminalId !== terminalId) continue;
-				return pane.titleOverride || data.chatTitle || tab.titleOverride;
+				const label =
+					pane.kind === "chat-v3"
+						? chatPaneLabel(pane.data as ChatPaneData)
+						: data.chatTitle;
+				return pane.titleOverride || label || tab.titleOverride;
 			}
 	return undefined;
 }
