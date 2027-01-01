@@ -838,6 +838,29 @@ describe("resolveLaunchSelection", () => {
 		expect(selection.launchEffort).toBeNull();
 	});
 
+	it("keeps Auto when ACP only reports concrete models", () => {
+		const beta = { id: "grok-5-beta", label: "Grok 5 Beta" };
+		const catalog = {
+			availability: "reported" as const,
+			models: [beta],
+			defaultModel: beta,
+		};
+		const launch = (model?: string) =>
+			resolveLaunchSelection({ presetId: "grok", saved: { model }, catalog });
+		const automatic = { id: "default", label: "Auto" };
+		expect(launch()).toMatchObject({
+			model: automatic,
+			models: [automatic, beta],
+			launchModel: null,
+			launchEffort: null,
+		});
+		expect(launch(beta.id)).toMatchObject({
+			models: [automatic, beta],
+			launchModel: beta.id,
+			launchEffort: "high",
+		});
+	});
+
 	it("picks our default model and effort when nothing is saved", () => {
 		const selection = resolveLaunchSelection({ presetId: "claude", saved: {} });
 		expect(selection.model?.id).toBe("opus");

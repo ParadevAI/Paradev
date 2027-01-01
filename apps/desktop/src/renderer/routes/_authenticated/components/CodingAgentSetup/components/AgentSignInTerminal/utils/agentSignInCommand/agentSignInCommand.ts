@@ -18,3 +18,13 @@ export function agentSignInCommand(
 ): string {
 	return `${binaryPath ? quoteShellToken(binaryPath) : agent} ${LOGIN_ARGS[agent]}`;
 }
+
+export async function grokLoginExitCode(
+	refetch: (options: { throwOnError: true }) => Promise<{
+		isSuccess: boolean;
+		data: { grokSignedIn?: boolean } | undefined;
+	}>,
+): Promise<0 | 1> {
+	const result = await refetch({ throwOnError: true }).catch(() => null);
+	return result?.isSuccess && result.data?.grokSignedIn === true ? 0 : 1;
+}

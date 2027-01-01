@@ -5,7 +5,11 @@ import { detectCodingAgent } from "./detect-coding-agent";
 
 const CLAUDE_FLOOR = cliFloor("claude-acp").minVersion;
 
-function deps(binary: AgentBinary | null, versionOutput: string) {
+function deps(
+	binary: AgentBinary | null,
+	versionOutput: string,
+	whoamiOutput = "",
+) {
 	const calls: string[][] = [];
 	return {
 		calls,
@@ -13,7 +17,10 @@ function deps(binary: AgentBinary | null, versionOutput: string) {
 		resolve: () => binary,
 		run: async (command: string, args: string[]) => {
 			calls.push([command, ...args]);
-			return { code: 0, stdout: versionOutput };
+			return {
+				code: 0,
+				stdout: args[0] === "whoami" ? whoamiOutput : versionOutput,
+			};
 		},
 	};
 }
@@ -22,18 +29,18 @@ describe("detectCodingAgent", () => {
 	test.each([
 		false,
 		true,
-	])("reads Grok's signed-in flag (%s) without returning account data", async (isAuthenticated) => {
+	])("reads Grok's signed-in flag (%p) without returning account data", async (isAuthenticated) => {
 		const found = { path: "/managed/grok", source: "paradev" } as const;
-		const status = await detectCodingAgent("grok", {
-			...deps(found, ""),
-			run: async (_command, args) => ({
-				code: 0,
-				stdout:
-					args[0] === "--version"
-						? `grok ${cliFloor("grok-acp").minVersion} (unified)`
-						: JSON.stringify({ isAuthenticated, email: "test@example.com" }),
-			}),
-		});
+		const d = deps(
+			found,
+			`grok ${cliFloor("grok-acp").minVersion} (unified)`,
+			JSON.stringify({ isAuthenticated, email: "test@example.com" }),
+		);
+		const status = await detectCodingAgent("grok", d);
+		expect(d.calls).toEqual([
+			[found.path, "--version"],
+			[found.path, "whoami", "--format", "json"],
+		]);
 		expect(status.grokSignedIn).toBe(isAuthenticated);
 		expect(status).not.toHaveProperty("email");
 	});

@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, spyOn, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,6 +47,84 @@ function writeFixture({
 }
 
 describe("collectGrokEntries", () => {
+	test("attributes each turn to the models that ran it, even after switching", async () => {
+		const root = join(home, "models");
+		const dir = join(root, "agent-host", "sessions", "mixed");
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(join(dir, "grok-session-model"), "grok-5-beta");
+		writeFileSync(
+			join(dir, "usage.json"),
+			JSON.stringify({
+				turns: [
+					{ turnNumber: 1, primaryModelId: "grok-4.6", inputTokens: 8 },
+					{
+						turnNumber: 2,
+						inputTokens: 30,
+						primaryModelId: "grok-5-beta",
+						modelUsage: {
+							"grok-5-beta": { inputTokens: 20 },
+							"grok-4.6": { inputTokens: 10 },
+						},
+					},
+				],
+			}),
+		);
+		const out: UsageLogEntry[] = [];
+		await collectGrokEntries(root, 0, out);
+		expect(
+			out.map(({ model, uncachedInput }) => [model, uncachedInput]),
+		).toEqual([
+			["grok-4.6", 8],
+			["grok-5-beta", 20],
+			["grok-4.6", 10],
+		]);
+	});
+
+	test("merges overlapping daemon sessions without counting shared turns twice", async () => {
+		const root = join(home, "daemon");
+		const first = { turnId: "first", inputTokens: 7 };
+		for (const host of ["agent-host", "agent-host-daemon"]) {
+			const dir = join(root, host, "sessions", "shared");
+			mkdirSync(dir, { recursive: true });
+			const turns =
+				host === "agent-host"
+					? [first]
+					: [first, { turnId: "second", inputTokens: 8 }];
+			writeFileSync(join(dir, "usage.json"), JSON.stringify({ turns }));
+		}
+		const out: UsageLogEntry[] = [];
+		expect(await collectGrokEntries(root, 0, out)).toBe(1);
+		expect(out.map((entry) => entry.uncachedInput)).toEqual([7, 8]);
+	});
+
+	test("reports unreadable usage by path and ignores missing optional files", async () => {
+		const root = join(home, "errors");
+		const dir = join(root, "agent-host", "sessions", "bad");
+		mkdirSync(dir, { recursive: true });
+		const path = join(dir, "usage.json");
+		writeFileSync(path, "{invalid");
+		const good = join(root, "agent-host-daemon", "sessions", "good");
+		mkdirSync(good, { recursive: true });
+		writeFileSync(
+			join(good, "usage.json"),
+			JSON.stringify({ turns: [{ inputTokens: 1 }] }),
+		);
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const out: UsageLogEntry[] = [];
+			await collectGrokEntries(root, 0, out);
+			expect(out[0]?.sessionId).toBe("good");
+			expect(warn).toHaveBeenCalledTimes(1);
+			expect(warn).toHaveBeenCalledWith(
+				expect.any(String),
+				path,
+				"SyntaxError",
+			);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
 	test("reads Grok Build 2 turns without counting the session totals", async () => {
 		const root = join(home, "grok-2");
 		const session = join(root, "agent-host", "sessions", "sid-3");

@@ -12,7 +12,10 @@ import { CommandTerminal } from "renderer/routes/_authenticated/components/Comma
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { CODING_AGENT_NAMES, type CodingAgentId } from "../../constants";
-import { agentSignInCommand } from "./utils/agentSignInCommand";
+import {
+	agentSignInCommand,
+	grokLoginExitCode,
+} from "./utils/agentSignInCommand";
 
 interface AgentSignInTerminalProps {
 	agent: CodingAgentId;
@@ -100,8 +103,7 @@ export function AgentSignInTerminal({
 						command={agentSignInCommand(agent, binary.data?.path ?? null)}
 						onExit={async (code) => {
 							if (agent === "grok" && code === 0) {
-								const result = await binary.refetch();
-								setExitCode(result.data?.grokSignedIn === false ? null : code);
+								setExitCode(await grokLoginExitCode(binary.refetch));
 								return;
 							}
 							setExitCode(code);

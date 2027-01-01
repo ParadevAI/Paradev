@@ -23,7 +23,7 @@ import {
 } from "./utils/detect-coding-agent";
 import { installClaudeCode } from "./utils/install-claude-code";
 import { installCodex, removeStaleStaging } from "./utils/install-codex";
-import { installGrok } from "./utils/install-grok";
+import { installGrok, removeStaleGrokStaging } from "./utils/install-grok";
 import { runProcess } from "./utils/run-process";
 
 const agentInput = z.object({ agent: z.enum(MANAGED_CODING_AGENTS) });
@@ -121,22 +121,24 @@ const agentInstalls = createSingleInstall<AgentInstallUpdate>({
 export const createCodingAgentsRouter = () => {
 	// No install runs yet at startup, so a download a quit app left is stale.
 	void removeStaleStaging(managedCodexRootDir());
+	const grokCleanup = removeStaleGrokStaging(managedAgentBinaryPath("grok"));
 
 	return router({
 		status: publicProcedure
 			.input(agentInput)
 			.query(({ input }) => detect(input.agent)),
-		install: publicProcedure
-			.input(agentInput)
-			.subscription(({ input }) =>
-				installSubscription<AgentInstallUpdate>((listener) =>
-					agentInstalls.join(
-						input.agent,
-						(emit, signal) => install(input.agent, emit, signal),
-						listener,
-					),
+		install: publicProcedure.input(agentInput).subscription(({ input }) =>
+			installSubscription<AgentInstallUpdate>((listener) =>
+				agentInstalls.join(
+					input.agent,
+					async (emit, signal) => {
+						if (input.agent === "grok") await grokCleanup;
+						return install(input.agent, emit, signal);
+					},
+					listener,
 				),
 			),
+		),
 		installProgress: publicProcedure
 			.input(agentInput)
 			.subscription(({ input }) =>

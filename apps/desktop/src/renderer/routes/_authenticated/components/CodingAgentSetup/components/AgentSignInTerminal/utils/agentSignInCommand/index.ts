@@ -1,1 +1,1 @@
-export { agentSignInCommand } from "./agentSignInCommand";
+export { agentSignInCommand, grokLoginExitCode } from "./agentSignInCommand";

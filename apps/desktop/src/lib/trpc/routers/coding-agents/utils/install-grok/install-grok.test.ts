@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { installGrok } from "./install-grok";
+import { installGrok, removeStaleGrokStaging } from "./install-grok";
 
 const BINARY = "Grok Build test binary";
 const SHA = createHash("sha256").update(BINARY).digest("hex");
@@ -17,20 +17,25 @@ afterEach(() => {
 	fs.rmSync(binDir, { recursive: true, force: true });
 });
 
-function fixture(cpu = "aarch64", checksum = SHA) {
+function fixture(cpu = "aarch64", manifest?: string) {
 	const asset = `agent-host-2.0.31-macos-${cpu}`;
 	return {
 		fetch: async (url: string) => {
 			if (url === `${FEED}/latest`) return new Response("2.0.31\n");
 			if (url === `${FEED}/${asset}.sha256`)
-				return new Response(`${checksum}  ${asset}\n`);
+				return new Response(manifest ?? `${SHA}  ${asset}\n`);
 			if (url === `${FEED}/${asset}`) return new Response(BINARY);
 			return new Response(null, { status: 404 });
 		},
 		arch: "arm64" as const,
 		installedPath: path.join(binDir, "grok"),
-		verifySignature: mock(async () => true),
-		readVersion: mock(async () => "2.0.31"),
+		verifySignature: mock(
+			async (file: string) => fs.readFileSync(file, "utf8") === BINARY,
+		),
+		readVersion: mock(
+			async (file: string): Promise<string | null> =>
+				fs.readFileSync(file, "utf8") === BINARY ? "2.0.31" : null,
+		),
 	};
 }
 
@@ -45,8 +50,44 @@ test.each([
 		path: options.installedPath,
 	});
 	expect(options.verifySignature).toHaveBeenCalledTimes(1);
+	expect(options.verifySignature).not.toHaveBeenCalledWith(
+		options.installedPath,
+	);
+	expect(options.readVersion.mock.calls).toEqual(
+		options.verifySignature.mock.calls,
+	);
 	expect(fs.readdirSync(binDir)).toEqual(["grok"]);
 	expect(fs.readFileSync(options.installedPath, "utf8")).toBe(BINARY);
+});
+
+test("accepts a digest without a filename", async () => {
+	expect((await installGrok(fixture("aarch64", `${SHA}\n`))).stage).toBe(
+		"done",
+	);
+});
+
+test("rejects a digest for a different binary", async () => {
+	expect(
+		await installGrok(fixture("aarch64", `${SHA}  another-asset\n`)),
+	).toEqual({
+		stage: "failed",
+		reason: "checksum",
+	});
+});
+
+test("removes only interrupted Grok downloads from the managed bin directory", async () => {
+	const stale = fs.mkdtempSync(path.join(binDir, ".grok-staging-"));
+	fs.writeFileSync(path.join(stale, "grok"), "incomplete");
+	const backup = path.join(binDir, ".grok-backup");
+	fs.mkdirSync(backup);
+	fs.writeFileSync(path.join(backup, "grok"), "backup");
+	fs.symlinkSync(backup, path.join(binDir, ".grok-staging-xY3m4p"), "dir");
+	const { installedPath } = fixture();
+	fs.writeFileSync(installedPath, "installed");
+	await removeStaleGrokStaging(installedPath);
+	expect(fs.existsSync(stale)).toBe(false);
+	expect(fs.readFileSync(installedPath, "utf8")).toBe("installed");
+	expect(fs.readFileSync(path.join(backup, "grok"), "utf8")).toBe("backup");
 });
 
 test("rejects a mismatched Grok digest before the binary runs", async () => {

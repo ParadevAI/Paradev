@@ -760,7 +760,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 		presetId: "grok",
 		effortFlag: "--effort",
 		requiresModel: true,
-		// Grok Build's fallback menu ends at xhigh. Grok 5 Beta offers max instead.
+		// Grok Build 2.0.31 rejects max unless the account's model lists it.
 		efforts: [
 			{ id: "low", label: "Low", models: GROK_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: GROK_EFFORT_MODELS },
@@ -1050,9 +1050,15 @@ export function resolveLaunchSelection({
 			launchEffort: null,
 		};
 	const support = getAgentModelSupport(presetId);
-	const offered: CatalogModel[] | undefined = catalog?.models.length
+	const automatic =
+		support?.defaultModel === "default"
+			? support.models.find((option) => option.id === support.defaultModel)
+			: undefined;
+	let offered: CatalogModel[] | undefined = catalog?.models.length
 		? catalog.models
 		: support?.models;
+	if (automatic && offered && !offered.some(({ id }) => id === automatic.id))
+		offered = [automatic, ...offered];
 	const wanted = saved.model
 		? resolveModel(presetId, saved.model).modelId
 		: offered?.some((option) => option.id === support?.defaultModel)
@@ -1079,10 +1085,8 @@ export function resolveLaunchSelection({
 		efforts.find((option) => option.id === saved.effort) ??
 		efforts.find((option) => option.id === DEFAULT_EFFORT_ID) ??
 		null;
-	const agentDefault =
-		support?.defaultModel === "default" && model?.id === support.defaultModel;
 	const named =
-		!agentDefault &&
+		(!automatic || model?.id !== automatic.id) &&
 		(Boolean(saved.model) || catalog?.availability === "reported");
 	return {
 		models,

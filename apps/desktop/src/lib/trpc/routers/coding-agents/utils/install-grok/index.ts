@@ -1,1 +1,1 @@
-export { installGrok } from "./install-grok";
+export { installGrok, removeStaleGrokStaging } from "./install-grok";

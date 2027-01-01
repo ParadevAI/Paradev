@@ -44,6 +44,7 @@ async function grokSignedIn(
 		const authenticated = JSON.parse(stdout)?.isAuthenticated;
 		return typeof authenticated === "boolean" ? authenticated : undefined;
 	} catch {
+		// JSON parse errors can include account details from whoami.
 		return undefined;
 	}
 }

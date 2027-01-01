@@ -10,6 +10,7 @@ import { type AgentInstallEvent, toFailedEvent } from "../agent-install-event";
 import { isReleaseVersion } from "../release-version";
 
 const GROK_RELEASES_URL = "https://x.ai/cli/unified";
+const STAGING_PREFIX = ".grok-staging-";
 
 interface InstallGrokOptions {
 	fetch: Fetcher;
@@ -19,6 +20,45 @@ interface InstallGrokOptions {
 	readVersion: (binaryPath: string) => Promise<string | null>;
 	onProgress?: (event: AgentInstallEvent) => void;
 	signal?: AbortSignal;
+}
+
+function warnCleanup(dir: string, error: NodeJS.ErrnoException) {
+	if (error.code !== "ENOENT") {
+		console.warn(
+			"[install-grok] Staging cleanup failed",
+			path.basename(dir),
+			error.code,
+		);
+	}
+}
+
+async function removeStaging(dir: string): Promise<void> {
+	try {
+		await fs.rm(path.join(dir, "grok"), { force: true });
+		await fs.rmdir(dir);
+	} catch (error) {
+		warnCleanup(dir, error as NodeJS.ErrnoException);
+	}
+}
+
+export async function removeStaleGrokStaging(
+	installedPath: string,
+): Promise<void> {
+	const binDir = path.dirname(installedPath);
+	try {
+		const entries = await fs.readdir(binDir, { withFileTypes: true });
+		for (const entry of entries) {
+			if (
+				entry.isDirectory() &&
+				entry.name.startsWith(STAGING_PREFIX) &&
+				/^[a-zA-Z0-9]{6}$/.test(entry.name.slice(STAGING_PREFIX.length))
+			) {
+				await removeStaging(path.join(binDir, entry.name));
+			}
+		}
+	} catch (error) {
+		warnCleanup(binDir, error as NodeJS.ErrnoException);
+	}
 }
 
 export async function installGrok(
@@ -38,13 +78,17 @@ export async function installGrok(
 		const url = `${GROK_RELEASES_URL}/${asset}`;
 		const manifest = await fetchOk(fetch, `${url}.sha256`, { signal });
 		const [checksum, name] = (await manifest.text()).trim().split(/\s+/);
-		if (!checksum || !/^[a-f0-9]{64}$/.test(checksum) || name !== asset) {
+		if (
+			!checksum ||
+			!/^[a-f0-9]{64}$/.test(checksum) ||
+			(name !== undefined && name !== asset)
+		) {
 			throw new InstallError("checksum");
 		}
 
 		const binDir = path.dirname(installedPath);
 		await fs.mkdir(binDir, { recursive: true });
-		stagingDir = await fs.mkdtemp(path.join(binDir, ".grok-"));
+		stagingDir = await fs.mkdtemp(path.join(binDir, STAGING_PREFIX));
 		const binaryPath = path.join(stagingDir, "grok");
 		await downloadVerified({
 			fetch,
@@ -73,8 +117,6 @@ export async function installGrok(
 	} catch (error) {
 		return toFailedEvent(error);
 	} finally {
-		if (stagingDir) {
-			await fs.rm(stagingDir, { recursive: true, force: true }).catch(() => {});
-		}
+		if (stagingDir) await removeStaging(stagingDir);
 	}
 }

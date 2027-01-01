@@ -11,6 +11,7 @@ import { join } from "node:path";
 import {
 	AGENT_TOOLS,
 	type AgentToolsManifest,
+	agentToolsForBundle,
 	agentToolsGaps,
 	agentToolsManifest,
 	type DriveHost,
@@ -43,6 +44,15 @@ const agentAssets: Assets = {
 };
 
 describe("agent-tools manifest", () => {
+	test("older bundles can omit Grok but must still include the required agents", () => {
+		const { grok, ...older } = agentAssets;
+		expect(agentToolsForBundle(older).some(({ name }) => name === "grok")).toBe(
+			false,
+		);
+		const { claude, ...broken } = older;
+		expect(() => agentToolsForBundle(broken)).toThrow("required agent claude");
+	});
+
 	test("lists every agent at its asset sha, bin relative to its dir", () => {
 		const manifest = agentToolsManifest(agentAssets);
 		expect(manifest).toEqual([
