@@ -33,12 +33,9 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		return "neutral";
 	};
 	const timeOf = (row: Row) => {
-		const times = [
-			row.lastActivityAt,
-			row.agentStatusAt,
-			row.updatedAt,
-			row.createdAt,
-		];
+		const times = text(row.status)
+			? [row.agentStatusAt, row.createdAt]
+			: [row.lastActivityAt, row.updatedAt, row.createdAt];
 		for (const value of times) {
 			if (typeof value !== "string" && typeof value !== "number") continue;
 			const time = new Date(value).getTime();

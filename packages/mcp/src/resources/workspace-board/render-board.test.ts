@@ -43,14 +43,14 @@ test("groups by project, most recently active first", () => {
 						name: "Cloud box",
 						branch: "main",
 						status: "awake",
-						updatedAt: minutesAgo(1),
+						agentStatusAt: minutesAgo(1),
 					},
 					{
 						id: "4",
 						name: "Booting",
 						branch: "main",
 						status: "provisioning",
-						updatedAt: minutesAgo(600),
+						createdAt: minutesAgo(600),
 					},
 				],
 			},
@@ -122,13 +122,13 @@ test("orders cloud workspaces by agent activity, not by the last write", () => {
 	const html = renderBoard({
 		structuredContent: {
 			result: [
-				{ name: "idle", agentStatusAt: minutesAgo(90), updatedAt: NOW },
+				{ name: "renamed", createdAt: minutesAgo(90), updatedAt: NOW },
 				{ name: "active", agentStatusAt: minutesAgo(5), updatedAt: 0 },
 			].map((row) => ({ ...row, status: "asleep" })),
 		},
 	});
 
-	expect(html.indexOf(">active<")).toBeLessThan(html.indexOf(">idle<"));
+	expect(html.indexOf(">active<")).toBeLessThan(html.indexOf(">renamed<"));
 });
 
 test("explains a result that arrived without its rows", () => {
