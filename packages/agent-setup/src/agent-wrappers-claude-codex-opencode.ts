@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
 import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
@@ -327,14 +326,10 @@ export function getOpenCodeTuiPluginContent(notifyPath: string): string {
 		.replace("{{NOTIFY_PATH}}", () => JSON.stringify(notifyPath));
 }
 
-/**
- * V1 reads `plugin` and skips `plugins`. V2 reads both, and ignores the V1
- * entry because it is a file, not a directory.
- */
+/** Only for V2: OpenCode before 1.18.16 fails to start on the `plugins` key. */
 function getOpenCodePluginConfigContent(): string {
 	return JSON.stringify({
 		$schema: "https://opencode.ai/config.json",
-		plugin: [pathToFileURL(getOpenCodePluginPath()).href],
 		plugins: [getOpenCodeTuiPluginDir()],
 	});
 }
@@ -496,17 +491,14 @@ export function cleanupGlobalOpenCodePlugin(): void {
 }
 
 /**
- * Adds our plugins without setting `OPENCODE_CONFIG_DIR`, which OpenCode V2
- * uses instead of the user's own config directory.
+ * V1 adds `OPENCODE_CONFIG_DIR` to the user's config. V2 uses it instead of the
+ * user's own config directory, so there our plugin goes in through other
+ * variables.
  *
  * V2's background server may have started outside Superset, without our config.
  * The TUI reads `OPENCODE_CLI_CONFIG_CONTENT` itself, so it covers that case.
  * It replaces the `plugins` list in the user's `cli.json`, so skip it when they
  * have one.
- *
- * With both config variables taken, only V1 still needs `OPENCODE_CONFIG_DIR`,
- * and there it adds to the user's config. The version check is slow, so it runs
- * only in that case.
  */
 function buildOpenCodeWrapperExecLine(): string {
 	const configPath = quoteSingleShell(getOpenCodePluginConfigPath());
@@ -515,19 +507,22 @@ function buildOpenCodeWrapperExecLine(): string {
 	const cliConfigContent = quoteSingleShell(
 		JSON.stringify({ plugins: [getOpenCodeTuiPluginDir()] }),
 	);
-	return `if [ -z "$OPENCODE_CONFIG" ]; then
-  export OPENCODE_CONFIG=${configPath}
-elif [ -z "$OPENCODE_CONFIG_CONTENT" ]; then
-  export OPENCODE_CONFIG_CONTENT=${configContent}
-elif [ -z "$OPENCODE_CONFIG_DIR" ]; then
-  case "$("$REAL_BIN" --version 2>/dev/null)" in
-    1.*) export OPENCODE_CONFIG_DIR=${configDir} ;;
-  esac
-fi
-_superset_opencode_dir="\${OPENCODE_CONFIG_DIR:-\${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
-if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"[[:space:]]*:' "$_superset_opencode_dir/cli.json"; then
-  export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigContent}
-fi
+	return `case "$("$REAL_BIN" --version 2>/dev/null </dev/null)" in
+  0.*|1.*)
+    export OPENCODE_CONFIG_DIR=${configDir}
+    ;;
+  *)
+    if [ -z "$OPENCODE_CONFIG" ]; then
+      export OPENCODE_CONFIG=${configPath}
+    elif [ -z "$OPENCODE_CONFIG_CONTENT" ]; then
+      export OPENCODE_CONFIG_CONTENT=${configContent}
+    fi
+    _superset_opencode_dir="\${OPENCODE_CONFIG_DIR:-\${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
+    if [ -z "$OPENCODE_CLI_CONFIG_CONTENT" ] && ! grep -qs '"plugins"[[:space:]]*:' "$_superset_opencode_dir/cli.json"; then
+      export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigContent}
+    fi
+    ;;
+esac
 exec "$REAL_BIN" "$@"`;
 }
 

@@ -747,6 +747,7 @@ exit 0
 			env: {
 				HOME: TEST_HOME_DIR,
 				PATH: `${realBinDir}:/usr/bin:/bin`,
+				FAKE_VERSION: "opencode v2.3.2",
 				...env,
 			},
 			encoding: "utf-8",
@@ -772,11 +773,24 @@ exit 0
 
 		const config = JSON.parse(readFileSync(configPath, "utf-8"));
 		expect(config.plugins).toEqual([pluginDir]);
-		expect(config.plugin).toEqual([
-			pathToFileURL(
-				path.join(TEST_HOOKS_DIR, "opencode", "plugin", "superset-notify.js"),
-			).href,
-		]);
+	});
+
+	it("uses only the config directory for V1", () => {
+		const configDir = path.join(TEST_HOOKS_DIR, "opencode");
+		for (const FAKE_VERSION of ["0.15.0", "1.18.15", "1.19.6"]) {
+			expect(launch({ FAKE_VERSION })).toEqual({
+				OPENCODE_CONFIG_DIR: configDir,
+			});
+		}
+
+		const user = {
+			OPENCODE_CONFIG: "/user/opencode.json",
+			OPENCODE_CONFIG_CONTENT: '{"model":"user/model"}',
+		};
+		expect(launch({ ...user, FAKE_VERSION: "1.19.6" })).toEqual({
+			...user,
+			OPENCODE_CONFIG_DIR: configDir,
+		});
 	});
 
 	it("keeps OpenCode settings the user already exported", () => {
@@ -793,25 +807,15 @@ exit 0
 		]);
 	});
 
-	it("uses the config directory only for V1 when both config variables are taken", () => {
+	it("leaves both config variables alone when the user set them", () => {
 		const both = {
 			OPENCODE_CONFIG: "/user/opencode.json",
 			OPENCODE_CONFIG_CONTENT: '{"model":"user/model"}',
 		};
-		const v1 = launch({ ...both, FAKE_VERSION: "1.19.6" });
-		expect(v1).toMatchObject(both);
-		expect(v1.OPENCODE_CONFIG_DIR).toBe(path.join(TEST_HOOKS_DIR, "opencode"));
-
-		const v2 = launch({ ...both, FAKE_VERSION: "2.3.2" });
-		expect(v2).toMatchObject(both);
-		expect(v2.OPENCODE_CONFIG_DIR).toBeUndefined();
-
-		const userDir = launch({
-			...both,
-			FAKE_VERSION: "1.19.6",
-			OPENCODE_CONFIG_DIR: "/user/dir",
-		});
-		expect(userDir.OPENCODE_CONFIG_DIR).toBe("/user/dir");
+		const env = launch(both);
+		expect(env).toMatchObject(both);
+		expect(env.OPENCODE_CONFIG_DIR).toBeUndefined();
+		expect(env.OPENCODE_CLI_CONFIG_CONTENT).toBeDefined();
 	});
 
 	it("does not override a plugin list in the user's cli.json", () => {

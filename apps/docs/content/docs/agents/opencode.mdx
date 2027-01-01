@@ -27,7 +27,7 @@ opencode
 
 When you give a prompt, Paradev passes it with `opencode --prompt`. To change the command, open **Settings → Terminal → Agent settings** and select **OpenCode**.
 
-Your OpenCode login, and the config and MCP servers in `~/.config/opencode` and your project's `opencode.json`, apply as usual. Paradev adds a plugin that reports the session status, through `OPENCODE_CONFIG` (or `OPENCODE_CONFIG_CONTENT` if you already set it) and `OPENCODE_CLI_CONFIG_CONTENT`. If your OpenCode 2 config is missing after you update Paradev, run `opencode service restart` once. To sign in to a provider, run `opencode auth login`.
+Your OpenCode login, and the config and MCP servers in `~/.config/opencode` and your project's `opencode.json`, apply as usual. Paradev adds a plugin that reports the session status, through `OPENCODE_CONFIG_DIR` on OpenCode 1, and through `OPENCODE_CONFIG` (or `OPENCODE_CONFIG_CONTENT` if you already set it) and `OPENCODE_CLI_CONFIG_CONTENT` on OpenCode 2. If your OpenCode 2 config is missing after you update Paradev, run `opencode service restart` once. To sign in to a provider, run `opencode auth login`.
 
 ## Chat
 
