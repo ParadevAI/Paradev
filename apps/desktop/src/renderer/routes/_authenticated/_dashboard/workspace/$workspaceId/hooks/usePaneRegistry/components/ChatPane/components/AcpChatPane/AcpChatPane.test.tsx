@@ -353,7 +353,11 @@ test("a side chat shows only its own messages until the copied ones are asked fo
 				session: {
 					status: "idle",
 					harness: "claude-acp",
-					sideChat: { modeId: "plan", title: "Fix the build", copiedPrompts: 1 },
+					sideChat: {
+						modeId: "plan",
+						title: "Fix the build",
+						copiedPrompts: 1,
+					},
 				},
 			},
 		},

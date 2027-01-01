@@ -3544,6 +3544,9 @@ msgstr "Sohbette bir Dev'den isteyin, buraya ekler."
 msgid "Ask a member to add you to this channel"
 msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
+msgid "Ask a quick question"
+msgstr "Kısa bir soru sorun"
+
 msgid "Ask about “{mainTitle}”"
 msgstr "“{mainTitle}” hakkında sorun"
 
@@ -6324,6 +6327,12 @@ msgstr "Markdown'ı kopyala"
 
 msgid "Copy message"
 msgstr "Mesajı kopyala"
+
+msgid "Copy of “{title}”"
+msgstr "“{title}” kopyası"
+
+msgid "Copy of the main chat"
+msgstr "Ana sohbetin kopyası"
 
 msgid "Copy on select"
 msgstr "Seçince kopyala"
@@ -10988,6 +10997,9 @@ msgstr "Kenar çubuğundan gizle"
 
 msgid "Hide log"
 msgstr "Günlüğü gizle"
+
+msgid "Hide messages"
+msgstr "Mesajları gizle"
 
 msgid "Hide pull request list"
 msgstr "Pull request listesini gizle"
@@ -20719,6 +20731,9 @@ msgstr "Linear sınıflandırma otomasyonumun son 10 çalıştırmasını göste
 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `paradev --help` ve `paradev schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` ve `paradev hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
+
+msgid "Show messages"
+msgstr "Mesajları göster"
 
 msgid "Show more"
 msgstr "Daha fazla göster"

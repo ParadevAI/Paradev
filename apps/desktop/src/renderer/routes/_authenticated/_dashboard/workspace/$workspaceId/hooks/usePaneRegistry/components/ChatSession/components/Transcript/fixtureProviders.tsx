@@ -1,4 +1,5 @@
 import {
+	copiedTurnCount,
 	deriveChildrenByParent,
 	derivePendingApprovals,
 	deriveTimeline,
@@ -20,6 +21,7 @@ import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import { OptionalQuestions } from "../SessionView/components/OptionalQuestions";
+import { SideChatCopyRow } from "../SessionView/components/SideChatCopyRow";
 import {
 	STORY_SESSION_ID,
 	STORY_WORKSPACE_ID,
@@ -132,6 +134,7 @@ export function TranscriptStage({
 	snapshot,
 	outbox = NO_OUTBOX,
 	hasOlder = false,
+	copiedPrompts = 0,
 	width,
 	height = 720,
 	answers = STORY_HOST_FILES,
@@ -141,6 +144,8 @@ export function TranscriptStage({
 	snapshot: SessionSnapshot;
 	outbox?: OutboxEntry[];
 	hasOlder?: boolean;
+	/** Shows the chat as a side chat that copied this many prompts. */
+	copiedPrompts?: number;
 	width?: number;
 	height?: number;
 }) {
@@ -152,6 +157,11 @@ export function TranscriptStage({
 			}),
 		[snapshot],
 	);
+	const [showsCopied, setShowsCopied] = useState(false);
+	const shownGroups =
+		copiedPrompts > 0 && !showsCopied
+			? groups.slice(copiedTurnCount(groups, copiedPrompts))
+			: groups;
 	const childrenByParent = useMemo(
 		() => deriveChildrenByParent(snapshot),
 		[snapshot],
@@ -207,7 +217,17 @@ export function TranscriptStage({
 										>
 											<Transcript
 												approvals={approvals}
-												groups={groups}
+												groups={shownGroups}
+												leadOpen={showsCopied}
+												lead={
+													copiedPrompts > 0 ? (
+														<SideChatCopyRow
+															expanded={showsCopied}
+															onToggle={() => setShowsCopied((shown) => !shown)}
+															title="Tidy the settings page"
+														/>
+													) : undefined
+												}
 												hasOlder={hasOlder}
 												isActive
 												onFork={fn()}

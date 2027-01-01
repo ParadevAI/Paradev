@@ -3544,6 +3544,9 @@ msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đ�
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 
+msgid "Ask a quick question"
+msgstr "Hỏi nhanh một câu"
+
 msgid "Ask about “{mainTitle}”"
 msgstr "Hỏi về “{mainTitle}”"
 
@@ -6324,6 +6327,12 @@ msgstr "Sao chép Markdown"
 
 msgid "Copy message"
 msgstr "Sao chép tin nhắn"
+
+msgid "Copy of “{title}”"
+msgstr "Bản sao của “{title}”"
+
+msgid "Copy of the main chat"
+msgstr "Bản sao của cuộc trò chuyện chính"
 
 msgid "Copy on select"
 msgstr "Sao chép khi chọn"
@@ -10988,6 +10997,9 @@ msgstr "Ẩn khỏi thanh bên"
 
 msgid "Hide log"
 msgstr "Ẩn log"
+
+msgid "Hide messages"
+msgstr "Ẩn tin nhắn"
 
 msgid "Hide pull request list"
 msgstr "Ẩn danh sách pull request"
@@ -20719,6 +20731,9 @@ msgstr "Cho tôi xem 10 lần chạy gần nhất của tự động hóa phân 
 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Cho tôi xem Paradev CLI làm được gì. Chạy `paradev --help` và `paradev schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` và `paradev hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
+
+msgid "Show messages"
+msgstr "Hiện tin nhắn"
 
 msgid "Show more"
 msgstr "Hiện thêm"

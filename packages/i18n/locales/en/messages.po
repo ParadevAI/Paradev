@@ -3544,6 +3544,9 @@ msgstr "Ask a Dev in the chat, and it adds them here."
 msgid "Ask a member to add you to this channel"
 msgstr "Ask a member to add you to this channel"
 
+msgid "Ask a quick question"
+msgstr "Ask a quick question"
+
 msgid "Ask about “{mainTitle}”"
 msgstr "Ask about “{mainTitle}”"
 
@@ -6324,6 +6327,12 @@ msgstr "Copy Markdown"
 
 msgid "Copy message"
 msgstr "Copy message"
+
+msgid "Copy of “{title}”"
+msgstr "Copy of “{title}”"
+
+msgid "Copy of the main chat"
+msgstr "Copy of the main chat"
 
 msgid "Copy on select"
 msgstr "Copy on select"
@@ -10988,6 +10997,9 @@ msgstr "Hide from Sidebar"
 
 msgid "Hide log"
 msgstr "Hide log"
+
+msgid "Hide messages"
+msgstr "Hide messages"
 
 msgid "Hide pull request list"
 msgstr "Hide pull request list"
@@ -20719,6 +20731,9 @@ msgstr "Show me the last 10 runs of my Linear triage automation"
 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
+
+msgid "Show messages"
+msgstr "Show messages"
 
 msgid "Show more"
 msgstr "Show more"

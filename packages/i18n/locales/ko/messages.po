@@ -3544,6 +3544,9 @@ msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
 msgid "Ask a member to add you to this channel"
 msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
 
+msgid "Ask a quick question"
+msgstr "간단한 질문하기"
+
 msgid "Ask about “{mainTitle}”"
 msgstr "“{mainTitle}”에 대해 질문하기"
 
@@ -6324,6 +6327,12 @@ msgstr "Markdown 복사"
 
 msgid "Copy message"
 msgstr "메시지 복사"
+
+msgid "Copy of “{title}”"
+msgstr "“{title}”의 사본"
+
+msgid "Copy of the main chat"
+msgstr "기본 채팅의 사본"
 
 msgid "Copy on select"
 msgstr "선택 시 복사"
@@ -10988,6 +10997,9 @@ msgstr "사이드바에서 숨기기"
 
 msgid "Hide log"
 msgstr "로그 숨기기"
+
+msgid "Hide messages"
+msgstr "메시지 숨기기"
 
 msgid "Hide pull request list"
 msgstr "풀 리퀘스트 목록 숨기기"
@@ -20719,6 +20731,9 @@ msgstr "내 Linear 분류 자동화의 최근 실행 10건을 보여 줘"
 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `paradev --help`와 `paradev schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, `paradev hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
+
+msgid "Show messages"
+msgstr "메시지 표시"
 
 msgid "Show more"
 msgstr "더 보기"

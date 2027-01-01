@@ -3544,6 +3544,9 @@ msgstr "Pídeselo a un Dev en el chat y las añadirá aquí."
 msgid "Ask a member to add you to this channel"
 msgstr "Pide a un miembro que te añada a este canal"
 
+msgid "Ask a quick question"
+msgstr "Haz una pregunta rápida"
+
 msgid "Ask about “{mainTitle}”"
 msgstr "Pregunta sobre «{mainTitle}»"
 
@@ -6324,6 +6327,12 @@ msgstr "Copiar Markdown"
 
 msgid "Copy message"
 msgstr "Copiar mensaje"
+
+msgid "Copy of “{title}”"
+msgstr "Copia de «{title}»"
+
+msgid "Copy of the main chat"
+msgstr "Copia del chat principal"
 
 msgid "Copy on select"
 msgstr "Copiar al seleccionar"
@@ -10988,6 +10997,9 @@ msgstr "Ocultar de la barra lateral"
 
 msgid "Hide log"
 msgstr "Ocultar el log"
+
+msgid "Hide messages"
+msgstr "Ocultar mensajes"
 
 msgid "Hide pull request list"
 msgstr "Ocultar la lista de pull requests"
@@ -20719,6 +20731,9 @@ msgstr "Muéstrame las últimas 10 ejecuciones de mi automatización de triaje d
 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Muéstrame lo que puede hacer la CLI de Paradev. Ejecuta `paradev --help` y `paradev schema` para ver sus comandos y luego prueba algunos de solo lectura en mi cuenta: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` y `paradev hosts list`. Resume lo que encontraste y sugiere tres formas en que podría usar o automatizar la CLI en mi flujo de trabajo. No crees, cambies ni elimines nada."
+
+msgid "Show messages"
+msgstr "Mostrar mensajes"
 
 msgid "Show more"
 msgstr "Mostrar más"

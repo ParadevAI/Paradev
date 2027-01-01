@@ -939,6 +939,7 @@ export function SessionView({
 												approvals={approvals}
 												canForkToWorktree={canForkToWorktree}
 												groups={shownTimeline}
+												leadOpen={showsCopied}
 												lead={
 													copiedPrompts ? (
 														<SideChatCopyRow

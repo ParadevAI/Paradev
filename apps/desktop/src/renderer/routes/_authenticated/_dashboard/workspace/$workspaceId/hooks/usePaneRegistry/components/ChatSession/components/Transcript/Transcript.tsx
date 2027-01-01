@@ -93,6 +93,8 @@ export type TranscriptProps = {
 	outbox: OutboxEntry[];
 	/** A row above the first message. */
 	lead?: ReactNode;
+	/** The row opened messages below it, so the reader goes to them. */
+	leadOpen?: boolean;
 	hasOlder: boolean;
 	onLoadOlder: () => Promise<boolean>;
 	onRequestItemBodies: (itemIds: readonly string[]) => void;
@@ -147,6 +149,7 @@ export function Transcript({
 	hasOlder,
 	isActive = false,
 	lead,
+	leadOpen = false,
 	onCloseFind,
 	onFork,
 	onLoadOlder,
@@ -300,6 +303,21 @@ export function Transcript({
 		if (anchorRowKey === null) return;
 		scrollerRef.current.scrollToEnd({ behavior: "smooth" });
 	}, [anchorRowKey]);
+
+	const goToStart = useRef(false);
+	useEffect(() => {
+		goToStart.current = leadOpen;
+	}, [leadOpen]);
+	const overflows = scrollable.start || scrollable.end;
+	const sending = outbox.length > 0;
+	useEffect(() => {
+		if (sending) goToStart.current = false;
+		// Before the opened rows have a height the scroller is at its end, and would follow it down.
+		if (!goToStart.current || !overflows) return;
+		goToStart.current = false;
+		readerScrolledAway.current = true;
+		scrollerRef.current.scrollToStart({ behavior: "instant" });
+	}, [overflows, sending]);
 
 	const carriedRowKey = useCarriedReaderPosition({
 		sessionId,
