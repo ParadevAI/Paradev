@@ -18,11 +18,11 @@ import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 import { useDashboardNewWorkspaceDraft } from "../../../../../DashboardNewWorkspaceDraftContext";
+import { withoutPlan } from "../../../../../utils/withoutPlan";
 import type { WorkspaceCreateAgent } from "../../types";
 import type { UseUploadAttachmentsApi } from "../useUploadAttachments";
 import { resolveNames } from "./resolveNames";
 import { launchEffort } from "./utils/launchEffort";
-import { withoutPlan } from "./utils/withoutPlan";
 
 interface Overrides {
 	cloudEnvironmentId?: string;

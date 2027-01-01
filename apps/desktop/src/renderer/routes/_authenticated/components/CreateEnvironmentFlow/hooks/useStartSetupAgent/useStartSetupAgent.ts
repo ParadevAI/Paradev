@@ -16,12 +16,14 @@ export function useStartSetupAgent() {
 			environment,
 			prompt,
 			agent = defaultAgent,
+			mode,
 			fromOnboarding = false,
 		}: {
 			organizationId: string;
 			environment: { id: string; name: string };
 			prompt: string;
 			agent?: string | null;
+			mode?: string;
 			fromOnboarding?: boolean;
 		}) => {
 			if (!agent) {
@@ -36,9 +38,10 @@ export function useStartSetupAgent() {
 					name: t({ message: `Set up ${environment.name}` }),
 					prompt,
 					agent,
+					...(mode ? { mode } : {}),
 					...(fromOnboarding ? { fromOnboarding: true } : {}),
 				},
-				{ prompt },
+				{ prompt, ...(mode ? { modeId: mode } : {}) },
 			);
 			void navigate({
 				to: "/workspace/$workspaceId",

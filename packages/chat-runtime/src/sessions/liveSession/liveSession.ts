@@ -1204,7 +1204,11 @@ export class LiveSession {
 				(await this.setMode(change.modeId)) ||
 				this.sessionState.status === "starting"
 			);
-		} catch {
+		} catch (error) {
+			console.warn(
+				`[chat-runtime] could not switch ${this.options.sessionId} before its prompt`,
+				error,
+			);
 			return false;
 		}
 	}

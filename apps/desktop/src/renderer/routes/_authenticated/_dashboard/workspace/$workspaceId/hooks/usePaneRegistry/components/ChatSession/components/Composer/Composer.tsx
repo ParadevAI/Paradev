@@ -602,6 +602,7 @@ export const Composer = memo(function Composer({
 				});
 				return;
 			}
+			clearDraft();
 			try {
 				await setup?.apply();
 			} catch {
@@ -654,7 +655,6 @@ export const Composer = memo(function Composer({
 					...(setup ? { startWith: setup.startWith } : {}),
 				},
 			);
-			clearDraft();
 		},
 		[
 			onSend,

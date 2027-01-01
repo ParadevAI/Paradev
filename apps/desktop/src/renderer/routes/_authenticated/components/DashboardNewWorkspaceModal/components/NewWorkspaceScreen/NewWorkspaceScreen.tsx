@@ -88,6 +88,7 @@ import {
 } from "renderer/stores/workspace-create-defaults";
 import { useDashboardNewWorkspaceDraft } from "../../DashboardNewWorkspaceDraftContext";
 import { resolveRemoteHostPresence } from "../../utils/resolveRemoteHostPresence";
+import { withoutPlan } from "../../utils/withoutPlan";
 import { DevicePicker } from "../DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "../DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { CheckoutPickerPill } from "../DashboardNewWorkspaceForm/PromptGroup/components/CheckoutPickerPill";
@@ -1405,6 +1406,11 @@ export function NewWorkspaceScreen({
 						if (dialogFromOnboarding) dropFirstTask();
 						(dialogSendsDraft ? closeAndResetDraft : closeModal)();
 					}}
+					mode={
+						dialogSendsDraft && planForAgent === planAgentKey
+							? PLAN_MODE_ID
+							: undefined
+					}
 					fromOnboarding={dialogFromOnboarding}
 					githubStepPassed={
 						dialogFromOnboarding &&
@@ -1414,7 +1420,9 @@ export function NewWorkspaceScreen({
 						dialogSendsDraft && !isPromptEmpty
 							? (environmentUrl) =>
 									withEnvironmentSetupSkill(
-										draftText(draft.promptDraft),
+										planForAgent === null
+											? draftText(draft.promptDraft)
+											: withoutPlan(draftText(draft.promptDraft)),
 										environmentUrl,
 									)
 							: environmentSetupAgentPrompt

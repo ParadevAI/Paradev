@@ -23,6 +23,8 @@ interface CreateEnvironmentFlowProps {
 	onOpenChange: (open: boolean) => void;
 	onStarted?: () => void;
 	agent?: string;
+	/** The mode the setup agent starts in; its default when absent. */
+	mode?: string;
 	setupPrompt?: (environmentUrl: string) => string;
 	fromOnboarding?: boolean;
 	/** Cloud onboarding already showed the GitHub step, with its optional account. */
@@ -36,6 +38,7 @@ export function CreateEnvironmentFlow({
 	onOpenChange,
 	onStarted,
 	agent,
+	mode,
 	setupPrompt = environmentSetupAgentPrompt,
 	fromOnboarding = false,
 	githubStepPassed = false,
@@ -112,6 +115,7 @@ export function CreateEnvironmentFlow({
 				environment,
 				prompt: setupPrompt(url),
 				agent,
+				mode,
 				fromOnboarding,
 			});
 			handleOpenChange(false);
