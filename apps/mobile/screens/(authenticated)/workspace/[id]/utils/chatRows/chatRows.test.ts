@@ -464,8 +464,8 @@ describe("groupActivity", () => {
 		expect(keys([message("m1"), message("m2")])).toEqual(["m1", "m2"]);
 	});
 
-	test("an approval knows when the row above shows its title", () => {
-		const tool = (id: string) => ({ id, kind: "tool_call", title: id });
+	test("an approval knows when the row above ends with its tool call", () => {
+		const tool = (id: string) => ({ id, kind: "tool_call" });
 		const run = (...ids: string[]) => ({
 			kind: "tool_run",
 			key: ids[0],
@@ -474,24 +474,19 @@ describe("groupActivity", () => {
 		const approval = {
 			kind: "item",
 			key: "approval",
-			item: {
-				id: "approval",
-				kind: "approval_request",
-				targetItemId: "t2",
-				title: "t2",
-			},
+			item: { id: "approval", kind: "approval_request", targetItemId: "t2" },
 		};
-		const titleAbove = (...above: unknown[]) => {
+		const afterTarget = (...above: unknown[]) => {
 			const row = groupActivity([...above, approval] as Parameters<
 				typeof groupActivity
 			>[0]).at(-1);
-			return row?.kind === "item" && row.titleAbove === true;
+			return row?.kind === "item" && row.afterTarget === true;
 		};
-		expect(titleAbove(run("t1", "t2"))).toBe(true);
-		expect(titleAbove(run("t2"), reasoning("r1"))).toBe(true);
-		expect(titleAbove(run("t2", "t3"))).toBe(false);
-		expect(titleAbove(run("t2"), message("m1"))).toBe(false);
-		expect(titleAbove(prompt("u1"))).toBe(false);
+		expect(afterTarget(run("t1", "t2"))).toBe(true);
+		expect(afterTarget(run("t2"), reasoning("r1"))).toBe(true);
+		expect(afterTarget(run("t2", "t3"))).toBe(false);
+		expect(afterTarget(run("t2"), message("m1"))).toBe(false);
+		expect(afterTarget(prompt("u1"))).toBe(false);
 	});
 });
 

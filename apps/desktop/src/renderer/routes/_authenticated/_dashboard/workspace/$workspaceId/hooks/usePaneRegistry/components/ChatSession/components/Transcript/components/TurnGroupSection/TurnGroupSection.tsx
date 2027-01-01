@@ -119,7 +119,7 @@ export function TurnGroupSection({
 			return (
 				<>
 					<ItemRow
-						titleAbove={row.titleAbove}
+						afterTarget={row.afterTarget}
 						approvalTarget={approvalTarget(snapshot, row.item)}
 						asker={
 							asker ? asker.title || t({ message: "Subagent" }) : undefined

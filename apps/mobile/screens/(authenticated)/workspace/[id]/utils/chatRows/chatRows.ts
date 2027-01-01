@@ -1,5 +1,5 @@
 import {
-	isTitleAbove,
+	isAfterTarget,
 	type OutboxEntry,
 	pendingInput,
 	stoppedByUser,
@@ -22,7 +22,7 @@ export type ChatRow =
 			kind: "item";
 			key: string;
 			item: Item;
-			titleAbove?: boolean;
+			afterTarget?: boolean;
 	  }
 	| { kind: "tool_run"; key: string; items: ToolCall[] }
 	| {
@@ -301,9 +301,9 @@ export function groupActivity(rows: readonly ChatRow[]): ChatRow[] {
 		if (
 			row.kind === "item" &&
 			above?.kind === "activity" &&
-			isTitleAbove(row.item, lastToolCall(above.rows))
+			isAfterTarget(row.item, lastToolCall(above.rows))
 		) {
-			grouped.push({ ...row, titleAbove: true });
+			grouped.push({ ...row, afterTarget: true });
 			continue;
 		}
 		grouped.push(row);

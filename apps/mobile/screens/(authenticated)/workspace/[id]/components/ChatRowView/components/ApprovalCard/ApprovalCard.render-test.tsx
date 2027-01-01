@@ -97,7 +97,7 @@ test("a link card shows no reason", () => {
 	expect(text()).not.toContain("Needs access");
 });
 
-test("an answer does not repeat a title that the row above shows", () => {
+test("an answer right under its tool call does not repeat the title", () => {
 	const answered = {
 		...ask,
 		status: "answered",
@@ -105,6 +105,8 @@ test("an answer does not repeat a title that the row above shows", () => {
 	} as const;
 	const card = render(<ApprovalCard approval={answered} target={shell} />);
 	expect(text()).toBe(`${ask.title}Allowed`);
-	card.rerender(<ApprovalCard titleAbove approval={answered} target={shell} />);
+	card.rerender(
+		<ApprovalCard afterTarget approval={answered} target={shell} />,
+	);
 	expect(text()).toBe("Allowed");
 });

@@ -264,8 +264,8 @@ describe("transcriptRows", () => {
 			{ kind: "item", item: approval },
 		]);
 
-		expect(adjacent).toMatchObject({ titleAbove: true });
-		expect(separated).not.toHaveProperty("titleAbove");
+		expect(adjacent).toMatchObject({ afterTarget: true });
+		expect(separated).not.toHaveProperty("afterTarget");
 	});
 
 	test("a prompt keeps one key from sending, through its echo, into its turn", () => {

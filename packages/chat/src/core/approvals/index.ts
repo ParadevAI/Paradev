@@ -14,6 +14,6 @@ export {
 } from "./approvalCommand";
 export { type ApprovalOutcome, approvalOutcome } from "./approvalOutcome";
 export { type CommandDeletion, commandPreview } from "./commandPreview";
-export { isTitleAbove } from "./isTitleAbove";
+export { isAfterTarget } from "./isAfterTarget";
 export { isUnrestrictedMode } from "./isUnrestrictedMode";
 export { type ApprovalOption, type OptionRole, optionRole } from "./optionRole";

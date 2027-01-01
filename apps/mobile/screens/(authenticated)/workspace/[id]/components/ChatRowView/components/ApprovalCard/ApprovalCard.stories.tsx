@@ -218,8 +218,8 @@ export const Allowed: Story = {
 	},
 };
 
-export const AllowedTitleAbove: Story = {
-	args: { ...Allowed.args, titleAbove: true },
+export const AllowedAfterTarget: Story = {
+	args: { ...Allowed.args, afterTarget: true },
 };
 
 export const Denied: Story = {

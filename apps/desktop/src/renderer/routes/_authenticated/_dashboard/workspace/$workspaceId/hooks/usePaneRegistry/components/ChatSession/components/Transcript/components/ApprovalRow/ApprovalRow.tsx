@@ -30,13 +30,13 @@ import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
 
 export function ApprovalRow({
-	titleAbove = false,
+	afterTarget = false,
 	asker,
 	item,
 	onRespond,
 	target,
 }: {
-	titleAbove?: boolean;
+	afterTarget?: boolean;
 	asker?: string | undefined;
 	item: ApprovalRequest;
 	onRespond: (approvalId: string, decision: Decision) => void;
@@ -76,7 +76,7 @@ export function ApprovalRow({
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
 		<LinkCard
-			titleAbove={titleAbove}
+			afterTarget={afterTarget}
 			item={item}
 			onRespond={onRespond}
 			url={item.link.url}
@@ -96,7 +96,7 @@ export function ApprovalRow({
 				"flex flex-col gap-2.5",
 				pending
 					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
-					: titleAbove
+					: afterTarget
 						? "px-1 py-0.5"
 						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
 			)}
@@ -113,14 +113,14 @@ export function ApprovalRow({
 						<Trans>Allow this action?</Trans>
 					</span>
 				) : (
-					!titleAbove && (
+					!afterTarget && (
 						<span className="min-w-0 flex-1 truncate text-muted-foreground">
 							{item.title}
 						</span>
 					)
 				)}
 				{item.status === "stale" && (
-					<Badge className={cn(!titleAbove && "ml-auto")} variant="outline">
+					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
 						{outcome}
 					</Badge>
 				)}
@@ -128,7 +128,7 @@ export function ApprovalRow({
 					<Badge
 						className={cn(
 							"min-w-0 max-w-[50%] shrink",
-							!titleAbove && "ml-auto",
+							!afterTarget && "ml-auto",
 						)}
 						title={outcome}
 						variant="secondary"

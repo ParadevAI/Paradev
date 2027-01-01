@@ -29,7 +29,7 @@ import { useRespond } from "./hooks/useRespond";
 
 export function ApprovalCard({
 	sessionId,
-	titleAbove = false,
+	afterTarget = false,
 	approval,
 	asker,
 	target,
@@ -37,7 +37,7 @@ export function ApprovalCard({
 	onRespond,
 }: {
 	sessionId?: string | undefined;
-	titleAbove?: boolean;
+	afterTarget?: boolean;
 	approval: ApprovalRequest;
 	asker?: string | undefined;
 	/** The tool call that waits for this approval. */
@@ -66,7 +66,7 @@ export function ApprovalCard({
 			<ApprovalOutcome
 				approval={approval}
 				icon={icon}
-				titleAbove={titleAbove && !approval.form}
+				titleAbove={afterTarget && !approval.form}
 			/>
 		);
 		if (!asker) return outcome;

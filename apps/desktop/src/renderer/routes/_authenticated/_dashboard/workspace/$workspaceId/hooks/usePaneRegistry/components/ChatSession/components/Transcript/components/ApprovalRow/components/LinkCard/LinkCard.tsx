@@ -10,12 +10,12 @@ import { useOutcomeLabel } from "../../../../../../hooks/useOutcomeLabel";
 import { useChoiceLabel } from "../../hooks/useChoiceLabel";
 
 export function LinkCard({
-	titleAbove,
+	afterTarget,
 	item,
 	onRespond,
 	url,
 }: {
-	titleAbove: boolean;
+	afterTarget: boolean;
 	item: ApprovalRequest;
 	onRespond: (approvalId: string, decision: Decision) => void;
 	url: string;
@@ -32,7 +32,7 @@ export function LinkCard({
 				"flex flex-col gap-2.5",
 				pending
 					? "rounded-xl border border-warning/30 bg-warning/[0.04] p-3"
-					: titleAbove
+					: afterTarget
 						? "px-1 py-0.5"
 						: "rounded-xl border border-border/60 bg-muted/20 px-3 py-2",
 			)}
@@ -49,19 +49,19 @@ export function LinkCard({
 						<Trans>Open this link?</Trans>
 					</span>
 				) : (
-					!titleAbove && (
+					!afterTarget && (
 						<span className="min-w-0 flex-1 truncate text-muted-foreground">
 							{item.title}
 						</span>
 					)
 				)}
 				{item.status === "stale" && (
-					<Badge className={cn(!titleAbove && "ml-auto")} variant="outline">
+					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
 						{outcome}
 					</Badge>
 				)}
 				{item.status === "answered" && (
-					<Badge className={cn(!titleAbove && "ml-auto")} variant="secondary">
+					<Badge className={cn(!afterTarget && "ml-auto")} variant="secondary">
 						{outcome}
 					</Badge>
 				)}

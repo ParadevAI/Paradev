@@ -22,7 +22,7 @@ const meta = {
 		),
 	],
 	args: {
-		titleAbove: false,
+		afterTarget: false,
 		item: approval({ title: "Sign in to finish connecting the plugin" }),
 		onRespond: fn(),
 		url: URL,
@@ -89,9 +89,9 @@ export const Canceled: Story = {
 	},
 };
 
-export const OpenedTitleAbove: Story = {
+export const OpenedAfterTarget: Story = {
 	args: {
-		titleAbove: true,
+		afterTarget: true,
 		item: approval({ status: "answered", decision: { type: "accept" } }),
 	},
 };
