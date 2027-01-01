@@ -112,7 +112,7 @@ function forkingRuntime({
 								kind: "session",
 								session: {
 									status: "idle",
-									modeId: "bypassPermissions",
+									modeId: options.modeId ?? "bypassPermissions",
 									availableModes: availableModes.map((id) => ({
 										id,
 										label: id,
@@ -1044,6 +1044,7 @@ describe("chat commands", () => {
 			copiedPrompts: 2,
 		});
 
+		expect(runtime.live.require(sessionId).state.modeId).toBe("plan");
 		commands.setMode({
 			commandId: randomUUID(),
 			sessionId,

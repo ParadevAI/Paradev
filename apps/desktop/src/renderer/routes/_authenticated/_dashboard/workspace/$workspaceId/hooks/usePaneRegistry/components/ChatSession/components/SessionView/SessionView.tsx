@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
 	buildChatHandoffTranscript,
-	copiedTurnCount,
 	deriveQueuedPrompts,
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
@@ -99,11 +98,11 @@ import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
 import { OptionalQuestions } from "./components/OptionalQuestions";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
-import { SideChatCopyRow } from "./components/SideChatCopyRow";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
 import { UsageLimitNotice } from "./components/UsageLimitNotice";
 import { useAgentSignIn } from "./hooks/useAgentSignIn";
+import { useCopiedMessages } from "./hooks/useCopiedMessages";
 import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
@@ -305,15 +304,12 @@ export function SessionView({
 	const shownSnapshot = useStoredHistory(storedSnapshot, session.snapshot);
 	const timeline = useTimeline(shownSnapshot, { nestChildItems: true });
 	const sideChat = session.snapshot.session?.sideChat;
-	const [showsCopied, setShowsCopied] = useState(false);
-	const copiedPrompts = session.hasOlder ? undefined : sideChat?.copiedPrompts;
-	const shownTimeline = useMemo(
-		() =>
-			copiedPrompts && !showsCopied
-				? timeline.slice(copiedTurnCount(timeline, copiedPrompts))
-				: timeline,
-		[timeline, copiedPrompts, showsCopied],
-	);
+	const copied = useCopiedMessages({
+		groups: timeline,
+		sideChat: session.hasOlder ? undefined : sideChat,
+		sending: outbox.length > 0,
+	});
+	const shownTimeline = copied.groups;
 	const rail = useStableList(
 		useMemo(() => railMessages(shownTimeline), [shownTimeline]),
 		(previous, next) =>
@@ -909,7 +905,7 @@ export function SessionView({
 					/>
 				)}
 				<MessageScroller.Provider
-					autoScroll
+					autoScroll={copied.followNewest}
 					defaultScrollPosition="end"
 					scrollEdgeThreshold={RESUME_FOLLOW_PX}
 					scrollPreviousItemPeek={0}
@@ -939,16 +935,8 @@ export function SessionView({
 												approvals={approvals}
 												canForkToWorktree={canForkToWorktree}
 												groups={shownTimeline}
-												leadOpen={showsCopied}
-												lead={
-													copiedPrompts ? (
-														<SideChatCopyRow
-															expanded={showsCopied}
-															onToggle={() => setShowsCopied((shown) => !shown)}
-															title={sideChat?.title}
-														/>
-													) : undefined
-												}
+												lead={copied.lead}
+												leadOpen={copied.leadOpen}
 												hasOlder={session.hasOlder}
 												isActive={isActive}
 												onCloseFind={focusComposer}

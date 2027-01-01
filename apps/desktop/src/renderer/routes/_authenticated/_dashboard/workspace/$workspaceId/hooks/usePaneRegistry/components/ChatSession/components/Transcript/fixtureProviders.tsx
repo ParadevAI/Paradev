@@ -1,5 +1,4 @@
 import {
-	copiedTurnCount,
 	deriveChildrenByParent,
 	derivePendingApprovals,
 	deriveTimeline,
@@ -21,7 +20,7 @@ import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import { OptionalQuestions } from "../SessionView/components/OptionalQuestions";
-import { SideChatCopyRow } from "../SessionView/components/SideChatCopyRow";
+import { useCopiedMessages } from "../SessionView/hooks/useCopiedMessages";
 import {
 	STORY_SESSION_ID,
 	STORY_WORKSPACE_ID,
@@ -157,11 +156,13 @@ export function TranscriptStage({
 			}),
 		[snapshot],
 	);
-	const [showsCopied, setShowsCopied] = useState(false);
-	const shownGroups =
-		copiedPrompts > 0 && !showsCopied
-			? groups.slice(copiedTurnCount(groups, copiedPrompts))
-			: groups;
+	const copied = useCopiedMessages({
+		groups,
+		sideChat: copiedPrompts
+			? { modeId: "plan", title: "Tidy the settings page", copiedPrompts }
+			: undefined,
+		sending: outbox.length > 0,
+	});
 	const childrenByParent = useMemo(
 		() => deriveChildrenByParent(snapshot),
 		[snapshot],
@@ -197,7 +198,7 @@ export function TranscriptStage({
 					style={{ width: width ?? "100%", height }}
 				>
 					<MessageScroller.Provider
-						autoScroll
+						autoScroll={copied.followNewest}
 						defaultScrollPosition="end"
 						scrollEdgeThreshold={24}
 						scrollPreviousItemPeek={0}
@@ -217,17 +218,9 @@ export function TranscriptStage({
 										>
 											<Transcript
 												approvals={approvals}
-												groups={shownGroups}
-												leadOpen={showsCopied}
-												lead={
-													copiedPrompts > 0 ? (
-														<SideChatCopyRow
-															expanded={showsCopied}
-															onToggle={() => setShowsCopied((shown) => !shown)}
-															title="Tidy the settings page"
-														/>
-													) : undefined
-												}
+												groups={copied.groups}
+												lead={copied.lead}
+												leadOpen={copied.leadOpen}
 												hasOlder={hasOlder}
 												isActive
 												onFork={fn()}
