@@ -205,6 +205,18 @@ describe("stripTerminalRuntimeEnv", () => {
 		expect(result.TURBO_TEAM).toBeUndefined();
 	});
 
+	// A colour override belongs to the PTY builder, not here: this env also
+	// starts a detached sandbox hook, whose output is a log file.
+	test("leaves a colour override alone", () => {
+		const result = stripTerminalRuntimeEnv({
+			NO_COLOR: "1",
+			FORCE_COLOR: "0",
+			HOME: "/Users/test",
+		});
+		expect(result.NO_COLOR).toBe("1");
+		expect(result.FORCE_COLOR).toBe("0");
+	});
+
 	test("removed legacy vars do not reach PTY env", () => {
 		const result = stripTerminalRuntimeEnv(secretsEnv);
 		expect(result.SUPERSET_PANE_ID).toBeUndefined();
@@ -508,6 +520,23 @@ describe("buildV2TerminalEnv", () => {
 		});
 		expect(env.SHELL).toBe("/bin/zsh");
 		expect(env.LANG).toContain("UTF-8");
+	});
+
+	// TERM and COLORTERM above say what this surface can show. An override
+	// inherited from whatever shell started the desktop would undo both, so a
+	// terminal's colour would depend on how the app was opened.
+	test("drops a colour override the launching shell exported", () => {
+		const env = buildV2TerminalEnv({
+			...baseParams,
+			baseEnv: {
+				...baseParams.baseEnv,
+				NO_COLOR: "1",
+				FORCE_COLOR: "0",
+			},
+		});
+		expect(env.NO_COLOR).toBeUndefined();
+		expect(env.FORCE_COLOR).toBeUndefined();
+		expect(env.COLORTERM).toBe("truecolor");
 	});
 
 	test("sets every terminal variable under PARADEV_ too, replacing inherited ones", () => {
