@@ -9,34 +9,47 @@ const grok = {
 	mode: "ask",
 };
 
-const plainTerminal = {
-	chatHarness: undefined,
-	model: undefined,
-	effort: undefined,
-	mode: undefined,
-};
+const updateRequired = "This host needs an update";
 
-test("an older host gets a plain Grok terminal without launch overrides", async () => {
-	for (const chat of [true, false]) {
-		expect(
-			await hostAgentLaunch({ ...grok, chat }, async () => ({
-				supported: false,
-			})),
-		).toEqual(plainTerminal);
-	}
+test("a Grok chat never falls back to an auto-approving terminal", async () => {
+	await expect(
+		hostAgentLaunch(
+			{ presetId: "grok", chat: true },
+			async () => ({ supported: false }),
+			updateRequired,
+		),
+	).rejects.toThrow(updateRequired);
 });
 
-test("a host predating sessions.capabilities can still run Grok in a terminal", async () => {
-	const launch = await hostAgentLaunch(grok, async () => {
-		throw new Error('No procedure found on path "sessions.capabilities"');
-	});
-	expect(launch).toEqual(plainTerminal);
+test("a host predating sessions.capabilities cannot silently drop a Grok pick", async () => {
+	await expect(
+		hostAgentLaunch(
+			{ ...grok, chat: false },
+			async () => {
+				throw new Error('No procedure found on path "sessions.capabilities"');
+			},
+			updateRequired,
+		),
+	).rejects.toThrow(updateRequired);
+});
+
+test("a plain Grok terminal still opens on an older host", async () => {
+	const capabilities = mock(async () => ({ supported: false }));
+	const launch = await hostAgentLaunch(
+		{ presetId: "grok", chat: false },
+		capabilities,
+		updateRequired,
+	);
+	expect(launch.chatHarness).toBeUndefined();
+	expect(capabilities).not.toHaveBeenCalled();
 });
 
 test("a Grok host keeps the selected model and effort on either surface", async () => {
 	const capabilities = mock(async () => ({ supported: true }));
 	for (const chat of [true, false]) {
-		expect(await hostAgentLaunch({ ...grok, chat }, capabilities)).toEqual({
+		expect(
+			await hostAgentLaunch({ ...grok, chat }, capabilities, updateRequired),
+		).toEqual({
 			chatHarness: chat ? "grok-acp" : undefined,
 			model: grok.model,
 			effort: grok.effort,
@@ -49,9 +62,13 @@ test("a Grok host keeps the selected model and effort on either surface", async 
 test("a connection failure leaves the launch retryable with its original picks", async () => {
 	const offline = new Error("offline");
 	await expect(
-		hostAgentLaunch(grok, async () => {
-			throw offline;
-		}),
+		hostAgentLaunch(
+			grok,
+			async () => {
+				throw offline;
+			},
+			updateRequired,
+		),
 	).rejects.toBe(offline);
 });
 
@@ -60,6 +77,7 @@ test("Claude can still start a chat without a capability check", async () => {
 	const launch = await hostAgentLaunch(
 		{ presetId: "claude", chat: true },
 		capabilities,
+		updateRequired,
 	);
 	expect(launch.chatHarness).toBe("claude-acp");
 	expect(capabilities).not.toHaveBeenCalled();

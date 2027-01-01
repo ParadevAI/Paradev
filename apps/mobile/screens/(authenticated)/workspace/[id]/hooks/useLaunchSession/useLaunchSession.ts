@@ -72,6 +72,7 @@ export function useLaunchSession({
 					effort: preferences?.effort?.id,
 				},
 				client?.sessions.capabilities.query,
+				t({ message: "This host needs an update" }),
 			);
 			let launched: LaunchedSession;
 			if (!preset || !preferences) {

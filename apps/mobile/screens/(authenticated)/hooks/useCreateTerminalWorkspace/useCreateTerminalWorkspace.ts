@@ -119,8 +119,15 @@ export function useCreateTerminalWorkspace() {
 			try {
 				const client = getHostServiceClientByUrl(target.hostUrl);
 				const { chatHarness, model, effort } = await hostAgentLaunch(
-					{ presetId: agentId, chat, model: input.model, effort: input.effort },
+					{
+						presetId: agentId,
+						chat,
+						model: input.model,
+						effort: input.effort,
+						mode,
+					},
 					client.sessions.capabilities.query,
+					t({ message: "This host needs an update" }),
 				);
 				const imported = await importAttachments(
 					client,

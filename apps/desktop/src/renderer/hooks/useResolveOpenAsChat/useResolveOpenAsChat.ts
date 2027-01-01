@@ -1,6 +1,8 @@
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { useLingui } from "@lingui/react/macro";
+import { acpHarnessForPreset, hostAgentLaunch } from "@superset/chat/core";
 import { useCallback } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 interface AgentPresetSource {
 	launchPresetId?: string | null;
@@ -24,10 +26,25 @@ export async function opensInChat(
 
 export function useResolveOpenAsChat(): (
 	presetId: string | null | undefined,
+	hostUrl?: string | null,
 ) => Promise<boolean> {
+	const { t } = useLingui();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	return useCallback(
-		(presetId) => opensInChat(presetId, resolveAcpChatEnabled),
-		[resolveAcpChatEnabled],
+		async (presetId, hostUrl) => {
+			const chat = await opensInChat(presetId, resolveAcpChatEnabled);
+			if (chat && hostUrl) {
+				await hostAgentLaunch(
+					{ presetId, chat },
+					(input) =>
+						getHostServiceClientByUrl(hostUrl).sessions.capabilities.query(
+							input,
+						),
+					t({ message: "This host needs an update" }),
+				);
+			}
+			return chat;
+		},
+		[resolveAcpChatEnabled, t],
 	);
 }

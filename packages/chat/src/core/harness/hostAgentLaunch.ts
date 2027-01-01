@@ -20,6 +20,7 @@ export async function hostAgentLaunch(
 		mode?: string | null;
 	},
 	capabilities: Capabilities | undefined,
+	updateRequired: string,
 ) {
 	const chatHarness = chat ? acpHarnessForPreset(presetId) : undefined;
 	if (
@@ -33,15 +34,7 @@ export async function hostAgentLaunch(
 				return { supported: false };
 			},
 		);
-		// Grok model and effort flags shipped with its chat harness. Older
-		// hosts reject either override even on a terminal launch.
-		if (!supported)
-			return {
-				chatHarness: undefined,
-				model: undefined,
-				effort: undefined,
-				mode: undefined,
-			};
+		if (!supported) throw new Error(updateRequired);
 	}
 	return {
 		chatHarness,

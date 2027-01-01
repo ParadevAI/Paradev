@@ -459,7 +459,7 @@ export function PullRequestCodeTab({
 			);
 			const openAsChat =
 				agentChoice !== undefined &&
-				(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
+				(await resolveOpenAsChat(agentLaunchPreset(agentChoice), hostUrl));
 			const { completed } = submitWorkspaceCreate({
 				hostId,
 				snapshot: {

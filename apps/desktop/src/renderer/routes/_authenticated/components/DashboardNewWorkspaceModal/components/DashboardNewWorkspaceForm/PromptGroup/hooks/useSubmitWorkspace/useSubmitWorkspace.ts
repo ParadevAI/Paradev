@@ -330,6 +330,7 @@ export function useSubmitWorkspace(
 										remoteHostUrl,
 									).sessions.capabilities.query(input)
 							: undefined,
+						t({ message: "This host needs an update" }),
 					).catch((error) => {
 						toast.error(errorMessage(error));
 						return null;

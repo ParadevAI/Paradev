@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { acpHarnessForPreset, hostAgentLaunch } from "@superset/chat/core";
 import { errorMessage } from "@superset/i18n/errors";
 import type { CreatePaneInput, WorkspaceStore } from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
@@ -94,7 +94,14 @@ export function useAgentSessionLauncher({
 				configs.find((entry) => entry.presetId === input.presetId);
 			const presetId = config?.presetId;
 			if (!presetId || !acpHarnessForPreset(presetId)) return null;
-			if (!(await hostChatsWith(presetId, askHostChatSupport))) return null;
+			if (presetId === "grok") {
+				await hostAgentLaunch(
+					{ presetId, chat: true },
+					({ agent }) => askHostChatSupport(agent),
+					t({ message: "This host needs an update" }),
+				);
+			} else if (!(await hostChatsWith(presetId, askHostChatSupport)))
+				return null;
 			const state = store.getState();
 			const terminalId = crypto.randomUUID();
 			const label = config?.label;
@@ -124,7 +131,7 @@ export function useAgentSessionLauncher({
 			}
 			return { terminalId };
 		},
-		[queryClient, hostUrl, agentConfigs, store, askHostChatSupport],
+		[queryClient, hostUrl, agentConfigs, store, askHostChatSupport, t],
 	);
 
 	const openAgentChat = useCallback<OpenAgentChat>(
@@ -154,19 +161,24 @@ export function useAgentSessionLauncher({
 				);
 				return null;
 			}
-			return openChatPane({ configId: "", presetId, placement });
+			return openChatPane({ configId: "", presetId, placement }).catch(
+				(error) => {
+					toast.error(errorMessage(error));
+					return null;
+				},
+			);
 		},
 		[queryClient, hostUrl, agentConfigs, openChatPane, askHostChatSupport, t],
 	);
 
 	const createNewAgentSession = useCallback<CreateNewAgentSession>(
 		async (input) => {
-			if (!input.forkSessionId) {
-				const chat = await openAgentChat(input);
-				if (chat) return chat;
-			}
-
 			try {
+				if (!input.forkSessionId) {
+					const chat = await openAgentChat(input);
+					if (chat) return chat;
+				}
+
 				// Host pipeline bakes the prompt into the initialCommand using the
 				// agent's argv/stdin transport — no follow-up writeInput needed,
 				// no bind-wait race vs. the launching shell.

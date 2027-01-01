@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import { hostAgentLaunch } from "@superset/chat/core";
 import { i18n } from "@superset/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -54,15 +55,24 @@ export function useAskAgent({ workspaceId }: { workspaceId: string | null }) {
 		mutationFn: async (prompt: string) => {
 			if (!workspace || !host) throw new Error("Workspace is not available");
 			const hostUrl = hostServiceUrl(host.organizationId, host.machineId);
-			const result = await getHostServiceClientByUrl(hostUrl).agents.run.mutate(
+			const client = getHostServiceClientByUrl(hostUrl);
+			const { model, effort } = await hostAgentLaunch(
 				{
-					workspaceId: workspace.id,
-					agent: agentId,
-					prompt,
-					model: launch.launchModel ?? undefined,
-					effort: launch.launchEffort ?? undefined,
+					presetId: agentId,
+					chat: false,
+					model: launch.launchModel,
+					effort: launch.launchEffort,
 				},
+				client.sessions.capabilities.query,
+				i18n._(msg({ message: "This host needs an update" })),
 			);
+			const result = await client.agents.run.mutate({
+				workspaceId: workspace.id,
+				agent: agentId,
+				prompt,
+				model,
+				effort,
+			});
 			if (result.kind !== "terminal") {
 				throw new Error(`${result.label} did not start a terminal session`);
 			}

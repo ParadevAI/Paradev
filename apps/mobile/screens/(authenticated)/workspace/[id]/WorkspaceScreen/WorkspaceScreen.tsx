@@ -1477,11 +1477,13 @@ export function WorkspaceScreen() {
 						{
 							presetId: agent,
 							chat:
-								(await resolveAcpChatEnabled()) && hostStartsChats(hostVersion),
+								(await resolveAcpChatEnabled()) &&
+								(hostStartsChats(hostVersion) || agent === "grok"),
 							model: launchModel,
 							effort: launchEffort,
 						},
 						client.sessions.capabilities.query,
+						t({ message: "This host needs an update" }),
 					);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,

@@ -321,15 +321,21 @@ export function RunInWorkspacePopover({
 			return;
 		}
 
-		setOpen(false);
-		onComplete();
-
 		const agentChoice = agentConfigs.find(
 			(agent) => agent.id === selectedAgent,
 		);
 		const openAsChat =
 			agentChoice !== undefined &&
-			(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
+			(await resolveOpenAsChat(
+				agentLaunchPreset(agentChoice),
+				launchHostUrl,
+			).catch((error) => {
+				toast.error(errorMessage(error));
+				return null;
+			}));
+		if (openAsChat === null) return;
+		setOpen(false);
+		onComplete();
 
 		const handles = tasks.map((task) =>
 			submit({
