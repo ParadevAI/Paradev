@@ -40,4 +40,5 @@ export * from "./storedHistory/withStoredHistory";
 export * from "./subagents/subagents";
 export * from "./timeline/deriveTimeline";
 export * from "./transcript/transcript";
+export * from "./turnChanges/turnChanges";
 export * from "./userStop/userStop";

@@ -162,7 +162,6 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"

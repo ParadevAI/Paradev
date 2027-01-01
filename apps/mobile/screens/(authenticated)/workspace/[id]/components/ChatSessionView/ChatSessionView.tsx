@@ -280,9 +280,14 @@ export const ChatSessionView = forwardRef<
 		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
 		[groups, turnId],
 	);
+	const liveTurn = useMemo(
+		() => (live && turnId !== null ? { sessionId, turnId } : null),
+		[live, sessionId, turnId],
+	);
 	const liveChanges = useLiveChanges({
 		workspaceId,
-		running: live && turnId !== null,
+		hostUrl,
+		turn: liveTurn,
 		settledTools,
 	});
 
@@ -823,9 +828,10 @@ export const ChatSessionView = forwardRef<
 								workspaceId={workspaceId}
 							/>
 						) : null}
-						{liveChanges ? (
+						{liveTurn && liveChanges ? (
 							<LiveChangesPill
 								changes={liveChanges}
+								turn={liveTurn}
 								workspaceId={workspaceId}
 							/>
 						) : null}

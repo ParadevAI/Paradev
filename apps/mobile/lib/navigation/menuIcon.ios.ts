@@ -3,6 +3,7 @@ import type { MenuIcon, MenuIconName, MenuIconSource } from "./menuIcon.types";
 const SF_SYMBOL: Record<MenuIconName, MenuIconSource> = {
 	add: "plus",
 	archive: "archivebox",
+	changes: "plus.forwardslash.minus",
 	close: "xmark",
 	collection: "square.stack",
 	copy: "doc.on.doc",

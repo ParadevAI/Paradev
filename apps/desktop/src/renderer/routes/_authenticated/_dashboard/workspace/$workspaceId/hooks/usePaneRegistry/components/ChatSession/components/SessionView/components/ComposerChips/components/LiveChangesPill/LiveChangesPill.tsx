@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { turnChangeTotals } from "@superset/chat/core";
 import { formatNumber } from "@superset/i18n/format";
 import { FileDiff } from "lucide-react";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
@@ -22,16 +23,10 @@ export function LiveChangesPill({
 	const { t } = useLingui();
 	const { openDiff } = useChatPaneActions();
 	const { changes } = useTurnChanges(turnId, { live: true, refreshKey });
-	const changedCount = changes?.files.length ?? 0;
-	if (!changes || changedCount === 0) return null;
+	const totals = turnChangeTotals(changes);
+	if (!changes || !totals) return null;
 
-	const totals = changes.files.reduce(
-		(sum, file) => ({
-			additions: sum.additions + (file.additions ?? 0),
-			deletions: sum.deletions + (file.deletions ?? 0),
-		}),
-		{ additions: 0, deletions: 0 },
-	);
+	const { changedCount, additions, deletions } = totals;
 	const filter = reviewFilter(
 		changes.files.map((file) => rootPlace(changes.root, file.path)),
 		{ fromHash: changes.before, toHash: changes.after },
@@ -55,10 +50,7 @@ export function LiveChangesPill({
 			</span>
 			<span className="sr-only @[28rem]:hidden">{label}</span>
 			<span className="shrink-0 font-mono tabular-nums">
-				<DiffStatText
-					additions={totals.additions}
-					deletions={totals.deletions}
-				/>
+				<DiffStatText additions={additions} deletions={deletions} />
 			</span>
 		</button>
 	);
