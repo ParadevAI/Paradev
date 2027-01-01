@@ -47,3 +47,11 @@ test("shows a removed final newline even when a file is too long for a compact d
 	expect(detailText(change)).toEndWith("+foo\n\\ No newline at end of file");
 	expect(detailText(change, 601)).not.toContain("No newline");
 });
+
+test("shows what a command already printed", () => {
+	const run = { type: "terminal", command: "bun run db:migrate" } as const;
+	expect(detailText([{ ...run, output: "Applying 0042" }])).toBe(
+		"$ bun run db:migrate\nApplying 0042",
+	);
+	expect(detailText([{ ...run, output: "" }])).toBe("$ bun run db:migrate");
+});

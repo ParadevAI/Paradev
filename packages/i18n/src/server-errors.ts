@@ -743,6 +743,12 @@ export const serverErrorMessages: Record<
 				message: "GitHub installation not found",
 			}),
 		),
+	"serverError.integration.githubRepositoriesUnavailable": () =>
+		i18n._(
+			msg({
+				message: "The Paradev GitHub app could not read your repositories.",
+			}),
+		),
 	"serverError.integration.severalGithubAccountsConnected": () =>
 		i18n._(
 			msg({

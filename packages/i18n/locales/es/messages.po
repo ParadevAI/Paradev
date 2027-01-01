@@ -168,6 +168,7 @@ msgstr "{0, plural, one {# fallida} other {# fallidas}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# fallida} other {# fallidas}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# archivo modificado} other {# archivos modificados}}"
@@ -1692,6 +1693,9 @@ msgstr "{used} usado de {held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} usado de {held} ({over} de excedente)"
+
+msgid "{values}, changed"
+msgstr "{values}, modificados"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -3949,6 +3953,9 @@ msgstr "Integrando el estilo de chip en tooltip.tsx"
 msgid "Bar"
 msgstr "Barra"
 
+msgid "Base branch"
+msgstr "Rama base"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Directorio base de los espacios de trabajo con worktree en este host."
 
@@ -4479,6 +4486,9 @@ msgstr "Cancelar"
 
 msgid "Cancel download"
 msgstr "Cancelar la descarga"
+
+msgid "Cancel edit"
+msgstr "Cancelar edición"
 
 msgid "Cancel edits"
 msgstr "Cancelar las ediciones"
@@ -5044,6 +5054,9 @@ msgstr "Borrar la lista"
 msgid "Clear notice preview"
 msgstr "Borrar la vista previa del aviso"
 
+msgid "Clear queued messages?"
+msgstr "¿Borrar los mensajes en cola?"
+
 msgid "Clear search"
 msgstr "Borrar la búsqueda"
 
@@ -5339,6 +5352,9 @@ msgstr "Los entornos en la nube no están incluidos en tu plan."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Los entornos en la nube obtienen tus repositorios de GitHub. Conecta esto primero; solo lo haces una vez."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Los entornos en la nube obtienen tus repositorios de GitHub. Instala primero la GitHub App de Paradev; solo lo haces una vez."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-horas en la nube por puesto al mes"
 
@@ -5350,6 +5366,15 @@ msgstr "Nube no preparada"
 
 msgid "Cloud sandboxes"
 msgstr "Sandboxes en la nube"
+
+msgid "Cloud settings"
+msgstr "Ajustes de la nube"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Ajustes de la nube: rama {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Ajustes de la nube: rama {branch}, tamaño {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "La configuración en la nube no ha terminado, así que tu prompt no se envió. Sigue en el editor."
@@ -6482,8 +6507,8 @@ msgstr "No se pudo cargar la facturación."
 msgid "Could not load branches"
 msgstr "No se pudieron cargar las ramas"
 
-msgid "Could not load chats"
-msgstr "No se pudieron cargar los chats"
+msgid "Could not load chats from {failedAgents}."
+msgstr "No se pudieron cargar los chats de {failedAgents}."
 
 msgid "Could not load environments"
 msgstr "No se pudieron cargar los entornos"
@@ -6496,6 +6521,9 @@ msgstr "No se pudo cargar la imagen"
 
 msgid "Could not load invitations."
 msgstr "No se pudieron cargar las invitaciones."
+
+msgid "Could not load machine sizes"
+msgstr "No se pudieron cargar los tamaños de máquina"
 
 msgid "Could not load members."
 msgstr "No se pudieron cargar los miembros."
@@ -6514,6 +6542,9 @@ msgstr "No se pudieron cargar los preajustes del host"
 
 msgid "Could not load projects"
 msgstr "No se pudieron cargar los proyectos"
+
+msgid "Could not load repositories from GitHub."
+msgstr "No se pudieron cargar los repositorios de GitHub."
 
 msgid "Could not load repositories."
 msgstr "No se pudieron cargar los repositorios."
@@ -6771,6 +6802,9 @@ msgstr "No se pudo bifurcar la conversación"
 msgid "Couldn't cancel the move"
 msgstr "No se pudo cancelar el traslado"
 
+msgid "Couldn't change machine size"
+msgstr "No se pudo cambiar el tamaño de la máquina"
+
 msgid "Couldn't change the group color"
 msgstr "No se pudo cambiar el color del grupo"
 
@@ -7017,6 +7051,9 @@ msgstr "No se pudo publicar la respuesta"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "No se pudo publicar el uso en la clasificación. Volveremos a intentarlo automáticamente."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "No se pudo poner en reposo el espacio de trabajo"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "No se pudo conectar con {vendor}. Comprueba tu conexión a internet y vuelve a intentarlo."
 
@@ -7064,6 +7101,9 @@ msgstr "No se pudo reiniciar el servicio de host"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "No se pudo reiniciar el espacio de trabajo: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "No se pudo reiniciar el espacio de trabajo"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "No se pudo restaurar \"{projectName}\""
@@ -9158,6 +9198,9 @@ msgstr "Todo lo de Ultra más GB-horas en la nube a medida, SSO y SAML, aprovisi
 msgid "Everything moved."
 msgstr "Se movió todo."
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Todo lo que se está ejecutando en él se detiene. Los archivos y los cambios sin confirmar se conservan. Se reactiva al abrirlo."
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Todo lo que construimos sobre los primitivos: los originales de Paradev, la suite"
 
@@ -10140,6 +10183,9 @@ msgstr "Enlaces a carpetas"
 msgid "Folder view"
 msgstr "Vista de carpetas"
 
+msgid "Folders can't be opened here."
+msgstr "Las carpetas no se pueden abrir aquí."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Carpetas que se extraen en los worktrees nuevos, una por línea, relativas a la raíz del repo. Los archivos de la raíz se incluyen siempre. Si se deja vacío, se extrae todo."
 
@@ -10341,6 +10387,9 @@ msgstr "Preguntas<0/>frecuentes"
 
 msgid "From"
 msgstr "De"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Desde {baseBranch}: ¿qué quieres hacer?"
 
 msgid "from {parentName}"
 msgstr "de {parentName}"
@@ -12950,6 +12999,9 @@ msgstr "Baja"
 msgid "Low severity"
 msgstr "Gravedad baja"
 
+msgid "Machine"
+msgstr "Máquina"
+
 msgid "Machine resources"
 msgstr "Recursos de la máquina"
 
@@ -14275,9 +14327,6 @@ msgstr "No se encontraron emojis"
 msgid "No environment variables yet"
 msgstr "Aún no hay variables de entorno"
 
-msgid "No environments available"
-msgstr "No hay entornos disponibles"
-
 msgid "No environments found."
 msgstr "No se encontraron entornos."
 
@@ -14959,8 +15008,8 @@ msgstr "Aquí no hay nada."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Aún no hay nada instalado. Inicia el agente más tarde o escribe el script de instalación."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "No hay nada en ejecución. Archívalo y crea uno nuevo."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "No hay nada en ejecución. Inténtalo de nuevo o archívalo."
 
 msgid "Nothing lives at {pathname}."
 msgstr "No hay nada en {pathname}."
@@ -17460,9 +17509,15 @@ msgstr "Haciendo push…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Programa el trabajo recurrente según un horario o un evento. Los agentes se ejecutan solos y el resultado llega a un espacio de trabajo para que lo revises."
 
+msgid "Put to sleep"
+msgstr "Poner en reposo"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Espacio de trabajo puesto en reposo"
+
+msgid "Put workspace to sleep?"
+msgstr "¿Poner en reposo el espacio de trabajo?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19275,6 +19330,9 @@ msgstr "Ejecutar agentes de código en paralelo"
 msgid "Running now"
 msgstr "Ejecutando ahora"
 
+msgid "Running tasks"
+msgstr "Tareas en ejecución"
+
 msgid "Running…"
 msgstr "En ejecución…"
 
@@ -19355,6 +19413,9 @@ msgstr "Guardar como vista"
 
 msgid "Save checkpoint"
 msgstr "Guardar punto de control"
+
+msgid "Save edit"
+msgstr "Guardar edición"
 
 msgid "Save edits"
 msgstr "Guardar las ediciones"
@@ -19913,6 +19974,9 @@ msgstr "Selecciona una organización"
 msgid "Select at least one repository"
 msgstr "Selecciona al menos un repositorio"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Selecciona como máximo {MAX_ENVIRONMENT_REPOSITORIES} repositorios"
+
 msgid "Select base branch…"
 msgstr "Selecciona la rama base…"
 
@@ -19993,6 +20057,9 @@ msgstr "Seleccionar equipos"
 
 msgid "Select terminal script directory"
 msgstr "Seleccionar el directorio del script de terminal"
+
+msgid "Select text"
+msgstr "Seleccionar texto"
 
 msgid "Select worktree location"
 msgstr "Seleccionar la ubicación del worktree"
@@ -22326,6 +22393,9 @@ msgstr "la organización activa"
 msgid "The address is unreachable"
 msgstr "No se puede acceder a la dirección"
 
+msgid "The agent already has this message."
+msgstr "El agente ya tiene este mensaje."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "El agente hace clic y escribe en el mismo panel para probar el cambio. Tú lo ves pasar."
 
@@ -22361,6 +22431,9 @@ msgstr "El agente usa sus skills y herramientas. El issue aparece en Linear."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "El agente que sigue la página lee cada comentario. Actualiza la página y responde en el hilo."
+
+msgid "The agent will not get them."
+msgstr "El agente no los recibirá."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "La app está en {appVersion} pero conectada a un servicio de host iniciado por otra cosa, probablemente una CLI antigua u otra compilación de Paradev. Reiniciar lo sustituye por la copia de esta app."
@@ -22403,6 +22476,9 @@ msgstr "El chat queda como está. Los archivos editados desde este turno, por qu
 
 msgid "the cloud"
 msgstr "la nube"
+
+msgid "The cloud machine could not be created."
+msgstr "No se pudo crear la máquina en la nube."
 
 msgid "The cloud workspace could not start"
 msgstr "No se pudo iniciar el espacio de trabajo en la nube"
@@ -22615,6 +22691,15 @@ msgstr "El servicio de host local no está en marcha, así que nada de este disp
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "El servicio de host local acaba de arrancar. Conectando con él ahora."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "La máquina se quedó sin memoria y dejó de responder."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "La máquina se quedó sin memoria y dejó de responder. Un tamaño mayor la reinicia con más memoria."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "La máquina arrancó, pero el espacio de trabajo no respondió a tiempo."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "La mayoría de las pull requests de agentes fusionadas solo necesitan revisión, sin ninguna edición humana."
 
@@ -22698,6 +22783,9 @@ msgstr "La app de GitHub de Paradev solo puede ver 1 repositorio."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "La app de GitHub de Paradev todavía no puede ver ningún repositorio."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "La app de GitHub de Paradev no pudo leer tus repositorios."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "El servicio del host de Paradev de {organization} se detuvo de forma inesperada ({cause}) y no se pudo reiniciar automáticamente."
@@ -22847,6 +22935,9 @@ msgstr "Puede que el espacio de trabajo se haya creado igualmente. Esta pantalla
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "El espacio de trabajo se inició mientras se guardaba. Inténtalo de nuevo."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "El espacio de trabajo sigue en reposo y se reactivará con el nuevo tamaño. Los archivos y los cambios sin confirmar se conservan."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "El espacio de trabajo al que está fijada esta automatización ya no existe en su host. Fija otro en los ajustes de la automatización."
@@ -24782,6 +24873,9 @@ msgstr "Espera a que se restablezca el límite o cambia de cuenta"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Esperar a la configuración del espacio de trabajo antes de iniciar los agentes"
+
+msgid "Wait until the chat has loaded."
+msgstr "Espera a que se cargue el chat."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

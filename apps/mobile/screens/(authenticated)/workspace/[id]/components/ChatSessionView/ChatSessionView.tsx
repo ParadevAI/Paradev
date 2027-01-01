@@ -2,14 +2,19 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
 	composerApprovals,
+	editedPromptContent,
 	promptSteer,
+	removeQueuedPrompts,
 	runningTurnId,
 	type SessionSnapshot,
+	settledToolCalls,
 } from "@superset/chat/core";
 import {
 	type Decision,
+	isPromptNotQueued,
 	notRunningSessionId,
 	type UserContent,
+	type UserMessage,
 } from "@superset/chat/protocol";
 import {
 	ItemBodiesProvider,
@@ -19,6 +24,7 @@ import {
 	useQueuedPrompts,
 	useStoredHistory,
 } from "@superset/chat/react";
+import { rawErrorMessage } from "@superset/i18n/errors";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -69,6 +75,7 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
+import { runningTasks } from "../../utils/runningTasks";
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
@@ -76,8 +83,15 @@ import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
 import { DockRow } from "./components/DockRow";
+import { LiveChangesPill } from "./components/LiveChangesPill";
+import { RevealEditedMessage } from "./components/RevealEditedMessage";
+import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useLiveChanges } from "./hooks/useLiveChanges";
+import { useMessageEdit } from "./hooks/useMessageEdit";
+import { useOnReconnect } from "./hooks/useOnReconnect";
+import { useStopTask } from "./hooks/useStopTask";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
@@ -88,6 +102,8 @@ export type ChatAttachment = Omit<ChatAttachmentPart, "type">;
 
 export interface ChatSessionViewHandle {
 	send: (text: string, attachments?: ChatAttachment[]) => Promise<void>;
+	/** Resolves to the chat that replaces this one, or null when nothing was sent. */
+	saveEdit: () => Promise<string | null>;
 }
 
 export interface ChatSessionViewProps {
@@ -96,6 +112,10 @@ export interface ChatSessionViewProps {
 	cloud: boolean;
 	/** Turning true cuts a waiting first load short. */
 	hostReady?: boolean;
+	/** The host says no agent runs behind this chat, so its stored running work is over. */
+	agentGone?: boolean;
+	/** The stream opened again after a drop, so the host can have restarted. */
+	onReconnect?: () => void;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
@@ -151,6 +171,8 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		cloud,
 		hostReady,
+		agentGone = false,
+		onReconnect,
 		fresh = false,
 		onFreshEnd,
 		notice,
@@ -194,6 +216,11 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
+	useOnReconnect(chat.connection === "open", onReconnect);
+	const live =
+		chat.status === "ready" &&
+		chat.snapshot.session?.status !== "dead" &&
+		!agentGone;
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -252,10 +279,11 @@ export const ChatSessionView = forwardRef<
 				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
 		[chat.outbox, pendingPrompts, pendingIds],
 	);
-	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
+	const { groups, textRows, positions, openActivity } = useChatTranscript(
 		shown,
 		outbox,
 		workspaceId,
+		live && chrome.clockRuns,
 		chat.requestItemBodies,
 	);
 	useTranscriptCommitLog("live", textRows.length);
@@ -274,6 +302,18 @@ export const ChatSessionView = forwardRef<
 	const queueControls = session?.queueControls === true;
 	const harness = session?.harness;
 	const turnId = runningTurnId(chat.snapshot.turns);
+	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
+	const backgroundTasks = live ? session?.backgroundTasks : undefined;
+	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
+	const settledTools = useMemo(
+		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
+		[groups, turnId],
+	);
+	const liveChanges = useLiveChanges({
+		workspaceId,
+		running: live && turnId !== null,
+		settledTools,
+	});
 
 	const { items: pages, refetch: refetchPages } =
 		useWorkspacePagesQuery(workspaceId);
@@ -314,12 +354,34 @@ export const ChatSessionView = forwardRef<
 		[respondToApproval, loaded, failAlert, t],
 	);
 
-	const stop = useCallback(() => {
-		if (!turnId || !loaded) return;
-		void chat
-			.cancelTurn(turnId, { pauseQueue: true })
-			.catch(failAlert(t({ message: "Could not stop the agent" })));
-	}, [chat, turnId, loaded, failAlert, t]);
+	const stopTurn = useCallback(
+		(id: string | null) => {
+			if (!id || !loaded) return;
+			void chat
+				.cancelTurn(id, { pauseQueue: true })
+				.catch(failAlert(t({ message: "Could not stop the agent" })));
+		},
+		[chat, loaded, failAlert, t],
+	);
+	const stop = useCallback(
+		() => stopTurn(stoppableTurnId),
+		[stopTurn, stoppableTurnId],
+	);
+
+	const { stopBackgroundTask } = chat;
+	const stopTaskFailed = useCallback(
+		(cause?: unknown) =>
+			Alert.alert(
+				t({ message: "Couldn't stop the background task" }),
+				cause === undefined ? undefined : errorCopy(cause),
+			),
+		[t],
+	);
+	const stopTask = useStopTask({
+		tasks,
+		stop: stopBackgroundTask,
+		onFail: stopTaskFailed,
+	});
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
@@ -356,6 +418,20 @@ export const ChatSessionView = forwardRef<
 		},
 		[hostUrl, sessionId, workspaceId, onOpenSession, failAlert, t],
 	);
+	const { editingId, editMessage, saveEdit } = useMessageEdit({
+		sessionId,
+		workspaceId,
+		hostUrl,
+		snapshot: history,
+		running: turnId !== null,
+		onStop: () => stopTurn(turnId),
+		ready:
+			loaded &&
+			chat.history === "loaded" &&
+			!chat.hasOlder &&
+			!showPlaceholder &&
+			!holdPendingPrompts,
+	});
 
 	const availableModes = session?.availableModes;
 	const modes = useMemo(() => availableModes ?? [], [availableModes]);
@@ -406,6 +482,33 @@ export const ChatSessionView = forwardRef<
 				.catch(failAlert(t({ message: "Could not delete" }))),
 		[chat, failAlert, t],
 	);
+	const updateQueued = useCallback(
+		async (prompt: UserMessage, text: string) => {
+			try {
+				await chat.updateQueuedPrompt(
+					prompt.id,
+					editedPromptContent(prompt.content, text),
+				);
+				return true;
+			} catch (cause) {
+				Alert.alert(
+					t({ message: "Couldn't update the queue" }),
+					isPromptNotQueued(rawErrorMessage(cause))
+						? t({ message: "The agent already has this message." })
+						: errorCopy(cause),
+				);
+				return false;
+			}
+		},
+		[chat, t],
+	);
+	const clearQueued = useCallback(
+		(prompts: readonly UserMessage[]) =>
+			void removeQueuedPrompts(prompts, chat.removeQueuedPrompt).catch(
+				failAlert(t({ message: "Couldn't update the queue" })),
+			),
+		[chat, failAlert, t],
+	);
 	const resumeQueue = useCallback(
 		() =>
 			void chat
@@ -437,6 +540,8 @@ export const ChatSessionView = forwardRef<
 		stop,
 		steerQueued,
 		removeQueued,
+		updateQueued,
+		clearQueued,
 		resumeQueue,
 	};
 	const actionsRef = useRef(actions);
@@ -456,7 +561,7 @@ export const ChatSessionView = forwardRef<
 			modes,
 			currentModeId: pendingModeId ?? confirmedModeId,
 			configOptions,
-			running: turnId !== null,
+			running: stoppableTurnId !== null,
 			queued,
 			queuePaused,
 			queuePausedByLimit,
@@ -469,6 +574,9 @@ export const ChatSessionView = forwardRef<
 			stop: () => actionsRef.current.stop(),
 			steerQueued: (itemId) => actionsRef.current.steerQueued(itemId),
 			removeQueued: (itemId) => actionsRef.current.removeQueued(itemId),
+			updateQueued: (prompt, text) =>
+				actionsRef.current.updateQueued(prompt, text),
+			clearQueued: (prompts) => actionsRef.current.clearQueued(prompts),
 			resumeQueue: () => actionsRef.current.resumeQueue(),
 		});
 	}, [
@@ -482,7 +590,7 @@ export const ChatSessionView = forwardRef<
 		pendingModeId,
 		confirmedModeId,
 		configOptions,
-		turnId,
+		stoppableTurnId,
 		queued,
 		queuePaused,
 		queuePausedByLimit,
@@ -531,8 +639,9 @@ export const ChatSessionView = forwardRef<
 					}),
 				);
 			},
+			saveEdit,
 		}),
-		[chat, approvals, loaded, turnId, steerByDefault],
+		[chat, approvals, loaded, turnId, steerByDefault, saveEdit],
 	);
 
 	const router = useRouter();
@@ -558,10 +667,12 @@ export const ChatSessionView = forwardRef<
 			<ChatTranscriptRow
 				harness={harness}
 				hostUrl={hostUrl}
-				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
+				modeId={confirmedModeId}
 				onDiscardPrompt={chat.discardPrompt}
-				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
+				onBranchMessage={showPlaceholder ? undefined : branchFrom}
+				editing={row.kind === "item" && row.item.id === editingId}
+				onEditMessage={editMessage}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -574,18 +685,29 @@ export const ChatSessionView = forwardRef<
 		[
 			sessionId,
 			harness,
+			confirmedModeId,
 			hostUrl,
 			chat,
 			shown,
 			onRespond,
 			branchFrom,
+			editMessage,
+			editingId,
 			showPlaceholder,
 			positions,
-			replyEnds,
 			openActivity,
 		],
 	);
 
+	const editingIndex = editingId
+		? textRows.findIndex(
+				({ row }) => row.kind === "item" && row.item.id === editingId,
+			)
+		: -1;
+	const rowState = useMemo(
+		() => ({ editMessage, editingId }),
+		[editMessage, editingId],
+	);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -624,6 +746,8 @@ export const ChatSessionView = forwardRef<
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						extraData={rowState}
+						{...(editingIndex >= 0 && { maintainScrollAtEnd: false })}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
@@ -656,6 +780,14 @@ export const ChatSessionView = forwardRef<
 					>
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
+						{editingIndex >= 0 ? (
+							<RevealEditedMessage
+								key={editingId}
+								index={editingIndex}
+								top={headerHeight + 16}
+								bottom={dockHeight + 8}
+							/>
+						) : null}
 					</Conversation>
 					{opening ? (
 						<View className="absolute inset-0" pointerEvents="none">
@@ -705,7 +837,11 @@ export const ChatSessionView = forwardRef<
 							}
 						/>
 					)}
-				{pullRequestChip || pageCount > 0 || queued.length > 0 ? (
+				{queued.length > 0 ||
+				tasks.length > 0 ||
+				liveChanges ||
+				pullRequestChip ||
+				pageCount > 0 ? (
 					<DockRow>
 						{queued.length > 0 ? (
 							<DockChip
@@ -721,6 +857,20 @@ export const ChatSessionView = forwardRef<
 										`/(authenticated)/workspace/${workspaceId}/queued?session=${sessionId}`,
 									)
 								}
+							/>
+						) : null}
+						{tasks.length > 0 ? (
+							<RunningTasksChip
+								onStop={stopTask}
+								sessionId={sessionId}
+								tasks={tasks}
+								workspaceId={workspaceId}
+							/>
+						) : null}
+						{liveChanges ? (
+							<LiveChangesPill
+								changes={liveChanges}
+								workspaceId={workspaceId}
 							/>
 						) : null}
 						{pullRequestChip && onOpenPullRequests ? (

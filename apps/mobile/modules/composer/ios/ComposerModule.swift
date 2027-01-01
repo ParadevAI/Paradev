@@ -41,6 +41,9 @@ public final class ComposerModule: Module {
     View(ComposerAnchorView.self) {
       Events(
         "onSubmit",
+        "onEditChange",
+        "onEditSubmit",
+        "onEditCancel",
         "onAttachmentsPress",
         "onDictationError",
         "onModelPress",
@@ -54,6 +57,7 @@ public final class ComposerModule: Module {
         "onSessionTabRename",
         "onSessionTabCopyId",
         "onQuickKeysActionPress",
+        "onCloudSettingsPress",
         "onNewSessionPress",
         "onAllSessionsPress",
         "onPaste",
@@ -72,6 +76,13 @@ public final class ComposerModule: Module {
       /// see `ComposerModel.applyInitialDraft`.
       Prop("initialDraft") { (view: ComposerAnchorView, text: String) in
         view.overlay.model.applyInitialDraft(text)
+      }
+
+      Prop("edit") { (view: ComposerAnchorView, edit: ComposerEdit?) in
+        guard view.overlay.model.edit != edit else { return }
+        placing(view.overlay.model, ComposerMetrics.growth) {
+          view.overlay.model.setEdit(edit)
+        }
       }
 
       Prop("backdrop") { (view: ComposerAnchorView, backdrop: String) in
@@ -204,6 +215,10 @@ public final class ComposerModule: Module {
         }
       }
 
+      Prop("cloudSettings") { (view: ComposerAnchorView, settings: ComposerCloudSettings?) in
+        view.overlay.model.cloudSettings = settings
+      }
+
       /// React Native clears the draft once its own delivery succeeded, so a
       /// failed send keeps what the user typed.
       AsyncFunction("clear") { (view: ComposerAnchorView) in
@@ -255,6 +270,9 @@ final class ComposerAnchorView: ExpoView {
   let overlay = ComposerOverlayController()
 
   private let onSubmit = EventDispatcher()
+  private let onEditChange = EventDispatcher()
+  private let onEditSubmit = EventDispatcher()
+  private let onEditCancel = EventDispatcher()
   private let onAttachmentsPress = EventDispatcher()
   private let onDictationError = EventDispatcher()
   private let onModelPress = EventDispatcher()
@@ -268,6 +286,7 @@ final class ComposerAnchorView: ExpoView {
   private let onSessionTabRename = EventDispatcher()
   private let onSessionTabCopyId = EventDispatcher()
   private let onQuickKeysActionPress = EventDispatcher()
+  private let onCloudSettingsPress = EventDispatcher()
   private let onNewSessionPress = EventDispatcher()
   private let onAllSessionsPress = EventDispatcher()
   private let onPaste = EventDispatcher()
@@ -281,6 +300,11 @@ final class ComposerAnchorView: ExpoView {
     super.init(appContext: appContext)
     isUserInteractionEnabled = false
     overlay.model.onSubmit = { [weak self] text in self?.onSubmit(["text": text]) }
+    overlay.model.onEditChange = { [weak self] id, text in
+      self?.onEditChange(["id": id, "text": text])
+    }
+    overlay.model.onEditSubmit = { [weak self] text in self?.onEditSubmit(["text": text]) }
+    overlay.model.onEditCancel = { [weak self] in self?.onEditCancel([:]) }
     overlay.model.onAttachmentsPress = { [weak self] in self?.onAttachmentsPress([:]) }
     overlay.model.onDictationError = { [weak self] message in
       self?.onDictationError(["message": message])
@@ -310,6 +334,9 @@ final class ComposerAnchorView: ExpoView {
     }
     overlay.model.onQuickKeysActionPress = { [weak self] in
       self?.onQuickKeysActionPress([:])
+    }
+    overlay.model.onCloudSettingsPress = { [weak self] in
+      self?.onCloudSettingsPress([:])
     }
     overlay.model.onNewSessionPress = { [weak self] in self?.onNewSessionPress([:]) }
     overlay.model.onAllSessionsPress = { [weak self] in self?.onAllSessionsPress([:]) }

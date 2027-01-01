@@ -16,6 +16,9 @@ to the host, then to the desktop app, which applies them to the live layout the
 user is looking at. Every change is visible immediately, so build layouts the
 user asked for and clean up what you open.
 
+For background browsing, use `paradev:browser` and attach CDP if needed.
+Don't switch workspaces, focus tabs or open the sidebar to interact with a page.
+
 A workspace has two pane areas, each with its own tabs and split panes: the
 **main** area in the center, and the **right sidebar** beside it, where the
 app opens Changes, Files, Pages, and the browser. Terminals go in the

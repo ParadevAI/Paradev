@@ -5,12 +5,14 @@ export function provisioningRow({
 	id,
 	organizationId,
 	environmentId,
+	name = CLOUD_WORKSPACE_FALLBACK_NAME,
 	branch,
 	prompt,
 }: {
 	id: string;
 	organizationId: string;
 	environmentId: string;
+	name?: string;
 	branch: string | null;
 	prompt: string | null;
 }): CloudWorkspaceRow {
@@ -18,7 +20,7 @@ export function provisioningRow({
 	return {
 		id,
 		organizationId,
-		name: CLOUD_WORKSPACE_FALLBACK_NAME,
+		name,
 		branch: "",
 		baseBranch: branch ?? "",
 		provider: "vercel",

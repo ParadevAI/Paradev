@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#项失败} other {#项失败}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#项失败} other {#项失败}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
@@ -1692,6 +1693,9 @@ msgstr "已使用 {used}／{held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超额 {over}）"
+
+msgid "{values}, changed"
+msgstr "{values}，已更改"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -3949,6 +3953,9 @@ msgstr "把chip样式内置到tooltip.tsx"
 msgid "Bar"
 msgstr "竖线"
 
+msgid "Base branch"
+msgstr "基础分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主机上新建worktree工作区的基准目录。"
 
@@ -4479,6 +4486,9 @@ msgstr "取消"
 
 msgid "Cancel download"
 msgstr "取消下载"
+
+msgid "Cancel edit"
+msgstr "取消编辑"
 
 msgid "Cancel edits"
 msgstr "取消编辑"
@@ -5044,6 +5054,9 @@ msgstr "清空列表"
 msgid "Clear notice preview"
 msgstr "清除通知预览"
 
+msgid "Clear queued messages?"
+msgstr "清除排队中的消息？"
+
 msgid "Clear search"
 msgstr "清除搜索"
 
@@ -5339,6 +5352,9 @@ msgstr "您的方案不包含云环境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "云环境从 GitHub 检出你的仓库。请先连接这些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "云环境从 GitHub 检出你的仓库。请先安装 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月云端 GB 小时"
 
@@ -5350,6 +5366,15 @@ msgstr "云端尚未就绪"
 
 msgid "Cloud sandboxes"
 msgstr "云端沙箱"
+
+msgid "Cloud settings"
+msgstr "云端设置"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "云端设置：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "云端设置：分支 {branch}，规格 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "云端设置尚未完成，因此未发送你的提示词。提示词仍在输入框中。"
@@ -6482,8 +6507,8 @@ msgstr "无法加载账单。"
 msgid "Could not load branches"
 msgstr "无法加载分支"
 
-msgid "Could not load chats"
-msgstr "无法加载聊天"
+msgid "Could not load chats from {failedAgents}."
+msgstr "无法加载 {failedAgents} 的聊天。"
 
 msgid "Could not load environments"
 msgstr "无法加载环境"
@@ -6496,6 +6521,9 @@ msgstr "无法加载图片"
 
 msgid "Could not load invitations."
 msgstr "无法加载邀请。"
+
+msgid "Could not load machine sizes"
+msgstr "无法加载机器规格"
 
 msgid "Could not load members."
 msgstr "无法加载成员。"
@@ -6514,6 +6542,9 @@ msgstr "无法从主机加载预设"
 
 msgid "Could not load projects"
 msgstr "无法加载项目"
+
+msgid "Could not load repositories from GitHub."
+msgstr "无法从 GitHub 加载仓库。"
 
 msgid "Could not load repositories."
 msgstr "无法加载仓库。"
@@ -6771,6 +6802,9 @@ msgstr "无法分叉对话"
 msgid "Couldn't cancel the move"
 msgstr "无法取消移动"
 
+msgid "Couldn't change machine size"
+msgstr "无法更改机器规格"
+
 msgid "Couldn't change the group color"
 msgstr "无法更改分组颜色"
 
@@ -7017,6 +7051,9 @@ msgstr "无法发布回复"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "无法将用量发布到排行榜。系统将自动重试。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "无法让工作区休眠"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "无法连接到 {vendor}。请检查网络连接后重试。"
 
@@ -7064,6 +7101,9 @@ msgstr "无法重启主机服务"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "无法重启工作区：{0}"
+
+msgid "Couldn't restart workspace"
+msgstr "无法重启工作区"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "无法恢复“{projectName}”"
@@ -9158,6 +9198,9 @@ msgstr "Ultra 的全部功能，外加定制云 GB 小时、SSO 与 SAML、SCIM 
 msgid "Everything moved."
 msgstr "已全部移动。"
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "其中运行的所有内容都会停止。文件和未提交的更改会保留。打开工作区时会将其唤醒。"
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我们在基础组件之上构建的一切——Paradev原创组件、面向智能体界面的"
 
@@ -10140,6 +10183,9 @@ msgstr "文件夹链接"
 msgid "Folder view"
 msgstr "文件夹视图"
 
+msgid "Folders can't be opened here."
+msgstr "无法在此处打开文件夹。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要检出到新worktree的文件夹，每行一个，相对于仓库根目录。根目录下的文件始终包含在内。留空则检出全部。"
 
@@ -10341,6 +10387,9 @@ msgstr "常见<0/>问题"
 
 msgid "From"
 msgstr "从"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "从 {baseBranch} 开始：你想做什么？"
 
 msgid "from {parentName}"
 msgstr "来自 {parentName}"
@@ -12950,6 +12999,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "低严重性"
 
+msgid "Machine"
+msgstr "机器"
+
 msgid "Machine resources"
 msgstr "机器资源"
 
@@ -14275,9 +14327,6 @@ msgstr "未找到表情"
 msgid "No environment variables yet"
 msgstr "还没有环境变量"
 
-msgid "No environments available"
-msgstr "没有可用的环境"
-
 msgid "No environments found."
 msgstr "未找到环境。"
 
@@ -14959,8 +15008,8 @@ msgstr "这里没有内容。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "尚未安装任何内容。稍后启动智能体，或编写安装脚本。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "没有任何东西在运行。归档它，再建一个。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "当前没有任何内容在运行。请重试，或将其归档。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下没有任何内容。"
@@ -17460,9 +17509,15 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "按计划或事件触发重复性工作。智能体会自行运行，结果会落在一个工作区里供你审查。"
 
+msgid "Put to sleep"
+msgstr "休眠"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作区休眠"
+
+msgid "Put workspace to sleep?"
+msgstr "让工作区休眠？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -19275,6 +19330,9 @@ msgstr "并行运行编码智能体"
 msgid "Running now"
 msgstr "正在运行"
 
+msgid "Running tasks"
+msgstr "正在运行的任务"
+
 msgid "Running…"
 msgstr "运行中…"
 
@@ -19355,6 +19413,9 @@ msgstr "另存为视图"
 
 msgid "Save checkpoint"
 msgstr "保存检查点"
+
+msgid "Save edit"
+msgstr "保存编辑"
 
 msgid "Save edits"
 msgstr "保存编辑"
@@ -19913,6 +19974,9 @@ msgstr "选择一个组织"
 msgid "Select at least one repository"
 msgstr "请至少选择一个仓库"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多选择 {MAX_ENVIRONMENT_REPOSITORIES} 个仓库"
+
 msgid "Select base branch…"
 msgstr "选择基础分支…"
 
@@ -19993,6 +20057,9 @@ msgstr "选择团队"
 
 msgid "Select terminal script directory"
 msgstr "选择终端脚本目录"
+
+msgid "Select text"
+msgstr "选择文本"
 
 msgid "Select worktree location"
 msgstr "选择worktree位置"
@@ -22326,6 +22393,9 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
+msgid "The agent already has this message."
+msgstr "智能体已收到这条消息。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"
 
@@ -22361,6 +22431,9 @@ msgstr "智能体使用其技能和工具，问题会出现在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "关注该页面的智能体会读取每条评论，更新页面并在讨论串中回复。"
+
+msgid "The agent will not get them."
+msgstr "智能体不会收到这些消息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "应用版本为 {appVersion}，但连接的是由其他程序（可能是旧版 CLI 或另一个 Paradev 版本）启动的主机服务。重启会将其替换为此应用自带的副本。"
@@ -22403,6 +22476,9 @@ msgstr "聊天保持不变。自本轮以来被任何人编辑过的文件将保
 
 msgid "the cloud"
 msgstr "云端"
+
+msgid "The cloud machine could not be created."
+msgstr "无法创建云端机器。"
 
 msgid "The cloud workspace could not start"
 msgstr "云端工作区无法启动"
@@ -22615,6 +22691,15 @@ msgstr "本地主机服务未运行，因此此设备上没有任何服务能提
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主机服务刚刚启动。正在重新连接。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "机器内存不足，已停止响应。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "机器内存不足，已停止响应。更大的规格会以更多内存重启机器。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "机器已启动，但工作区未及时响应。"
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多数已合并的智能体PR只需审查，无需任何人工修改。"
 
@@ -22698,6 +22783,9 @@ msgstr "Paradev GitHub 应用只能看到 1 个仓库。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 应用还看不到任何仓库。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 应用无法读取你的仓库。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主机服务意外停止（{cause}），且无法自动重启。"
@@ -22847,6 +22935,9 @@ msgstr "工作区可能已经创建。如果出现，此界面会自动打开它
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "工作区在保存时启动了。请重试。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "工作区会保持休眠，唤醒时将使用新的规格。文件和未提交的更改会保留。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "此自动化固定的工作区在其主机上已不存在。请在自动化设置中固定另一个工作区。"
@@ -24782,6 +24873,9 @@ msgstr "请等待上限重置，或切换账号"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "启动智能体前等待工作区设置完成"
+
+msgid "Wait until the chat has loaded."
+msgstr "请等待聊天加载完成。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"

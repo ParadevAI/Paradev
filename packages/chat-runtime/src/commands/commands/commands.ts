@@ -69,6 +69,7 @@ import {
 	respondToUsageLimitInputSchema,
 	resumeQueueInputSchema,
 	rewindSessionInputSchema,
+	sessionActivityStatus,
 	sessionFailureKind,
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
@@ -696,6 +697,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const live = options.live.get(row.sessionId);
 				return {
 					...row,
+					status:
+						live && row.status === "awaiting_input"
+							? sessionActivityStatus(live.state)
+							: row.status,
 					live: live !== null,
 					terminalId: live?.terminalId ?? null,
 				};

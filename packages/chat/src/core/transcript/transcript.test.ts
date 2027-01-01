@@ -3,6 +3,7 @@ import type { Turn } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
 import {
 	runningTurnId,
+	stoppedByUser,
 	toolRunKey,
 	transcriptItemKey,
 	userMessageText,
@@ -38,6 +39,20 @@ describe("runningTurnId", () => {
 		]) as unknown as Map<string, Turn>;
 		expect(runningTurnId(turns)).toBe("b");
 		expect(runningTurnId(new Map())).toBeNull();
+	});
+});
+
+describe("stoppedByUser", () => {
+	test("a turn interrupted for a known reason was not stopped by the user", () => {
+		const turn: Turn = { id: "t1", status: "interrupted", startedAtMs: 1 };
+		expect(stoppedByUser(turn)).toBe(true);
+		expect(
+			stoppedByUser({
+				...turn,
+				error: { message: "Paradev closed", kind: "host_stopped" },
+			}),
+		).toBe(false);
+		expect(stoppedByUser({ ...turn, status: "failed" })).toBe(false);
 	});
 });
 
