@@ -11,6 +11,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+	decodeUrlEncodedPath,
 	removeLinkQueryString,
 	removeLinkSuffix,
 } from "@superset/shared/terminal-link-parsing";
@@ -95,17 +96,16 @@ export class TerminalLinkResolver {
 		}
 
 		// Handle file:// URIs (decode to plain path)
-		if (linkPath.startsWith("file://")) {
+		if (/^file:\/\//i.test(linkPath)) {
 			try {
 				const url = new URL(linkPath);
-				linkPath = decodeURIComponent(url.pathname);
+				if (url.hostname) return null;
+				linkPath = decodeUrlEncodedPath(url.pathname).replace(
+					/^\/([a-z]:\/)/i,
+					"$1",
+				);
 			} catch {
-				try {
-					linkPath = decodeURIComponent(linkPath.replace(/^file:\/\//, ""));
-				} catch {
-					// Malformed URI — use as-is with scheme stripped
-					linkPath = linkPath.replace(/^file:\/\//, "");
-				}
+				return null;
 			}
 		}
 

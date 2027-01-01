@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
-import type { ILinkProvider, Terminal as XTerm } from "@xterm/xterm";
+import { Terminal as HeadlessTerminal } from "@xterm/headless";
+import type { ILink, ILinkProvider, Terminal as XTerm } from "@xterm/xterm";
 import { TerminalLinkManager } from "./terminal-link-manager";
 
 function createMockTerminal({ hasSelection = false } = {}) {
@@ -68,6 +69,37 @@ describe("TerminalLinkManager", () => {
 			url: "https://example.com",
 		});
 		expect(onLinkLeave).toHaveBeenCalled();
+	});
+
+	it("opens the target of an OSC 8 file link, not the file its text names", async () => {
+		const { terminal, registeredProviders } = createMockTerminal();
+		const output = new HeadlessTerminal({ allowProposedApi: true });
+		await new Promise<void>((resolve) =>
+			output.write(
+				"\x1b]8;;file:///other/README.md\x07README.md\x1b]8;;\x07",
+				resolve,
+			),
+		);
+		const manager = new TerminalLinkManager(
+			Object.assign(output, {
+				registerLinkProvider: terminal.registerLinkProvider,
+				hasSelection: terminal.hasSelection,
+			}) as unknown as XTerm,
+		);
+		const onFileLinkClick = mock();
+		manager.setHandlers({
+			stat: async (path) => ({ isDirectory: false, resolvedPath: path }),
+			onFileLinkClick,
+		});
+
+		const links = await new Promise<ILink[] | undefined>((resolve) =>
+			registeredProviders[0]?.provideLinks(1, resolve),
+		);
+		links?.[0]?.activate({} as MouseEvent, "README.md");
+
+		expect(onFileLinkClick.mock.calls[0]?.[1].resolvedPath).toBe(
+			"/other/README.md",
+		);
 	});
 
 	it("ignores a plain click that ends a text selection", () => {
