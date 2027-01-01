@@ -247,10 +247,9 @@ export const ChatSessionView = forwardRef<
 	});
 	const showPlaceholder = chrome.launch === "waiting";
 	useOnReconnect(chat.connection === "open", onReconnect);
-	const live =
-		chat.status === "ready" &&
-		chat.snapshot.session?.status !== "dead" &&
-		!agentGone;
+	/** A saved copy's running turn, queue and approvals were true when it was saved, not now. */
+	const loaded = hostUrl !== null && chat.status === "ready";
+	const live = loaded && chat.snapshot.session?.status !== "dead" && !agentGone;
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -360,9 +359,9 @@ export const ChatSessionView = forwardRef<
 		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
-	const queueControls = session?.queueControls === true;
+	const queueControls = loaded && session?.queueControls === true;
 	const harness = session?.harness;
-	const turnId = runningTurnId(chat.snapshot.turns);
+	const turnId = loaded ? runningTurnId(chat.snapshot.turns) : null;
 	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
 	const backgroundTasks = live ? session?.backgroundTasks : undefined;
 	const tasks = useMemo(() => runningTasks(backgroundTasks), [backgroundTasks]);
@@ -412,25 +411,22 @@ export const ChatSessionView = forwardRef<
 	);
 
 	const { respondToApproval } = chat;
-	const loaded = chat.status === "ready";
 	const onRespond = useCallback(
 		(approvalId: string, decision: Decision) =>
-			loaded
-				? respondToApproval(approvalId, decision).catch(
-						failAlert(t({ message: "Could not answer the agent" })),
-					)
-				: Promise.resolve(),
-		[respondToApproval, loaded, failAlert, t],
+			respondToApproval(approvalId, decision).catch(
+				failAlert(t({ message: "Could not answer the agent" })),
+			),
+		[respondToApproval, failAlert, t],
 	);
 
 	const stopTurn = useCallback(
 		(id: string | null) => {
-			if (!id || !loaded) return;
+			if (!id) return;
 			void chat
 				.cancelTurn(id, { pauseQueue: true })
 				.catch(failAlert(t({ message: "Could not stop the agent" })));
 		},
-		[chat, loaded, failAlert, t],
+		[chat, failAlert, t],
 	);
 	const stop = useCallback(
 		() => stopTurn(stoppableTurnId),
@@ -493,7 +489,7 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 		hostUrl,
 		snapshot: history,
-		running: loaded && turnId !== null,
+		running: turnId !== null,
 		onStop: () => stopTurn(turnId),
 		ready:
 			loaded &&
@@ -747,7 +743,7 @@ export const ChatSessionView = forwardRef<
 				editing={row.kind === "item" && row.item.id === editingId}
 				onEditMessage={editMessage}
 				onOpenActivity={openActivity}
-				onRespond={onRespond}
+				onRespond={loaded ? onRespond : undefined}
 				onRetryPrompt={retryPrompt}
 				position={positions[index] ?? "single"}
 				row={row}
@@ -763,6 +759,7 @@ export const ChatSessionView = forwardRef<
 			shownItems,
 			discardPrompt,
 			retryPrompt,
+			loaded,
 			onRespond,
 			branchFrom,
 			canBranch,
