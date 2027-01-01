@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useHasPanelRoom } from "./useHasPanelRoom";
 
 (
@@ -10,24 +10,36 @@ const { cleanup, render } = await import("@testing-library/react");
 
 afterEach(cleanup);
 
-function Pane({ width }: { width: number }) {
+function Pane({ width, log }: { width: number; log: string[] }) {
 	const [host, setHost] = useState<HTMLElement | null>(null);
-	const hasRoom = useHasPanelRoom(host);
-	return (
-		<div
-			ref={(node) => {
-				if (node) Object.defineProperty(node, "clientWidth", { value: width });
-				setHost(node);
-			}}
-			data-has-room={hasRoom}
-		/>
+	const ref = useCallback(
+		(node: HTMLElement | null) => {
+			if (node) {
+				Object.defineProperty(node, "clientWidth", {
+					get: () => {
+						log.push("measure");
+						return width;
+					},
+				});
+			}
+			setHost(node);
+		},
+		[width, log],
 	);
+	useEffect(() => {
+		if (host) log.push("passive effects");
+	}, [host, log]);
+	const hasRoom = useHasPanelRoom(host);
+	return <div ref={ref} data-has-room={hasRoom} />;
 }
 
 test("a pane knows if the panel fits before the first frame", () => {
-	const hasRoom = (width: number) =>
-		(render(<Pane width={width} />).container.firstChild as HTMLElement).dataset
-			.hasRoom;
+	const hasRoom = (width: number) => {
+		const log: string[] = [];
+		const { container } = render(<Pane width={width} log={log} />);
+		expect(log.slice(0, 2)).toEqual(["measure", "passive effects"]);
+		return (container.firstChild as HTMLElement).dataset.hasRoom;
+	};
 	expect(hasRoom(1600)).toBe("true");
 	expect(hasRoom(900)).toBe("false");
 });
