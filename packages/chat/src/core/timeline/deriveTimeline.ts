@@ -253,9 +253,17 @@ export function isBlockingApproval(approval: ApprovalRequest): boolean {
 	return approval.form?.nonBlocking !== true;
 }
 
-/** The agent wants to run a tool. A question or a plan takes a typed reply instead. */
-export function isToolApproval(approval: ApprovalRequest): boolean {
-	return !approval.form && !approval.link && !approval.plan;
+/** The main agent's turn waits to run a tool. A question or a plan takes a typed reply instead. */
+export function awaitsToolApproval(
+	approvals: readonly ApprovalRequest[],
+	runningTurnId: string | null,
+): boolean {
+	return (
+		runningTurnId !== null &&
+		approvals.some(
+			(approval) => !approval.parentItemId && approval.runsTool === true,
+		)
+	);
 }
 
 export function isPendingApproval(

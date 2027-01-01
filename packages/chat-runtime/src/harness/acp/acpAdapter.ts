@@ -3262,6 +3262,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const agentKind =
 			toolCall?.kind ?? stream.agentKind(toolCall?.toolCallId ?? "");
 		const plan = planOfInput(toolCall?.rawInput);
+		const isPlan = plan !== undefined || agentKind === "switch_mode";
 		if (plan && !detail.length) detail.push({ type: "text", text: plan });
 		const reason = airPermissionReason(request.params);
 		const asking = [...this.main.allToolCalls()].some(
@@ -3314,7 +3315,6 @@ export class AcpAdapter implements HarnessAdapter {
 			title,
 			...(detail.length ? { detail } : {}),
 			...(reason ? { reason } : {}),
-			...(agentKind === "switch_mode" ? { plan: true } : {}),
 			status: "pending",
 			startedAtMs: this.nextStartMs(),
 			...(question
@@ -3344,7 +3344,10 @@ export class AcpAdapter implements HarnessAdapter {
 							],
 						},
 					}
-				: { options }),
+				: {
+						options,
+						...(isPlan ? {} : { runsTool: true }),
+					}),
 		};
 		this.raiseApproval({
 			requestId: request.id,

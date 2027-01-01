@@ -481,15 +481,15 @@ describe("ClaudeAdapter", () => {
 		});
 	});
 
-	test("marks the approval of a plan, and not the approval of a tool", async () => {
+	test("marks the approval of a tool, and not the approval of a plan", async () => {
 		const harness = createHarness();
 		harness.adapter.prompt([{ type: "text", text: "first" }]);
 		harness.emit(messageStart("msg_1"));
 		await nextTurn(harness.iterator);
 
-		for (const [toolName, plan] of [
-			["ExitPlanMode", true],
-			["Write", undefined],
+		for (const [toolName, runsTool] of [
+			["ExitPlanMode", undefined],
+			["Write", true],
 		] as const) {
 			void harness.options()?.canUseTool?.(
 				toolName,
@@ -502,7 +502,9 @@ describe("ClaudeAdapter", () => {
 			);
 			const raised = await untilStatus(harness.iterator);
 			const approval = raised.find((event) => event.kind === "item");
-			expect(approval?.kind === "item" && approval.item.plan).toBe(plan);
+			expect(approval?.kind === "item" && approval.item.runsTool).toBe(
+				runsTool,
+			);
 		}
 	});
 

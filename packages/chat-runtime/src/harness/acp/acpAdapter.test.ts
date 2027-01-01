@@ -200,7 +200,10 @@ class FakeAcpAgent {
 		return id;
 	}
 
-	requestPermissionWith(params: Record<string, unknown>, id: number): void {
+	requestPermissionWith(
+		params: Record<string, unknown>,
+		id: number | string,
+	): void {
 		this.deliver({
 			jsonrpc: "2.0",
 			id,
@@ -2679,19 +2682,19 @@ describe("AcpAdapter", () => {
 		).toMatchObject({
 			targetItemId: "exit-plan",
 			detail: [{ type: "text", text: "# Word count CLI\n\n1. Write wc.js" }],
-			plan: true,
 		});
 		await adapter.dispose();
 	});
 
-	it("marks a plan approval whose kind came only with the streamed tool call", async () => {
+	it("marks an approval that runs a tool, and no plan approval", async () => {
 		const agent = new FakeAcpAgent();
 		agent.protocolVersion = 1;
 		const { adapter, events } = startAdapter(agent);
 		await flush();
-		for (const [toolCallId, kind] of [
-			["exit-plan", "switch_mode"],
-			["write", "edit"],
+		for (const [toolCallId, kind, rawInput] of [
+			["exit-plan", "switch_mode", {}],
+			["other-plan", "other", { plan: "1. Write wc.js" }],
+			["write", "edit", {}],
 		] as const) {
 			agent.notify("sess-1", {
 				sessionUpdate: "tool_call",
@@ -2702,19 +2705,22 @@ describe("AcpAdapter", () => {
 			});
 			agent.requestPermissionWith(
 				{
-					toolCall: { toolCallId, title: toolCallId, rawInput: {} },
+					toolCall: { toolCallId, title: toolCallId, rawInput },
 					options: [{ optionId: "allow", name: "Yes", kind: "allow_once" }],
 				},
-				toolCallId === "write" ? 9001 : 9002,
+				`request:${toolCallId}`,
 			);
 			await flush();
 		}
-		const plans = itemsOf(events).flatMap((item) =>
-			item.kind === "approval_request" ? [[item.targetItemId, item.plan]] : [],
+		const approvals = itemsOf(events).flatMap((item) =>
+			item.kind === "approval_request"
+				? [[item.targetItemId, item.runsTool]]
+				: [],
 		);
-		expect(plans).toEqual([
-			["exit-plan", true],
-			["write", undefined],
+		expect(approvals).toEqual([
+			["exit-plan", undefined],
+			["other-plan", undefined],
+			["write", true],
 		]);
 		await adapter.dispose();
 	});

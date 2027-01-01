@@ -1,6 +1,6 @@
 import {
+	awaitsToolApproval,
 	composerApprovals,
-	isToolApproval,
 	type PromptSteer,
 	promptSteer,
 } from "@superset/chat/core";
@@ -57,7 +57,7 @@ export function useMainSend({
 					onAnswerFailed(draft),
 				);
 			}
-			if (blocking.some(isToolApproval)) {
+			if (awaitsToolApproval(blocking, runningTurnId)) {
 				return sendPrompt(content, undefined, draft);
 			}
 			for (const approval of blocking) {

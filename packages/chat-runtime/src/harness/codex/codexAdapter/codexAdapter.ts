@@ -530,6 +530,7 @@ export class CodexAdapter implements HarnessAdapter {
 			kind: "approval_request",
 			targetItemId: params.itemId,
 			title: params.reason ?? this.approvalFallbackTitle(isCommand, params),
+			runsTool: true,
 			status: "pending",
 			startedAtMs: params.startedAtMs ?? this.now(),
 			...(detail.length > 0 ? { detail } : {}),

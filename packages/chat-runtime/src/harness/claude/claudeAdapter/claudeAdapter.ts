@@ -98,7 +98,7 @@ type PendingApproval = {
 	turnId: string;
 	input: Record<string, unknown>;
 	reason: string | undefined;
-	plan: boolean;
+	runsTool: boolean;
 	questions: AskedQuestion[] | undefined;
 	settle: (result: PermissionResult) => void;
 };
@@ -483,7 +483,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 			});
 		}
 		const reason = questions ? undefined : decisionReason?.trim() || undefined;
-		const plan = toolName === "ExitPlanMode";
+		const runsTool = !questions && toolName !== "ExitPlanMode";
 		const approvalId = this.mintId();
 		const turnId = this.translator?.currentTurnId ?? "unattributed";
 		return new Promise<PermissionResult>((settle) => {
@@ -492,7 +492,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 				turnId,
 				input,
 				reason,
-				plan,
+				runsTool,
 				questions,
 				settle,
 			};
@@ -507,7 +507,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 	private emitApproval(
 		approvalId: string,
-		{ toolUseId, turnId, reason, plan, questions }: PendingApproval,
+		{ toolUseId, turnId, reason, runsTool, questions }: PendingApproval,
 		status: ApprovalRequest["status"],
 		decision?: Decision,
 	): void {
@@ -521,7 +521,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 			title: form?.message ?? "Allow this tool call?",
 			...(form ? { form } : {}),
 			...(reason ? { reason } : {}),
-			...(plan ? { plan } : {}),
+			...(runsTool ? { runsTool } : {}),
 			status,
 			...(decision ? { decision } : {}),
 		};

@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
+	awaitsToolApproval,
 	buildChatHandoffTranscript,
 	deriveQueuedPrompts,
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
 	isBlockingApproval,
-	isToolApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
@@ -555,9 +555,7 @@ export function SessionView({
 	);
 	const softSteer = useChatSendMode() === "steer";
 	const sendApprovals = session.history === "loaded" ? approvals : NO_APPROVALS;
-	const toolApprovalWaits = sendApprovals.some(
-		(approval) => !approval.parentItemId && isToolApproval(approval),
-	);
+	const toolApprovalWaits = awaitsToolApproval(sendApprovals, runningTurnId);
 	const onSend = useMainSend({
 		approvals: sendApprovals,
 		holdPrompt,
@@ -701,6 +699,7 @@ export function SessionView({
 			pausedByShutdown: sessionState?.queuePausedByShutdown === true,
 			pausedByRecovery: sessionState?.queuePausedByRecovery === true,
 			actionable: sessionState?.queueControls === true,
+			steerBlocked: toolApprovalWaits,
 			remove: session.removeQueuedPrompt,
 			resume: session.resumeQueue,
 			steer: session.steerQueuedPrompt,
@@ -715,6 +714,7 @@ export function SessionView({
 			sessionState?.queuePausedByShutdown,
 			sessionState?.queuePausedByRecovery,
 			sessionState?.queueControls,
+			toolApprovalWaits,
 			session.removeQueuedPrompt,
 			session.resumeQueue,
 			session.steerQueuedPrompt,

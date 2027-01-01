@@ -72,6 +72,11 @@ test("a send cancels a question it cannot answer and steers, leaving async quest
 	expect(sendPrompt.mock.calls[0]?.[1]).toEqual({ expectedTurnId: "t1" });
 });
 
+const toolApproval = (id: string, parentItemId?: string): ApprovalRequest => ({
+	...approval(id, parentItemId),
+	runsTool: true,
+});
+
 function sentWith(
 	softSteer: boolean,
 	steer: boolean,
@@ -113,25 +118,44 @@ test("a send queues and keeps a tool approval open, for both settings and ⌘↵
 	for (const softSteer of [true, false]) {
 		for (const steer of [true, false]) {
 			expect(
-				sentWith(softSteer, steer, [approval("approval:main")]),
+				sentWith(softSteer, steer, [toolApproval("approval:main")]),
 			).toBeUndefined();
 		}
 	}
 });
 
-test("a message on a plan approval cancels it and steers, as feedback on the plan", () => {
+test("a plan approval beside a tool approval stays open too", () => {
+	expect(
+		sentWith(true, true, [approval("plan"), toolApproval("approval:main")]),
+	).toBeUndefined();
+});
+
+test.each([
+	[
+		"a plan, or any approval from a host without the field",
+		approval("approval:main"),
+		"t1",
+		{ expectedTurnId: "t1" },
+	],
+	[
+		"a tool with no running turn",
+		toolApproval("approval:main"),
+		null,
+		undefined,
+	],
+] as const)("a message on the approval of %s cancels it and sends", (_name, request, runningTurnId, options) => {
 	const respondToApproval = mock(async (_id: string, _answer: Decision) => {});
 	const sendPrompt = mock(
 		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
 	);
 	const { result } = renderHook(() =>
 		useMainSend({
-			approvals: [{ ...approval("approval:plan"), plan: true }],
+			approvals: [request],
 			holdPrompt: undefined,
 			loaded: true,
 			onAnswerFailed: () => {},
 			respondToApproval,
-			runningTurnId: "t1",
+			runningTurnId,
 			sendPrompt,
 			softSteer: false,
 		}),
@@ -141,15 +165,15 @@ test("a message on a plan approval cancels it and steers, as feedback on the pla
 		draft: { segments: [], attachments: [] },
 	});
 	expect(respondToApproval.mock.calls).toEqual([
-		["approval:plan", { type: "cancel" }],
+		["approval:main", { type: "cancel" }],
 	]);
 	expect(sendPrompt).toHaveBeenCalledTimes(1);
-	expect(sendPrompt.mock.calls[0]?.[1]).toEqual({ expectedTurnId: "t1" });
+	expect(sendPrompt.mock.calls[0]?.[1]).toEqual(options);
 });
 
 test("a subagent's tool approval does not stop a steer", () => {
 	expect(
-		sentWith(true, true, [approval("approval:sub", "subagent:c1")]),
+		sentWith(true, true, [toolApproval("approval:sub", "subagent:c1")]),
 	).toEqual({ expectedTurnId: "t1", soft: true });
 });
 
