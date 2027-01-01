@@ -422,14 +422,17 @@ const agentDefinitionIdSchema = z.union([
 const MAX_AGENT_TRANSCRIPT_CHARS = 400_000;
 
 export const terminalAgentsRouter = router({
-	list: protectedProcedure.query(({ ctx }) => {
-		return ctx.terminalAgentStore.list();
-	}),
+	list: protectedProcedure
+		.input(z.object({ includeChatActivity: z.boolean().optional() }).optional())
+		.query(({ ctx, input }) => {
+			return ctx.terminalAgentStore.list(input);
+		}),
 
 	listByWorkspace: protectedProcedure
 		.input(
 			z.object({
 				workspaceId: z.string(),
+				includeChatActivity: z.boolean().optional(),
 				agentId: terminalAgentIdSchema.optional(),
 				definitionId: agentDefinitionIdSchema.optional(),
 			}),
@@ -437,6 +440,7 @@ export const terminalAgentsRouter = router({
 		.query(({ ctx, input }) => {
 			const { workspaceId, agentId, definitionId } = input;
 			return ctx.terminalAgentStore.listByWorkspace(workspaceId, {
+				includeChatActivity: input.includeChatActivity,
 				...(agentId ? { agentId } : {}),
 				...(definitionId ? { definitionId } : {}),
 			});

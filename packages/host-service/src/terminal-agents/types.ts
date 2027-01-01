@@ -66,6 +66,7 @@ export interface TerminalAgentBinding {
 	/** Live subagents under this agent, oldest first. Absent when none. */
 	subagents?: TerminalSubagent[];
 	chatSessionId?: string;
+	activityOnly?: true;
 	backgroundTasks?: BackgroundTask[];
 	queuedPrompts?: number;
 }
