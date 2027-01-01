@@ -5,6 +5,7 @@ import { renderBoard } from "./render-board";
 export const WORKSPACE_BOARD_URI = "ui://paradev/workspace-board/v1";
 export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 const MCP_APPS_PROTOCOL_VERSION = "2026-01-26";
+const RESULT_WAIT_MS = 10_000;
 
 const STYLE = `
 :root{color-scheme:light dark;--fg:var(--color-text-primary,light-dark(#141413,#faf9f5));--fg3:var(--color-text-tertiary,light-dark(#73726c,#9c9a92));--hover:color-mix(in oklab,var(--fg) 6%,transparent);--line:var(--color-border-tertiary,light-dark(rgba(31,30,29,.15),rgba(222,220,209,.15)));--danger:var(--color-text-danger,light-dark(#7f2c28,#ee8884));font-family:var(--font-sans,system-ui,sans-serif)}
@@ -43,6 +44,11 @@ ul{list-style:none;margin:0;padding:0}
 
 const BRIDGE = `
 const board = document.getElementById("board");
+const show = (toolResult) => {
+	clearTimeout(resultWait);
+	board.innerHTML = renderBoard(toolResult);
+};
+const resultWait = setTimeout(() => show(null), ${RESULT_WAIT_MS});
 let nextId = 1;
 const post = (message) => window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
 const applyContext = (context) => {
@@ -71,10 +77,13 @@ window.addEventListener("message", (event) => {
 		applyContext(message.result.hostContext);
 		post({ method: "ui/notifications/initialized" });
 	} else if (message.method === "ui/notifications/tool-result") {
-		board.innerHTML = renderBoard(message.params);
+		show(message.params);
+	} else if (message.method === "ui/notifications/tool-cancelled") {
+		show({ isError: true, content: [{ text: message.params && message.params.reason }] });
 	} else if (message.method === "ui/notifications/host-context-changed") {
 		applyContext(message.params);
 	} else if (message.method === "ui/resource-teardown") {
+		clearTimeout(resultWait);
 		resizeObserver.disconnect();
 		post({ id: message.id, result: {} });
 	}
@@ -90,7 +99,7 @@ export const WORKSPACE_BOARD_HTML = `<!doctype html>
 <style>${STYLE}</style>
 </head>
 <body>
-<main id="board"></main>
+<main id="board"><p class="empty">Loading workspaces…</p></main>
 <script>
 const renderBoard = ${renderBoard.toString()};
 ${BRIDGE}

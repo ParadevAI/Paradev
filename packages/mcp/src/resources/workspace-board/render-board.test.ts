@@ -43,14 +43,14 @@ test("groups by project, most recently active first", () => {
 						name: "Cloud box",
 						branch: "main",
 						status: "awake",
-						updatedAt: minutesAgo(1),
+						agentStatusAt: minutesAgo(1),
 					},
 					{
 						id: "4",
 						name: "Booting",
 						branch: "main",
 						status: "provisioning",
-						updatedAt: minutesAgo(600),
+						createdAt: minutesAgo(600),
 					},
 				],
 			},
@@ -108,4 +108,31 @@ test("shows the tool error instead of an empty board", () => {
 	expect(renderBoard({ structuredContent: { result: [] } })).toBe(
 		'<p class="empty">No workspaces</p>',
 	);
+});
+
+test("says how many of the total it shows", () => {
+	const html = renderBoard({
+		structuredContent: { total: 120, result: [{ id: "1", status: "awake" }] },
+	});
+
+	expect(html).toContain('<span class="count">1 of 120</span></header>');
+});
+
+test("orders cloud workspaces by agent activity, not by the last write", () => {
+	const html = renderBoard({
+		structuredContent: {
+			result: [
+				{ name: "renamed", createdAt: minutesAgo(90), updatedAt: NOW },
+				{ name: "active", agentStatusAt: minutesAgo(5), updatedAt: 0 },
+			].map((row) => ({ ...row, status: "asleep" })),
+		},
+	});
+
+	expect(html.indexOf(">active<")).toBeLessThan(html.indexOf(">renamed<"));
+});
+
+test("explains a result that arrived without its rows", () => {
+	for (const toolResult of [null, { content: [] }, { structuredContent: {} }]) {
+		expect(renderBoard(toolResult)).toContain("has not reached this card");
+	}
 });

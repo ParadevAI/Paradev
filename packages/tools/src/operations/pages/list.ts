@@ -31,7 +31,7 @@ export const pagesList = defineOperation({
 			`How many pages to return, 1-${PAGE_LIST_MAX_LIMIT} (default ${PAGE_LIST_DEFAULT_LIMIT}).`,
 		),
 		scope: optionalish(z.enum(PAGE_LIST_SCOPES)).describe(
-			"`team` for pages shared with the organization, `mine` for the caller's private ones, `all` for both (default).",
+			"`team` for pages shared with the organization, `mine` for the caller's private ones, `shared` for other people's pages shared with the caller or their team, `all` for every page the caller may read (default).",
 		),
 		archived: optionalish(z.boolean()).describe(
 			"True to list archived pages instead of active ones.",

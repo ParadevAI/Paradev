@@ -10,11 +10,16 @@ import { workspaceServiceCall } from "./workspace-service-target";
 
 type Procedure = (input: unknown) => Promise<unknown>;
 
+export interface McpToolContext extends ToolContext {
+	userId: string;
+}
+
 export function createToolContext(
 	ctx: McpContext,
 	signal?: AbortSignal,
-): ToolContext {
+): McpToolContext {
 	return {
+		userId: ctx.userId,
 		organizationId: ctx.organizationId,
 		signal,
 		api: createApiClient(async (path, _type, input) => {
