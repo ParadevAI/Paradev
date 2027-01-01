@@ -3,24 +3,16 @@ import { structuredPatch } from "diff";
 
 const MAX_PATCH_CHARS = 64 * 1024;
 
-function prefixLines(
-	text: string,
-	prefix: string,
-	previewChars?: number,
-): string {
-	const visible = text.slice(0, previewChars);
+function prefixLines(text: string, prefix: string): string {
 	const lines =
-		prefix + visible.replace(/\r?\n$/, "").replace(/\r?\n/g, `\n${prefix}`);
-	return visible.length === text.length && !text.endsWith("\n")
-		? `${lines}\n\\ No newline at end of file`
-		: lines;
+		prefix + text.replace(/\r?\n$/, "").replace(/\r?\n/g, `\n${prefix}`);
+	return text.endsWith("\n") ? lines : `${lines}\n\\ No newline at end of file`;
 }
 
 export function detailText(
-	detail: ApprovalRequest["detail"],
-	previewChars?: number,
+	detail: NonNullable<ApprovalRequest["detail"]>,
 ): string {
-	return (detail ?? [])
+	return detail
 		.map((content) => {
 			if (content.type === "terminal")
 				return [`$ ${content.command}`, content.output]
@@ -39,12 +31,8 @@ export function detailText(
 				});
 			if (!patch) {
 				const lines = [header];
-				if (before) lines.push(prefixLines(before, "-", previewChars));
-				if (
-					after &&
-					(previewChars === undefined || before.length < previewChars)
-				)
-					lines.push(prefixLines(after, "+", previewChars));
+				if (before) lines.push(prefixLines(before, "-"));
+				if (after) lines.push(prefixLines(after, "+"));
 				return lines.join("\n");
 			}
 			const changes = patch.hunks

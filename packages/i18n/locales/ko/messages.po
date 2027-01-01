@@ -171,7 +171,6 @@ msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#개 실패} other {#개 실패}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {파일 #개 변경됨} other {파일 #개 변경됨}}"
@@ -309,7 +308,7 @@ msgstr "{0, plural, one {워크스페이스 #개} other {워크스페이스 #개
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {자동화 #개를 보관했습니다} other {자동화 #개를 보관했습니다}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, other {질문 #개를 했습니다}}"
 

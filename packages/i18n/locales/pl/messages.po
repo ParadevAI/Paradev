@@ -171,7 +171,6 @@ msgstr "{0, plural, one {# nieudany} few {# nieudane} many {# nieudanych} other 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# nieudana} few {# nieudane} many {# nieudanych} other {# nieudanego}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# zmieniony plik} few {# zmienione pliki} many {# zmienionych plików} other {# zmienionego pliku}}"
@@ -309,7 +308,7 @@ msgstr "{0, plural, one {# obszar roboczy} few {# obszary robocze} many {# obsza
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {Zarchiwizowano # automatyzację} few {Zarchiwizowano # automatyzacje} many {Zarchiwizowano # automatyzacji} other {Zarchiwizowano # automatyzacji}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Zadano # pytanie} few {Zadano # pytania} many {Zadano # pytań} other {Zadano # pytania}}"
 

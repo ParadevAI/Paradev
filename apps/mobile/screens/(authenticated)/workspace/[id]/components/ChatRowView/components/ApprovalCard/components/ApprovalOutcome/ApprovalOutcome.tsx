@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { approvalOutcome } from "@superset/chat/core";
 import type { ApprovalRequest } from "@superset/chat/protocol";
 import type { LucideIcon } from "lucide-react-native";
@@ -7,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { useOutcomeLabel } from "../../hooks/useOutcomeLabel";
 
 export function ApprovalOutcome({
 	approval,
@@ -17,36 +17,10 @@ export function ApprovalOutcome({
 	titleAbove?: boolean;
 	icon: LucideIcon;
 }) {
-	const { t } = useLingui();
+	const outcomeLabel = useOutcomeLabel();
 	const { status, title } = approval;
 	const largeText = useWindowDimensions().fontScale > 1.5;
 	const stacked = largeText && !titleAbove;
-
-	const label = () => {
-		const outcome = approvalOutcome(approval);
-		switch (outcome.kind) {
-			case "allowed":
-				return t({ message: "Allowed" });
-			case "allowed_for_session":
-				return t({ message: "Allowed for session" });
-			case "answered":
-				return t({ message: "Answered" });
-			case "canceled":
-				return t({ message: "Canceled" });
-			case "declined":
-				return t({ message: "Declined" });
-			case "denied":
-				return t({ message: "Denied" });
-			case "expired":
-				return t({ message: "Expired" });
-			case "opened":
-				return t({ message: "Opened" });
-			case "skipped":
-				return t({ message: "Skipped" });
-			case "option":
-				return outcome.label;
-		}
-	};
 
 	return (
 		<View
@@ -80,7 +54,7 @@ export function ApprovalOutcome({
 				variant={status === "stale" ? "outline" : "secondary"}
 			>
 				<Text className="shrink" numberOfLines={largeText ? 2 : 1}>
-					{label()}
+					{outcomeLabel(approvalOutcome(approval))}
 				</Text>
 			</Badge>
 		</View>

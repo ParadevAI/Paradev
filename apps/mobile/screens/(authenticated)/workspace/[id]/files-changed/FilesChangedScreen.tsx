@@ -37,10 +37,9 @@ import {
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
 import { HostReadState } from "../components/HostReadState";
-import {
-	type ChangesetFile,
-	useWorkspaceChangeset,
-} from "../hooks/useWorkspaceChangeset";
+import { useChangeset } from "../hooks/useChangeset";
+import { useReviewedTurn } from "../hooks/useReviewedTurn";
+import type { ChangesetFile } from "../hooks/useWorkspaceChangeset";
 import { useWorkspacePullRequest } from "../hooks/useWorkspacePullRequest";
 import { useCommentComposerStore } from "../stores/commentComposerStore";
 import { NO_EXPANSIONS, useDiffViewStore } from "../stores/diffViewStore";
@@ -59,9 +58,10 @@ import { ExpanderRow } from "./components/ExpanderRow";
 import { FileHeaderRow } from "./components/FileHeaderRow";
 import { HunkSegmentCell } from "./components/HunkSegmentCell";
 import { ReviewOverlay } from "./components/ReviewOverlay";
+import { TurnScopeRow } from "./components/TurnScopeRow";
 import { useChangesetListItems } from "./hooks/useChangesetListItems";
 import { useHorizontalWheel } from "./hooks/useHorizontalWheel";
-import { useViewedFilesStore } from "./stores/viewedFilesStore";
+import { useViewedFilesStore, useViewedPaths } from "./stores/viewedFilesStore";
 import type { LineRow, ListItem } from "./utils/buildListItems";
 import {
 	attachDiffTokens,
@@ -78,7 +78,6 @@ import {
 } from "./utils/diffMetrics";
 
 const MAX_HIGHLIGHT_BYTES = 200_000;
-const NO_VIEWED_PATHS: string[] = [];
 const FETCH_PIPELINE_START = 10;
 const FETCH_PIPELINE_STEP = 6;
 const FETCH_PIPELINE_LOOKAHEAD = 3;
@@ -98,7 +97,8 @@ export function FilesChangedScreen() {
 	const safeArea = useSafeAreaInsets();
 	const queryClient = useQueryClient();
 
-	const changeset = useWorkspaceChangeset(workspaceId);
+	const turn = useReviewedTurn();
+	const changeset = useChangeset(workspaceId, turn, { staleTime: 0 });
 	const { workspace } = useWorkspaceHost(workspaceId);
 	const pullRequest = useWorkspacePullRequest(workspaceId);
 
@@ -116,9 +116,7 @@ export function FilesChangedScreen() {
 		posthog.capture("files_changed_viewed", { workspace_id: workspaceId });
 	}, [workspaceId]);
 
-	const viewedPaths = useViewedFilesStore(
-		(state) => state.viewedByWorkspace[workspaceId ?? ""] ?? NO_VIEWED_PATHS,
-	);
+	const viewedPaths = useViewedPaths(workspaceId, turn);
 	const toggleViewed = useViewedFilesStore((state) => state.toggleViewed);
 	const viewedSet = useMemo(() => new Set(viewedPaths), [viewedPaths]);
 
@@ -201,7 +199,7 @@ export function FilesChangedScreen() {
 		(path: string) => {
 			if (!workspaceId) return;
 			animateToggleIfSmall(path);
-			toggleViewed(workspaceId, path);
+			toggleViewed(workspaceId, turn, path);
 			setCollapsedToggles((previous) => {
 				if (!previous.has(path)) return previous;
 				const next = new Set(previous);
@@ -209,7 +207,7 @@ export function FilesChangedScreen() {
 				return next;
 			});
 		},
-		[workspaceId, toggleViewed, animateToggleIfSmall],
+		[workspaceId, turn, toggleViewed, animateToggleIfSmall],
 	);
 
 	const fetchableFiles = useMemo(
@@ -223,6 +221,8 @@ export function FilesChangedScreen() {
 				"workspace-file-diff-data",
 				workspaceId,
 				file.source,
+				file.range?.fromHash,
+				file.range?.commitHash,
 				file.path,
 				file.additions,
 				file.deletions,
@@ -240,6 +240,7 @@ export function FilesChangedScreen() {
 					workspaceId: workspaceId as string,
 					path: file.path,
 					category: file.source,
+					...file.range,
 				});
 				const oldContents = expandTabs(pair.oldFile.contents ?? "");
 				const newContents = expandTabs(pair.newFile.contents ?? "");
@@ -465,8 +466,9 @@ export function FilesChangedScreen() {
 				workspace_id: workspaceId,
 				extension: file.path.split(".").pop()?.toLowerCase() ?? null,
 			});
+			const source = file.source === "commit" ? "" : `&source=${file.source}`;
 			router.push(
-				`/(authenticated)/workspace/${workspaceId}/file?path=${encodeURIComponent(file.path)}&source=${file.source}`,
+				`/(authenticated)/workspace/${workspaceId}/file?path=${encodeURIComponent(file.path)}${source}`,
 			);
 		},
 		[router, workspaceId],
@@ -519,19 +521,25 @@ export function FilesChangedScreen() {
 
 	// The per-file diff queries key on +/− counts with infinite staleTime, so a
 	// same-count content change needs an explicit invalidation to show up.
+	const refreshDiffs = useCallback(
+		() =>
+			queryClient.invalidateQueries({
+				queryKey: ["workspace-file-diff-data", workspaceId],
+			}),
+		[queryClient, workspaceId],
+	);
+	useEffect(() => {
+		void refreshDiffs();
+	}, [refreshDiffs]);
+
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true);
 		try {
-			await Promise.all([
-				changeset.refetch(),
-				queryClient.invalidateQueries({
-					queryKey: ["workspace-file-diff-data", workspaceId],
-				}),
-			]);
+			await Promise.all([changeset.refetch(), refreshDiffs()]);
 		} finally {
 			setRefreshing(false);
 		}
-	}, [changeset.refetch, queryClient, workspaceId]);
+	}, [changeset.refetch, refreshDiffs]);
 
 	const renderItem = useCallback(
 		({ item }: { item: ListItem }) => {
@@ -546,7 +554,7 @@ export function FilesChangedScreen() {
 							onCopyPath={copyFilePath}
 							onViewFile={viewFile}
 							onAddComment={addFileComment}
-							onDelete={deleteFile}
+							onDelete={turn ? undefined : deleteFile}
 							onToggleViewed={onToggleViewed}
 						/>
 					);
@@ -620,6 +628,7 @@ export function FilesChangedScreen() {
 			copyFilePath,
 			viewFile,
 			addFileComment,
+			turn,
 			deleteFile,
 			onToggleViewed,
 			workspaceId,
@@ -722,6 +731,16 @@ export function FilesChangedScreen() {
 						refreshControl={
 							<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
 						}
+						ListHeaderComponent={
+							turn ? (
+								<TurnScopeRow
+									onShowAll={() => {
+										setCollapsedToggles(new Set());
+										router.setParams({ session: undefined, turn: undefined });
+									}}
+								/>
+							) : null
+						}
 						ListFooterComponent={
 							changeset.status !== "ready" ? (
 								<HostReadState
@@ -737,7 +756,11 @@ export function FilesChangedScreen() {
 										strokeWidth={1.4}
 									/>
 									<Text className="text-muted-foreground text-center text-sm">
-										<Trans>No changes on this branch yet.</Trans>
+										{turn ? (
+											<Trans>None of this turn's files have changes here</Trans>
+										) : (
+											<Trans>No changes on this branch yet.</Trans>
+										)}
 									</Text>
 								</View>
 							) : null
@@ -751,7 +774,13 @@ export function FilesChangedScreen() {
 					router.push(`/(authenticated)/workspace/${workspaceId}/finish-review`)
 				}
 				onJumpToFile={() =>
-					router.push(`/(authenticated)/workspace/${workspaceId}/jump-to-file`)
+					router.push({
+						pathname: "/(authenticated)/workspace/[id]/jump-to-file",
+						params: {
+							id: workspaceId ?? "",
+							...(turn ? { session: turn.sessionId, turn: turn.turnId } : {}),
+						},
+					})
 				}
 			/>
 			<ToolbarAnchor ref={shareAnchorRef} />

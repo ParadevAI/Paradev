@@ -7,6 +7,8 @@ export type QuestionPage = {
 	other?: FormField;
 };
 
+export type BooleanLabels = { yes: string; no: string };
+
 export function questionPages(fields: readonly FormField[]): QuestionPage[] {
 	const pages: QuestionPage[] = [];
 	for (const field of fields) {
@@ -18,6 +20,18 @@ export function questionPages(fields: readonly FormField[]): QuestionPage[] {
 		pages.push({ field });
 	}
 	return pages;
+}
+
+export function choicesFor(
+	field: FormField,
+	labels: BooleanLabels,
+): NonNullable<FormField["options"]> {
+	return field.input === "boolean"
+		? [
+				{ value: "true", label: labels.yes },
+				{ value: "false", label: labels.no },
+			]
+		: (field.options ?? []);
 }
 
 export function answerText(value: string | string[] | undefined): string {

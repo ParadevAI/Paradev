@@ -16,6 +16,7 @@ export interface WorkspaceHeaderActions {
 	copySessionId: (terminalId: string) => void;
 	closeSession: (terminalId: string) => void;
 	details: () => void;
+	filesChanged: () => void;
 	renameWorkspace: () => void;
 	togglePin: () => void;
 	markUnread: () => void;
@@ -155,6 +156,12 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 					onPress={() => actions.current?.details()}
 				>
 					{t({ message: "Workspace details" })}
+				</HeaderToolbar.MenuAction>
+				<HeaderToolbar.MenuAction
+					icon="changes"
+					onPress={() => actions.current?.filesChanged()}
+				>
+					{t({ message: "Files changed" })}
 				</HeaderToolbar.MenuAction>
 				<HeaderToolbar.MenuAction
 					icon="rename"

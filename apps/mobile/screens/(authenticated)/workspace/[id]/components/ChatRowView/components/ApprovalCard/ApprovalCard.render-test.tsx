@@ -39,13 +39,54 @@ test("a command card starts with the command, not with a question above it", () 
 	expect(text()).not.toContain("Run this command?");
 });
 
-test("the agent's own deletion warning waits behind Show more", () => {
+test("a long command shows its two ends until Full command opens it", () => {
+	const long = ["git fetch", ...Array(12).fill("bun test"), "git push"].join(
+		" && ",
+	);
+	const card = render(
+		<ApprovalCard
+			approval={{ ...ask, title: long }}
+			target={{ ...shell, title: long, rawInput: { command: long } }}
+		/>,
+	);
+	expect(text()).toStartWith("git fetch && bun test");
+	expect(text()).toContain("bun test && git push");
+	expect(text()).not.toContain(long);
+	fireEvent.click(card.getByText("Full command"));
+	expect(text()).toContain(long);
+});
+
+test("a short command has nothing more to open", () => {
+	const card = render(<ApprovalCard approval={ask} target={shell} />);
+	expect(card.queryByText("Full command")).toBeNull();
+});
+
+test("the changes of an edit are closed until they are opened", () => {
+	const edit = toolCall("tool-edit", {
+		title: "Edit timeouts.ts",
+		toolKind: "edit",
+		status: "running",
+		content: [
+			{ type: "diff", path: "timeouts.ts", oldText: "5\n", newText: "30\n" },
+		],
+	});
+	const card = render(
+		<ApprovalCard approval={{ ...ask, title: edit.title }} target={edit} />,
+	);
+	expect(text()).not.toContain("+30");
+	fireEvent.click(card.getByText("Changes"));
+	expect(text()).toContain("+30");
+	fireEvent.click(card.getByText("Changes"));
+	expect(text()).not.toContain("+30");
+});
+
+test("the agent's own deletion warning waits behind Full command", () => {
 	const card = render(
 		<ApprovalCard approval={{ ...ask, reason: WARNING }} target={shell} />,
 	);
 	expect(text()).toContain("An empty path variable");
 	expect(text()).not.toContain(WARNING);
-	fireEvent.click(card.getByText("Show more"));
+	fireEvent.click(card.getByText("Full command"));
 	expect(text()).toContain(WARNING);
 });
 
@@ -68,4 +109,24 @@ test("an answer right under its tool call does not repeat the title", () => {
 		<ApprovalCard afterTarget approval={answered} target={shell} />,
 	);
 	expect(text()).toBe("Allowed");
+});
+
+test("an answered question in a read-only chat shows its answer", () => {
+	const form = {
+		message: "Which database?",
+		fields: [{ id: "database", input: "text" as const, title: "Database" }],
+	};
+	render(
+		<ApprovalCard
+			afterTarget
+			approval={{
+				...ask,
+				title: form.message,
+				form,
+				status: "answered",
+				decision: { type: "form", values: { database: "SQLite" } },
+			}}
+		/>,
+	);
+	expect(text()).toBe("Which database?DatabaseSQLite");
 });
