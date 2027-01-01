@@ -64,6 +64,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
+import { useBoxPressureStore } from "@/hooks/useBoxPressure";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
@@ -914,6 +915,7 @@ export function WorkspaceScreen() {
 		!showsLaunchView(mode) &&
 		!hostCompatibility.incompatible &&
 		(activeIsChat || tabKind === "chat");
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const openChat = chatView({
 		chatOpen,
 		hostKnown: host !== null,
@@ -923,8 +925,16 @@ export function WorkspaceScreen() {
 			(cloud.status === "failed" ||
 				isArchivedCloudWorkspaceStatus(cloud.status)),
 		unreachable: sandboxUnreachable,
-		storedRows: (storedChat.snapshot?.items.size ?? 0) > 0,
+		wakeFailed,
+		storedRows: storedChat.snapshot?.items.size
+			? "some"
+			: storedChat.loading
+				? "loading"
+				: "none",
 	});
+	const resizing = useBoxPressureStore(
+		(state) => cloud !== null && state.resizing[cloud.id] === true,
+	);
 	const kindPending =
 		activeTerminalId !== null &&
 		host !== null &&
@@ -933,7 +943,6 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
-	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
 	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
 	const storedPick = storedChatPick({
 		tabsHydrated,
@@ -1669,7 +1678,7 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		!wakeFailed &&
+		(!wakeFailed || openChat === "stored") &&
 		!refusal &&
 		(failedCreate !== null ||
 			blankChat ||
@@ -1947,7 +1956,7 @@ export function WorkspaceScreen() {
 								}
 								workspaceId={id}
 							/>
-						) : wakeFailed && cloud ? (
+						) : wakeFailed && cloud && openChat !== "stored" ? (
 							<CloudWorkspaceProvisioningState
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
@@ -2009,7 +2018,11 @@ export function WorkspaceScreen() {
 								key={activeTerminalId}
 								onRetryHistory={storedChat.retry}
 								onTap={dismissComposer}
-								notice={sandboxUnreachable ? unreachableNotice : undefined}
+								notice={
+									sandboxUnreachable || (wakeFailed && !resizing)
+										? unreachableNotice
+										: undefined
+								}
 								pendingPrompts={pendingPrompts}
 								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 								loading={storedChat.loading}
@@ -2181,7 +2194,7 @@ export function WorkspaceScreen() {
 						)}
 					</View>
 				</LoadClockProvider>
-				{cloud && host && !refusal && !wakeFailed ? (
+				{cloud && host && !refusal && (!wakeFailed || openChat === "stored") ? (
 					<BoxOutOfMemoryBanner cloud={cloud} />
 				) : null}
 			</View>

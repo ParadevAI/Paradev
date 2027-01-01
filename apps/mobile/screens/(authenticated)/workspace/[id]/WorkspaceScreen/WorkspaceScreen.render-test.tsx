@@ -29,6 +29,7 @@ const ignore = () => {};
 
 const COMPOSER = "composer";
 const STORED_CHAT = "stored chat";
+const MEMORY_BANNER = "memory banner";
 const HOST = { organizationId: "org-1", machineId: "ws-1", name: "Cloud" };
 const CLOUD = { id: "ws-1", organizationId: "org-1", status: "asleep" };
 const NO_SESSIONS = new Map();
@@ -47,6 +48,7 @@ const useWorld = create(() => ({
 	host: {} as WorkspaceHostResult,
 	stored: {} as StoredChat,
 	chatReady: false,
+	incompatible: false,
 }));
 
 let pane: ComponentProps<typeof ChatPane>;
@@ -160,14 +162,18 @@ mockNative({
 			return <p>{COMPOSER}</p>;
 		},
 	},
+	[`${SCREEN}/components/BoxOutOfMemoryBanner`]: {
+		BoxOutOfMemoryBanner: () => <p>{MEMORY_BANNER}</p>,
+	},
 	...hidden(`${SCREEN}/components`, [
-		"BoxOutOfMemoryBanner",
 		"WorkspaceCreateFailedState",
 		"WorkspaceCreatingState",
 		"WorkspaceDrawerButton",
 		"WorkspaceHeaderToolbar",
-		"WorkspacePlaceholder",
 	]),
+	[`${SCREEN}/components/WorkspacePlaceholder`]: {
+		WorkspacePlaceholder: ({ title }: { title: string }) => <p>{title}</p>,
+	},
 	[`${SCREEN}/components/CloudWorkspaceRefusedState`]: {
 		CloudWorkspaceRefusedState: ({ title }: { title: string }) => (
 			<p>{title}</p>
@@ -217,7 +223,10 @@ mockNative({
 		useStateChangeLog: ignore,
 	},
 	[`${WORKSPACE}/hooks/useHostCompatibility`]: {
-		useHostCompatibility: () => ({ incompatible: false, startedAt: null }),
+		useHostCompatibility: () => ({
+			incompatible: useWorld().incompatible,
+			startedAt: null,
+		}),
 	},
 	[`${WORKSPACE}/hooks/useLaunchSession`]: {
 		returnFailedLaunch: ignore,
@@ -249,8 +258,11 @@ mockNative({
 	},
 });
 i18n.loadAndActivate({ locale: "en", messages: {} });
-const { act, cleanup, render } = await import("@testing-library/react");
+const { act, cleanup, fireEvent, render } = await import(
+	"@testing-library/react"
+);
 const { WorkspaceScreen } = await import("./WorkspaceScreen");
+const { useBoxPressureStore } = await import("@/hooks/useBoxPressure");
 const { useLastSessionTabStore } = await import(
 	"@/screens/(authenticated)/stores/lastSessionTabStore"
 );
@@ -274,6 +286,7 @@ const AWAKE = {
 const REFUSAL = { title: "Cloud usage limit", message: "" } as BillingRefusal;
 const ADDRESS_PENDING = { ...AWAKE, host: null, isResolving: true };
 const ADDRESS_FAILED = { ...ADDRESS_PENDING, sandboxUnreachable: true };
+const WAKE_FAILED = { ...AWAKE, sandboxWaking: true, sandboxWakeFailed: true };
 const STORED_ROWS = {
 	isChat: true,
 	snapshot: {
@@ -295,7 +308,13 @@ beforeEach(() => {
 		kindByWorkspace: {},
 		launchByWorkspace: {},
 	});
-	useWorld.setState({ host: AWAKE, stored: NO_STORED_COPY, chatReady: false });
+	useWorld.setState({
+		host: AWAKE,
+		stored: NO_STORED_COPY,
+		chatReady: false,
+		incompatible: false,
+	});
+	useBoxPressureStore.setState({ resizing: {} });
 });
 afterEach(cleanup);
 
@@ -437,6 +456,64 @@ test("a chat on a person's own machine shows no stored rows while its host is aw
 		stored: STORED_ROWS,
 	});
 	const view = await openScreen();
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+	expect(view.queryByText(COMPOSER)).toBeNull();
+});
+
+test("a failed wake keeps the stored rows under its notice, and a retry that succeeds sends what was typed once", async () => {
+	let retries = 0;
+	useWorld.setState({
+		host: { ...WAKE_FAILED, retrySandbox: () => retries++ },
+		stored: STORED_ROWS,
+	});
+	const view = await openScreen();
+	expect(view.queryByText("1 stored")).not.toBeNull();
+	expect(view.queryByText(MEMORY_BANNER)).not.toBeNull();
+	await act(async () => composer.onSubmit("after the wake"));
+	expect(view.queryByText("after the wake")).not.toBeNull();
+
+	fireEvent.click(view.getByText("Couldn't reach workspace"));
+	expect(retries).toBe(1);
+	act(() => useWorld.setState({ host: AWAKE, chatReady: true }));
+	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
+	expect(view.queryByText("chat-1")).not.toBeNull();
+	expect(sent).toEqual(["after the wake"]);
+});
+
+test("a failed wake does not take the screen while the stored copy still loads", async () => {
+	const stored = { ...NO_STORED_COPY, loading: true };
+	useWorld.setState({ host: WAKE_FAILED, stored });
+	const view = await openScreen();
+	expect(view.queryByText("Couldn't reach workspace")).not.toBeNull();
+	expect(view.queryByText("box asleep failed")).toBeNull();
+});
+
+test("a wake that fails while the box resizes says nothing over the stored rows", async () => {
+	useBoxPressureStore.getState().beginResize("ws-1");
+	useWorld.setState({ host: WAKE_FAILED, stored: STORED_ROWS });
+	const view = await openScreen();
+	expect(view.queryByText("1 stored")).not.toBeNull();
+	expect(view.queryByText("Couldn't reach workspace")).toBeNull();
+});
+
+test.each([
+	["an open chat with no stored rows", NO_STORED_COPY],
+	["a terminal", { ...STORED_ROWS, isChat: false }],
+])("a failed wake takes the screen for %s", async (_name, stored) => {
+	useWorld.setState({ host: WAKE_FAILED, stored });
+	const view = await openScreen();
+	expect(view.queryByText("box asleep failed")).not.toBeNull();
+	expect(view.queryByText(COMPOSER)).toBeNull();
+});
+
+test("a host that needs an update keeps its own view after a failed wake", async () => {
+	useWorld.setState({
+		host: WAKE_FAILED,
+		stored: STORED_ROWS,
+		incompatible: true,
+	});
+	const view = await openScreen();
+	expect(view.queryByText("This host needs an update")).not.toBeNull();
 	expect(view.queryByLabelText(STORED_CHAT)).toBeNull();
 	expect(view.queryByText(COMPOSER)).toBeNull();
 });

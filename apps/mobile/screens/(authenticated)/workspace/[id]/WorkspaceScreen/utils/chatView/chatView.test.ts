@@ -7,8 +7,9 @@ const pending = {
 	cloud: true,
 	boxEnded: false,
 	unreachable: false,
-	storedRows: true,
-};
+	wakeFailed: false,
+	storedRows: "some",
+} as const;
 
 test("stored rows show while the box's address is pending, and the live chat takes over when it comes", () => {
 	expect(chatView(pending)).toBe("stored");
@@ -16,13 +17,37 @@ test("stored rows show while the box's address is pending, and the live chat tak
 });
 
 test("with no stored rows a pending address keeps the wait state", () => {
-	expect(chatView({ ...pending, storedRows: false })).toBeNull();
+	expect(chatView({ ...pending, storedRows: "none" })).toBeNull();
+	expect(chatView({ ...pending, storedRows: "loading" })).toBeNull();
 });
 
 test("a failed address shows the stored view, also with no stored rows", () => {
 	const failed = { ...pending, unreachable: true };
 	expect(chatView(failed)).toBe("stored");
-	expect(chatView({ ...failed, storedRows: false })).toBe("stored");
+	expect(chatView({ ...failed, storedRows: "none" })).toBe("stored");
+});
+
+test("a failed wake keeps the stored rows, with and without an address", () => {
+	const refused = { ...pending, wakeFailed: true };
+	expect(chatView(refused)).toBe("stored");
+	expect(chatView({ ...refused, hostKnown: true })).toBe("stored");
+	expect(chatView({ ...refused, hostKnown: true, storedRows: "loading" })).toBe(
+		"stored",
+	);
+});
+
+test("a failed wake takes the screen when there are no stored rows or no chat is open", () => {
+	const refused = { ...pending, hostKnown: true, wakeFailed: true };
+	expect(chatView({ ...refused, storedRows: "none" })).toBeNull();
+	expect(
+		chatView({
+			...refused,
+			hostKnown: false,
+			unreachable: true,
+			storedRows: "none",
+		}),
+	).toBeNull();
+	expect(chatView({ ...refused, chatOpen: false })).toBeNull();
 });
 
 test("a box that failed or was archived keeps its own view", () => {
