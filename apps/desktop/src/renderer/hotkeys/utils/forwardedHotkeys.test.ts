@@ -71,6 +71,7 @@ describe("forwardedHotkeys", () => {
 		"OPEN_COMMAND_PALETTE",
 		"CHECK_RESOURCES",
 		"NEW_WORKSPACE",
+		"OPEN_WORKSPACES",
 	] as const)("forwards the resolved shell binding for %s", (id) => {
 		const chord = getDispatchChord(id);
 		expect(chord).not.toBeNull();
