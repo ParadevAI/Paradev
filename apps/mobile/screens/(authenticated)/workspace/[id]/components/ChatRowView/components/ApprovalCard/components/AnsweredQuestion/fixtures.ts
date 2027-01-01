@@ -1,4 +1,5 @@
 import type { ApprovalRequest, FormField } from "@superset/chat/protocol";
+import { STARTED_AT_MS } from "../../../../fixtures";
 
 type Form = NonNullable<ApprovalRequest["form"]>;
 type Values = Extract<
@@ -46,7 +47,7 @@ export function answered(form: Form, values: Values): ApprovalRequest {
 	return {
 		id: "approval-question",
 		kind: "approval_request",
-		startedAtMs: 1_780_412_400_000,
+		startedAtMs: STARTED_AT_MS + 2_000,
 		targetItemId: "tool-question",
 		title: form.message,
 		status: "answered",
