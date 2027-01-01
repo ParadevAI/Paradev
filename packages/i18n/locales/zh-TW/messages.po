@@ -10120,7 +10120,7 @@ msgid "Fix findings"
 msgstr "修正審查問題"
 
 msgid "Fix flaky auth tests"
-msgstr "修正不穩定的驗證測試"
+msgstr "修正不穩定的認證測試"
 
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "修正 web 中的新錯誤。每個錯誤都用測試重現，並開一個草稿 pull request。"
