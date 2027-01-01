@@ -86,7 +86,10 @@ function OnboardingFlowLayout() {
 	const { data: codexStatus, isPending: isPendingCodex } =
 		electronTrpc.codingAgents.status.useQuery({ agent: "codex" });
 	const { data: grokStatus, isPending: isPendingGrok } =
-		electronTrpc.codingAgents.status.useQuery({ agent: "grok" });
+		electronTrpc.codingAgents.status.useQuery({
+			agent: "grok",
+			checkSignIn: false,
+		});
 	const ghReady =
 		ghStatus?.installed === true && ghStatus.authenticated === true;
 	const gitMissing = platform === "darwin" && gitStatus?.installed === false;

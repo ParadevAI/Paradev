@@ -59,6 +59,7 @@ async function grokSignedIn(
 export async function detectCodingAgent(
 	agent: ManagedCodingAgent,
 	deps: DetectCodingAgentDeps,
+	{ checkSignIn = true }: { checkSignIn?: boolean } = {},
 ): Promise<CodingAgentStatus> {
 	const { minVersion } = cliFloor(acpHarnessForPreset(agent) ?? "");
 	const binary = (deps.resolve ?? resolveAgentBinary)(
@@ -87,7 +88,7 @@ export async function detectCodingAgent(
 		version,
 		minVersion,
 		usable,
-		...(agent === "grok" && usable
+		...(checkSignIn && agent === "grok" && usable
 			? { grokSignedIn: await grokSignedIn(binary.path, deps.run) }
 			: {}),
 	};

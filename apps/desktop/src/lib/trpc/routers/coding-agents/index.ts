@@ -36,13 +36,20 @@ async function readVersion(binaryPath: string): Promise<string | null> {
 	return result?.code === 0 ? parseAgentVersion(result.stdout) : null;
 }
 
-async function detect(agent: ManagedCodingAgent): Promise<CodingAgentStatus> {
+async function detect(input: {
+	agent: ManagedCodingAgent;
+	checkSignIn?: boolean;
+}): Promise<CodingAgentStatus> {
 	const env = await getProcessEnvWithShellEnv();
-	return detectCodingAgent(agent, {
-		userPath: async () => env.PATH ?? "",
-		run: (command, args) =>
-			runProcess(command, args, { env, timeoutMs: 15_000 }),
-	});
+	return detectCodingAgent(
+		input.agent,
+		{
+			userPath: async () => env.PATH ?? "",
+			run: (command, args) =>
+				runProcess(command, args, { env, timeoutMs: 15_000 }),
+		},
+		input,
+	);
 }
 
 async function install(
@@ -125,8 +132,8 @@ export const createCodingAgentsRouter = () => {
 
 	return router({
 		status: publicProcedure
-			.input(agentInput)
-			.query(({ input }) => detect(input.agent)),
+			.input(agentInput.extend({ checkSignIn: z.boolean().optional() }))
+			.query(({ input }) => detect(input)),
 		install: publicProcedure.input(agentInput).subscription(({ input }) =>
 			installSubscription<AgentInstallUpdate>((listener) =>
 				agentInstalls.join(

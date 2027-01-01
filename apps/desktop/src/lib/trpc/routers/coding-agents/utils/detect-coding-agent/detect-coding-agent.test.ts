@@ -62,6 +62,17 @@ describe("detectCodingAgent", () => {
 		}
 	});
 
+	test("onboarding can check the Grok install without waiting for sign-in", async () => {
+		const d = deps(
+			{ path: "/usr/bin/grok", source: "path" },
+			`grok ${cliFloor("grok-acp").minVersion}`,
+		);
+		const status = await detectCodingAgent("grok", d, { checkSignIn: false });
+		expect(status.usable).toBe(true);
+		expect(status.grokSignedIn).toBeUndefined();
+		expect(d.calls).toEqual([["/usr/bin/grok", "--version"]]);
+	});
+
 	test("does not send whoami to an old Grok CLI", async () => {
 		const d = deps({ path: "/usr/bin/grok", source: "path" }, "grok 1.0.0");
 		expect((await detectCodingAgent("grok", d)).usable).toBe(false);
