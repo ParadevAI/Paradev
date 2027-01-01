@@ -11,6 +11,7 @@ type Mutation =
 	| "respondToUsageLimit"
 	| "cancelTurn"
 	| "stopBackgroundTask"
+	| "controlGoal"
 	| "steerSubagent"
 	| "backgroundSubagent"
 	| "respondToApproval"
@@ -51,6 +52,7 @@ export function chatTransportFromTrpc(client: ChatTrpcClient): ChatTransport {
 		respondToUsageLimit: (input) => client.respondToUsageLimit.mutate(input),
 		cancelTurn: (input) => client.cancelTurn.mutate(input),
 		stopBackgroundTask: (input) => client.stopBackgroundTask.mutate(input),
+		controlGoal: (input) => client.controlGoal.mutate(input),
 		steerSubagent: (input) => client.steerSubagent.mutate(input),
 		backgroundSubagent: (input) => client.backgroundSubagent.mutate(input),
 		respondToApproval: (input) => client.respondToApproval.mutate(input),

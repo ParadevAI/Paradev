@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { GitBranchIcon, PanelRightIcon } from "lucide-react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import { createWorkspaceStore } from "../../../../../core/store";
 import {
 	devTab,
@@ -75,6 +82,42 @@ export const SeveralTabs: Story = {
 		await expect(args.onSelectTab).toHaveBeenCalledWith("tab-tests");
 		await userEvent.click(addTabButton(canvasElement));
 		await expect(args.onAddTab).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const DragAcrossWindowEdge: Story = {
+	parameters: { paneAppearance: "cards" },
+	play: async ({ args, canvasElement }) => {
+		const source = await within(canvasElement).findByText(PANES.dev.data.title);
+		const target = addTabButton(canvasElement);
+		const line = () => canvasElement.querySelector("[data-tab-insert-line]");
+		const dataTransfer = new DataTransfer();
+		const { x: clientX, y: clientY } = target.getBoundingClientRect();
+		const point = { dataTransfer, clientX, clientY };
+
+		fireEvent.dragStart(source, { dataTransfer });
+		fireEvent.dragEnter(target, point);
+		fireEvent.dragOver(target, point);
+		await waitFor(() => expect(line()).toBeVisible());
+		fireEvent.dragLeave(target, { dataTransfer, relatedTarget: null });
+		await waitFor(() => expect(line()).toBeNull());
+
+		fireEvent.dragEnter(target, point);
+		await waitFor(() => expect(line()).toBeVisible());
+		fireEvent.dragOver(target, point);
+		window.dispatchEvent(new Event("blur"));
+		await nextFrames(2);
+		await expect(line()).toBeNull();
+
+		fireEvent.dragOver(target, point);
+		await waitFor(() => expect(line()).toBeVisible());
+		fireEvent.drop(target, point);
+		fireEvent.dragEnd(source, point);
+		await waitFor(() => expect(line()).toBeNull());
+		await expect(args.onReorderTab).toHaveBeenCalledWith(
+			"tab-dev",
+			severalTabs.length - 1,
+		);
 	},
 };
 

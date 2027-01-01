@@ -8,6 +8,8 @@ export const beginWorkspaceMoveInputSchema = z.object({
 	fromHostId: z.string().min(1).max(200).optional(),
 	/** The computer it moves to; omitted when it moves to a new cloud workspace. */
 	toHostId: z.string().min(1).max(200).optional(),
+	/** Chats move into a workspace that already exists on `toHostId`, and the workspace itself stays. */
+	chatsOnly: z.boolean().optional(),
 });
 
 export const attachWorkspaceMoveInputSchema = z.object({

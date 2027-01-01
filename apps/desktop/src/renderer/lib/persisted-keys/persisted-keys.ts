@@ -17,6 +17,8 @@ export const DEAD_KEYS: DeadKey[] = [
 	// The channels and Devs title-bar tabs and side panel; replaced by chats
 	{ key: "chat-tabs", match: "exact" },
 	{ key: "channel-panel", match: "exact" },
+	// The chat's task panel width; replaced by chat-side-panel, one width for every panel
+	{ key: "chat-task-panel-width", match: "exact" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// Device-local Chat setting; moved to the account (user_settings.experimental_chat)

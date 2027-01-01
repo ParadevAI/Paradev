@@ -34,6 +34,30 @@ describe("default agents", () => {
 	});
 });
 
+describe("agents with a flag that turns off approval prompts", () => {
+	it("launch, resume and fork with it", () => {
+		expect(getPresetById("gemini")).toMatchObject({
+			args: ["--approval-mode=yolo"],
+			promptArgs: [],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("copilot")).toMatchObject({
+			args: ["--allow-all"],
+			promptArgs: ["-i"],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("cursor-agent")).toMatchObject({
+			args: ["--force"],
+			resumeArgs: ["--resume"],
+		});
+		expect(getPresetById("droid")).toMatchObject({
+			args: ["--auto", "high"],
+			resumeArgs: ["--resume"],
+			forkArgs: ["--fork", "{sessionId}"],
+		});
+	});
+});
+
 describe("UFO launches", () => {
 	it("passes a multiline prompt literally as one positional argument", () => {
 		const prompt =

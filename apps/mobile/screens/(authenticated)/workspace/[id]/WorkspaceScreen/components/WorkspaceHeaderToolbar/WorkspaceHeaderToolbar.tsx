@@ -10,6 +10,7 @@ import { menuTitle } from "./utils/menuTitle";
 export interface WorkspaceHeaderActions {
 	pickTerminal: (terminalId: string) => void;
 	newSession: () => void;
+	resumeChat: () => void;
 	launchSession: (config: AgentConfigSummary | null) => void;
 	renameSession: (terminalId: string) => void;
 	copySessionId: (terminalId: string) => void;
@@ -31,6 +32,7 @@ interface WorkspaceHeaderToolbarProps {
 	badge: string | undefined;
 	pinned: boolean;
 	cloud: boolean;
+	canDelete: boolean;
 	actions: RefObject<WorkspaceHeaderActions | null>;
 }
 
@@ -45,6 +47,7 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	badge,
 	pinned,
 	cloud,
+	canDelete,
 	actions,
 }: WorkspaceHeaderToolbarProps) {
 	const { t } = useLingui();
@@ -94,7 +97,7 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 							<HeaderToolbar.MenuSection>
 								<HeaderToolbar.MenuAction
 									icon="sessions"
-									onPress={() => actions.current?.newSession()}
+									onPress={() => actions.current?.resumeChat()}
 								>
 									{t({ message: "Resume a chat" })}
 								</HeaderToolbar.MenuAction>
@@ -189,24 +192,26 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 						{t({ message: "Share" })}
 					</HeaderToolbar.MenuAction>
 				</HeaderToolbar.MenuSection>
-				<HeaderToolbar.MenuSection>
-					{cloud ? (
-						<HeaderToolbar.MenuAction
-							icon="archive"
-							onPress={() => actions.current?.deleteWorkspace()}
-						>
-							{t({ message: "Archive workspace" })}
-						</HeaderToolbar.MenuAction>
-					) : (
-						<HeaderToolbar.MenuAction
-							icon="delete"
-							destructive
-							onPress={() => actions.current?.deleteWorkspace()}
-						>
-							{t({ message: "Delete workspace" })}
-						</HeaderToolbar.MenuAction>
-					)}
-				</HeaderToolbar.MenuSection>
+				{canDelete && (
+					<HeaderToolbar.MenuSection>
+						{cloud ? (
+							<HeaderToolbar.MenuAction
+								icon="archive"
+								onPress={() => actions.current?.deleteWorkspace()}
+							>
+								{t({ message: "Archive workspace" })}
+							</HeaderToolbar.MenuAction>
+						) : (
+							<HeaderToolbar.MenuAction
+								icon="delete"
+								destructive
+								onPress={() => actions.current?.deleteWorkspace()}
+							>
+								{t({ message: "Delete workspace" })}
+							</HeaderToolbar.MenuAction>
+						)}
+					</HeaderToolbar.MenuSection>
+				)}
 			</HeaderToolbar.Menu>
 		</HeaderToolbar>
 	);

@@ -5,6 +5,5 @@ export {
 	type GroupPosition,
 	groupActivity,
 	groupPositions,
-	isActivityLive,
-	lastReplyKeys,
+	type WorkingState,
 } from "./chatRows";

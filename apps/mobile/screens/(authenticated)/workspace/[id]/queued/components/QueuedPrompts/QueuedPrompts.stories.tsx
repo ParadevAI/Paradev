@@ -27,6 +27,18 @@ const PASTED = prompt(
 	`<pasted_text lines="3">\nerror TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  at useCloudWorkspaceActions.ts:58:7\n  at useCloudWorkspaces.ts:31:3\n</pasted_text>`,
 );
 
+const ATTACHMENT_ONLY: UserMessage = {
+	...prompt("queued-attachment", ""),
+	content: [
+		{
+			type: "attachment",
+			attachmentId: "attachment-1",
+			name: "home-list.png",
+			mimeType: "image/png",
+		},
+	],
+};
+
 const meta = {
 	title: "workspace/QueuedPrompts",
 	component: QueuedPrompts,
@@ -44,6 +56,13 @@ const meta = {
 		actionable: true,
 		onSteer: action("send now"),
 		onRemove: action("delete"),
+		onEditingChange: action("editing"),
+		onEditorLayout: () => {},
+		onUpdate: async (item, text) => {
+			action("save")(item.id, text);
+			return true;
+		},
+		onClear: action("clear all"),
 		onResume: action("resume"),
 	},
 } satisfies Meta<typeof QueuedPrompts>;
@@ -72,4 +91,30 @@ export const PausedByRecovery: Story = {
 
 export const PausedByLimit: Story = {
 	args: { paused: true, pausedByLimit: true },
+};
+
+/** A prompt with only a file shows the file name. */
+export const AttachmentOnly: Story = {
+	args: { prompts: [ATTACHMENT_ONLY, ...PROMPTS] },
+};
+
+export const WithAttachments: Story = {
+	args: {
+		prompts: [
+			{
+				...prompt("queued-files", "Match the spacing in these screenshots."),
+				content: [
+					{ type: "text", text: "Match the spacing in these screenshots." },
+					...ATTACHMENT_ONLY.content,
+					{
+						type: "attachment",
+						attachmentId: "attachment-2",
+						name: "queue-sheet.png",
+						mimeType: "image/png",
+					},
+				],
+			},
+			...PROMPTS,
+		],
+	},
 };

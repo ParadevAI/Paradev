@@ -212,6 +212,9 @@ export function createAgentSessionClient(
 		async stopBackgroundTask() {
 			return false;
 		},
+		async controlGoal() {
+			return false;
+		},
 		async steerSubagent() {
 			return "unsupported" as const;
 		},

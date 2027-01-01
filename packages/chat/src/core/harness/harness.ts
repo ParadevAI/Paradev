@@ -47,8 +47,9 @@ const ACP_START_MODES: Record<
 			{ id: "accept-edits", label: "Approve edits" },
 			{ id: "auto", label: "Approve for me" },
 			{ id: "plan", label: "Plan" },
+			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
 		],
-		defaultModeId: "auto",
+		defaultModeId: "bypassPermissions",
 	},
 	"pdev-acp": {
 		modes: [

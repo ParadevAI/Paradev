@@ -1,3 +1,4 @@
+import { isRunningTask, runningBackgroundTasks } from "@superset/chat/core";
 import type { BackgroundTask } from "@superset/chat/protocol";
 
 export type AgentWork = {
@@ -24,51 +25,23 @@ export type AgentBinding = {
 	subagents?: readonly { id: string; agentType?: string; startedAt: number }[];
 };
 
-const isRunning = (task: BackgroundTask) =>
-	task.subagentStatus === undefined || task.subagentStatus === "running";
-
 export function collectSessionWork(
 	backgroundTasks: readonly BackgroundTask[] | undefined,
 	owner: { terminalId: string; sessionId: string },
 ): AgentWork[] {
-	const tasks = (backgroundTasks ?? []).filter(
-		(task) => task.kind !== "subagent" || isRunning(task),
-	);
-	const subagents = new Map(
-		tasks
-			.filter((task) => task.kind === "subagent")
-			.map((task) => [task.id, task]),
-	);
-	const nested = new Map<string, number>();
-	const topOf = (task: BackgroundTask) => {
-		if (task.kind !== "subagent") return task;
-		let top = task;
-		const seen = new Set<string>();
-		while (top.parentId && subagents.has(top.parentId) && !seen.has(top.id)) {
-			seen.add(top.id);
-			top = subagents.get(top.parentId) ?? top;
-		}
-		return top;
-	};
-	for (const task of tasks) {
-		const top = topOf(task);
-		if (top !== task) nested.set(top.id, (nested.get(top.id) ?? 0) + 1);
-	}
-	return tasks
-		.filter((task) => topOf(task) === task)
-		.map((task) => ({
-			key: `${owner.terminalId}:${task.id}`,
-			kind: task.kind === "subagent" ? "subagent" : "shell",
-			name: task.name,
-			...(task.detail ? { step: task.detail } : {}),
-			startedAtMs: task.startedAtMs,
-			terminalId: owner.terminalId,
-			taskId: task.id,
-			sessionId: owner.sessionId,
-			canStop: task.canStop,
-			canBackground: task.canBackground === true,
-			nested: nested.get(task.id) ?? 0,
-		}));
+	return runningBackgroundTasks(backgroundTasks).map(({ task, nested }) => ({
+		key: `${owner.terminalId}:${task.id}`,
+		kind: task.kind === "subagent" ? "subagent" : "shell",
+		name: task.name,
+		...(task.detail ? { step: task.detail } : {}),
+		startedAtMs: task.startedAtMs,
+		terminalId: owner.terminalId,
+		taskId: task.id,
+		sessionId: owner.sessionId,
+		canStop: task.canStop,
+		canBackground: task.canBackground === true,
+		nested,
+	}));
 }
 
 function terminalWork(binding: AgentBinding): AgentWork[] {
@@ -91,7 +64,7 @@ function terminalWork(binding: AgentBinding): AgentWork[] {
 const runningSubagentKeys = (binding: AgentBinding): string[] =>
 	binding.chatSessionId
 		? (binding.backgroundTasks ?? [])
-				.filter((task) => task.kind === "subagent" && isRunning(task))
+				.filter((task) => task.kind === "subagent" && isRunningTask(task))
 				.map((task) => `${binding.terminalId}:${task.id}`)
 		: (binding.subagents ?? []).map(
 				(subagent) => `${binding.terminalId}:${subagent.id}`,

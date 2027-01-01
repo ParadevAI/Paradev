@@ -18,7 +18,6 @@ import {
 import { AppMenuButton } from "../AppMenuButton";
 import { NavigationControls } from "../NavigationControls";
 import { NAVIGATION_RAIL_WIDTH } from "../NavigationRail";
-import { OfflineBadge } from "../OfflineBadge";
 import { PortsDropdown } from "../PortsDropdown";
 import { SidebarToggle } from "../SidebarToggle";
 import {
@@ -133,7 +132,6 @@ export function TitleBar() {
 							{isListPanelCollapsed && <WorkspaceSwitcherButton />}
 							{isListPanelCollapsed && <NewWorkspaceButton />}
 							<PortsDropdown align="start" />
-							<OfflineBadge />
 							<UpdateButton />
 						</ZoomStable>
 					</div>

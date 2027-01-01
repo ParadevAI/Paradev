@@ -2,6 +2,7 @@ import {
 	backgroundSubagentInputSchema,
 	cancelTurnInputSchema,
 	closeSessionInputSchema,
+	controlGoalInputSchema,
 	createSessionInputSchema,
 	cursorSchema,
 	discoverSessionsInputSchema,
@@ -11,6 +12,7 @@ import {
 	getOutlineInputSchema,
 	getSessionInputSchema,
 	getTurnChangesInputSchema,
+	isPromptNotQueued,
 	listSessionsInputSchema,
 	notRunningSessionId,
 	promptInputSchema,
@@ -41,7 +43,6 @@ export type ChatRouterOptions = {
 };
 
 const UNKNOWN_HARNESS = /^unknown harness /;
-const NOT_QUEUED = /^prompt .+ is not queued$/;
 
 function mapCommandError(runtime: ChatRuntime, error: unknown): unknown {
 	if (error instanceof TRPCError) return error;
@@ -53,7 +54,7 @@ function mapCommandError(runtime: ChatRuntime, error: unknown): unknown {
 			cause: error,
 		});
 	}
-	if (NOT_QUEUED.test(error.message)) {
+	if (isPromptNotQueued(error.message)) {
 		return new TRPCError({
 			code: "NOT_FOUND",
 			message: error.message,
@@ -170,6 +171,12 @@ export function createChatRouter(
 			.input(stopBackgroundTaskInputSchema)
 			.mutation(({ input }) =>
 				guarded(() => runtime.commands.stopBackgroundTask(input)),
+			),
+
+		controlGoal: t.procedure
+			.input(controlGoalInputSchema)
+			.mutation(({ input }) =>
+				guarded(() => runtime.commands.controlGoal(input)),
 			),
 
 		steerSubagent: t.procedure

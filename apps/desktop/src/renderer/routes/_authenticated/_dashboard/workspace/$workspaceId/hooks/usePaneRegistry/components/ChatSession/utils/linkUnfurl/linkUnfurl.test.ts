@@ -37,6 +37,10 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "cloudflare" } },
 		],
 		[
+			"https://dashboard.clerk.com/apps/app_example/instances/ins_example/users",
+			{ icon: { kind: "plugin", name: "clerk" } },
+		],
+		[
 			"https://miro.com/app/board/uXjVExample=/",
 			{ icon: { kind: "plugin", name: "miro" } },
 		],
@@ -115,7 +119,16 @@ describe("unfurlLink", () => {
 			"https://app.apollo.io/#/contacts/0123456789abcdef01234567",
 			{ icon: { kind: "plugin", name: "apollo" } },
 		],
+		[
+			"https://app.amplitude.com/analytics/example-org/chart/abc12345",
+			{ icon: { kind: "plugin", name: "amplitude" } },
+		],
 		["https://www.apollographql.com/docs", null],
+		[
+			"https://railway.com/project/00000000-0000-4000-8000-000000000001",
+			{ icon: { kind: "plugin", name: "railway" } },
+		],
+		["https://example-app.up.railway.app/about", null],
 		["https://example-site.netlify.app/about", null],
 		[
 			"https://acme.monday.com/boards/1234567890/pulses/9876543210",
@@ -139,6 +152,19 @@ describe("unfurlLink", () => {
 			"https://example-site.design.webflow.com/?pageId=0000",
 			{ icon: { kind: "plugin", name: "webflow" } },
 		],
+		[
+			"https://www.postman.com/acme/public-workspace/collection/00000000-0000-4000-8000-000000000000",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		[
+			"https://acme.postman.co/workspace/00000000-0000-4000-8000-000000000000",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		[
+			"https://documenter.getpostman.com/view/12345678/example",
+			{ icon: { kind: "plugin", name: "postman" } },
+		],
+		["https://00000000.mock.pstmn.io/customers", null],
 		[
 			"https://app.superset.sh/environments/e1",
 			{ icon: { kind: "environment" } },

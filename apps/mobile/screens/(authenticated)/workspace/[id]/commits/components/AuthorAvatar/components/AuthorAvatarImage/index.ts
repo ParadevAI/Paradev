@@ -1,0 +1,1 @@
+export { AuthorAvatarImage } from "./AuthorAvatarImage";

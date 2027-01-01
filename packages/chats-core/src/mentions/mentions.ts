@@ -34,6 +34,12 @@ export function parseMentionTokens(text: string): MentionRef[] {
 	return refs;
 }
 
+/** Whether `text` mentions the person. */
+export const mentionsUser = (text: string, userId: string) =>
+	parseMentionTokens(text).some(
+		({ kind, id }) => kind === "user" && id === userId,
+	);
+
 /** Splits text into plain runs and mention tokens, for rendering tokens as pills. */
 export function splitMentions(text: string): MentionSegment[] {
 	const segments: MentionSegment[] = [];

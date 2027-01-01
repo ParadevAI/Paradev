@@ -555,6 +555,10 @@ export function useDashboardSidebarData() {
 				return [
 					{
 						id: source.id,
+						isMine:
+							"createdByUserId" in source
+								? !!userId && source.createdByUserId === userId
+								: source.isMine,
 						projectId: localState.projectId,
 						hostId: source.hostId,
 						type: source.type,
@@ -572,7 +576,7 @@ export function useDashboardSidebarData() {
 					},
 				];
 			}),
-		[cloudRowById, hostWorkspacesById, sidebarLocalStateRows, tagsById],
+		[cloudRowById, hostWorkspacesById, sidebarLocalStateRows, tagsById, userId],
 	);
 	const rawSidebarWorkspacesWithHostStatus = useMemo(
 		() =>

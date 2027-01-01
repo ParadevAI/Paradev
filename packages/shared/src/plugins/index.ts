@@ -656,6 +656,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "clerk",
+		version: "1.0.0",
+		description: "Manage Clerk apps, auth settings, and users",
+		interface: { displayName: "Clerk", category: "Developer tools" },
+		mcpServers: {
+			clerk: { type: "http", url: "https://mcp.clerk.com/mcp" },
+		},
+	},
+	{
 		name: "zapier",
 		version: "1.0.0",
 		description: "Run actions in thousands of apps",
@@ -791,6 +800,33 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Apollo", category: "Data & APIs" },
 		mcpServers: {
 			apollo: { type: "http", url: "https://mcp.apollo.io/mcp" },
+		},
+	},
+	{
+		name: "postman",
+		version: "1.0.0",
+		description: "Manage collections, specs, mocks, and monitors",
+		interface: { displayName: "Postman", category: "Developer tools" },
+		mcpServers: {
+			postman: { type: "http", url: "https://mcp.postman.com/mcp" },
+		},
+	},
+	{
+		name: "railway",
+		version: "1.0.0",
+		description: "Manage projects, databases, and deployments",
+		interface: { displayName: "Railway", category: "Developer tools" },
+		mcpServers: {
+			railway: { type: "http", url: "https://mcp.railway.com" },
+		},
+	},
+	{
+		name: "amplitude",
+		version: "1.0.0",
+		description: "Query product analytics and manage experiments",
+		interface: { displayName: "Amplitude", category: "Data & APIs" },
+		mcpServers: {
+			amplitude: { type: "http", url: "https://mcp.amplitude.com/mcp" },
 		},
 	},
 	{

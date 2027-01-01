@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
+	personalRetention,
 	readRetention,
-	retentionSetInput,
 } from "./useArchivedWorkspaceRetention";
 
 describe("archived workspace retention against old and new hosts", () => {
@@ -27,10 +27,12 @@ describe("archived workspace retention against old and new hosts", () => {
 		});
 	});
 
-	test("saves hours to a new host and days to an older one", () => {
-		expect(retentionSetInput(1, true)).toEqual({ hours: 1 });
-		expect(retentionSetInput(72, true)).toEqual({ hours: 72 });
-		expect(retentionSetInput(72, false)).toEqual({ days: 3 });
-		expect(retentionSetInput(0, false)).toEqual({ days: 0 });
+	test("hides a host-wide setting and data from an earlier session", () => {
+		const legacy = { days: 3, hours: 72, userId: undefined };
+		expect(personalRetention(legacy, "alice")).toBeUndefined();
+		expect(personalRetention(legacy, undefined)).toBeUndefined();
+		const mine = { ...legacy, userId: "alice" };
+		expect(personalRetention(mine, "bob")).toBeUndefined();
+		expect(personalRetention(mine, "alice")).toBe(mine);
 	});
 });

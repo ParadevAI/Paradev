@@ -13,6 +13,7 @@ import { installationOctokit } from "../../../lib/sandbox/clone-token";
 import { organizationSyncsNow } from "../../../lib/sync-policy/syncPolicy";
 import { personProcedure, planRequiredError, userError } from "../../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../utils";
+import { checkInstallationAccess } from "./check-installation-access";
 import { findInstalledRepository } from "./find-installed-repository";
 import { getPullRequestDiff } from "./get-pull-request-diff";
 import { organizationInstallations } from "./organization-installations";
@@ -102,6 +103,8 @@ export const githubRouter = {
 			z.object({
 				organizationId: z.string().uuid(),
 				installationId: z.string().uuid().optional(),
+				/** Also fail when GitHub refuses the installation now: the queued sync cannot report back. */
+				checkAccess: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -166,6 +169,26 @@ export const githubRouter = {
 				}
 			}
 			if (publishFailures.length > 0) throw publishFailures[0];
+
+			// Queued first: the queue tries again after a refusal that passes.
+			if (input.checkAccess) {
+				try {
+					await Promise.all(
+						installations
+							.filter((installation) => !installation.suspended)
+							.map((installation) =>
+								checkInstallationAccess(installation.installationId),
+							),
+					);
+				} catch (error) {
+					console.error("[github/triggerSync] No GitHub access:", error);
+					throw userError({
+						code: "BAD_GATEWAY",
+						message: "The Paradev GitHub app could not read your repositories.",
+						i18nKey: "serverError.integration.githubRepositoriesUnavailable",
+					});
+				}
+			}
 
 			return { success: true };
 		}),

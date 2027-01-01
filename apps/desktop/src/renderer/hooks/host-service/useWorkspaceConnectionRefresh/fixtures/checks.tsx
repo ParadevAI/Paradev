@@ -120,6 +120,45 @@ afterEach(() => {
 afterAll(async () => {
 	if (!registered) await GlobalRegistrator.unregister();
 });
+test("one cache refresh updates both tab activity and live targets", async () => {
+	const host = makeHost();
+	hosts.set(hostUrl, host);
+	const queryClient = client();
+	const key = ["terminal-agent-bindings", "workspace"];
+	queryClient.setQueryData(key, [
+		{ terminalId: "b", lastEventType: "PermissionRequest", lastEventAt: 1 },
+	]);
+	const view = render(
+		<QueryClientProvider client={queryClient}>
+			<Probe />
+			<WorkspaceTabStatusProvider workspaceId="workspace">
+				<NotificationStatusIndicator
+					sources={["terminal:b"]}
+					className="chat"
+				/>
+			</WorkspaceTabStatusProvider>
+		</QueryClientProvider>,
+	);
+	expect(view.container.textContent).toBe("b");
+	await act(async () => {
+		queryClient.setQueryData(key, [
+			{
+				terminalId: "b",
+				lastEventType: "Failed",
+				lastEventAt: 2,
+				activityOnly: true,
+			},
+		]);
+	});
+	await waitFor(() => expect(view.container.textContent).toBe(""));
+	expect(view.container.querySelector(".chat")).not.toBeNull();
+	expect(
+		queryClient
+			.getQueryCache()
+			.findAll({ queryKey: ["terminal-agent-bindings"] }),
+	).toHaveLength(1);
+});
+
 test("tab indicators share one connection and refresh their own statuses on reconnect", async () => {
 	const host = makeHost();
 	hosts.set(hostUrl, host);

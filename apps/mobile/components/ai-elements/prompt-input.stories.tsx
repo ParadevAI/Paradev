@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import * as React from "react";
 import { View } from "react-native";
+import { action } from "storybook/actions";
+import {
+	PAGE_THUMBNAIL_IMAGE,
+	SCREENSHOT_IMAGE,
+} from "@/.rnstorybook/fixtures/images";
 import {
 	type ChatStatus,
 	PromptInput,
@@ -101,13 +106,13 @@ const SEED_ATTACHMENTS: PromptInputAttachmentInput[] = [
 		mediaType: "image/jpeg",
 		name: "screenshot.jpg",
 		type: "image",
-		uri: "https://picsum.photos/seed/superset-1/200",
+		uri: SCREENSHOT_IMAGE,
 	},
 	{
 		mediaType: "image/jpeg",
 		name: "diagram.jpg",
 		type: "image",
-		uri: "https://picsum.photos/seed/superset-2/200",
+		uri: PAGE_THUMBNAIL_IMAGE,
 	},
 	{
 		mediaType: "application/pdf",
@@ -182,6 +187,15 @@ function SubmitStatusStory() {
 	);
 }
 
+const LONG_PROMPT = `The relay drops the connection when my laptop sleeps and the phone never gets it back.
+
+1. Find where the client gives up
+2. Retry with backoff, up to 30 seconds
+3. Show "Reconnecting" in the header while it waits
+4. Add a test that fails without the fix
+
+Do not change the host service in this pull request.`;
+
 const meta = {
 	title: "ai-elements/PromptInput",
 	component: PromptInput,
@@ -201,4 +215,21 @@ export const WithAttachments: Story = {
 
 export const SubmitStatuses: Story = {
 	render: () => <SubmitStatusStory />,
+};
+
+/** The field stops growing at its maximum height and scrolls. */
+export const LongText: Story = {
+	render: () => (
+		<PromptInputProvider initialInput={LONG_PROMPT}>
+			<PromptInput onSubmit={action("submit")}>
+				<PromptInputBody>
+					<PromptInputTextarea />
+				</PromptInputBody>
+				<PromptInputFooter>
+					<PromptInputTools />
+					<PromptInputSubmit />
+				</PromptInputFooter>
+			</PromptInput>
+		</PromptInputProvider>
+	),
 };

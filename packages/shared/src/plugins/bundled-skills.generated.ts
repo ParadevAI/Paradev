@@ -61,4 +61,8 @@ export const BUNDLED_SKILLS = [
 		name: "standup",
 		description: "Digest of what your Paradev agents did and what needs you",
 	},
+	{
+		name: "teleport",
+		description: "Move a workspace and its chats to the cloud or another computer",
+	},
 ] as const;

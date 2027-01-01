@@ -101,6 +101,55 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
+	it("reports a finished turn once while optional input remains and still surfaces blocking requests", () => {
+		const { start, publish, status, lifecycle } = setup();
+		start("chat-1");
+		status("chat-1", "running");
+		publish("chat-1", {
+			type: "session",
+			session: {
+				harness: "codex-acp",
+				status: "awaiting_input",
+				awaitingOptionalInput: true,
+			},
+		});
+		status("chat-1", "idle");
+		status("chat-1", "running");
+		status("chat-1", "awaiting_input");
+		expect(lifecycle.mock.calls.map(([event]) => event.eventType)).toEqual([
+			"Start",
+			"Stop",
+			"Start",
+			"PermissionRequest",
+		]);
+	});
+
+	it("reports a goal's turns as finished once, when the goal ends", () => {
+		const { lifecycle, status, start, publish } = setup();
+		const goalTurnEnded = (goalStatus: string) =>
+			publish("chat-1", {
+				type: "session",
+				session: {
+					status: "idle",
+					harness: "codex-acp",
+					goal: {
+						objective: "ship it",
+						status: goalStatus,
+						actions: ["pause", "resume", "clear"],
+					},
+				},
+			});
+		start("chat-1");
+		status("chat-1", "running");
+		goalTurnEnded("active");
+		status("chat-1", "running");
+		goalTurnEnded("complete");
+		expect(lifecycle.mock.calls.map(([event]) => event.eventType)).toEqual([
+			"Start",
+			"Stop",
+		]);
+	});
+
 	it("a turn the user stopped settles quietly, with no Finished notification", () => {
 		const { bridge, lifecycle, status, start, publish, terminalAgentStore } =
 			setup();
@@ -163,7 +212,7 @@ describe("createChatAgentBridge", () => {
 			pausedPrompts: [],
 		});
 
-		expect(terminalAgentStore.getChat(TERMINAL)).toMatchObject({
+		expect(terminalAgentStore.lastChatActivity(TERMINAL)).toMatchObject({
 			lastEventType: "Stop",
 			chatSessionId: "chat-1",
 		});

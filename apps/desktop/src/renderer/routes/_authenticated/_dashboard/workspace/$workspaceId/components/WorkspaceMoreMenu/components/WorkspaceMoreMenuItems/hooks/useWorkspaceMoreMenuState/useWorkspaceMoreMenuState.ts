@@ -22,7 +22,9 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const { data: session } = authClient.useSession();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { query: pullRequest } = useLinkedPullRequest(workspaceId);
-	const bindings = useTerminalAgentBindings(workspaceId);
+	const bindings = useTerminalAgentBindings(workspaceId, {
+		includeChatActivity: true,
+	});
 	const statuses = useTerminalAgentStatuses(workspaceId);
 	const hasManualUnread = useNotificationStore((state) =>
 		Boolean(state.manualUnread[workspaceId]),
@@ -69,9 +71,10 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	return {
 		state,
 		isMine:
-			cloudWorkspace !== undefined &&
-			session?.user?.id !== undefined &&
-			cloudWorkspace.createdBy?.userId === session.user.id,
+			!!session?.user.id &&
+			(cloudWorkspace
+				? cloudWorkspace.createdBy?.userId
+				: workspace.createdByUserId) === session.user.id,
 		togglePin: () =>
 			setWorkspacePinned(workspaceId, workspace.projectId, !isPinned),
 		markTerminalsSeen: () => {

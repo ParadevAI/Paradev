@@ -156,7 +156,13 @@ export async function createTestHost(
 					fetch: async (url, init) => {
 						return fetchApp(new Request(url as string, init as RequestInit));
 					},
-					headers: () => (authorized ? { authorization: `Bearer ${psk}` } : {}),
+					headers: () =>
+						authorized
+							? {
+									authorization: `Bearer ${psk}`,
+									"x-superset-user-id": "owner",
+								}
+							: {},
 				}),
 			],
 		});

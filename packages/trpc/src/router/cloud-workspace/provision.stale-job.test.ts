@@ -47,6 +47,7 @@ async function read() {
 	return {
 		...row,
 		organizationId: "org",
+		createdByUserId: "user",
 		provider: "vercel",
 		visibility: "org",
 	};

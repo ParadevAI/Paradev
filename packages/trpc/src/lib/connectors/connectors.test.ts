@@ -1118,6 +1118,72 @@ describe("probeIdentity", () => {
 		expect(other.account.id).not.toBe(documented.account.id);
 	});
 
+	describe("amplitude_mcp", () => {
+		const context = (
+			loginId: string,
+			org: { id: string; name: string | null },
+		) => ({
+			data: {
+				object: "context",
+				principal: {
+					object: "principal",
+					login_id: loginId,
+					org_id: org.id,
+					org_name: org.name,
+					auth_type: "oauth",
+					scopes: [],
+				},
+				org: { ...org, object: "org" },
+			},
+		});
+
+		const probe = () =>
+			probeIdentity(
+				"amplitude_mcp",
+				connectorMethod(requireConnector("amplitude_mcp")),
+				"amplitude-test",
+			);
+
+		test("reads the organization and login from the Developer API context", async () => {
+			const calls = respond(
+				context("one@example.com", { id: "100001", name: "Example Org" }),
+			);
+
+			const identity = await probe();
+
+			expect(calls).toEqual([
+				{
+					url: "https://developer-api.amplitude.com/v1/context",
+					method: "GET",
+					auth: "Bearer amplitude-test",
+				},
+			]);
+			expect(identity.account).toEqual({ id: "100001", label: "Example Org" });
+			expect(identity.user).toEqual({
+				id: "one@example.com",
+				label: "one@example.com",
+			});
+		});
+
+		test("gives one person's two organizations two account ids", async () => {
+			respond(
+				context("one@example.com", { id: "100001", name: "Example Org" }),
+			);
+			const first = await probe();
+			respond(context("one@example.com", { id: "100002", name: "Sample Org" }));
+			const second = await probe();
+
+			expect(second.account).toEqual({ id: "100002", label: "Sample Org" });
+			expect(second.account.id).not.toBe(first.account.id);
+		});
+
+		test("connects an organization that has no name", async () => {
+			respond(context("one@example.com", { id: "100001", name: null }));
+
+			expect((await probe()).account).toEqual({ id: "100001", label: null });
+		});
+	});
+
 	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
 		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
 
@@ -2250,6 +2316,288 @@ describe("probeIdentity", () => {
 		});
 	});
 
+	describe("postman_mcp", () => {
+		const postmanUser = (user: {
+			id?: number;
+			teamId: number;
+			teamName: string;
+		}) => ({
+			user: {
+				sub: "00000000-0000-4000-8000-0000000000aa",
+				username: "example-user",
+				email: "user@example.test",
+				fullName: "Example User",
+				avatar: null,
+				isPublic: false,
+				emailVerified: true,
+				teamDomain: "",
+				roles: ["user"],
+				...user,
+			},
+		});
+
+		const respondTool = (result: Record<string, unknown>) => {
+			const calls: { url: string; auth: string | null; params?: unknown }[] =
+				[];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = init.body
+					? (JSON.parse(String(init.body)) as {
+							id?: number;
+							method?: string;
+							params?: unknown;
+						})
+					: {};
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const isTool = body.method === "tools/call";
+				if (isTool)
+					calls.push({
+						url,
+						auth: new Headers(init.headers).get("authorization"),
+						params: body.params,
+					});
+				return new Response(
+					JSON.stringify({
+						jsonrpc: "2.0",
+						id: body.id,
+						result: isTool ? result : { protocolVersion: "2025-06-18" },
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const asText = (payload: unknown) => ({
+			content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+		});
+
+		const probe = (type: "oauth2" | "api_key" = "oauth2") =>
+			probeIdentity(
+				"postman_mcp",
+				connectorMethod(requireConnector("postman_mcp"), type),
+				"postman-token",
+			);
+
+		test.each([
+			"oauth2",
+			"api_key",
+		] as const)("reads the user and team from getAuthenticatedUser for %s", async (type) => {
+			const calls = respondTool(
+				asText(postmanUser({ id: 10000001, teamId: 101, teamName: "Team A" })),
+			);
+
+			const identity = await probe(type);
+
+			expect(calls).toEqual([
+				{
+					url: "https://mcp.postman.com/mcp",
+					auth: "Bearer postman-token",
+					params: { name: "getAuthenticatedUser", arguments: {} },
+				},
+			]);
+			expect(identity).toEqual({
+				account: { id: "10000001", label: "Team A" },
+				user: { id: "10000001", label: "user@example.test" },
+			});
+		});
+
+		test("connects a user who is in no team", async () => {
+			respondTool(
+				asText(postmanUser({ id: 10000003, teamId: 0, teamName: "" })),
+			);
+
+			const identity = await probe();
+
+			expect(identity.account.id).toBe("10000003");
+			expect(identity.user?.label).toBe("user@example.test");
+		});
+
+		test("fails the connect when Postman names no user ID or refuses the token", async () => {
+			respondTool(asText(postmanUser({ teamId: 101, teamName: "Team A" })));
+			await expect(probe()).rejects.toThrow("returned nothing at $.user.id");
+
+			respondTool({
+				isError: true,
+				content: [{ type: "text", text: "API request failed: 401" }],
+			});
+			await expect(probe()).rejects.toThrow("API request failed: 401");
+		});
+	});
+
+	describe("railway_mcp", () => {
+		const idToken = (sub: string, email?: string) =>
+			fakeJwt({
+				iss: "https://backboard.railway.com",
+				aud: "client-0001",
+				sub,
+				iat: 1_899_996_400,
+				exp: 1_900_000_000,
+				...(email ? { email, email_verified: true } : {}),
+			});
+
+		const probe = (tokenResponse: Record<string, unknown>) =>
+			probeIdentity(
+				"railway_mcp",
+				connectorMethod(requireConnector("railway_mcp")),
+				"opaque-access-token",
+				undefined,
+				{
+					access_token: "opaque-access-token",
+					expires_in: 3600,
+					token_type: "Bearer",
+					...tokenResponse,
+				},
+			);
+
+		test("names the signed-in user from the id_token and sends no request", async () => {
+			globalThis.fetch = (async () => {
+				throw new Error("the probe must not send a request");
+			}) as unknown as typeof fetch;
+
+			const identity = await probe({
+				id_token: idToken("user_0001", "one@example.com"),
+			});
+
+			const user = { id: "user_0001", label: "one@example.com" };
+			expect(identity).toEqual({ account: user, user });
+		});
+
+		test("gives two users two accounts, and one user the same account", async () => {
+			const first = await probe({
+				id_token: idToken("user_0001", "one@example.com"),
+			});
+			const second = await probe({
+				id_token: idToken("user_0002", "two@example.com"),
+			});
+			const firstAgain = await probe({
+				id_token: idToken("user_0001", "renamed@example.com"),
+			});
+
+			expect(second.account.id).not.toBe(first.account.id);
+			expect(firstAgain.account.id).toBe(first.account.id);
+		});
+
+		test("still connects when the id_token carries no email", async () => {
+			const identity = await probe({ id_token: idToken("user_0001") });
+
+			expect(identity.account).toEqual({ id: "user_0001", label: null });
+		});
+
+		test("fails the connect when the token response has no id_token", async () => {
+			await expect(probe({})).rejects.toThrow(
+				"returned nothing at $.id_token_claims.sub",
+			);
+		});
+	});
+
+	describe("clerk_mcp", () => {
+		const PERSON = "user_exampleperson";
+		const WORKSPACE_A = "org_exampleworkspacea";
+		const WORKSPACE_B = "org_exampleworkspaceb";
+
+		const whoami = (
+			workspaceId: string,
+			more: Record<string, unknown> = {},
+		): Record<string, unknown> => ({
+			user_id: PERSON,
+			workspace_id: workspaceId,
+			oauth_client_id:
+				"https://api.test/api/connectors/clerk_mcp/client-metadata",
+			scopes: ["user:org:read"],
+			...more,
+		});
+
+		const respondWhoami = (structuredContent: Record<string, unknown>) => {
+			const calls: {
+				url: string;
+				method?: string;
+				auth: string | null;
+				params?: { name?: string; arguments?: unknown };
+			}[] = [];
+			globalThis.fetch = (async (url: string, init: RequestInit) => {
+				const body = JSON.parse(String(init.body)) as {
+					id?: number;
+					method?: string;
+					params?: { name?: string; arguments?: unknown };
+				};
+				calls.push({
+					url,
+					method: body.method,
+					auth: new Headers(init.headers).get("Authorization"),
+					params: body.params,
+				});
+				if (body.id === undefined) return new Response(null, { status: 202 });
+				const result =
+					body.method === "tools/call"
+						? {
+								structuredContent,
+								content: [{ type: "text", text: "Signed in to Clerk." }],
+							}
+						: { protocolVersion: "2025-06-18" };
+				return new Response(
+					`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: body.id, result })}\n\n`,
+					{ status: 200, headers: { "Content-Type": "text/event-stream" } },
+				);
+			}) as unknown as typeof fetch;
+			return calls;
+		};
+
+		const probe = (tokenResponse: Record<string, unknown> = {}) =>
+			probeIdentity(
+				"clerk_mcp",
+				connectorMethod(requireConnector("clerk_mcp")),
+				"clerk-test",
+				undefined,
+				{ access_token: "clerk-test", ...tokenResponse },
+			);
+
+		const idToken = fakeJwt({
+			iss: "https://clerk.clerk.com",
+			sub: PERSON,
+			org_id: WORKSPACE_A,
+			email: "user@example.test",
+		});
+
+		test("names the workspace from whoami and the person from the id_token", async () => {
+			const calls = respondWhoami(whoami(WORKSPACE_A));
+
+			const identity = await probe({ id_token: idToken });
+
+			expect(calls[2]).toEqual({
+				url: "https://mcp.clerk.com/mcp",
+				method: "tools/call",
+				auth: "Bearer clerk-test",
+				params: { name: "whoami", arguments: {} },
+			});
+			expect(identity).toEqual({
+				account: { id: WORKSPACE_A, label: WORKSPACE_A },
+				user: { id: PERSON, label: "user@example.test" },
+			});
+		});
+
+		test("a grant for several workspaces is keyed on the default one", async () => {
+			respondWhoami(
+				whoami(WORKSPACE_B, {
+					workspaces: [
+						{ id: WORKSPACE_A, name: "Workspace A", default: false },
+						{ id: WORKSPACE_B, name: "Workspace B", default: true },
+					],
+				}),
+			);
+
+			expect((await probe({ id_token: idToken })).account.id).toBe(WORKSPACE_B);
+		});
+
+		test("still connects without an id_token or a user id", async () => {
+			respondWhoami(whoami(WORKSPACE_A, { user_id: null }));
+
+			expect(await probe()).toEqual({
+				account: { id: WORKSPACE_A, label: WORKSPACE_A },
+				user: null,
+			});
+		});
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",
@@ -2957,6 +3305,21 @@ describe("authorizeUrl for a dynamic client", () => {
 				grant_types_supported: ["authorization_code", "refresh_token"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.amplitude.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.amplitude.com/mcp",
+				authorization_servers: ["https://mcp.amplitude.com"],
+				scopes_supported: ["all:read", "all:write"],
+			},
+			"https://mcp.amplitude.com/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.amplitude.com",
+				authorization_endpoint: "https://mcp.amplitude.com/authorize",
+				token_endpoint: "https://mcp.amplitude.com/token",
+				registration_endpoint: "https://mcp.amplitude.com/register",
+				token_endpoint_auth_methods_supported: ["client_secret_post", "none"],
+				code_challenge_methods_supported: ["S256"],
+				scopes_supported: ["all:read", "all:write", "offline_access"],
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.resend.com/.well-known/oauth-protected-resource": {
 				resource: "https://mcp.resend.com",
 				authorization_servers: ["https://api.resend.com"],
@@ -2981,10 +3344,67 @@ describe("authorizeUrl for a dynamic client", () => {
 				code_challenge_methods_supported: ["S256"],
 				client_id_metadata_document_supported: true,
 			},
+			"https://mcp.postman.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.postman.com/mcp",
+				authorization_servers: ["https://mcp.postman.com"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://mcp.postman.com/.well-known/oauth-authorization-server": {
+				issuer: "https://mcp.postman.com",
+				authorization_endpoint: "https://mcp.postman.com/authorize",
+				token_endpoint: "https://mcp.postman.com/token",
+				registration_endpoint: "https://mcp.postman.com/register",
+				grant_types_supported: [
+					"authorization_code",
+					"refresh_token",
+					"urn:ietf:params:oauth:grant-type:jwt-bearer",
+				],
+				token_endpoint_auth_methods_supported: [
+					"none",
+					"client_secret_basic",
+					"client_secret_post",
+				],
+				code_challenge_methods_supported: ["S256"],
+				client_id_metadata_document_supported: true,
+			},
+			"https://mcp.clerk.com/.well-known/oauth-protected-resource/mcp": {
+				resource: "https://mcp.clerk.com/mcp",
+				authorization_servers: ["https://clerk.clerk.com"],
+			},
+			"https://clerk.clerk.com/.well-known/oauth-authorization-server": {
+				issuer: "https://clerk.clerk.com",
+				authorization_endpoint: "https://clerk.clerk.com/oauth/authorize",
+				token_endpoint: "https://clerk.clerk.com/oauth/token",
+				registration_endpoint: "https://clerk.clerk.com/oauth/register",
+				code_challenge_methods_supported: ["S256"],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
+			},
 			"https://mcp.monday.com/.well-known/oauth-protected-resource/mcp": {
 				resource: "https://mcp.monday.com/mcp",
 				authorization_servers: ["https://auth.monday.com/mcp"],
 				bearer_methods_supported: ["header"],
+			},
+			"https://mcp.railway.com/.well-known/oauth-protected-resource": {
+				resource: "https://mcp.railway.com",
+				authorization_servers: ["https://backboard.railway.com"],
+				scopes_supported: ["workspace:member", "support:read", "support:write"],
+				bearer_methods_supported: ["header"],
+			},
+			"https://backboard.railway.com/.well-known/oauth-authorization-server": {
+				issuer: "https://backboard.railway.com",
+				authorization_endpoint: "https://backboard.railway.com/oauth/auth",
+				token_endpoint: "https://backboard.railway.com/oauth/token",
+				registration_endpoint: "https://backboard.railway.com/oauth/register",
+				grant_types_supported: ["authorization_code", "refresh_token"],
+				token_endpoint_auth_methods_supported: [
+					"client_secret_basic",
+					"client_secret_post",
+					"none",
+				],
+				code_challenge_methods_supported: ["S256"],
+				authorization_response_iss_parameter_supported: true,
+				client_id_metadata_document_supported: true,
 			},
 			"https://auth.monday.com/.well-known/oauth-authorization-server/mcp": {
 				issuer: "https://auth.monday.com/mcp",
@@ -3091,6 +3511,24 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("scope")).toBe("full_access");
 	});
 
+	test("amplitude_mcp uses the metadata document and asks for read, write and offline access", async () => {
+		const url = await authorize("amplitude_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.amplitude.com/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/amplitude_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.amplitude.com/mcp",
+		);
+		expect(url.searchParams.get("scope")).toBe(
+			"all:read all:write offline_access",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
 	test("apollo_mcp asks for scopes Apollo lists, and none that the plugin leaves out", async () => {
 		const url = await authorize("apollo_mcp");
 
@@ -3134,6 +3572,38 @@ describe("authorizeUrl for a dynamic client", () => {
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 
+	test("postman_mcp uses the metadata document and asks for no scope", async () => {
+		const url = await authorize("postman_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://mcp.postman.com/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/postman_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe(
+			"https://mcp.postman.com/mcp",
+		);
+		expect(url.searchParams.has("scope")).toBe(false);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("clerk_mcp uses the metadata document and leaves out email and support ticket scopes", async () => {
+		const url = await authorize("clerk_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://clerk.clerk.com/oauth/authorize",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/clerk_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.clerk.com/mcp");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid email offline_access user:org:read applications:read applications:manage application_logs:read users:read users:manage organizations:read application_domains:read application_domains:manage",
+		);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
 	test("monday_mcp uses the MCP issuer under /mcp and asks for no scope", async () => {
 		const url = await authorize("monday_mcp");
 
@@ -3145,6 +3615,23 @@ describe("authorizeUrl for a dynamic client", () => {
 		);
 		expect(url.searchParams.get("resource")).toBe("https://mcp.monday.com/mcp");
 		expect(url.searchParams.has("scope")).toBe(false);
+		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	});
+
+	test("railway_mcp asks for offline_access with the consent prompt Railway needs to issue a refresh token", async () => {
+		const url = await authorize("railway_mcp");
+
+		expect(`${url.origin}${url.pathname}`).toBe(
+			"https://backboard.railway.com/oauth/auth",
+		);
+		expect(url.searchParams.get("client_id")).toBe(
+			"https://api.test/api/connectors/railway_mcp/client-metadata",
+		);
+		expect(url.searchParams.get("resource")).toBe("https://mcp.railway.com");
+		expect(url.searchParams.get("scope")).toBe(
+			"openid email profile offline_access workspace:member",
+		);
+		expect(url.searchParams.get("prompt")).toBe("consent");
 		expect(url.searchParams.get("code_challenge_method")).toBe("S256");
 	});
 });

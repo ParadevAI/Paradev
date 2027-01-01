@@ -1,0 +1,21 @@
+---
+title: Neon
+seoTitle: Neon Plugin
+description: "Work with Neon Postgres from your coding agent: inspect projects and branches, read schemas, create branches, and run SQL through Neon's MCP server."
+---
+
+Work with your Neon Postgres: inspect projects and branches, read schemas, create branches, and run SQL.
+
+## MCP Server
+
+Tools come from Neon's own MCP server at `https://mcp.neon.tech/mcp`. Paradev proxies each call and adds your credentials. Neon decides which tools the server offers. See [Neon's MCP docs](https://neon.com/docs/ai/neon-mcp-server) for the current list.
+
+The tools can change real databases. Read Neon's [security guidance](https://neon.com/docs/ai/neon-mcp-server#mcp-security-guidance) before you connect production.
+
+## Authentication
+
+| Method | Details |
+|:-------|:--------|
+| OAuth 2.0 | You sign in to Neon in your browser and approve access. Neon's approval page can limit the connection, for example to read-only access or to one project. See [Access control](https://neon.com/docs/ai/neon-mcp-server#access-control). Neon reads Paradev's client details from a URL Paradev publishes, so there is no app to set up first. |
+
+Connect from the plugin's page in **Plugins**. Paradev keeps the credentials. The agent and your machine never see them.

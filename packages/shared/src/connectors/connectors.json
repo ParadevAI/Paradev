@@ -2190,6 +2190,52 @@
 				}
 			]
 		},
+		"clerk_mcp": {
+			"displayName": "Clerk",
+			"icon": "clerk",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.clerk.com/mcp",
+					"scopes": [
+						"openid",
+						"email",
+						"offline_access",
+						"user:org:read",
+						"applications:read",
+						"applications:manage",
+						"application_logs:read",
+						"users:read",
+						"users:manage",
+						"organizations:read",
+						"application_domains:read",
+						"application_domains:manage"
+					],
+					"identity": {
+						"mcp": "https://mcp.clerk.com/mcp",
+						"tool": "whoami",
+						"arguments": {},
+						"account": {
+							"id": "$.workspace_id",
+							"label": "$.workspace_id"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"webflow_mcp": {
 			"displayName": "Webflow",
 			"icon": "webflow",
@@ -2218,6 +2264,71 @@
 						"user": {
 							"id": "$.result.workspaces[0].id",
 							"label": "$.result.workspaces[0].name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"postman_mcp": {
+			"displayName": "Postman",
+			"icon": "postman",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.postman.com/mcp",
+					"scopes": [],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "Postman API key",
+							"description": "In Postman, open Settings → Account settings → API keys → Generate API Key. The key can reach everything you can reach in Postman. Postman teams in the EU region are not supported.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"mcp": "https://mcp.postman.com/mcp",
+						"tool": "getAuthenticatedUser",
+						"arguments": {},
+						"account": {
+							"id": "$.user.id",
+							"label": "$.user.teamName"
+						},
+						"user": {
+							"id": "$.user.id",
+							"label": "$.user.email"
 						}
 					},
 					"bind": {
@@ -2329,6 +2440,80 @@
 						"user": {
 							"id": "$.id",
 							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"railway_mcp": {
+			"displayName": "Railway",
+			"icon": "railway",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.railway.com",
+					"scopes": [
+						"openid",
+						"email",
+						"profile",
+						"offline_access",
+						"workspace:member"
+					],
+					"authorization_params": {
+						"prompt": "consent"
+					},
+					"identity": {
+						"account": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						},
+						"user": {
+							"id": "$.id_token_claims.sub",
+							"label": "$.id_token_claims.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"amplitude_mcp": {
+			"displayName": "Amplitude",
+			"icon": "amplitude",
+			"category": "Data & APIs",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.amplitude.com/mcp",
+					"scopes": ["all:read", "all:write", "offline_access"],
+					"identity": {
+						"url": "https://developer-api.amplitude.com/v1/context",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.data.org.id",
+							"label": "$.data.org.name"
+						},
+						"user": {
+							"id": "$.data.principal.login_id",
+							"label": "$.data.principal.login_id"
 						}
 					},
 					"bind": {

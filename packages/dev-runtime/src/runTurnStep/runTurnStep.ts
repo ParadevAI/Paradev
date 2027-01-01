@@ -25,8 +25,10 @@ import {
 	type Model,
 } from "@superset_sh/harness/embed/ai";
 import {
+	BY_MEMBER,
 	connectCardExtension,
 	helperAppsExtension,
+	LENDING_MEMBER,
 	mayHaveRunText,
 	pluginsSearchNoteExtension,
 	replayRule,
@@ -57,6 +59,10 @@ import {
 	REPORT_EVENT_TOOL,
 	reportEventExtension,
 } from "../chatTools/reportEventTool/index.ts";
+import {
+	THREADS_TOOL,
+	threadsExtension,
+} from "../chatTools/threadsTool/index.ts";
 import {
 	TRIGGERS_TOOL,
 	triggersExtension,
@@ -98,6 +104,7 @@ import {
 	helperBash,
 	type SubagentFolders,
 } from "../subagentTools/index.ts";
+import { sentText } from "../threads/index.ts";
 import { endAfterToolRound, stepBudget } from "./utils/stepBudget/index.ts";
 import { StepLoader } from "./utils/stepLoader/index.ts";
 import { type ModelUsage, stepUsage, total } from "./utils/stepUsage/index.ts";
@@ -198,6 +205,8 @@ export interface Steering {
 	unread(): Promise<{ id: string; text: string }[]>;
 	/** Called once the messages are in the session log. */
 	read(ids: string[]): Promise<void>;
+	/** Asked when the turn would end: what it must hear first, or nothing. */
+	beforeEnd?(): Promise<{ id: string; text: string } | null>;
 }
 
 export interface TurnStepResult {
@@ -250,18 +259,30 @@ function appCallNote(session: AgentSession | undefined, call: InterruptedCall) {
 		: mayHaveRunText(call.id);
 }
 
-const CHAT_POSTS = new Set(["reply", "send_update", TRIGGERS_TOOL]);
+const CHAT_POSTS = new Set([
+	"reply",
+	"send_update",
+	TRIGGERS_TOOL,
+	THREADS_TOOL,
+]);
 
 async function chatPostNote(
 	chat: StepChatActions | undefined,
 	call: InterruptedCall,
 ) {
 	if (!chat) return undefined;
+	if (call.name === THREADS_TOOL) {
+		if (!chat.threads) return undefined;
+		const sent = await chat.threads.resume(call.id);
+		return sent
+			? `it went through. ${sentText("Its message is in", sent)}\nDo not send it or start the thread again.`
+			: "it posted no message. Call it again if you still need it.";
+	}
 	const found = await chat.findByToolCall?.(call.id);
 	if (found === undefined) return undefined;
 	if (call.name === TRIGGERS_TOOL)
 		return found
-			? "the change was made, and its card is in the chat. Do not make it again."
+			? "the change was made. Do not make it again, and say so in your reply."
 			: "it changed nothing.";
 	return found
 		? `it was posted (message ${found.messageId}). Do not post it again.`
@@ -436,9 +457,11 @@ export async function runTurnStep(
 
 	const steered = new Set<string>();
 	let logging: string[] = [];
-	const takeSteering = async () => {
-		if (!input.steering) return [];
-		const fresh = (await input.steering.unread()).filter(
+	const takeSteering = async (
+		unread: () => Promise<{ id: string; text: string }[]> = async () =>
+			(await input.steering?.unread()) ?? [],
+	) => {
+		const fresh = (await unread()).filter(
 			(message) => !steered.has(message.id),
 		);
 		for (const message of fresh) {
@@ -447,6 +470,11 @@ export async function runTurnStep(
 		}
 		return fresh.map((message) => message.text);
 	};
+	const takeLast = () =>
+		takeSteering(async () => {
+			const last = await input.steering?.beforeEnd?.();
+			return last ? [last] : [];
+		});
 	const markLogged = async () => {
 		if (logging.length === 0 || logError || !input.steering) return;
 		const ids = logging;
@@ -560,6 +588,8 @@ export async function runTurnStep(
 			: undefined;
 	const deferredTools =
 		input.apps !== undefined || subagents !== undefined || !!input.background;
+	const { identity } = definition.instructions;
+	const servesGroup = identity?.kind === "group" || identity?.kind === "added";
 	const extensions: InlineExtension[] = [
 		...(pdevEmbedResources({
 			host: box,
@@ -588,6 +618,7 @@ export async function runTurnStep(
 					updateExtension(chat),
 					...(chat.reportEvent ? [reportEventExtension(chat.reportEvent)] : []),
 					...(chat.triggers ? [triggersExtension(chat.triggers)] : []),
+					...(chat.threads ? [threadsExtension(chat.threads)] : []),
 					questionExtension(ui.askForm, { waits: false }),
 				]
 			: []),
@@ -609,7 +640,9 @@ export async function runTurnStep(
 					input.apps.extension,
 				]
 			: []),
-		...(input.apps && helper ? [helperAppsExtension()] : []),
+		...(input.apps && helper
+			? [helperAppsExtension(servesGroup ? LENDING_MEMBER : undefined)]
+			: []),
 		...(input.apps && !helper
 			? [
 					connectCardExtension({
@@ -617,12 +650,14 @@ export async function runTurnStep(
 						onAsked: () => {
 							asked = true;
 						},
+						who: servesGroup ? LENDING_MEMBER : undefined,
 					}),
 					switchOnCardExtension({
 						switchOn: personWaiting ? chat?.switchOn : undefined,
 						onAsked: () => {
 							asked = true;
 						},
+						by: servesGroup ? BY_MEMBER : undefined,
 					}),
 					pluginsSearchNoteExtension({
 						devPlugins: new Set(
@@ -630,6 +665,7 @@ export async function runTurnStep(
 								app.plugin ? [app.plugin] : [],
 							),
 						),
+						who: servesGroup ? BY_MEMBER.who : undefined,
 					}),
 				]
 			: []),
@@ -688,6 +724,7 @@ export async function runTurnStep(
 						...(chatSearch ? CHAT_SEARCH_TOOLS : []),
 						...(chat?.reportEvent ? [REPORT_EVENT_TOOL] : []),
 						...(chat?.triggers ? [TRIGGERS_TOOL] : []),
+						...(chat?.threads ? [THREADS_TOOL] : []),
 						...(subagents ? DIRECT_SUBAGENT_TOOLS : []),
 						...(withSkills ? ["load_skill"] : []),
 						...(deferredTools ? ["tool_search"] : []),
@@ -703,13 +740,21 @@ export async function runTurnStep(
 				isAssistant,
 			).length;
 
+		const live = session;
+		const steer = async (take: () => Promise<string[]>) => {
+			const texts = await take();
+			if (texts.length > 0) await live.steer(texts.join("\n\n"));
+			return texts.length > 0;
+		};
+
 		const budget = stepBudget(session.agent, { budgetMs, now });
 		let superseded = false;
 		let capped = false;
 		let limited: string | null = null;
 		const runLimits = input.runLimits;
 		endAfterToolRound(session.agent, async () => {
-			if (logError || asked || waiting.length > 0) return true;
+			if (logError || waiting.length > 0) return true;
+			if (asked && !(await steer(takeLast))) return true;
 			if (runLimits && callsBefore + callsNow() >= runLimits.modelCalls) {
 				limited = `Stopped after ${runLimits.modelCalls} steps`;
 				return true;
@@ -732,16 +777,19 @@ export async function runTurnStep(
 				finishTurn?: (turn: unknown, signal?: AbortSignal) => unknown;
 			};
 			const inner = agent.finishTurn;
-			const live = session;
 			agent.finishTurn = async (done, signal) => {
 				const decision = await inner?.call(agent, done, signal);
 				if ((decision as { action?: string } | undefined)?.action === "end")
 					return decision;
-				const stop = (done as { message?: { stopReason?: string } }).message
-					?.stopReason;
+				const { message, toolResults } = done as {
+					message?: { stopReason?: string };
+					toolResults?: unknown[];
+				};
+				const stop = message?.stopReason;
 				if (stop === "error" || stop === "aborted") return decision;
-				const unread = await takeSteering();
-				if (unread.length > 0) await live.steer(unread.join("\n\n"));
+				const wouldEnd = !toolResults?.length;
+				if (!asked && (await steer(takeSteering))) return decision;
+				if (wouldEnd) await steer(takeLast);
 				return decision;
 			};
 		}

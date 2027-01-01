@@ -87,6 +87,9 @@ msgstr "(немає виводу)"
 msgid "(you)"
 msgstr "(ви)"
 
+msgid "[goal|clear]"
+msgstr "[ціль|clear]"
+
 msgid "[prompt]"
 msgstr "[промпт]"
 
@@ -147,14 +150,6 @@ msgstr "{0, plural, one {# коментар} few {# коментарі} many {# 
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# коміт} few {# коміти} many {# комітів} other {# коміту}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, one {# не вдалося завершити.} few {# не вдалося завершити.} many {# не вдалося завершити.} other {# не вдалося завершити.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, one {Надійшла # подія: {sources}.} few {Надійшло # події: {sources}.} many {Надійшло # подій: {sources}.} other {Надійшло # події: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {Оновлено # наявну тему} few {Оновлено # наявні теми} many {Оновлено # наявних тем} other {Оновлено # наявної теми}}"
@@ -167,6 +162,7 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
@@ -198,10 +194,6 @@ msgstr "{0, plural, one {# мітка} few {# мітки} many {# міток} ot
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логін} few {# логіни} many {# логінів} other {# логіна}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, one {# не потребувала дій.} few {# не потребували дій.} many {# не потребували дій.} other {# не потребували дій.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -271,10 +263,6 @@ msgstr "{0, plural, one {Працює # сеанс} few {Працюють # се
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, one {# ще виконується.} few {# ще виконуються.} many {# ще виконуються.} other {# ще виконуються.}}"
-
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# субагент} few {# субагенти} many {# субагентів} other {# субагента}}"
@@ -330,10 +318,6 @@ msgstr "{0, plural, one {Не вдалося видалити # робочий �
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {Створення # робочого простору...} few {Створення # робочих просторів...} many {Створення # робочих просторів...} other {Створення # робочого простору...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Видалити # архівований робочий простір зараз?} few {Видалити # архівовані робочі простори зараз?} many {Видалити # архівованих робочих просторів зараз?} other {Видалити # архівованого робочого простору зараз?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
@@ -365,10 +349,6 @@ msgstr "{0, plural, one {Diff обрізано — ще # рядок на хос
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {Не вдалося закрити # порт} few {Не вдалося закрити # порти} many {Не вдалося закрити # портів} other {Не вдалося закрити # порту}}"
-
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, one {# оброблено самостійно.} few {# оброблено самостійно.} many {# оброблено самостійно.} other {# оброблено самостійно.}}"
 
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
@@ -415,10 +395,6 @@ msgstr "{0, plural, one {Запустити # робочий простір} few
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {Показати ще # рядок} few {Показати ще # рядки} many {Показати ще # рядків} other {Показати ще # рядка}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, one {Показати всі події (#)} few {Показати всі події (#)} many {Показати всі події (#)} other {Показати всі події (#)}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -535,10 +511,6 @@ msgstr "GitHub App не встановлено в репозиторії {0}"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} не запущено."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} не в мережі"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -1012,6 +984,9 @@ msgstr "{count, plural, one {Злити # пул-реквест?} few {Злит�
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# автоматизацію переміщено до {group}} few {# автоматизації переміщено до {group}} many {# автоматизацій переміщено до {group}} other {# автоматизації переміщено до {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, =1 {Пристрій — {device}. Термін зберігання одного з ваших архівів уже минув. Його папку може бути видалено протягом кількох хвилин.} other {Пристрій — {device}. Кількість ваших архівів, термін зберігання яких минув, — #. Їхні папки може бути видалено протягом кількох хвилин.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {виконано # команду} few {виконано # команди} many {виконано # команд} other {виконано # команди}}"
 
@@ -1099,14 +1074,26 @@ msgstr "{dev} працює…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} · додано тригер: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} · змінено тригер: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} · призупинено тригер: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} · видалено тригер: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} · відновлено тригер: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} почне зараз і нагадає вам у цей час"
 
 msgid "{devName} starts then"
 msgstr "{devName} почне в цей час"
-
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} few {# Dev} many {# Dev} other {# Dev}}"
 
 msgid "{distance} ago"
 msgstr "{distance} тому"
@@ -1119,7 +1106,7 @@ msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
 
 msgid "{failed, plural, one {# failed} other {# failed}}"
-msgstr "{failed, plural, one {# не пройдено} few {# не пройдено} many {# не пройдено} other {# не пройдено}}"
+msgstr "{failed, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
 msgid "{failing} of {total} check failing"
 msgstr "Не пройдено {failing} з {total} перевірки"
@@ -1156,6 +1143,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, one {# оброблено} few {# оброблено} many {# оброблено} other {# оброблено}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# прихований рядок} few {# приховані рядки} many {# прихованих рядків} other {# прихованого рядка}}"
@@ -1270,14 +1260,8 @@ msgstr "{minutes} хв"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} хв {rest} с"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, one {ще #} few {ще #} many {ще #} other {ще #}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваших автоматизацій з помилкою під час останнього запуску: {myFailedCount}"
-
-msgid "{n} from {from}"
-msgstr "{n} з {from}"
 
 msgid "{name} accounts"
 msgstr "Облікові записи {name}"
@@ -1285,8 +1269,8 @@ msgstr "Облікові записи {name}"
 msgid "{name} asks"
 msgstr "{name} запитує"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} належить групі й не використовує нічиїх плагінів."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} належить групі. Увімкніть свій плагін, і всі тут зможуть доручати {name} діяти в ньому від вашого імені."
 
 msgid "{name} can't take messages now."
 msgstr "{name} зараз не може отримувати повідомлення."
@@ -1342,6 +1326,9 @@ msgstr "{name} працює"
 msgid "{name} plugin"
 msgstr "Плагін {name}"
 
+msgid "{name} started this thread"
+msgstr "{name} починає цей тред"
+
 msgid "{name} started working"
 msgstr "{name}: роботу розпочато"
 
@@ -1393,9 +1380,6 @@ msgstr "{offline, plural, one {Не вдалося архівувати # роб
 msgid "{openCount} open"
 msgstr "Відкрито: {openCount}"
 
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, one {# завдання} few {# завдання} many {# завдань} other {# завдання}}"
-
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, one {# відкрита} few {# відкриті} many {# відкритих} other {# відкритої}}"
 
@@ -1410,6 +1394,9 @@ msgstr "{othersCount, plural, one {Також змінено в цьому ро�
 
 msgid "{own} of {total} calls"
 msgstr "{own} з {total} викликів"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# сторінка} few {# сторінки} many {# сторінок} other {# сторінки}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
@@ -1442,14 +1429,17 @@ msgstr "Виконується {pending} з {total} перевірки"
 msgid "{pending} of {total} checks running"
 msgstr "Виконується {pending} з {total} перевірок"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# людина} few {# людини} many {# людей} other {# людини}}"
-
 msgid "{percent} used"
 msgstr "Використано {percent}"
 
 msgid "{period} days"
 msgstr "Днів: {period}"
+
+msgid "{person}'s, for everyone here"
+msgstr "Власник: {person}, для всіх тут"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Власник: {person}, має підключити його знову"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · дата приєднання: {joined}"
@@ -1544,6 +1534,12 @@ msgstr "{restarted, plural, one {Перезапущено # агента.} few {
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, one {# подія виконується} few {# події виконуються} many {# подій виконуються} other {# події виконуються}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# тред виконується} few {# треди виконуються} many {# тредів виконуються} other {# треду виконуються}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Перезапустити # запущеного агента} few {Перезапустити # запущені агенти} many {Перезапустити # запущених агентів} other {Перезапустити # запущеного агента}}"
 
@@ -1620,14 +1616,29 @@ msgstr "{threshold, plural, one {Злито # агентський PR} few {Зл
 msgid "{title} (copy)"
 msgstr "{title} (копія)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, one {Повідомлено вам (#): {toldTitles}.} few {Повідомлено вам (#): {toldTitles}.} many {Повідомлено вам (#): {toldTitles}.} other {Повідомлено вам (#): {toldTitles}.}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} зберігає пам'ять і правила та починає з чистої розмови. Dev може працювати тут, поки виконуються інші треди."
+
+msgid "{title}, needs you"
+msgstr "{title}, чекає на вас"
+
+msgid "{title}, running"
+msgstr "{title}, виконується"
+
+msgid "{title}, unread"
+msgstr "{title}, не прочитано"
+
+msgid "{title}, waiting"
+msgstr "{title}, очікує"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}: перервано"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} ще не налаштовано. Їх можна налаштувати пізніше в Налаштуваннях."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, one {# подія} few {# події} many {# подій} other {# події}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, =1 {Перевірку пройдено} one {Пройдено всі перевірки: #} few {Пройдено всі перевірки: #} many {Пройдено всі перевірки: #} other {Пройдено всі перевірки: #}}"
@@ -1677,11 +1688,17 @@ msgstr "Використано {used} з {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "Використано {used} з {held} (перевитрата {over})"
 
+msgid "{values}, changed"
+msgstr "{values}, змінено"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} ГБ"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} зараз обмежує завантаження. Зачекайте хвилину й спробуйте ще раз."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# очікує} few {# очікують} many {# очікують} other {# очікують}}"
 
 msgid "{waiting} Waiting"
 msgstr "Очікують: {waiting}"
@@ -1692,6 +1709,9 @@ msgstr "Ліміт «{windowLabel}»: використано {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} з {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, one {# виконується} few {# виконуються} many {# виконуються} other {# виконуються}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: хост недоступний"
@@ -1970,6 +1990,12 @@ msgstr "Чат не можна перемкнути на іншого прова
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Чат-інтерфейс для Claude Code, Codex, OpenCode і Pi. Підхоплює ваші сеанси Claude Code."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Чат переміщується до іншого робочого простору…"
+
+msgid "A chat moved to another workspace"
+msgstr "Чат переміщено до іншого робочого простору"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
 
@@ -2084,6 +2110,12 @@ msgstr "Ключ завдань містить від 1 до 5 літер або
 
 msgid "a teammate"
 msgstr "учасник команди"
+
+msgid "A trigger started this thread"
+msgstr "Цей тред почав тригер"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Подія тригера теж може запустити {devName}, і Dev тоді теж діє від вашого імені."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Унікальний ідентифікатор вашої організації (створюється автоматично з назви)"
@@ -2395,9 +2427,6 @@ msgstr "Додайте людей або команди за ім'ям чи ел
 msgid "Add photos or files"
 msgstr "Додати фото або файли"
 
-msgid "Add plugins"
-msgstr "Додати плагіни"
-
 msgid "Add port"
 msgstr "Додати порт"
 
@@ -2471,8 +2500,14 @@ msgstr "Додати до словника"
 msgid "Add to favorites"
 msgstr "Додати до вибраного"
 
+msgid "Add to group"
+msgstr "Додати до групи"
+
 msgid "Add to merge queue"
 msgstr "Додати до черги злиття"
+
+msgid "Add to new group"
+msgstr "Додати до нової групи"
 
 msgid "Add to project"
 msgstr "Додати до проєкту"
@@ -2528,9 +2563,6 @@ msgstr "У {where} додано 1 файл"
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Додаються лише під час запуску з промптом, наприклад, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
-msgid "Added the trigger “{name}”"
-msgstr "Тригер «{name}» додано"
-
 msgid "Added to agent input"
 msgstr "Додано в поле введення агента"
 
@@ -2578,6 +2610,9 @@ msgstr "Через 1 день"
 
 msgid "After 1 hour"
 msgstr "Через 1 годину"
+
+msgid "After 1 minute"
+msgstr "Через 1 хвилину"
 
 msgid "After 3 days"
 msgstr "Через 3 дні"
@@ -2644,6 +2679,9 @@ msgstr "налаштування агента"
 
 msgid "Agent settings"
 msgstr "Налаштування агентів"
+
+msgid "Agent unavailable"
+msgstr "Агент недоступний"
 
 msgid "Agent usage"
 msgstr "Використання агентів"
@@ -3310,6 +3348,9 @@ msgstr "Застосовується до меню «Сторінки» й по�
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Застосовується до URL у терміналах, повідомленнях чату й браузерах завдань."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "Пристрій — {selectedHostName}. Налаштування діє для ваших наявних і майбутніх архівів. Відлік починається в момент архівації робочого простору."
+
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -3506,6 +3547,9 @@ msgstr "Запитайте ШІ про ці рядки…"
 
 msgid "Ask the AI…"
 msgstr "Запитайте ШІ…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Попросіть власника заархівувати цей робочий простір."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Попросіть власника робочого простору керувати цим підключенням."
@@ -3725,8 +3769,14 @@ msgstr "Автоматизуйте завдання"
 msgid "Automate workspace setup for {projectName}"
 msgstr "Автоматизуйте налаштування робочих просторів для {projectName}"
 
+msgid "Automatic deletion skipped"
+msgstr "Автоматичне видалення пропущено"
+
 msgid "Automatic installation requires macOS."
 msgstr "Для автоматичного встановлення потрібна macOS."
+
+msgid "Automatically delete my archives"
+msgstr "Автоматично видаляти мої архіви"
 
 msgid "Automation"
 msgstr "Автоматизація"
@@ -3867,9 +3917,6 @@ msgstr "Назад до сторінок"
 msgid "Back to the leaderboard"
 msgstr "Назад до таблиці лідерів"
 
-msgid "Back to triggers"
-msgstr "Назад до тригерів"
-
 msgid "Backed by"
 msgstr "Нас підтримують"
 
@@ -3899,6 +3946,9 @@ msgstr "Вбудовуємо стиль чипа в tooltip.tsx"
 
 msgid "Bar"
 msgstr "Смужка"
+
+msgid "Base branch"
+msgstr "Базова гілка"
 
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Базова папка для нових робочих просторів із worktree на цьому хості."
@@ -3962,6 +4012,9 @@ msgstr "Питання щодо оплати?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не дозволила запустити хмарний робочий простір: тариф не містить хмарних робочих просторів, або організація використала все хмарне використання за цей період. Перегляньте Налаштування, Оплата або запустіть автоматизацію на пристрої."
+
+msgid "Billing restriction"
+msgstr "Обмеження оплати"
 
 msgid "Binary"
 msgstr "Двійковий"
@@ -4380,8 +4433,14 @@ msgstr "Можеш уніфікувати підказки в усьому за�
 msgid "can’t check"
 msgstr "не вдається перевірити"
 
+msgid "Can’t check"
+msgstr "Не вдається перевірити"
+
 msgid "Can’t check {hostName}"
 msgstr "Не вдається перевірити {hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Не вдається перевірити хост цього робочого простору"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Не можна згорнути розділ поточного робочого простору"
@@ -4421,6 +4480,9 @@ msgstr "Скасувати"
 
 msgid "Cancel download"
 msgstr "Скасувати завантаження"
+
+msgid "Cancel edit"
+msgstr "Скасувати редагування"
 
 msgid "Cancel edits"
 msgstr "Скасувати зміни"
@@ -4520,6 +4582,9 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
+msgid "Change automatic deletion to {duration}?"
+msgstr "Установити час до автоматичного видалення на {duration}?"
+
 msgid "Change avatar"
 msgstr "Змінити аватар"
 
@@ -4595,9 +4660,6 @@ msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Змінено конфігурацію середовища"
 
-msgid "Changed the trigger “{name}”"
-msgstr "Тригер «{name}» змінено"
-
 msgid "Changelog"
 msgstr "Журнал змін"
 
@@ -4623,9 +4685,6 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Зміна конфігурації середовища"
 
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Зміна цього налаштування також впливає на вже архівовані робочі простори. Якщо вибрати «Одразу», ви матимете 1 хвилину на скасування. Під час видалення зберігаються гілка та незакомічені зміни."
-
 msgid "Changing to {label}…"
 msgstr "Перехід на {label}…"
 
@@ -4646,9 +4705,6 @@ msgstr "Чат (непрочитаних: {unreadChats})"
 
 msgid "Chat closed"
 msgstr "Чат закрито"
-
-msgid "Chat details"
-msgstr "Відомості про чат"
 
 msgid "Chat history"
 msgstr "Історія чату"
@@ -4945,12 +5001,22 @@ msgstr "Claude тепер працює в робочому просторі comp
 msgid "Clean up stale TODOs…"
 msgstr "Прибери застарілі TODO…"
 
+msgid "Cleanup failed"
+msgstr "Помилка очищення"
+
+msgid "Cleanup pending"
+msgstr "Очікування очищення"
+
 msgid "Clear"
 msgstr "Очистити"
 
 msgctxt "Liquid Glass style"
 msgid "Clear"
 msgstr "Прозорий"
+
+msgctxt "remove the goal"
+msgid "Clear"
+msgstr "Прибрати"
 
 msgid "Clear all"
 msgstr "Очистити все"
@@ -4981,6 +5047,9 @@ msgstr "Очистити список"
 
 msgid "Clear notice preview"
 msgstr "Очистити попередній перегляд сповіщення"
+
+msgid "Clear queued messages?"
+msgstr "Очистити повідомлення в черзі?"
 
 msgid "Clear search"
 msgstr "Очистити пошук"
@@ -5277,14 +5346,29 @@ msgstr "Хмарні середовища не входять у ваш тари
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу підключіть їх; це потрібно зробити лише один раз."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Хмарні середовища клонують ваші репозиторії з GitHub. Спершу встановіть GitHub App Paradev; це потрібно зробити лише один раз."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Хмарні ГБ-години на місце щомісяця"
 
 msgid "Cloud is already set up."
 msgstr "Хмару вже налаштовано."
 
+msgid "Cloud not ready"
+msgstr "Хмара не готова"
+
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
+
+msgid "Cloud settings"
+msgstr "Налаштування хмари"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Налаштування хмари: гілка {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Налаштування хмари: гілка {branch}, розмір {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
@@ -6326,6 +6410,9 @@ msgstr "Не вдалося змінити, хто отримує цей пла�
 msgid "Could not change who has access"
 msgstr "Не вдалося змінити, хто має доступ"
 
+msgid "Could not check who has access"
+msgstr "Не вдалося перевірити, хто має доступ"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не вдалося перевірити ваш тариф. Перевірте з'єднання та спробуйте ще раз."
 
@@ -6337,6 +6424,9 @@ msgstr "Не вдалося закрити сеанс"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "Не вдалося підключити {plugin}. Спробуйте ще раз."
+
+msgid "Could not connect GitHub"
+msgstr "Не вдалося підключити GitHub"
 
 msgid "Could not copy the link"
 msgstr "Не вдалося скопіювати посилання"
@@ -6370,6 +6460,9 @@ msgstr "Не вдалося видалити цю сторінку"
 
 msgid "Could not disable plugin"
 msgstr "Не вдалося вимкнути плагін"
+
+msgid "Could not disconnect GitHub"
+msgstr "Не вдалося від'єднати GitHub"
 
 msgid "Could not download {names}."
 msgstr "Не вдалося завантажити: {names}."
@@ -6405,6 +6498,12 @@ msgstr "Не вдалося завантажити ключі API."
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
+msgid "Could not load branches"
+msgstr "Не вдалося завантажити гілки"
+
+msgid "Could not load chats from {failedAgents}."
+msgstr "Не вдалося завантажити чати: {failedAgents}."
+
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
 
@@ -6416,6 +6515,9 @@ msgstr "Не вдалося завантажити зображення"
 
 msgid "Could not load invitations."
 msgstr "Не вдалося завантажити запрошення."
+
+msgid "Could not load machine sizes"
+msgstr "Не вдалося завантажити розміри машини"
 
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
@@ -6432,11 +6534,26 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
 
+msgid "Could not load projects"
+msgstr "Не вдалося завантажити проєкти"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Не вдалося завантажити репозиторії з GitHub."
+
 msgid "Could not load repositories."
 msgstr "Не вдалося завантажити репозиторії."
 
 msgid "Could not load teams."
 msgstr "Не вдалося завантажити команди."
+
+msgid "Could not load the changes."
+msgstr "Не вдалося завантажити зміни."
+
+msgid "Could not load the pull requests."
+msgstr "Не вдалося завантажити пул-реквести."
+
+msgid "Could not load the sessions"
+msgstr "Не вдалося завантажити сеанси"
 
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
@@ -6446,6 +6563,9 @@ msgstr "Не вдалося завантажити цей файл."
 
 msgid "Could not load this pull request."
 msgstr "Не вдалося завантажити цей пул-реквест."
+
+msgid "Could not load workspaces"
+msgstr "Не вдалося завантажити робочі простори"
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."
@@ -6498,8 +6618,8 @@ msgstr "Не вдалося зв'язатися з хостом, щоб поча
 msgid "Could not reach the provider. Try again."
 msgstr "Не вдалося зв'язатися з провайдером. Спробуйте ще раз."
 
-msgid "Could not reach the server."
-msgstr "Не вдалося зв'язатися із сервером."
+msgid "Could not reach the server. Check your connection."
+msgstr "Не вдалося зв'язатися із сервером. Перевірте з'єднання."
 
 msgid "Could not reach the workspace host"
 msgstr "Не вдалося зв'язатися з хостом робочого простору"
@@ -6527,6 +6647,9 @@ msgstr "Не вдалося зберегти хмарний робочий пр�
 
 msgid "Could not record environment"
 msgstr "Не вдалося зберегти середовище"
+
+msgid "Could not refresh this pull request."
+msgstr "Не вдалося оновити цей пул-реквест."
 
 msgid "Could not reinstall {name}"
 msgstr "Не вдалося перевстановити {name}"
@@ -6673,12 +6796,18 @@ msgstr "Не вдалося створити гілку розмови"
 msgid "Couldn't cancel the move"
 msgstr "Не вдалося скасувати перенесення"
 
+msgid "Couldn't change machine size"
+msgstr "Не вдалося змінити розмір машини"
+
 msgid "Couldn't change the group color"
 msgstr "Не вдалося змінити колір групи"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Не вдалося змінити розмір машини: {0}"
+
+msgid "Couldn't change the plugin"
+msgstr "Не вдалося змінити плагін"
 
 msgid "Couldn't change the trigger"
 msgstr "Не вдалося змінити тригер"
@@ -6808,6 +6937,9 @@ msgstr "Не вдалося завантажити середовища. Пов�
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Не вдалося завантажити. Перевірте з'єднання та спробуйте ще раз."
 
+msgid "Couldn't load more threads."
+msgstr "Не вдалося завантажити інші треди."
+
 msgid "Couldn't load pages"
 msgstr "Не вдалося завантажити сторінки"
 
@@ -6817,11 +6949,23 @@ msgstr "Не вдалося завантажити коментарі рев'ю"
 msgid "Couldn't load runs"
 msgstr "Не вдалося завантажити запуски"
 
+msgid "Couldn't load the conversation."
+msgstr "Не вдалося завантажити розмову."
+
 msgid "Couldn't load the Devs."
 msgstr "Не вдалося завантажити список Dev."
 
 msgid "Couldn't load the events."
 msgstr "Не вдалося завантажити події."
+
+msgid "Couldn't load the instructions."
+msgstr "Не вдалося завантажити інструкції."
+
+msgid "Couldn't load the plugins."
+msgstr "Не вдалося завантажити плагіни."
+
+msgid "Couldn't load the thread."
+msgstr "Не вдалося завантажити тред."
 
 msgid "Couldn't load the triggers."
 msgstr "Не вдалося завантажити тригери."
@@ -6901,6 +7045,9 @@ msgstr "Не вдалося опублікувати відповідь"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Не вдалося опублікувати дані про використання в рейтингу. Ми автоматично повторимо спробу."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Не вдалося перевести робочий простір у режим сну"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "Не вдалося під’єднатися до {vendor}. Перевірте підключення до інтернету й спробуйте ще раз."
 
@@ -6948,6 +7095,9 @@ msgstr "Не вдалося перезапустити службу хоста"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Не вдалося перезапустити робочий простір: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Не вдалося перезапустити робочий простір"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Не вдалося відновити «{projectName}»"
@@ -7071,6 +7221,9 @@ msgstr "Не вдалося оновити налаштування «Чат»"
 
 msgid "Couldn't update the follow-up setting"
 msgstr "Не вдалося оновити налаштування подальших повідомлень"
+
+msgid "Couldn't update the goal"
+msgstr "Не вдалося оновити ціль"
 
 msgid "Couldn't update the queue"
 msgstr "Не вдалося оновити чергу"
@@ -7693,12 +7846,6 @@ msgstr "Усе одно видалити"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Усе одно видалити» повністю пропустить скрипт очищення."
 
-msgid "Delete archived workspaces"
-msgstr "Видаляти архівовані робочі простори"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Видаляти архівовані робочі простори на цьому пристрої"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "Видалити команду {0}"
@@ -7733,6 +7880,9 @@ msgstr "Видалити зображення"
 
 msgid "Delete message"
 msgstr "Видалити повідомлення"
+
+msgid "Delete mine…"
+msgstr "Видалити мої…"
 
 msgid "Delete organization"
 msgstr "Видалити організацію"
@@ -8050,6 +8200,12 @@ msgstr "Розробники"
 msgid "Development build"
 msgstr "Збірка для розробки"
 
+msgid "Device offline"
+msgstr "Пристрій не в мережі"
+
+msgid "Device timeout"
+msgstr "Час очікування пристрою вичерпано"
+
 msgid "Device: {selectedLabel}"
 msgstr "Пристрій: {selectedLabel}"
 
@@ -8353,11 +8509,19 @@ msgstr "готово"
 msgid "Done"
 msgstr "Готово"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Готово"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Готово"
 
 msgctxt "task status"
+msgid "Done"
+msgstr "Готово"
+
+msgctxt "threads"
 msgid "Done"
 msgstr "Готово"
 
@@ -8887,6 +9051,9 @@ msgstr "Середовище не знайдено"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Налаштування середовища, нестабільні тести та морока з обліковими даними, нудні причини збоїв, що зривали автономні запуски у 2025-му, здебільшого усунено інженерними засобами, а не моделлю."
 
+msgid "Environment unavailable"
+msgstr "Середовище недоступне"
+
 msgid "Environment Variables"
 msgstr "Змінні середовища"
 
@@ -8920,11 +9087,8 @@ msgstr "Журнал подій"
 msgid "Event triggered"
 msgstr "За подією"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Події отримує {onlyDevName}. Вам прийде повідомлення, лише коли потрібна людина."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Події отримує Dev, якому належить тригер."
+msgid "Events"
+msgstr "Події"
 
 msgid "Every {day}"
 msgstr "Щотижня: {day}"
@@ -8980,6 +9144,15 @@ msgstr "Усі"
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Усі сперечаються, чи це узагальнюється. Саме ця суперечка свідчить, що рівня досягнуто."
 
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Цей тред бачать усі в групі. Згадайте Dev, щоб запитати його. Він може працювати тут, поки виконуються інші треди."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Усі в цій групі зможуть доручати {devName} діяти від вашого імені в {appName}: читати те, що бачите там ви, і вносити зміни від вашого імені. Ви або власник групи можете вимкнути це тут."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Усі в цій групі зможуть доручати {devName} діяти від вашого імені в Paradev: на ваших комп’ютерах, у ваших проєктах і за ваш рахунок. Ви або власник групи можете вимкнути це тут."
+
 msgid "Everyone in this organization uses this account."
 msgstr "Усі в цій організації використовують цей обліковий запис."
 
@@ -9018,6 +9191,9 @@ msgstr "Усе з Ultra, а також індивідуальні хмарні �
 
 msgid "Everything moved."
 msgstr "Усе переміщено."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "Усе, що в ньому працює, зупиниться. Файли й незакомічені зміни збережуться. Він прокинеться, коли ви його відкриєте."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "Усе, що ми збудували поверх примітивів — власні компоненти Paradev, а також"
@@ -10001,6 +10177,9 @@ msgstr "Посилання на папки"
 msgid "Folder view"
 msgstr "Перегляд папок"
 
+msgid "Folders can't be opened here."
+msgstr "Папки не можна відкрити тут."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки, що потрапляють у нові worktree, по одній у рядку, відносно кореня репозиторію. Файли в корені включаються завжди. Якщо поле порожнє, буде включено все."
 
@@ -10203,6 +10382,9 @@ msgstr "Поширені<0/>запитання"
 msgid "From"
 msgstr "Звідки"
 
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "Від {baseBranch}: що ви хочете зробити?"
+
 msgid "from {parentName}"
 msgstr "від {parentName}"
 
@@ -10389,11 +10571,17 @@ msgstr "Git і worktree"
 msgid "Git author name"
 msgstr "Ім'я автора Git"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Гілки Git зберігаються. Файли, які Git ігнорує, буде втрачено."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git не може працювати в цьому розташуванні. Виберіть інше розташування й спробуйте ще раз."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Git не працюватиме, доки ви не приймете ліцензію Xcode. Виконайте sudo xcodebuild -license у Терміналі, а потім спробуйте ще раз."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git не може зберегти вкладений репозиторій або підмодуль разом із рештою вмісту цього робочого простору."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git ще не встановлено на цьому Mac. Установіть Command Line Tools від Apple, а потім спробуйте ще раз."
@@ -10541,6 +10729,21 @@ msgstr "Перейти до налаштувань інтеграції Slack"
 
 msgid "Go to workspace"
 msgstr "Перейти до робочого простору"
+
+msgid "Goal"
+msgstr "Ціль"
+
+msgid "Goal blocked"
+msgstr "Ціль заблоковано"
+
+msgid "Goal complete"
+msgstr "Ціль досягнуто"
+
+msgid "Goal limit reached"
+msgstr "Досягнуто ліміту цілі"
+
+msgid "Goal paused"
+msgstr "Ціль призупинено"
 
 msgid "Google did not grant lasting access. Remove Paradev from your Google account's third-party access and try again."
 msgstr "Google не надав постійного доступу. Видаліть Paradev зі списку сторонніх застосунків із доступом у своєму обліковому записі Google і спробуйте ще раз."
@@ -10717,9 +10920,6 @@ msgstr "Приховати подробиці"
 
 msgid "Hide emails"
 msgstr "Приховати адреси електронної пошти"
-
-msgid "Hide events"
-msgstr "Сховати події"
 
 msgid "Hide file tree"
 msgstr "Приховати дерево файлів"
@@ -11086,10 +11286,6 @@ msgstr "Попередній перегляд зображення {0}. Масш
 
 msgid "Images"
 msgstr "Зображення"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Одразу"
 
 msgid "Impersonates someone"
 msgstr "Видає себе за іншу особу"
@@ -11895,6 +12091,9 @@ msgstr "Чекати далі"
 msgid "Keep working"
 msgstr "Продовжити роботу"
 
+msgid "Keep working until a goal is met"
+msgstr "Працювати, доки цілі не буде досягнуто"
+
 msgid "Kept the new file because it changed after it was created"
 msgstr "Новий файл збережено, він змінився після створення"
 
@@ -12181,6 +12380,9 @@ msgstr "менш ніж хвилину тому"
 
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Дозволити агенту використовувати сеанси сайтів, у які ви ввійшли через {browserName}?"
+
+msgid "Let everyone here use your {appName}?"
+msgstr "Дозволити всім тут використовувати ваш {appName}?"
 
 msgid "Let it act in Paradev as you"
 msgstr "Дозволити йому діяти в Paradev від вашого імені"
@@ -12569,9 +12771,6 @@ msgstr "завантажити налаштування агента"
 msgid "Load diff"
 msgstr "Завантажити diff"
 
-msgid "Load earlier messages"
-msgstr "Завантажити попередні повідомлення"
-
 msgid "Load more"
 msgstr "Завантажити ще"
 
@@ -12665,6 +12864,9 @@ msgstr "Завантаження рев'ю..."
 msgid "Loading terminal scripts..."
 msgstr "Завантаження скриптів термінала..."
 
+msgid "Loading the conversation"
+msgstr "Завантаження розмови"
+
 msgid "Loading usage history…"
 msgstr "Завантаження історії використання…"
 
@@ -12686,6 +12888,9 @@ msgstr "Локальні облікові записи працюють лише
 
 msgid "Local and cloud"
 msgstr "Локально й у хмарі"
+
+msgid "Local commits"
+msgstr "Локальні коміти"
 
 msgid "Local Device"
 msgstr "Локальний пристрій"
@@ -12788,6 +12993,9 @@ msgstr "Низький"
 msgid "Low severity"
 msgstr "Низький рівень серйозності"
 
+msgid "Machine"
+msgstr "Машина"
+
 msgid "Machine resources"
 msgstr "Ресурси машини"
 
@@ -12856,9 +13064,6 @@ msgstr "Керувати акаунтами в Налаштування → Аг
 
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
-
-msgid "Manage connected accounts"
-msgstr "Керувати підключеними обліковими записами"
 
 msgid "Manage environment"
 msgstr "Керувати середовищем"
@@ -13143,6 +13348,12 @@ msgstr "Злиття…"
 msgid "Mesh Gradient"
 msgstr "Сітчастий градієнт"
 
+msgid "Message {devName} about this task"
+msgstr "Повідомлення для {devName} про це завдання"
+
+msgid "Message {devName} in this thread"
+msgstr "Повідомлення для {devName} в цьому треді"
+
 msgid "Message {name}…"
 msgstr "Повідомлення для {name}…"
 
@@ -13160,6 +13371,12 @@ msgstr "Повідомлення в каналі"
 
 msgid "Message not found"
 msgstr "Повідомлення не знайдено"
+
+msgid "Message this thread"
+msgstr "Повідомлення в цьому треді"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Повідомлення в цьому треді або запитайте @{askedName}"
 
 msgid "Message..."
 msgstr "Повідомлення..."
@@ -13427,6 +13644,9 @@ msgstr "Перемістити"
 msgid "Move to {companyName} in minutes."
 msgstr "Перейдіть на {companyName} за кілька хвилин."
 
+msgid "Move to another machine"
+msgstr "Перемістити на іншу машину"
+
 msgid "Move to background"
 msgstr "Перевести у фоновий режим"
 
@@ -13469,6 +13689,10 @@ msgstr "Повернув до «До виконання»"
 msgid "Moving {name} to {destination}"
 msgstr "Переміщення {name}: {destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Переміщення сеансу чату"
+
 msgid "Moving its terminals…"
 msgstr "Перенесення терміналів…"
 
@@ -13477,6 +13701,10 @@ msgstr "Перенесення цього чату сюди"
 
 msgid "Moving this workspace…"
 msgstr "Цей робочий простір переміщується…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Переміщення робочого простору"
 
 msgid "Multi-select"
 msgstr "Множинний вибір"
@@ -13610,12 +13838,22 @@ msgstr "потрібне оновлення"
 msgid "Needs update"
 msgstr "Потрібне оновлення"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "чекає на вас"
+
+msgid "Needs you"
+msgstr "Чекає на вас"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Чекає на вас"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "Вкладений репозиторій"
 
 msgid "Network"
 msgstr "Мережа"
@@ -13703,9 +13941,6 @@ msgstr "Нова папка..."
 msgid "New group"
 msgstr "Нова група"
 
-msgid "New group from workspace"
-msgstr "Нова група з робочого простору"
-
 msgid "New group name…"
 msgstr "Назва нової групи…"
 
@@ -13771,6 +14006,15 @@ msgstr "Новий термінал"
 
 msgid "New Terminal"
 msgstr "Новий термінал"
+
+msgid "New thread"
+msgstr "Новий тред"
+
+msgid "New thread in {title}"
+msgstr "Новий тред у групі {title}"
+
+msgid "New thread with {title}"
+msgstr "Новий тред з {title}"
 
 msgid "New view"
 msgstr "Нове подання"
@@ -14077,9 +14321,6 @@ msgstr "Емодзі не знайдено"
 msgid "No environment variables yet"
 msgstr "Змінних середовища ще немає"
 
-msgid "No environments available"
-msgstr "Немає доступних середовищ"
-
 msgid "No environments found."
 msgstr "Середовищ не знайдено."
 
@@ -14151,6 +14392,9 @@ msgstr "Немає відповідних значків."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Жодного встановленого агента не можна відкрити як чат"
+
+msgid "No instructions"
+msgstr "Немає інструкцій"
 
 msgid "No Internet Connection"
 msgstr "Немає підключення до інтернету"
@@ -14504,6 +14748,9 @@ msgstr "Тем не знайдено."
 msgid "No themes were imported"
 msgstr "Жодної теми не імпортовано"
 
+msgid "No threads yet."
+msgstr "Тредів поки немає."
+
 msgid "No token found. Try again."
 msgstr "Токен не знайдено. Спробуйте ще раз."
 
@@ -14594,14 +14841,8 @@ msgstr "Через це ніхто не перевіряє код інакше."
 msgid "None"
 msgstr "Немає"
 
-msgid "None active"
-msgstr "Немає активних"
-
 msgid "None of this turn's files have changes here"
 msgstr "Жоден файл цього ходу не має тут змін"
-
-msgid "None yet"
-msgstr "Поки немає"
 
 msgid "None. This is the floor."
 msgstr "Немає. Це нижня межа."
@@ -14761,8 +15002,8 @@ msgstr "Тут нічого немає."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Поки нічого не встановлено. Запустіть агента пізніше або напишіть скрипт встановлення."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Нічого не запущено. Заархівуйте його й створіть новий."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Нічого не запущено. Спробуйте ще раз або архівуйте його."
 
 msgid "Nothing lives at {pathname}."
 msgstr "За адресою {pathname} нічого немає."
@@ -14772,9 +15013,6 @@ msgstr "Нічого не потрібно"
 
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
-
-msgid "Nothing open"
-msgstr "Нічого відкритого"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За останні 30 днів ще нічого не опубліковано. Ваше місце з'явиться, щойно синхронізується використання з цього комп'ютера; публікація від імені <0>{handle}</0>."
@@ -14897,6 +15135,10 @@ msgstr "Понад 30 днів тому"
 
 msgid "On"
 msgstr "Увімкнено"
+
+msgctxt "trigger status"
+msgid "On"
+msgstr "Увімкнений"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "на {offScopeHostName}, тут не запуститься"
@@ -15350,6 +15592,9 @@ msgstr "Відкрити в {0}"
 msgid "Open in {app}"
 msgstr "Відкрити в {app}"
 
+msgid "Open in a tab"
+msgstr "Відкрити у вкладці"
+
 msgid "Open in Any IDE"
 msgstr "Відкривайте в будь-якій IDE"
 
@@ -15607,6 +15852,9 @@ msgstr "Відкрити вікно нового робочого простор
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Відкрийте новий робочий простір, щоб побачити кожен чат. Чат, який не переміщено, залишився в початковому робочому просторі."
+
+msgid "Open the original"
+msgstr "Відкрити оригінал"
 
 msgid "Open the original workspace"
 msgstr "Відкрити початковий робочий простір"
@@ -16340,12 +16588,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Призупинено"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Призупинений"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Призупинені"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Призупинено автоматизацію"
-
-msgid "Paused the trigger “{name}”"
-msgstr "Тригер «{name}» призупинено"
 
 msgid "Paused when Paradev closed"
 msgstr "Призупинено під час закриття Paradev"
@@ -16386,6 +16639,9 @@ msgstr "Очікувані запрошення"
 
 msgid "People"
 msgstr "Люди"
+
+msgid "People added to this group later can use it too."
+msgstr "Люди, яких додадуть до цієї групи пізніше, теж зможуть ним користуватися."
 
 msgid "People and Devs"
 msgstr "Люди та Devs"
@@ -17247,9 +17503,15 @@ msgstr "Пуш..."
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Запускайте регулярну роботу за розкладом або за подією. Агенти працюють самостійно, а результат з'являється в робочому просторі для вашого рев'ю."
 
+msgid "Put to sleep"
+msgstr "Перевести в режим сну"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Переведено робочий простір у сплячий режим"
+
+msgid "Put workspace to sleep?"
+msgstr "Перевести робочий простір у режим сну?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17552,6 +17814,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Прочитано активність робочого простору"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Прочитано переміщення робочого простору"
+
 msgid "Read your browsing history"
 msgstr "Читати історію переглядів"
 
@@ -17614,6 +17880,10 @@ msgstr "Читання робочого простору"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Читання активності робочого простору"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Читання переміщення робочого простору"
 
 msgid "Reading your local usage…"
 msgstr "Читання даних про локальне використання…"
@@ -18070,9 +18340,6 @@ msgstr "Прибрано з черги злиття"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Видалено зі сховища сторінки"
-
-msgid "Removed the trigger “{name}”"
-msgstr "Тригер «{name}» видалено"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18656,9 +18923,6 @@ msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Відновлено сеанс чату"
 
-msgid "Resumed the trigger “{name}”"
-msgstr "Тригер «{name}» відновлено"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "Відновлення {0}…"
@@ -18676,9 +18940,6 @@ msgstr "Відновлення сеансу чату"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "Відновлення через {resumeSeconds} с"
-
-msgid "Retention expired"
-msgstr "Термін зберігання минув"
 
 msgid "Retry"
 msgstr "Повторити"
@@ -19063,6 +19324,9 @@ msgstr "Паралельний запуск кодинг-агентів"
 msgid "Running now"
 msgstr "Виконується зараз"
 
+msgid "Running tasks"
+msgstr "Запущені завдання"
+
 msgid "Running…"
 msgstr "Виконується…"
 
@@ -19144,6 +19408,9 @@ msgstr "Зберегти як подання"
 msgid "Save checkpoint"
 msgstr "Зберегти контрольну точку"
 
+msgid "Save edit"
+msgstr "Зберегти зміни"
+
 msgid "Save edits"
 msgstr "Зберегти правки"
 
@@ -19161,6 +19428,9 @@ msgstr "Зберегти налаштування"
 
 msgid "Save profile"
 msgstr "Зберегти профіль"
+
+msgid "Save setting"
+msgstr "Зберегти налаштування"
 
 msgid "save the agent"
 msgstr "зберегти агента"
@@ -19698,6 +19968,9 @@ msgstr "Виберіть організацію"
 msgid "Select at least one repository"
 msgstr "Виберіть принаймні один репозиторій"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "Виберіть не більше {MAX_ENVIRONMENT_REPOSITORIES} репозиторіїв"
+
 msgid "Select base branch…"
 msgstr "Виберіть базову гілку…"
 
@@ -19779,6 +20052,9 @@ msgstr "Виберіть команди"
 msgid "Select terminal script directory"
 msgstr "Виберіть папку скрипта термінала"
 
+msgid "Select text"
+msgstr "Вибрати текст"
+
 msgid "Select worktree location"
 msgstr "Виберіть розташування worktree"
 
@@ -19808,6 +20084,9 @@ msgstr "Власний хостинг"
 
 msgid "Send"
 msgstr "Надіслати"
+
+msgid "Send a message first, then add the files"
+msgstr "Спочатку надішліть повідомлення, а потім додайте файли"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Надішліть запрошення приєднатися до {organizationName}. Діє 48 годин."
@@ -21234,8 +21513,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Запущено сеанс чату"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Розпочато переміщення сеансу чату"
+
 msgid "Started it"
 msgstr "Почав"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Розпочато переміщення робочого простору"
 
 msgid "starting"
 msgstr "запускається"
@@ -21295,6 +21582,9 @@ msgstr "Починає новий сеанс у цьому робочому пр
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Запуститься з розміром {label} під час наступного пробудження"
+
+msgid "Starts when one finishes"
+msgstr "Почнеться, коли завершиться інший тред"
 
 msgid "State"
 msgstr "Стан"
@@ -21801,6 +22091,9 @@ msgstr "Набуває чинності в нових сеансах агент�
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Триває довше, ніж зазвичай. Процес продовжиться, навіть якщо ви підете."
 
+msgid "Talk about {title}"
+msgstr "Обговорити: {title}"
+
 msgid "Talk about this"
 msgstr "Обговорити"
 
@@ -21921,6 +22214,9 @@ msgstr "Очищення перевищило час очікування: {seco
 
 msgid "Technical interview"
 msgstr "Технічна співбесіда"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Напишіть {devName}, що змінити в цьому тригері"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Попросіть будь-якого агента використати CLI <0>superset</0>, щоб створювати робочі простори, запускати завдання або керувати автоматизаціями."
@@ -22091,6 +22387,9 @@ msgstr "активна організація"
 msgid "The address is unreachable"
 msgstr "Адреса недоступна"
 
+msgid "The agent already has this message."
+msgstr "Агент уже отримав це повідомлення."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент клацає й вводить текст у тій самій панелі, щоб перевірити зміну. Ви бачите все наживо."
 
@@ -22126,6 +22425,9 @@ msgstr "Агент використовує свої навички й інст�
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Агент, який стежить за сторінкою, читає кожен коментар. Він оновлює сторінку й відповідає в треді."
+
+msgid "The agent will not get them."
+msgstr "Агент їх не отримає."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Застосунок має версію {appVersion}, але під'єднаний до служби хоста, яку запустило щось інше, імовірно старіший CLI або інша збірка Paradev. Перезапуск замінить її копією з цього застосунку."
@@ -22168,6 +22470,9 @@ msgstr "Чат залишиться без змін. Файли, які будь
 
 msgid "the cloud"
 msgstr "хмара"
+
+msgid "The cloud machine could not be created."
+msgstr "Не вдалося створити хмарну машину."
 
 msgid "The cloud workspace could not start"
 msgstr "Не вдалося запустити хмарний робочий простір"
@@ -22380,6 +22685,15 @@ msgstr "Локальна служба хоста не працює, тож ні�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальна служба хоста щойно запустилася. Під'єднуємося до неї."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Машині забракло пам'яті, і вона перестала відповідати. З більшим розміром вона перезапуститься з більшим обсягом пам'яті."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Машина запустилася, але робочий простір не відповів вчасно."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Більшість злитих PR від агентів потребують лише рев'ю, без жодної правки людиною."
 
@@ -22463,6 +22777,9 @@ msgstr "Застосунок Paradev для GitHub бачить лише 1 ре�
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Застосунок Paradev для GitHub поки не бачить жодного репозиторію."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Застосунок Paradev для GitHub не зміг прочитати ваші репозиторії."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."
@@ -22613,6 +22930,9 @@ msgstr "Можливо, робочий простір усе ж створено
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Робочий простір запустився під час збереження. Спробуйте ще раз."
 
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Робочий простір залишиться в режимі сну й прокинеться з новим розміром. Файли й незакомічені зміни збережуться."
+
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Робочого простору, до якого закріплено цю автоматизацію, більше немає на його хості. Закріпіть інший у налаштуваннях автоматизації."
 
@@ -22651,9 +22971,6 @@ msgstr "У цих папках досі є ваші файли, але вони 
 
 msgid "These ports are still in use"
 msgstr "Ці порти досі використовуються"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Вони старші за новий ліміт, тому цей пристрій видалить їхні папки протягом кількох хвилин. Гілки зберігаються, незакомічені зміни теж. Файли, які git ігнорує, буде втрачено."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Вони працюють на підписках і ключах, які у вас уже є."
@@ -22815,6 +23132,9 @@ msgstr "Цей пристрій"
 msgid "this device ({id})"
 msgstr "цей пристрій ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Пристрою не вдалося завершити очищення. Він спробує ще раз."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Цей пристрій не під'єднано до релея Paradev, тож запуски автоматизацій буде пропущено."
 
@@ -22929,6 +23249,9 @@ msgstr "Ця модель недоступна"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Це перенесення зупинено. Чат досі в попередньому робочому просторі."
+
+msgid "This no longer exists."
+msgstr "Цього більше немає."
 
 msgid "This only changes the display name, not the branch."
 msgstr "Це змінює лише відображувану назву, а не гілку."
@@ -23049,6 +23372,12 @@ msgstr "Цей розклад недійсний."
 
 msgid "This screen doesn't exist"
 msgstr "Цього екрана не існує"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "У цьому сеансі є локальні коміти. Враховується навіть початковий коміт."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "У цьому сеансі є незакомічені зміни. Відновіть сеанс, щоб переглянути їх."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Цей робочий простір Slack уже підключив {owner}. Попросіть спершу відключити його."
@@ -23207,8 +23536,14 @@ msgstr "Ретельні міркування"
 msgid "Thought for a few seconds"
 msgstr "Міркував кілька секунд"
 
+msgid "Thread"
+msgstr "Тред"
+
 msgid "Thread not found"
 msgstr "Тред не знайдено"
+
+msgid "Threads"
+msgstr "Треди"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три кроки · зачіпає packages/ui і apps/desktop"
@@ -23508,6 +23843,9 @@ msgstr "Пробує виправити кожен баг, який хтось �
 msgid "Trigger"
 msgstr "Тригер"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "Тригер «{title}»: {text}"
+
 msgid "Trigger alert()"
 msgstr "Викликати alert()"
 
@@ -23525,9 +23863,6 @@ msgstr "Тригери"
 
 msgid "Triggers require the Pro plan."
 msgstr "Для тригерів потрібен тариф Pro."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Тригери працюють з обліковими записами, які ви підключаєте."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Так для рутинної роботи, але поки не для заплутаних рефакторингів."
@@ -23877,6 +24212,10 @@ msgstr "Без рейтингу"
 #. placeholder {0}: String(MIN_ACTIVE_DAYS)
 msgid "Unranked until {0} days carry usage."
 msgstr "Без рейтингу, доки кількість днів із використанням не досягне {0}."
+
+msgctxt "threads"
+msgid "unread"
+msgstr "не прочитано"
 
 msgid "Unresolve"
 msgstr "Позначити як невирішене"
@@ -24529,6 +24868,9 @@ msgstr "Дочекайтеся скидання ліміту або змініт
 msgid "Wait for workspace setup before starting agents"
 msgstr "Чекати на налаштування робочого простору перед запуском агентів"
 
+msgid "Wait until the chat has loaded."
+msgstr "Зачекайте, доки чат завантажиться."
+
 msgctxt "Paradev tool"
 msgid "Waited for agent"
 msgstr "Дочекалися агента"
@@ -24536,6 +24878,10 @@ msgstr "Дочекалися агента"
 msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Дочекалися виводу термінала"
+
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Очікує"
 
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
@@ -24698,9 +25044,6 @@ msgstr "Завантаження вебсторінки"
 msgid "Web Search"
 msgstr "Пошук в інтернеті"
 
-msgid "Webhook"
-msgstr "Вебхук"
-
 msgid "Webhook trigger not found"
 msgstr "Тригер вебхука не знайдено"
 
@@ -24834,9 +25177,6 @@ msgstr "Що він робить і як має працювати"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Для чого він і як працювати. Він дотримується цього в кожному чаті."
 
-msgid "What it keeps"
-msgstr "Що він пам'ятає"
-
 msgid "What our customers say"
 msgstr "Що кажуть наші клієнти"
 
@@ -24851,6 +25191,9 @@ msgstr "Яку проблему ви намагаєтеся розв'язати?
 
 msgid "What shipped"
 msgstr "Що випущено"
+
+msgid "What should {devName} do?"
+msgstr "Що має зробити {devName}?"
 
 msgid "What should run automatically?"
 msgstr "Що має запускатися автоматично?"
@@ -25218,6 +25561,12 @@ msgstr "Напишіть відповідь"
 msgid "Write a reply…"
 msgstr "Напишіть відповідь…"
 
+msgid "Write about this task"
+msgstr "Напишіть про це завдання"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Напишіть про це завдання або запитайте @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацію для тієї частини, про яку всі питають…"
 
@@ -25450,6 +25799,9 @@ msgstr "Щоб використовувати інтеграції, потріб
 msgid "You should be a member of at least one team"
 msgstr "Ви маєте бути учасником принаймні однієї команди"
 
+msgid "You started this thread"
+msgstr "Ви почали цей тред"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25529,6 +25881,9 @@ msgstr "Ваш обліковий запис не є учасником орга
 
 msgid "Your accounts are in Settings → Agents"
 msgstr "Ваші облікові записи — у розділі Налаштування → Агенти"
+
+msgid "Your accounts it can use:"
+msgstr "Ваші облікові записи, які він зможе використовувати:"
 
 msgid "Your admin disabled this app. Ask them to enable it."
 msgstr "Адміністратор вимкнув цей застосунок. Попросіть його ввімкнути застосунок."
@@ -25678,6 +26033,9 @@ msgstr "Вашу підписку активовано. Функції ново�
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Вашу підписку буде відповідно змінено."
 
+msgid "Your task goes to the main chat"
+msgstr "Ваше завдання надсилається в основний чат"
+
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ваші колеги можуть звертатися безпосередньо до вашого агента."
 
@@ -25711,6 +26069,12 @@ msgstr "Ваш робочий простір не змінився. Його м�
 
 msgid "Your workspaces"
 msgstr "Ваші робочі простори"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Ваш, підключіть його знову в розділі «Плагіни»"
+
+msgid "Yours, for everyone here"
+msgstr "Ваш, для всіх тут"
 
 msgid "Zap"
 msgstr "Блискавка"

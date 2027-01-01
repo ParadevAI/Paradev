@@ -16,6 +16,7 @@ import {
 import {
 	SUPERSET_RELAYED_HEADER,
 	SUPERSET_RELAYED_QUERY_PARAM,
+	SUPERSET_USER_ID_HEADER,
 } from "@superset/shared/host-routing";
 import {
 	boundTranscriptText,
@@ -64,7 +65,10 @@ import { markTerminalAgentBindingEnded } from "../terminal-agents/persistence.ts
 import type { TerminalAgentStore } from "../terminal-agents/store.ts";
 import type { TerminalAgentBinding } from "../terminal-agents/types.ts";
 import { resolveDefaultAccountTerminalEnv } from "../trpc/router/usage/default-account.ts";
-import { isUserArchived } from "../workspaces/archive-state.ts";
+import {
+	isUserArchived,
+	isWorkspaceOwner,
+} from "../workspaces/archive-state.ts";
 import { unarchiveLocalWorkspace } from "../workspaces/local-workspace-store.ts";
 import {
 	getTerminalWorkspaceMismatchError,
@@ -916,6 +920,7 @@ export type TerminalSessionErrorKind =
 	| "SESSION_NOT_ACTIVE"
 	/** No workspace row for the requested workspace id. */
 	| "WORKSPACE_NOT_FOUND"
+	| "WORKSPACE_ARCHIVED"
 	/** The workspace row exists but its worktree is gone from disk. */
 	| "WORKTREE_GONE"
 	/** The worktree exists but this process may not read it (OS privacy controls). */
@@ -3136,6 +3141,7 @@ interface CreateTerminalSessionOptions {
 	colors?: TerminalColors;
 	db: HostDb;
 	eventBus?: EventBus;
+	userId?: string;
 	initialCommand?: string;
 	trackCommandCompletion?: boolean;
 	cwd?: string;
@@ -3219,6 +3225,7 @@ async function createTerminalSessionUnlocked({
 	colors,
 	db,
 	eventBus,
+	userId,
 	initialCommand,
 	trackCommandCompletion = false,
 	cwd: cwdOverride,
@@ -3295,21 +3302,28 @@ async function createTerminalSessionUnlocked({
 	// the shell would run hidden. Adoption and unlisted (teardown) sessions are
 	// not "use" and leave the stamp alone. No `api` here, so this path emits
 	// no analytics; every user-facing unarchive goes through the router.
-	const reactivateIfArchived = () => {
+	const reactivateIfArchived = (): CreateSessionError | undefined => {
 		if (!adoptOnly && listed && eventBus !== undefined) {
 			const current = db.query.workspaces
 				.findFirst({ where: eq(workspaces.id, workspaceId) })
 				.sync();
 			if (current && isUserArchived(current)) {
+				if (!isWorkspaceOwner(current, userId))
+					return {
+						kind: "WORKSPACE_ARCHIVED",
+						error:
+							"The workspace owner must restore this workspace before a terminal can open.",
+					};
 				unarchiveLocalWorkspace(
-					{ db, eventBus },
+					{ db, eventBus, userId },
 					workspaceId,
 					"terminal-create",
 				);
 			}
 		}
 	};
-	reactivateIfArchived();
+	const archiveError = reactivateIfArchived();
+	if (archiveError) return archiveError;
 
 	// Derive root path from the workspace's project. Session workspaces
 	// (null projectId) have no main repo; the session dir is the only root.
@@ -3466,10 +3480,28 @@ async function createTerminalSessionUnlocked({
 			error: `Terminal session "${terminalId}" ended during creation.`,
 		};
 	}
-	const pty: DaemonPty = makeDaemonPty(daemon, terminalId, openResult.pid);
-
 	// An archive can land while the daemon opens the pty; check again here.
-	if (!isAdopted) reactivateIfArchived();
+	if (!isAdopted) {
+		const error = reactivateIfArchived();
+		if (error) {
+			// A failed close leaves an adoptable shell. Bind new IDs before releasing the open.
+			if (!currentRecord) {
+				const now = Date.now();
+				db.insert(terminalSessions)
+					.values({
+						id: terminalId,
+						originWorkspaceId: workspaceId,
+						status: "disposed",
+						createdAt: now,
+						disposeRequestedAt: now,
+					})
+					.run();
+			}
+			await daemon.close(terminalId, "SIGHUP").catch(() => {});
+			return error;
+		}
+	}
+	const pty: DaemonPty = makeDaemonPty(daemon, terminalId, openResult.pid);
 	const createdAt = Date.now();
 
 	db.insert(terminalSessions)
@@ -3791,6 +3823,7 @@ export function registerWorkspaceTerminalRoute({
 			themeType: parseThemeType(body.themeType),
 			db,
 			eventBus,
+			userId: c.req.header(SUPERSET_USER_ID_HEADER),
 			initialCommand: body.initialCommand,
 			cwd: body.cwd,
 			cols: body.cols,
@@ -3858,6 +3891,7 @@ export function registerWorkspaceTerminalRoute({
 		"/terminal/:terminalId",
 		upgradeWebSocket((c) => {
 			const terminalId = c.req.param("terminalId") ?? "";
+			const userId = c.req.header(SUPERSET_USER_ID_HEADER);
 			const requestedWorkspaceId = c.req.query("workspaceId") || null;
 			const seqRequest = parseSeqAttachParam(c.req.query("seq"));
 			// Optimistic pane creation: the renderer inserts the pane first and
@@ -3956,6 +3990,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
+							userId,
 							createdByRemoteUser,
 						});
 					}
@@ -3984,6 +4019,7 @@ export function registerWorkspaceTerminalRoute({
 						colors: requestedColors,
 						db,
 						eventBus,
+						userId,
 						adoptOnly: true,
 					});
 					if (!("error" in adopted)) return adopted;
@@ -4020,6 +4056,7 @@ export function registerWorkspaceTerminalRoute({
 					colors: requestedColors,
 					db,
 					eventBus,
+					userId,
 					restoredNotice: true,
 					createdByRemoteUser,
 				});

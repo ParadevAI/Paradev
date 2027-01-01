@@ -3,15 +3,19 @@ import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import type { ComponentPropsWithRef } from "react";
 import { LuArchiveRestore, LuTrash2 } from "react-icons/lu";
+import type { ArchiveCleanupReason } from "renderer/hooks/host-service/useArchivedWorkspaceRetention";
 import {
 	type WorkspaceRowData,
 	WorkspaceRowLayout,
 } from "renderer/routes/_authenticated/_dashboard/workspaces/components/WorkspaceRowLayout";
 
+import { ArchiveCleanupNotice } from "./components/ArchiveCleanupNotice";
+
 interface ArchivedWorkspaceRowViewProps {
 	workspace: WorkspaceRowData;
 	archivedAtLabel: string;
 	retentionLabel?: string | null;
+	cleanupReason?: ArchiveCleanupReason;
 	timeLabel: string;
 	isDeletedSoon?: boolean;
 	isBackAfterFailedRestore?: boolean;
@@ -43,6 +47,7 @@ export function ArchivedWorkspaceRowView({
 	workspace,
 	archivedAtLabel,
 	retentionLabel,
+	cleanupReason,
 	timeLabel,
 	isDeletedSoon = false,
 	isBackAfterFailedRestore = false,
@@ -139,7 +144,9 @@ export function ArchivedWorkspaceRowView({
 				</span>
 			}
 		>
-			{retentionLabel ? (
+			{cleanupReason ? (
+				<ArchiveCleanupNotice reason={cleanupReason} />
+			) : retentionLabel ? (
 				<span
 					title={retentionLabel}
 					className={cn(

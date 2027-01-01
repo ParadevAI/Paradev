@@ -8,6 +8,8 @@ import {
 	derivePendingApprovals,
 	deriveQueuedPrompts,
 	deriveTimeline,
+	pendingInput,
+	settledToolCalls,
 } from "./deriveTimeline";
 
 function toolCall(
@@ -78,6 +80,16 @@ describe("collapseWorkLog", () => {
 });
 
 describe("deriveTimeline", () => {
+	test("shows a running turn that has no items yet", () => {
+		const turns = new Map([
+			["t1", { id: "t1", status: "completed" as const, startedAtMs: 1 }],
+			["t2", { id: "t2", status: "running" as const, startedAtMs: 2 }],
+		]);
+		expect(deriveTimeline({ items: new Map(), turns })).toEqual([
+			{ turn: turns.get("t2") ?? null, turnId: "t2", entries: [] },
+		]);
+	});
+
 	test("groups by turn, sorts items, and orders turns by start", () => {
 		seq = 0;
 		const snapshot = reduceMany(emptySnapshot(), [
@@ -360,6 +372,49 @@ describe("derivePendingApprovals", () => {
 			"a2",
 			"q",
 		]);
+	});
+});
+
+describe("pendingInput", () => {
+	test("a blocking request outranks a question the agent works past", () => {
+		const input = (...requests: { nonBlocking?: boolean; status?: string }[]) =>
+			pendingInput({
+				turn: null,
+				turnId: "t1",
+				entries: requests.map(({ nonBlocking, status = "pending" }, index) => ({
+					kind: "item",
+					item: {
+						kind: "approval_request",
+						id: `a${index}`,
+						targetItemId: null,
+						title: "Which color?",
+						status,
+						startedAtMs: index,
+						form: { message: "Which color?", fields: [], nonBlocking },
+					},
+				})),
+			});
+		expect(input()).toBeUndefined();
+		expect(input({ status: "answered" })).toBeUndefined();
+		expect(input({ nonBlocking: true })).toBe("requested");
+		expect(input({ nonBlocking: true }, {})).toBe("waiting");
+	});
+});
+
+describe("settledToolCalls", () => {
+	test("counts a turn's finished calls, alone or in a run", () => {
+		const group = {
+			turn: null,
+			turnId: "t1",
+			entries: collapseWorkLog([
+				toolCall("a", "completed", 1),
+				message("m", 2),
+				toolCall("b", "failed", 3),
+				toolCall("c", "running", 4),
+			]),
+		};
+		expect(settledToolCalls(group)).toBe(2);
+		expect(settledToolCalls(undefined)).toBe(0);
 	});
 });
 

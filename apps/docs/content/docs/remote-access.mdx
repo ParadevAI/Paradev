@@ -67,6 +67,10 @@ paradev status --org <id|slug|name>
 
 In the desktop app, open **Settings → Hosts** and choose **Set up a host over SSH**. Enter the SSH destination (`user@box` or a Host alias). The dialog runs [`paradev hosts add`](/cli/cli-reference) in an embedded terminal, so password, host-key, and install prompts work as in any terminal. When it finishes, the new host appears in the list. If it fails, edit the destination and retry.
 
+## Change a Host's Icon and Color
+
+To tell your machines apart, open **Settings → Hosts**, pick the host, and use **Host appearance**. Choose an icon, or **Initials** for the first letters of the host's name, and a color. Remote workspaces on that host show it in the sidebar for everyone with access. Only an owner of the host can change it.
+
 ## Connect from your phone [#connect-from-an-iphone-or-ipad]
 
 Install [Paradev for iPhone, iPad, or Android](/install#iphone-and-ipad) and check its requirements before connecting. You can use [cloud workspaces](/cloud-workspaces) without connecting your own computer.

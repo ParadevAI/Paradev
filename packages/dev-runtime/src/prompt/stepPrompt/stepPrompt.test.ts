@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { buildDevDefinition } from "../../definition/index.ts";
-import { PLATFORM_PROMPT } from "../platform/index.ts";
+import { PLATFORM_PROMPT, THREADS_PROMPT } from "../platform/index.ts";
 import { stepPrompt } from "./stepPrompt.ts";
 
-test("a function turn's prompt ends with the platform text the box runner uses", () => {
+test("a function turn's prompt ends with the platform text, with the threads part before it only where the turn controls them", () => {
 	const definition = buildDevDefinition({
 		devId: "dev-1",
 		chatId: "chat-1",
@@ -26,6 +26,11 @@ test("a function turn's prompt ends with the platform text the box runner uses",
 	expect(sections.join("\n")).toContain("Amounts in euros.");
 	expect(sections.at(-1)).toBe(PLATFORM_PROMPT);
 	expect(PLATFORM_PROMPT).toStartWith("## How Devs work");
+	expect(sections).not.toContain(THREADS_PROMPT);
+	const controlling = stepPrompt(definition, () => null, {
+		controlsThreads: true,
+	}).sections();
+	expect(controlling.slice(-2)).toEqual([THREADS_PROMPT, PLATFORM_PROMPT]);
 });
 
 describe("the owner's preferences in memory/you.md", () => {

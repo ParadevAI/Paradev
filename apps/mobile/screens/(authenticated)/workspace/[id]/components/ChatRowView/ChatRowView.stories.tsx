@@ -46,7 +46,8 @@ const ERROR_NOTICE: Notice = {
 type ChatRowArgs = Omit<
 	ComponentProps<typeof ChatRowView>,
 	| "onDiscardPrompt"
-	| "onLongPressMessage"
+	| "onBranchMessage"
+	| "onEditMessage"
 	| "onOpenActivity"
 	| "onRespond"
 	| "onRetryPrompt"
@@ -63,16 +64,25 @@ const meta = {
 		),
 	],
 	args: {
-		row: { kind: "working", key: "working:turn-1" },
+		row: {
+			kind: "working",
+			key: "working:turn-1",
+			working: {
+				startedAtMs: STARTED_AT_MS,
+				phase: "input",
+				live: true,
+				inputRequested: false,
+			},
+		},
 		text: "",
 		harness: "claude-code",
-		isLastReply: false,
 	},
 	render: (args) => (
 		<ChatRowView
 			{...args}
 			onDiscardPrompt={action("discard prompt")}
-			onLongPressMessage={action("long press message")}
+			onBranchMessage={action("branch message")}
+			onEditMessage={action("edit message")}
 			onOpenActivity={action("open activity")}
 			onRespond={async (approvalId, decision) =>
 				action("respond")(approvalId, decision)
@@ -86,8 +96,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A running turn whose newest row does not animate on its own. */
-export const Working: Story = {};
+/** A running turn that waits for an answer. */
+export const WaitingForInput: Story = {};
 
 export const UserMessage: Story = {
 	args: {
@@ -127,7 +137,6 @@ export const AgentReply: Story = {
 	args: {
 		row: itemRow(AGENT_REPLY),
 		text: AGENT_REPLY.text,
-		isLastReply: true,
 	},
 };
 
@@ -140,6 +149,21 @@ export const ReasoningStreaming: Story = {
 
 export const ReasoningDone: Story = {
 	args: { row: itemRow(REASONING_DONE), text: REASONING_TEXT },
+};
+
+/** The thought has started and no text has arrived. */
+export const ReasoningStarted: Story = {
+	args: {
+		row: itemRow({ ...REASONING_DONE, completedAtMs: undefined, text: "" }),
+	},
+};
+
+/** A finished thought that rounds to 0 seconds still reads "Thinking...". */
+export const ReasoningUnderHalfASecond: Story = {
+	args: {
+		row: itemRow({ ...REASONING_DONE, completedAtMs: STARTED_AT_MS + 400 }),
+		text: REASONING_TEXT,
+	},
 };
 
 export const ToolCall: Story = { args: { row: itemRow(READ_ROUTER) } };
@@ -173,6 +197,12 @@ export const CompactionNotice: Story = {
 };
 
 export const ErrorNotice: Story = { args: { row: itemRow(ERROR_NOTICE) } };
+
+export const TurnEnd: Story = {
+	args: {
+		row: { kind: "turn_end", key: "end:1", durationMs: 95_000, stopped: false },
+	},
+};
 
 export const TurnStopped: Story = {
 	args: {

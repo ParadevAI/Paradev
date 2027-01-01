@@ -78,6 +78,16 @@ export const usageLimitSchema = z.looseObject({
 });
 export type UsageLimit = z.infer<typeof usageLimitSchema>;
 
+export const goalActionSchema = z.enum(["pause", "resume", "clear"]);
+export type GoalAction = z.infer<typeof goalActionSchema>;
+
+export const sessionGoalSchema = z.looseObject({
+	objective: z.string().min(1),
+	status: z.enum(["active", "paused", "blocked", "limited", "complete"]),
+	actions: z.array(goalActionSchema),
+});
+export type SessionGoal = z.infer<typeof sessionGoalSchema>;
+
 export const sessionStateSchema = z.looseObject({
 	status: sessionStatusSchema,
 	harness: z.string().min(1),
@@ -104,8 +114,17 @@ export const sessionStateSchema = z.looseObject({
 	queuePausedByRecovery: z.boolean().optional(),
 	backgroundTasks: z.array(backgroundTaskSchema).optional(),
 	awaitingBackground: z.boolean().optional(),
+	/** Keep open requests recoverable by the journal even when the turn is finished. */
+	awaitingOptionalInput: z.boolean().optional(),
+	goal: sessionGoalSchema.optional().catch(undefined),
 });
 export type SessionState = z.infer<typeof sessionStateSchema>;
+
+export function sessionActivityStatus(session: SessionState): SessionStatus {
+	return session.status === "awaiting_input" && session.awaitingOptionalInput
+		? "idle"
+		: session.status;
+}
 
 export const TURN_FAILURE_KINDS = [
 	"crashed",

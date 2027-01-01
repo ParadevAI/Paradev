@@ -60,3 +60,11 @@ test("a failed create stays, or leaves and returns a resend's text to Home", () 
 	expect(route(true, true, true)).toBe("leave+textToHome");
 	expect(route(false, false, true)).toBe("textToHome");
 });
+
+test("a prompt the app wrote never reaches Home's composer", () => {
+	const failed = { here: false, chat: true, refused: false, resent: true };
+	expect(afterFailedCreate(failed).textToHome).toBe(true);
+	expect(afterFailedCreate({ ...failed, isAppPrompt: true }).textToHome).toBe(
+		false,
+	);
+});

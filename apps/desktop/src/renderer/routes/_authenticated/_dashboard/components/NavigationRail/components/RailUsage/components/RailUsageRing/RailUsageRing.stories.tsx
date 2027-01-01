@@ -161,6 +161,56 @@ export const SeveralAccounts: Story = {
 	},
 };
 
+/** A managed account and a local login can be the same subscription. */
+export const ManagedAndLocalLogin: Story = {
+	args: {
+		entry: {
+			account: workAccount,
+			name: "work@example.com",
+			rings: [fiveHour, weekly],
+			others: [
+				{
+					account: {
+						...workAccount,
+						accountKey: "router:work",
+						isDefault: false,
+					},
+					name: "work@example.com",
+				},
+			],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole("button"));
+		const page = within(canvasElement.ownerDocument.body);
+		const tag = await page.findByText("Managed");
+		await waitFor(() => expect(tag).toBeVisible());
+		const [local, managed] = page.getAllByRole("button", {
+			name: /^work@example\.com/,
+		});
+		expect(within(local).queryByText("Managed")).toBeNull();
+		expect(within(managed).getByText("Managed")).toBeVisible();
+	},
+};
+
+/** With both accounts pinned, each has its own ring and no other accounts to list. */
+export const PinnedManagedAccount: Story = {
+	args: {
+		entry: {
+			account: { ...workAccount, accountKey: "router:work" },
+			name: "work@example.com",
+			rings: [fiveHour, weekly],
+			others: [],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole("button"));
+		const page = within(canvasElement.ownerDocument.body);
+		const tag = await page.findByText("Managed");
+		await waitFor(() => expect(tag).toBeVisible());
+	},
+};
+
 /** An account without an email shows the name the person typed. */
 export const AccountWithoutEmail: Story = {
 	args: {

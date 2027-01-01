@@ -13,10 +13,10 @@ function reportTool() {
 	})({
 		registerTool: (t: ToolDefinition) => void (tool = t),
 	} as unknown as ExtensionAPI);
-	const run = (status: string, note: string) =>
+	const run = (status: string, note: string, event?: string) =>
 		tool!.execute(
 			"call-1",
-			{ status, note } as never,
+			{ status, note, event } as never,
 			undefined,
 			undefined,
 			{} as never,
@@ -30,6 +30,14 @@ describe("the report_event tool", () => {
 		expect(tool.name).toBe("report_event");
 		await run("did", "  Commented on the PR \n");
 		expect(reports).toEqual([{ status: "did", note: "Commented on the PR" }]);
+	});
+
+	test("names the event it reports on", async () => {
+		const { run, reports } = reportTool();
+		await run("skipped", "A typo fix", " #1a2b3c4d ");
+		expect(reports).toEqual([
+			{ status: "skipped", note: "A typo fix", event: "#1a2b3c4d" },
+		]);
 	});
 
 	test("refuses an unknown status, an empty note and one over 200 characters", async () => {

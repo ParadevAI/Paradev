@@ -173,6 +173,8 @@ describe("settings search - archived workspace retention", () => {
 	it.each([
 		"archive",
 		"archived workspaces",
+		"Automatically delete my archives",
+		"After 1 minute",
 		"retention",
 		"hour",
 		"1 hour",

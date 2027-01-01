@@ -48,7 +48,7 @@ If creation returns `alreadyExists: true`, the host may have kept the workspaceâ
 
 ## Worker prompt
 
-Give each worker: task ID and objective, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending:
+Give each worker: task ID and objective, the shared tag to pass on any workspace it creates, files it may change, acceptance criteria and checks, inputs from dependencies, a warning not to widen scope or overwrite unrelated changes, and this required ending:
 
 ```text
 SUPERSET_WORKER_DONE
