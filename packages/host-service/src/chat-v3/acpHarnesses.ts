@@ -46,7 +46,9 @@ export function acpHarnessFactory(
 				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
-			...(discovery ? {} : { defaultEffortId: DEFAULT_EFFORT_ID }),
+			...(discovery || defaultModelId === null
+				? {}
+				: { defaultEffortId: DEFAULT_EFFORT_ID }),
 			...(entry.failureReply ? { failureReply: entry.failureReply } : {}),
 			...(entry.replanFromModeId
 				? { replanFromModeId: entry.replanFromModeId }

@@ -3,6 +3,7 @@ import { attachedFilesBlock } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
 import {
+	agentModelOverrides,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
 	buildAgentModelArgs,
@@ -430,8 +431,12 @@ export function buildTerminalAgentLaunch(
 		config.presetId,
 		config.command,
 	);
-	const reported = reportedEfforts(db, config.id, input.model);
-	const effort = terminalEffort(launchPresetId, input);
+	const { modelId: model, effortId: effort } = agentModelOverrides(
+		launchPresetId,
+		input.model,
+		terminalEffort(launchPresetId, input),
+	);
+	const reported = reportedEfforts(db, config.id, model);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(launchPresetId, config.label, effort);
 	validateAgentModeSelection(launchPresetId, config.label, input.mode);
@@ -465,7 +470,7 @@ export function buildTerminalAgentLaunch(
 	const prompt = buildAttachmentBlock(input.prompt, resolvedAttachments);
 	const modelArgs = buildAgentModelArgs(
 		launchPresetId,
-		input.model,
+		model,
 		effort,
 		reported,
 	);
@@ -480,7 +485,7 @@ export function buildTerminalAgentLaunch(
 			forkSessionId: input.forkSessionId,
 		},
 	);
-	const modelEnv = buildAgentModelEnv(launchPresetId, input.model);
+	const modelEnv = buildAgentModelEnv(launchPresetId, model);
 	return {
 		fullCommand: `${envOverlayPrefix({ ...agentLaunchEnv(db, config), ...modelEnv })}${command}`,
 		label: config.label,

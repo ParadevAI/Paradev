@@ -345,6 +345,19 @@ describe("buildTerminalAgentLaunch", () => {
 		);
 	});
 
+	it("leaves the Grok CLI model and effort alone on Auto", () => {
+		const db = createTestDb();
+		ensurePresetRow(db, "grok");
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "workspace",
+			agent: "grok",
+			prompt: "hello",
+			model: "default",
+			effort: "high",
+		});
+		expect(launch.fullCommand).toBe("grok --always-approve hello");
+	});
+
 	it("launches Grok 5 Beta with the selected effort and the prompt last", () => {
 		const db = createTestDb();
 		ensurePresetRow(db, "grok");

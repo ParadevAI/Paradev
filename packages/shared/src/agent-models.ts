@@ -71,8 +71,8 @@ export interface AgentModelSupport {
 	 */
 	modelEnv?: string;
 	models: AgentModelOption[];
-	/** The model a launch runs when the user has not picked one. One of `models`. */
-	defaultModel: string;
+	/** A bundled model, or null to leave the agent's model and effort alone. */
+	defaultModel: string | null;
 }
 
 export interface SupersetChatModel extends AgentModelOption {
@@ -227,10 +227,9 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 	},
 	{
 		presetId: "grok",
-		defaultModel: "default",
+		defaultModel: null,
 		modelFlag: "--model",
 		models: [
-			{ id: "default", label: "Auto" },
 			{ id: "grok-5-beta", label: "Grok 5 Beta" },
 			{ id: "grok-4.7", label: "Grok 4.7" },
 		],
@@ -829,6 +828,31 @@ export function getAgentModelSupport(
 	return AGENT_MODEL_SUPPORT.find((entry) => entry.presetId === presetId);
 }
 
+const AUTOMATIC_MODEL: CatalogModel = { id: "default", label: "Auto" };
+
+function usesAgentDefaultModel(
+	presetId: string | undefined,
+	modelId: string | null | undefined,
+): boolean {
+	return (
+		(!modelId || modelId === AUTOMATIC_MODEL.id) &&
+		presetId !== undefined &&
+		getAgentModelSupport(presetId)?.defaultModel === null
+	);
+}
+
+export function agentModelOverrides(
+	presetId: string | undefined,
+	modelId: string | null | undefined,
+	effortId: string | null | undefined,
+): { modelId?: string; effortId?: string } {
+	if (usesAgentDefaultModel(presetId, modelId)) return {};
+	return {
+		...(modelId ? { modelId } : {}),
+		...(effortId ? { effortId } : {}),
+	};
+}
+
 export function getAgentLaunchModelSupport(
 	presetId: string,
 ): Pick<AgentModelSupport, "modelFlag" | "modelEnv"> | undefined {
@@ -965,7 +989,12 @@ export function buildAgentModelArgs(
 	effort?: string,
 	reported?: readonly CatalogEffort[],
 ): string[] {
-	if (!model || !isWellFormedOptionId(model)) return [];
+	if (
+		!model ||
+		!isWellFormedOptionId(model) ||
+		usesAgentDefaultModel(presetId, model)
+	)
+		return [];
 	const support = getAgentLaunchModelSupport(presetId);
 	if (!support?.modelFlag) return [];
 	const { modelId } = resolveModel(presetId, model);
@@ -1052,19 +1081,24 @@ export function resolveLaunchSelection({
 			launchEffort: null,
 		};
 	const support = getAgentModelSupport(presetId);
-	const automatic =
-		support?.defaultModel === "default"
-			? support.models.find((option) => option.id === support.defaultModel)
-			: undefined;
-	let offered: CatalogModel[] | undefined = catalog?.models.length
-		? catalog.models
-		: support?.models;
-	if (automatic && offered && !offered.some(({ id }) => id === automatic.id))
-		offered = [automatic, ...offered];
+	const offerAuto = support?.defaultModel === null;
+	const defaultModel = offerAuto ? AUTOMATIC_MODEL.id : support?.defaultModel;
+	const reported = catalog?.availability === "reported";
+	const listed: CatalogModel[] | undefined =
+		catalog && (catalog.models.length || (offerAuto && reported))
+			? catalog.models
+			: support?.models;
+	const offered =
+		offerAuto && listed
+			? [
+					AUTOMATIC_MODEL,
+					...listed.filter((option) => option.id !== AUTOMATIC_MODEL.id),
+				]
+			: listed;
 	const wanted = saved.model
 		? resolveModel(presetId, saved.model).modelId
-		: offered?.some((option) => option.id === support?.defaultModel)
-			? support?.defaultModel
+		: offered?.some((option) => option.id === defaultModel)
+			? defaultModel
 			: (catalog?.defaultModel?.id ?? offered?.[0]?.id);
 	const model =
 		offered?.find((option) => option.id === wanted) ??
@@ -1088,8 +1122,8 @@ export function resolveLaunchSelection({
 		efforts.find((option) => option.id === DEFAULT_EFFORT_ID) ??
 		null;
 	const named =
-		(!automatic || model?.id !== automatic.id) &&
-		(Boolean(saved.model) || catalog?.availability === "reported");
+		!usesAgentDefaultModel(presetId, model?.id) &&
+		(Boolean(saved.model) || reported);
 	return {
 		models,
 		model,
