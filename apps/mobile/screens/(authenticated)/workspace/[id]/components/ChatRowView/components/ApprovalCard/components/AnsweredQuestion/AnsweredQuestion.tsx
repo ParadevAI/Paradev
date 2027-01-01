@@ -8,6 +8,8 @@ import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { useOutcomeLabel } from "../../hooks/useOutcomeLabel";
 
+const LINE_HEIGHT = 16;
+
 export function AnsweredQuestion({
 	approval,
 	form,
@@ -17,7 +19,8 @@ export function AnsweredQuestion({
 }) {
 	const { t } = useLingui();
 	const outcomeLabel = useOutcomeLabel();
-	const largeText = useWindowDimensions().fontScale > 1.5;
+	const { fontScale } = useWindowDimensions();
+	const largeText = fontScale > 1.5;
 	const summary = questionSummary(approval, form, { yes: t`Yes`, no: t`No` });
 
 	return (
@@ -62,7 +65,10 @@ export function AnsweredQuestion({
 						{question}
 					</Text>
 					<View className="flex-row items-start gap-2">
-						<View className="mt-0.5 w-4 items-center">
+						<View
+							className="w-4 items-center justify-center"
+							style={{ height: LINE_HEIGHT * fontScale }}
+						>
 							<Icon as={Check} className="text-muted-foreground size-3.5" />
 						</View>
 						<Text
