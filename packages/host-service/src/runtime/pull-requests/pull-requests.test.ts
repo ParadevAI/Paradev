@@ -310,6 +310,42 @@ describe("PullRequestRuntimeManager direct checkout PR linking", () => {
 		expect(getWorkspace(db, "ws")?.pullRequestId).toBe(prId);
 	});
 
+	test("linking a checkout drops checks from the previous head", async () => {
+		const db = createRealDb();
+		seedProject(db);
+		seedPullRequest(db, {
+			id: "pr-existing",
+			prNumber: 42,
+			headBranch: "feature",
+			headSha: "old",
+			checksStatus: "failure",
+			checksJson: JSON.stringify([
+				{ name: "ci", status: "failure", url: null },
+			]),
+		});
+		seedWorkspace(db, { id: "ws", branch: "feature" });
+
+		await createManager(db).linkWorkspaceToCheckoutPullRequest({
+			workspaceId: "ws",
+			projectId: PROJECT_ID,
+			pullRequest: {
+				number: 42,
+				url: "https://github.com/base-owner/base-repo/pull/42",
+				title: "Feature",
+				state: "open",
+				headRefName: "feature",
+				headRefOid: "new",
+				isCrossRepository: false,
+			},
+		});
+
+		expect(getPrById(db, "pr-existing")).toMatchObject({
+			headSha: "new",
+			checksStatus: "none",
+			checksJson: "[]",
+		});
+	});
+
 	test("clears a no-upstream PR link when workspace HEAD no longer matches the PR", async () => {
 		const db = createRealDb();
 		seedProject(db);
@@ -716,14 +752,14 @@ describe("PullRequestRuntimeManager unlink", () => {
 });
 
 describe("PullRequestRuntimeManager refresh", () => {
-	test("preserves last-known review and checks when detail refresh fails", async () => {
+	test("keeps reviews and checks when details fail for the same head", async () => {
 		const db = createRealDb();
 		seedProject(db);
 		seedPullRequest(db, {
 			id: "pr-existing",
 			prNumber: 42,
 			headBranch: "fix/sidebar",
-			headSha: "old-sha",
+			headSha: "abc123",
 			title: "Fix sidebar",
 			reviewDecision: "approved",
 			checksStatus: "success",
@@ -783,6 +819,82 @@ describe("PullRequestRuntimeManager refresh", () => {
 				url: "https://github.com/base-owner/base-repo/actions/1",
 			},
 		]);
+	});
+
+	test("a new head drops stale checks until the next successful refresh", async () => {
+		const db = createRealDb();
+		seedProject(db);
+		seedPullRequest(db, {
+			id: "pr-existing",
+			prNumber: 42,
+			headBranch: "feature",
+			headSha: "old",
+			reviewDecision: "approved",
+			checksStatus: "success",
+			checksJson: JSON.stringify([
+				{ name: "ci", status: "success", url: "https://example.com/old" },
+			]),
+		});
+		seedWorkspace(db, {
+			id: "ws",
+			branch: "feature",
+			headSha: "new",
+			upstreamOwner: REPO.owner,
+			upstreamRepo: REPO.name,
+			upstreamBranch: "feature",
+			pullRequestId: "pr-existing",
+		});
+		const answer = ghAnsweringPr(
+			makePrNode({ number: 42, headRef: "feature", headSha: "new" }),
+			{},
+		);
+		const failedRun = {
+			name: "ci",
+			status: "completed",
+			conclusion: "failure",
+			html_url: "https://example.com/new",
+		};
+		let checkRuns: (typeof failedRun)[] | null = null;
+		const manager = createManager(db, {
+			git: defaultBranchGit("main"),
+			execGh: async (args) => {
+				if (!args.some((arg) => arg.endsWith("/check-runs"))) {
+					return answer(args);
+				}
+				if (checkRuns === null) throw new Error("checks unavailable");
+				return { check_runs: checkRuns };
+			},
+		});
+
+		await withSilencedWarnings(() =>
+			manager.refreshPullRequestsByWorkspaces(["ws"]),
+		);
+		expect(getWorkspace(db, "ws")?.pullRequestId).toBe("pr-existing");
+		expect(getPrById(db, "pr-existing")).toMatchObject({
+			headSha: "new",
+			reviewDecision: "approved",
+			checksStatus: "none",
+			checksJson: "[]",
+		});
+
+		checkRuns = [failedRun];
+		await manager.refreshPullRequestsByWorkspaces(["ws"]);
+		const [snapshot] = await manager.getPullRequestsByWorkspaces(["ws"]);
+		expect(snapshot?.pullRequest).toMatchObject({
+			number: 42,
+			checksStatus: "failure",
+			checks: [
+				{ name: "ci", status: "failure", url: "https://example.com/new" },
+			],
+		});
+
+		// An empty response for the same head supersedes the cached failure.
+		checkRuns = [];
+		await manager.refreshPullRequestsByWorkspaces(["ws"]);
+		expect(getPrById(db, "pr-existing")).toMatchObject({
+			checksStatus: "none",
+			checksJson: "[]",
+		});
 	});
 
 	test("preserves existing pullRequestId when head lookup fails", async () => {
