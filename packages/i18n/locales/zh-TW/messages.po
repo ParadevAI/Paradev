@@ -168,6 +168,7 @@ msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#個檔案已更改} other {#個檔案已更改}}"
@@ -1043,6 +1044,12 @@ msgstr "有 {count} 個變數無法儲存。請查看醒目標示的列"
 msgid "{count}/day"
 msgstr "{count}/天"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} 建立了此工作區，必須由其在「設定 → 代理程式」中登入。"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} 建立了此工作區，必須由其在「設定 → 代理程式」中登入。接著請回到這裡繼續。"
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 的抵扣額將用於後續帳單。"
 
@@ -1692,6 +1699,9 @@ msgstr "已使用 {used}／{held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超額 {over}）"
+
+msgid "{values}, changed"
+msgstr "{values}，已變更"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -2634,6 +2644,9 @@ msgstr "對比main"
 msgid "Agent"
 msgstr "代理程式"
 
+msgid "Agent accounts"
+msgstr "代理程式帳號"
+
 msgid "Agent Configs"
 msgstr "代理程式配置"
 
@@ -2742,6 +2755,9 @@ msgstr "同時執行的代理程式數"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "代理程式只會看到預留位置。Paradev 會把你的登入憑證加到外送請求中。"
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "執行中的代理程式會繼續使用啟動時的登入。重新啟動工作區以使用新的登入。"
 
 msgid "Agents that run while you're away"
 msgstr "你離開時也在執行的代理程式"
@@ -3949,6 +3965,9 @@ msgstr "把chip樣式內建到tooltip.tsx"
 msgid "Bar"
 msgstr "豎線"
 
+msgid "Base branch"
+msgstr "基礎分支"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主機上新建worktree工作區的基準目錄。"
 
@@ -4480,6 +4499,9 @@ msgstr "取消"
 msgid "Cancel download"
 msgstr "取消下載"
 
+msgid "Cancel edit"
+msgstr "取消編輯"
+
 msgid "Cancel edits"
 msgstr "取消編輯"
 
@@ -4577,6 +4599,9 @@ msgstr "證書錯誤"
 
 msgid "Chain of Thought"
 msgstr "思維鏈"
+
+msgid "Change account"
+msgstr "變更帳號"
 
 msgid "Change automatic deletion to {duration}?"
 msgstr "將自動刪除時間改為{duration}後嗎？"
@@ -5044,6 +5069,9 @@ msgstr "清空列表"
 msgid "Clear notice preview"
 msgstr "清除通知預覽"
 
+msgid "Clear queued messages?"
+msgstr "清除佇列中的訊息？"
+
 msgid "Clear search"
 msgstr "清除搜尋"
 
@@ -5339,6 +5367,9 @@ msgstr "您的方案不包含雲端環境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先連結這些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先安裝 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月雲端 GB 小時"
 
@@ -5350,6 +5381,15 @@ msgstr "雲端尚未就緒"
 
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
+
+msgid "Cloud settings"
+msgstr "雲端設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "雲端設定：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "雲端設定：分支 {branch}，規格 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
@@ -5408,6 +5448,9 @@ msgstr "{account} 尚未啟用雲端工作區。雲端工作區包含在所有�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含雲端工作區。"
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "雲端工作區將無法再使用它執行 {agentLabel}。"
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "在額度於 {date} 重設或你購買額度之前，雲端工作區無法啟動。"
@@ -6482,8 +6525,8 @@ msgstr "無法載入帳單。"
 msgid "Could not load branches"
 msgstr "無法載入分支"
 
-msgid "Could not load chats"
-msgstr "無法載入聊天"
+msgid "Could not load chats from {failedAgents}."
+msgstr "無法載入 {failedAgents} 的聊天。"
 
 msgid "Could not load environments"
 msgstr "無法載入環境"
@@ -6496,6 +6539,9 @@ msgstr "無法載入圖片"
 
 msgid "Could not load invitations."
 msgstr "無法載入邀請。"
+
+msgid "Could not load machine sizes"
+msgstr "無法載入機器規格"
 
 msgid "Could not load members."
 msgstr "無法載入成員。"
@@ -6515,6 +6561,9 @@ msgstr "無法從主機載入預設"
 msgid "Could not load projects"
 msgstr "無法載入專案"
 
+msgid "Could not load repositories from GitHub."
+msgstr "無法從 GitHub 載入儲存庫。"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
@@ -6526,6 +6575,9 @@ msgstr "無法載入變更。"
 
 msgid "Could not load the pull requests."
 msgstr "無法載入拉取請求。"
+
+msgid "Could not load the running tasks."
+msgstr "無法載入執行中的工作。"
 
 msgid "Could not load the sessions"
 msgstr "無法載入會話"
@@ -6593,8 +6645,8 @@ msgstr "無法連線主機以開始更新。請確認主機在線上後重試。
 msgid "Could not reach the provider. Try again."
 msgstr "無法連線到提供商，請重試。"
 
-msgid "Could not reach the server."
-msgstr "無法連線到伺服器。"
+msgid "Could not reach the server. Check your connection."
+msgstr "無法連線到伺服器。請檢查網路連線。"
 
 msgid "Could not reach the workspace host"
 msgstr "無法連線到工作區主機"
@@ -6637,6 +6689,9 @@ msgstr "無法移除存取權限"
 
 msgid "Could not remove repository"
 msgstr "無法移除儲存庫"
+
+msgid "Could not remove the account"
+msgstr "無法移除帳號"
 
 msgid "Could not rename the session"
 msgstr "無法重新命名會話"
@@ -6770,6 +6825,9 @@ msgstr "無法分叉對話"
 
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
+
+msgid "Couldn't change machine size"
+msgstr "無法變更機器規格"
 
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
@@ -7017,6 +7075,9 @@ msgstr "無法釋出回覆"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "無法將用量發佈至排行榜。系統會自動重試。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "無法讓工作區休眠"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 
@@ -7064,6 +7125,9 @@ msgstr "無法重啟主機服務"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "無法重新啟動工作區：{0}"
+
+msgid "Couldn't restart workspace"
+msgstr "無法重新啟動工作區"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
@@ -9158,6 +9222,9 @@ msgstr "Ultra 的全部功能，再加上客製雲端 GB 小時、SSO 與 SAML�
 msgid "Everything moved."
 msgstr "已全部移動。"
 
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "其中執行的所有內容都會停止。檔案和未提交的變更會保留。開啟工作區時會將其喚醒。"
+
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我們在基礎元件之上構建的一切——Paradev原創元件、面向代理程式介面的"
 
@@ -10140,6 +10207,9 @@ msgstr "資料夾連結"
 msgid "Folder view"
 msgstr "資料夾檢視"
 
+msgid "Folders can't be opened here."
+msgstr "無法在此處開啟資料夾。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫根目錄。根目錄下的檔案始終包含在內。留空則檢出全部。"
 
@@ -10341,6 +10411,9 @@ msgstr "常見<0/>問題"
 
 msgid "From"
 msgstr "從"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "從 {baseBranch} 開始：你想做什麼？"
 
 msgid "from {parentName}"
 msgstr "來自 {parentName}"
@@ -12950,6 +13023,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "低嚴重性"
 
+msgid "Machine"
+msgstr "機器"
+
 msgid "Machine resources"
 msgstr "機器資源"
 
@@ -13070,8 +13146,14 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 msgid "Manual"
 msgstr "手動"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "手動模式已開啟。在此登入會在所有雲端工作區中取代手動模式。"
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "手動模式已開啟。請用你的腳本為它登入，然後繼續。"
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "手動模式已開啟。請用你的腳本為它登入。"
 
 msgid "Manual order"
 msgstr "手動排序"
@@ -14275,9 +14357,6 @@ msgstr "未找到表情"
 msgid "No environment variables yet"
 msgstr "尚無環境變數"
 
-msgid "No environments available"
-msgstr "沒有可用的環境"
-
 msgid "No environments found."
 msgstr "找不到環境。"
 
@@ -14959,8 +15038,8 @@ msgstr "這裡沒有內容。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "尚未安裝任何內容。稍後啟動代理程式，或撰寫安裝指令碼。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "沒有任何東西在執行。封存它，再建一個。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "目前沒有任何內容在執行。請再試一次，或將其封存。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下沒有任何內容。"
@@ -17460,9 +17539,15 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
 
+msgid "Put to sleep"
+msgstr "休眠"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
+
+msgid "Put workspace to sleep?"
+msgstr "讓工作區休眠？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -18262,6 +18347,9 @@ msgstr "移除代理程式"
 
 msgid "remove the PR link"
 msgstr "移除PR連結"
+
+msgid "Remove this account?"
+msgstr "移除此帳號？"
 
 msgid "Remove trigger"
 msgstr "移除觸發條件"
@@ -19275,6 +19363,9 @@ msgstr "並行執行程式設計 agent"
 msgid "Running now"
 msgstr "正在執行"
 
+msgid "Running tasks"
+msgstr "執行中的工作"
+
 msgid "Running…"
 msgstr "執行中…"
 
@@ -19355,6 +19446,9 @@ msgstr "另存為檢視"
 
 msgid "Save checkpoint"
 msgstr "儲存檢查點"
+
+msgid "Save edit"
+msgstr "儲存編輯"
 
 msgid "Save edits"
 msgstr "儲存編輯"
@@ -19913,6 +20007,9 @@ msgstr "選擇一個組織"
 msgid "Select at least one repository"
 msgstr "請至少選擇一個儲存庫"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多選擇 {MAX_ENVIRONMENT_REPOSITORIES} 個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -19993,6 +20090,9 @@ msgstr "選擇團隊"
 
 msgid "Select terminal script directory"
 msgstr "選擇終端指令碼目錄"
+
+msgid "Select text"
+msgstr "選取文字"
 
 msgid "Select worktree location"
 msgstr "選擇worktree位置"
@@ -22320,11 +22420,17 @@ msgstr "2026年的賭注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每個代理程式在雲端執行時使用的帳號。"
 
+msgid "The accounts your cloud workspaces use"
+msgstr "你的雲端工作區使用的帳號"
+
 msgid "the active organization"
 msgstr "目前組織"
 
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
+
+msgid "The agent already has this message."
+msgstr "代理程式已收到這則訊息。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
@@ -22361,6 +22467,9 @@ msgstr "代理程式使用其技能和工具，問題會出現在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "關注該頁面的代理程式會讀取每則留言，更新頁面並在討論串中回覆。"
+
+msgid "The agent will not get them."
+msgstr "代理程式不會收到這些訊息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "應用程式版本為 {appVersion}，但連接的是由其他程式（可能是舊版 CLI 或另一個 Paradev 版本）啟動的主機服務。重新啟動會將其替換為此應用程式自帶的副本。"
@@ -22404,6 +22513,9 @@ msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保
 msgid "the cloud"
 msgstr "雲端"
 
+msgid "The cloud machine could not be created."
+msgstr "無法建立雲端機器。"
+
 msgid "The cloud workspace could not start"
 msgstr "雲端工作區無法啟動"
 
@@ -22412,6 +22524,9 @@ msgstr "雲端工作區未執行。請先啟動它，然後再試一次。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "雲端工作區應該已經啟動，但沒有及時回應。下次執行時會重試。"
+
+msgid "The code expired. Start again."
+msgstr "代碼已過期。請重新開始。"
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev 在設定、執行及封存此專案的工作區時執行的命令，來自儲存庫的 config.toml。"
@@ -22615,6 +22730,15 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "機器記憶體不足，已停止回應。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "機器記憶體不足，已停止回應。較大的規格會以更多記憶體重新啟動機器。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "機器已啟動，但工作區未及時回應。"
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多數已合併的代理程式PR只需審查，無需任何人工修改。"
 
@@ -22698,6 +22822,9 @@ msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 應用程式無法讀取你的儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"
@@ -22830,11 +22957,11 @@ msgstr "無法建立工作區。"
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "無法連線到工作區。請檢查它是否正在執行，然後再試一次。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "工作區建立者必須在桌面應用程式的「設定 → 代理程式」中登入。"
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "工作區建立者必須在「設定 → 代理程式」中登入。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "工作區建立者必須在桌面應用程式的「設定 → 代理程式」中登入。接著請回到這裡繼續。"
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "工作區建立者必須在「設定 → 代理程式」中登入。接著請回到這裡繼續。"
 
 msgid "The workspace did not become ready."
 msgstr "工作區未能就緒。"
@@ -22847,6 +22974,9 @@ msgstr "工作區可能仍已建立。如果出現，此畫面會開啟它。"
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "工作區在儲存時啟動了。請再試一次。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "工作區會保持休眠，喚醒時將使用新的規格。檔案和未提交的變更會保留。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "此自動化所釘選的工作區在其主機上已不存在。請在自動化設定中釘選另一個工作區。"
@@ -23429,6 +23559,12 @@ msgstr "此工作區已移動"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作區記錄仍然存在，但它的worktree資料夾已不在此主機上。終端和檔案操作不可用。"
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "此工作區使用你的代理程式帳號執行。請重新登入。"
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "此工作區使用你的代理程式帳號執行。請登入，然後繼續。"
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "無法保留此工作區的檔案，因此它無法再次啟動。"
@@ -24339,6 +24475,9 @@ msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "正在更新任務"
 
+msgid "Updating the workspace…"
+msgstr "正在更新工作區…"
+
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "正在更新至 {0}"
@@ -24782,6 +24921,9 @@ msgstr "請等待上限重設，或切換帳號"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
+
+msgid "Wait until the chat has loaded."
+msgstr "請等待聊天載入完成。"
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
@@ -25611,6 +25753,9 @@ msgstr "你已離線"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你目前以 {email} 登入。此帳號不是此連結所屬組織的成員。"
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "你已登入，但工作區未收到新的登入。"
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "你是某個仍有其他成員的組織的唯一擁有者。請先轉移所有權或刪除該組織。"
 
@@ -25830,6 +25975,9 @@ msgstr "你的聊天記錄會保留。只有代理程式會重新啟動。"
 msgid "Your cloud usage"
 msgstr "你的雲端用量"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "你的雲端工作區使用你的帳號執行每個代理程式。在桌面應用程式中新增的帳號不會列在這裡，而且會優先使用。"
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的雲端工作區將無法再存取此主機。"
 
@@ -25929,6 +26077,12 @@ msgstr "你正在執行的應用程式，放進代理程式可操作的瀏覽器
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "無法重新整理您的登入狀態。請檢查網路連線，然後再試一次。"
+
+msgid "Your sign-in is up to date."
+msgstr "你的登入已是最新。"
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "你的登入已是最新。繼續即可使用。"
 
 msgid "Your signed-in session"
 msgstr "你已登入的會話"

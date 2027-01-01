@@ -1,0 +1,1 @@
+export { isWorkspaceFocused } from "./isWorkspaceFocused";

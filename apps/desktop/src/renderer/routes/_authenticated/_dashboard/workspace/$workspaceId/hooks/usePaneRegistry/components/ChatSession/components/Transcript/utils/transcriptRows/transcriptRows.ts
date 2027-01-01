@@ -1,8 +1,10 @@
 import {
 	continuationKind,
-	isBlockingApproval,
-	isPendingApproval,
+	type InputState,
+	isAfterTarget,
 	type OutboxEntry,
+	pendingInput,
+	stoppedByUser,
 	type TurnGroup,
 	toolRunKey,
 	transcriptItemKey,
@@ -11,7 +13,6 @@ import {
 } from "@superset/chat/core";
 import type {
 	AgentMessage,
-	ApprovalRequest,
 	Item,
 	Notice,
 	ToolCall,
@@ -29,8 +30,6 @@ import {
 	turnChangedFiles,
 } from "../turnChangedFiles";
 import { turnPageLinks } from "../turnPageLinks";
-
-type InputState = "requested" | "waiting";
 
 export type TranscriptRow =
 	| {
@@ -126,20 +125,6 @@ function repeatedTurnFailure(
 	return { extra: text.slice(message.length).trim() };
 }
 
-function stoppedByUser(turn: Turn): boolean {
-	return turn.status === "interrupted" && !turn.error?.kind;
-}
-
-function pendingInput(entries: TurnGroup["entries"]): InputState | undefined {
-	let state: InputState | undefined;
-	for (const entry of entries) {
-		if (entry.kind !== "item" || !isPendingApproval(entry.item)) continue;
-		if (isBlockingApproval(entry.item)) return "waiting";
-		state = "requested";
-	}
-	return state;
-}
-
 function inFlight(item: Item): boolean {
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
 	return (
@@ -233,15 +218,15 @@ export function transcriptRows(
 			if (clientId) echoedClientIds.add(clientId);
 			const pages = links.fromTools.get(item.id);
 			const pagesShownEarlier = links.shownEarlier.get(item.id);
-			const targetId =
-				item.kind === "approval_request"
-					? (item as ApprovalRequest).targetItemId
-					: null;
 			const above = groupStart ? undefined : rows.at(-1);
-			const afterTarget =
-				targetId !== null &&
-				((above?.kind === "item" && above.item.id === targetId) ||
-					(above?.kind === "tool_run" && above.items.at(-1)?.id === targetId));
+			const afterTarget = isAfterTarget(
+				item,
+				above?.kind === "item"
+					? above.item
+					: above?.kind === "tool_run"
+						? above.items.at(-1)
+						: undefined,
+			);
 			push({
 				kind: "item",
 				key: transcriptItemKey(item),
@@ -366,7 +351,7 @@ export function transcriptRows(
 		}
 		if (turn) {
 			const running = turn.status === "running";
-			const inputState = running ? pendingInput(group.entries) : undefined;
+			const inputState = running ? pendingInput(group) : undefined;
 			const thinkingSinceMs =
 				running && !inputState ? thinkingSince(turn, group.entries) : undefined;
 			push({

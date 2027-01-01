@@ -1,1 +1,0 @@
-export { listEndedChats } from "./listEndedChats";

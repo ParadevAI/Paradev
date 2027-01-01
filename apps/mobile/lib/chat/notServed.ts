@@ -1,9 +1,11 @@
 import { TRPCClientError } from "@trpc/client";
+import { deadlineFetch } from "../errors/transport-fetch";
 import { isMissingProcedureError } from "../host-service/errors";
 
 class ChatRouteMissingError extends Error {}
 
 const HOST_ROUTE_NOT_FOUND = "404 Not Found";
+const fetchWithDeadline = deadlineFetch(60_000);
 
 /**
  * tRPC drops the status of an answer that is not its own, so a host without
@@ -14,7 +16,7 @@ export async function chatFetch(
 	input: RequestInfo | URL | string,
 	init?: RequestInit,
 ): Promise<Response> {
-	const response = await fetch(input, init);
+	const response = await fetchWithDeadline(input, init);
 	const isTrpc = response.headers.get("content-type")?.includes("json");
 	if (response.status !== 404 || isTrpc) return response;
 	const body = await response.text();

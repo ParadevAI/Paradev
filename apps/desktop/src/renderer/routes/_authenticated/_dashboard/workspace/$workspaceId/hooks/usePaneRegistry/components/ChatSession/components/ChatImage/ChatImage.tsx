@@ -1,10 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { chatImagePath } from "@superset/chat/core";
 import type { RendererProps } from "@superset/chat-ui/ChatMarkdown";
+import { workspaceMediaSource } from "@superset/shared/file-links";
 import { getImageMimeType } from "shared/file-types";
 import { useIsInsideChatLink } from "../../providers/ChatLinkProvider";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
-import { workspaceMediaSource } from "../../utils/workspaceSource";
 import { ChatVideo, chatVideoSource } from "../ChatVideo";
 import { WorkspaceImage } from "./components/WorkspaceImage";
 

@@ -51,6 +51,8 @@ async function settle(ms = 0) {
 
 describe("openNudgeSocket", () => {
 	let opened = 0;
+	const nudges: unknown[] = [];
+	const pressures: unknown[] = [];
 	let stop: () => void;
 
 	beforeEach(async () => {
@@ -60,9 +62,12 @@ describe("openNudgeSocket", () => {
 		tokenRequests.length = 0;
 		appState.currentState = "active";
 		opened = 0;
+		nudges.length = 0;
+		pressures.length = 0;
 		stop = openNudgeSocket({
 			organizationId: "org",
-			onMessage: () => {},
+			onMessage: (message) => nudges.push(message),
+			onBoxPressure: (message) => pressures.push(message),
 			onOpen: () => opened++,
 		});
 		await settle();
@@ -102,6 +107,15 @@ describe("openNudgeSocket", () => {
 		FakeWebSocket.all[2]?.onopen?.();
 		await settle(2_000);
 		expect(opened).toBe(3);
+	});
+
+	test("a box pressure message does not count as a nudge, and a nudge does not as box pressure", () => {
+		const send = (message: unknown) =>
+			FakeWebSocket.all[0]?.onmessage?.({ data: JSON.stringify(message) });
+		send({ type: "box-pressure", snapshot: true, workspaces: {} });
+		expect([pressures.length, nudges.length]).toEqual([1, 0]);
+		send({ type: "nudge", kinds: ["cloud_workspaces"] });
+		expect([pressures.length, nudges.length]).toEqual([1, 1]);
 	});
 
 	test("gives up on a dial that never opens", async () => {

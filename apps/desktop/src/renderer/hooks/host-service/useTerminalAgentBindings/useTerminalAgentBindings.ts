@@ -33,7 +33,7 @@ export function getTerminalAgentBindingsQueryKey(workspaceId: string) {
  */
 export function useTerminalAgentBindings(
 	workspaceId: string,
-	options?: { enabled?: boolean },
+	options?: { enabled?: boolean; includeChatActivity?: boolean },
 ): Map<string, TerminalAgentBinding> {
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
 	const queryKey = useMemo(
@@ -49,7 +49,7 @@ export function useTerminalAgentBindings(
 		enabled,
 		queryFn: hostQueryFn(hostUrl, (url, { signal }) =>
 			getHostServiceClientByUrl(url).terminalAgents.listByWorkspace.query(
-				{ workspaceId },
+				{ workspaceId, includeChatActivity: true },
 				{ signal },
 			),
 		),
@@ -69,10 +69,11 @@ export function useTerminalAgentBindings(
 	return useMemo(() => {
 		const map = new Map<string, TerminalAgentBinding>();
 		for (const binding of data ?? []) {
+			if (binding.activityOnly && !options?.includeChatActivity) continue;
 			map.set(binding.terminalId, binding);
 		}
 		return map;
-	}, [data]);
+	}, [data, options?.includeChatActivity]);
 }
 
 export function useTerminalAgentBinding(

@@ -15,7 +15,12 @@ export function LoadFailedNotice({
 			<Text className="text-muted-foreground text-center text-sm">
 				{message}
 			</Text>
-			<Button size="sm" variant="secondary" onPress={onRetry}>
+			<Button
+				className="h-auto min-h-9 py-1 sm:h-auto"
+				size="sm"
+				variant="secondary"
+				onPress={onRetry}
+			>
 				<Text>
 					<Trans>Try again</Trans>
 				</Text>

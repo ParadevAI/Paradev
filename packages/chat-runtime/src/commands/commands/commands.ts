@@ -69,6 +69,7 @@ import {
 	respondToUsageLimitInputSchema,
 	resumeQueueInputSchema,
 	rewindSessionInputSchema,
+	sessionActivityStatus,
 	sessionFailureKind,
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
@@ -385,6 +386,7 @@ export type ItemBodiesResult =
 	| { ok: false; reset: ChatResetReason };
 
 export type CommandsOptions = {
+	onSessionClosed?: (sessionId: string) => void;
 	journal: ChatJournal;
 	db: ChatDb;
 	sessions: ChatSessionStore;
@@ -596,6 +598,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			await options.live.dispose(sessionId);
 		} finally {
 			if (wasLive) options.journal.announce(sessionId);
+			options.onSessionClosed?.(sessionId);
 		}
 	};
 
@@ -696,6 +699,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				const live = options.live.get(row.sessionId);
 				return {
 					...row,
+					status:
+						live && row.status === "awaiting_input"
+							? sessionActivityStatus(live.state)
+							: row.status,
 					live: live !== null,
 					terminalId: live?.terminalId ?? null,
 				};

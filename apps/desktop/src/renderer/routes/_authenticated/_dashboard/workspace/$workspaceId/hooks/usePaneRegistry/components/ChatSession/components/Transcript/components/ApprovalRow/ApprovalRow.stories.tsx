@@ -237,6 +237,15 @@ export const PendingWithDetail: Story = {
 			],
 		}),
 	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const note = "This changes the database schema.";
+		await expect(canvas.queryByText(note)).toBeNull();
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Details" })) }),
+		);
+		await expect(await canvas.findByText(note)).toBeVisible();
+	},
 };
 
 export const PendingEditShowsTheDiff: Story = {
@@ -245,10 +254,18 @@ export const PendingEditShowsTheDiff: Story = {
 		target: editCall(),
 	},
 	play: async ({ canvasElement }) => {
-		await waitFor(() =>
-			expect(canvasElement.textContent).toContain("slugify.ts"),
+		const canvas = within(canvasElement);
+		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Changes" })) }),
 		);
-		await expect(canvasElement.querySelector("diffs-container")).not.toBeNull();
+		await waitFor(() =>
+			expect(canvasElement.querySelector("diffs-container")).not.toBeNull(),
+		);
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Changes" })) }),
+		);
+		await expect(canvasElement.querySelector("diffs-container")).toBeNull();
 	},
 };
 
@@ -524,4 +541,27 @@ export const NarrowPendingGerman: Story = {
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },
+};
+
+export const OptionalWithoutComposer: Story = {
+	args: {
+		item: {
+			...approval(),
+			form: {
+				message: "Which screenshots should I include?",
+				nonBlocking: true,
+				fields: [{ id: "screens", input: "text" }],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.queryByRole("button", { name: "Reply" })).toBeNull();
+		await userEvent.type(canvas.getByRole("textbox"), "Only the summary");
+		await userEvent.click(canvas.getByRole("button", { name: "Submit" }));
+		await expect(args.onRespond).toHaveBeenCalledWith(args.item.id, {
+			type: "form",
+			values: { screens: "Only the summary" },
+		});
+	},
 };

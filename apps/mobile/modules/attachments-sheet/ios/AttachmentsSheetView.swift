@@ -14,6 +14,7 @@ internal final class SheetModel: ObservableObject {
   @Published var screenshots: [PHAsset] = []
   @Published var selection: [PHAsset] = []
   @Published var isExporting = false
+  @Published var hasLoaded = false
 
   var libraryUsable: Bool { status == .authorized || status == .limited }
   var canAskAgain: Bool { status == .notDetermined }
@@ -34,23 +35,36 @@ internal final class SheetModel: ObservableObject {
 
   func loadIfUsable() {
     guard libraryUsable else { return }
-    let byNewest = [NSSortDescriptor(key: "creationDate", ascending: false)]
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let recents = Self.fetchRecents()
+      let screenshots = Self.fetchScreenshots()
+      DispatchQueue.main.async {
+        self?.recents = recents
+        self?.screenshots = screenshots
+        self?.hasLoaded = true
+      }
+    }
+  }
 
-    let recentOptions = PHFetchOptions()
-    recentOptions.sortDescriptors = byNewest
-    recentOptions.fetchLimit = 30
-    recents = assetArray(PHAsset.fetchAssets(with: .image, options: recentOptions))
+  private static let byNewest = [NSSortDescriptor(key: "creationDate", ascending: false)]
 
-    let screenshotsAlbum = PHAssetCollection.fetchAssetCollections(
+  private static func fetchRecents() -> [PHAsset] {
+    let options = PHFetchOptions()
+    options.sortDescriptors = byNewest
+    options.fetchLimit = 30
+    return assetArray(PHAsset.fetchAssets(with: .image, options: options))
+  }
+
+  private static func fetchScreenshots() -> [PHAsset] {
+    let album = PHAssetCollection.fetchAssetCollections(
       with: .smartAlbum,
       subtype: .smartAlbumScreenshots,
       options: nil
     ).firstObject
-    if let screenshotsAlbum {
-      let screenshotOptions = PHFetchOptions()
-      screenshotOptions.sortDescriptors = byNewest
-      screenshots = assetArray(PHAsset.fetchAssets(in: screenshotsAlbum, options: screenshotOptions))
-    }
+    guard let album else { return [] }
+    let options = PHFetchOptions()
+    options.sortDescriptors = byNewest
+    return assetArray(PHAsset.fetchAssets(in: album, options: options))
   }
 
   func selectionIndex(of asset: PHAsset) -> Int? {
@@ -74,7 +88,7 @@ internal final class SheetModel: ObservableObject {
     }
   }
 
-  private func assetArray(_ result: PHFetchResult<PHAsset>) -> [PHAsset] {
+  private static func assetArray(_ result: PHFetchResult<PHAsset>) -> [PHAsset] {
     result.objects(at: IndexSet(0..<result.count))
   }
 }
@@ -222,7 +236,7 @@ private struct ScreenshotsGridView: View {
             }
             .padding(.horizontal, horizontalPadding)
             .padding(.bottom, 12)
-            if model.screenshots.isEmpty {
+            if model.hasLoaded, model.screenshots.isEmpty {
               Text(attachmentsLocalized("No screenshots found"))
                 .font(.system(size: 14))
                 .foregroundColor(Color(model.theme.mutedForeground))
@@ -261,13 +275,13 @@ private struct RecentPhotosCarousel: View {
         ForEach(model.recents, id: \.localIdentifier) { asset in
           SelectableThumbnail(model: model, asset: asset, side: 96, badgeSize: 36)
         }
-        if model.recents.isEmpty {
+        if model.hasLoaded, model.recents.isEmpty {
           Text(attachmentsLocalized("No photos in your library"))
             .font(.system(size: 14))
             .foregroundColor(Color(model.theme.mutedForeground))
-            .frame(height: 96)
         }
       }
+      .frame(height: 96)
       .padding(.horizontal, 20)
     }
   }

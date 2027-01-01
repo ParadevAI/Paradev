@@ -18,6 +18,11 @@ import {
 } from "@superset/shared/agent-models";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
+import {
+	ENVIRONMENT_SETUP_PROMPT,
+	environmentSetupAgentPrompt,
+	withEnvironmentSetupSkill,
+} from "@superset/shared/environment-setup-prompt";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
@@ -73,11 +78,6 @@ import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDe
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useCloudOnboardingStore } from "renderer/routes/_authenticated/stores/cloudOnboardingStore";
-import {
-	ENVIRONMENT_SETUP_PROMPT,
-	environmentSetupAgentPrompt,
-	withEnvironmentSetupSkill,
-} from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
 import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
 import {

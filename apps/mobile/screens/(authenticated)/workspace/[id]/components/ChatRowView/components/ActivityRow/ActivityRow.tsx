@@ -1,41 +1,28 @@
-import { Plural, useLingui } from "@lingui/react/macro";
-import type { ToolCall } from "@superset/chat/protocol";
+import { Plural } from "@lingui/react/macro";
 import { Pressable } from "react-native";
-import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Text } from "@/components/ui/text";
 import {
 	activityStepCount,
 	type ChatRow,
-	isActivityLive,
+	lastToolCall,
+	type WorkingState,
 } from "../../../../utils/chatRows";
 import { toolCallTitle } from "../../../../utils/toolCallTitle";
-
-function lastToolTitle(rows: readonly ChatRow[]): string | null {
-	for (let index = rows.length - 1; index >= 0; index -= 1) {
-		const row = rows[index];
-		if (row?.kind === "tool_run") {
-			const item = row.items.at(-1);
-			if (item) return toolCallTitle(item);
-		}
-		if (row?.kind === "item" && row.item.kind === "tool_call") {
-			const item = row.item as ToolCall;
-			return toolCallTitle(item);
-		}
-	}
-	return null;
-}
+import { WorkingLine } from "../WorkingLine";
 
 export function ActivityRow({
 	rows,
+	working,
 	onPress,
 }: {
 	rows: ChatRow[];
+	/** Set while one of these steps is live, and shown in place of the count. */
+	working?: WorkingState;
 	onPress: () => void;
 }) {
-	const { t } = useLingui();
 	const count = activityStepCount(rows);
-	const live = isActivityLive(rows);
-	const preview = lastToolTitle(rows);
+	const lastCall = lastToolCall(rows);
+	const preview = lastCall && toolCallTitle(lastCall);
 	return (
 		<Pressable
 			accessibilityRole="button"
@@ -43,8 +30,8 @@ export function ActivityRow({
 			hitSlop={6}
 			onPress={onPress}
 		>
-			{live ? (
-				<Shimmer className="text-[17px]">{t({ message: "Working…" })}</Shimmer>
+			{working ? (
+				<WorkingLine working={working} />
 			) : (
 				<Text className="text-muted-foreground text-[17px]">
 					<Plural value={count} one="# step" other="# steps" />

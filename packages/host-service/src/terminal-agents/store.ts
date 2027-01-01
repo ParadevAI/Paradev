@@ -54,6 +54,7 @@ interface RecordSubagentHookInput {
 }
 
 export interface TerminalAgentBindingListFilter {
+	includeChatActivity?: boolean;
 	agentId?: TerminalAgentId;
 	definitionId?: AgentDefinitionId;
 }
@@ -140,7 +141,13 @@ export class TerminalAgentStore extends EventEmitter {
 	>();
 	private readonly persistence: TerminalAgentBindingPersistence | undefined;
 
-	constructor(persistence?: TerminalAgentBindingPersistence) {
+	private restoredChats?: Map<string, TerminalAgentBinding>;
+	constructor(
+		persistence?: TerminalAgentBindingPersistence,
+		private readonly loadChatActivity?: (
+			sessionId?: string,
+		) => TerminalAgentBinding[],
+	) {
 		super();
 		this.persistence = persistence;
 
@@ -279,6 +286,64 @@ export class TerminalAgentStore extends EventEmitter {
 		this.emit("change", input.workspaceId);
 	}
 
+	private readActivity(sessionId?: string) {
+		try {
+			return this.loadChatActivity?.(sessionId) ?? [];
+		} catch (error) {
+			console.warn("[terminal-agents] could not restore chat activity", error);
+			return [];
+		}
+	}
+
+	private chatActivity() {
+		if (!this.restoredChats) {
+			this.restoredChats = new Map(
+				this.readActivity().map((chat) => [
+					chat.terminalId,
+					{ ...chat, activityOnly: true },
+				]),
+			);
+		}
+		return this.restoredChats;
+	}
+
+	lastChatActivity(terminalId: string, resumedSessionId?: string) {
+		const prior =
+			this.getChat(terminalId) ?? this.chatActivity().get(terminalId);
+		// Automatic recovery closes a stopped session before reopening it in place.
+		return (
+			prior ??
+			(resumedSessionId ? this.readActivity(resumedSessionId)[0] : undefined)
+		);
+	}
+
+	restoreChat(binding: TerminalAgentBinding) {
+		this.chatActivity().set(binding.terminalId, {
+			...binding,
+			activityOnly: true,
+		});
+		this.emit("change", binding.workspaceId);
+	}
+
+	forgetChats(match: (chat: TerminalAgentBinding) => boolean) {
+		let workspaceId: string | undefined;
+		const restored = this.chatActivity();
+		for (const [id, chat] of restored) {
+			if (!match(chat)) continue;
+			restored.delete(id);
+			workspaceId = chat.workspaceId;
+		}
+		if (workspaceId) this.emit("change", workspaceId);
+		return workspaceId;
+	}
+
+	private listedChats(includeChatActivity = false) {
+		const live = [...this.chatByTerminal.values()];
+		return includeChatActivity
+			? this.withChats(live, [...this.chatActivity().values()])
+			: live;
+	}
+
 	updateChat(
 		terminalId: string,
 		patch: { backgroundTasks?: BackgroundTask[]; queuedPrompts?: number },
@@ -292,10 +357,23 @@ export class TerminalAgentStore extends EventEmitter {
 		this.emit("change", prior.workspaceId);
 	}
 
-	endChat(terminalId: string): void {
+	endChat(terminalId: string, established: boolean): void {
 		const prior = this.chatByTerminal.get(terminalId);
 		if (!prior) return;
 		this.chatByTerminal.delete(terminalId);
+		if (
+			established &&
+			(prior.lastEventType === "Stop" || prior.lastEventType === "Failed")
+		) {
+			this.restoreChat({
+				...prior,
+				account: undefined,
+				backgroundTasks: undefined,
+				queuedPrompts: undefined,
+			});
+			return;
+		}
+		if (established) this.restoredChats?.delete(terminalId);
 		this.emit("change", prior.workspaceId);
 	}
 
@@ -534,7 +612,7 @@ export class TerminalAgentStore extends EventEmitter {
 			binding.workspaceId === workspaceId &&
 			(!filter?.agentId || binding.agentId === filter.agentId) &&
 			(!filter?.definitionId || binding.definitionId === filter.definitionId);
-		const chats = [...this.chatByTerminal.values()].filter(matches);
+		const chats = this.listedChats(filter?.includeChatActivity).filter(matches);
 		if (this.persistence?.listLiveByWorkspace) {
 			return this.withChats(
 				this.persistence
@@ -551,8 +629,8 @@ export class TerminalAgentStore extends EventEmitter {
 		);
 	}
 
-	list(): TerminalAgentBinding[] {
-		const chats = [...this.chatByTerminal.values()];
+	list(options?: { includeChatActivity?: boolean }): TerminalAgentBinding[] {
+		const chats = this.listedChats(options?.includeChatActivity);
 		if (this.persistence?.listLive) {
 			return this.withChats(
 				this.persistence

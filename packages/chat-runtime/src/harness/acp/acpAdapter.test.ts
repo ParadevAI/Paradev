@@ -1294,6 +1294,11 @@ describe("AcpAdapter", () => {
 			events.flatMap((e) => (e.kind === "turn" ? [e.turn] : []));
 		const firstId = turns().at(-1)?.id;
 
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
 		agent.holdInsertions = true;
 		const steered = adapter.steer([{ type: "text", text: "also X" }]);
 		await flush();
@@ -1323,6 +1328,7 @@ describe("AcpAdapter", () => {
 			status: "completed",
 		});
 
+		expect(agent.responseTo(9003)?.error).toMatchObject({ code: -32800 });
 		await adapter.dispose();
 	});
 
@@ -2915,6 +2921,103 @@ describe("AcpAdapter", () => {
 		return { agent, adapter, events, requestId, latest, turns, answer };
 	}
 
+	it("surfaces an explicit v2 action while an optional question is pending", async () => {
+		const { agent, adapter, events } = await openQuestion(2);
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "requires_action",
+		});
+		await flush();
+		expect(sessionsOf(events).at(-1)).toMatchObject({
+			status: "awaiting_input",
+			awaitingOptionalInput: false,
+		});
+		await adapter.dispose();
+	});
+
+	it("leaves only the new turn's questions after a successful follow-up", async () => {
+		const { agent, adapter, requestId, events } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(true);
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		agent.requestElicitation(
+			{ _meta: { codex: { delivery: "async" } }, message: "Which project?" },
+			9003,
+		);
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(
+			itemsOf(events)
+				.filter(
+					(item) =>
+						item.kind === "approval_request" && item.title === "Which project?",
+				)
+				.at(-1),
+		).toMatchObject({ status: "pending" });
+		expect(agent.responseTo(requestId)?.error).toMatchObject({ code: -32800 });
+		expect(agent.responseTo(9003)).toBeUndefined();
+		await adapter.dispose();
+	});
+
+	it("keeps a prior question open when the follow-up fails", async () => {
+		const { agent, adapter, requestId, latest } = await openQuestion(1);
+		agent.releasePrompts("end_turn");
+		await flush();
+		adapter.prompt([{ type: "text", text: "Try another project" }]);
+		await flush();
+		agent.failHeldPrompts(-32603, "failed");
+		await flush();
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		expect(latest()?.status).toBe("pending");
+		await adapter.dispose();
+	});
+
+	it.each([
+		"end_turn",
+		"error",
+	])("waits for v2 completion (%s) to retire previous questions", async (stopReason) => {
+		const { agent, adapter, latest } = await openQuestion(2);
+		agent.releasePrompts("end_turn");
+		await flush();
+		agent.holdPrompts = false;
+		agent.insertOnPrompt = true;
+		adapter.prompt([{ type: "text", text: "Change direction" }]);
+		await flush();
+		expect(latest()?.status).toBe("pending");
+		agent.notify("sess-1", {
+			sessionUpdate: "state_update",
+			state: "idle",
+			stopReason,
+		});
+		await flush();
+		expect(latest()?.status).toBe(stopReason === "error" ? "pending" : "stale");
+		await adapter.dispose();
+	});
+
+	it("keeps sibling questions when a late answer starts a new turn", async () => {
+		const { agent, adapter, answer, requestId } = await openQuestion(1);
+		agent.requestElicitation(
+			{
+				_meta: { codex: { delivery: "async" } },
+				message: "Which project?",
+				requestedSchema: { properties: { database: { type: "string" } } },
+			},
+			9003,
+		);
+		agent.releasePrompts("end_turn");
+		await flush();
+		answer();
+		await flush();
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(agent.responseTo(9003)?.result).toEqual({ action: "cancel" });
+		expect(agent.responseTo(requestId)).toBeUndefined();
+		await adapter.dispose();
+	});
+
 	it("keeps a late v1 answer in one tracked prompt and ignores a repeated submission", async () => {
 		const { agent, adapter, events, requestId, latest, turns, answer } =
 			await openQuestion(1);
@@ -3107,6 +3210,7 @@ describe("AcpAdapter", () => {
 		});
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("awaiting_input");
+		expect(sessionsOf(events).at(-1)?.awaitingOptionalInput).toBe(false);
 		agent.cancelRequest(permissionId);
 		await flush();
 		expect(sessionsOf(events).at(-1)?.status).toBe("running");

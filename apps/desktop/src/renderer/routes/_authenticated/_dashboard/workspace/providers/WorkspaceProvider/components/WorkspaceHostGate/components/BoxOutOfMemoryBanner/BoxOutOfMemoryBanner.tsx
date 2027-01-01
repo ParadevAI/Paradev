@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
-import { machineSpec } from "@superset/shared/billing";
+import { machineSpec, nextMachineSize } from "@superset/shared/billing";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -14,7 +14,6 @@ import {
 	useBoxPressure,
 	useBoxPressureStore,
 } from "renderer/stores/box-pressure";
-import { nextMachineSize } from "./utils/nextMachineSize";
 
 export function BoxOutOfMemoryBanner({ workspaceId }: { workspaceId: string }) {
 	const { t } = useLingui();

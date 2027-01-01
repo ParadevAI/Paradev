@@ -30,3 +30,25 @@ export function notRunningSessionId(
 ): string | null {
 	return (message && SESSION_NOT_RUNNING.exec(message)?.[1]) || null;
 }
+
+const PROMPT_NOT_QUEUED = /^prompt .+ is not queued$/;
+
+export function promptNotQueuedMessage(itemId: string): string {
+	return `prompt ${itemId} is not queued`;
+}
+
+/** Whether a host refused a queue change because the prompt already left the queue. */
+export function isPromptNotQueued(message: string | null | undefined): boolean {
+	return !!message && PROMPT_NOT_QUEUED.test(message);
+}
+
+const AGENT_NOT_FOUND = " was not found, so this chat cannot start.";
+
+export function agentNotFoundMessage(binary: string): string {
+	return `${binary}${AGENT_NOT_FOUND}`;
+}
+
+/** Whether a host could not run an agent because it is not installed there. */
+export function isAgentNotFound(message: string | null | undefined): boolean {
+	return !!message && message.includes(AGENT_NOT_FOUND);
+}
