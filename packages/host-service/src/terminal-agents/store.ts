@@ -4,7 +4,6 @@ import {
 	type AgentDefinitionId,
 	isBuiltinAgentId,
 } from "@superset/shared/agent-catalog";
-import type { ChatAgentActivity } from "../chat-v3/chatAgentActivity";
 import { mapEventType } from "../events/map-event-type";
 import {
 	getSubagentHarness,
@@ -55,6 +54,7 @@ interface RecordSubagentHookInput {
 }
 
 export interface TerminalAgentBindingListFilter {
+	includeChatActivity?: boolean;
 	agentId?: TerminalAgentId;
 	definitionId?: AgentDefinitionId;
 }
@@ -141,9 +141,10 @@ export class TerminalAgentStore extends EventEmitter {
 	>();
 	private readonly persistence: TerminalAgentBindingPersistence | undefined;
 
+	private restoredChats?: Map<string, TerminalAgentBinding>;
 	constructor(
 		persistence?: TerminalAgentBindingPersistence,
-		private readonly chatActivity?: ChatAgentActivity,
+		private readonly loadChatActivity?: () => TerminalAgentBinding[],
 	) {
 		super();
 		this.persistence = persistence;
@@ -259,7 +260,7 @@ export class TerminalAgentStore extends EventEmitter {
 			(input.agentSessionId === undefined ||
 				prior.agentSessionId === undefined ||
 				prior.agentSessionId === input.agentSessionId);
-		const next: TerminalAgentBinding = {
+		this.chatByTerminal.set(input.terminalId, {
 			terminalId: input.terminalId,
 			workspaceId: input.workspaceId,
 			agentId: input.agentId,
@@ -279,48 +280,50 @@ export class TerminalAgentStore extends EventEmitter {
 							: {}),
 					}
 				: {}),
-		};
-		this.chatByTerminal.set(input.terminalId, next);
-		this.saveChatActivity(next);
+		});
 		this.emit("change", input.workspaceId);
 	}
 
-	private saveChatActivity(binding: TerminalAgentBinding): void {
-		try {
-			this.chatActivity?.save(binding);
-		} catch (error) {
-			console.warn("[terminal-agents] could not save chat activity", error);
+	private chatActivity() {
+		if (!this.restoredChats) {
+			this.restoredChats = new Map();
+			try {
+				for (const chat of this.loadChatActivity?.() ?? [])
+					this.restoredChats.set(chat.terminalId, chat);
+			} catch (error) {
+				console.warn(
+					"[terminal-agents] could not restore chat activity",
+					error,
+				);
+			}
 		}
+		return this.restoredChats;
 	}
 
-	private savedChats(
-		workspaceId?: string,
-		terminalId?: string,
-	): TerminalAgentBinding[] {
-		try {
-			return this.chatActivity?.list(workspaceId, terminalId) ?? [];
-		} catch (error) {
-			console.warn("[terminal-agents] could not read chat activity", error);
-			return [];
+	lastChatActivity(terminalId: string) {
+		return this.getChat(terminalId) ?? this.chatActivity().get(terminalId);
+	}
+
+	restoreChat(binding: TerminalAgentBinding) {
+		this.chatActivity().set(binding.terminalId, binding);
+		this.emit("change", binding.workspaceId);
+	}
+
+	forgetChat(sessionId: string) {
+		for (const [id, chat] of this.restoredChats ?? []) {
+			if (chat.chatSessionId !== sessionId) continue;
+			this.restoredChats?.delete(id);
+			this.emit("change", chat.workspaceId);
+			return chat.workspaceId;
 		}
+		return undefined;
 	}
 
-	lastChatActivity(
-		workspaceId: string,
-		terminalId: string,
-	): TerminalAgentBinding | undefined {
-		return (
-			this.getChat(terminalId) ?? this.savedChats(workspaceId, terminalId)[0]
-		);
-	}
-
-	private listedChats(workspaceId?: string): TerminalAgentBinding[] {
-		return [
-			...this.chatByTerminal.values(),
-			...this.savedChats(workspaceId).filter(
-				(chat) => !this.chatByTerminal.has(chat.terminalId),
-			),
-		];
+	private listedChats(includeChatActivity = false) {
+		const live = [...this.chatByTerminal.values()];
+		return includeChatActivity
+			? this.withChats(live, [...this.chatActivity().values()])
+			: live;
 	}
 
 	updateChat(
@@ -542,9 +545,10 @@ export class TerminalAgentStore extends EventEmitter {
 				binding.lastEventType === "Failed"
 			)
 				continue;
-			const next = { ...binding, lastEventType: "Stop" };
-			this.chatByTerminal.set(terminalId, next);
-			this.saveChatActivity(next);
+			this.chatByTerminal.set(terminalId, {
+				...binding,
+				lastEventType: "Stop",
+			});
 			changed = true;
 		}
 		if (changed) this.emit("change", workspaceId);
@@ -577,7 +581,7 @@ export class TerminalAgentStore extends EventEmitter {
 			binding.workspaceId === workspaceId &&
 			(!filter?.agentId || binding.agentId === filter.agentId) &&
 			(!filter?.definitionId || binding.definitionId === filter.definitionId);
-		const chats = this.listedChats(workspaceId).filter(matches);
+		const chats = this.listedChats(filter?.includeChatActivity).filter(matches);
 		if (this.persistence?.listLiveByWorkspace) {
 			return this.withChats(
 				this.persistence
@@ -594,8 +598,8 @@ export class TerminalAgentStore extends EventEmitter {
 		);
 	}
 
-	list(): TerminalAgentBinding[] {
-		const chats = this.listedChats();
+	list(options?: { includeChatActivity?: boolean }): TerminalAgentBinding[] {
+		const chats = this.listedChats(options?.includeChatActivity);
 		if (this.persistence?.listLive) {
 			return this.withChats(
 				this.persistence

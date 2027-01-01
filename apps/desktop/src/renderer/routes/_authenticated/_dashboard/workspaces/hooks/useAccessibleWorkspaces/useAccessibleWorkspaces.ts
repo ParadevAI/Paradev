@@ -467,7 +467,9 @@ export function useAccessibleWorkspaces(
 			refetchInterval: 10_000,
 			enabled: target.hostUrl !== null,
 			queryFn: hostQueryFn(target.hostUrl, (hostUrl) =>
-				getHostServiceClientByUrl(hostUrl).terminalAgents.list.query(),
+				getHostServiceClientByUrl(hostUrl).terminalAgents.list.query({
+					includeChatActivity: true,
+				}),
 			),
 		})),
 	});

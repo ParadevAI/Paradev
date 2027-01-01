@@ -124,7 +124,10 @@ test("tab indicators share one connection and refresh their own statuses on reco
 	const host = makeHost();
 	hosts.set(hostUrl, host);
 	const queryClient = client();
-	queryClient.setQueryData(["terminal-agent-bindings", "workspace"], []);
+	queryClient.setQueryData(
+		["terminal-agent-bindings", "workspace", "activity"],
+		[],
+	);
 	const view = render(
 		<QueryClientProvider client={queryClient}>
 			<WorkspaceTabStatusProvider workspaceId="workspace">

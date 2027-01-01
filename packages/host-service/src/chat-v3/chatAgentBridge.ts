@@ -96,6 +96,7 @@ export type ChatAgentBridge = LiveSessionObserver & {
 	accountCaptured(sessionId: string, account: SessionAccount): void;
 	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
 	closedMidTurn(chat: ClosedChat): void;
+	closed(sessionId: string): void;
 };
 
 export function agentIdForHarness(
@@ -170,10 +171,7 @@ export function createChatAgentBridge(
 	};
 
 	const bind = (chat: BoundChat) => {
-		const prior = ctx.terminalAgentStore.lastChatActivity(
-			chat.workspaceId,
-			chat.terminalId,
-		);
+		const prior = ctx.terminalAgentStore.lastChatActivity(chat.terminalId);
 		if (
 			prior &&
 			prior.workspaceId === chat.workspaceId &&
@@ -198,8 +196,11 @@ export function createChatAgentBridge(
 		attach(chat);
 	};
 
-	const record = (chat: BoundChat, eventType: AgentLifecycleEventType) => {
-		const occurredAt = Date.now();
+	const record = (
+		chat: BoundChat,
+		eventType: AgentLifecycleEventType,
+		occurredAt: number,
+	) => {
 		store(chat, eventType, occurredAt);
 		const preview = eventType === "Stop" ? chat.lastReply : undefined;
 		fanOutAgentLifecycle(ctx, {
@@ -226,6 +227,7 @@ export function createChatAgentBridge(
 		chat: BoundChat,
 		status: SessionStatus,
 		goal: SessionGoal | undefined,
+		occurredAt: number,
 	) => {
 		if (status !== "starting" && status !== "dead") chat.established = true;
 		const settled = LIFECYCLE_BY_STATUS[status];
@@ -243,7 +245,7 @@ export function createChatAgentBridge(
 			return;
 		}
 		if (eventType === "Stop" && startsNextTurnItself(goal)) return;
-		record(chat, eventType);
+		record(chat, eventType, occurredAt);
 	};
 
 	return {
@@ -395,31 +397,37 @@ export function createChatAgentBridge(
 				chat.agentSessionId = harnessSessionId;
 				attach(chat);
 			}
-			onStatus(chat, sessionActivityStatus(event.session), event.session.goal);
+			onStatus(
+				chat,
+				sessionActivityStatus(event.session),
+				event.session.goal,
+				envelope.ts,
+			);
 		},
 
 		closedMidTurn(closed) {
 			const agentId = agentIdForHarness(closed.harness);
 			if (!closed.terminalId || !agentId) return;
-			if (
-				ctx.terminalAgentStore.lastChatActivity(
-					closed.scopeId,
-					closed.terminalId,
-				)
-			)
-				return;
-			ctx.terminalAgentStore.recordChatEvent({
+			const prior = ctx.terminalAgentStore.lastChatActivity(closed.terminalId);
+			if (prior?.chatSessionId === closed.sessionId) return;
+			const occurredAt = Date.now();
+			ctx.terminalAgentStore.restoreChat({
 				terminalId: closed.terminalId,
 				workspaceId: closed.scopeId,
-				eventType: "Stop",
 				agentId,
 				agentSessionId: closed.harnessSessionId,
 				chatSessionId: closed.sessionId,
-				occurredAt: Date.now(),
+				lastEventType: "Stop",
+				startedAt: occurredAt,
+				lastEventAt: occurredAt,
 			});
 			bindingsChanged(closed.scopeId);
 		},
 
+		closed(sessionId) {
+			const workspaceId = ctx.terminalAgentStore.forgetChat(sessionId);
+			if (workspaceId) bindingsChanged(workspaceId);
+		},
 		stopped(sessionId) {
 			const chat = chats.get(sessionId);
 			chats.delete(sessionId);

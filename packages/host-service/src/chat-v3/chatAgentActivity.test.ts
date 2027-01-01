@@ -1,16 +1,14 @@
-import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-	createChatRuntime,
-	DEFAULT_MIGRATIONS_FOLDER,
-} from "@superset/chat-runtime";
+import type { SessionStatus } from "@superset/chat/protocol";
+import { createChatRuntime } from "@superset/chat-runtime";
 import { createBunChatDb } from "@superset/chat-runtime/testing";
 import { sql } from "drizzle-orm";
 import { TerminalAgentStore } from "../terminal-agents";
 import type { HostServiceContext } from "../types";
-import { ChatAgentActivity } from "./chatAgentActivity";
+import { readChatActivity } from "./chatAgentActivity";
 import { createChatAgentBridge } from "./chatAgentBridge";
 
 const chat = {
@@ -21,184 +19,170 @@ const chat = {
 	harnessSessionId: "agent",
 	cwd: "/work",
 };
+const activity = { includeChatActivity: true };
 
 const cleanup: (() => Promise<void>)[] = [];
 
-function startHost(dataDir: string) {
-	const runtime = createChatRuntime({ dataDir, openDatabase: createBunChatDb });
-	const store = new TerminalAgentStore(
-		undefined,
-		new ChatAgentActivity(() => runtime.db),
+function boot(dataDir: string) {
+	const store = new TerminalAgentStore(undefined, () =>
+		readChatActivity(runtime.db),
 	);
 	const bridge = createChatAgentBridge({
 		terminalAgentStore: store,
 		eventBus: { broadcastAgentBindingsChanged() {} },
 	} as unknown as HostServiceContext);
-	return { store, bridge, runtime };
+	const runtime = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		onSessionClosed: bridge.closed,
+	});
+	return { store, runtime, bridge };
 }
 
-async function restartAfter(eventType: string) {
+async function restartAfter(
+	status: SessionStatus,
+	turn?: "failed" | "completed" | "interrupted",
+	replay = false,
+) {
 	const dataDir = mkdtempSync(join(tmpdir(), "chat-activity-"));
-	const { store, runtime } = startHost(dataDir);
+	const { runtime } = boot(dataDir);
+	const { sessionId, harness } = chat;
 	runtime.journal.open({ ...chat, launchTerminalId: chat.terminalId });
-	store.recordChatEvent({
-		terminalId: chat.terminalId,
-		workspaceId: chat.scopeId,
-		agentId: "claude",
-		chatSessionId: chat.sessionId,
-		agentSessionId: chat.harnessSessionId,
-		eventType,
-		occurredAt: 123,
-	});
+	const session = (status: SessionStatus) =>
+		runtime.journal.append(sessionId, {
+			type: "session",
+			session: { status, harness },
+		});
+	if (!replay && status !== "dead") {
+		session("running");
+		runtime.journal.append(sessionId, {
+			type: "turn",
+			turn: { id: "turn", status: "running", startedAtMs: 1 },
+		});
+	}
+	if (turn)
+		runtime.journal.append(sessionId, {
+			type: "turn",
+			turn: { id: "turn", status: turn, startedAtMs: 1 },
+		});
+	session(status);
+	if (status === "idle") session(status);
+	runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
 	await runtime.dispose();
-	const restarted = startHost(dataDir);
+	const restarted = boot(dataDir);
 	cleanup.push(async () => {
 		await restarted.runtime.dispose();
 		rmSync(dataDir, { recursive: true, force: true });
 	});
 	return restarted;
 }
-
-afterAll(async () => {
-	await Promise.all(cleanup.map((dispose) => dispose()));
+afterEach(async () => {
+	await Promise.all(cleanup.splice(0).map((dispose) => dispose()));
 });
 
 describe("chat activity across host restarts", () => {
 	test.each([
-		"Stop",
-		"Failed",
-	])("keeps the original %s timestamp through idle reattachment", async (eventType) => {
-		const { store, bridge } = await restartAfter(eventType);
+		"completed",
+		"failed",
+	] as const)("restores a %s turn at the first idle timestamp only for status queries", async (turn) => {
+		const { store, bridge } = await restartAfter("idle", turn);
 		const expected = [
 			{
-				lastEventAt: 123,
-				lastEventType: eventType,
+				lastEventAt: 400,
+				lastEventType: turn === "completed" ? "Stop" : "Failed",
 				terminalId: chat.terminalId,
 			},
 		];
-		expect(store.listByWorkspace(chat.scopeId)).toMatchObject(expected);
+		expect(store.list()).toEqual([]);
+		expect(store.listByWorkspace(chat.scopeId)).toEqual([]);
+		expect(store.listByWorkspace(chat.scopeId, activity)).toMatchObject(
+			expected,
+		);
+		expect(store.listByWorkspace("other", activity)).toEqual([]);
 		expect(store.hasChat(chat.terminalId)).toBe(false);
-		expect(store.listByWorkspace("other")).toEqual([]);
 		bridge.started(chat);
 		expect(store.list()).toMatchObject(expected);
+		expect(store.list(activity)).toHaveLength(1);
 		bridge.stopped(chat.sessionId);
 	});
-
 	test.each([
-		"Start",
-		"PermissionRequest",
-	])("an interrupted %s needs review until new live activity replaces it", async (eventType) => {
-		const { store, bridge } = await restartAfter(eventType);
+		"running",
+		"awaiting_input",
+	] as const)("a seen %s chat needs review once when the host stops", async (status) => {
+		const { store, bridge } = await restartAfter(status);
+		const [restored] = store.list(activity);
+		expect(restored?.lastEventType).toBe("Stop");
+		expect(restored?.lastEventAt).toBeGreaterThan(300);
 		bridge.closedMidTurn({
 			...chat,
 			interrupted: true,
 			prompts: [],
 			pausedPrompts: [],
 		});
-		expect(store.list()).toMatchObject([
-			{ lastEventType: "Stop", lastEventAt: 123 },
-		]);
-		store.recordChatEvent({
-			terminalId: chat.terminalId,
-			workspaceId: chat.scopeId,
-			agentId: "claude",
-			chatSessionId: chat.sessionId,
-			eventType: "PermissionRequest",
-			occurredAt: 456,
-		});
-		expect(store.listByWorkspace(chat.scopeId)).toMatchObject([
-			{ lastEventType: "PermissionRequest", lastEventAt: 456 },
-		]);
+		expect(store.list(activity)[0]).toEqual(restored);
+		expect(store.list()).toEqual([]);
 	});
 
-	test("closing a restored chat removes it from the sidebar", async () => {
-		const { store, runtime } = await restartAfter("Failed");
+	test("closing a dormant session invalidates its activity", async () => {
+		const { runtime, store } = await restartAfter("dead");
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Failed", lastEventAt: 100 },
+		]);
+		const changes: string[] = [];
+		store.on("change", (id) => changes.push(id));
 		await runtime.commands.closeSession({
 			sessionId: chat.sessionId,
 			userClosed: true,
 		});
-		expect(store.list()).toEqual([]);
+		expect(changes).toEqual([chat.scopeId]);
+		expect(store.list(activity)).toEqual([]);
 	});
 
-	test("a failed replacement puts back the original read timestamp", async () => {
-		const { store, bridge, runtime } = await restartAfter("Stop");
-		bridge.started(chat);
-		const replacement = { ...chat, sessionId: "replacement" };
-		runtime.journal.open(replacement);
+	test("replaying a transcript does not create unread activity", async () => {
+		const { store } = await restartAfter("idle", "completed", true);
+		expect(store.list(activity)).toEqual([]);
+	});
+
+	test("a user interruption stays quiet", async () => {
+		const { store } = await restartAfter("idle", "interrupted");
+		expect(store.list(activity)).toEqual([]);
+	});
+	test.each([
+		true,
+		false,
+	])("a failed launch keeps the prior chat (live = %s)", async (live) => {
+		const { store, bridge } = await restartAfter("idle", "completed");
+		if (live) bridge.started(chat);
+		const replacement = {
+			...chat,
+			sessionId: "replacement",
+			harnessSessionId: "other",
+		};
 		bridge.started(replacement);
+		expect(store.list(activity)).toMatchObject([
+			{ lastEventType: "Attached", chatSessionId: "replacement" },
+		]);
 		bridge.stopped(replacement.sessionId);
-		expect(store.list()).toMatchObject([
-			{
-				chatSessionId: chat.sessionId,
-				lastEventType: "Stop",
-				lastEventAt: 123,
-			},
+		expect(store.list(activity)).toMatchObject([
+			{ chatSessionId: chat.sessionId, lastEventAt: 400 },
 		]);
-		bridge.stopped(chat.sessionId);
+		if (live) bridge.stopped(chat.sessionId);
 	});
-
-	test("another chat in the pane does not inherit the previous failure", async () => {
-		const { store, bridge, runtime } = await restartAfter("Failed");
-		const next = { ...chat, sessionId: "new", harnessSessionId: "other" };
-		runtime.journal.open(next);
-		bridge.started(next);
-		expect(store.list()).toMatchObject([
-			{ lastEventType: "Attached", chatSessionId: "new" },
+	test("a different paused chat in a reused pane replaces the saved result", async () => {
+		const { store, bridge } = await restartAfter("idle", "completed");
+		const replacement = {
+			...chat,
+			sessionId: "replacement",
+			harnessSessionId: "other",
+		};
+		bridge.closedMidTurn({
+			...replacement,
+			interrupted: true,
+			prompts: [],
+			pausedPrompts: [],
+		});
+		expect(store.list(activity)).toMatchObject([
+			{ chatSessionId: replacement.sessionId, lastEventType: "Stop" },
 		]);
-		bridge.stopped(next.sessionId);
-		expect(store.list()).toEqual([]);
 	});
-});
-
-test("the first upgrade recovers the latest turn time only for open chats", async () => {
-	const dataDir = mkdtempSync(join(tmpdir(), "chat-upgrade-"));
-	const { runtime, store } = startHost(dataDir);
-	try {
-		for (const id of ["completed", "failed", "closed", "canceled"]) {
-			runtime.journal.open({ ...chat, sessionId: id, launchTerminalId: id });
-			runtime.journal.append(id, {
-				type: "turn",
-				turn: { id: "old", status: "failed", startedAtMs: 1 },
-			});
-			runtime.journal.append(id, {
-				type: "turn",
-				turn: {
-					id: "latest",
-					status:
-						id === "failed"
-							? "failed"
-							: id === "canceled"
-								? "interrupted"
-								: "completed",
-					startedAtMs: 2,
-				},
-			});
-			runtime.journal.append(id, {
-				type: "session",
-				session: { status: "idle", harness: chat.harness },
-			});
-		}
-		runtime.sessions.markClosed("closed");
-		runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
-		runtime.db.run(
-			sql.raw(
-				readFileSync(
-					join(
-						DEFAULT_MIGRATIONS_FOLDER,
-						"0008_restore_open_chat_activity.sql",
-					),
-					"utf8",
-				),
-			),
-		);
-		expect(
-			store.list().sort((a, b) => a.terminalId.localeCompare(b.terminalId)),
-		).toMatchObject([
-			{ terminalId: "completed", lastEventType: "Stop", lastEventAt: 200 },
-			{ terminalId: "failed", lastEventType: "Failed", lastEventAt: 200 },
-		]);
-	} finally {
-		await runtime.dispose();
-		rmSync(dataDir, { recursive: true, force: true });
-	}
 });

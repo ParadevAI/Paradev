@@ -239,6 +239,7 @@ export function createChatV3Mount(options: {
 			observer,
 			checkpoints: createGitCheckpoints(),
 			onSessionChanged: options.onSessionChanged,
+			onSessionClosed: options.agents?.closed,
 			onAppend: options.onAppend,
 		});
 		return built;

@@ -23,7 +23,16 @@ export const TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX = [
 	"terminal-agent-bindings",
 ] as const;
 
-export function getTerminalAgentBindingsQueryKey(workspaceId: string) {
+export function getTerminalAgentBindingsQueryKey(
+	workspaceId: string,
+	includeChatActivity = false,
+) {
+	if (includeChatActivity)
+		return [
+			...TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX,
+			workspaceId,
+			"activity",
+		] as const;
 	return [...TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX, workspaceId] as const;
 }
 
@@ -33,12 +42,16 @@ export function getTerminalAgentBindingsQueryKey(workspaceId: string) {
  */
 export function useTerminalAgentBindings(
 	workspaceId: string,
-	options?: { enabled?: boolean },
+	options?: { enabled?: boolean; includeChatActivity?: boolean },
 ): Map<string, TerminalAgentBinding> {
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
 	const queryKey = useMemo(
-		() => getTerminalAgentBindingsQueryKey(workspaceId),
-		[workspaceId],
+		() =>
+			getTerminalAgentBindingsQueryKey(
+				workspaceId,
+				options?.includeChatActivity,
+			),
+		[workspaceId, options?.includeChatActivity],
 	);
 
 	const enabled =
@@ -49,7 +62,7 @@ export function useTerminalAgentBindings(
 		enabled,
 		queryFn: hostQueryFn(hostUrl, (url, { signal }) =>
 			getHostServiceClientByUrl(url).terminalAgents.listByWorkspace.query(
-				{ workspaceId },
+				{ workspaceId, includeChatActivity: options?.includeChatActivity },
 				{ signal },
 			),
 		),

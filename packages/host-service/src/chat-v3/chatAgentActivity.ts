@@ -1,64 +1,85 @@
-import {
-	chatAgentActivity as activity,
-	type ChatDb,
-	chatSessionsLocal as sessions,
-} from "@superset/chat-runtime";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import type { ChatDb } from "@superset/chat-runtime";
+import { sql } from "drizzle-orm";
 import type { TerminalAgentBinding } from "../terminal-agents";
 import { agentIdForHarness } from "./chatAgentBridge";
 
-export class ChatAgentActivity {
-	constructor(private readonly database: () => ChatDb | undefined) {}
+type Chat = {
+	sessionId: string;
+	terminalId: string;
+	workspaceId: string;
+	harness: string;
+	agentSessionId: string | null;
+	epoch: string;
+};
 
-	save(binding: TerminalAgentBinding): void {
-		const db = this.database();
-		if (!db || !binding.chatSessionId) return;
-		db.run(sql`INSERT OR REPLACE INTO ${activity}
-			(session_id, terminal_id, started_at, event_type, event_at)
-			VALUES (${binding.chatSessionId}, ${binding.terminalId}, ${binding.startedAt},
-				${binding.lastEventType}, ${binding.lastEventAt})`);
-	}
-
-	list(workspaceId?: string, terminalId?: string): TerminalAgentBinding[] {
-		const db = this.database();
-		if (!db) return [];
-		const rows = db
-			.select({
-				terminalId: activity.terminalId,
-				chatSessionId: activity.sessionId,
-				workspaceId: sessions.scopeId,
-				harness: sessions.harness,
-				agentSessionId: sessions.harnessSessionId,
-				startedAt: activity.startedAt,
-				lastEventAt: activity.eventAt,
-				eventType: activity.eventType,
-			})
-			.from(activity)
-			.innerJoin(sessions, eq(activity.sessionId, sessions.sessionId))
-			.where(
-				and(
-					or(isNull(sessions.closedAt), eq(sessions.closedAt, 0)),
-					workspaceId !== undefined
-						? eq(sessions.scopeId, workspaceId)
-						: undefined,
-					terminalId !== undefined
-						? eq(activity.terminalId, terminalId)
-						: undefined,
-				),
-			)
-			.all();
-		return rows.flatMap(({ harness, agentSessionId, eventType, ...row }) => {
-			const agentId = agentIdForHarness(harness);
-			if (!agentId || eventType === "Attached") return [];
-			// The journal settles interrupted turns and expires their approvals on restart.
-			return [
-				{
-					...row,
-					agentId,
-					agentSessionId: agentSessionId ?? undefined,
-					lastEventType: eventType === "Failed" ? "Failed" : "Stop",
-				},
-			];
+// Seek back to the last active session, then forward to its first idle event.
+// Replayed history and later title changes can both write idle events.
+export function readChatActivity(
+	db: ChatDb | undefined,
+): TerminalAgentBinding[] {
+	if (!db) return [];
+	const chats = db.all<Chat>(sql`
+		SELECT session_id AS sessionId, terminal_id AS terminalId, scope_id AS workspaceId,
+			harness, harness_session_id AS agentSessionId, epoch
+		FROM chat_sessions_local
+		WHERE terminal_id IS NOT NULL AND (closed_at IS NULL OR closed_at = 0)
+		ORDER BY updated_at DESC, rowid DESC`);
+	const bindings: TerminalAgentBinding[] = [];
+	const seen = new Set<string>();
+	for (const chat of chats) {
+		const {
+			sessionId,
+			terminalId,
+			workspaceId,
+			harness,
+			agentSessionId,
+			epoch,
+		} = chat;
+		if (seen.has(terminalId)) continue;
+		seen.add(terminalId);
+		const agentId = agentIdForHarness(harness);
+		if (!agentId) continue;
+		const activity = db.all<{ seq: number; ts: number; status: string }>(sql`
+			SELECT seq, ts, json_extract(event_json,'$.session.status') AS status
+			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
+				AND CASE WHEN json_valid(event_json) THEN
+					status IN ('running','dead') OR
+					(status = 'awaiting_input' AND NOT coalesce(json_extract(event_json,'$.session.awaitingOptionalInput'),0))
+				END
+			ORDER BY seq DESC LIMIT 1`)[0];
+		if (!activity) continue;
+		const end =
+			activity.status === "dead"
+				? activity
+				: db.all<{ seq: number; ts: number }>(sql`
+			SELECT seq, ts FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
+				AND seq > ${activity.seq} AND CASE WHEN json_valid(event_json) THEN
+					json_extract(event_json,'$.session.status') IN ('idle','awaiting_input','dead')
+				END
+			ORDER BY seq LIMIT 1`)[0];
+		if (!end) continue;
+		const turn = db.all<{ status: string; kind: string | null }>(sql`
+			SELECT json_extract(event_json,'$.turn.status') AS status,
+				json_extract(event_json,'$.turn.error.kind') AS kind
+			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
+				AND seq > ${activity.seq} AND seq < ${end.seq}
+				AND CASE WHEN json_valid(event_json) THEN json_extract(event_json,'$.type') = 'turn' END
+			ORDER BY seq DESC LIMIT 1`)[0];
+		if (turn?.status === "interrupted" && turn.kind !== "host_stopped")
+			continue;
+		bindings.push({
+			terminalId,
+			workspaceId,
+			agentId,
+			chatSessionId: sessionId,
+			agentSessionId: agentSessionId ?? undefined,
+			startedAt: activity.ts,
+			lastEventAt: end.ts,
+			lastEventType:
+				activity.status === "dead" || turn?.status === "failed"
+					? "Failed"
+					: "Stop",
 		});
 	}
+	return bindings;
 }

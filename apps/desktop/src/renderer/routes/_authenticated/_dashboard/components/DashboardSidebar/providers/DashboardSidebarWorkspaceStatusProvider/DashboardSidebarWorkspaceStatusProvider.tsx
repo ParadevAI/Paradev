@@ -253,12 +253,13 @@ export function DashboardSidebarWorkspaceStatusProvider({
 
 	const bindingRowsByIndex = useQueries({
 		queries: targets.map((target) => ({
-			queryKey: getTerminalAgentBindingsQueryKey(target.workspaceId),
+			queryKey: getTerminalAgentBindingsQueryKey(target.workspaceId, true),
 			enabled: target.hostUrl !== null,
 			queryFn: hostQueryFn(target.hostUrl, (hostUrl) =>
 				getHostServiceClientByUrl(hostUrl).terminalAgents.listByWorkspace.query(
 					{
 						workspaceId: target.workspaceId,
+						includeChatActivity: true,
 					},
 				),
 			),
@@ -304,7 +305,7 @@ export function DashboardSidebarWorkspaceStatusProvider({
 			}
 			const invalidateBindings = () => {
 				void queryClient.invalidateQueries({
-					queryKey: getTerminalAgentBindingsQueryKey(workspaceId),
+					queryKey: getTerminalAgentBindingsQueryKey(workspaceId, true),
 				});
 			};
 			cleanups.push(bus.on("agent:lifecycle", workspaceId, invalidateBindings));
@@ -319,7 +320,7 @@ export function DashboardSidebarWorkspaceStatusProvider({
 			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
 				refreshQuery(
 					queryClient,
-					getTerminalAgentBindingsQueryKey(workspaceId),
+					getTerminalAgentBindingsQueryKey(workspaceId, true),
 				),
 			),
 		);
