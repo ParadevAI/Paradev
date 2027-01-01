@@ -32,7 +32,7 @@ export function CloudSettingsScreen() {
 			openedWith: projectId || null,
 		}),
 	);
-	const { environmentsQuery, repositoryId, sizes } = settings;
+	const { environmentsQuery, repositoryId, defaultBranch, sizes } = settings;
 
 	return (
 		<ScrollView
@@ -59,7 +59,10 @@ export function CloudSettingsScreen() {
 				onOpenBranches={() =>
 					router.push({
 						pathname: "/(authenticated)/(home)/new-session/branch",
-						params: { repositoryId: repositoryId ?? "" },
+						params: {
+							repositoryId: repositoryId ?? "",
+							defaultBranch: defaultBranch ?? "",
+						},
 					})
 				}
 				onPickSize={(size) => {

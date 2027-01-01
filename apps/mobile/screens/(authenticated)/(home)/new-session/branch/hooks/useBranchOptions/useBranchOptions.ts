@@ -24,12 +24,15 @@ interface BranchPage {
  */
 export function useBranchOptions({
 	repositoryId,
+	repositoryDefault,
 	projectId,
 	machineId,
 	query,
 }: {
 	/** Set for a cloud workspace, which has no host to ask. */
 	repositoryId: string | null;
+	/** Its default branch, which stays on offer when the remote cannot be read. */
+	repositoryDefault: string | null;
 	projectId: string | null;
 	machineId: string | null;
 	query: string;
@@ -65,17 +68,21 @@ export function useBranchOptions({
 		queryKey: ["cloud", "branches", organizationId, repositoryId],
 		enabled: repositoryId !== null && organizationId !== null,
 		staleTime: CLOUD_STALE_MS,
+		retry: false,
 		networkMode: "always" as const,
 		queryFn: (): Promise<BranchPage> =>
 			apiClient.cloudWorkspace.listBranches.query({
 				organizationId: organizationId as string,
 				repositoryId: repositoryId as string,
+				checkAccess: true,
 			}),
 	});
 
 	if (repositoryId !== null) {
 		return {
-			...matchBranches(cloudBranches.data ?? null, query, LIMIT),
+			...(cloudBranches.data
+				? matchBranches(cloudBranches.data, query, LIMIT)
+				: { defaultBranch: repositoryDefault, branches: [] }),
 			answer: queryAnswer([cloudBranches]),
 			retry: () => void cloudBranches.refetch(),
 		};
