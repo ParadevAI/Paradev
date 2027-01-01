@@ -76,6 +76,25 @@ export const Typical: Story = {
 	},
 };
 
+export const NarrowMemberList: Story = {
+	parameters: { queries: membersAnswer([MAYA, JONAS, PRIYA]), paneWidth: 480 },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const [heading] = canvas.getAllByText("Requests");
+		if (!heading) throw new Error("Missing requests header");
+		const requests = canvas.getByText("4.1K");
+		expectSoundLayout(frameOf(canvasElement));
+		heading.scrollIntoView({ inline: "end" });
+		await expect(heading.getBoundingClientRect().right).toBeCloseTo(
+			requests.getBoundingClientRect().right,
+			0,
+		);
+		await expect(heading.getBoundingClientRect().right).toBeLessThanOrEqual(
+			frameOf(canvasElement).getBoundingClientRect().right,
+		);
+	},
+};
+
 export const MemberOpen: Story = {
 	parameters: { queries: membersAnswer([MAYA, JONAS, PRIYA]) },
 	play: async ({ canvasElement }) => {

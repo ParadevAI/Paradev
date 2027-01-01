@@ -1,11 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { ToggleGroup, ToggleGroupItem } from "@superset/ui/toggle-group";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { useHostRouterOrganizationMembers } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { MemberRow } from "./components/MemberRow";
 import { UsageInsights } from "./components/UsageInsights";
+import { MEMBER_GRID } from "./constants";
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -18,7 +20,7 @@ export function AgentUsageSettings() {
 	const members = query.data?.members ?? [];
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="@container/usage space-y-6 p-6">
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div>
 					<h2 className="text-xl font-semibold">
@@ -66,20 +68,43 @@ export function AgentUsageSettings() {
 							</Trans>
 						</p>
 					) : (
-						<ul className="rounded-lg border">
-							{members.map((member) => (
-								<MemberRow
-									key={member.userId}
-									member={member}
-									open={openId === member.userId}
-									onToggle={() =>
-										setOpenId((current) =>
-											current === member.userId ? null : member.userId,
-										)
-									}
-								/>
-							))}
-						</ul>
+						<div className="overflow-x-auto rounded-lg border">
+							<div className="min-w-[34rem]">
+								<div
+									className={cn(
+										MEMBER_GRID,
+										"border-b py-2 text-xs font-medium text-muted-foreground",
+									)}
+								>
+									<span>
+										<Trans>Member</Trans>
+									</span>
+									<span>
+										<Trans>Agent</Trans>
+									</span>
+									<span>
+										<Trans>Attention</Trans>
+									</span>
+									<span className="text-right">
+										<Trans>Requests</Trans>
+									</span>
+								</div>
+								<ul>
+									{members.map((member) => (
+										<MemberRow
+											key={member.userId}
+											member={member}
+											open={openId === member.userId}
+											onToggle={() =>
+												setOpenId((current) =>
+													current === member.userId ? null : member.userId,
+												)
+											}
+										/>
+									))}
+								</ul>
+							</div>
+						</div>
 					)}
 				</>
 			)}

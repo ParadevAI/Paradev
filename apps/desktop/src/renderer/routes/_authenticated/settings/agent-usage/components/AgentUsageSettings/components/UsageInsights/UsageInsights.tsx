@@ -22,7 +22,9 @@ function Insight({
 				{value}
 			</div>
 			<div className="mt-1 text-sm">{label}</div>
-			<div className="mt-1 text-xs text-muted-foreground">{detail}</div>
+			<div className="mt-1 wrap-anywhere text-xs text-muted-foreground">
+				{detail}
+			</div>
 		</div>
 	);
 }
@@ -56,7 +58,7 @@ export function UsageInsights({ members }: { members: RouterMember[] }) {
 		.join(", ");
 
 	return (
-		<div className="grid gap-6 rounded-lg border p-5 sm:grid-cols-2 lg:grid-cols-4">
+		<div className="grid gap-6 rounded-lg border p-5 @min-[26rem]/usage:grid-cols-2 @min-[52rem]/usage:grid-cols-4">
 			<Insight
 				value={
 					calls > 0
