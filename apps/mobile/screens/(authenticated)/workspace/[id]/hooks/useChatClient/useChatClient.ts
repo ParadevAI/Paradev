@@ -9,17 +9,20 @@ export function useChatClient({
 }: {
 	sessionId: string;
 	host: ChatHost;
-	hostUrl: string;
-}): SessionClient {
+	/** Null while the workspace has no host. */
+	hostUrl: string | null;
+}): SessionClient | null {
 	const client = useMemo(
 		() =>
-			createChatSessionClient({
-				sessionId,
-				host: { organizationId, machineId },
-				hostUrl,
-			}),
+			hostUrl === null
+				? null
+				: createChatSessionClient({
+						sessionId,
+						host: { organizationId, machineId },
+						hostUrl,
+					}),
 		[sessionId, organizationId, machineId, hostUrl],
 	);
-	useEffect(() => () => client.close(), [client]);
+	useEffect(() => () => client?.close(), [client]);
 	return client;
 }

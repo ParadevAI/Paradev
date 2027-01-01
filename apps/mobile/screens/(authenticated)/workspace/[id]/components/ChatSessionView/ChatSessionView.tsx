@@ -49,10 +49,13 @@ import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { useWorkspacePagesQuery } from "@/screens/(authenticated)/pages/hooks/usePages";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import {
+	useChatOpenReport,
+	useRowsDrawn,
+} from "../../hooks/useChatOpenTelemetry";
 import { useChatRecovery } from "../../hooks/useChatRecovery";
 import {
 	useListTimingLog,
-	useRowsDrawnLog,
 	useStateChangeLog,
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
@@ -74,6 +77,7 @@ import {
 import { ChatNotice } from "../ChatNotice";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { OlderMessages } from "../OlderMessages";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
 import { ChatRecovery } from "./components/ChatRecovery";
 import { DockChip } from "./components/DockChip";
@@ -83,11 +87,14 @@ import { RevealEditedMessage } from "./components/RevealEditedMessage";
 import { RunningTasksChip } from "./components/RunningTasksChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { useFilledHistory } from "./hooks/useFilledHistory";
 import { useLiveChanges } from "./hooks/useLiveChanges";
 import { useMessageEdit } from "./hooks/useMessageEdit";
+import { useShownBodies } from "./hooks/useShownBodies";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatOpening } from "./utils/isChatOpening";
 import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
+import { pagedHistory } from "./utils/pagedHistory";
 
 const BANNER_SPACE = 36;
 
@@ -117,7 +124,8 @@ export interface ChatSessionViewProps {
 	onPendingPromptsSent: () => void;
 	workspaceId: string;
 	host: ChatHost;
-	hostUrl: string;
+	/** Null while a cloud box has no address: its stored rows show and nothing is asked. */
+	hostUrl: string | null;
 	onOpenSession: (sessionId: string) => void;
 	onNewChat?: () => void;
 	onTap?: () => void;
@@ -169,17 +177,27 @@ export const ChatSessionView = forwardRef<
 	ref,
 ) {
 	const { t } = useLingui();
-	const olderPages = useLoadOlderOnStart({
-		hasOlder: chat.hasOlder,
-		onLoadOlder: chat.loadOlder,
-	});
+	const reportOpen = useChatOpenReport();
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId: cloud ? workspaceId : null,
 		sessionId,
 		kind: "chat",
 	});
-	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const history = useFilledHistory(
+		useStoredHistory(stored.snapshot, chat.snapshot),
+		stored.bodies.read,
+	);
+	const paged = pagedHistory(history, chat, stored);
+	const olderPages = useLoadOlderOnStart({
+		hasOlder: paged.hasOlder,
+		onLoadOlder: paged.loadOlder,
+	});
+	const bodies = useShownBodies(
+		chat,
+		stored.bodies,
+		!cloud || (chat.status === "ready" && hostReady !== false),
+	);
 	const [settledId, setSettledId] = useState<string | null>(null);
 	const settled = settledId === sessionId;
 	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
@@ -192,8 +210,9 @@ export const ChatSessionView = forwardRef<
 		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
-	const live =
-		chat.status === "ready" && chat.snapshot.session?.status !== "dead";
+	/** A saved copy's running turn, queue and approvals were true when it was saved, not now. */
+	const loaded = hostUrl !== null && chat.status === "ready";
+	const live = loaded && chat.snapshot.session?.status !== "dead";
 	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
 		if (chrome.launch === "done" || chrome.launch === "lost")
@@ -201,6 +220,7 @@ export const ChatSessionView = forwardRef<
 	}, [chrome.launch, onLaunchEnd]);
 	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
+		mintId: randomUUID,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
 		ready: chat.status === "ready",
@@ -257,11 +277,41 @@ export const ChatSessionView = forwardRef<
 		outbox,
 		workspaceId,
 		live && chrome.clockRuns,
-		chat.requestItemBodies,
+		bodies,
 	);
 	useTranscriptCommitLog("live", textRows.length);
-	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const onRowsDrawn = useRowsDrawn("live", textRows.length);
 	const logListTiming = useListTimingLog("live");
+	const items = history.items.size;
+	const storedItems = stored.snapshot?.items.size ?? null;
+	const seedReady = chat.status === "ready";
+	const ownSource = seedReady ? "live" : "device";
+	const rowsSource =
+		items === 0 ? null : chat.snapshot.items.size === 0 ? "stored" : ownSource;
+	const empty =
+		chat.history === "loaded" && (items === 0 || textRows.length === 0);
+	const streamOpen = chat.connection === "open";
+	const loadAttempts = chat.loadAttempts;
+	useEffect(() => {
+		reportOpen({
+			rowsSource,
+			empty,
+			items,
+			storedItems,
+			loadAttempts,
+			seedReady,
+			streamOpen,
+		});
+	}, [
+		reportOpen,
+		rowsSource,
+		empty,
+		items,
+		storedItems,
+		loadAttempts,
+		seedReady,
+		streamOpen,
+	]);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);
@@ -272,9 +322,9 @@ export const ChatSessionView = forwardRef<
 		session?.queuePausedByLimit === true || session?.usageLimit !== undefined;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queuePausedByRecovery = session?.queuePausedByRecovery === true;
-	const queueControls = session?.queueControls === true;
+	const queueControls = loaded && session?.queueControls === true;
 	const harness = session?.harness;
-	const { turnId, tasks } = useRunningWork(chat.snapshot);
+	const { turnId, tasks } = useRunningWork(loaded ? chat.snapshot : null);
 	const stoppableTurnId = session?.awaitingBackground ? null : turnId;
 	const settledTools = useMemo(
 		() => settledToolCalls(groups.find((group) => group.turnId === turnId)),
@@ -308,31 +358,36 @@ export const ChatSessionView = forwardRef<
 		if (launch && launch.content.length > 0) chat.sendPrompt(launch.content);
 	}, [hasPendingLaunch, chat, sessionId]);
 
+	const failureCopy = useCallback(
+		(cause: unknown) =>
+			hostUrl === null
+				? t({ message: "Wait until the chat has loaded." })
+				: errorCopy(cause),
+		[hostUrl, t],
+	);
 	const failAlert = useCallback(
-		(title: string) => (cause: unknown) => Alert.alert(title, errorCopy(cause)),
-		[],
+		(title: string) => (cause: unknown) =>
+			Alert.alert(title, failureCopy(cause)),
+		[failureCopy],
 	);
 
 	const { respondToApproval } = chat;
-	const loaded = chat.status === "ready";
 	const onRespond = useCallback(
 		(approvalId: string, decision: Decision) =>
-			loaded
-				? respondToApproval(approvalId, decision).catch(
-						failAlert(t({ message: "Could not answer the agent" })),
-					)
-				: Promise.resolve(),
-		[respondToApproval, loaded, failAlert, t],
+			respondToApproval(approvalId, decision).catch(
+				failAlert(t({ message: "Could not answer the agent" })),
+			),
+		[respondToApproval, failAlert, t],
 	);
 
 	const stopTurn = useCallback(
 		(id: string | null) => {
-			if (!id || !loaded) return;
+			if (!id) return;
 			void chat
 				.cancelTurn(id, { pauseQueue: true })
 				.catch(failAlert(t({ message: "Could not stop the agent" })));
 		},
-		[chat, loaded, failAlert, t],
+		[chat, failAlert, t],
 	);
 	const stop = useCallback(
 		() => stopTurn(stoppableTurnId),
@@ -341,6 +396,7 @@ export const ChatSessionView = forwardRef<
 
 	const branchFrom = useCallback(
 		(itemId: string) => {
+			if (hostUrl === null) return;
 			showActionSheet(
 				{
 					options: [
@@ -451,12 +507,12 @@ export const ChatSessionView = forwardRef<
 					t({ message: "Couldn't update the queue" }),
 					isPromptNotQueued(rawErrorMessage(cause))
 						? t({ message: "The agent already has this message." })
-						: errorCopy(cause),
+						: failureCopy(cause),
 				);
 				return false;
 			}
 		},
-		[chat, t],
+		[chat, failureCopy, t],
 	);
 	const clearQueued = useCallback(
 		(prompts: readonly UserMessage[]) =>
@@ -602,6 +658,7 @@ export const ChatSessionView = forwardRef<
 
 	const router = useRouter();
 	const headerHeight = useHeaderHeight();
+	const canBranch = !showPlaceholder && hostUrl !== null;
 
 	const openPages = () => {
 		const [page] = pages;
@@ -618,20 +675,22 @@ export const ChatSessionView = forwardRef<
 		});
 	};
 
+	const { retryPrompt } = chat;
+	const shownItems = shown.items;
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
 			<ChatTranscriptRow
 				harness={harness}
-				hostUrl={hostUrl}
-				items={shown.items}
+				hostUrl={hostUrl ?? undefined}
+				items={shownItems}
 				modeId={confirmedModeId}
-				onDiscardPrompt={chat.discardPrompt}
-				onBranchMessage={showPlaceholder ? undefined : branchFrom}
+				onDiscardPrompt={discardPrompt}
+				onBranchMessage={canBranch ? branchFrom : undefined}
 				editing={row.kind === "item" && row.item.id === editingId}
 				onEditMessage={editMessage}
 				onOpenActivity={openActivity}
-				onRespond={onRespond}
-				onRetryPrompt={chat.retryPrompt}
+				onRespond={loaded ? onRespond : undefined}
+				onRetryPrompt={retryPrompt}
 				position={positions[index] ?? "single"}
 				row={row}
 				sessionId={sessionId}
@@ -643,13 +702,15 @@ export const ChatSessionView = forwardRef<
 			harness,
 			confirmedModeId,
 			hostUrl,
-			chat,
-			shown,
+			shownItems,
+			discardPrompt,
+			retryPrompt,
+			loaded,
 			onRespond,
 			branchFrom,
+			canBranch,
 			editMessage,
 			editingId,
-			showPlaceholder,
 			positions,
 			openActivity,
 		],
@@ -660,10 +721,6 @@ export const ChatSessionView = forwardRef<
 				({ row }) => row.kind === "item" && row.item.id === editingId,
 			)
 		: -1;
-	const rowState = useMemo(
-		() => ({ editMessage, editingId }),
-		[editMessage, editingId],
-	);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -681,7 +738,8 @@ export const ChatSessionView = forwardRef<
 		hasRows: textRows.length > 0,
 		fresh,
 		launchWaiting: showPlaceholder,
-		explained: banner !== null || notice !== undefined,
+		explained:
+			banner !== null || notice !== undefined || paged.history !== "loaded",
 	});
 
 	return (
@@ -694,43 +752,31 @@ export const ChatSessionView = forwardRef<
 					<Text className="text-foreground text-xs font-medium">{banner}</Text>
 				</View>
 			) : null}
-			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
+			<ItemBodiesProvider requestItemBodies={bodies.request}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
 							paddingHorizontal: columnInset,
 						}}
+						{...olderPages.listProps}
 						data={textRows}
-						extraData={rowState}
 						{...(editingIndex >= 0 && { maintainScrollAtEnd: false })}
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							chat.history !== "loaded" ? (
-								<ChatNotice
-									action={t({
-										message: "Couldn't load earlier messages. Retry",
-									})}
-									retrying={chat.history === "retrying"}
-									onRetry={chat.retryHistory}
-								/>
-							) : olderPages.failed ? (
-								<ChatNotice
-									action={t({
-										message: "Couldn't load earlier messages. Retry",
-									})}
-									onRetry={olderPages.retry}
-								/>
-							) : olderPages.loading ? (
-								<ChatNotice retrying />
-							) : null
+							<OlderMessages
+								hasOlder={paged.hasOlder}
+								history={paged.history}
+								onRetryHistory={paged.retryHistory}
+								page={olderPages}
+								truncated={paged.truncated}
+							/>
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
 						maintainVisibleContentPosition={OLDER_PAGES_KEEP_POSITION}
-						onStartReached={olderPages.onStartReached}
-						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onLoad={textRows.length > 0 ? onRowsDrawn : undefined}
 						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
 					>

@@ -6,6 +6,7 @@ import { placeDetail } from "@/screens/(authenticated)/(home)/utils/placeDetail"
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useScopedWorkspaces } from "@/screens/(authenticated)/hooks/useScopedWorkspaces";
 import { useWorkspaceDrawerStore } from "@/screens/(authenticated)/stores/workspaceDrawerStore";
+import { noteChatOpen } from "@/screens/(authenticated)/workspace/[id]/utils/chatOpenStart";
 import { DrawerMenu, type DrawerWorkspace } from "./components/DrawerMenu";
 
 const HOME = "/(authenticated)/(home)";
@@ -67,6 +68,7 @@ export function DrawerPanel({
 			onOpenWorkspace={(workspaceId) =>
 				leave(() => {
 					if (workspaceId === activeWorkspaceId) return;
+					noteChatOpen(workspaceId, Date.now());
 					// In place: the screen under the drawer changes with no transition.
 					router.setParams({
 						id: workspaceId,

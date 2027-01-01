@@ -4,10 +4,13 @@ import {
 	type SessionSnapshot,
 	type TurnGroup,
 } from "@superset/chat/core";
-import { type RequestItemBodies, useTimeline } from "@superset/chat/react";
+import { useTimeline } from "@superset/chat/react";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useChatActivityStore } from "../../stores/chatActivityStore";
+import {
+	type ActivityBodies,
+	useChatActivityStore,
+} from "../../stores/chatActivityStore";
 import {
 	type ChatRow,
 	chatRows,
@@ -42,7 +45,7 @@ export function useChatTranscript(
 	outbox: readonly OutboxEntry[],
 	workspaceId: string,
 	live: boolean,
-	requestItemBodies: RequestItemBodies | null = null,
+	bodies: ActivityBodies | null,
 ): ChatTranscript {
 	const groups = useTimeline(snapshot);
 	const awaitingBackground = snapshot.session?.awaitingBackground === true;
@@ -67,8 +70,8 @@ export function useChatTranscript(
 	const positions = useMemo(() => groupPositions(rows), [rows]);
 
 	const router = useRouter();
-	const latest = useRef({ rows, snapshot, requestItemBodies });
-	latest.current = { rows, snapshot, requestItemBodies };
+	const latest = useRef({ rows, snapshot, bodies });
+	latest.current = { rows, snapshot, bodies };
 	const openActivity = useCallback(
 		(key: string) => {
 			const { rows: current, snapshot: shown } = latest.current;
@@ -80,7 +83,7 @@ export function useChatTranscript(
 					key,
 					row.rows,
 					activityTexts(row.rows, shown),
-					latest.current.requestItemBodies,
+					latest.current.bodies,
 				);
 			router.push(`/(authenticated)/workspace/${workspaceId}/activity`);
 		},
@@ -93,8 +96,8 @@ export function useChatTranscript(
 		if (row?.kind !== "activity") return;
 		useChatActivityStore
 			.getState()
-			.publish(row.rows, activityTexts(row.rows, snapshot), requestItemBodies);
-	}, [openActivityKey, rows, snapshot, requestItemBodies]);
+			.publish(row.rows, activityTexts(row.rows, snapshot), bodies);
+	}, [openActivityKey, rows, snapshot, bodies]);
 
 	return { groups, textRows, positions, openActivity };
 }

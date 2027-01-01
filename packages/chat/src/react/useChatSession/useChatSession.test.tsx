@@ -17,18 +17,36 @@ import {
 } from "@superset/chat-runtime/testing";
 import type { ChatTransport, SessionClient } from "../../client";
 import { createSessionClient } from "../../client";
-import { emptySnapshot, reduceMany } from "../../core";
+import {
+	emptySnapshot,
+	reduceMany,
+	type SessionSnapshot,
+	snapshotFromOutline,
+} from "../../core";
+import type { DurableEnvelope, DurableEvent } from "../../protocol/envelope";
 import type { ToolCall } from "../../protocol/items";
 import { createManualWait } from "../../testing/manualWait";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
 import { registerDom } from "../../testing/registerDom";
-import type { ChatSession, FrameScheduler } from "./useChatSession";
+import type {
+	ChatSession,
+	FrameScheduler,
+	ReadSession,
+} from "./useChatSession";
 import {
 	DEFAULT_DELTAS,
+	MAX_MISSED_EVENTS,
 	prefetchChatSession,
 	useChatSession,
 } from "./useChatSession";
-import { forgetSnapshot } from "./utils/snapshotCache";
+import { saveOpenSnapshots } from "./utils/openSnapshots";
+import {
+	cachedSnapshot,
+	cacheSnapshot,
+	clearSnapshots,
+	forgetSnapshot,
+	setSnapshotStorage,
+} from "./utils/snapshotCache";
 
 registerDom();
 const {
@@ -158,24 +176,30 @@ let latest: ChatSession | null = null;
 let renders = 0;
 
 function Probe(props: {
-	client: SessionClient;
+	client: SessionClient | null;
+	sessionId?: string;
 	sendEnabled?: boolean;
 	snapshotWorktree?: boolean;
 	scheduler?: FrameScheduler;
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
+	mintId?: () => string;
 	hostReady?: boolean;
+	readSession?: SessionClient["getSession"];
 }) {
 	renders += 1;
 	latest = useChatSession({
 		client: props.client,
+		sessionId: props.sessionId ?? "",
 		sendEnabled: props.sendEnabled,
 		snapshotWorktree: props.snapshotWorktree,
 		deltas: [],
 		scheduler: props.scheduler,
 		pageSize: props.pageSize,
 		wait: props.wait,
+		mintId: props.mintId,
 		hostReady: props.hostReady,
+		readSession: props.readSession,
 	});
 	return null;
 }
@@ -191,8 +215,6 @@ function unreachableUntil(
 ): { transport: ChatTransport; prompts: () => number } {
 	let prompts = 0;
 	const refuse = () => Promise.reject(new Error("fetch failed"));
-	const getSession: ChatTransport["getSession"] = (input) =>
-		reachable() ? transport.getSession(input) : refuse();
 	const prompt: ChatTransport["prompt"] = (input) => {
 		prompts += 1;
 		return reachable() ? transport.prompt(input) : refuse();
@@ -200,11 +222,11 @@ function unreachableUntil(
 	return {
 		transport: new Proxy(transport, {
 			get: (target, key) =>
-				key === "getSession"
-					? getSession
-					: key === "prompt"
-						? prompt
-						: Reflect.get(target, key),
+				key === "prompt"
+					? prompt
+					: reachable()
+						? Reflect.get(target, key)
+						: refuse,
 		}),
 		prompts: () => prompts,
 	};
@@ -238,6 +260,162 @@ function heldUntilReleased(transport: ChatTransport): {
 		requested,
 		release: () => release(),
 	};
+}
+
+function runSql(stack: Stack, sql: string): void {
+	(stack.runtime.db.$client as unknown as { exec(sql: string): void }).exec(
+		sql,
+	);
+}
+
+async function discardSession(stack: Stack): Promise<void> {
+	await stack.transport.closeSession({ sessionId: stack.sessionId });
+	stack.runtime.journal.discard(stack.sessionId);
+}
+
+function breakJournal(stack: Stack): () => void {
+	runSql(
+		stack,
+		`INSERT INTO chat_journal (session_id, epoch, seq, ts, event_json)
+		 SELECT session_id, epoch, MAX(seq) + 1, 0, '{}' FROM chat_journal
+		 GROUP BY session_id, epoch`,
+	);
+	return () => runSql(stack, "DELETE FROM chat_journal WHERE ts = 0");
+}
+
+async function promptAndSettle(stack: Stack, text: string): Promise<void> {
+	const writer = stack.makeClient();
+	await writer.prompt({
+		clientId: randomUUID(),
+		content: [{ type: "text", text }],
+	});
+	writer.close();
+	await waitFor(
+		() => stack.runtime.sessions.get(stack.sessionId)?.status === "idle",
+	);
+}
+
+async function fullSeed(stack: Stack): Promise<SessionSnapshot> {
+	const result = await stack.transport.getOutline({
+		sessionId: stack.sessionId,
+	});
+	return result.ok ? snapshotFromOutline(result.outline) : emptySnapshot();
+}
+
+/** A chat with one finished turn, opened and closed once. */
+async function openedOnce(): Promise<Stack> {
+	const stack = await startStack();
+	await promptAndSettle(stack, "hello");
+	const client = stack.makeClient();
+	const view = render(<Probe client={client} />);
+	await domWaitFor(() => expect(session().connection).toBe("open"));
+	view.unmount();
+	client.close();
+	return stack;
+}
+
+/** Runs waits in time order, so a test can say when a retry happens. */
+function createClock() {
+	let now = 0;
+	let waits: { at: number; run: () => void }[] = [];
+	return {
+		wait: (run: () => void, delayMs: number) => {
+			const entry = { at: now + delayMs, run };
+			waits.push(entry);
+			return () => {
+				waits = waits.filter((other) => other !== entry);
+			};
+		},
+		advanceTo: async (time: number) => {
+			for (;;) {
+				await act(async () => {});
+				const next = waits
+					.filter(({ at }) => at <= time)
+					.sort((a, b) => a.at - b.at)[0];
+				if (!next) break;
+				now = next.at;
+				waits = waits.filter((other) => other !== next);
+				await act(async () => next.run());
+			}
+			now = time;
+		},
+	};
+}
+
+/** Records the reads of a transport; one named in `silent` never answers. */
+function recordedReads(
+	transport: ChatTransport,
+	{ silent = [] }: { silent?: readonly string[] } = {},
+) {
+	const reads: string[] = [];
+	return {
+		reads,
+		transport: new Proxy(transport, {
+			get: (target, prop, receiver) => {
+				const name = String(prop);
+				if (!name.startsWith("get")) return Reflect.get(target, prop, receiver);
+				return (input: never) => {
+					reads.push(name);
+					return silent.includes(name)
+						? new Promise(() => {})
+						: Reflect.get(target, prop, receiver)(input);
+				};
+			},
+		}),
+	};
+}
+
+function journal(stack: Stack, item: object): DurableEnvelope {
+	return stack.runtime.journal.appendEnvelope(stack.sessionId, {
+		type: "item",
+		item,
+		turnId: "t1",
+	} as DurableEvent);
+}
+
+function append(stack: Stack, item: object) {
+	stack.runtime.subscriptions.publish(journal(stack, item));
+}
+
+function resetStream(stack: Stack) {
+	stack.runtime.subscriptions.publish({
+		v: 1,
+		sessionId: stack.sessionId,
+		ts: Date.now(),
+		reset: { reason: "journal_missing" },
+	});
+}
+
+/** Holds each outline read until the test lets the oldest one ask the host. */
+function heldOutlines(transport: ChatTransport) {
+	const held: (() => void)[] = [];
+	return {
+		held,
+		transport: new Proxy(transport, {
+			get: (target, prop, receiver) =>
+				prop === "getOutline"
+					? async (input: { sessionId: string }) => {
+							const answer = await target.getOutline(input);
+							await new Promise<void>((resolve) => held.push(resolve));
+							return answer;
+						}
+					: Reflect.get(target, prop, receiver),
+		}),
+	};
+}
+
+/** The items the last save would show, and whether the next open continues from it. */
+function savedNow(stack: Stack) {
+	forgetSnapshot(stack.sessionId);
+	saveOpenSnapshots();
+	const saved = cachedSnapshot(stack.sessionId);
+	return saved && { ids: [...saved.items.keys()], cursor: saved.cursor };
+}
+
+function fallTooFarBehind(stack: Stack): void {
+	for (let missed = 0; missed <= MAX_MISSED_EVENTS; missed += 1) {
+		append(stack, agentMessage("growing", `${missed}`));
+	}
 }
 
 describe("useChatSession", () => {
@@ -289,6 +467,73 @@ describe("useChatSession", () => {
 		client.close();
 		await stack.runtime.dispose();
 	});
+
+	test("without a host, shows the saved chat, asks nothing and starts no timer", async () => {
+		const stack = await openedOnce();
+		const saved = cachedSnapshot(stack.sessionId);
+		const manual = createManualWait();
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const probe = (from: SessionClient | null) => (
+			<Probe
+				client={from}
+				sessionId={stack.sessionId}
+				wait={manual.wait}
+				readSession={client.getSession}
+			/>
+		);
+		const view = render(probe(null));
+		await act(async () => {});
+		expect(saved?.items.size).toBeGreaterThan(0);
+		expect(session()).toMatchObject({
+			snapshot: saved,
+			status: "loading",
+			connection: "connecting",
+			history: "loaded",
+			loadAttempts: 0,
+		});
+		expect(host.reads).toEqual([]);
+		expect(stack.server.openConnections()).toEqual([]);
+		expect(manual.delays).toEqual([]);
+
+		view.rerender(probe(client));
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(host.reads).toEqual(["getSession"]);
+		expect(session().loadAttempts).toBe(1);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("without a host, refuses a prompt and a command", async () => {
+		const view = render(<Probe client={null} sessionId="no-host" />);
+		expect(() => session().sendPrompt([{ type: "text", text: "hi" }])).toThrow(
+			"no host",
+		);
+		await expect(session().setMode("plan")).rejects.toThrow("no host");
+		expect(session().outbox).toEqual([]);
+		view.unmount();
+	});
+
+	test("a prompt's ids come from the given maker", async () => {
+		const stack = await startStack();
+		const client = stack.makeClient();
+		let minted = 0;
+		const mintId = () => `own-${++minted}`;
+		const view = render(<Probe client={client} mintId={mintId} />);
+		let entry: ReturnType<ChatSession["sendPrompt"]> | undefined;
+		act(() => {
+			entry = session().sendPrompt([{ type: "text", text: "hi" }]);
+		});
+		expect(entry).toMatchObject({ commandId: "own-1", clientId: "own-2" });
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("a ready flip leaves a first load in flight alone", async () => {
 		const stack = await startStack();
 		const host = heldUntilReleased(stack.transport);
@@ -750,13 +995,10 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
-	test("re-requests a body that was in flight across a resync", async () => {
+	test("re-requests a body that was in flight across a resync, and ignores the old answer", async () => {
 		const stack = await startStack();
-		let release = () => {};
-		const hold = new Promise<void>((resolve) => {
-			release = resolve;
-		});
 		const requests: string[][] = [];
+		const releases: (() => void)[] = [];
 		const omitted = withOmittedTool(stack.transport);
 		const transport = new Proxy(omitted, {
 			get: (target, prop, receiver) =>
@@ -764,7 +1006,7 @@ describe("useChatSession", () => {
 					? async (input: { sessionId: string; itemIds: string[] }) => {
 							requests.push(input.itemIds);
 							const result = await target.getItemBodies(input);
-							if (requests.length === 1) await hold;
+							await new Promise<void>((resolve) => releases.push(resolve));
 							return result;
 						}
 					: Reflect.get(target, prop, receiver),
@@ -784,15 +1026,17 @@ describe("useChatSession", () => {
 			});
 		});
 		await domWaitFor(() => expect(requests).toEqual([["tool-1"], ["tool-1"]]));
+		await domWaitFor(() => expect(releases).toHaveLength(2));
+		await act(async () => {
+			releases[0]?.();
+			await Bun.sleep(5);
+		});
+		expect(session().snapshot.items.get("tool-1")?.item).toEqual(OMITTED_TOOL);
+		act(() => releases[1]?.());
 		await domWaitFor(() =>
 			expect(session().snapshot.items.get("tool-1")?.item).not.toEqual(
 				OMITTED_TOOL,
 			),
-		);
-		act(() => release());
-		await Bun.sleep(20);
-		expect(session().snapshot.items.get("tool-1")?.item).not.toEqual(
-			OMITTED_TOOL,
 		);
 		view.unmount();
 		client.close();
@@ -826,6 +1070,42 @@ describe("useChatSession", () => {
 				| undefined;
 			expect(tool?.content).toEqual([{ type: "text", text: "a\nb" }]);
 		});
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("says when a tool body cannot be read, and reads it on a retry", async () => {
+		const stack = await startStack();
+		let offline = true;
+		const omitted = withOmittedTool(stack.transport);
+		const transport = new Proxy(omitted, {
+			get: (target, prop, receiver) =>
+				prop === "getItemBodies"
+					? (input: { sessionId: string; itemIds: string[] }) =>
+							offline
+								? Promise.reject(new Error("offline"))
+								: target.getItemBodies(input)
+					: Reflect.get(target, prop, receiver),
+		});
+		const manual = createManualWait();
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+
+		act(() => session().requestItemBodies(["tool-1"]));
+		await domWaitFor(() => {
+			act(() => manual.flush());
+			expect(session().itemBodiesStatus).toBe("failed");
+		});
+		offline = false;
+		act(() => session().retryItemBodies());
+		await domWaitFor(() =>
+			expect(session().snapshot.items.get("tool-1")?.item).toMatchObject({
+				content: [{ type: "text", text: "a\nb" }],
+			}),
+		);
+		expect(session().itemBodiesStatus).toBe("ok");
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();
@@ -1088,6 +1368,7 @@ describe("useChatSession", () => {
 	test("keeps loaded tool bodies when the fresh outline replaces the cached transcript", async () => {
 		const stack = await startStack();
 		const transport = withOmittedTool(stack.transport);
+		await promptAndSettle(stack, "hello");
 		const first = stack.makeClient({ transport });
 		const firstView = render(<Probe client={first} />);
 		await domWaitFor(() => expect(session().status).toBe("ready"));
@@ -1100,6 +1381,7 @@ describe("useChatSession", () => {
 		firstView.unmount();
 		first.close();
 
+		fallTooFarBehind(stack);
 		const host = heldUntilReleased(transport);
 		const again = stack.makeClient({ transport: host.transport });
 		const view = render(<Probe client={again} />);
@@ -1110,6 +1392,617 @@ describe("useChatSession", () => {
 		);
 		view.unmount();
 		again.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a first open shows its rows when the outline answers, before the session does", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const host = recordedReads(stack.transport, { silent: ["getSession"] });
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a first open on a host that never answers retries after ten seconds", async () => {
+		const stack = await startStack();
+		const host = recordedReads(stack.transport, {
+			silent: ["getOutline", "getSession", "getItems"],
+		});
+		const clock = createClock();
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} wait={clock.wait} />);
+		const outlines = () =>
+			host.reads.filter((name) => name === "getOutline").length;
+
+		await clock.advanceTo(9_999);
+		expect(session().connection).toBe("connecting");
+		await clock.advanceTo(10_000);
+		expect(session().connection).toBe("closed");
+		expect(outlines()).toBe(1);
+		await clock.advanceTo(10_250);
+		expect(outlines()).toBe(2);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a caller's read that hangs is aborted at the limit, and the retry asks the caller again", async () => {
+		const stack = await openedOnce();
+		const host = recordedReads(stack.transport);
+		const clock = createClock();
+		const client = stack.makeClient({ transport: host.transport });
+		const signals: (AbortSignal | undefined)[] = [];
+		const readSession: SessionClient["getSession"] = (signal) => {
+			signals.push(signal);
+			return signals.length === 1 ? new Promise(() => {}) : client.getSession();
+		};
+		const view = render(
+			<Probe client={client} wait={clock.wait} readSession={readSession} />,
+		);
+		await clock.advanceTo(9_999);
+		expect(signals.map((signal) => signal?.aborted)).toEqual([false]);
+		await clock.advanceTo(10_000);
+		expect(signals.map((signal) => signal?.aborted)).toEqual([true]);
+		await clock.advanceTo(10_250);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(signals.map((signal) => signal?.aborted)).toEqual([true, false]);
+		expect(host.reads).toEqual(["getSession"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test.each([
+		{ end: "the limit", reads: 2 },
+		{ end: "the host", reads: 1 },
+	])("a chat its outline has opened reads the session $reads time(s) when $end ends the first read", async ({
+		end,
+		reads,
+	}) => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const clock = createClock();
+		const client = stack.makeClient();
+		const signals: (AbortSignal | undefined)[] = [];
+		const first = Promise.withResolvers<never>();
+		const readSession: ReadSession = (signal) => {
+			signals.push(signal);
+			if (signals.length > 1) return client.getSession();
+			signal?.addEventListener("abort", () =>
+				first.reject(new Error("aborted")),
+			);
+			return first.promise;
+		};
+		const view = render(
+			<Probe client={client} wait={clock.wait} readSession={readSession} />,
+		);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		if (end === "the host") first.reject(new Error("refused"));
+		await clock.advanceTo(9_999);
+		expect(signals).toHaveLength(1);
+		await clock.advanceTo(10_000);
+		expect(signals).toHaveLength(reads);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("counts the load tries of the current open", async () => {
+		const stack = await openedOnce();
+		let online = false;
+		const host = unreachableUntil(stack.transport, () => online);
+		const reads = recordedReads(host.transport);
+		const clock = createClock();
+		const client = stack.makeClient({ transport: reads.transport });
+		const view = render(<Probe client={client} wait={clock.wait} />);
+		await domWaitFor(() => expect(session().connection).toBe("closed"));
+		expect(session().loadAttempts).toBe(1);
+
+		online = true;
+		await clock.advanceTo(250);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(reads.reads).toEqual(["getSession", "getSession"]);
+		expect(session().loadAttempts).toBe(2);
+
+		act(() =>
+			stack.runtime.subscriptions.publish({
+				v: 1,
+				sessionId: stack.sessionId,
+				ts: Date.now(),
+				reset: { reason: "journal_missing" },
+			}),
+		);
+		await domWaitFor(() => expect(reads.reads).toContain("getOutline"));
+		expect(session().loadAttempts).toBe(3);
+		view.unmount();
+		client.close();
+
+		const prefetcher = stack.makeClient();
+		await prefetchChatSession(prefetcher);
+		prefetcher.close();
+		const again = stack.makeClient();
+		const againView = render(<Probe client={again} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(session().loadAttempts).toBe(1);
+
+		const other = await startStack();
+		const switched = other.makeClient();
+		againView.rerender(<Probe client={switched} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().loadAttempts).toBe(1);
+		againView.unmount();
+		again.close();
+		switched.close();
+		await stack.runtime.dispose();
+		await other.runtime.dispose();
+	});
+
+	test("a re-open reads only the events it missed, and ends as a full seed would", async () => {
+		const stack = await openedOnce();
+		const cached = cachedSnapshot(stack.sessionId);
+		if (!cached) throw new Error("not cached");
+		cacheSnapshot(stack.sessionId, {
+			...cached,
+			liveStreams: new Map([["text:a1", "cut off mid"]]),
+		});
+		await promptAndSettle(stack, "meanwhile");
+
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		const seeded = await fullSeed(stack);
+		expect(seeded.items.size).toBeGreaterThan(cached.items.size);
+		expect(session().snapshot).toEqual(seeded);
+		expect(host.reads).toEqual(["getSession", "getItems"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open is not ready before the events it missed are applied", async () => {
+		const stack = await openedOnce();
+		append(stack, agentMessage("missed", "missed"));
+		const host = recordedReads(stack.transport, { silent: ["getItems"] });
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(host.reads).toContain("getItems"));
+		await act(async () => {});
+		expect(session().status).toBe("loading");
+		expect(session().connection).toBe("connecting");
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open is ready when all it missed is a subagent's own work, which the host leaves out", async () => {
+		const stack = await startStack();
+		append(stack, { ...OMITTED_TOOL, id: "task", subagent: true });
+		const first = stack.makeClient();
+		const firstView = render(<Probe client={first} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		firstView.unmount();
+		first.close();
+		append(stack, { ...agentMessage("nested", "n"), parentItemId: "task" });
+
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		expect(host.reads).toEqual(["getSession", "getItems"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open misses nothing the host writes while it catches up", async () => {
+		const stack = await openedOnce();
+		append(stack, agentMessage("before", "before"));
+		const transport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) =>
+				prop === "getSession"
+					? async (input: { sessionId: string }) => {
+							const answer = await target.getSession(input);
+							append(stack, agentMessage("during", "during"));
+							return answer;
+						}
+					: Reflect.get(target, prop, receiver),
+		});
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open too far behind loads the outline instead", async () => {
+		const stack = await openedOnce();
+		fallTooFarBehind(stack);
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		expect(host.reads).toEqual(["getSession", "getOutline"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open of a chat whose history was replaced loads the outline", async () => {
+		const stack = await openedOnce();
+		const cached = cachedSnapshot(stack.sessionId);
+		if (!cached?.cursor) throw new Error("not cached");
+		cacheSnapshot(stack.sessionId, {
+			...cached,
+			items: new Map(),
+			cursor: { ...cached.cursor, epoch: "replaced" },
+		});
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		expect(host.reads).toEqual(["getSession", "getOutline"]);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a re-open whose missed events cannot be read loads the outline instead", async () => {
+		const stack = await openedOnce();
+		append(stack, agentMessage("missed", "missed"));
+		const transport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) =>
+				prop === "getItems"
+					? async () => ({ ok: false, reset: "epoch_changed" })
+					: Reflect.get(target, prop, receiver),
+		});
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a tool body asked for before the chat has loaded is read once", async () => {
+		const stack = await startStack();
+		const host = recordedReads(withOmittedTool(stack.transport));
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		act(() => session().requestItemBodies(["tool-1"]));
+		await domWaitFor(() =>
+			expect(session().snapshot.items.get("tool-1")?.item).toMatchObject({
+				content: [{ type: "text", text: "a\nb" }],
+			}),
+		);
+		expect(host.reads.filter((name) => name === "getItemBodies")).toHaveLength(
+			1,
+		);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a transcript with older pages left is loaded again on a re-open", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		for (let open = 0; open < 2; open += 1) {
+			const client = stack.makeClient({
+				transport: olderHost(stack.transport),
+			});
+			const view = render(<Probe client={client} pageSize={2} />);
+			await domWaitFor(() => expect(session().connection).toBe("open"));
+			expect(session().hasOlder).toBe(true);
+			view.unmount();
+			client.close();
+		}
+		await stack.runtime.dispose();
+	});
+
+	test("a transcript that missed events after a reset is loaded again on a re-open", async () => {
+		const stack = await openedOnce();
+		const outlineDown = new Proxy(stack.transport, {
+			get: (target, prop, receiver) =>
+				prop === "getOutline" || prop === "getItems"
+					? async () => ({ ok: false, reset: "journal_missing" })
+					: Reflect.get(target, prop, receiver),
+		});
+		const client = stack.makeClient({ transport: outlineDown });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		const publish = (
+			event: Parameters<typeof stack.runtime.journal.appendEnvelope>[1],
+			send: boolean,
+		) => {
+			const envelope = stack.runtime.journal.appendEnvelope(
+				stack.sessionId,
+				event,
+			);
+			if (send) act(() => stack.runtime.subscriptions.publish(envelope));
+		};
+		const item = (id: string) => ({
+			type: "item" as const,
+			item: agentMessage(id, id),
+			turnId: "t1",
+		});
+		publish(item("seen"), true);
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("seen")).toBe(true),
+		);
+		publish(item("missed"), false);
+		act(() => {
+			stack.runtime.subscriptions.publish({
+				v: 1,
+				sessionId: stack.sessionId,
+				ts: Date.now(),
+				reset: { reason: "journal_missing" },
+			});
+		});
+		publish(item("after"), true);
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("after")).toBe(true),
+		);
+		view.unmount();
+		client.close();
+
+		const again = stack.makeClient();
+		const againView = render(<Probe client={again} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot.items.has("missed")).toBe(true);
+		againView.unmount();
+		again.close();
+		await stack.runtime.dispose();
+	});
+
+	test("an app that closes on an open chat keeps all it shows, up to the cursor it shows", async () => {
+		const stack = await openedOnce();
+		append(stack, agentMessage("missed", "missed"));
+		const client = stack.makeClient();
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(savedNow(stack)?.ids).toContain("missed");
+
+		act(() => append(stack, agentMessage("streamed", "streamed")));
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("streamed")).toBe(true),
+		);
+		const { items, cursor } = await fullSeed(stack);
+		expect(savedNow(stack)).toEqual({ ids: [...items.keys()], cursor });
+
+		view.unmount();
+		client.close();
+		expect(savedNow(stack)).toBeUndefined();
+		await stack.runtime.dispose();
+	});
+
+	test("a chat that closes without its history is not saved", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const transport = new Proxy(stack.transport, {
+			get: (target, prop, receiver) =>
+				prop === "getOutline" || prop === "getItems"
+					? async () => ({ ok: false, reset: "journal_missing" })
+					: Reflect.get(target, prop, receiver),
+		});
+		const client = stack.makeClient({ transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		act(() => append(stack, agentMessage("streamed", "streamed")));
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("streamed")).toBe(true),
+		);
+		expect(savedNow(stack)).toBeUndefined();
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("after a reset a save has no cursor until an outline asked for since then", async () => {
+		const stack = await openedOnce();
+		const host = heldOutlines(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+
+		act(() => resetStream(stack));
+		await domWaitFor(() => expect(host.held).toHaveLength(1));
+		journal(stack, agentMessage("missed", "missed"));
+		act(() => {
+			resetStream(stack);
+			append(stack, agentMessage("after", "after"));
+		});
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("after")).toBe(true),
+		);
+		expect(savedNow(stack)?.cursor).toBeNull();
+
+		await act(async () => host.held[0]?.());
+		await domWaitFor(() => expect(host.held).toHaveLength(2));
+		expect(session().snapshot.items.has("missed")).toBe(false);
+		expect(savedNow(stack)?.cursor).toBeNull();
+
+		await act(async () => host.held[1]?.());
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("missed")).toBe(true),
+		);
+		expect(savedNow(stack)?.cursor).toEqual((await fullSeed(stack)).cursor);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("after a reset a page that leaves older events out gives a save no cursor, also when the older pages load", async () => {
+		const stack = await openedOnce();
+		const client = stack.makeClient({ transport: olderHost(stack.transport) });
+		const view = render(<Probe client={client} pageSize={2} />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+		expect(savedNow(stack)?.cursor).not.toBeNull();
+
+		journal(stack, agentMessage("a1", "missed change"));
+		journal(stack, agentMessage("new-1", "new"));
+		journal(stack, agentMessage("new-2", "new"));
+		act(() => resetStream(stack));
+		await domWaitFor(() => expect(session().hasOlder).toBe(true));
+		while (session().hasOlder) {
+			await act(async () => {
+				await session().loadOlder();
+			});
+		}
+		expect(savedNow(stack)?.cursor).toBeNull();
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a stream event older than the outline does not undo what the outline has", async () => {
+		const stack = await openedOnce();
+		const scheduler = createManualSchedule();
+		const client = stack.makeClient();
+		const view = render(
+			<Probe client={client} scheduler={scheduler.schedule} />,
+		);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+
+		append(stack, agentMessage("growing", "old"));
+		await waitFor(() => scheduler.pendingCount() === 1);
+		journal(stack, agentMessage("growing", "new"));
+		act(() => resetStream(stack));
+		await domWaitFor(() =>
+			expect(session().snapshot.items.has("growing")).toBe(true),
+		);
+		act(() => scheduler.flush());
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("prefetches under way at the same time, and the chat that mounts, share one read", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const host = heldUntilReleased(stack.transport);
+		const reads = () =>
+			host.requested.filter((name) => name === "getOutline").length;
+		const client = stack.makeClient({ transport: host.transport });
+		const prefetched = Promise.all([
+			prefetchChatSession(client),
+			prefetchChatSession(client),
+		]);
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(host.requested).toContain("getSession"));
+		expect(reads()).toBe(1);
+
+		host.release();
+		expect(await prefetched).toEqual([true, true]);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		expect(reads()).toBe(1);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test.each([
+		"finished",
+		"under way",
+	])("a prefetch of a saved chat at the head, %s when it mounts, reads only the session", async (prefetch) => {
+		const stack = await openedOnce();
+		const host = recordedReads(stack.transport);
+		const prefetcher = stack.makeClient({ transport: host.transport });
+		const prefetched = prefetchChatSession(prefetcher);
+		if (prefetch === "finished") await prefetched;
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(await prefetched).toBe(true);
+		expect(host.reads).toEqual(["getSession"]);
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		prefetcher.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a chat reads for itself when the prefetch it joined fails", async () => {
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const offline = Promise.withResolvers<never>();
+		const failing = new Proxy(stack.transport, {
+			get: () => () => offline.promise,
+		});
+		const prefetcher = stack.makeClient({ transport: failing });
+		const prefetched = prefetchChatSession(prefetcher);
+		const host = recordedReads(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} />);
+		await act(async () => {});
+		expect(host.reads).toEqual([]);
+
+		await act(async () => offline.reject(new Error("offline")));
+		expect(await prefetched).toBe(false);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(host.reads).toEqual(["getSession", "getOutline"]);
+		expect(session().snapshot).toEqual(await fullSeed(stack));
+		view.unmount();
+		client.close();
+		prefetcher.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a chat read from disk streams from its cursor and loads a tool body when asked", async () => {
+		const files = new Map<string, string>();
+		setSnapshotStorage({
+			read: (id) => files.get(id) ?? null,
+			write: (id, _version, encode) => {
+				const text = encode();
+				if (text !== null) files.set(id, text);
+			},
+			remove: (id) => files.delete(id),
+		});
+		const stack = await startStack();
+		await promptAndSettle(stack, "hello");
+		const transport = withOmittedTool(stack.transport);
+		const tool = () =>
+			session().snapshot.items.get("tool-1")?.item as ToolCall | undefined;
+		const body = [{ type: "text", text: "a\nb" }];
+		const open = (host: ChatTransport) => {
+			const client = stack.makeClient({ transport: host });
+			const view = render(<Probe client={client} />);
+			return () => {
+				view.unmount();
+				client.close();
+			};
+		};
+		try {
+			const close = open(transport);
+			await domWaitFor(() => expect(session().status).toBe("ready"));
+			act(() => session().requestItemBodies(["tool-1"]));
+			await domWaitFor(() => expect(tool()?.content).toEqual(body));
+			close();
+			clearSnapshots();
+
+			const host = recordedReads(transport);
+			const closeAgain = open(host.transport);
+			expect(tool()?.bodyOmitted).toBe(true);
+			act(() => session().requestItemBodies(["tool-1"]));
+			await domWaitFor(() => expect(tool()?.content).toEqual(body));
+			await domWaitFor(() => expect(session().connection).toBe("open"));
+			expect(host.reads).toEqual(["getSession", "getItemBodies"]);
+			closeAgain();
+		} finally {
+			setSnapshotStorage(null);
+		}
 		await stack.runtime.dispose();
 	});
 
@@ -1133,23 +2026,16 @@ describe("useChatSession", () => {
 		firstView.unmount();
 		first.close();
 
-		const failing: ChatTransport = new Proxy(stack.transport, {
-			get: (target, prop, receiver) => {
-				if (prop === "getOutline" || prop === "getItems") {
-					return async () => ({ ok: false, reset });
-				}
-				if (prop === "getSession" && reset === "session_not_found") {
-					return async () => ({
-						live: false,
-						session: undefined,
-						cursor: null,
-					});
-				}
-				return Reflect.get(target, prop, receiver);
-			},
-		});
-		const failed = stack.makeClient({ transport: failing });
+		if (reset === "session_not_found") {
+			await discardSession(stack);
+		} else {
+			breakJournal(stack);
+		}
+		const answered = heldUntilReleased(stack.transport);
+		answered.release();
+		const failed = stack.makeClient({ transport: answered.transport });
 		const failedView = render(<Probe client={failed} />);
+		await domWaitFor(() => expect(answered.requested).toContain("getSession"));
 		await domWaitFor(() => expect(session().status).toBe("ready"));
 		failedView.unmount();
 		failed.close();
@@ -1190,24 +2076,16 @@ describe("useChatSession", () => {
 		firstView.unmount();
 		first.close();
 
-		let readable = false;
-		const flaky: ChatTransport = new Proxy(stack.transport, {
-			get: (target, prop, receiver) => {
-				if ((prop === "getOutline" || prop === "getItems") && !readable) {
-					return async () => ({ ok: false, reset: "journal_missing" });
-				}
-				return Reflect.get(target, prop, receiver);
-			},
-		});
+		const repair = breakJournal(stack);
 		const manual = createManualWait();
-		const client = stack.makeClient({ transport: flaky, wait: manual.wait });
+		const client = stack.makeClient({ wait: manual.wait });
 		const view = render(<Probe client={client} wait={manual.wait} />);
 
 		await domWaitFor(() => expect(session().history).toBe("retrying"));
 		expect(session().status).toBe("ready");
 		expect(session().snapshot.items.size).toBe(cachedItems);
 
-		readable = true;
+		repair();
 		await domWaitFor(() => {
 			act(() => manual.flush());
 			expect(session().history).toBe("loaded");

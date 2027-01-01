@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { DurableEvent } from "../../protocol";
+import type { DurableEvent, Item } from "../../protocol";
 import {
 	fetchOlderStoredPage,
 	loadStoredChat,
@@ -10,6 +10,7 @@ import {
 	type StoredEventsPage,
 	withLoadedOlder,
 	withOlderPage,
+	withStoredBodies,
 } from "./loadStoredChat";
 
 function message(seq: number) {
@@ -156,4 +157,168 @@ test("is null when the copy has an epoch but no events", async () => {
 			nextBeforeSeq: null,
 		})),
 	).toBeNull();
+});
+
+const call = (seq: number, version: number, fields: object = {}) => ({
+	seq,
+	version,
+	event: {
+		type: "item",
+		turnId: "t1",
+		item: {
+			id: `c${seq}`,
+			kind: "tool_call",
+			title: "ls",
+			toolKind: "execute",
+			toolName: "mcp__shell__run",
+			status: "completed",
+			startedAtMs: seq,
+			completedAtMs: 1,
+			content: [],
+			bodyOmitted: true,
+			...fields,
+		},
+	} as DurableEvent,
+});
+
+async function chatOf(
+	events: StoredEventsPage["events"],
+	nextBeforeSeq: number | null = null,
+) {
+	return (await loadStoredFirstPage("s1", async () => ({
+		epoch: "e1",
+		events,
+		nextBeforeSeq,
+	}))) as StoredChat;
+}
+
+const itemOf = (chat: StoredChat, id: string) =>
+	chat.snapshot.items.get(id)?.item;
+
+const body = (seq: number, version: number) => ({
+	seq: version,
+	turnId: "t1",
+	item: {
+		...(call(seq, version).event as { item: Item }).item,
+		content: [{ type: "text", text: `body ${version}` }],
+		bodyOmitted: undefined,
+	} as Item,
+});
+
+test("a body changes only its own item, and outlives a rebuild of the chat", async () => {
+	const stored = await chatOf([call(1, 1), call(2, 2)]);
+	const filled = withStoredBodies(stored, [body(2, 2)]);
+	expect(itemOf(filled, "c1")).toBe(itemOf(stored, "c1") as Item);
+	expect(itemOf(filled, "c2")).toMatchObject({
+		content: [{ type: "text", text: "body 2" }],
+	});
+
+	const reread = withLoadedOlder(
+		await chatOf([call(1, 1), call(2, 2), call(3, 3)]),
+		filled,
+	);
+	expect(itemOf(reread, "c1")).toBe(itemOf(filled, "c1") as Item);
+	expect(itemOf(reread, "c2")).toBe(itemOf(filled, "c2") as Item);
+});
+
+test("a reread drops a body whose item changed, though its status and end did not", async () => {
+	const filled = withStoredBodies(await chatOf([call(1, 1)]), [body(1, 1)]);
+	const reread = withLoadedOlder(await chatOf([call(1, 5)]), filled);
+	expect(itemOf(reread, "c1")?.bodyOmitted).toBe(true);
+});
+
+test("a body older than its row is not shown", async () => {
+	const stored = await chatOf([call(1, 5)]);
+	expect(withStoredBodies(stored, [body(1, 1)])).toBe(stored);
+});
+
+test("older pages with a call that still ran are read again, not kept", async () => {
+	const kept = await chatOf([call(1, 1, { status: "running" }), call(2, 2)]);
+	const fresh = await chatOf([call(2, 2), call(3, 3)], 2);
+	const reread = withLoadedOlder(fresh, kept);
+	expect(ids(reread)).toEqual(["c2", "c3"]);
+	expect(reread.nextBeforeSeq).toBe(2);
+});
+
+const turn = (seq: number, version = seq, status = "completed") => ({
+	seq,
+	version,
+	event: {
+		type: "turn",
+		turn: { id: `t${seq}`, status, startedAtMs: seq },
+	} as DurableEvent,
+});
+
+test("a reread holds a turn that began before it once, at its place", async () => {
+	const kept = await chatOf([turn(1), call(2, 2), turn(3), call(4, 4)]);
+	const page = () => chatOf([turn(1, 9), call(4, 4), call(5, 5)], 4);
+	const reread = withLoadedOlder(
+		await page(),
+		withLoadedOlder(await page(), kept),
+	);
+	expect(reread.envelopes.map(({ cursor }) => cursor.seq)).toEqual([
+		1, 2, 3, 4, 5,
+	]);
+	expect(reread.envelopes[0]?.version).toBe(9);
+	expect(reread.nextBeforeSeq).toBeNull();
+});
+
+test("a reread that goes further back than the copy starts where the reread does", async () => {
+	const kept = await chatOf([turn(1), call(4, 4)], 4);
+	const reread = withLoadedOlder(
+		await chatOf([turn(1), call(3, 3), call(4, 4)], 3),
+		kept,
+	);
+	expect(ids(reread)).toEqual(["c3", "c4"]);
+	expect(reread.nextBeforeSeq).toBe(3);
+});
+
+test("older pages with an approval that still waited are read again, not kept", async () => {
+	const approval = (status: string) => ({
+		seq: 1,
+		version: 1,
+		event: {
+			type: "item",
+			turnId: "t1",
+			item: {
+				id: "approval",
+				kind: "approval_request",
+				targetItemId: null,
+				title: "Sign in",
+				startedAtMs: 1,
+				status,
+			},
+		} as DurableEvent,
+	});
+	const page = () => chatOf([call(2, 2), call(3, 3)], 2);
+	const keptWith = async (status: string) =>
+		withLoadedOlder(await page(), await chatOf([approval(status), call(2, 2)]));
+	expect(ids(await keptWith("answered"))).toEqual(["approval", "c2", "c3"]);
+	const reread = await keptWith("pending");
+	expect(ids(reread)).toEqual(["c2", "c3"]);
+	expect(reread.nextBeforeSeq).toBe(2);
+});
+
+test("older pages of a turn that still ran are read again, so a plan does not keep its old progress", async () => {
+	const plan = {
+		seq: 2,
+		version: 4,
+		event: {
+			type: "item",
+			turnId: "t1",
+			item: {
+				id: "plan",
+				kind: "plan",
+				startedAtMs: 2,
+				entries: [{ text: "Build", status: "in_progress" }],
+			},
+		} as DurableEvent,
+	};
+	const kept = await chatOf([turn(1, 1, "running"), plan, call(3, 3)]);
+	const reread = withLoadedOlder(
+		await chatOf([turn(1, 9), call(3, 3), call(5, 5)], 3),
+		kept,
+	);
+	expect(ids(reread)).toEqual(["c3", "c5"]);
+	expect(reread.nextBeforeSeq).toBe(3);
 });

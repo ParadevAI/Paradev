@@ -18,7 +18,8 @@ import { sendEdit } from "./utils/sendEdit";
 export function useMessageEdit(options: {
 	sessionId: string;
 	workspaceId: string;
-	hostUrl: string;
+	/** Null while the chat has no host. */
+	hostUrl: string | null;
 	snapshot: SessionSnapshot;
 	running: boolean;
 	onStop: () => void;
@@ -67,7 +68,7 @@ export function useMessageEdit(options: {
 
 	const saveEdit = useCallback(async () => {
 		const { workspaceId, hostUrl, snapshot, running, ready } = latest.current;
-		if (!ready && !running)
+		if (hostUrl === null || (!ready && !running))
 			throw new Error(t({ message: "Wait until the chat has loaded." }));
 		const transport = getChatTransport(hostUrl);
 		const result = await sendEdit({

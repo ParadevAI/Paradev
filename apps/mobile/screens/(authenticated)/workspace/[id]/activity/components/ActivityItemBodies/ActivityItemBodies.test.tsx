@@ -29,7 +29,7 @@ test("a tool call from history asks the open transcript for its body", () => {
 	const requested: string[] = [];
 	useChatActivityStore
 		.getState()
-		.open("activity", [], {}, (ids) => requested.push(...ids));
+		.open("activity", [], {}, { request: (ids) => requested.push(...ids) });
 
 	const view = renderHook(() => useItemBody(stripped), {
 		wrapper: ActivityItemBodies,

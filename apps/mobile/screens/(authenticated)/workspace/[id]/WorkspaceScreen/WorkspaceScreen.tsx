@@ -124,7 +124,6 @@ import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/termi
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
 import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
-import { LoadClockProvider } from "../components/LoadClockProvider";
 import { ScrollToBottomButton } from "../components/ScrollToBottomButton";
 import {
 	TerminalComposer,
@@ -139,6 +138,10 @@ import {
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useChatComposerSettings } from "../hooks/useChatComposerSettings";
+import {
+	ChatOpenProvider,
+	useChatOpenTelemetry,
+} from "../hooks/useChatOpenTelemetry";
 import {
 	useScreenCommitLog,
 	useStateChangeLog,
@@ -198,6 +201,7 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { boxAnswers } from "./utils/boxAnswers";
+import { chatView } from "./utils/chatView";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { knownChats } from "./utils/knownChats";
@@ -866,7 +870,7 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
-		openedAt: openStart ?? undefined,
+		openedAt: openStart?.at,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	const waitLabel =
@@ -910,7 +914,16 @@ export function WorkspaceScreen() {
 		!showsLaunchView(mode) &&
 		!hostCompatibility.incompatible &&
 		(activeIsChat || tabKind === "chat");
-	const storedOnly = chatOpen && cloud !== null && sandboxUnreachable;
+	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
+	const view = chatView({
+		chatOpen,
+		hostKnown: host !== null,
+		cloud: cloud !== null,
+		resolving: isResolving,
+		unreachable: sandboxUnreachable,
+		wakeFailed,
+		storedItems: storedChat.snapshot?.items.size ?? 0,
+	});
 	const kindPending =
 		activeTerminalId !== null &&
 		host !== null &&
@@ -919,7 +932,10 @@ export function WorkspaceScreen() {
 		!hostCompatibility.incompatible &&
 		(listUnknown || storedChat.loading);
 	const chatShown = chatOpen || launching || failedCreate !== null;
-	const wakeFailed = sandboxWakeFailed && !showsLaunchView(mode);
+	const chatHost =
+		host ??
+		(cloud && { organizationId: cloud.organizationId, machineId: cloud.id });
+	const showsWakeFailed = wakeFailed && view === null;
 	const refusal = cloud && !failedCreate ? sandboxRefusal : null;
 	const storedPick = storedChatPick({
 		tabsHydrated,
@@ -992,7 +1008,33 @@ export function WorkspaceScreen() {
 			? replacement.key
 			: activeTerminalId;
 	const loadClock = useLoadClock(chatKey, openStart);
-	useScreenCommitLog(loadClock);
+	useScreenCommitLog(loadClock.at);
+	const boxAnswering = boxAnswers({
+		host: host !== null,
+		terminalsReady,
+		terminalsFailed,
+		waking: sandboxWaking,
+	});
+	const reportOpenProgress = useChatOpenTelemetry({
+		workspaceId: id ?? null,
+		clock: loadClock,
+		sessionId: activeTerminalId,
+		kind:
+			refusal || archivedCloud || hostCompatibility.incompatible
+				? null
+				: (tabKind ??
+					(cloud !== null && storedChat.loading ? "unknown" : null)),
+		listed: activeRow !== undefined,
+		creating:
+			isCreating ||
+			showsLaunchView(mode) ||
+			(activeTerminalId !== null &&
+				(params.fresh === activeTerminalId ||
+					launch?.sessionId === activeTerminalId)),
+		home: cloud ? "cloud" : isResolving ? null : "host",
+		cloudStatus: cloud?.status ?? null,
+		boxAnswered: cloud !== null && boxAnswering,
+	});
 	const activeChatId = chatOpen ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
 	const chatSettings = useChatComposerSettings({
@@ -1031,17 +1073,22 @@ export function WorkspaceScreen() {
 			queryKey: getHostTerminalsQueryKey(host.machineId),
 		});
 	}, [host, queryClient]);
+	const retryStoredChat = storedChat.retry;
+	const retryCloud = useCallback(() => {
+		retrySandbox();
+		retryStoredChat();
+	}, [retrySandbox, retryStoredChat]);
 	const unreachableNotice = useMemo(
 		() => ({
 			message: t({ message: "Couldn't reach workspace" }),
 			action: t({ message: "Try again" }),
 			retrying: sandboxRetrying,
 			onRetry: () => {
-				retrySandbox();
+				retryCloud();
 				invalidateTerminals();
 			},
 		}),
-		[t, sandboxRetrying, retrySandbox, invalidateTerminals],
+		[t, sandboxRetrying, retryCloud, invalidateTerminals],
 	);
 
 	useEffect(() => {
@@ -1513,7 +1560,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (queuesMessage(mode) && activeTerminalId) {
+			if ((queuesMessage(mode) || (chatOpen && !hostUrl)) && activeTerminalId) {
 				if (attachments.length > 0)
 					throw new Error(
 						t({
@@ -1649,13 +1696,13 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		!wakeFailed &&
+		!showsWakeFailed &&
 		!refusal &&
 		(failedCreate !== null ||
 			blankChat ||
 			(activeTerminalId !== null &&
 				!kindPending &&
-				(host !== null || storedOnly || launching))) &&
+				(host !== null || view !== null || launching))) &&
 		!hostCompatibility.incompatible;
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
@@ -1883,7 +1930,7 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
-				<LoadClockProvider openedAt={loadClock}>
+				<ChatOpenProvider clock={loadClock} report={reportOpenProgress}>
 					<View className="flex-1">
 						{refusal ? (
 							<CloudWorkspaceRefusedState
@@ -1927,43 +1974,35 @@ export function WorkspaceScreen() {
 								}
 								workspaceId={id}
 							/>
-						) : wakeFailed && cloud ? (
+						) : showsWakeFailed && cloud ? (
 							<CloudWorkspaceProvisioningState
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
 								wakeFailed
-								onRetry={retrySandbox}
+								onRetry={retryCloud}
 								retrying={sandboxRetrying}
 							/>
-						) : chatOpen && activeTerminalId && host && hostUrl && id ? (
+						) : view === "live" && activeTerminalId && chatHost && id ? (
 							<ChatPane
 								cloud={cloud !== null}
 								fresh={params.fresh === activeTerminalId}
 								onFreshEnd={endFresh}
-								hostReady={
-									cloud
-										? boxAnswers({
-												host: true,
-												terminalsReady,
-												terminalsFailed,
-												waking: sandboxWaking,
-											})
-										: undefined
-								}
+								hostReady={cloud ? boxAnswering : undefined}
 								onLaunchEnd={endLaunch}
 								placeholder={
 									launch?.sessionId === activeTerminalId
 										? (launchSnapshot ?? undefined)
 										: undefined
 								}
-								host={host}
+								host={chatHost}
 								hostUrl={hostUrl}
 								key={chatKey}
+								notice={wakeFailed ? unreachableNotice : undefined}
 								onOpenSession={openSession}
 								onPendingPromptsSent={clearPendingPrompts}
 								onPromptsReturned={returnFailedPrompts}
 								onQueuePrompt={queuePrompt}
-								onReplaced={(sessionId) => void openReplacement(sessionId)}
+								onReplaced={openReplacement}
 								onStartNew={startFresh}
 								pendingPrompts={pendingPrompts}
 								onOpenPullRequests={openPullRequests}
@@ -1973,7 +2012,7 @@ export function WorkspaceScreen() {
 								sessionId={activeTerminalId}
 								workspaceId={id}
 							/>
-						) : storedOnly && activeTerminalId && id ? (
+						) : view === "stored" && activeTerminalId && id ? (
 							<StoredChatView
 								history={
 									!storedChat.failed
@@ -1992,6 +2031,7 @@ export function WorkspaceScreen() {
 								truncated={storedChat.truncated}
 								hasOlder={storedChat.hasOlder}
 								onLoadOlder={storedChat.loadOlder}
+								bodies={storedChat.bodies}
 								workspaceId={id}
 							/>
 						) : kindPending && !sandboxUnreachable ? (
@@ -2059,7 +2099,7 @@ export function WorkspaceScreen() {
 							<CloudWorkspaceProvisioningState
 								cloud={cloud}
 								unreachable={sandboxUnreachable}
-								onRetry={retrySandbox}
+								onRetry={retryCloud}
 								retrying={sandboxRetrying}
 								waitLabel={waitLabel}
 							/>
@@ -2156,7 +2196,7 @@ export function WorkspaceScreen() {
 							/>
 						)}
 					</View>
-				</LoadClockProvider>
+				</ChatOpenProvider>
 				{cloud && host && !refusal && !wakeFailed ? (
 					<BoxOutOfMemoryBanner cloud={cloud} />
 				) : null}

@@ -40,14 +40,16 @@ export const useConversation = () => {
 
 export type ConversationProps<ItemT> = Omit<
 	LegendListProps<ItemT>,
-	"children" | "data" | "renderItem"
+	"children" | "data" | "extraData" | "renderItem"
 > & {
 	data: readonly ItemT[];
+	/** Shown rows are drawn again when this changes, so memoize it on what a row reads. */
 	renderItem: LegendListProps<ItemT>["renderItem"];
 	className?: string;
 	contentContainerClassName?: string;
 	children?: React.ReactNode;
 	onTiming?: (event: string) => void;
+	loadingOlder?: boolean;
 };
 
 export const Conversation = <ItemT,>({
@@ -86,6 +88,8 @@ export const Conversation = <ItemT,>({
 				<ConversationList
 					data={data}
 					renderItem={renderItem}
+					// The list keeps a drawn row until its data or extraData changes.
+					extraData={renderItem}
 					{...listProps}
 					contentContainerStyle={
 						contentContainerClassName

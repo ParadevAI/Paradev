@@ -1,5 +1,11 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
-import { useCallback, useImperativeHandle, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useImperativeHandle,
+	useRef,
+	useState,
+} from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import type { ConversationListComponent } from "./conversation-list.types";
 
@@ -9,6 +15,9 @@ const MAINTAIN_SCROLL_AT_END = {
 	on: { dataChange: true, layout: true },
 };
 const HIDDEN = { opacity: 0 };
+// The library's default of 100 mounts up to three times the rows before the first paint.
+// Do not widen drawDistance after load instead: short rows then shrink at the end and shift the chat.
+const ESTIMATED_ROW_HEIGHT = 180;
 
 /** Opens at its end before it is seen, as desktop's MessageScroller does in a layout effect. */
 export const ConversationList: ConversationListComponent = ({
@@ -22,6 +31,7 @@ export const ConversationList: ConversationListComponent = ({
 	onContentSizeChange,
 	onLayout,
 	onTiming,
+	loadingOlder = false,
 	...listProps
 }) => {
 	const listRef = useRef<LegendListRef>(null);
@@ -32,6 +42,10 @@ export const ConversationList: ConversationListComponent = ({
 	const fitted = useRef(false);
 	const data = useRef(listProps.data);
 	data.current = listProps.data;
+	const keyExtractor = useRef(listProps.keyExtractor);
+	keyExtractor.current = listProps.keyExtractor;
+	const reportedOffset = useRef(0);
+	const holding = useRef(false);
 	const sizedData = useRef(listProps.data);
 	const [fits, setFits] = useState(false);
 	const [shown, setShown] = useState(false);
@@ -48,10 +62,32 @@ export const ConversationList: ConversationListComponent = ({
 			}),
 	}));
 
+	const hold = useCallback((key?: string) => {
+		const state = listRef.current?.getState();
+		// Until the phone reports a correction, the list would hold at the old offset.
+		const reported =
+			state && Math.abs(state.scroll - reportedOffset.current) < 1;
+		if (!reported || state.isFollowingEnd) return;
+		listRef.current?.anchorVisibleContent({ key });
+		holding.current = key !== undefined;
+	}, []);
+
+	// The list keeps its first visible row in place. At the top that is a row of
+	// the new page, not measured yet, in the room under the header. The first row
+	// can join that page under a new key, so hold the second until a scroll.
+	const holdSecondRow = useCallback(() => {
+		const second = data.current[1];
+		const key = second && keyExtractor.current?.(second, 1);
+		if (loadingOlder && key && listRef.current?.getState().start === 0)
+			hold(key);
+	}, [loadingOlder, hold]);
+	useEffect(holdSecondRow, [holdSecondRow]);
+
 	const handleScroll = useCallback(
 		(event: NativeSyntheticEvent<NativeScrollEvent>) => {
 			const { contentOffset, contentSize, layoutMeasurement } =
 				event.nativeEvent;
+			reportedOffset.current = contentOffset.y;
 			if (onTiming && !scrolled.current) {
 				scrolled.current = true;
 				onTiming(`first scroll y=${Math.round(contentOffset.y)}`);
@@ -59,9 +95,10 @@ export const ConversationList: ConversationListComponent = ({
 			const distanceFromBottom =
 				contentSize.height - layoutMeasurement.height - contentOffset.y;
 			onAtBottomChange(distanceFromBottom < AT_BOTTOM_THRESHOLD);
+			holdSecondRow();
 			onScroll?.(event);
 		},
-		[onAtBottomChange, onScroll, onTiming],
+		[onAtBottomChange, onScroll, onTiming, holdSecondRow],
 	);
 
 	const handleScrollBeginDrag = useCallback(
@@ -75,9 +112,11 @@ export const ConversationList: ConversationListComponent = ({
 	const handleTouchStart = useCallback<NonNullable<typeof onTouchStart>>(
 		(event) => {
 			touched.current = true;
+			// A tapped row grows down from its top, also one above the held row.
+			if (holding.current && !loadingOlder) hold();
 			onTouchStart?.(event);
 		},
-		[onTouchStart],
+		[onTouchStart, loadingOlder, hold],
 	);
 
 	// Rows mount at estimated heights and grow as their markdown measures,
@@ -147,6 +186,7 @@ export const ConversationList: ConversationListComponent = ({
 		// Top-aligned short threads grow downward instead, so the tapped
 		// trigger stays put; long threads are unaffected.
 		<LegendList
+			estimatedItemSize={ESTIMATED_ROW_HEIGHT}
 			initialScrollAtEnd
 			keyboardShouldPersistTaps="handled"
 			// No `itemLayout` trigger on purpose: re-pinning when an item grows

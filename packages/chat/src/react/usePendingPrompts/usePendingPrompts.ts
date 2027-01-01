@@ -9,12 +9,15 @@ import type { UserContent } from "../../protocol";
  */
 export function usePendingPrompts({
 	held,
+	mintId = () => crypto.randomUUID(),
 	onSent,
 	prompts,
 	ready,
 	sendPrompt,
 }: {
 	held: boolean;
+	/** Makes the client ids. React Native has no `crypto.randomUUID`, so it passes its own. */
+	mintId?: () => string;
 	onSent: () => void;
 	prompts: UserContent[][];
 	ready: boolean;
@@ -28,11 +31,13 @@ export function usePendingPrompts({
 	keepClientId: (content: UserContent[], clientId: string) => void;
 } {
 	const ids = useRef<string[]>([]);
+	const mintIdRef = useRef(mintId);
+	mintIdRef.current = mintId;
 	const kept = useRef(new WeakMap<UserContent[], string>());
 	const clientIds = useMemo(() => {
 		const next = prompts.map(
 			(prompt, index) =>
-				kept.current.get(prompt) ?? ids.current[index] ?? crypto.randomUUID(),
+				kept.current.get(prompt) ?? ids.current[index] ?? mintIdRef.current(),
 		);
 		ids.current = [...next, ...ids.current.slice(next.length)];
 		return next;

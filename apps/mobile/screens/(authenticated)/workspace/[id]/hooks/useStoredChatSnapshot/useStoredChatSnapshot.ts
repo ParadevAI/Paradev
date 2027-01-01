@@ -2,8 +2,9 @@ import {
 	type FetchStoredPage,
 	loadStoredFirstPage,
 	type SessionSnapshot,
-	STORED_FIRST_PAGE,
+	STORED_OPENING_PAGE,
 	type StoredEventsPage,
+	withCachedOlder,
 } from "@superset/chat/core";
 import {
 	type QueryClient,
@@ -19,10 +20,16 @@ import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessio
 import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
+import {
+	type StoredItemBodies,
+	useStoredItemBodies,
+} from "./hooks/useStoredItemBodies";
+import { loadOlderRows } from "./utils/loadOlderRows";
 import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
 import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
-import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
 import { storedChatTarget } from "./utils/storedChatTarget";
+import { readStoredCopy, storedCopyWriter } from "./utils/storedCopy";
+import { storedSnapshotKey } from "./utils/storedSnapshotKey";
 
 const STALE_MS = 60_000;
 
@@ -49,7 +56,11 @@ export function newestPageQuery(workspaceId: string | null) {
 			return timedDecode(
 				"chatHistory.newestOfWorkspace",
 				apiClient.chatHistory.newestOfWorkspace.query(
-					{ workspaceId: workspaceId as string, limit: STORED_FIRST_PAGE },
+					{
+						workspaceId: workspaceId as string,
+						limit: STORED_OPENING_PAGE,
+						outline: true,
+					},
 					{ context: { skipBatch: true } },
 				),
 			);
@@ -59,6 +70,7 @@ export function newestPageQuery(workspaceId: string | null) {
 	};
 }
 
+/** Pages without tool bodies: `useStoredItemBodies` reads one when its row shows. */
 function storedPages(
 	chatSessionId: string,
 	newest: NewestPage | null = null,
@@ -70,15 +82,11 @@ function storedPages(
 		return timedDecode(
 			"chatHistory.events",
 			apiClient.chatHistory.events.query(
-				{ chatSessionId, latest: true, beforeSeq, limit },
+				{ chatSessionId, latest: true, beforeSeq, limit, outline: true },
 				{ context: { skipBatch: true } },
 			),
 		);
 	};
-}
-
-function storedSnapshotKey(storedId: string | null) {
-	return ["cloud", "chatHistory", "snapshot", storedId] as const;
 }
 
 function storedSnapshotQuery(
@@ -90,12 +98,18 @@ function storedSnapshotQuery(
 		queryKey: storedSnapshotKey(storedId),
 		queryFn: async () => {
 			const id = storedId as string;
+			const keepCopy = storedCopyWriter();
 			const newest = newestPageFor(await newestPage(), id);
-			return loadStoredFirstPage(id, storedPages(id, newest))
+			return loadStoredFirstPage(
+				id,
+				storedPages(id, newest),
+				STORED_OPENING_PAGE,
+			)
 				.then((fresh) =>
 					withCachedOlder(queryClient, storedSnapshotKey(storedId), fresh),
 				)
 				.then((stored) => {
+					keepCopy(id, stored);
 					if (__DEV__)
 						logChatTiming(
 							`events parsed items=${stored?.snapshot.items.size ?? 0}`,
@@ -108,13 +122,19 @@ function storedSnapshotQuery(
 					if (
 						error instanceof TRPCClientError &&
 						error.data?.code === "NOT_FOUND"
-					)
+					) {
+						keepCopy(id, null);
 						return null;
+					}
 					throw error;
 				});
 		},
+		initialData: () => (storedId ? readStoredCopy(storedId) : undefined),
+		initialDataUpdatedAt: 0,
 		staleTime: STALE_MS,
-		retry: false,
+		retry: (failures: number) =>
+			failures < 2 &&
+			queryClient.getQueryData(storedSnapshotKey(storedId)) != null,
 	};
 }
 
@@ -128,9 +148,12 @@ export interface StoredChat {
 	hasOlder: boolean;
 	/** Puts the page before the shown one in front; false when there was nothing to load. */
 	loadOlder: () => Promise<boolean>;
+	bodies: StoredItemBodies;
 	loading: boolean;
+	/** The last read failed: there is nothing to show, or what shows can be old. */
 	failed: boolean;
 	retrying: boolean;
+	/** Reads again what failed; nothing when no read did. */
 	retry: () => void;
 }
 
@@ -185,7 +208,7 @@ export function useStoredChatSnapshot({
 	});
 	const loadOlder = useCallback(
 		() =>
-			loadOlderIntoCache(queryClient, storedSnapshotKey(storedId), (id) =>
+			loadOlderRows(queryClient, storedSnapshotKey(storedId), (id) =>
 				storedPages(id),
 			),
 		[queryClient, storedId],
@@ -194,10 +217,13 @@ export function useStoredChatSnapshot({
 		? null
 		: !knownChat && neverLoaded(chats)
 			? chats
-			: neverLoaded(snapshot)
+			: storedId !== null && (neverLoaded(snapshot) || snapshot.isError)
 				? snapshot
 				: null;
+	const refetch = failing?.refetch;
+	const retry = useCallback(() => void refetch?.(), [refetch]);
 	const stored = storedId ? snapshot.data : undefined;
+	const bodies = useStoredItemBodies(apiClient, storedId);
 	return {
 		sessionId: storedId,
 		isChat,
@@ -205,9 +231,10 @@ export function useStoredChatSnapshot({
 		truncated: stored?.truncated === true,
 		hasOlder: stored?.hasOlder === true,
 		loadOlder,
+		bodies,
 		loading: chats.isLoading || (storedId !== null && snapshot.isLoading),
 		failed: failing !== null,
 		retrying: failing?.isFetching ?? false,
-		retry: () => void failing?.refetch(),
+		retry,
 	};
 }

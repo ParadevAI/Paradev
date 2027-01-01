@@ -1,4 +1,4 @@
-import { afterEach, expect, mock, test } from "bun:test";
+import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import type { UserContent } from "../../protocol";
 import { registerDom } from "../../testing/registerDom";
 import { usePendingPrompts } from "./usePendingPrompts";
@@ -134,4 +134,24 @@ test("a prompt handed back from a failed send keeps its outbox row's id", () => 
 	expect(result.current.clientIds[0]).toBe(sentId);
 	rerender({ held: false, prompts: [prompt] });
 	expect(sendPrompt.mock.calls[1]?.[2]).toBe(sentId);
+});
+
+test("ids come from the given maker, never from a global that React Native lacks", () => {
+	const global = spyOn(crypto, "randomUUID").mockImplementation(() => {
+		throw new Error("no crypto.randomUUID here");
+	});
+	const prompts: UserContent[][] = [[{ type: "text", text: "while pending" }]];
+	const { result } = renderHook(() =>
+		usePendingPrompts({
+			held: true,
+			mintId: () => "own-id",
+			onSent: () => {},
+			prompts,
+			ready: false,
+			sendPrompt: () => {},
+		}),
+	);
+	expect(result.current.clientIds).toEqual(["own-id"]);
+	expect(global).not.toHaveBeenCalled();
+	global.mockRestore();
 });

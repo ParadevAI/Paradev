@@ -6979,6 +6979,9 @@ msgstr "无法加载审查评论"
 msgid "Couldn't load runs"
 msgstr "无法加载运行记录"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "无法加载部分步骤的详细信息。重试"
+
 msgid "Couldn't load the conversation."
 msgstr "无法加载对话。"
 
@@ -8199,6 +8202,9 @@ msgstr "详情"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "此处无法显示详情，但链接仍可打开。"
+
+msgid "Details of some steps aren't available."
+msgstr "部分步骤的详细信息不可用。"
 
 msgid "Detect your physical location"
 msgstr "检测您的实际位置"

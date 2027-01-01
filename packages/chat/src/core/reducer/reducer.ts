@@ -209,15 +209,52 @@ export function liveStream(
 	return snapshot.liveStreams.get(streamKey(channel, itemId));
 }
 
-export function displayText(snapshot: SessionSnapshot, itemId: string): string {
-	const live = liveStream(snapshot, "text", itemId);
+type AgentReply = ReturnType<typeof parseAgentReply>;
+
+const parsedReplies = new WeakMap<
+	Item,
+	{
+		source: string;
+		harness: string | undefined;
+		streaming: boolean;
+		reply: AgentReply;
+	}
+>();
+
+function sourceText(snapshot: SessionSnapshot, itemId: string): string {
+	const item = snapshot.items.get(itemId)?.item;
+	return (
+		liveStream(snapshot, "text", itemId) ??
+		(item ? snapshotTextFor("text", item) : "")
+	);
+}
+
+/** The same object until the message's own text, turn state or harness changes. */
+export function agentReply(
+	snapshot: SessionSnapshot,
+	itemId: string,
+): AgentReply | undefined {
 	const stored = snapshot.items.get(itemId);
-	const item = stored?.item;
-	const text = live ?? (item ? snapshotTextFor("text", item) : "");
-	if (!stored || item?.kind !== "agent_message") return text;
-	const turn = snapshot.turns.get(stored.turnId);
+	if (stored?.item.kind !== "agent_message") return undefined;
+	const { item, turnId } = stored;
+	const source = sourceText(snapshot, itemId);
+	const harness = snapshot.session?.harness;
+	const turn = snapshot.turns.get(turnId);
 	const streaming = turn
 		? turn.status === "running" && item.completedAtMs === undefined
-		: live !== undefined;
-	return parseAgentReply(text, snapshot.session?.harness, streaming).text;
+		: liveStream(snapshot, "text", itemId) !== undefined;
+	const cached = parsedReplies.get(item);
+	if (
+		cached?.source === source &&
+		cached.harness === harness &&
+		cached.streaming === streaming
+	)
+		return cached.reply;
+	const reply = parseAgentReply(source, harness, streaming);
+	parsedReplies.set(item, { source, harness, streaming, reply });
+	return reply;
+}
+
+export function displayText(snapshot: SessionSnapshot, itemId: string): string {
+	return agentReply(snapshot, itemId)?.text ?? sourceText(snapshot, itemId);
 }

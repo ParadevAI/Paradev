@@ -6,7 +6,7 @@ import {
 } from "@superset/chat/core";
 import type { UsageLimitAction } from "@superset/chat/protocol";
 import type { ChatSession } from "@superset/chat/react";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
@@ -39,7 +39,7 @@ export function useChatRecovery({
 	chat: ChatSession;
 	host: ChatHost;
 	sessionId: string;
-	hostUrl: string;
+	hostUrl: string | null;
 	workspaceId: string;
 	onOpenSession: (id: string) => void;
 	blocked: boolean;
@@ -67,8 +67,9 @@ export function useChatRecovery({
 	const accounts = useQuery({
 		queryKey: ["chatAccounts", hostUrl, sessionId, limit?.hitAtMs],
 		enabled: !!limit && canSwitch && !disabled,
-		queryFn: () =>
-			getHostServiceClientByUrl(hostUrl).usage.chatAccounts.query(input),
+		queryFn: hostUrl
+			? () => getHostServiceClientByUrl(hostUrl).usage.chatAccounts.query(input)
+			: skipToken,
 		retry: false,
 		gcTime: 0,
 	});
@@ -77,12 +78,15 @@ export function useChatRecovery({
 		null,
 	);
 	const [busy, setBusy] = useState(false);
-	const run = async (title: string, task: () => Promise<void>) => {
-		if (disabled || pending.current) return;
+	const run = async (
+		title: string,
+		task: (hostUrl: string) => Promise<void>,
+	) => {
+		if (disabled || hostUrl === null || pending.current) return;
 		pending.current = true;
 		setBusy(true);
 		try {
-			await task();
+			await task(hostUrl);
 		} catch (cause) {
 			Alert.alert(title, errorCopy(cause));
 		} finally {
@@ -98,7 +102,7 @@ export function useChatRecovery({
 		const choice = available?.choices.find((a) => a.key === key);
 		if (!choice || limit?.hitAtMs !== hitAtMs || !providerLabel) return;
 		const accountLabel = choice.name;
-		void run(t({ message: "Couldn't switch the account" }), async () => {
+		void run(t({ message: "Couldn't switch the account" }), async (hostUrl) => {
 			try {
 				const restarted = await getHostServiceClientByUrl(
 					hostUrl,
@@ -135,7 +139,7 @@ export function useChatRecovery({
 		prepare?: () => Promise<void>;
 	} = {}) => {
 		if (!latest || !kind) return;
-		void run(t({ message: "Could not resume the chat" }), async () => {
+		void run(t({ message: "Could not resume the chat" }), async (hostUrl) => {
 			await prepare?.();
 			if (!restart) {
 				chat.sendPrompt(continuePrompt());
@@ -172,7 +176,7 @@ export function useChatRecovery({
 	};
 	const onSignIn = () => {
 		if (!session || kind !== "auth") return;
-		void run(t({ message: "Could not start session" }), async () => {
+		void run(t({ message: "Could not start session" }), async (hostUrl) => {
 			const { terminalId } = await getHostServiceClientByUrl(
 				hostUrl,
 			).terminal.createSession.mutate({

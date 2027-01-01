@@ -171,3 +171,16 @@ test("a chat that cannot be read says so, and trying again reads it at once", as
 	expect(reads).toBe(before + 1);
 	await view.findByText("bun run dev");
 });
+
+test("tasks that ran when the chat was saved do not show before the chat loads", async () => {
+	session = "chat-3";
+	const saved = render(<RunningTasksSheet />);
+	await saved.findByText("bun run dev");
+	saved.unmount();
+
+	getSession = () => new Promise(() => {});
+	const view = render(<RunningTasksSheet />);
+	await act(async () => {});
+	expect(view.queryByText("bun run dev")).toBeNull();
+	expect(view.queryByRole("progressbar")).not.toBeNull();
+});

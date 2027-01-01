@@ -11,6 +11,7 @@ export const PERSISTED_QUERY_PREFIXES = [
 	["host-service", "projects", "list"],
 	["host-agent-configs", "summary"],
 	["cloud", "userSettings", "get"],
+	["cloud", "chatHistory", "ofWorkspace"],
 ] as const;
 
 export function isPersistedQuery(queryKey: readonly unknown[]): boolean {

@@ -7,6 +7,7 @@ import {
 	chatTransportFromTrpc,
 	createSessionClient,
 } from "@superset/chat/client";
+import { prefetchChatSession } from "@superset/chat/react";
 import type { ChatRouter } from "@superset/chat-runtime";
 import { createTRPCClient, httpLink } from "@trpc/client";
 import { randomUUID } from "expo-crypto";
@@ -19,11 +20,6 @@ import {
 	sandboxSocketToken,
 } from "../sandbox-access";
 import { chatFetch } from "./notServed";
-
-// Hermes has no crypto.randomUUID, and the chat outbox mints prompt ids with it.
-const scope = globalThis as { crypto?: { randomUUID?: () => string } };
-scope.crypto ??= {};
-scope.crypto.randomUUID ??= randomUUID;
 
 export interface ChatHost {
 	organizationId: string;
@@ -108,11 +104,15 @@ function createDeferredSocket(
 	return socket;
 }
 
-export function createChatSessionClient(options: {
+interface ChatSessionTarget {
 	sessionId: string;
 	host: ChatHost;
 	hostUrl: string;
-}): SessionClient {
+}
+
+export function createChatSessionClient(
+	options: ChatSessionTarget,
+): SessionClient {
 	return createSessionClient({
 		sessionId: options.sessionId,
 		transport: getChatTransport(options.hostUrl),
@@ -121,4 +121,15 @@ export function createChatSessionClient(options: {
 			createDeferredSocket(options.host, options.hostUrl, url),
 		mintId: randomUUID,
 	});
+}
+
+export async function warmChatSession(
+	options: ChatSessionTarget,
+): Promise<void> {
+	const client = createChatSessionClient(options);
+	try {
+		await prefetchChatSession(client);
+	} finally {
+		client.close();
+	}
 }

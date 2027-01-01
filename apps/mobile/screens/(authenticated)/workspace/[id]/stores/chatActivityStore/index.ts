@@ -1,1 +1,1 @@
-export { useChatActivityStore } from "./chatActivityStore";
+export { type ActivityBodies, useChatActivityStore } from "./chatActivityStore";

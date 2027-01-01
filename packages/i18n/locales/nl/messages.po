@@ -6979,6 +6979,9 @@ msgstr "Kan reviewopmerkingen niet laden"
 msgid "Couldn't load runs"
 msgstr "Kan runs niet laden"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Details van sommige stappen konden niet worden geladen. Opnieuw proberen"
+
 msgid "Couldn't load the conversation."
 msgstr "Kan het gesprek niet laden."
 
@@ -8199,6 +8202,9 @@ msgstr "Details"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Details zijn hier niet beschikbaar, maar de link opent nog steeds."
+
+msgid "Details of some steps aren't available."
+msgstr "Details van sommige stappen zijn niet beschikbaar."
 
 msgid "Detect your physical location"
 msgstr "Je fysieke locatie detecteren"

@@ -10,6 +10,7 @@ export * from "./continuePrompt/continuePrompt";
 export * from "./fileChange/fileChange";
 export * from "./goalCommand/goalCommand";
 export * from "./harness/harness";
+export * from "./itemBodyRequester/itemBodyRequester";
 export * from "./markdown/chatImagePath";
 export * from "./markdown/fenceState";
 export * from "./markdown/splitBlocks";
@@ -35,6 +36,7 @@ export { withoutTaskNotifications } from "./replyMetadata/withoutTaskNotificatio
 export * from "./sessionUsage/sessionUsage";
 export * from "./shellIntent/shellIntent";
 export * from "./storedHistory/loadStoredChat";
+export * from "./storedHistory/storedChatCache";
 export * from "./storedHistory/storedEnvelopes";
 export * from "./storedHistory/withStoredHistory";
 export * from "./subagents/subagents";

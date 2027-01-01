@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { DurableEnvelope, Envelope } from "../../protocol/envelope";
 import type { Item } from "../../protocol/items";
 import {
+	agentReply,
 	displayText,
 	emptySnapshot,
 	liveStream,
@@ -255,6 +256,48 @@ test("an interrupted turn restores unfinished widget text even after a live delt
 		durable({ type: "turn", turn: { ...turn, status: "interrupted" } }),
 	);
 	expect(displayText(stopped, "m")).toBe(`${text}:`);
+});
+
+test("one item shows new text when its stream, turn or harness changes", () => {
+	const text = "Done.\n::archive-thread";
+	const turn = { id: "t1", startedAtMs: 1 };
+	const session = (harness: string) =>
+		durable({ type: "session", session: { status: "running", harness } });
+	const running = reduceMany(emptySnapshot(), [
+		session("codex"),
+		durable({ type: "turn", turn: { ...turn, status: "running" } }),
+		itemEvent(agentMessage("m", text)),
+	]);
+	const streamed = reduce(running, textDelta("m", "\nMore."));
+	const stopped = reduce(
+		running,
+		durable({ type: "turn", turn: { ...turn, status: "interrupted" } }),
+	);
+	const otherHarness = reduce(running, session("claude-code"));
+
+	for (const [changed, shown] of [
+		[streamed, `${text}\nMore.`],
+		[stopped, text],
+		[otherHarness, text],
+	] as const) {
+		expect(changed.items.get("m")?.item).toBe(running.items.get("m")?.item);
+		expect(displayText(running, "m")).toBe("Done.\n");
+		expect(displayText(changed, "m")).toBe(shown);
+	}
+});
+
+test("a delta or a tool call elsewhere keeps a settled reply's parsed object", () => {
+	const seeded = reduceMany(emptySnapshot(), [
+		itemEvent(agentMessage("settled", "Done.")),
+		itemEvent(agentMessage("live", "")),
+	]);
+	const later = reduceMany(seeded, [
+		textDelta("live", "Next"),
+		itemEvent(toolCall("tc1", "running")),
+	]);
+	const settled = agentReply(seeded, "settled");
+	expect(settled).toEqual({ text: "Done.", metadata: [] });
+	expect(agentReply(later, "settled")).toBe(settled);
 });
 
 describe("Codex browser completion", () => {

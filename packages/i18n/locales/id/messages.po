@@ -6979,6 +6979,9 @@ msgstr "Tidak bisa memuat komentar review"
 msgid "Couldn't load runs"
 msgstr "Tidak dapat memuat run"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Tidak dapat memuat detail beberapa langkah. Coba lagi"
+
 msgid "Couldn't load the conversation."
 msgstr "Tidak dapat memuat percakapan."
 
@@ -8199,6 +8202,9 @@ msgstr "Detail"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Detail tidak tersedia di sini, tetapi tautan tetap bisa dibuka."
+
+msgid "Details of some steps aren't available."
+msgstr "Detail beberapa langkah tidak tersedia."
 
 msgid "Detect your physical location"
 msgstr "Mendeteksi lokasi fisik Anda"

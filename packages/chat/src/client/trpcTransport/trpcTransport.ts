@@ -62,7 +62,7 @@ export function chatTransportFromTrpc(client: ChatTrpcClient): ChatTransport {
 		forkSession: (input) => client.forkSession.mutate(input),
 		rewindSession: (input) => client.rewindSession.mutate(input),
 		undoTurnFiles: (input) => client.undoTurnFiles.mutate(input),
-		getSession: (input) => client.getSession.query(input),
+		getSession: (input, options) => client.getSession.query(input, options),
 		getQueue: (input) => client.getQueue.query(input),
 		listSessions: (input) => client.listSessions.query(input),
 		discoverSessions: (input) => client.discoverSessions.query(input),

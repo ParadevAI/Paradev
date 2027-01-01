@@ -26,6 +26,7 @@ import type {
 } from "@superset/chat/protocol";
 import { notRunningSessionId } from "@superset/chat/protocol";
 import {
+	type ReadSession,
 	useApprovals,
 	useChatSession,
 	usePendingPrompts,
@@ -155,6 +156,7 @@ export function SessionView({
 	onNewChat,
 	workspaceId,
 	hostReady,
+	readSession,
 }: {
 	client: SessionClient;
 	chatKey: string;
@@ -220,6 +222,7 @@ export function SessionView({
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
 	hostReady?: boolean;
+	readSession?: ReadSession;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -228,6 +231,7 @@ export function SessionView({
 		sendEnabled: held === undefined,
 		snapshotWorktree,
 		hostReady,
+		readSession,
 	});
 	const composerRef = useRef<ComposerHandle>(null);
 	const drawerRef = useRef<WorkDrawerHandle>(null);

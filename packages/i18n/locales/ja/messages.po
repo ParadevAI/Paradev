@@ -6979,6 +6979,9 @@ msgstr "レビューコメントを読み込めませんでした"
 msgid "Couldn't load runs"
 msgstr "実行履歴を読み込めませんでした"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "一部のステップの詳細を読み込めませんでした。再試行"
+
 msgid "Couldn't load the conversation."
 msgstr "会話を読み込めませんでした。"
 
@@ -8199,6 +8202,9 @@ msgstr "詳細"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "ここでは詳細を表示できませんが、リンクは開けます。"
+
+msgid "Details of some steps aren't available."
+msgstr "一部のステップの詳細は利用できません。"
 
 msgid "Detect your physical location"
 msgstr "現在地を検出する"

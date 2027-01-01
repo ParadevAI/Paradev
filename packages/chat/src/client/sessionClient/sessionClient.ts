@@ -22,6 +22,7 @@ import { buildStreamUrl, subscribeToSession } from "../subscribeToSession";
 export type ChatTransport = {
 	[Procedure in keyof ChatRouterInputs & keyof ChatRouterOutputs]: (
 		input: ChatRouterInputs[Procedure],
+		options?: { signal?: AbortSignal },
 	) => Promise<ChatRouterOutputs[Procedure]>;
 };
 
@@ -81,7 +82,7 @@ export type SessionClientOptions = {
 
 export type SessionClient = {
 	sessionId: string;
-	getSession(): Promise<ChatRouterOutputs["getSession"]>;
+	getSession(signal?: AbortSignal): Promise<ChatRouterOutputs["getSession"]>;
 	getItems(page?: GetItemsPage): Promise<ChatRouterOutputs["getItems"]>;
 	getOutline(): Promise<ChatRouterOutputs["getOutline"]>;
 	getItemBodies(itemIds: string[]): Promise<ChatRouterOutputs["getItemBodies"]>;
@@ -134,7 +135,8 @@ export function createSessionClient(
 	return {
 		sessionId,
 
-		getSession: () => options.transport.getSession({ sessionId }),
+		getSession: (signal) =>
+			options.transport.getSession({ sessionId }, { signal }),
 
 		getItems: (page = {}) =>
 			options.transport.getItems({

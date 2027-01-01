@@ -2,7 +2,9 @@ import { useLingui } from "@lingui/react/macro";
 import { Stack, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
+import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
+import { ChatNotice } from "../components/ChatNotice";
 import { ChatRowView } from "../components/ChatRowView";
 import { useChatActivityStore } from "../stores/chatActivityStore";
 import { ActivityItemBodies } from "./components/ActivityItemBodies";
@@ -15,6 +17,7 @@ export function ActivitySheet() {
 	const router = useRouter();
 	const rows = useChatActivityStore((state) => state.rows);
 	const texts = useChatActivityStore((state) => state.texts);
+	const bodies = useChatActivityStore((state) => state.bodies);
 	useEffect(() => () => useChatActivityStore.getState().close(), []);
 
 	return (
@@ -32,6 +35,16 @@ export function ActivitySheet() {
 				contentContainerClassName="gap-3 px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
 			>
+				{bodies?.status === "failed" ? (
+					<ChatNotice
+						action={t({ message: "Couldn't load some step details. Retry" })}
+						onRetry={bodies.retry}
+					/>
+				) : bodies?.status === "missing" ? (
+					<Text className="text-muted-foreground text-center text-xs">
+						{t({ message: "Details of some steps aren't available." })}
+					</Text>
+				) : null}
 				<ActivityItemBodies>
 					{rows.map((row) => (
 						<View key={row.key}>

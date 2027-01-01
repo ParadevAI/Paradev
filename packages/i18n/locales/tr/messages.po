@@ -6979,6 +6979,9 @@ msgstr "İnceleme yorumları yüklenemedi"
 msgid "Couldn't load runs"
 msgstr "Çalıştırmalar yüklenemedi"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "Bazı adımların ayrıntıları yüklenemedi. Yeniden dene"
+
 msgid "Couldn't load the conversation."
 msgstr "Konuşma yüklenemedi."
 
@@ -8199,6 +8202,9 @@ msgstr "Ayrıntılar"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "Ayrıntılar burada görüntülenemiyor, ancak bağlantı yine de açılır."
+
+msgid "Details of some steps aren't available."
+msgstr "Bazı adımların ayrıntıları kullanılamıyor."
 
 msgid "Detect your physical location"
 msgstr "Fiziksel konumunuzu algılama"

@@ -27,8 +27,10 @@ export function SessionRunningTasks({
 	const focused = useIsFocused();
 	const now = useMinuteClock(true);
 	const client = useChatClient({ sessionId, host, hostUrl });
-	const chat = useChatSession({ client, deltas: DELTAS });
-	const { tasks } = useRunningWork(chat.snapshot);
+	const chat = useChatSession({ client, sessionId, deltas: DELTAS });
+	const { tasks } = useRunningWork(
+		chat.status === "ready" ? chat.snapshot : null,
+	);
 
 	const loaded = chat.status === "ready" && chat.history === "loaded";
 	const failed =

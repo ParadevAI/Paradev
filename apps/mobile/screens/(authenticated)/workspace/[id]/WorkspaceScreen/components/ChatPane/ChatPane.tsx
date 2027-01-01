@@ -5,6 +5,7 @@ import { randomUUID } from "expo-crypto";
 import {
 	forwardRef,
 	useCallback,
+	useEffect,
 	useImperativeHandle,
 	useRef,
 	useState,
@@ -18,10 +19,12 @@ import {
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
 import { useChatClient } from "../../../hooks/useChatClient";
+import { useChatOpenReport } from "../../../hooks/useChatOpenTelemetry";
 import { resumeChat } from "../../../utils/resumeChat";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useChatRecovery } from "./hooks/useChatRecovery";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { useSessionCheck } from "./hooks/useSessionCheck";
 
 export interface ChatPaneHandle {
 	/** `attachments` is read only when the chat takes the prompt now. */
@@ -38,7 +41,7 @@ type ChatPaneProps = Omit<
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
-	onReplaced: (sessionId: string) => void;
+	onReplaced: (sessionId: string) => Promise<void>;
 	onStartNew: (chat: { harness: string; agentConfigId?: string }) => void;
 	notice?: ChatSessionViewProps["notice"];
 };
@@ -51,25 +54,38 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 	) {
 		const { t } = useLingui();
 		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
+		const reportOpen = useChatOpenReport();
 		const answers = hostReady !== false;
-		const client = useChatClient({ sessionId, host, hostUrl });
-		const chat = useChatSession({ client, hostReady });
 		const [wakes, setWakes] = useState(0);
 		const [answered, setAnswered] = useState(answers);
 		if (answered !== answers) {
 			setAnswered(answers);
 			if (answers) setWakes((count) => count + 1);
 		}
-		const liveness = useChatLiveness(
+		const [reconnects, setReconnects] = useState(0);
+		const sessionCheck = useSessionCheck({
+			transport: hostUrl === null ? null : getChatTransport(hostUrl),
 			hostUrl,
-			answers ? sessionId : null,
-			wakes + chat.reconnects,
-		);
+			sessionId: answers ? sessionId : null,
+			connection: wakes + reconnects,
+		});
+		const client = useChatClient({ sessionId, host, hostUrl });
+		const chat = useChatSession({
+			client,
+			sessionId,
+			mintId: randomUUID,
+			hostReady,
+			readSession: sessionCheck.read,
+		});
+		if (chat.reconnects !== reconnects) setReconnects(chat.reconnects);
+		const liveness = useChatLiveness(sessionCheck);
 		const checking = !answers || liveness.checking;
 
 		const holdReplacement = useReplacementHold(hostUrl, host);
 		const resume = useCallback(
 			async (chat: { harness: string; harnessSessionId: string }) => {
+				if (hostUrl === null) throw new Error("Chat is not connected");
+				reportOpen({ resumed: true });
 				const next = await resumeChat({
 					transport: getChatTransport(hostUrl),
 					workspaceId,
@@ -78,9 +94,16 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 				});
 				if (next === sessionId) return;
 				await holdReplacement(next);
-				onReplaced(next);
+				await onReplaced(next);
 			},
-			[hostUrl, workspaceId, sessionId, holdReplacement, onReplaced],
+			[
+				hostUrl,
+				workspaceId,
+				sessionId,
+				holdReplacement,
+				onReplaced,
+				reportOpen,
+			],
 		);
 		const recovery = useChatRecovery({
 			check: liveness.check,
@@ -98,6 +121,10 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		});
 		const held = recovery.holding || sessionGone.holding;
 		const stopped = recovery.stopped;
+		const isStopped = stopped !== null;
+		useEffect(() => {
+			reportOpen({ promptsHeld: held, stopped: isStopped });
+		}, [reportOpen, held, isStopped]);
 		const harness = liveness.check?.session?.harness;
 		const agentConfigId = liveness.check?.session?.agentConfigId ?? undefined;
 

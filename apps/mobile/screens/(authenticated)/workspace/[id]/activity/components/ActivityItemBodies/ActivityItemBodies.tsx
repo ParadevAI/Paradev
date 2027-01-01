@@ -6,11 +6,9 @@ const ignore = () => {};
 
 /** The sheet is its own route, outside the transcript's provider. */
 export function ActivityItemBodies({ children }: { children: ReactNode }) {
-	const requestItemBodies = useChatActivityStore(
-		(state) => state.requestItemBodies,
-	);
+	const request = useChatActivityStore((state) => state.bodies?.request);
 	return (
-		<ItemBodiesProvider requestItemBodies={requestItemBodies ?? ignore}>
+		<ItemBodiesProvider requestItemBodies={request ?? ignore}>
 			{children}
 		</ItemBodiesProvider>
 	);

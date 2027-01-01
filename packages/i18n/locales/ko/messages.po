@@ -6979,6 +6979,9 @@ msgstr "리뷰 코멘트를 불러오지 못했습니다"
 msgid "Couldn't load runs"
 msgstr "실행 기록을 불러오지 못했습니다"
 
+msgid "Couldn't load some step details. Retry"
+msgstr "일부 단계의 세부 정보를 불러올 수 없습니다. 다시 시도"
+
 msgid "Couldn't load the conversation."
 msgstr "대화를 불러올 수 없습니다."
 
@@ -8199,6 +8202,9 @@ msgstr "세부 정보"
 
 msgid "Details are not available here, but the link still opens."
 msgstr "여기서는 세부 정보를 볼 수 없지만 링크는 열립니다."
+
+msgid "Details of some steps aren't available."
+msgstr "일부 단계의 세부 정보를 사용할 수 없습니다."
 
 msgid "Detect your physical location"
 msgstr "실제 위치 감지"

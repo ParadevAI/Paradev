@@ -17,12 +17,15 @@ afterAll(() => Object.assign(globalThis, domEvents));
 const { cleanup, fireEvent, render, waitFor } = await import(
 	"@testing-library/react"
 );
+const { clearSnapshots } = await import("@superset/chat/react");
+const { getHostEventBus } = await import("renderer/lib/host-event-bus");
 const { AcpChatPane } = await import("./AcpChatPane");
 
 let host: ChatHost;
 afterEach(() => {
 	cleanup();
 	host.stop();
+	clearSnapshots();
 });
 
 const HELD: UserContent[] = [{ type: "text", text: "held prompt" }];
@@ -77,6 +80,19 @@ test("a live chat sends the prompts held for it and is not recovered", async () 
 	await afterAnotherCheck();
 	expect(host.callsTo("closeSession")).toHaveLength(0);
 	expect(host.callsTo("createSession")).toHaveLength(0);
+});
+
+test("an open on a connected host asks for the session once", async () => {
+	host = startChatHost();
+	host.setSession(CHAT_ID, chat({ live: true }));
+	const bus = getHostEventBus(host.url);
+	const release = bus.retain();
+	await waitFor(() => expect(bus.getConnectionStatus().state).toBe("open"));
+	open({ pendingPrompts: [HELD] });
+
+	await waitFor(() => expect(host.callsTo("prompt")).toHaveLength(1));
+	expect(host.callsTo("getSession")).toHaveLength(1);
+	release();
 });
 
 test("a stopped chat is closed, resumed as a replacement, and handed over once the replacement is live, holding its prompts meanwhile", async () => {

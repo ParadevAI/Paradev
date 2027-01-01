@@ -1,0 +1,1 @@
+export { nativeScroll } from "./nativeScroll";
