@@ -1,3 +1,5 @@
+import type { ChatView } from "../chatView";
+
 export type ScreenMode =
 	| "failed-create"
 	| "launching"
@@ -30,6 +32,9 @@ export function showsLaunchView(mode: ScreenMode): boolean {
 }
 
 /** A message waits in the queue until the chat it was typed into answers. */
-export function queuesMessage(mode: ScreenMode): boolean {
-	return mode === "launching" || mode === "fresh";
+export function queuesMessage(
+	mode: ScreenMode,
+	chat: ChatView | null,
+): boolean {
+	return mode === "launching" || mode === "fresh" || chat === "stored";
 }

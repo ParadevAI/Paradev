@@ -30,7 +30,8 @@ export function SessionRunningTasks({
 	const chat = useChatSession({ client, deltas: DELTAS });
 	const { tasks } = useRunningWork(chat.snapshot);
 
-	const loaded = chat.status === "ready" && chat.history === "loaded";
+	const answered = chat.status === "ready";
+	const loaded = answered && chat.history === "loaded";
 	const failed =
 		chat.history === "failed" ||
 		(chat.status === "loading" && chat.connection === "closed");
@@ -51,7 +52,13 @@ export function SessionRunningTasks({
 			});
 
 	if (tasks.length > 0)
-		return <RunningTasks now={now} onStop={stop} tasks={tasks} />;
+		return (
+			<RunningTasks
+				now={now}
+				onStop={answered ? stop : undefined}
+				tasks={tasks}
+			/>
+		);
 	if (loaded) return null;
 	return (
 		<HostReadState

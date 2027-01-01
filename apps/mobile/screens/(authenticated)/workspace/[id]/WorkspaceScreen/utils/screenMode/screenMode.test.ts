@@ -19,7 +19,7 @@ test("a fresh chat shows its launch view", () => {
 });
 
 test("a message sent to a fresh chat is queued", () => {
-	expect(queuesMessage("fresh")).toBe(true);
+	expect(queuesMessage("fresh", null)).toBe(true);
 });
 
 test("a blank chat shows its launch view", () => {
@@ -27,7 +27,7 @@ test("a blank chat shows its launch view", () => {
 });
 
 test("a message sent to a blank chat is sent at once", () => {
-	expect(queuesMessage("blank")).toBe(false);
+	expect(queuesMessage("blank", null)).toBe(false);
 });
 
 test("a failed create wins over a fresh chat", () => {
@@ -41,5 +41,9 @@ test("a live chat has no launch view", () => {
 });
 
 test("a message sent to a live chat is sent at once", () => {
-	expect(queuesMessage(screenMode(none))).toBe(false);
+	expect(queuesMessage(screenMode(none), "live")).toBe(false);
+});
+
+test("a message sent from a chat's stored copy is queued", () => {
+	expect(queuesMessage(screenMode(none), "stored")).toBe(true);
 });
