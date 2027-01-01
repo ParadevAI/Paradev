@@ -36,7 +36,7 @@ import {
 	organization,
 } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
-import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
 import {
 	acceptsUserToken,
 	accountSessionOptions,
@@ -66,12 +66,12 @@ import {
 	notifySubscriptionStarted,
 } from "./lib/billing/subscription-events";
 import { jwksAdapter } from "./lib/cached-jwks";
+import { enrollByEmailDomain } from "./lib/enroll-by-email-domain";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { jwtHeaderOverHttp } from "./lib/jwt-header-over-http";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
 import { consentResources, oauthClientOptions } from "./lib/oauth-resources";
 import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
-import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
 	convertPendingShares,
 	removeInvitationShares,
@@ -350,46 +350,12 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				after: async (user) => {
-					const domain = user.email.split("@")[1]?.toLowerCase();
-					let enrolledOrgId: string | null = null;
-
-					if (domain) {
-						const matchingOrgs = await db.query.organizations.findMany({
-							where: sql`${authSchema.organizations.allowedDomains} @> ARRAY[${domain}]::text[]`,
-						});
-
-						for (const org of matchingOrgs) {
-							try {
-								await withOrganizationMembersLock(org.id, () =>
-									auth.api.addMember({
-										body: {
-											organizationId: org.id,
-											userId: user.id,
-											role: "member",
-										},
-									}),
-								);
-								if (!enrolledOrgId) {
-									enrolledOrgId = org.id;
-								}
-							} catch (error) {
-								console.error(
-									`[auto-enroll] Failed to add user ${user.id} to org ${org.id}:`,
-									error,
-								);
-								// addMember may have created the DB record before a downstream error (e.g. Stripe) — check
-								const memberExists = await db.query.members.findFirst({
-									where: and(
-										eq(authSchema.members.organizationId, org.id),
-										eq(authSchema.members.userId, user.id),
-									),
-								});
-								if (memberExists && !enrolledOrgId) {
-									enrolledOrgId = org.id;
-								}
-							}
-						}
-					}
+					let enrolledOrgId = await enrollByEmailDomain(user, {
+						addMember: ({ organizationId, userId }) =>
+							auth.api.addMember({
+								body: { organizationId, userId, role: "member" },
+							}),
+					});
 
 					if (!enrolledOrgId) {
 						const personalOrg = await auth.api.createOrganization({
