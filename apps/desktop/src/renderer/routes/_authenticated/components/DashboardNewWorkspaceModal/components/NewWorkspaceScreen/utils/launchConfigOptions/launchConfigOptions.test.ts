@@ -11,20 +11,20 @@ const labels = {
 };
 
 describe("launchConfigOptions", () => {
-	test("the Grok 5 Beta picker and launch use the same model and effort", () => {
+	test.each([
+		["grok-5-beta", "Grok 5 Beta", "medium"],
+		["grok-4.7", "Grok 4.7", "xhigh"],
+	])("the %s picker and launch use the same model and effort", (id, label, level) => {
 		const selection = resolveLaunchSelection({
 			presetId: "grok",
-			saved: { model: "grok-5-beta", effort: "medium" },
+			saved: { model: id, effort: level },
 		});
 		const [model, effort] = launchConfigOptions(selection, labels);
-		expect(model?.options).toContainEqual({
-			id: "grok-5-beta",
-			label: "Grok 5 Beta",
-		});
-		expect(model?.currentValue).toBe("grok-5-beta");
-		expect(selection.launchModel).toBe("grok-5-beta");
-		expect(effort?.currentValue).toBe("medium");
-		expect(selection.launchEffort).toBe("medium");
+		expect(model?.options).toContainEqual({ id, label });
+		expect(model?.currentValue).toBe(id);
+		expect(selection.launchModel).toBe(id);
+		expect(effort?.currentValue).toBe(level);
+		expect(selection.launchEffort).toBe(level);
 	});
 
 	test("maps the selection onto the picker's categories, with no default entry", () => {

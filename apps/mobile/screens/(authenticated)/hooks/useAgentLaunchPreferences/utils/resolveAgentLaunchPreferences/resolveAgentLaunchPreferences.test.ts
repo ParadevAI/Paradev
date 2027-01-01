@@ -31,15 +31,18 @@ test("Grok Auto does not send a literal model or effort to a new session", () =>
 	expect(launch.launchEffort).toBeNull();
 });
 
-test("the remembered Grok 5 pick launches in chat and terminal", () => {
+test.each([
+	["grok-5-beta", "Grok 5 Beta", "high"],
+	["grok-4.7", "Grok 4.7", "xhigh"],
+])("the remembered %s pick launches in chat and terminal", (id, label, effort) => {
 	const launch = resolveAgentLaunchPreferences({
 		presetId: "grok",
-		modelByAgent: { grok: "grok-5-beta" },
-		effortByAgent: { grok: "high" },
+		modelByAgent: { grok: id },
+		effortByAgent: { grok: effort },
 	});
-	expect(launch.model).toEqual({ id: "grok-5-beta", label: "Grok 5 Beta" });
-	expect(launch.launchModel).toBe(launch.model?.id);
-	expect(launch.launchEffort).toBe("high");
+	expect(launch.model).toEqual({ id, label });
+	expect(launch.launchModel).toBe(id);
+	expect(launch.launchEffort).toBe(effort);
 });
 
 test("a model that cannot call tools is not offered, unless it is the saved one", () => {

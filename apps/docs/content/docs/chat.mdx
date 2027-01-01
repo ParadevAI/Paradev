@@ -30,11 +30,13 @@ If your CLI is older than the minimum, Paradev tells you and shows the upgrade c
 
 Chats start in **Full access** when the agent offers it.
 
-### Grok 5 Beta
+### Grok
 
 On macOS, install or update **Grok Build** in **Settings → Agents**. On other hosts, follow the [Grok Build installation instructions](https://docs.grok.com/build/overview).
 
-On desktop or mobile, choose **Grok** in the agent picker and **Grok 5 Beta** in the model picker. Choose **Auto** to use Grok's default model. The same choices work in a terminal. The models you can use depend on your xAI account.
+On desktop or mobile, choose **Grok** in the agent picker. Choose **Grok 4.7**, **Grok 5 Beta** if your account has access, or **Auto** to use Grok's default model. The same choices work in a terminal.
+
+When Grok reports your account's models, the picker uses that list. If the list is unavailable, the picker offers Auto, Grok 5 Beta, and Grok 4.7. If Grok rejects a saved model, choose an available model and retry.
 
 Sign in with `grok login` on the machine running the session. If that machine has no browser, run `grok login --device-auth` in the workspace terminal and follow the instructions on your device. You can retry the original message after signing in.
 

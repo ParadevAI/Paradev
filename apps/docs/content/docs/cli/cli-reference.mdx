@@ -1785,7 +1785,7 @@ model flag and the agent uses its own default. Ids match
 the desktop model picker: Claude takes a family alias (`fable`, `opus`,
 `sonnet`, `haiku`) that tracks the newest release, or a pinned id such as
 `claude-opus-5-6` or `claude-sonnet-5-6`. Codex includes `gpt-6-astra`, `gpt-6-sol`, and `gpt-6-luna`.
-For [Grok 5 Beta](/chat#grok-5-beta), use `--agent grok --model grok-5-beta`.
+For [Grok](/chat#grok), use `--agent grok --model grok-4.7` or, with beta access, `--agent grok --model grok-5-beta`.
 For agents with a fixed model list, the host rejects an unknown id before launching the agent,
 and the error names every id that agent accepts. For an agent that opens as a
 chat, the host checks the id against the models the chat reports, which can
@@ -1809,7 +1809,7 @@ checks the levels the chat reports for its default model. With another
 | Pi | `off`, `minimal`, `low`, `medium`, `high`, `xhigh` |
 | Copilot | `low`, `medium`, `high`, `xhigh` |
 | Antigravity | `low`, `medium`, `high`, with `--model` set to a Gemini model |
-| Grok | `low`, `medium`, `high` with `--model grok-5-beta` |
+| Grok | `low`, `medium`, `high` with `grok-4.7` or `grok-5-beta`, plus `xhigh` with `grok-4.7` |
 
 Every Codex model supports `ultra` except GPT-6 Luna and GPT-5.6 Luna.
 

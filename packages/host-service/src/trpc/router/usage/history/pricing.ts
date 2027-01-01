@@ -110,6 +110,13 @@ const GROK_RATES: Record<string, ModelRate> = {
 		longContextThreshold: 256_000 - 1,
 		longContext: { inputPerM: 2, outputPerM: 6 },
 	},
+	"grok-4.7": {
+		inputPerM: 2,
+		cacheReadPerM: 0.5,
+		outputPerM: 6,
+		longContextThreshold: 200_000 - 1,
+		longContext: { inputPerM: 4, cacheReadPerM: 1, outputPerM: 12 },
+	},
 	"grok-4.6": { inputPerM: 2, outputPerM: 6 },
 	"grok-4.5": { inputPerM: 2, outputPerM: 6 },
 	"grok-4-fast": { inputPerM: 0.2, outputPerM: 0.5 },

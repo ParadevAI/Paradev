@@ -804,15 +804,16 @@ describe("resolveModel", () => {
 });
 
 describe("resolveLaunchSelection", () => {
-	it("offers Grok 5 Beta offline without overriding the agent's default", () => {
+	it("offers Grok 4.7 and 5 Beta offline and leaves Auto to the CLI", () => {
 		const selection = resolveLaunchSelection({ presetId: "grok", saved: {} });
 		expect(selection.model).toEqual({ id: "default", label: "Auto" });
 		expect(selection.launchModel).toBeNull();
 		expect(selection.launchEffort).toBeNull();
-		expect(selection.models).toContainEqual({
-			id: "grok-5-beta",
-			label: "Grok 5 Beta",
-		});
+		expect(selection.models).toEqual([
+			{ id: "default", label: "Auto" },
+			{ id: "grok-5-beta", label: "Grok 5 Beta" },
+			{ id: "grok-4.7", label: "Grok 4.7" },
+		]);
 	});
 
 	it("uses the Grok account's models when the CLI reports them", () => {
@@ -820,13 +821,24 @@ describe("resolveLaunchSelection", () => {
 			via: "acp",
 			args: ["agent", "stdio"],
 		});
-		const models = [{ id: "default", label: "Auto" }];
+		const grok47 = { id: "grok-4.7", label: "Grok 4.7" };
 		const selection = resolveLaunchSelection({
 			presetId: "grok",
-			saved: {},
-			catalog: { availability: "reported", models },
+			saved: { model: grok47.id, effort: "xhigh" },
+			catalog: { availability: "reported", models: [grok47] },
 		});
-		expect(selection.models).toEqual(models);
+		expect(selection.models).toEqual([
+			{ id: "default", label: "Auto" },
+			grok47,
+		]);
+		expect(selection.launchModel).toBe(grok47.id);
+		expect(selection.launchEffort).toBe("xhigh");
+		expect(selection.efforts.map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+		]);
 	});
 
 	it("leaves the configured model alone after explicitly picking Auto", () => {

@@ -232,6 +232,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		models: [
 			{ id: "default", label: "Auto" },
 			{ id: "grok-5-beta", label: "Grok 5 Beta" },
+			{ id: "grok-4.7", label: "Grok 4.7" },
 		],
 	},
 	{
@@ -637,7 +638,7 @@ const AGY_EFFORT_MODELS = [
 	"gemini-3.8-flash",
 ] as const;
 
-const GROK_EFFORT_MODELS = ["grok-5-beta"] as const;
+const GROK_EFFORT_MODELS = ["grok-5-beta", "grok-4.7"] as const;
 
 const PI_THINKING_LEVELS: AgentModelOption[] = [
 	{ id: "off", label: "Off" },
@@ -765,6 +766,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 			{ id: "low", label: "Low", models: GROK_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: GROK_EFFORT_MODELS },
 			{ id: "high", label: "High", models: GROK_EFFORT_MODELS },
+			{ id: "xhigh", label: "xHigh", models: ["grok-4.7"] },
 		],
 	},
 	{
