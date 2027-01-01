@@ -19,7 +19,12 @@ export type CommandDeletion = { start: number; text: string };
 export function commandPreview(
 	command: string,
 	reason?: string,
-): { preview: string; deletion?: CommandDeletion } {
+): {
+	preview: string;
+	/** There is more to read: the rest of the command, or the agent's own warning. */
+	canExpand: boolean;
+	deletion?: CommandDeletion;
+} {
 	const match = reason?.match(VARIABLE_PATH_WARNING);
 	const path = match?.[1];
 	const text = match?.[2];
@@ -33,9 +38,11 @@ export function commandPreview(
 					prefix +
 					excerpt(text, PREVIEW_LENGTH - prefix.length - suffix.length) +
 					suffix,
+				canExpand: true,
 				deletion: { start, text },
 			};
 		}
 	}
-	return { preview: excerpt(command, PREVIEW_LENGTH) };
+	const preview = excerpt(command, PREVIEW_LENGTH);
+	return { preview, canExpand: preview !== command };
 }

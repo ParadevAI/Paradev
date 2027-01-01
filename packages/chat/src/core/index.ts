@@ -27,6 +27,7 @@ export * from "./outbox/outbox";
 export * from "./outline";
 export * from "./pastedText/pastedText";
 export * from "./questionPages/questionPages";
+export * from "./questionSummary/questionSummary";
 export * from "./queuedPrompts/queuedPrompts";
 export * from "./quotedReplies/quotedReplies";
 export * from "./reducer/reducer";

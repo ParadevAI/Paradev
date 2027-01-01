@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	approvalCommand,
 	approvalDetail,
+	approvalDetailKind,
 	approvalOutcome,
 	isUnrestrictedMode,
 	shellCall,
@@ -67,7 +68,7 @@ export function ApprovalRow({
 	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
 	const detail = approvalDetail(item, target) ?? [];
-	const hasDetail = detail.length > 0;
+	const detailKind = approvalDetailKind(detail);
 	const actions = (
 		<OptionButtons command={!!command} item={item} onRespond={onRespond} />
 	);
@@ -149,7 +150,7 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && hasDetail && (
+			{pending && detailKind && (
 				<button
 					type="button"
 					className="group flex items-center gap-1 self-start rounded py-1 text-[13px] text-muted-foreground hover:text-foreground"
@@ -158,14 +159,14 @@ export function ApprovalRow({
 					onClick={() => setExpanded(!expanded)}
 				>
 					<ChevronRight className="size-3.5 group-aria-expanded:rotate-90" />
-					{detail.some((entry) => entry.type === "diff") ? (
+					{detailKind === "changes" ? (
 						<Trans>Changes</Trans>
 					) : (
 						<Trans>Details</Trans>
 					)}
 				</button>
 			)}
-			{pending && hasDetail && expanded && (
+			{pending && detailKind && expanded && (
 				<div id={detailId} className="max-h-96 min-w-0 overflow-y-auto">
 					<ToolContentList itemId={item.id} items={detail} />
 				</div>

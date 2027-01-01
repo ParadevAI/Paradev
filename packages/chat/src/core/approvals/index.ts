@@ -7,6 +7,7 @@ export {
 export {
 	approvalCommand,
 	approvalDetail,
+	approvalDetailKind,
 	detailBesideCommand,
 	shellCall,
 	titleBesideCommand,
