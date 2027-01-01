@@ -1,4 +1,4 @@
-import type { UserContent } from "../../protocol/items";
+import type { PromptSwitch, UserContent } from "../../protocol/items";
 
 /** `soft` joins the running turn only when the agent can take it, and never cancels the turn. */
 export type PromptSteer = { expectedTurnId: string; soft?: boolean };
@@ -32,6 +32,7 @@ export type OutboxEntry = {
 	clientId: string;
 	content: UserContent[];
 	steer?: PromptSteer;
+	startWith?: PromptSwitch;
 	state: OutboxEntryState;
 	attempts: number;
 	lastError: string | null;
@@ -64,6 +65,7 @@ export class Outbox {
 		content: UserContent[],
 		steer?: PromptSteer,
 		clientId?: string,
+		startWith?: PromptSwitch,
 	): OutboxEntry {
 		const entry: OutboxEntry = {
 			commandId: this.mintId(),
@@ -71,6 +73,7 @@ export class Outbox {
 				clientId && !this.entries.has(clientId) ? clientId : this.mintId(),
 			content,
 			...(steer ? { steer } : {}),
+			...(startWith ? { startWith } : {}),
 			state: "queued",
 			attempts: 0,
 			lastError: null,

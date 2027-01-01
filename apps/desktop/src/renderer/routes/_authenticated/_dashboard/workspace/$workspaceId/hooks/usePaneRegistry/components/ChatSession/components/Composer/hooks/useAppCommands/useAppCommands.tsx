@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { isSpeedOption, SPEED_FAST, SPEED_OFF } from "@superset/chat/core";
 import type {
 	AvailableCommand,
+	PromptSwitch,
 	SessionConfigOption,
 	SessionGoal,
 } from "@superset/chat/protocol";
@@ -22,15 +23,21 @@ import {
 	type AppCommand,
 	type AppCommandContext,
 	type GoalControl,
+	type PromptSetup,
 } from "../../utils/appCommands";
 import { splitInvocation } from "../../utils/commandArgs";
 import { resolveCollisions } from "../../utils/commandCollisions";
-import { PLAN_ID, type PlanSwitch, planControl } from "../../utils/planControl";
+import { PLAN_ID, planControl } from "../../utils/planControl";
 import { restoreCommand } from "../../utils/restoreCommand";
 
 const CLAUDE_PRESET_ID = "claude";
 
-export type TypedCommandOutcome = "not-app" | "ran" | "kept";
+/** An object is a prompt to send once its setup is applied. */
+export type TypedCommandOutcome =
+	| "not-app"
+	| "ran"
+	| "kept"
+	| (PromptSetup & { text: string });
 
 function hintText(command: AppCommand, i18n: I18n): string | undefined {
 	if (typeof command.hint === "string") return command.hint;
@@ -53,7 +60,7 @@ export type UseAppCommandsOptions = {
 	onSetConfigOption?: (configId: string, value: string) => unknown;
 	modes?: { id: string }[];
 	currentModeId?: string;
-	onSetMode?: (modeId: string) => void;
+	onSetMode?: (modeId: string) => unknown;
 	openModelPicker?: () => void;
 	onNewChat?: () => void;
 	onFork?: (target: ChatForkTarget) => void;
@@ -132,10 +139,10 @@ export function useAppCommands({
 			currentModeId,
 			modeBeforePlan,
 		});
-		const apply = (change: PlanSwitch) => {
-			if ("modeId" in change) onSetMode?.(change.modeId);
-			else onSetConfigOption?.(change.configId, change.value);
-		};
+		const apply = (change: PromptSwitch) =>
+			"modeId" in change
+				? onSetMode?.(change.modeId)
+				: onSetConfigOption?.(change.configId, change.value);
 		const goalControls = (["pause", "clear"] as const).filter((control) =>
 			goal?.actions.includes(control),
 		);
@@ -185,6 +192,7 @@ export function useAppCommands({
 							active: plan.active,
 							enter: () => apply(plan.enter),
 							leave: () => apply(plan.leave),
+							startWith: plan.enter,
 						},
 					}
 				: {}),
@@ -348,6 +356,8 @@ export function useAppCommands({
 			);
 			if (!entry || entry.command.sentToAgent?.(context, invocation.args))
 				return "not-app";
+			const setup = invocation.args && entry.command.promptSetup?.(context);
+			if (setup) return { ...setup, text: invocation.args };
 			if (withAttachments) {
 				const name = entry.command.name;
 				toast.error(t({ message: `/${name} doesn't take attachments` }));

@@ -14,7 +14,9 @@ import {
 	type GoalAction,
 	type Item,
 	isUsageLimitMessage,
+	type PromptSwitch,
 	promptNotQueuedMessage,
+	promptSwitchSchema,
 	type SessionState,
 	sessionActivityStatus,
 	sessionFailureKind,
@@ -132,6 +134,26 @@ function withHiddenWrapped(content: UserContent[]): UserContent[] {
 			? { type: "text" as const, text: wrapHiddenText(part.text) }
 			: part,
 	);
+}
+
+/** A queue moves between sessions as content alone, so the switch rides on the first part. */
+function withSwitch(
+	content: UserContent[],
+	startWith: PromptSwitch | undefined,
+): UserContent[] {
+	const [first, ...rest] = content;
+	return first && startWith ? [{ ...first, startWith }, ...rest] : content;
+}
+
+function takeSwitch(content: UserContent[]): {
+	content: UserContent[];
+	startWith?: PromptSwitch;
+} {
+	const [first, ...rest] = content;
+	const parsed = promptSwitchSchema.safeParse(first?.startWith);
+	if (!first || !parsed.success) return { content };
+	const { startWith: _taken, ...part } = first;
+	return { content: [part as UserContent, ...rest], startWith: parsed.data };
 }
 
 export class LiveSession {
@@ -270,10 +292,10 @@ export class LiveSession {
 			...(inFlight ? [inFlight] : []),
 			...(this.queuePaused ? [] : waiting),
 		]
-			.map((pending) => pending.content)
+			.map((pending) => withSwitch(pending.content, pending.item.startWith))
 			.concat(this.heldUntilStarted);
 		const pausedPrompts = (this.queuePaused ? waiting : [])
-			.map((pending) => pending.content)
+			.map((pending) => withSwitch(pending.content, pending.item.startWith))
 			.concat(this.heldPaused);
 		if (!interrupted && prompts.length === 0 && pausedPrompts.length === 0) {
 			return null;
@@ -355,7 +377,9 @@ export class LiveSession {
 		this.recoveringQueue = !!sessionFailureKind(replaced.turn?.error);
 		if (this.recoveringQueue)
 			this.queueSource = { sessionId: sourceId, queued: replaced.queued };
-		this.carriedQueue = replaced.queued.map(({ item }) => item.content);
+		this.carriedQueue = replaced.queued.map(({ item }) =>
+			withSwitch(item.content, item.startWith),
+		);
 		this.carriedPrompts += replaced.queued.length;
 		this.heldPaused.push(...this.carriedQueue);
 		this.releaseHeldPrompts();
@@ -394,9 +418,10 @@ export class LiveSession {
 			handoff?: SessionHandoff;
 			softSteer?: boolean;
 			snapshotWorktree?: boolean;
+			startWith?: PromptSwitch | undefined;
 		} = {},
 	): PromptResult {
-		const { steerTurnId, softSteer, snapshotWorktree } = options;
+		const { steerTurnId, softSteer, snapshotWorktree, startWith } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -404,7 +429,7 @@ export class LiveSession {
 		);
 		const sent = withHiddenWrapped(content);
 		const running =
-			steerTurnId !== undefined && this.queue.length === 0
+			steerTurnId !== undefined && !startWith && this.queue.length === 0
 				? this.steerableTurn(steerTurnId)
 				: null;
 		if (running) {
@@ -433,6 +458,7 @@ export class LiveSession {
 			startedAtMs: this.now(),
 			content: shown,
 			...(queued ? { queued: true } : {}),
+			...(startWith ? { startWith } : {}),
 		};
 		const turnId = this.mintId();
 		if (queued) {
@@ -499,7 +525,7 @@ export class LiveSession {
 		const index = this.requireQueuedIndex(itemId);
 		const [steered] = this.queue.splice(index, 1);
 		if (!steered) return;
-		const running = this.steerableTurn();
+		const running = steered.item.startWith ? null : this.steerableTurn();
 		if (running) {
 			if (this.steerTarget === itemId) this.steerTarget = null;
 			if (this.queuePaused) {
@@ -685,9 +711,14 @@ export class LiveSession {
 		if (capturing && this.currentTurn?.status !== "running") {
 			this.capturing = null;
 			this.discard(capturing);
+			// The agent's mode events during the switch were stored as "running".
+			const settled = capturing.item.startWith
+				? { status: "idle" as const }
+				: {};
 			if (pauseQueue && this.queue.length > 0 && !this.queuePaused) {
 				this.queuePaused = true;
 				this.emitSession({
+					...settled,
 					queuePaused: true,
 					queuePausedByLimit: false,
 					queuePausedByRecovery: false,
@@ -695,7 +726,7 @@ export class LiveSession {
 				});
 				return;
 			}
-			this.emitSession({});
+			this.emitSession(settled);
 			this.deliverNextQueued();
 			return;
 		}
@@ -1093,7 +1124,8 @@ export class LiveSession {
 		}
 	}
 
-	private queuedPrompt(content: UserContent[]): PendingPrompt {
+	private queuedPrompt(carried: UserContent[]): PendingPrompt {
+		const { content, startWith } = takeSwitch(carried);
 		const item: UserMessage = {
 			id: this.mintId(),
 			kind: "user_message",
@@ -1101,6 +1133,7 @@ export class LiveSession {
 			startedAtMs: this.now(),
 			content,
 			queued: true,
+			...(startWith ? { startWith } : {}),
 		};
 		const turnId = this.mintId();
 		this.appendDurable({ type: "item", item, turnId });
@@ -1149,53 +1182,81 @@ export class LiveSession {
 	}
 
 	private deliver(prompt: PendingPrompt): void {
-		const checkpoints = this.options.checkpoints;
-		if (!checkpoints || !prompt.snapshotWorktree) {
+		const checkpoints = prompt.snapshotWorktree
+			? this.options.checkpoints
+			: undefined;
+		const { startWith } = prompt.item;
+		if (!checkpoints && !startWith) {
 			this.awaitingTurn = prompt;
 			this.send(prompt);
 			return;
 		}
 		this.capturing = prompt;
-		void checkpoints
-			.capture()
-			.catch((error: unknown) => {
-				console.warn("[chat-runtime] checkpoint failed", error);
-				return null;
-			})
-			.then((before) => {
-				if (this.capturing !== prompt) return;
-				this.capturing = null;
-				if (this.stopped) return;
-				if (this.currentTurn?.status === "running") {
-					this.requeueFirst(prompt);
-					return;
-				}
-				prompt.before = before;
-				this.awaitingTurn = prompt;
-				try {
-					this.send(prompt);
-				} catch (error) {
-					this.refuse(prompt, error);
-				}
-			});
+		const captured = checkpoints?.capture().catch((error: unknown) => {
+			console.warn("[chat-runtime] checkpoint failed", error);
+			return null;
+		});
+		const switched = startWith ? this.switchTo(startWith) : true;
+		void Promise.all([captured, switched]).then(([before, ready]) => {
+			if (this.capturing !== prompt) return;
+			this.capturing = null;
+			if (this.stopped) return;
+			if (this.currentTurn?.status === "running") {
+				this.requeueFirst(prompt);
+				return;
+			}
+			if (!ready) {
+				if (this.steerTarget === prompt.item.id) this.steerTarget = null;
+				this.queuePaused = true;
+				this.requeueFirst(prompt);
+				this.emitSession({
+					status: "idle",
+					queuePaused: true,
+					queuePausedByLimit: false,
+					queuePausedByRecovery: true,
+					queuePausedByShutdown: false,
+				});
+				this.noteError(
+					"The agent did not switch modes, so your message waits in the queue.",
+					prompt.turnId,
+				);
+				return;
+			}
+			prompt.before = before;
+			this.awaitingTurn = prompt;
+			try {
+				this.send(prompt);
+			} catch (error) {
+				this.refuse(prompt, error);
+			}
+		});
+	}
+
+	/** An agent that is not up yet refuses a mode it takes once it has started. */
+	private async switchTo(change: PromptSwitch): Promise<boolean> {
+		const starting = this.sessionState.status === "starting";
+		try {
+			if (!("modeId" in change))
+				return await this.setConfigOption(change.configId, change.value);
+			if (await this.setMode(change.modeId)) return true;
+			if (!starting || !(await this.started)) return false;
+			return await this.setMode(change.modeId);
+		} catch (error) {
+			console.warn(
+				`[chat-runtime] could not switch ${this.options.sessionId} before its prompt`,
+				error,
+			);
+			return false;
+		}
 	}
 
 	/** The agent turned down a prompt sent after its snapshot, when no caller waits on it any more. */
 	private refuse(prompt: PendingPrompt, error: unknown): void {
 		if (!prompt.item.queued) this.discard(prompt);
-		const at = this.now();
-		this.appendDurable({
-			type: "item",
-			item: {
-				id: this.mintId(),
-				kind: "notice",
-				noticeKind: "error",
-				text: error instanceof Error ? error.message : String(error),
-				startedAtMs: at,
-				completedAtMs: at,
-			},
-			turnId: prompt.turnId,
-		});
+		this.noteError(
+			error instanceof Error ? error.message : String(error),
+			prompt.turnId,
+		);
 		this.emitSession({});
 		try {
 			this.deliverNextQueued();
@@ -1204,7 +1265,23 @@ export class LiveSession {
 		}
 	}
 
-	/** The agent started a turn of its own meanwhile; the prompt waits for it to end. */
+	private noteError(text: string, turnId: string): void {
+		const at = this.now();
+		this.appendDurable({
+			type: "item",
+			item: {
+				id: this.mintId(),
+				kind: "notice",
+				noticeKind: "error",
+				text,
+				startedAtMs: at,
+				completedAtMs: at,
+			},
+			turnId,
+		});
+	}
+
+	/** The prompt could not run yet and goes back to the head of the queue. */
 	private requeueFirst(prompt: PendingPrompt): void {
 		const item: UserMessage = { ...prompt.item, queued: true };
 		this.appendDurable({ type: "item", item, turnId: prompt.turnId });

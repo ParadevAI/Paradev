@@ -19,6 +19,7 @@ import {
 import type {
 	AvailableCommand,
 	Decision,
+	PromptSwitch,
 	SessionConfigOption,
 	SessionState,
 	UserContent,
@@ -259,7 +260,8 @@ export function SessionView({
 		const failed = outbox.filter((entry) => entry.state === "failed");
 		if (failed.length === 0) return;
 		const gone = failed.filter(
-			(entry) => notRunningSessionId(entry.lastError) !== null,
+			(entry) =>
+				!entry.startWith && notRunningSessionId(entry.lastError) !== null,
 		);
 		const handedOver =
 			gone.length > 0 &&
@@ -494,7 +496,7 @@ export function SessionView({
 	const onSetMode = useCallback(
 		(modeId: string) => {
 			onModeChange?.(modeId);
-			void setMode(modeId);
+			return setMode(modeId);
 		},
 		[onModeChange, setMode],
 	);
@@ -552,8 +554,9 @@ export function SessionView({
 			content: UserContent[],
 			options: PromptSteer | undefined,
 			draft: ComposerDraft,
+			startWith?: PromptSwitch,
 		) => {
-			const entry = sendPrompt(content, options);
+			const entry = sendPrompt(content, options, undefined, startWith);
 			sentDrafts.current.set(entry.clientId, draft);
 			return entry;
 		},

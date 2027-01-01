@@ -3,6 +3,12 @@ import type { ComposerActionContext } from "@superset/chat-ui/PromptInput";
 import { APP_COMMANDS, type AppCommandContext } from "./appCommands";
 
 const NOOP = () => {};
+const PLAN = {
+	active: false,
+	enter: NOOP,
+	leave: NOOP,
+	startWith: { modeId: "plan" },
+};
 
 function availableNames(context: AppCommandContext): string[] {
 	return APP_COMMANDS.filter((command) => command.available(context)).map(
@@ -38,7 +44,7 @@ describe("APP_COMMANDS", () => {
 				newChat: NOOP,
 				openModelPicker: NOOP,
 				fast: { on: false, set: NOOP },
-				plan: { active: false, enter: NOOP, leave: NOOP },
+				plan: PLAN,
 				fork: { targets: ["workspace"], run: NOOP },
 				openHistory: NOOP,
 				openMcp: NOOP,
@@ -59,7 +65,7 @@ describe("APP_COMMANDS", () => {
 			"attach",
 			"automation",
 		]);
-		const inPlan = { plan: { active: true, enter: NOOP, leave: NOOP } };
+		const inPlan = { plan: { ...PLAN, active: true } };
 		expect(availableNames(inPlan)).toEqual(["plan", "default", "attach"]);
 		expect(listedNames(inPlan)).toEqual(["default", "attach"]);
 	});
@@ -85,6 +91,23 @@ describe("APP_COMMANDS", () => {
 		expect(command("new").run(context, "please", COMPOSER)).toBe("bad-args");
 		expect(command("automation").run(context, "", COMPOSER)).toBe("bad-args");
 		expect(command("fast").run(context, "faster", COMPOSER)).toBe("bad-args");
+	});
+
+	test("sends the text after /plan as a prompt, and no other command's", () => {
+		const context: AppCommandContext = { newChat: NOOP, plan: PLAN };
+		expect(command("plan").promptSetup?.(context)).toEqual({
+			apply: PLAN.enter,
+			startWith: PLAN.startWith,
+		});
+		expect(command("plan").promptSetup?.({})).toBeUndefined();
+		expect(command("default").run(context, "some text", COMPOSER)).toBe(
+			"bad-args",
+		);
+		expect(
+			APP_COMMANDS.filter((entry) => entry.promptSetup).map(
+				(entry) => entry.name,
+			),
+		).toEqual(["plan"]);
 	});
 
 	test("explains an unavailable fast mode instead of passing /fast to the agent", () => {

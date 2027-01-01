@@ -18,6 +18,7 @@ import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 import { useDashboardNewWorkspaceDraft } from "../../../../../DashboardNewWorkspaceDraftContext";
+import { withoutPlan } from "../../../../../utils/withoutPlan";
 import type { WorkspaceCreateAgent } from "../../types";
 import type { UseUploadAttachmentsApi } from "../useUploadAttachments";
 import { resolveNames } from "./resolveNames";
@@ -56,7 +57,8 @@ export function useSubmitWorkspace(
 	const matchRoute = useMatchRoute();
 	const { closeAndResetDraft, closeModal, draft } =
 		useDashboardNewWorkspaceDraft();
-	const prompt = draftText(draft.promptDraft);
+	const typed = draftText(draft.promptDraft);
+	const prompt = draft.planForAgent === null ? typed : withoutPlan(typed);
 	const { issues: linkedIssues, pr: linkedPR } = useMemo(
 		() => draftLinkedContext(draft.promptDraft),
 		[draft.promptDraft],

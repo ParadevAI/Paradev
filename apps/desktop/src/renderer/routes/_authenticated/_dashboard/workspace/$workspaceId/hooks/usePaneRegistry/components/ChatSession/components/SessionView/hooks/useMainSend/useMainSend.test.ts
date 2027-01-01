@@ -151,3 +151,63 @@ test("a typed reply answers the only async text question without sending a secon
 	]);
 	expect(sendPrompt).not.toHaveBeenCalled();
 });
+
+test("a prompt with its own mode waits for the turn and answers no approval", () => {
+	const respondToApproval = mock(async () => {});
+	const sendPrompt = mock(() => {});
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [approval("approval:main")],
+			holdPrompt: undefined,
+			loaded: true,
+			onAnswerFailed: () => {},
+			respondToApproval,
+			runningTurnId: "t1",
+			sendPrompt,
+			softSteer: true,
+		}),
+	);
+	const content: UserContent[] = [{ type: "text", text: "fix the auth bug" }];
+	const draft = { segments: [], attachments: [] };
+	result.current(content, {
+		steer: true,
+		draft,
+		startWith: { modeId: "plan" },
+	});
+	expect(sendPrompt.mock.calls as unknown[]).toEqual([
+		[content, undefined, draft, { modeId: "plan" }],
+	]);
+	expect(respondToApproval).not.toHaveBeenCalled();
+});
+
+test("a prompt with its own mode goes back to the composer while prompts are held", () => {
+	const holdPrompt = mock((_content: UserContent[]) => {});
+	const onAnswerFailed = mock((_draft: unknown) => {});
+	const sendPrompt = mock(() => {});
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [],
+			holdPrompt,
+			loaded: true,
+			onAnswerFailed,
+			respondToApproval: async () => {},
+			runningTurnId: null,
+			sendPrompt,
+			softSteer: true,
+		}),
+	);
+	const content: UserContent[] = [{ type: "text", text: "fix the auth bug" }];
+	const draft = {
+		segments: [{ type: "text" as const, text: "/plan fix the auth bug" }],
+		attachments: [],
+	};
+	result.current(content, { steer: false, draft });
+	result.current(content, {
+		steer: false,
+		draft,
+		startWith: { modeId: "plan" },
+	});
+	expect(holdPrompt.mock.calls).toEqual([[content]]);
+	expect(onAnswerFailed.mock.calls).toEqual([[draft]]);
+	expect(sendPrompt).not.toHaveBeenCalled();
+});

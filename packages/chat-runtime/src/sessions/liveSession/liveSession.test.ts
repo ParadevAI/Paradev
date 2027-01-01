@@ -6,7 +6,12 @@ import {
 	emptySnapshot,
 	reduceMany,
 } from "@superset/chat/core";
-import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
+import type {
+	DurableEnvelope,
+	PromptSwitch,
+	UserContent,
+	UserMessage,
+} from "@superset/chat/protocol";
 import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
 import { ClaudeAdapter } from "../../harness/claude/claudeAdapter";
@@ -64,6 +69,7 @@ function sendPrompt(
 		snapshotWorktree?: boolean;
 		steer?: { expectedTurnId: string };
 		softSteer?: { expectedTurnId: string };
+		startWith?: PromptSwitch;
 	} = {},
 ) {
 	return runtime.commands.prompt({
@@ -750,6 +756,10 @@ describe("LiveSession", () => {
 			),
 		);
 	}
+
+	const STARTED: FakeHarnessScript["start"] = [
+		{ kind: "session", session: { status: "idle" } },
+	];
 
 	const HELD_THEN_QUICK: FakeHarnessScript = {
 		turns: [
@@ -1453,6 +1463,204 @@ describe("LiveSession", () => {
 		const snapshot = snapshotOf(runtime, sessionId);
 		expect(snapshot.items.get(second.itemId)?.turnId).toBe("t1");
 		expect(snapshot.turns.get("t1")?.status).toBe("running");
+		await runtime.dispose();
+	});
+
+	test("a prompt with its own mode never joins the running turn and switches just before it runs", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			start: STARTED,
+			steer: true,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const promptsAtSwitch: number[] = [];
+		const setMode = spyOn(adapter, "setMode").mockImplementation(async () => {
+			promptsAtSwitch.push(adapter.prompted.length);
+			return true;
+		});
+
+		const second = sendPrompt(runtime, sessionId, "second", {
+			steer: { expectedTurnId: "t1" },
+			startWith: { modeId: "plan" },
+		});
+
+		expect(second.queued).toBe(true);
+		await waitFor(() => adapter.prompted.length === 2);
+		expect(adapter.steered).toEqual([]);
+		expect(setMode.mock.calls).toEqual([["plan"]]);
+		expect(promptsAtSwitch).toEqual([1]);
+		await runtime.dispose();
+	});
+
+	test("a prompt with its own mode sent without steer leaves the turn alone and switches again when it ends", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...HELD_THEN_QUICK,
+			start: STARTED,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const switchedAfter: number[] = [];
+		spyOn(adapter, "setMode").mockImplementation(async () => {
+			switchedAfter.push(adapter.prompted.length);
+			return true;
+		});
+
+		sendPrompt(runtime, sessionId, "second", {
+			startWith: { modeId: "plan" },
+		});
+
+		const waiting = snapshotOf(runtime, sessionId);
+		expect(waiting.turns.get("t1")?.status).toBe("running");
+		expect(waiting.items.get("ap1")?.item).toMatchObject({ status: "pending" });
+		expect(switchedAfter).toEqual([]);
+
+		answerApproval(runtime, sessionId);
+		await waitFor(() => adapter.prompted.length === 2);
+		expect(switchedAfter).toEqual([1]);
+		await runtime.dispose();
+	});
+
+	test("a prompt whose mode the agent refuses stays queued with its attachment until it can switch", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...SINGLE_TURN,
+			start: [{ kind: "session", session: { status: "idle" } }],
+		});
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const setMode = spyOn(adapter, "setMode").mockImplementation(
+			async (modeId) => {
+				await FakeHarness.prototype.setMode.call(adapter, modeId);
+				await new Promise((resolve) => setTimeout(resolve, 1));
+				return false;
+			},
+		);
+		const content: UserContent[] = [
+			{ type: "text", text: "fix auth" },
+			{
+				type: "attachment",
+				attachmentId: "file-1",
+				name: "auth.txt",
+				mimeType: "text/plain",
+			},
+		];
+
+		const { itemId } = runtime.commands.prompt({
+			commandId: randomUUID(),
+			sessionId,
+			clientId: "client-plan",
+			content,
+			startWith: { modeId: "plan" },
+		});
+
+		await waitFor(() => runtime.sessions.get(sessionId)?.queuedCount === 1);
+		expect(adapter.prompted).toEqual([]);
+		const held = snapshotOf(runtime, sessionId);
+		expect(held.session).toMatchObject({ status: "idle", queuePaused: true });
+		expect(
+			deriveQueuedPrompts(held).map((item) => [item.id, item.content]),
+		).toEqual([[itemId, content]]);
+
+		setMode.mockResolvedValue(true);
+		runtime.commands.resumeQueue({ commandId: randomUUID(), sessionId });
+		await waitFor(() => adapter.prompted.length === 1);
+		expect(adapter.prompted).toEqual([content]);
+		await runtime.dispose();
+	});
+
+	test("a steered prompt whose mode is refused does not stop the next message's turn", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			start: STARTED,
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		spyOn(adapter, "setMode").mockResolvedValue(false);
+		sendPrompt(runtime, sessionId, "second", {
+			steer: { expectedTurnId: "t1" },
+			startWith: { modeId: "plan" },
+		});
+		await waitFor(
+			() => snapshotOf(runtime, sessionId).session?.queuePaused === true,
+		);
+
+		const cancelTurn = spyOn(adapter, "cancelTurn");
+		sendPrompt(runtime, sessionId, "third");
+		await waitFor(
+			() =>
+				snapshotOf(runtime, sessionId).turns.get("t2")?.status === "completed",
+		);
+		expect(cancelTurn).not.toHaveBeenCalled();
+		await runtime.dispose();
+	});
+
+	test("a prompt with its own mode sent while the agent starts waits for it to take the mode", async () => {
+		const { runtime, sessionId, adapters } = startSessionWithAdapters({
+			...SINGLE_TURN,
+			start: [{ kind: "session", session: { status: "idle" }, delayMs: 20 }],
+		});
+		const adapter = adapters[0];
+		if (!adapter) throw new Error("no adapter");
+		const statuses: unknown[] = [];
+		spyOn(adapter, "setMode").mockImplementation(async () => {
+			const status = snapshotOf(runtime, sessionId).session?.status;
+			statuses.push([status, adapter.prompted.length]);
+			return status !== "starting";
+		});
+		sendPrompt(runtime, sessionId, "first", { startWith: { modeId: "plan" } });
+		await waitFor(() => adapter.prompted.length === 1);
+		expect(statuses).toEqual([
+			["starting", 0],
+			["running", 0],
+		]);
+		await runtime.dispose();
+	});
+
+	test("a queued prompt keeps its own mode when another session takes the queue over", async () => {
+		const { runtime, sessionId } = startSessionWithAdapters({
+			...GATED_THEN_QUICK,
+			start: [
+				{
+					kind: "session",
+					session: { status: "idle", harnessSessionId: "agent-1" },
+				},
+			],
+		});
+		await waitFor(() => runtime.sessions.get(sessionId)?.status === "idle");
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+		sendPrompt(runtime, sessionId, "second", {
+			startWith: { modeId: "plan" },
+		});
+		const unfinished = runtime.live.require(sessionId).unfinished();
+		if (!unfinished) throw new Error("nothing unfinished");
+
+		const next = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-2",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(
+			() => runtime.sessions.get(next.sessionId)?.status === "idle",
+		);
+		runtime.live
+			.require(next.sessionId)
+			.promptOnceStarted([], JSON.parse(JSON.stringify(unfinished.prompts)));
+
+		expect(
+			deriveQueuedPrompts(snapshotOf(runtime, next.sessionId)).map((item) => [
+				item.content,
+				item.startWith,
+			]),
+		).toEqual([[[{ type: "text", text: "second" }], { modeId: "plan" }]]);
 		await runtime.dispose();
 	});
 

@@ -136,6 +136,13 @@ export const toolKindSchema = z.enum([
 ]);
 export type ToolKind = z.infer<typeof toolKindSchema>;
 
+/** A session setting put in place before a prompt runs. */
+export const promptSwitchSchema = z.union([
+	z.object({ modeId: z.string().min(1) }),
+	z.object({ configId: z.string().min(1), value: z.string().min(1) }),
+]);
+export type PromptSwitch = z.infer<typeof promptSwitchSchema>;
+
 export const userMessageSchema = z.looseObject({
 	...itemBaseFields,
 	kind: z.literal("user_message"),
@@ -143,6 +150,7 @@ export const userMessageSchema = z.looseObject({
 	clientId: z.string().min(1).optional(),
 	queued: z.boolean().optional(),
 	discarded: z.boolean().optional(),
+	startWith: promptSwitchSchema.optional().catch(undefined),
 	content: z.array(userContentSchema),
 });
 export type UserMessage = z.infer<typeof userMessageSchema>;

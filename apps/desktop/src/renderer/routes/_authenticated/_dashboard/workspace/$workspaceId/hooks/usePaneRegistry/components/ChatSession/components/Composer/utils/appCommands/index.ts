@@ -5,4 +5,5 @@ export {
 	type AppCommandContext,
 	type AppCommandOutcome,
 	type GoalControl,
+	type PromptSetup,
 } from "./appCommands";

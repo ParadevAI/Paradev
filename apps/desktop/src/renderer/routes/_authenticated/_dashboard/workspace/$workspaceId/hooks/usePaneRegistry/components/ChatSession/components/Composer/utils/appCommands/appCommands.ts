@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { clearsGoal } from "@superset/chat/core";
+import type { PromptSwitch } from "@superset/chat/protocol";
 import type { ComposerActionContext } from "@superset/chat-ui/PromptInput";
 import {
 	Brain,
@@ -28,7 +29,12 @@ export type AppCommandContext = {
 	fast?:
 		| { on: boolean; set: (on: boolean) => void }
 		| { explainUnavailable: () => void };
-	plan?: { active: boolean; enter: () => void; leave: () => void };
+	plan?: {
+		active: boolean;
+		enter: () => unknown;
+		leave: () => unknown;
+		startWith: PromptSwitch;
+	};
 	fork?: {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
@@ -39,6 +45,12 @@ export type AppCommandContext = {
 	openStatus?: () => void;
 	createAutomation?: (prompt: string) => void;
 	goal?: Partial<Record<GoalControl, () => void>>;
+};
+
+/** What to put in place before the text typed after a command is sent. */
+export type PromptSetup = {
+	apply: () => unknown;
+	startWith: PromptSwitch;
 };
 
 export type GoalControl = "pause" | "clear";
@@ -57,6 +69,8 @@ export type AppCommand = {
 	takesText?: boolean;
 	/** One menu row per choice, each running the command with its argument. */
 	choices?: (context: AppCommandContext) => AppCommandChoice[];
+	/** Text typed after it is sent as the prompt, once this is in place. */
+	promptSetup?: (context: AppCommandContext) => PromptSetup | undefined;
 	sentToAgent?: (context: AppCommandContext, args: string) => boolean;
 	available: (context: AppCommandContext) => boolean;
 	/** Whether the menu lists it right now; an unlisted command still runs when typed. */
@@ -70,7 +84,7 @@ export type AppCommand = {
 
 function withoutArgs(
 	args: string,
-	action: (() => void) | undefined,
+	action: (() => unknown) | undefined,
 ): AppCommandOutcome {
 	if (args) return "bad-args";
 	action?.();
@@ -130,6 +144,9 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		name: "plan",
 		icon: NotebookPen,
 		description: msg({ message: "Read and plan without changing anything" }),
+		hint: msg({ message: "[prompt]" }),
+		promptSetup: ({ plan }) =>
+			plan && { apply: plan.enter, startWith: plan.startWith },
 		available: (context) => context.plan !== undefined,
 		listed: (context) => context.plan?.active === false,
 		run: (context, args) => withoutArgs(args, context.plan?.enter),

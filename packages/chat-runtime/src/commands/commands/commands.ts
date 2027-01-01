@@ -1228,6 +1228,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 							parsed.steer?.expectedTurnId ?? parsed.softSteer?.expectedTurnId,
 						softSteer: parsed.steer === undefined,
 						snapshotWorktree: parsed.snapshotWorktree === true,
+						startWith: parsed.startWith,
 					}),
 			);
 		},

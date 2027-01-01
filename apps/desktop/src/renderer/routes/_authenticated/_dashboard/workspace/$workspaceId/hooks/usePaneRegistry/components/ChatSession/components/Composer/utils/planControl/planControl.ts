@@ -1,16 +1,15 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type {
+	PromptSwitch,
+	SessionConfigOption,
+} from "@superset/chat/protocol";
 
 export const PLAN_ID = "plan";
 const DEFAULT_ID = "default";
 
-export type PlanSwitch =
-	| { modeId: string }
-	| { configId: string; value: string };
-
 export type PlanControl = {
 	active: boolean;
-	enter: PlanSwitch;
-	leave: PlanSwitch;
+	enter: PromptSwitch;
+	leave: PromptSwitch;
 };
 
 /**
