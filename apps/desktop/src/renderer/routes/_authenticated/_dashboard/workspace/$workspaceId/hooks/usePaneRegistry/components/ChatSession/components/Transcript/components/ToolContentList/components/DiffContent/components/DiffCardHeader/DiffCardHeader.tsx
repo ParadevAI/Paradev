@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { directoryOf, fileName } from "@superset/chat/core";
 import { cn } from "@superset/ui/utils";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { CopyButton } from "../../../../../../../CopyButton";
 import type { DiffStats } from "../../../../../../utils/diffStats";
-import { directoryOf, fileName } from "../../../../../../utils/fileChange";
 import { TruncateStart } from "../../../../../TruncateStart";
 
 /**

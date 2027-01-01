@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { ChatState } from "@superset/chats-core";
 import type { RealtimeEvent } from "@superset/chats-sync";
-import { chatNotification, chatOfReplyTarget } from "./chatNotification";
+import { chatNotification, placeOfReplyTarget } from "./chatNotification";
 
 const state = {
 	meId: "me",
@@ -41,18 +41,70 @@ const created = (fields: Record<string, unknown>, task: unknown = null) =>
 
 const away = { openChatId: null, focused: true };
 
+const ME = "11111111-1111-4111-8111-111111111111";
+const inThread = (
+	thread: { followed: boolean; automationRunId: string | null } | null,
+	event: RealtimeEvent,
+) =>
+	chatNotification(
+		{
+			...state,
+			meId: ME,
+			threads: thread ? [{ id: "th1", chatId: "g1", ...thread }] : [],
+		} as unknown as ChatState,
+		{ type: "thread.event", groupId: "g1", threadId: "th1", event },
+		away,
+	);
+
+test("a thread notifies those who follow it, and a trigger's only those it mentions", () => {
+	const plain = created({ authorId: "ana" });
+	const mention = created({ authorDevId: "d1", text: `<@user:${ME}> look` });
+	const followed = { followed: true, automationRunId: null };
+	const trigger = { followed: true, automationRunId: "r1" };
+	expect(inThread(followed, plain)).toMatchObject({
+		clickPath: "/chats/g1?thread=th1",
+		groupId: "chat:g1:th1",
+	});
+	expect(inThread({ ...followed, followed: false }, plain)).toBeNull();
+	expect(inThread(trigger, plain)).toBeNull();
+	expect(inThread(trigger, mention)).toMatchObject({ title: "Scout" });
+	expect(inThread(null, mention)).not.toBeNull();
+	expect(inThread(followed, created({ authorId: ME }))).toBeNull();
+	expect(placeOfReplyTarget("chat:g1:th1")).toEqual({
+		chatId: "g1",
+		threadId: "th1",
+	});
+});
+
+test("a thread that starts with a mention notifies", () => {
+	const started = (text: string) =>
+		({
+			type: "thread.created",
+			thread: { id: "th1", groupId: "g1" },
+			message: message({ authorId: "ana", text }),
+		}) as unknown as RealtimeEvent;
+	const mine = { ...state, meId: ME };
+	expect(chatNotification(mine, started("hello"), away)).toBeNull();
+	expect(
+		chatNotification(mine, started(`<@user:${ME}> hello`), away),
+	).toMatchObject({ clickPath: "/chats/g1?thread=th1" });
+});
+
 test("a teammate's message notifies with the group as its subtitle and a reply box", () => {
 	expect(chatNotification(state, created({ authorId: "ana" }), away)).toEqual({
 		title: "Ana",
 		subtitle: "Launch",
 		body: "ship it",
-		clickPath: "/chats/g1",
+		clickPath: "/chats/g1?thread=main",
 		id: "m1",
 		groupId: "chat:g1",
 		replyTarget: "chat:g1",
 	});
-	expect(chatOfReplyTarget("chat:g1")).toBe("g1");
-	expect(chatOfReplyTarget("channel:c1")).toBeNull();
+	expect(placeOfReplyTarget("chat:g1")).toEqual({
+		chatId: "g1",
+		threadId: null,
+	});
+	expect(placeOfReplyTarget("channel:c1")).toBeNull();
 });
 
 test("your own message and a note do not notify", () => {

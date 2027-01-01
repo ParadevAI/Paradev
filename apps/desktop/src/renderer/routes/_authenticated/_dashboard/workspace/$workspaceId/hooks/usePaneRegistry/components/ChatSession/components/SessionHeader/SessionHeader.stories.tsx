@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
+import { expect, within } from "storybook/test";
 import { SessionHeader } from "./SessionHeader";
 
 const meta = {
@@ -39,6 +40,19 @@ export const Working: Story = {
 
 export const NeedsInput: Story = {
 	args: { session: { status: "awaiting_input", harness: "claude" } },
+};
+
+export const OptionalQuestion: Story = {
+	args: {
+		session: {
+			status: "awaiting_input",
+			harness: "codex-acp",
+			awaitingOptionalInput: true,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("Idle")).toBeVisible();
+	},
 };
 
 export const NotLoaded: Story = {

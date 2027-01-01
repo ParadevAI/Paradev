@@ -35,6 +35,7 @@ export function WorkspaceRowFrame({
 	bar = null,
 	onPress,
 	disabled = false,
+	selected = false,
 	accessibilityLabel,
 	phLabel,
 }: {
@@ -51,6 +52,8 @@ export function WorkspaceRowFrame({
 	bar?: GroupBarSpan | null;
 	onPress: () => void;
 	disabled?: boolean;
+	/** The row for what is on screen now, in a list that switches between rows. */
+	selected?: boolean;
 	accessibilityLabel: string;
 	phLabel: string;
 }) {
@@ -66,10 +69,11 @@ export function WorkspaceRowFrame({
 					: inGroup
 						? LIST_GRID.rowPadding.grouped
 						: LIST_GRID.rowPadding.plain,
+				selected && "bg-accent",
 			)}
 			onPress={onPress}
 			disabled={disabled}
-			accessibilityState={{ disabled }}
+			accessibilityState={{ disabled, selected }}
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
 			accessibilityActions={

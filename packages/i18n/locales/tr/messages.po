@@ -156,14 +156,6 @@ msgstr "{0, plural, one {# yorum} other {# yorum}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {# commit} other {# commit}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, one {# tamamlanamadı.} other {# tamamlanamadı.}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, one {# olay geldi: {sources}.} other {# olay geldi: {sources}.}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {# mevcut tema güncellendi} other {# mevcut tema güncellendi}}"
@@ -176,6 +168,7 @@ msgstr "{0, plural, one {# başarısız} other {# başarısız}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# başarısız} other {# başarısız}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# dosya değişti} other {# dosya değişti}}"
@@ -207,10 +200,6 @@ msgstr "{0, plural, one {# etiket} other {# etiket}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, one {# için bir şey gerekmedi.} other {# için bir şey gerekmedi.}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -280,10 +269,6 @@ msgstr "{0, plural, one {# oturum çalışıyor} other {# oturum çalışıyor}}
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# atlandı} other {# atlandı}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, one {# hâlâ sürüyor.} other {# hâlâ sürüyor.}}"
-
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# alt ajan} other {# alt ajan}}"
@@ -339,10 +324,6 @@ msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma ala
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalışma alanı oluşturuluyor...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {Arşivlenmiş # çalışma alanı şimdi silinsin mi?} other {Arşivlenmiş # çalışma alanı şimdi silinsin mi?}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
@@ -374,10 +355,6 @@ msgstr "{0, plural, one {Fark kısaltıldı — host'ta # satır daha var} other
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {# port kapatılamadı} other {# port kapatılamadı}}"
-
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, one {# tanesini kendisi halletti.} other {# tanesini kendisi halletti.}}"
 
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
@@ -424,10 +401,6 @@ msgstr "{0, plural, one {# çalışma alanı çalıştır} other {# çalışma a
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {# satır daha göster} other {# satır daha göster}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, one {# olayın tümünü göster} other {# olayın tümünü göster}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -544,10 +517,6 @@ msgstr "{0}, GitHub App’in yüklü olduğu bir depo değil"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} çalışmıyor."
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0} çevrimdışı"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -1021,6 +990,9 @@ msgstr "{count, plural, one {# pull request birleştirilsin mi?} other {# pull r
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {# otomasyon {group} grubuna taşındı} other {# otomasyon {group} grubuna taşındı}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {{device} üzerindeki # arşiviniz bu sınıra zaten ulaştı. İlgili klasörler birkaç dakika içinde silinebilir.}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {# komut çalıştırıldı} other {# komut çalıştırıldı}}"
 
@@ -1072,6 +1044,12 @@ msgstr "{count} değişken kaydedilemiyor. Vurgulanan satırlara bakın"
 msgid "{count}/day"
 msgstr "{count}/gün"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "Bu çalışma alanını {creator} oluşturdu ve Ayarlar → Ajanlar bölümünden oturum açması gerekiyor."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "Bu çalışma alanını {creator} oluşturdu ve Ayarlar → Ajanlar bölümünden oturum açması gerekiyor. Ardından buradan devam edin."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} kredi sonraki faturalarınızdan düşülür."
 
@@ -1108,14 +1086,26 @@ msgstr "{dev} çalışıyor…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} bir tetikleyici ekledi: {name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi değiştirdi: {name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi duraklattı: {name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi kaldırdı: {name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} bir tetikleyiciyi sürdürdü: {name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} şimdi başlar ve o zaman size hatırlatır"
 
 msgid "{devName} starts then"
 msgstr "{devName} o zaman başlar"
-
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, one {# Dev} other {# Dev}}"
 
 msgid "{distance} ago"
 msgstr "{distance} önce"
@@ -1165,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}: {statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, one {# halledildi} other {# halledildi}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {# gizli satır} other {# gizli satır}}"
@@ -1279,14 +1272,8 @@ msgstr "{minutes}dk"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} dk {rest} sn"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, one {# tane daha} other {# tane daha}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
-
-msgid "{n} from {from}"
-msgstr "{from} kaynağından {n}"
 
 msgid "{name} accounts"
 msgstr "{name} hesapları"
@@ -1294,8 +1281,8 @@ msgstr "{name} hesapları"
 msgid "{name} asks"
 msgstr "{name} soruyor"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} gruba ait ve kimsenin eklentilerini kullanmaz."
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} gruba ait. Bir eklentinizi açarsanız buradaki herkes {name} adlı Dev'den orada sizin adınıza işlem yapmasını isteyebilir."
 
 msgid "{name} can't take messages now."
 msgstr "{name} şu anda mesaj alamıyor."
@@ -1351,6 +1338,9 @@ msgstr "{name} çalışıyor"
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
 
+msgid "{name} started this thread"
+msgstr "{name} bu konuyu başlattı"
+
 msgid "{name} started working"
 msgstr "{name} çalışmaya başladı"
 
@@ -1402,9 +1392,6 @@ msgstr "{offline, plural, one {# çalışma alanı arşivlenemiyor: ana bilgisay
 msgid "{openCount} open"
 msgstr "{openCount} açık"
 
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, one {# görev} other {# görev}}"
-
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, one {# açık} other {# açık}}"
 
@@ -1419,6 +1406,9 @@ msgstr "{othersCount, plural, one {Bu çalışma alanında ayrıca değişen: # 
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} çağrı"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# sayfa} other {# sayfa}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}, sizin adınıza {pluginLabel} hesabınızdaki verileri okuyabilir ve değiştirebilir; bu, sayfanın gelecek sürümlerini de kapsar. Okuduklarını başka web sitelerine gönderebilir. Yalnızca güvendiğiniz sayfalara izin verin."
@@ -1451,14 +1441,17 @@ msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 msgid "{pending} of {total} checks running"
 msgstr "{total} kontrolden {pending} tanesi çalışıyor"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, one {# kişi} other {# kişi}}"
-
 msgid "{percent} used"
 msgstr "{percent} kullanıldı"
 
 msgid "{period} days"
 msgstr "{period} gün"
+
+msgid "{person}'s, for everyone here"
+msgstr "Sahibi {person}, buradaki herkes için"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "Sahibi {person}, yeniden bağlaması gerekiyor"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · Katılım {joined}"
@@ -1553,6 +1546,12 @@ msgstr "{restarted, plural, one {# ajan yeniden başlatıldı.} other {# ajan ye
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, one {# olay sürüyor} other {# olay sürüyor}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, one {# konu sürüyor} other {# konu sürüyor}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, one {Çalışan # ajanı yeniden başlat} other {Çalışan # ajanı yeniden başlat}}"
 
@@ -1629,14 +1628,29 @@ msgstr "{threshold, plural, one {# ajan PR'ı birleştirildi} other {# ajan PR'�
 msgid "{title} (copy)"
 msgstr "{title} (kopya)"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, one {Sana # tanesini bildirdi: {toldTitles}.} other {Sana # tanesini bildirdi: {toldTitles}.}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} belleğini ve kurallarını korur, temiz bir konuşmayla başlar. Diğer konular sürerken burada çalışabilir."
+
+msgid "{title}, needs you"
+msgstr "{title}, sizi bekliyor"
+
+msgid "{title}, running"
+msgstr "{title}, çalışıyor"
+
+msgid "{title}, unread"
+msgstr "{title}, okunmadı"
+
+msgid "{title}, waiting"
+msgstr "{title}, bekliyor"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName} kesildi"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} henüz ayarlanmadı. Bunları daha sonra Ayarlar'dan ayarlayabilirsiniz."
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, one {# olay} other {# olay}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {# kontrolün tümü geçti} other {# kontrolün tümü geçti}}"
@@ -1686,11 +1700,17 @@ msgstr "{used} kullanıldı / {held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} kullanıldı / {held} ({over} aşım)"
 
+msgid "{values}, changed"
+msgstr "{values}, değiştirildi"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} şu anda indirmeleri sınırlıyor. Bir dakika bekleyip yeniden deneyin."
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, one {# bekliyor} other {# bekliyor}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} bekliyor"
@@ -1701,6 +1721,9 @@ msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, one {# sürüyor} other {# sürüyor}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: host kullanılamıyor"
@@ -1979,6 +2002,12 @@ msgstr "Bir sohbet konuşmanın ortasında başka bir sağlayıcıya geçemez. Y
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "Claude Code, Codex, OpenCode ve Pi için bir sohbet arayüzü. Claude Code oturumlarınızı devralır."
 
+msgid "A chat is moving to another workspace…"
+msgstr "Bir sohbet başka bir çalışma alanına taşınıyor…"
+
+msgid "A chat moved to another workspace"
+msgstr "Bir sohbet başka bir çalışma alanına taşındı"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 
@@ -2093,6 +2122,12 @@ msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başla
 
 msgid "a teammate"
 msgstr "bir takım arkadaşı"
+
+msgid "A trigger started this thread"
+msgstr "Bu konuyu bir tetikleyici başlattı"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "Bir tetikleyicinin olayı da {devName} adlı Dev'i başlatabilir; Dev o zaman da sizin adınıza işlem yapar."
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "Kuruluşunuz için benzersiz bir tanımlayıcı (addan otomatik oluşturulur)"
@@ -2404,9 +2439,6 @@ msgstr "Ad veya e-posta ile kişi ya da takım ekleyin"
 msgid "Add photos or files"
 msgstr "Fotoğraf veya dosya ekle"
 
-msgid "Add plugins"
-msgstr "Eklenti ekle"
-
 msgid "Add port"
 msgstr "Port ekle"
 
@@ -2480,8 +2512,14 @@ msgstr "Sözlüğe ekle"
 msgid "Add to favorites"
 msgstr "Favorilere ekle"
 
+msgid "Add to group"
+msgstr "Gruba ekle"
+
 msgid "Add to merge queue"
 msgstr "Birleştirme kuyruğuna ekle"
+
+msgid "Add to new group"
+msgstr "Yeni gruba ekle"
 
 msgid "Add to project"
 msgstr "Projeye ekle"
@@ -2537,9 +2575,6 @@ msgstr "{where} konumuna 1 dosya eklendi"
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
-msgid "Added the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi eklendi"
-
 msgid "Added to agent input"
 msgstr "Ajan girişine eklendi"
 
@@ -2588,6 +2623,9 @@ msgstr "1 gün sonra"
 msgid "After 1 hour"
 msgstr "1 saat sonra"
 
+msgid "After 1 minute"
+msgstr "1 dakika sonra"
+
 msgid "After 3 days"
 msgstr "3 gün sonra"
 
@@ -2605,6 +2643,9 @@ msgstr "main ile karşılaştır"
 
 msgid "Agent"
 msgstr "Ajan"
+
+msgid "Agent accounts"
+msgstr "Ajan hesapları"
 
 msgid "Agent Configs"
 msgstr "Ajan yapılandırmaları"
@@ -2653,6 +2694,9 @@ msgstr "ajan ayarları"
 
 msgid "Agent settings"
 msgstr "Ajan ayarları"
+
+msgid "Agent unavailable"
+msgstr "Ajan kullanılamıyor"
 
 msgid "Agent usage"
 msgstr "Ajan kullanımı"
@@ -2711,6 +2755,9 @@ msgstr "Aynı anda çalışan ajanlar"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Ajanlar yalnızca bir yer tutucu görür. Paradev, giden isteklere oturumunuzu ekler."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Çalışmakta olan ajanlar başladıkları oturumu kullanmayı sürdürür. Yenisini kullanmak için bir çalışma alanını yeniden başlatın."
 
 msgid "Agents that run while you're away"
 msgstr "Siz yokken çalışan ajanlar"
@@ -3319,6 +3366,9 @@ msgstr "Sayfalar menüsü ile terminallerdeki, sohbetteki ve diğer sayfalardaki
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "Terminallerdeki, sohbet mesajlarındaki ve görev tarayıcılarındaki URL'ler için geçerlidir."
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "{selectedHostName} üzerindeki mevcut ve gelecekteki arşivleriniz için geçerlidir. Süre, çalışma alanını arşivlediğinizde başlar."
+
 msgid "Apply"
 msgstr "Uygula"
 
@@ -3515,6 +3565,9 @@ msgstr "AI'a bu satırlar hakkında sorun…"
 
 msgid "Ask the AI…"
 msgstr "AI'a sorun…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "Sahibinden bu çalışma alanını arşivlemesini isteyin."
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "Çalışma alanı sahibinden bu bağlantıyı yönetmesini isteyin."
@@ -3734,8 +3787,14 @@ msgstr "Görevleri otomatikleştirin"
 msgid "Automate workspace setup for {projectName}"
 msgstr "{projectName} için çalışma alanı kurulumunu otomatikleştirin"
 
+msgid "Automatic deletion skipped"
+msgstr "Otomatik silme atlandı"
+
 msgid "Automatic installation requires macOS."
 msgstr "Otomatik kurulum için macOS gerekir."
+
+msgid "Automatically delete my archives"
+msgstr "Arşivlerimi otomatik olarak sil"
 
 msgid "Automation"
 msgstr "Otomasyon"
@@ -3876,9 +3935,6 @@ msgstr "Sayfalara dön"
 msgid "Back to the leaderboard"
 msgstr "Lider tablosuna dön"
 
-msgid "Back to triggers"
-msgstr "Tetikleyicilere dön"
-
 msgid "Backed by"
 msgstr "Destekçilerimiz"
 
@@ -3908,6 +3964,9 @@ msgstr "Çip stilini tooltip.tsx içine gömme"
 
 msgid "Bar"
 msgstr "Çubuk"
+
+msgid "Base branch"
+msgstr "Temel dal"
 
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "Bu host'taki yeni worktree çalışma alanları için temel dizin."
@@ -3971,6 +4030,9 @@ msgstr "Fatura sorunuz mu var?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: plan bulut çalışma alanlarını içermiyor veya kuruluş bu dönemdeki tüm bulut kullanımını tüketti. Ayarlar, Faturalandırma bölümüne bakın veya otomasyonu bir cihazda çalıştırın."
+
+msgid "Billing restriction"
+msgstr "Faturalandırma kısıtlaması"
 
 msgid "Binary"
 msgstr "İkili"
@@ -4389,8 +4451,14 @@ msgstr "Uygulama genelindeki tooltip'leri standartlaştırabilir misin?"
 msgid "can’t check"
 msgstr "kontrol edilemiyor"
 
+msgid "Can’t check"
+msgstr "Kontrol edilemiyor"
+
 msgid "Can’t check {hostName}"
 msgstr "{hostName} kontrol edilemiyor"
+
+msgid "Can’t check this workspace’s host"
+msgstr "Bu çalışma alanının host'u kontrol edilemiyor"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "Geçerli çalışma alanının bölümü daraltılamaz"
@@ -4430,6 +4498,9 @@ msgstr "İptal"
 
 msgid "Cancel download"
 msgstr "İndirmeyi iptal et"
+
+msgid "Cancel edit"
+msgstr "Düzenlemeyi iptal et"
 
 msgid "Cancel edits"
 msgstr "Düzenlemeleri iptal et"
@@ -4529,6 +4600,12 @@ msgstr "Sertifika hatası"
 msgid "Chain of Thought"
 msgstr "Düşünce zinciri"
 
+msgid "Change account"
+msgstr "Hesabı değiştir"
+
+msgid "Change automatic deletion to {duration}?"
+msgstr "Otomatik silme süresi {duration} olarak değiştirilsin mi?"
+
 msgid "Change avatar"
 msgstr "Avatarı değiştir"
 
@@ -4604,9 +4681,6 @@ msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "Ortam yapılandırması değiştirildi"
 
-msgid "Changed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi değiştirildi"
-
 msgid "Changelog"
 msgstr "Değişiklik günlüğü"
 
@@ -4632,9 +4706,6 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "Ortam yapılandırması değiştiriliyor"
 
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "Bu ayardaki değişiklik mevcut arşivler için de geçerlidir. “Hemen” seçeneğinde işlemi geri almak için 1 dakikanız vardır. Silme işlemi dalı korur ve commit edilmemiş değişiklikleri kaydeder."
-
 msgid "Changing to {label}…"
 msgstr "{label} boyutuna geçiliyor…"
 
@@ -4655,9 +4726,6 @@ msgstr "Sohbet ({unreadChats} okunmamış)"
 
 msgid "Chat closed"
 msgstr "Sohbet kapatıldı"
-
-msgid "Chat details"
-msgstr "Sohbet ayrıntıları"
 
 msgid "Chat history"
 msgstr "Sohbet geçmişi"
@@ -4954,6 +5022,12 @@ msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
 
+msgid "Cleanup failed"
+msgstr "Temizleme başarısız"
+
+msgid "Cleanup pending"
+msgstr "Temizleme bekleniyor"
+
 msgid "Clear"
 msgstr "Şeffaf"
 
@@ -4994,6 +5068,9 @@ msgstr "Listeyi temizle"
 
 msgid "Clear notice preview"
 msgstr "Bildirim önizlemesini temizle"
+
+msgid "Clear queued messages?"
+msgstr "Kuyruktaki mesajlar temizlensin mi?"
 
 msgid "Clear search"
 msgstr "Aramayı temizle"
@@ -5290,14 +5367,29 @@ msgstr "Bulut ortamları planınıza dahil değil."
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce bunları bağlayın; bunu yalnızca bir kez yaparsınız."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "Bulut ortamları depolarınızı GitHub'dan alır. Önce Paradev GitHub App'i kurun; bunu yalnızca bir kez yaparsınız."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "Koltuk başına aylık bulut GB-saat"
 
 msgid "Cloud is already set up."
 msgstr "Bulut zaten ayarlandı."
 
+msgid "Cloud not ready"
+msgstr "Bulut hazır değil"
+
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
+
+msgid "Cloud settings"
+msgstr "Bulut ayarları"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "Bulut ayarları: dal {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "Bulut ayarları: dal {branch}, boyut {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
@@ -5356,6 +5448,9 @@ msgstr "Bulut çalışma alanları {account} için etkin değil. Tüm ücretli p
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Bulut çalışma alanları planınıza dahil değil."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Bulut çalışma alanları {agentLabel} çalıştırmak için bu hesabı artık kullanamaz."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Kota {date} tarihinde sıfırlanana veya kredi satın alana kadar bulut çalışma alanları başlatılamaz."
@@ -6339,6 +6434,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check who has access"
+msgstr "Kimlerin erişimi olduğu kontrol edilemedi"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
@@ -6350,6 +6448,9 @@ msgstr "Oturum kapatılamadı"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "{plugin} bağlanamadı. Yeniden deneyin."
+
+msgid "Could not connect GitHub"
+msgstr "GitHub bağlanamadı"
 
 msgid "Could not copy the link"
 msgstr "Bağlantı kopyalanamadı"
@@ -6383,6 +6484,9 @@ msgstr "Bu sayfa silinemedi"
 
 msgid "Could not disable plugin"
 msgstr "Eklenti devre dışı bırakılamadı"
+
+msgid "Could not disconnect GitHub"
+msgstr "GitHub bağlantısı kesilemedi"
 
 msgid "Could not download {names}."
 msgstr "{names} indirilemedi."
@@ -6418,6 +6522,12 @@ msgstr "API anahtarları yüklenemedi."
 msgid "Could not load billing."
 msgstr "Faturalandırma yüklenemedi."
 
+msgid "Could not load branches"
+msgstr "Dallar yüklenemedi"
+
+msgid "Could not load chats from {failedAgents}."
+msgstr "Şu ajanların sohbetleri yüklenemedi: {failedAgents}."
+
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
 
@@ -6429,6 +6539,9 @@ msgstr "Görsel yüklenemedi"
 
 msgid "Could not load invitations."
 msgstr "Davetler yüklenemedi."
+
+msgid "Could not load machine sizes"
+msgstr "Makine boyutları yüklenemedi"
 
 msgid "Could not load members."
 msgstr "Üyeler yüklenemedi."
@@ -6445,11 +6558,26 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
 
+msgid "Could not load projects"
+msgstr "Projeler yüklenemedi"
+
+msgid "Could not load repositories from GitHub."
+msgstr "Depolar GitHub'dan yüklenemedi."
+
 msgid "Could not load repositories."
 msgstr "Depolar yüklenemedi."
 
 msgid "Could not load teams."
 msgstr "Takımlar yüklenemedi."
+
+msgid "Could not load the changes."
+msgstr "Değişiklikler yüklenemedi."
+
+msgid "Could not load the pull requests."
+msgstr "Pull request'ler yüklenemedi."
+
+msgid "Could not load the sessions"
+msgstr "Oturumlar yüklenemedi"
 
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
@@ -6459,6 +6587,9 @@ msgstr "Bu dosya yüklenemedi."
 
 msgid "Could not load this pull request."
 msgstr "Bu pull request yüklenemedi."
+
+msgid "Could not load workspaces"
+msgstr "Çalışma alanları yüklenemedi"
 
 msgid "Could not load your agent accounts."
 msgstr "Ajan hesaplarınız yüklenemedi."
@@ -6511,8 +6642,8 @@ msgstr "Güncellemeyi başlatmak için ana makineye ulaşılamadı. Çevrimiçi 
 msgid "Could not reach the provider. Try again."
 msgstr "Sağlayıcıya ulaşılamadı. Yeniden deneyin."
 
-msgid "Could not reach the server."
-msgstr "Sunucuya ulaşılamadı."
+msgid "Could not reach the server. Check your connection."
+msgstr "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
 
 msgid "Could not reach the workspace host"
 msgstr "Çalışma alanı sunucusuna ulaşılamadı"
@@ -6541,6 +6672,9 @@ msgstr "Bulut çalışma alanı kaydedilemedi"
 msgid "Could not record environment"
 msgstr "Ortam kaydedilemedi"
 
+msgid "Could not refresh this pull request."
+msgstr "Bu pull request yenilenemedi."
+
 msgid "Could not reinstall {name}"
 msgstr "{name} yeniden yüklenemedi"
 
@@ -6552,6 +6686,9 @@ msgstr "Erişim kaldırılamadı"
 
 msgid "Could not remove repository"
 msgstr "Depo kaldırılamadı"
+
+msgid "Could not remove the account"
+msgstr "Hesap kaldırılamadı"
 
 msgid "Could not rename the session"
 msgstr "Oturum yeniden adlandırılamadı"
@@ -6686,12 +6823,18 @@ msgstr "Konuşma çatallanamadı"
 msgid "Couldn't cancel the move"
 msgstr "Taşıma iptal edilemedi"
 
+msgid "Couldn't change machine size"
+msgstr "Makine boyutu değiştirilemedi"
+
 msgid "Couldn't change the group color"
 msgstr "Grup rengi değiştirilemedi"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "Makine boyutu değiştirilemedi: {0}"
+
+msgid "Couldn't change the plugin"
+msgstr "Eklenti değiştirilemedi"
 
 msgid "Couldn't change the trigger"
 msgstr "Tetikleyici değiştirilemedi"
@@ -6821,6 +6964,9 @@ msgstr "Ortamlar yüklenemedi. Tekrar dene"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "Yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."
 
+msgid "Couldn't load more threads."
+msgstr "Diğer konular yüklenemedi."
+
 msgid "Couldn't load pages"
 msgstr "Sayfalar yüklenemedi"
 
@@ -6830,11 +6976,23 @@ msgstr "İnceleme yorumları yüklenemedi"
 msgid "Couldn't load runs"
 msgstr "Çalıştırmalar yüklenemedi"
 
+msgid "Couldn't load the conversation."
+msgstr "Konuşma yüklenemedi."
+
 msgid "Couldn't load the Devs."
 msgstr "Dev'ler yüklenemedi."
 
 msgid "Couldn't load the events."
 msgstr "Olaylar yüklenemedi."
+
+msgid "Couldn't load the instructions."
+msgstr "Talimatlar yüklenemedi."
+
+msgid "Couldn't load the plugins."
+msgstr "Eklentiler yüklenemedi."
+
+msgid "Couldn't load the thread."
+msgstr "Konu yüklenemedi."
 
 msgid "Couldn't load the triggers."
 msgstr "Tetikleyiciler yüklenemedi."
@@ -6914,6 +7072,9 @@ msgstr "Yanıt gönderilemedi"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "Kullanım verileri liderlik tablosunda yayımlanamadı. Otomatik olarak yeniden deneyeceğiz."
 
+msgid "Couldn't put workspace to sleep"
+msgstr "Çalışma alanı uykuya alınamadı"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "{vendor} sunucusuna ulaşılamadı. İnternet bağlantınızı denetleyip yeniden deneyin."
 
@@ -6961,6 +7122,9 @@ msgstr "Host hizmeti yeniden başlatılamadı"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "Çalışma alanı yeniden başlatılamadı: {0}"
+
+msgid "Couldn't restart workspace"
+msgstr "Çalışma alanı yeniden başlatılamadı"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "\"{projectName}\" geri yüklenemedi"
@@ -7709,12 +7873,6 @@ msgstr "Yine de sil"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
 
-msgid "Delete archived workspaces"
-msgstr "Arşivlenen çalışma alanlarını sil"
-
-msgid "Delete archived workspaces on this device"
-msgstr "Bu cihazdaki arşivlenmiş çalışma alanlarını sil"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "{0} numaralı komutu sil"
@@ -7749,6 +7907,9 @@ msgstr "Görseli sil"
 
 msgid "Delete message"
 msgstr "Mesajı sil"
+
+msgid "Delete mine…"
+msgstr "Benimkileri sil…"
 
 msgid "Delete organization"
 msgstr "Kuruluşu sil"
@@ -8066,6 +8227,12 @@ msgstr "Geliştiriciler"
 msgid "Development build"
 msgstr "Geliştirme derlemesi"
 
+msgid "Device offline"
+msgstr "Cihaz çevrimdışı"
+
+msgid "Device timeout"
+msgstr "Cihaz zaman aşımı"
+
 msgid "Device: {selectedLabel}"
 msgstr "Cihaz: {selectedLabel}"
 
@@ -8369,6 +8536,10 @@ msgstr "bitti"
 msgid "Done"
 msgstr "Tamamlandı"
 
+msgctxt "events"
+msgid "Done"
+msgstr "Tamamlandı"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "Tamamlandı"
@@ -8376,6 +8547,10 @@ msgstr "Tamamlandı"
 msgctxt "task status"
 msgid "Done"
 msgstr "Bitti"
+
+msgctxt "threads"
+msgid "Done"
+msgstr "Tamamlandı"
 
 msgid "Done — the bordered chip style used by the presets bar is now the default for every tooltip, and the copy-pasted overrides are removed (net −90 lines)."
 msgstr "Tamam — hazır ayarlar çubuğunun kullandığı çerçeveli çip stili artık her tooltip için varsayılan ve kopyala-yapıştır geçersiz kılmalar kaldırıldı (net −90 satır)."
@@ -8903,6 +9078,9 @@ msgstr "Ortam bulunamadı"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "Ortam kurulumu, kararsız testler ve kimlik bilgisi tesisatı, yani 2025'te gözetimsiz çalıştırmaları öldüren sıkıcı hata biçimleri, modelleyerek değil mühendislikle büyük ölçüde ortadan kaldırılır."
 
+msgid "Environment unavailable"
+msgstr "Ortam kullanılamıyor"
+
 msgid "Environment Variables"
 msgstr "Ortam değişkenleri"
 
@@ -8936,11 +9114,8 @@ msgstr "Olay günlüğü"
 msgid "Event triggered"
 msgstr "Olay tetiklendi"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "Olaylar şuraya gider: {onlyDevName}. Yalnızca birine ihtiyaç olduğunda size mesaj gelir."
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "Olaylar, tetikleyicinin sahibi olan Dev'e gider."
+msgid "Events"
+msgstr "Olaylar"
 
 msgid "Every {day}"
 msgstr "Her {day}"
@@ -8996,6 +9171,15 @@ msgstr "Herkes"
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "Herkes bunun genellenebilir olup olmadığını tartışır. Bu tartışma, düzeye ulaşıldığının işaretidir."
 
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "Bu konuyu gruptaki herkes görür. Sormak için bir Dev'den bahsedin. Diğer konular sürerken burada çalışabilir."
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "Açarsanız bu gruptaki herkes {devName} adlı Dev'den {appName} içinde sizin adınıza işlem yapmasını isteyebilir: orada görebildiklerinizi okumasını ve sizin adınıza değişiklik yapmasını. Siz veya grubun sahibi bunu buradan kapatabilir."
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "Açarsanız bu gruptaki herkes {devName} adlı Dev'den Paradev içinde sizin adınıza işlem yapmasını isteyebilir: bilgisayarlarınızda, projelerinizde ve ücreti size ait olmak üzere. Siz veya grubun sahibi bunu buradan kapatabilir."
+
 msgid "Everyone in this organization uses this account."
 msgstr "Bu kuruluştaki herkes bu hesabı kullanır."
 
@@ -9034,6 +9218,9 @@ msgstr "Ultra'daki her şeye ek olarak özel bulut GB-saatleri, SSO ve SAML, SCI
 
 msgid "Everything moved."
 msgstr "Her şey taşındı."
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "İçinde çalışan her şey durur. Dosyalar ve commit edilmemiş değişiklikler korunur. Açtığınızda uyanır."
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "İlkellerin üzerine kurduğumuz her şey — Paradev özgünleri, ajan arayüzleri için"
@@ -10017,6 +10204,9 @@ msgstr "Klasör bağlantıları"
 msgid "Folder view"
 msgstr "Klasör görünümü"
 
+msgid "Folders can't be opened here."
+msgstr "Klasörler burada açılamaz."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Yeni worktree'lere checkout edilecek klasörler; her satıra bir tane, depo köküne göre. Kökteki dosyalar her zaman dahildir. Boş bırakılırsa her şey checkout edilir."
 
@@ -10219,6 +10409,9 @@ msgstr "Sık sorulan<0/>sorular"
 msgid "From"
 msgstr "Kaynak"
 
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch} dalından: ne yapmak istiyorsunuz?"
+
 msgid "from {parentName}"
 msgstr "{parentName} tarafından"
 
@@ -10405,11 +10598,17 @@ msgstr "Git ve worktree'ler"
 msgid "Git author name"
 msgstr "Git yazar adı"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git dalları korunur. Git tarafından yok sayılan dosyalar kaybolur."
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git bu konumda çalışamıyor. Farklı bir konum seçip tekrar deneyin."
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "Xcode lisansını kabul edene kadar Git çalışamaz. Terminal'de sudo xcodebuild -license komutunu çalıştırın, ardından tekrar deneyin."
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git, iç içe geçmiş bir depoyu veya alt modülü bu çalışma alanının geri kalanıyla birlikte kaydedemez."
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "Git bu Mac'te henüz yüklü değil. Apple'ın Command Line Tools paketini yükleyin, ardından tekrar deneyin."
@@ -10748,9 +10947,6 @@ msgstr "Ayrıntıları gizle"
 
 msgid "Hide emails"
 msgstr "E-postaları gizle"
-
-msgid "Hide events"
-msgstr "Olayları gizle"
 
 msgid "Hide file tree"
 msgstr "Dosya ağacını gizle"
@@ -11117,10 +11313,6 @@ msgstr "{0} görsel önizlemesi. Artı ve eksi ile yakınlaştırın, ok tuşlar
 
 msgid "Images"
 msgstr "Görseller"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "Hemen"
 
 msgid "Impersonates someone"
 msgstr "Başkasının kimliğine bürünüyor"
@@ -12216,6 +12408,9 @@ msgstr "bir dakikadan az önce"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Bir ajanın {browserName} oturumlarınızı kullanmasına izin verilsin mi?"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "Buradaki herkes {appName} hesabınızı kullanabilsin mi?"
+
 msgid "Let it act in Paradev as you"
 msgstr "Paradev'de sizin adınıza işlem yapmasına izin verin"
 
@@ -12603,9 +12798,6 @@ msgstr "ajan ayarlarını yükleme"
 msgid "Load diff"
 msgstr "Farkı yükle"
 
-msgid "Load earlier messages"
-msgstr "Daha eski mesajları yükle"
-
 msgid "Load more"
 msgstr "Daha fazla yükle"
 
@@ -12699,6 +12891,9 @@ msgstr "İnceleme yükleniyor..."
 msgid "Loading terminal scripts..."
 msgstr "Terminal betikleri yükleniyor..."
 
+msgid "Loading the conversation"
+msgstr "Konuşma yükleniyor"
+
 msgid "Loading usage history…"
 msgstr "Kullanım geçmişi yükleniyor…"
 
@@ -12720,6 +12915,9 @@ msgstr "Yerel hesaplar yalnızca bu host'ta çalışır. Bulut çalışma alanla
 
 msgid "Local and cloud"
 msgstr "Yerel ve bulut"
+
+msgid "Local commits"
+msgstr "Yerel commit’ler"
 
 msgid "Local Device"
 msgstr "Yerel cihaz"
@@ -12822,6 +13020,9 @@ msgstr "Düşük"
 msgid "Low severity"
 msgstr "Düşük önem"
 
+msgid "Machine"
+msgstr "Makine"
+
 msgid "Machine resources"
 msgstr "Makine kaynakları"
 
@@ -12891,9 +13092,6 @@ msgstr "Hesapları Ayarlar → Ajanlar bölümünde yönetin"
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
 
-msgid "Manage connected accounts"
-msgstr "Bağlı hesapları yönet"
-
 msgid "Manage environment"
 msgstr "Ortamı yönet"
 
@@ -12945,8 +13143,14 @@ msgstr "Orca'daki yönetilen ajan hesapları. Her ajanda yeniden oturum açın"
 msgid "Manual"
 msgstr "Elle"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Manuel mod açık. Burada oturum açmak, tüm bulut çalışma alanlarında bu modun yerini alır."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Manuel mod açık. Betiğinizle oturum açtırın, sonra devam edin."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Manuel mod açık. Betiğinizle oturum açtırın."
 
 msgid "Manual order"
 msgstr "Manuel sıralama"
@@ -13177,6 +13381,12 @@ msgstr "Birleştiriliyor…"
 msgid "Mesh Gradient"
 msgstr "Mesh gradyanı"
 
+msgid "Message {devName} about this task"
+msgstr "Bu görev hakkında {devName} için mesaj"
+
+msgid "Message {devName} in this thread"
+msgstr "Bu konuda {devName} için mesaj"
+
 msgid "Message {name}…"
 msgstr "Mesaj gönder: {name}…"
 
@@ -13194,6 +13404,12 @@ msgstr "Kanalda mesaj"
 
 msgid "Message not found"
 msgstr "Mesaj bulunamadı"
+
+msgid "Message this thread"
+msgstr "Bu konuya mesaj"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "Bu konuya mesaj yazın veya @{askedName} Dev'ine sorun"
 
 msgid "Message..."
 msgstr "Mesaj..."
@@ -13461,6 +13677,9 @@ msgstr "Taşı"
 msgid "Move to {companyName} in minutes."
 msgstr "Dakikalar içinde {companyName}'e geçin."
 
+msgid "Move to another machine"
+msgstr "Başka bir makineye taşı"
+
 msgid "Move to background"
 msgstr "Arka plana taşı"
 
@@ -13503,6 +13722,10 @@ msgstr "Yapılacak'a geri taşıdı"
 msgid "Moving {name} to {destination}"
 msgstr "{name}, {destination} hedefine taşınıyor"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "Sohbet oturumu taşınıyor"
+
 msgid "Moving its terminals…"
 msgstr "Terminaller taşınıyor…"
 
@@ -13511,6 +13734,10 @@ msgstr "Bu sohbet buraya taşınıyor"
 
 msgid "Moving this workspace…"
 msgstr "Bu çalışma alanı taşınıyor…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "Çalışma alanı taşınıyor"
 
 msgid "Multi-select"
 msgstr "Çoklu seçim"
@@ -13644,12 +13871,22 @@ msgstr "güncelleme gerekli"
 msgid "Needs update"
 msgstr "Güncelleme gerekli"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "sizi bekliyor"
+
+msgid "Needs you"
+msgstr "Sizi bekliyor"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "Seni bekliyor"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "İç içe depo"
 
 msgid "Network"
 msgstr "Ağ"
@@ -13737,9 +13974,6 @@ msgstr "Yeni klasör..."
 msgid "New group"
 msgstr "Yeni grup"
 
-msgid "New group from workspace"
-msgstr "Çalışma alanından yeni grup"
-
 msgid "New group name…"
 msgstr "Yeni grup adı…"
 
@@ -13805,6 +14039,15 @@ msgstr "Yeni terminal"
 
 msgid "New Terminal"
 msgstr "Yeni terminal"
+
+msgid "New thread"
+msgstr "Yeni konu"
+
+msgid "New thread in {title}"
+msgstr "{title} grubunda yeni konu"
+
+msgid "New thread with {title}"
+msgstr "{title} ile yeni konu"
 
 msgid "New view"
 msgstr "Yeni görünüm"
@@ -14111,9 +14354,6 @@ msgstr "Emoji bulunamadı"
 msgid "No environment variables yet"
 msgstr "Henüz ortam değişkeni yok"
 
-msgid "No environments available"
-msgstr "Kullanılabilir ortam yok"
-
 msgid "No environments found."
 msgstr "Ortam bulunamadı."
 
@@ -14185,6 +14425,9 @@ msgstr "Eşleşen simge yok."
 
 msgid "No installed agent can be opened as a chat"
 msgstr "Yüklü hiçbir ajan sohbet olarak açılamıyor"
+
+msgid "No instructions"
+msgstr "Talimat yok"
 
 msgid "No Internet Connection"
 msgstr "İnternet bağlantısı yok"
@@ -14538,6 +14781,9 @@ msgstr "Tema bulunamadı."
 msgid "No themes were imported"
 msgstr "Hiçbir tema içe aktarılmadı"
 
+msgid "No threads yet."
+msgstr "Henüz konu yok."
+
 msgid "No token found. Try again."
 msgstr "Belirteç bulunamadı. Tekrar deneyin."
 
@@ -14628,14 +14874,8 @@ msgstr "Kimse bu yüzden farklı inceleme yapmaz."
 msgid "None"
 msgstr "Yok"
 
-msgid "None active"
-msgstr "Etkin olan yok"
-
 msgid "None of this turn's files have changes here"
 msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
-
-msgid "None yet"
-msgstr "Henüz yok"
 
 msgid "None. This is the floor."
 msgstr "Yok. Bu, taban düzeydir."
@@ -14795,8 +15035,8 @@ msgstr "Burada bir şey yok."
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "Henüz hiçbir şey yüklenmedi. Ajanı daha sonra başlatın veya kurulum betiğini yazın."
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "Hiçbir şey çalışmıyor. Bunu arşivleyip yeni bir tane oluşturun."
+msgid "Nothing is running. Try again, or archive it."
+msgstr "Çalışan bir şey yok. Tekrar deneyin veya arşivleyin."
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname} yolunda bir şey yok."
@@ -14806,9 +15046,6 @@ msgstr "Bir şey gerekmedi"
 
 msgid "Nothing needs a retry"
 msgstr "Yeniden denenecek bir şey yok"
-
-msgid "Nothing open"
-msgstr "Açık bir şey yok"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Son 30 günde henüz hiçbir şey yayınlanmadı. Bu makinedeki kullanım eşitlendiğinde sıralamanız görünür; <0>{handle}</0> olarak yayınlanıyor."
@@ -14929,6 +15166,10 @@ msgstr "Tamam"
 msgid "Older than 30 days"
 msgstr "30 günden eski"
 
+msgid "On"
+msgstr "Açık"
+
+msgctxt "trigger status"
 msgid "On"
 msgstr "Açık"
 
@@ -15384,6 +15625,9 @@ msgstr "{0} ile aç"
 msgid "Open in {app}"
 msgstr "{app} ile aç"
 
+msgid "Open in a tab"
+msgstr "Sekmede aç"
+
 msgid "Open in Any IDE"
 msgstr "Herhangi bir IDE'de açın"
 
@@ -15641,6 +15885,9 @@ msgstr "Yeni çalışma alanı penceresini aç"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "Her sohbeti görmek için yeni çalışma alanını açın. Taşınmayan bir sohbet hâlâ orijinal çalışma alanındadır."
+
+msgid "Open the original"
+msgstr "Orijinali aç"
 
 msgid "Open the original workspace"
 msgstr "Orijinal çalışma alanını aç"
@@ -16374,12 +16621,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Duraklatıldı"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "Otomasyon duraklatıldı"
-
-msgid "Paused the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi duraklatıldı"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev kapanınca duraklatıldı"
@@ -16420,6 +16672,9 @@ msgstr "Bekleyen davetler"
 
 msgid "People"
 msgstr "Kişiler"
+
+msgid "People added to this group later can use it too."
+msgstr "Bu gruba sonradan eklenen kişiler de kullanabilir."
 
 msgid "People and Devs"
 msgstr "Kişiler ve Devs"
@@ -17281,9 +17536,15 @@ msgstr "Push ediliyor…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Tekrarlayan işleri bir zamanlamaya veya olaya bağlayın. Ajanlar kendi başına çalışır ve sonuç, incelemeniz için bir çalışma alanına düşer."
 
+msgid "Put to sleep"
+msgstr "Uykuya al"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Çalışma alanı uyku moduna alındı"
+
+msgid "Put workspace to sleep?"
+msgstr "Çalışma alanı uykuya alınsın mı?"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17586,6 +17847,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "Çalışma alanı etkinliği okundu"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "Çalışma alanı taşıma durumu okundu"
+
 msgid "Read your browsing history"
 msgstr "Tarama geçmişinizi okuma"
 
@@ -17648,6 +17913,10 @@ msgstr "Çalışma alanı okunuyor"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "Çalışma alanı etkinliği okunuyor"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "Çalışma alanı taşıma durumu okunuyor"
 
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
@@ -18076,6 +18345,9 @@ msgstr "ajanı kaldırma"
 msgid "remove the PR link"
 msgstr "PR bağlantısını kaldırma"
 
+msgid "Remove this account?"
+msgstr "Bu hesap kaldırılsın mı?"
+
 msgid "Remove trigger"
 msgstr "Tetikleyiciyi kaldır"
 
@@ -18104,9 +18376,6 @@ msgstr "Birleştirme kuyruğundan çıkarıldı"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "Sayfa depolamasından kaldırıldı"
-
-msgid "Removed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi kaldırıldı"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18690,9 +18959,6 @@ msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "Sohbet oturumu sürdürüldü"
 
-msgid "Resumed the trigger “{name}”"
-msgstr "“{name}” tetikleyicisi sürdürüldü"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0} sürdürülüyor…"
@@ -18710,9 +18976,6 @@ msgstr "Sohbet oturumu sürdürülüyor"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} sn içinde devam edilecek"
-
-msgid "Retention expired"
-msgstr "Saklama süresi doldu"
 
 msgid "Retry"
 msgstr "Yeniden dene"
@@ -19097,6 +19360,9 @@ msgstr "Kodlama ajanlarını paralel çalıştırma"
 msgid "Running now"
 msgstr "Şimdi çalıştırılıyor"
 
+msgid "Running tasks"
+msgstr "Çalışan görevler"
+
 msgid "Running…"
 msgstr "Çalışıyor…"
 
@@ -19178,6 +19444,9 @@ msgstr "Görünüm olarak kaydet"
 msgid "Save checkpoint"
 msgstr "Kontrol noktası kaydet"
 
+msgid "Save edit"
+msgstr "Düzenlemeyi kaydet"
+
 msgid "Save edits"
 msgstr "Düzenlemeleri kaydet"
 
@@ -19195,6 +19464,9 @@ msgstr "Tercihleri kaydet"
 
 msgid "Save profile"
 msgstr "Profili kaydet"
+
+msgid "Save setting"
+msgstr "Ayarı kaydet"
 
 msgid "save the agent"
 msgstr "ajanı kaydetme"
@@ -19732,6 +20004,9 @@ msgstr "Bir kuruluş seçin"
 msgid "Select at least one repository"
 msgstr "En az bir depo seçin"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "En fazla {MAX_ENVIRONMENT_REPOSITORIES} depo seçin"
+
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
 
@@ -19813,6 +20088,9 @@ msgstr "Takımları seç"
 msgid "Select terminal script directory"
 msgstr "Terminal betiği dizinini seçin"
 
+msgid "Select text"
+msgstr "Metni seç"
+
 msgid "Select worktree location"
 msgstr "Worktree konumunu seçin"
 
@@ -19842,6 +20120,9 @@ msgstr "Kendi sunucunuzda"
 
 msgid "Send"
 msgstr "Gönder"
+
+msgid "Send a message first, then add the files"
+msgstr "Önce bir mesaj gönderin, sonra dosyaları ekleyin"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."
@@ -21268,8 +21549,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "Sohbet oturumu başlatıldı"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "Sohbet oturumu taşıma işlemi başlatıldı"
+
 msgid "Started it"
 msgstr "Başladı"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "Çalışma alanı taşıma işlemi başlatıldı"
 
 msgid "starting"
 msgstr "başlatılıyor"
@@ -21329,6 +21618,9 @@ msgstr "Bu çalışma alanında yeni bir oturum başlatır"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "Bir sonraki uyanışında {label} boyutunda başlayacak"
+
+msgid "Starts when one finishes"
+msgstr "Bir diğeri bitince başlar"
 
 msgid "State"
 msgstr "Durum"
@@ -21835,6 +22127,9 @@ msgstr "Yeni ajan oturumlarında geçerli olur."
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "Normalden uzun sürüyor. Ayrılsanız da devam eder."
 
+msgid "Talk about {title}"
+msgstr "Hakkında konuş: {title}"
+
 msgid "Talk about this"
 msgstr "Bunu konuş"
 
@@ -21955,6 +22250,9 @@ msgstr "Kapatma {seconds}sn sonra zaman aşımına uğradı"
 
 msgid "Technical interview"
 msgstr "Teknik mülakat"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "Bu tetikleyicide neyin değişeceğini {devName} ile paylaşın"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "Çalışma alanı açmak, görev çalıştırmak veya otomasyonları yönetmek için herhangi bir ajana <0>superset</0> CLI'yi kullanmasını söyleyin."
@@ -22119,11 +22417,17 @@ msgstr "2026 bahsi"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Her ajanın bulutta çalışırken kullandığı hesap."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Bulut çalışma alanlarınızın kullandığı hesaplar"
+
 msgid "the active organization"
 msgstr "etkin kuruluş"
 
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
+
+msgid "The agent already has this message."
+msgstr "Ajan bu mesajı zaten aldı."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Ajan değişikliği test etmek için aynı bölmede tıklar ve yazar. Siz de izlersiniz."
@@ -22160,6 +22464,9 @@ msgstr "Ajan becerilerini ve araçlarını kullanır. Kayıt Linear'a düşer."
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "Sayfayı izleyen ajan her yorumu okur. Sayfayı günceller ve konuda yanıt verir."
+
+msgid "The agent will not get them."
+msgstr "Ajan bunları almayacak."
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "Uygulama {appVersion} sürümünde, ancak başka bir şeyin (muhtemelen eski bir CLI veya başka bir Paradev derlemesi) başlattığı bir ana makine hizmetine bağlı. Yeniden başlatmak onu bu uygulamanın kopyasıyla değiştirir."
@@ -22203,6 +22510,9 @@ msgstr "Sohbet olduğu gibi kalır. Bu turdan sonra herhangi biri tarafından d�
 msgid "the cloud"
 msgstr "bulut"
 
+msgid "The cloud machine could not be created."
+msgstr "Bulut makinesi oluşturulamadı."
+
 msgid "The cloud workspace could not start"
 msgstr "Bulut çalışma alanı başlatılamadı"
 
@@ -22211,6 +22521,9 @@ msgstr "Bulut çalışma alanı çalışmıyor. Başlatın, ardından tekrar den
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Bulut çalışma alanının başlamış olması gerekiyordu ancak zamanında yanıt vermedi. Bir sonraki çalıştırma yeniden deneyecek."
+
+msgid "The code expired. Start again."
+msgstr "Kodun süresi doldu. Yeniden başlayın."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev'in bu projenin çalışma alanlarını hazırlamak, çalıştırmak ve arşivlemek için çalıştırdığı komutlar (deponun config.toml dosyası)."
@@ -22414,6 +22727,15 @@ msgstr "Yerel host hizmeti çalışmıyor, bu yüzden bu cihazda hiçbir şey ç
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Yerel host hizmeti yeni açıldı. Şimdi ona yeniden bağlanılıyor."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "Makinenin belleği doldu ve yanıt vermeyi bıraktı."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "Makinenin belleği doldu ve yanıt vermeyi bıraktı. Daha büyük bir boyut, makineyi daha fazla bellekle yeniden başlatır."
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "Makine başladı ancak çalışma alanı zamanında yanıt vermedi."
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "Birleştirilen ajan PR'larının çoğu yalnızca inceleme gerektirir, hiç insan düzenlemesi olmaz."
 
@@ -22497,6 +22819,9 @@ msgstr "Paradev GitHub uygulaması yalnızca 1 depo görebiliyor."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub uygulaması henüz hiç depo göremiyor."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub uygulaması depolarınızı okuyamadı."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
@@ -22629,11 +22954,11 @@ msgstr "Çalışma alanı oluşturulamadı."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Çalışma alanına ulaşılamadı. Çalıştığından emin olun, ardından tekrar deneyin."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Çalışma alanını oluşturan kişi masaüstü uygulamasında Ayarlar → Ajanlar bölümünden oturum açmalıdır."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Çalışma alanını oluşturan kişi Ayarlar → Ajanlar bölümünden oturum açmalıdır."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Çalışma alanını oluşturan kişi masaüstü uygulamasında Ayarlar → Ajanlar bölümünden oturum açmalıdır. Ardından buradan devam edin."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Çalışma alanını oluşturan kişi Ayarlar → Ajanlar bölümünden oturum açmalıdır. Ardından buradan devam edin."
 
 msgid "The workspace did not become ready."
 msgstr "Çalışma alanı hazır hâle gelmedi."
@@ -22646,6 +22971,9 @@ msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu 
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "Çalışma alanı kaydedilirken başlatıldı. Tekrar deneyin."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "Çalışma alanı uykuda kalır ve yeni boyutla uyanır. Dosyalar ve commit edilmemiş değişiklikler korunur."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "Bu otomasyonun sabitlendiği çalışma alanı artık ana makinesinde yok. Otomasyonun ayarlarından başka bir tanesini sabitleyin."
@@ -22685,9 +23013,6 @@ msgstr "Bu klasörlerde hâlâ dosyalarınız var, ancak yeni Paradev'e kendili�
 
 msgid "These ports are still in use"
 msgstr "Bu portlar hâlâ kullanımda"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "Yeni sınırdan eski oldukları için bu cihaz klasörlerini birkaç dakika içinde siler. Dallar korunur ve commit'lenmemiş değişiklikler kaydedilir. git'in yok saydığı dosyalar kaybolur."
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "Zaten sahip olduğunuz abonelikler ve anahtarlarla çalışırlar."
@@ -22849,6 +23174,9 @@ msgstr "Bu cihaz"
 msgid "this device ({id})"
 msgstr "bu cihaz ({id})"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "Bu cihaz temizlemeyi tamamlayamadı. Tekrar deneyecek."
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "Bu cihaz Paradev rölesine bağlı değil, bu yüzden otomasyon çalıştırmaları atlanacak."
 
@@ -22963,6 +23291,9 @@ msgstr "Bu model kullanılamıyor"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Bu taşıma durdu. Sohbet hâlâ eski çalışma alanında."
+
+msgid "This no longer exists."
+msgstr "Bu artık yok."
 
 msgid "This only changes the display name, not the branch."
 msgstr "Bu yalnızca görünen adı değiştirir, dalı değil."
@@ -23083,6 +23414,12 @@ msgstr "Bu zamanlama geçerli değil."
 
 msgid "This screen doesn't exist"
 msgstr "Bu ekran mevcut değil"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "Bu oturumda yerel commit’ler var. İlk commit de buna dahil."
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "Bu oturumda commit edilmemiş değişiklikler var. İncelemek için oturumu geri yükleyin."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Bu Slack çalışma alanı {owner} tarafından zaten bağlanmış. Önce bağlantıyı kesmesini isteyin."
@@ -23220,6 +23557,12 @@ msgstr "Bu çalışma alanı taşındı"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bu çalışma alanı kaydı hâlâ var, ancak worktree klasörü artık bu host'ta değil. Terminaller ve dosya eylemleri kullanılamıyor."
 
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Bu çalışma alanı sizin ajan hesabınızla çalışıyor. Yeniden oturum açın."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Bu çalışma alanı sizin ajan hesabınızla çalışıyor. Oturum açın, ardından devam edin."
+
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "Bu çalışma alanının dosyaları korunamadı, bu yüzden yeniden başlatılamaz."
 
@@ -23241,8 +23584,14 @@ msgstr "Kapsamlı akıl yürütme çabası"
 msgid "Thought for a few seconds"
 msgstr "Birkaç saniye düşündü"
 
+msgid "Thread"
+msgstr "Konu"
+
 msgid "Thread not found"
 msgstr "Konu bulunamadı"
+
+msgid "Threads"
+msgstr "Konular"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Üç adım · packages/ui ve apps/desktop dizinlerine dokunur"
@@ -23542,6 +23891,9 @@ msgstr "#bugs kanalına yazılan her hatayı düzeltmeyi dener."
 msgid "Trigger"
 msgstr "Tetikleyici"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "“{title}” tetikleyicisi: {text}"
+
 msgid "Trigger alert()"
 msgstr "alert() tetikle"
 
@@ -23559,9 +23911,6 @@ msgstr "Tetikleyiciler"
 
 msgid "Triggers require the Pro plan."
 msgstr "Tetikleyiciler Pro planı gerektirir."
-
-msgid "Triggers run on accounts you connect."
-msgstr "Tetikleyiciler, bağladığınız hesaplarla çalışır."
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "Rutin işler için doğru, çetrefilli yeniden düzenlemeler için henüz değil."
@@ -23912,6 +24261,10 @@ msgstr "Sırasız"
 msgid "Unranked until {0} days carry usage."
 msgstr "{0} gün kullanım birikene kadar sıralama dışısın."
 
+msgctxt "threads"
+msgid "unread"
+msgstr "okunmadı"
+
 msgid "Unresolve"
 msgstr "Çözümü geri al"
 
@@ -24118,6 +24471,9 @@ msgstr "Ortam güncelleniyor"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Görev güncelleniyor"
+
+msgid "Updating the workspace…"
+msgstr "Çalışma alanı güncelleniyor…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -24563,6 +24919,9 @@ msgstr "Sınırın sıfırlanmasını bekleyin veya hesap değiştirin"
 msgid "Wait for workspace setup before starting agents"
 msgstr "Ajanları başlatmadan önce çalışma alanı kurulumunu bekle"
 
+msgid "Wait until the chat has loaded."
+msgstr "Sohbetin yüklenmesini bekleyin."
+
 msgctxt "Paradev tool"
 msgid "Waited for agent"
 msgstr "Ajan beklendi"
@@ -24570,6 +24929,10 @@ msgstr "Ajan beklendi"
 msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "Terminal çıktısı beklendi"
+
+msgctxt "threads"
+msgid "Waiting"
+msgstr "Bekliyor"
 
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
@@ -24732,9 +25095,6 @@ msgstr "Web getirme"
 msgid "Web Search"
 msgstr "Web araması"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "Webhook tetikleyicisi bulunamadı"
 
@@ -24868,9 +25228,6 @@ msgstr "Ne yaptığı ve nasıl çalışmasını istediğiniz"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "Ne için olduğu ve nasıl çalışacağı. Her sohbette bunlara uyar."
 
-msgid "What it keeps"
-msgstr "Hatırladıkları"
-
 msgid "What our customers say"
 msgstr "Müşterilerimiz ne diyor?"
 
@@ -24885,6 +25242,9 @@ msgstr "Hangi sorunu çözmeye çalışıyorsunuz?"
 
 msgid "What shipped"
 msgstr "Yayınlananlar"
+
+msgid "What should {devName} do?"
+msgstr "{devName} ne yapsın?"
 
 msgid "What should run automatically?"
 msgstr "Ne otomatik çalışmalı?"
@@ -25252,6 +25612,12 @@ msgstr "Bir yanıt yazın"
 msgid "Write a reply…"
 msgstr "Bir yanıt yazın…"
 
+msgid "Write about this task"
+msgstr "Bu görev hakkında yazın"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "Bu görev hakkında yazın veya @{askedName} Dev'ine sorun"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "Herkesin sorduğu bölüm için belge yaz…"
 
@@ -25384,6 +25750,9 @@ msgstr "Çevrimdışısınız"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email} olarak oturum açtınız. Bu hesap, bu bağlantının ait olduğu kuruluşun üyesi değil."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Oturum açtınız, ancak çalışma alanı yeni oturumu almadı."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Başka üyeleri olan bir kuruluşun tek sahibisiniz. Önce sahipliği devredin veya kuruluşu silin."
 
@@ -25484,6 +25853,9 @@ msgstr "Entegrasyonları kullanmak için bir kuruluşun parçası olmanız gerek
 msgid "You should be a member of at least one team"
 msgstr "En az bir takımın üyesi olmalısınız"
 
+msgid "You started this thread"
+msgstr "Bu konuyu siz başlattınız"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25564,6 +25936,9 @@ msgstr "Hesabınız, bu bağlantının ait olduğu kuruluşun üyesi değil."
 msgid "Your accounts are in Settings → Agents"
 msgstr "Hesaplarınız Ayarlar → Ajanlar bölümünde"
 
+msgid "Your accounts it can use:"
+msgstr "Kullanabileceği hesaplarınız:"
+
 msgid "Your admin disabled this app. Ask them to enable it."
 msgstr "Yöneticiniz bu uygulamayı devre dışı bıraktı. Yeniden etkinleştirmesini isteyin."
 
@@ -25596,6 +25971,9 @@ msgstr "Sohbet geçmişiniz korunur. Yalnızca ajan yeniden başlar."
 
 msgid "Your cloud usage"
 msgstr "Bulut kullanımınız"
+
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Bulut çalışma alanlarınız her ajanı sizin hesabınızla çalıştırır. Masaüstü uygulamasında eklenen bir hesap burada listelenmez ve önce o kullanılır."
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Bulut çalışma alanlarınız artık bu host'a erişemeyecek."
@@ -25697,6 +26075,12 @@ msgstr "Çalışan uygulamanız, ajanlarınızın yönetebildiği bir tarayıcı
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Oturumunuz yenilenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
+msgid "Your sign-in is up to date."
+msgstr "Oturumunuz güncel."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Oturumunuz güncel. Kullanmak için devam edin."
+
 msgid "Your signed-in session"
 msgstr "Oturum açık durumdaki oturumunuz"
 
@@ -25711,6 +26095,9 @@ msgstr "Aboneliğiniz aktif. Yeni planınızın özellikleri kullanıma hazır."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Aboneliğiniz buna göre düzenlenecek."
+
+msgid "Your task goes to the main chat"
+msgstr "Göreviniz ana sohbete gidiyor"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "Ekip arkadaşlarınız ajanınızla doğrudan konuşabilir."
@@ -25745,6 +26132,12 @@ msgstr "Çalışma alanınız değişmedi. Birkaç dakika sonra yeniden taşıya
 
 msgid "Your workspaces"
 msgstr "Çalışma alanlarınız"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "Sizin, Eklentiler bölümünde yeniden bağlayın"
+
+msgid "Yours, for everyone here"
+msgstr "Sizin, buradaki herkes için"
 
 msgid "Zap"
 msgstr "Şimşek"

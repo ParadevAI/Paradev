@@ -3,7 +3,9 @@ import { forwardRef, type Ref, useImperativeHandle, useRef } from "react";
 import type {
 	ComposerAttachment,
 	ComposerBackdrop,
+	ComposerCloudSettings,
 	ComposerComponent,
+	ComposerEdit,
 	ComposerHandle,
 	ComposerMenuOption,
 	ComposerModeOption,
@@ -30,14 +32,17 @@ interface NativeComposerViewProps {
 	ref?: Ref<NativeComposerRef>;
 	placeholder?: string;
 	initialDraft?: string;
+	edit?: ComposerEdit | null;
 	backdrop?: ComposerBackdrop;
 	attachments?: ComposerAttachment[];
-	selectedModel?: ComposerMenuOption;
+	selectedModel?: ComposerMenuOption | null;
 	launchOptions?: ComposerMenuOption[];
 	modeOptions?: ComposerModeOption[];
 	selectedModeId?: string | null;
 	canStop?: boolean;
 	headerChips?: ComposerMenuOption[];
+	/** Null, never undefined, for the reason `quickKeysAction` has below. */
+	cloudSettings?: ComposerCloudSettings | null;
 	quickKeys?: ComposerQuickKey[];
 	sessionTabs?: ComposerSessionTab[];
 	sessionTabLabels?: ComposerSessionTabLabels;
@@ -49,6 +54,9 @@ interface NativeComposerViewProps {
 	compactEditor?: boolean;
 	isSending?: boolean;
 	onSubmit?: (event: { nativeEvent: { text: string } }) => void;
+	onEditChange?: (event: { nativeEvent: { id: string; text: string } }) => void;
+	onEditSubmit?: (event: { nativeEvent: { text: string } }) => void;
+	onEditCancel?: () => void;
 	onAttachmentsPress?: () => void;
 	onDictationError?: (event: { nativeEvent: { message: string } }) => void;
 	onModelPress?: () => void;
@@ -64,6 +72,7 @@ interface NativeComposerViewProps {
 	onNewSessionPress?: () => void;
 	onAllSessionsPress?: () => void;
 	onQuickKeysActionPress?: () => void;
+	onCloudSettingsPress?: () => void;
 	onHeightChange?: (event: { nativeEvent: { height: number } }) => void;
 	onPaste?: (event: { nativeEvent: { items: ComposerPastedItem[] } }) => void;
 	onDraftChange?: (event: { nativeEvent: { text: string } }) => void;
@@ -93,6 +102,7 @@ export const Composer: ComposerComponent = forwardRef<
 	{
 		placeholder = "",
 		initialDraft = "",
+		edit,
 		backdrop = "dim",
 		attachments,
 		selectedModel,
@@ -101,6 +111,7 @@ export const Composer: ComposerComponent = forwardRef<
 		selectedModeId,
 		canStop = false,
 		headerChips,
+		cloudSettings,
 		quickKeys,
 		sessionTabs,
 		sessionTabLabels,
@@ -111,6 +122,9 @@ export const Composer: ComposerComponent = forwardRef<
 		compactEditor = false,
 		isSending = false,
 		onSubmit,
+		onEditChange,
+		onEditSubmit,
+		onEditCancel,
 		onAttachmentsPress,
 		onDictationError,
 		onModelPress,
@@ -126,6 +140,7 @@ export const Composer: ComposerComponent = forwardRef<
 		onNewSessionPress,
 		onAllSessionsPress,
 		onQuickKeysActionPress,
+		onCloudSettingsPress,
 		onHeightChange,
 		onPaste,
 		onDraftChange,
@@ -149,20 +164,22 @@ export const Composer: ComposerComponent = forwardRef<
 			ref={nativeRef}
 			placeholder={placeholder}
 			initialDraft={initialDraft}
+			edit={edit ?? null}
 			backdrop={backdrop}
 			attachments={attachments}
-			selectedModel={selectedModel}
-			launchOptions={launchOptions}
+			selectedModel={selectedModel ?? null}
+			launchOptions={launchOptions ?? []}
 			modeOptions={modeOptions ?? []}
 			selectedModeId={selectedModeId ?? null}
 			canStop={canStop}
 			headerChips={headerChips}
+			cloudSettings={cloudSettings ?? null}
 			quickKeys={quickKeys}
 			sessionTabs={sessionTabs}
 			sessionTabLabels={sessionTabLabels}
-			// Null rather than undefined: React Native drops undefined props
-			// before they reach the view, so the native setter is never called
-			// and a chip that has gone away stays on screen.
+			// Null rather than undefined, as for `edit`: React Native drops
+			// undefined props before they reach the view, so the native setter is
+			// never called and a chip that has gone away stays on screen.
 			quickKeysAction={quickKeysAction ?? null}
 			slashCommands={slashCommands}
 			showAttachments={showAttachments}
@@ -170,6 +187,11 @@ export const Composer: ComposerComponent = forwardRef<
 			compactEditor={compactEditor}
 			isSending={isSending}
 			onSubmit={(event) => onSubmit?.(event.nativeEvent.text)}
+			onEditChange={(event) =>
+				onEditChange?.(event.nativeEvent.id, event.nativeEvent.text)
+			}
+			onEditSubmit={(event) => onEditSubmit?.(event.nativeEvent.text)}
+			onEditCancel={() => onEditCancel?.()}
 			onAttachmentsPress={onAttachmentsPress}
 			onDictationError={(event) =>
 				onDictationError?.(event.nativeEvent.message)
@@ -189,6 +211,7 @@ export const Composer: ComposerComponent = forwardRef<
 			onNewSessionPress={onNewSessionPress}
 			onAllSessionsPress={onAllSessionsPress}
 			onQuickKeysActionPress={onQuickKeysActionPress}
+			onCloudSettingsPress={onCloudSettingsPress}
 			onHeightChange={(event) => onHeightChange?.(event.nativeEvent.height)}
 			onPaste={(event) => onPaste?.(event.nativeEvent.items)}
 			onDraftChange={(event) => onDraftChange?.(event.nativeEvent.text)}

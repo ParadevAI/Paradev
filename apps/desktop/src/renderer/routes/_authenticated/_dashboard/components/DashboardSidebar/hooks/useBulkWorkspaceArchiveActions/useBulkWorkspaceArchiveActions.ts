@@ -7,13 +7,14 @@ export function useBulkWorkspaceArchiveActions(
 ) {
 	const { removeSelectedWorkspaces } = useDashboardSidebarSelection();
 
+	const owned = selectedWorkspaces.filter((workspace) => workspace.isMine);
 	const archiveSelection = () => {
-		const ids = selectedWorkspaces.map((workspace) => workspace.id);
+		const ids = owned.map((workspace) => workspace.id);
 		useArchiveWorkspaceIntent
 			.getState()
 			.request({ workspaceIds: ids, source: "bulk" });
 		removeSelectedWorkspaces(ids);
 	};
 
-	return { archivableCount: selectedWorkspaces.length, archiveSelection };
+	return { archivableCount: owned.length, archiveSelection };
 }

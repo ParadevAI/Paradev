@@ -17,6 +17,7 @@ const SF_SYMBOL: Record<ToolbarIconName, ToolbarIconSource> = {
 	fix: "wrench.and.screwdriver",
 	jumpToFile: "text.line.first.and.arrowtriangle.forward",
 	link: "link",
+	menu: "line.3.horizontal",
 	mic: "mic.fill",
 	micOff: "mic.slash.fill",
 	more: "ellipsis",

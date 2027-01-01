@@ -29,7 +29,7 @@ function createTestDb(): HostDb {
 	return db as unknown as HostDb;
 }
 
-function createHarness() {
+function createHarness(userId = "owner") {
 	const db = createTestDb();
 	db.insert(schema.projects)
 		.values({ id: PROJECT_ID, repoPath: "/tmp/repo", updatedAt: 1 })
@@ -38,6 +38,7 @@ function createHarness() {
 		.values({
 			id: WORKSPACE_ID,
 			projectId: PROJECT_ID,
+			createdByUserId: "owner",
 			worktreePath: "/tmp/repo-worktree",
 			branch: "feature",
 			name: "feature",
@@ -73,6 +74,7 @@ function createHarness() {
 		eventBus,
 		api,
 		isAuthenticated: true,
+		userId,
 		organizationId: "org-1",
 	} as unknown as HostServiceContext;
 
@@ -92,6 +94,30 @@ function readWorkspace(db: HostDb, id: string) {
 }
 
 describe("workspace.archive", () => {
+	it("does not infer ownership for an unstamped workspace", async () => {
+		const { caller, db } = createHarness();
+		db.update(schema.workspaces).set({ createdByUserId: null }).run();
+		await expect(
+			caller.archive({ workspaceId: WORKSPACE_ID, source: "sidebar" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+	});
+	it("rejects another user's archive, restore, and legacy delete", async () => {
+		const { caller, db, broadcasts } = createHarness("teammate");
+		await expect(
+			caller.archive({ workspaceId: WORKSPACE_ID, source: "sidebar" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		db.update(schema.workspaces)
+			.set({ archivedAt: 123, archiveReason: "user" })
+			.run();
+		await expect(
+			caller.unarchive({ workspaceId: WORKSPACE_ID, source: "deep-link" }),
+		).rejects.toMatchObject({ code: "FORBIDDEN" });
+		await expect(caller.delete({ id: WORKSPACE_ID })).rejects.toMatchObject({
+			code: "FORBIDDEN",
+		});
+		expect(readWorkspace(db, WORKSPACE_ID)?.archivedAt).toBe(123);
+		expect(broadcasts).toHaveLength(0);
+	});
 	it('stamps archivedAt with reason "user" and broadcasts one `updated` event carrying it', async () => {
 		const { caller, db, broadcasts } = createHarness();
 

@@ -60,7 +60,10 @@ export function withPinnedSection(
 ): HomeListItem[] {
 	if (pinned.rows.length === 0) return [...list];
 	const rest = list.map((item, index) =>
-		index === 0 && (item.kind === "placeLabel" || item.kind === "sectionLabel")
+		index === 0 &&
+		(item.kind === "placeLabel" ||
+			item.kind === "sectionLabel" ||
+			item.kind === "projectGroupHeader")
 			? { ...item, first: false }
 			: item,
 	);

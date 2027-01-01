@@ -156,14 +156,6 @@ msgstr "{0, plural, one {#條評論} other {#條評論}}"
 msgid "{0, plural, one {# Commit} other {# Commits}}"
 msgstr "{0, plural, one {#個提交} other {#個提交}}"
 
-#. placeholder {0}: counts.failed
-msgid "{0, plural, one {# could not finish.} other {# could not finish.}}"
-msgstr "{0, plural, other {# 個未能完成。}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {# event came in: {sources}.} other {# events came in: {sources}.}}"
-msgstr "{0, plural, other {收到 # 個事件：{sources}。}}"
-
 #. placeholder {0}: summary.updated
 msgid "{0, plural, one {# existing theme updated} other {# existing themes updated}}"
 msgstr "{0, plural, one {已更新#個現有主題} other {已更新#個現有主題}}"
@@ -176,6 +168,7 @@ msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#項失敗} other {#項失敗}}"
 
+#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#個檔案已更改} other {#個檔案已更改}}"
@@ -207,10 +200,6 @@ msgstr "{0, plural, other {# 個標籤}}"
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#項登入資訊} other {#項登入資訊}}"
-
-#. placeholder {0}: counts.skipped
-msgid "{0, plural, one {# needed nothing.} other {# needed nothing.}}"
-msgstr "{0, plural, other {# 個無需處理。}}"
 
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
@@ -280,10 +269,6 @@ msgstr "{0, plural, one {#個會話執行中} other {#個會話執行中}}"
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#項已跳過} other {#項已跳過}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# still running.} other {# still running.}}"
-msgstr "{0, plural, other {# 個仍在進行。}}"
-
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, other {# 個子代理程式}}"
@@ -339,10 +324,6 @@ msgstr "{0, plural, one {無法刪除#個工作區} other {無法刪除#個工�
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
 msgstr "{0, plural, one {正在建立#個工作區...} other {正在建立#個工作區...}}"
 
-#. placeholder {0}: pending?.expiredCount ?? 0
-msgid "{0, plural, one {Delete # archived workspace now?} other {Delete # archived workspaces now?}}"
-msgstr "{0, plural, one {現在刪除 # 個已歸檔的工作區？} other {現在刪除 # 個已歸檔的工作區？}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久刪除 # 個自動化？} other {永久刪除 # 個自動化？}}"
@@ -374,10 +355,6 @@ msgstr "{0, plural, one {差異已截斷 — 主機上還有#行} other {差異�
 #. placeholder {0}: failed.length
 msgid "{0, plural, one {Failed to close # port} other {Failed to close # ports}}"
 msgstr "{0, plural, one {關閉#個埠失敗} other {關閉#個埠失敗}}"
-
-#. placeholder {0}: counts.did
-msgid "{0, plural, one {Handled # on its own.} other {Handled # on its own.}}"
-msgstr "{0, plural, other {自行處理了 # 個。}}"
 
 #. placeholder {0}: pendingGroupDelete?.ids.length ?? 0
 msgid "{0, plural, one {Its # automation moves to No group. The automation itself is kept.} other {Its # automations move to No group. The automations themselves are kept.}}"
@@ -424,10 +401,6 @@ msgstr "{0, plural, one {執行#個工作區} other {執行#個工作區}}"
 #. placeholder {0}: lines.length - MAX_VISIBLE_LINES
 msgid "{0, plural, one {Show # more line} other {Show # more lines}}"
 msgstr "{0, plural, one {再顯示#行} other {再顯示#行}}"
-
-#. placeholder {0}: counts.total
-msgid "{0, plural, one {Show all # events} other {Show all # events}}"
-msgstr "{0, plural, other {顯示全部 # 個事件}}"
 
 #. placeholder {0}: move.chats.total - move.chats.ready
 msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
@@ -544,10 +517,6 @@ msgstr "{0} 不是已安裝 GitHub App 的存放庫"
 #. placeholder {0}: selected.name
 msgid "{0} is not running."
 msgstr "{0} 未執行。"
-
-#. placeholder {0}: host.name
-msgid "{0} is offline"
-msgstr "{0}已離線"
 
 #. placeholder {0}: activeOrganization.name
 msgid "{0} is on the Free plan. {appName} Mobile is available for organizations on Pro."
@@ -1021,6 +990,9 @@ msgstr "{count, plural, other {合併 # 個拉取請求?}}"
 msgid "{count, plural, one {Moved # automation to {group}} other {Moved # automations to {group}}}"
 msgstr "{count, plural, one {已將 # 個自動化移動到 {group}} other {已將 # 個自動化移動到 {group}}}"
 
+msgid "{count, plural, one {One of your archives on {device} has already reached this limit. Its folder may be deleted within minutes.} other {# of your archives on {device} have already reached this limit. Their folders may be deleted within minutes.}}"
+msgstr "{count, plural, other {你在{device}上已有 # 個封存項目達到此期限。相關資料夾可能會在幾分鐘內遭到刪除。}}"
+
 msgid "{count, plural, one {ran # command} other {ran # commands}}"
 msgstr "{count, plural, one {執行了 # 個命令} other {執行了 # 個命令}}"
 
@@ -1072,6 +1044,12 @@ msgstr "有 {count} 個變數無法儲存。請查看醒目標示的列"
 msgid "{count}/day"
 msgstr "{count}/天"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} 建立了此工作區，必須由其在「設定 → 代理程式」中登入。"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} 建立了此工作區，必須由其在「設定 → 代理程式」中登入。接著請回到這裡繼續。"
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 的抵扣額將用於後續帳單。"
 
@@ -1108,14 +1086,26 @@ msgstr "{dev} 正在工作…"
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
 
+msgid "{devName} added a trigger: {name}"
+msgstr "{devName} 新增了觸發器：{name}"
+
+msgid "{devName} changed a trigger: {name}"
+msgstr "{devName} 變更了觸發器：{name}"
+
+msgid "{devName} paused a trigger: {name}"
+msgstr "{devName} 暫停了觸發器：{name}"
+
+msgid "{devName} removed a trigger: {name}"
+msgstr "{devName} 移除了觸發器：{name}"
+
+msgid "{devName} resumed a trigger: {name}"
+msgstr "{devName} 繼續了觸發器：{name}"
+
 msgid "{devName} starts now and reminds you then"
 msgstr "{devName} 現在開始,並在那時提醒你"
 
 msgid "{devName} starts then"
 msgstr "{devName} 在那時開始"
-
-msgid "{devs, plural, one {# Dev} other {# Devs}}"
-msgstr "{devs, plural, other {# 個 Dev}}"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -1165,6 +1155,9 @@ msgstr "{gate} · {statusLabel}"
 
 msgid "{gate}: {statusLabel}"
 msgstr "{gate}：{statusLabel}"
+
+msgid "{handled, plural, one {# handled} other {# handled}}"
+msgstr "{handled, plural, other {# 個已處理}}"
 
 msgid "{hidden, plural, one {# hidden line} other {# hidden lines}}"
 msgstr "{hidden, plural, one {#行已隱藏} other {#行已隱藏}}"
@@ -1279,14 +1272,8 @@ msgstr "{minutes}分"
 msgid "{minutes}m {rest}s"
 msgstr "{minutes} 分 {rest} 秒"
 
-msgid "{more, plural, one {# more} other {# more}}"
-msgstr "{more, plural, other {另外 # 個}}"
-
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
-
-msgid "{n} from {from}"
-msgstr "來自 {from} 的 {n} 個"
 
 msgid "{name} accounts"
 msgstr "{name} 帳號"
@@ -1294,8 +1281,8 @@ msgstr "{name} 帳號"
 msgid "{name} asks"
 msgstr "{name} 請求確認"
 
-msgid "{name} belongs to the group and uses no one's plugins."
-msgstr "{name} 屬於群組，不使用任何人的外掛。"
+msgid "{name} belongs to the group. Turn on a plugin of yours, and everyone here can have {name} act as you there."
+msgstr "{name} 屬於群組。開啟你的一個外掛後，這裡的所有人都可以讓 {name} 在其中以你的身分操作。"
 
 msgid "{name} can't take messages now."
 msgstr "{name} 目前無法接收訊息。"
@@ -1351,6 +1338,9 @@ msgstr "{name} 正在工作"
 msgid "{name} plugin"
 msgstr "{name} 外掛程式"
 
+msgid "{name} started this thread"
+msgstr "{name} 開始了此討論串"
+
 msgid "{name} started working"
 msgstr "{name} 開始工作"
 
@@ -1402,9 +1392,6 @@ msgstr "{offline, plural, one {無法歸檔 # 個工作區：其主機離線。}
 msgid "{openCount} open"
 msgstr "{openCount}項已開啟"
 
-msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
-msgstr "{openTaskCount, plural, other {# 個任務}}"
-
 msgid "{openTasks, plural, one {# open} other {# open}}"
 msgstr "{openTasks, plural, other {# 項未完成}}"
 
@@ -1419,6 +1406,9 @@ msgstr "{othersCount, plural, one {此工作區中還有更改：# 個檔案} ot
 
 msgid "{own} of {total} calls"
 msgstr "{own} / {total} 次呼叫"
+
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, other {# 個頁面}}"
 
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身分讀取和變更你的 {pluginLabel} 帳戶中的資料，包括此頁面的未來版本。它可以把讀取的內容傳送到其他網站。只允許你信任的頁面。"
@@ -1451,14 +1441,17 @@ msgstr "{total}項檢查中有{pending}項執行中"
 msgid "{pending} of {total} checks running"
 msgstr "{total}項檢查中有{pending}項執行中"
 
-msgid "{people, plural, one {# person} other {# people}}"
-msgstr "{people, plural, other {# 人}}"
-
 msgid "{percent} used"
 msgstr "已使用 {percent}"
 
 msgid "{period} days"
 msgstr "{period} 天"
+
+msgid "{person}'s, for everyone here"
+msgstr "{person} 的，供這裡的所有人使用"
+
+msgid "{person}'s, they need to connect it again"
+msgstr "{person} 的，需要對方重新連接"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · 加入於{joined}"
@@ -1553,6 +1546,12 @@ msgstr "{restarted, plural, other {已重新啟動 # 個代理程式。}}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {已撤銷 # 個檔案的更改。}}"
 
+msgid "{running, plural, one {# event running} other {# events running}}"
+msgstr "{running, plural, other {# 個事件進行中}}"
+
+msgid "{running, plural, one {# thread running} other {# threads running}}"
+msgstr "{running, plural, other {# 個討論串進行中}}"
+
 msgid "{runningCount, plural, one {Restart # running agent} other {Restart # running agents}}"
 msgstr "{runningCount, plural, other {重新啟動 # 個執行中的代理程式}}"
 
@@ -1629,14 +1628,29 @@ msgstr "{threshold, plural, other {已合併 # 個智慧代理 PR}}"
 msgid "{title} (copy)"
 msgstr "{title}（副本）"
 
-msgid "{toldCount, plural, one {Told you about #: {toldTitles}.} other {Told you about #: {toldTitles}.}}"
-msgstr "{toldCount, plural, other {已告知你 # 個：{toldTitles}。}}"
+msgid "{title} keeps its memory and rules, and starts with a clean conversation. It can work here while other threads run."
+msgstr "{title} 會保留記憶和規則，並從全新的對話開始。其他討論串進行時，它也可以在這裡工作。"
+
+msgid "{title}, needs you"
+msgstr "{title}，需要你處理"
+
+msgid "{title}, running"
+msgstr "{title}，執行中"
+
+msgid "{title}, unread"
+msgstr "{title}，未讀"
+
+msgid "{title}, waiting"
+msgstr "{title}，等待中"
 
 msgid "{toolName} interrupted"
 msgstr "{toolName}已中斷"
 
 msgid "{tools} aren't set up yet. You can set them up later in Settings."
 msgstr "{tools} 尚未設定。你可以稍後在設定中設定。"
+
+msgid "{total, plural, one {# event} other {# events}}"
+msgstr "{total, plural, other {# 個事件}}"
 
 msgid "{total, plural, one {The check passed} other {All # checks passed}}"
 msgstr "{total, plural, one {#項檢查全部通過} other {#項檢查全部通過}}"
@@ -1686,11 +1700,17 @@ msgstr "已使用 {used}／{held}"
 msgid "{used} used of {held} ({over} overage)"
 msgstr "已使用 {used}／{held}（超額 {over}）"
 
+msgid "{values}, changed"
+msgstr "{values}，已變更"
+
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
 
 msgid "{vendor} is limiting downloads right now. Wait a minute and try again."
 msgstr "{vendor} 目前正在限制下載。請稍候片刻再試一次。"
+
+msgid "{waiting, plural, one {# waiting} other {# waiting}}"
+msgstr "{waiting, plural, other {# 個等待中}}"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
@@ -1701,6 +1721,9 @@ msgstr "{windowLabel} 額度：已使用 {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{working, plural, one {# running} other {# running}}"
+msgstr "{working, plural, other {# 個進行中}}"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}：主機不可用"
@@ -1979,6 +2002,12 @@ msgstr "聊天進行中無法切換到其他提供者。請開始新的 {label} 
 msgid "A chat interface for Claude Code, Codex, OpenCode, and Pi. Picks up your Claude Code sessions."
 msgstr "適用於 Claude Code、Codex、OpenCode 和 Pi 的聊天介面。可接續你的 Claude Code 工作階段。"
 
+msgid "A chat is moving to another workspace…"
+msgstr "正在將一個聊天移動到其他工作區…"
+
+msgid "A chat moved to another workspace"
+msgstr "一個聊天已移動到其他工作區"
+
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "雲端自動化需要一個環境或一個雲端工作區"
 
@@ -2093,6 +2122,12 @@ msgstr "任務鍵為 1 到 5 個字母或數字，且以字母開頭。"
 
 msgid "a teammate"
 msgstr "某位隊友"
+
+msgid "A trigger started this thread"
+msgstr "此討論串由觸發器開始"
+
+msgid "A trigger's event can start {devName} too, and it then also acts as you."
+msgstr "觸發器的事件也可以啟動 {devName}，屆時它同樣會以你的身分操作。"
 
 msgid "A unique identifier for your organization (auto-generated from name)"
 msgstr "組織的唯一識別符號（根據名稱自動生成）"
@@ -2404,9 +2439,6 @@ msgstr "依名稱或電子郵件新增人員或團隊"
 msgid "Add photos or files"
 msgstr "新增照片或檔案"
 
-msgid "Add plugins"
-msgstr "新增外掛"
-
 msgid "Add port"
 msgstr "新增埠"
 
@@ -2480,8 +2512,14 @@ msgstr "新增到詞典"
 msgid "Add to favorites"
 msgstr "加入最愛"
 
+msgid "Add to group"
+msgstr "新增至群組"
+
 msgid "Add to merge queue"
 msgstr "加入合併佇列"
+
+msgid "Add to new group"
+msgstr "新增至新群組"
 
 msgid "Add to project"
 msgstr "新增至專案"
@@ -2537,9 +2575,6 @@ msgstr "已向{where}新增1個檔案"
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "僅在帶提示詞啟動時新增，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
 
-msgid "Added the trigger “{name}”"
-msgstr "新增了觸發器「{name}」"
-
 msgid "Added to agent input"
 msgstr "已加入代理程式輸入框"
 
@@ -2588,6 +2623,9 @@ msgstr "1 天後"
 msgid "After 1 hour"
 msgstr "1 小時後"
 
+msgid "After 1 minute"
+msgstr "1 分鐘後"
+
 msgid "After 3 days"
 msgstr "3 天後"
 
@@ -2605,6 +2643,9 @@ msgstr "對比main"
 
 msgid "Agent"
 msgstr "代理程式"
+
+msgid "Agent accounts"
+msgstr "代理程式帳號"
 
 msgid "Agent Configs"
 msgstr "代理程式配置"
@@ -2653,6 +2694,9 @@ msgstr "代理程式設定"
 
 msgid "Agent settings"
 msgstr "代理程式設定"
+
+msgid "Agent unavailable"
+msgstr "代理程式無法使用"
 
 msgid "Agent usage"
 msgstr "代理程式用量"
@@ -2711,6 +2755,9 @@ msgstr "同時執行的代理程式數"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "代理程式只會看到預留位置。Paradev 會把你的登入憑證加到外送請求中。"
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "執行中的代理程式會繼續使用啟動時的登入。重新啟動工作區以使用新的登入。"
 
 msgid "Agents that run while you're away"
 msgstr "你離開時也在執行的代理程式"
@@ -3319,6 +3366,9 @@ msgstr "適用於頁面選單，以及終端機、聊天和其他頁面中的頁
 msgid "Applies to URLs in terminals, chat messages, and task browsers."
 msgstr "適用於終端、聊天訊息和任務瀏覽器中的URL。"
 
+msgid "Applies to your existing and future archives on {selectedHostName}. Time starts when you archive a workspace."
+msgstr "適用於你在{selectedHostName}上現有和未來的封存項目。時間從封存工作區時開始計算。"
+
 msgid "Apply"
 msgstr "應用"
 
@@ -3515,6 +3565,9 @@ msgstr "就這幾行向AI提問…"
 
 msgid "Ask the AI…"
 msgstr "問問AI…"
+
+msgid "Ask the owner to archive this workspace."
+msgstr "請擁有者封存此工作區。"
 
 msgid "Ask the workspace owner to manage this connection."
 msgstr "請洽工作區擁有者管理此連線。"
@@ -3734,8 +3787,14 @@ msgstr "自動化任務"
 msgid "Automate workspace setup for {projectName}"
 msgstr "為{projectName}自動化工作區初始化"
 
+msgid "Automatic deletion skipped"
+msgstr "已略過自動刪除"
+
 msgid "Automatic installation requires macOS."
 msgstr "自動安裝需要 macOS。"
+
+msgid "Automatically delete my archives"
+msgstr "自動刪除我的封存項目"
 
 msgid "Automation"
 msgstr "自動化"
@@ -3876,9 +3935,6 @@ msgstr "返回頁面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
-msgid "Back to triggers"
-msgstr "返回觸發器"
-
 msgid "Backed by"
 msgstr "投資方"
 
@@ -3908,6 +3964,9 @@ msgstr "把chip樣式內建到tooltip.tsx"
 
 msgid "Bar"
 msgstr "豎線"
+
+msgid "Base branch"
+msgstr "基礎分支"
 
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "此主機上新建worktree工作區的基準目錄。"
@@ -3971,6 +4030,9 @@ msgstr "帳單問題？"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "帳單拒絕啟動雲端工作區：方案不包含雲端工作區，或組織已用完本週期的全部雲端用量。請查看設定的帳單，或在裝置上執行此自動化。"
+
+msgid "Billing restriction"
+msgstr "計費限制"
 
 msgid "Binary"
 msgstr "二進位"
@@ -4389,8 +4451,14 @@ msgstr "能把整個應用的tooltip樣式統一一下嗎？"
 msgid "can’t check"
 msgstr "無法檢查"
 
+msgid "Can’t check"
+msgstr "無法檢查"
+
 msgid "Can’t check {hostName}"
 msgstr "無法檢查{hostName}"
+
+msgid "Can’t check this workspace’s host"
+msgstr "無法檢查此工作區的主機"
 
 msgid "Can't collapse the current workspace's section"
 msgstr "無法收合目前工作區所在的分組"
@@ -4430,6 +4498,9 @@ msgstr "取消"
 
 msgid "Cancel download"
 msgstr "取消下載"
+
+msgid "Cancel edit"
+msgstr "取消編輯"
 
 msgid "Cancel edits"
 msgstr "取消編輯"
@@ -4529,6 +4600,12 @@ msgstr "證書錯誤"
 msgid "Chain of Thought"
 msgstr "思維鏈"
 
+msgid "Change account"
+msgstr "變更帳號"
+
+msgid "Change automatic deletion to {duration}?"
+msgstr "將自動刪除時間改為{duration}後嗎？"
+
 msgid "Change avatar"
 msgstr "更換頭像"
 
@@ -4604,9 +4681,6 @@ msgctxt "Paradev tool"
 msgid "Changed environment config"
 msgstr "已變更環境設定"
 
-msgid "Changed the trigger “{name}”"
-msgstr "變更了觸發器「{name}」"
-
 msgid "Changelog"
 msgstr "更新日誌"
 
@@ -4632,9 +4706,6 @@ msgctxt "Paradev tool"
 msgid "Changing environment config"
 msgstr "正在變更環境設定"
 
-msgid "Changing this setting also affects existing archives. “Immediately” gives you 1 minute to undo. Deletion keeps the branch and saves uncommitted changes."
-msgstr "變更此設定也會影響已封存的工作區。選擇「立即」後，你仍有 1 分鐘可以復原。刪除時會保留分支並儲存未提交的變更。"
-
 msgid "Changing to {label}…"
 msgstr "正在變更為 {label}…"
 
@@ -4655,9 +4726,6 @@ msgstr "聊天（{unreadChats} 則未讀）"
 
 msgid "Chat closed"
 msgstr "聊天已關閉"
-
-msgid "Chat details"
-msgstr "聊天詳細資訊"
 
 msgid "Chat history"
 msgstr "聊天記錄"
@@ -4954,6 +5022,12 @@ msgstr "Claude已在工作區component-showcase中執行。"
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
 
+msgid "Cleanup failed"
+msgstr "清理失敗"
+
+msgid "Cleanup pending"
+msgstr "等待清理"
+
 msgid "Clear"
 msgstr "透明"
 
@@ -4994,6 +5068,9 @@ msgstr "清空列表"
 
 msgid "Clear notice preview"
 msgstr "清除通知預覽"
+
+msgid "Clear queued messages?"
+msgstr "清除佇列中的訊息？"
 
 msgid "Clear search"
 msgstr "清除搜尋"
@@ -5290,14 +5367,29 @@ msgstr "您的方案不包含雲端環境。"
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先連結這些;只需操作一次。"
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "雲端環境會從 GitHub 檢出你的儲存庫。請先安裝 Paradev GitHub App；只需操作一次。"
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "每席位每月雲端 GB 小時"
 
 msgid "Cloud is already set up."
 msgstr "雲端已設定完成。"
 
+msgid "Cloud not ready"
+msgstr "雲端尚未就緒"
+
 msgid "Cloud sandboxes"
 msgstr "雲端沙箱"
+
+msgid "Cloud settings"
+msgstr "雲端設定"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "雲端設定：分支 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "雲端設定：分支 {branch}，規格 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "雲端設定尚未完成，因此未傳送你的提示詞。提示詞仍在輸入框中。"
@@ -5356,6 +5448,9 @@ msgstr "{account} 尚未啟用雲端工作區。雲端工作區包含在所有�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "您的方案不包含雲端工作區。"
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "雲端工作區將無法再使用它執行 {agentLabel}。"
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "在額度於 {date} 重設或你購買額度之前，雲端工作區無法啟動。"
@@ -6339,6 +6434,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check who has access"
+msgstr "無法檢查誰有存取權限"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
@@ -6350,6 +6448,9 @@ msgstr "無法關閉會話"
 
 msgid "Could not connect {plugin}. Try again."
 msgstr "無法連線 {plugin}。請重試。"
+
+msgid "Could not connect GitHub"
+msgstr "無法連接 GitHub"
 
 msgid "Could not copy the link"
 msgstr "無法複製連結"
@@ -6383,6 +6484,9 @@ msgstr "無法刪除這個頁面"
 
 msgid "Could not disable plugin"
 msgstr "無法停用外掛"
+
+msgid "Could not disconnect GitHub"
+msgstr "無法斷開 GitHub 連線"
 
 msgid "Could not download {names}."
 msgstr "無法下載 {names}。"
@@ -6418,6 +6522,12 @@ msgstr "無法載入 API 金鑰。"
 msgid "Could not load billing."
 msgstr "無法載入帳單。"
 
+msgid "Could not load branches"
+msgstr "無法載入分支"
+
+msgid "Could not load chats from {failedAgents}."
+msgstr "無法載入 {failedAgents} 的聊天。"
+
 msgid "Could not load environments"
 msgstr "無法載入環境"
 
@@ -6429,6 +6539,9 @@ msgstr "無法載入圖片"
 
 msgid "Could not load invitations."
 msgstr "無法載入邀請。"
+
+msgid "Could not load machine sizes"
+msgstr "無法載入機器規格"
 
 msgid "Could not load members."
 msgstr "無法載入成員。"
@@ -6445,11 +6558,26 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
 
+msgid "Could not load projects"
+msgstr "無法載入專案"
+
+msgid "Could not load repositories from GitHub."
+msgstr "無法從 GitHub 載入儲存庫。"
+
 msgid "Could not load repositories."
 msgstr "無法載入儲存庫。"
 
 msgid "Could not load teams."
 msgstr "無法載入團隊。"
+
+msgid "Could not load the changes."
+msgstr "無法載入變更。"
+
+msgid "Could not load the pull requests."
+msgstr "無法載入拉取請求。"
+
+msgid "Could not load the sessions"
+msgstr "無法載入會話"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
@@ -6459,6 +6587,9 @@ msgstr "無法載入這個檔案。"
 
 msgid "Could not load this pull request."
 msgstr "無法載入此拉取請求。"
+
+msgid "Could not load workspaces"
+msgstr "無法載入工作區"
 
 msgid "Could not load your agent accounts."
 msgstr "無法載入你的代理程式帳號。"
@@ -6511,8 +6642,8 @@ msgstr "無法連線主機以開始更新。請確認主機在線上後重試。
 msgid "Could not reach the provider. Try again."
 msgstr "無法連線到提供商，請重試。"
 
-msgid "Could not reach the server."
-msgstr "無法連線到伺服器。"
+msgid "Could not reach the server. Check your connection."
+msgstr "無法連線到伺服器。請檢查網路連線。"
 
 msgid "Could not reach the workspace host"
 msgstr "無法連線到工作區主機"
@@ -6541,6 +6672,9 @@ msgstr "無法記錄雲端工作區"
 msgid "Could not record environment"
 msgstr "無法儲存環境"
 
+msgid "Could not refresh this pull request."
+msgstr "無法重新整理此拉取請求。"
+
 msgid "Could not reinstall {name}"
 msgstr "無法重新安裝 {name}"
 
@@ -6552,6 +6686,9 @@ msgstr "無法移除存取權限"
 
 msgid "Could not remove repository"
 msgstr "無法移除儲存庫"
+
+msgid "Could not remove the account"
+msgstr "無法移除帳號"
 
 msgid "Could not rename the session"
 msgstr "無法重新命名會話"
@@ -6686,12 +6823,18 @@ msgstr "無法分叉對話"
 msgid "Couldn't cancel the move"
 msgstr "無法取消移動"
 
+msgid "Couldn't change machine size"
+msgstr "無法變更機器規格"
+
 msgid "Couldn't change the group color"
 msgstr "無法變更群組顏色"
 
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't change the machine size: {0}"
 msgstr "無法變更機器規格：{0}"
+
+msgid "Couldn't change the plugin"
+msgstr "無法變更外掛"
 
 msgid "Couldn't change the trigger"
 msgstr "無法變更觸發器"
@@ -6821,6 +6964,9 @@ msgstr "無法載入環境。重試"
 msgid "Couldn't load it. Check your connection and try again."
 msgstr "無法載入。請檢查網路連線後再試一次。"
 
+msgid "Couldn't load more threads."
+msgstr "無法載入更多討論串。"
+
 msgid "Couldn't load pages"
 msgstr "無法載入頁面"
 
@@ -6830,11 +6976,23 @@ msgstr "無法載入審查評論"
 msgid "Couldn't load runs"
 msgstr "無法載入執行紀錄"
 
+msgid "Couldn't load the conversation."
+msgstr "無法載入對話。"
+
 msgid "Couldn't load the Devs."
 msgstr "無法載入 Dev。"
 
 msgid "Couldn't load the events."
 msgstr "無法載入事件。"
+
+msgid "Couldn't load the instructions."
+msgstr "無法載入指示。"
+
+msgid "Couldn't load the plugins."
+msgstr "無法載入外掛。"
+
+msgid "Couldn't load the thread."
+msgstr "無法載入討論串。"
 
 msgid "Couldn't load the triggers."
 msgstr "無法載入觸發器。"
@@ -6914,6 +7072,9 @@ msgstr "無法釋出回覆"
 msgid "Couldn’t publish leaderboard usage. We’ll retry automatically."
 msgstr "無法將用量發佈至排行榜。系統會自動重試。"
 
+msgid "Couldn't put workspace to sleep"
+msgstr "無法讓工作區休眠"
+
 msgid "Couldn't reach {vendor}. Check your internet connection and try again."
 msgstr "無法連線到 {vendor}。請檢查網路連線後再試一次。"
 
@@ -6961,6 +7122,9 @@ msgstr "無法重啟主機服務"
 #. placeholder {0}: errorMessage(error)
 msgid "Couldn't restart the workspace: {0}"
 msgstr "無法重新啟動工作區：{0}"
+
+msgid "Couldn't restart workspace"
+msgstr "無法重新啟動工作區"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "無法還原「{projectName}」"
@@ -7709,12 +7873,6 @@ msgstr "仍然刪除"
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然刪除」將完全跳過清理指令碼。"
 
-msgid "Delete archived workspaces"
-msgstr "刪除已封存的工作區"
-
-msgid "Delete archived workspaces on this device"
-msgstr "刪除此裝置上已歸檔的工作區"
-
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
 msgstr "刪除命令{0}"
@@ -7749,6 +7907,9 @@ msgstr "刪除圖片"
 
 msgid "Delete message"
 msgstr "刪除訊息"
+
+msgid "Delete mine…"
+msgstr "刪除我的工作區…"
 
 msgid "Delete organization"
 msgstr "刪除組織"
@@ -8066,6 +8227,12 @@ msgstr "開發者"
 msgid "Development build"
 msgstr "開發版本"
 
+msgid "Device offline"
+msgstr "裝置離線"
+
+msgid "Device timeout"
+msgstr "裝置回應逾時"
+
 msgid "Device: {selectedLabel}"
 msgstr "裝置：{selectedLabel}"
 
@@ -8369,11 +8536,19 @@ msgstr "已完成"
 msgid "Done"
 msgstr "完成"
 
+msgctxt "events"
+msgid "Done"
+msgstr "已完成"
+
 msgctxt "subagent status"
 msgid "Done"
 msgstr "已完成"
 
 msgctxt "task status"
+msgid "Done"
+msgstr "已完成"
+
+msgctxt "threads"
 msgid "Done"
 msgstr "已完成"
 
@@ -8903,6 +9078,9 @@ msgstr "找不到環境"
 msgid "Environment setup, flaky tests, and credential plumbing, the boring failure modes that killed unattended runs in 2025, are mostly engineered away rather than modeled away."
 msgstr "環境搭建、不穩定的測試、憑證串聯，這些在2025年讓無人值守執行折戟的無聊失敗模式，大多是被工程手段消除的，而不是被模型消除的。"
 
+msgid "Environment unavailable"
+msgstr "環境無法使用"
+
 msgid "Environment Variables"
 msgstr "環境變數"
 
@@ -8936,11 +9114,8 @@ msgstr "事件記錄"
 msgid "Event triggered"
 msgstr "事件觸發"
 
-msgid "Events go to {onlyDevName}. It messages you only when someone's needed."
-msgstr "事件會傳送給 {onlyDevName}。只有需要有人處理時，它才會傳訊息給你。"
-
-msgid "Events go to the Dev that owns the trigger."
-msgstr "事件會傳送給觸發器所屬的 Dev。"
+msgid "Events"
+msgstr "事件"
 
 msgid "Every {day}"
 msgstr "每{day}"
@@ -8996,6 +9171,15 @@ msgstr "所有人"
 msgid "Everyone argues about whether this generalizes. That argument is the sign the level was reached."
 msgstr "所有人都在爭論這能否推廣。這場爭論本身就說明這一級別已經達到了。"
 
+msgid "Everyone in the group sees this thread. Mention a Dev to ask it. It can work here while other threads run."
+msgstr "群組中的所有人都能看到此討論串。提及 Dev 即可向它提問。其他討論串進行時，它也可以在這裡工作。"
+
+msgid "Everyone in this group can then have {devName} act as you in {appName}: read what you can see there and make changes in your name. You or the group's owner can turn it off here."
+msgstr "開啟後，此群組中的所有人都可以讓 {devName} 在 {appName} 中以你的身分操作：讀取你能看到的內容，並以你的名義進行變更。你或群組擁有者可以在這裡關閉。"
+
+msgid "Everyone in this group can then have {devName} act as you in Paradev: on your computers, in your projects and on your bill. You or the group's owner can turn it off here."
+msgstr "開啟後，此群組中的所有人都可以讓 {devName} 在 Paradev 中以你的身分操作：使用你的電腦和專案，費用由你承擔。你或群組擁有者可以在這裡關閉。"
+
 msgid "Everyone in this organization uses this account."
 msgstr "此組織中的所有人都使用此帳號。"
 
@@ -9034,6 +9218,9 @@ msgstr "Ultra 的全部功能，再加上客製雲端 GB 小時、SSO 與 SAML�
 
 msgid "Everything moved."
 msgstr "已全部移動。"
+
+msgid "Everything running in it stops. Files and uncommitted changes are kept. It wakes when you open it."
+msgstr "其中執行的所有內容都會停止。檔案和未提交的變更會保留。開啟工作區時會將其喚醒。"
 
 msgid "Everything we built on top of the primitives — Paradev originals, the"
 msgstr "我們在基礎元件之上構建的一切——Paradev原創元件、面向代理程式介面的"
@@ -10017,6 +10204,9 @@ msgstr "資料夾連結"
 msgid "Folder view"
 msgstr "資料夾檢視"
 
+msgid "Folders can't be opened here."
+msgstr "無法在此處開啟資料夾。"
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫根目錄。根目錄下的檔案始終包含在內。留空則檢出全部。"
 
@@ -10219,6 +10409,9 @@ msgstr "常見<0/>問題"
 msgid "From"
 msgstr "從"
 
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "從 {baseBranch} 開始：你想做什麼？"
+
 msgid "from {parentName}"
 msgstr "來自 {parentName}"
 
@@ -10405,11 +10598,17 @@ msgstr "Git與worktree"
 msgid "Git author name"
 msgstr "Git作者名"
 
+msgid "Git branches are kept. Files ignored by Git will be lost."
+msgstr "Git 分支會保留。Git 忽略的檔案將會遺失。"
+
 msgid "Git can't run in this location. Choose a different location and try again."
 msgstr "Git 無法在此位置執行。請選擇其他位置後再試一次。"
 
 msgid "Git can't run until you accept the Xcode license. Run sudo xcodebuild -license in Terminal, then try again."
 msgstr "接受 Xcode 授權合約後才能執行 Git。請在終端機中執行 sudo xcodebuild -license，然後再試一次。"
+
+msgid "Git can’t save a nested repository or submodule with the rest of this workspace."
+msgstr "Git 無法將巢狀儲存庫或子模組與此工作區的其他內容一起儲存。"
 
 msgid "Git isn't installed on this Mac yet. Install Apple's Command Line Tools, then try again."
 msgstr "此 Mac 尚未安裝 Git。請安裝 Apple 的 Command Line Tools，然後再試一次。"
@@ -10748,9 +10947,6 @@ msgstr "隱藏詳情"
 
 msgid "Hide emails"
 msgstr "隱藏電子郵件"
-
-msgid "Hide events"
-msgstr "隱藏事件"
 
 msgid "Hide file tree"
 msgstr "隱藏檔案樹"
@@ -11117,10 +11313,6 @@ msgstr "{0}的圖片預覽。用加號和減號縮放，用方向鍵平移，按
 
 msgid "Images"
 msgstr "圖片"
-
-msgctxt "Delete archived workspaces"
-msgid "Immediately"
-msgstr "立即"
 
 msgid "Impersonates someone"
 msgstr "冒充他人"
@@ -12216,6 +12408,9 @@ msgstr "不到一分鐘前"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "允許代理程式使用你的 {browserName} 登入資訊嗎？"
 
+msgid "Let everyone here use your {appName}?"
+msgstr "允許這裡的所有人使用你的 {appName}？"
+
 msgid "Let it act in Paradev as you"
 msgstr "允許它以你的身分在 Paradev 中操作"
 
@@ -12603,9 +12798,6 @@ msgstr "載入代理程式設定"
 msgid "Load diff"
 msgstr "載入差異"
 
-msgid "Load earlier messages"
-msgstr "載入更早的訊息"
-
 msgid "Load more"
 msgstr "載入更多"
 
@@ -12699,6 +12891,9 @@ msgstr "正在載入評審..."
 msgid "Loading terminal scripts..."
 msgstr "正在載入終端指令碼..."
 
+msgid "Loading the conversation"
+msgstr "正在載入對話"
+
 msgid "Loading usage history…"
 msgstr "正在載入用量歷史…"
 
@@ -12720,6 +12915,9 @@ msgstr "本機帳戶僅在此主機上可用。雲端工作區請使用「託管
 
 msgid "Local and cloud"
 msgstr "本機與雲端"
+
+msgid "Local commits"
+msgstr "本機提交"
 
 msgid "Local Device"
 msgstr "本地裝置"
@@ -12822,6 +13020,9 @@ msgstr "低"
 msgid "Low severity"
 msgstr "低嚴重性"
 
+msgid "Machine"
+msgstr "機器"
+
 msgid "Machine resources"
 msgstr "機器資源"
 
@@ -12891,9 +13092,6 @@ msgstr "在 設定 → 代理程式 中管理帳號"
 msgid "Manage accounts…"
 msgstr "管理帳號…"
 
-msgid "Manage connected accounts"
-msgstr "管理已連接帳號"
-
 msgid "Manage environment"
 msgstr "管理環境"
 
@@ -12945,8 +13143,14 @@ msgstr "Orca 中的受管理代理程式帳號。請重新登入每個代理程�
 msgid "Manual"
 msgstr "手動"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "手動模式已開啟。在此登入會在所有雲端工作區中取代手動模式。"
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "手動模式已開啟。請用你的腳本為它登入，然後繼續。"
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "手動模式已開啟。請用你的腳本為它登入。"
 
 msgid "Manual order"
 msgstr "手動排序"
@@ -13177,6 +13381,12 @@ msgstr "正在合併…"
 msgid "Mesh Gradient"
 msgstr "網格漸變"
 
+msgid "Message {devName} about this task"
+msgstr "就此任務傳訊息給 {devName}"
+
+msgid "Message {devName} in this thread"
+msgstr "在此討論串中傳訊息給 {devName}"
+
 msgid "Message {name}…"
 msgstr "傳訊息給 {name}…"
 
@@ -13194,6 +13404,12 @@ msgstr "頻道中的訊息"
 
 msgid "Message not found"
 msgstr "找不到訊息"
+
+msgid "Message this thread"
+msgstr "在此討論串中傳訊息"
+
+msgid "Message this thread, or ask @{askedName}"
+msgstr "在此討論串中傳訊息，或詢問 @{askedName}"
 
 msgid "Message..."
 msgstr "訊息..."
@@ -13461,6 +13677,9 @@ msgstr "移至"
 msgid "Move to {companyName} in minutes."
 msgstr "幾分鐘即可遷移到 {companyName}。"
 
+msgid "Move to another machine"
+msgstr "移至其他機器"
+
 msgid "Move to background"
 msgstr "移到背景"
 
@@ -13503,6 +13722,10 @@ msgstr "已移回「待辦」"
 msgid "Moving {name} to {destination}"
 msgstr "正在將 {name} 移至{destination}"
 
+msgctxt "Paradev tool"
+msgid "Moving chat session"
+msgstr "正在移動聊天會話"
+
 msgid "Moving its terminals…"
 msgstr "正在移動其終端機…"
 
@@ -13511,6 +13734,10 @@ msgstr "正在將此聊天移到這裡"
 
 msgid "Moving this workspace…"
 msgstr "正在移動此工作區…"
+
+msgctxt "Paradev tool"
+msgid "Moving workspace"
+msgstr "正在移動工作區"
 
 msgid "Multi-select"
 msgstr "多選"
@@ -13644,12 +13871,22 @@ msgstr "需要更新"
 msgid "Needs update"
 msgstr "需要更新"
 
+msgctxt "threads"
+msgid "needs you"
+msgstr "需要你處理"
+
+msgid "Needs you"
+msgstr "需要你處理"
+
 msgctxt "agent status"
 msgid "Needs you"
 msgstr "需要你"
 
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
+
+msgid "Nested repository"
+msgstr "巢狀儲存庫"
 
 msgid "Network"
 msgstr "網路"
@@ -13737,9 +13974,6 @@ msgstr "新建資料夾..."
 msgid "New group"
 msgstr "新建群組"
 
-msgid "New group from workspace"
-msgstr "以此工作區新建群組"
-
 msgid "New group name…"
 msgstr "新群組名稱…"
 
@@ -13805,6 +14039,15 @@ msgstr "新建終端"
 
 msgid "New Terminal"
 msgstr "新建終端"
+
+msgid "New thread"
+msgstr "新討論串"
+
+msgid "New thread in {title}"
+msgstr "{title} 中的新討論串"
+
+msgid "New thread with {title}"
+msgstr "與 {title} 的新討論串"
 
 msgid "New view"
 msgstr "新增檢視"
@@ -14111,9 +14354,6 @@ msgstr "未找到表情"
 msgid "No environment variables yet"
 msgstr "尚無環境變數"
 
-msgid "No environments available"
-msgstr "沒有可用的環境"
-
 msgid "No environments found."
 msgstr "找不到環境。"
 
@@ -14185,6 +14425,9 @@ msgstr "沒有符合的圖示。"
 
 msgid "No installed agent can be opened as a chat"
 msgstr "沒有已安裝的代理程式可以聊天形式開啟"
+
+msgid "No instructions"
+msgstr "未設定指示"
 
 msgid "No Internet Connection"
 msgstr "無網路連線"
@@ -14538,6 +14781,9 @@ msgstr "未找到主題。"
 msgid "No themes were imported"
 msgstr "沒有匯入任何主題"
 
+msgid "No threads yet."
+msgstr "還沒有討論串。"
+
 msgid "No token found. Try again."
 msgstr "找不到權杖。請再試一次。"
 
@@ -14628,14 +14874,8 @@ msgstr "沒有人因此改變審查方式。"
 msgid "None"
 msgstr "無"
 
-msgid "None active"
-msgstr "沒有啟用的"
-
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
-
-msgid "None yet"
-msgstr "尚無"
 
 msgid "None. This is the floor."
 msgstr "沒有。這是起點。"
@@ -14795,8 +15035,8 @@ msgstr "這裡沒有內容。"
 msgid "Nothing installed yet. Start the agent later or write the install script."
 msgstr "尚未安裝任何內容。稍後啟動代理程式，或撰寫安裝指令碼。"
 
-msgid "Nothing is running. Archive it and create a new one."
-msgstr "沒有任何東西在執行。封存它，再建一個。"
+msgid "Nothing is running. Try again, or archive it."
+msgstr "目前沒有任何內容在執行。請再試一次，或將其封存。"
 
 msgid "Nothing lives at {pathname}."
 msgstr "{pathname}下沒有任何內容。"
@@ -14806,9 +15046,6 @@ msgstr "無需處理"
 
 msgid "Nothing needs a retry"
 msgstr "沒有需要重試的執行"
-
-msgid "Nothing open"
-msgstr "沒有未完成的"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "最近 30 天尚未發佈任何資料。這台機器的用量同步後即會顯示你的排名，將以 <0>{handle}</0> 發佈。"
@@ -14931,6 +15168,10 @@ msgstr "超過 30 天"
 
 msgid "On"
 msgstr "開啟"
+
+msgctxt "trigger status"
+msgid "On"
+msgstr "已開啟"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "在{offScopeHostName}上，不會在這裡執行"
@@ -15384,6 +15625,9 @@ msgstr "在{0}中開啟"
 msgid "Open in {app}"
 msgstr "在{app}中開啟"
 
+msgid "Open in a tab"
+msgstr "在分頁中開啟"
+
 msgid "Open in Any IDE"
 msgstr "在任意IDE中開啟"
 
@@ -15641,6 +15885,9 @@ msgstr "開啟新建工作區彈窗"
 
 msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
 msgstr "開啟新工作區即可查看每個聊天。未移動的聊天仍在原工作區中。"
+
+msgid "Open the original"
+msgstr "開啟原文"
 
 msgid "Open the original workspace"
 msgstr "開啟原工作區"
@@ -16374,12 +16621,17 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暫停"
 
+msgctxt "trigger status"
+msgid "Paused"
+msgstr "已暫停"
+
+msgctxt "triggers"
+msgid "Paused"
+msgstr "已暫停"
+
 msgctxt "Paradev tool"
 msgid "Paused automation"
 msgstr "已暫停自動化"
-
-msgid "Paused the trigger “{name}”"
-msgstr "暫停了觸發器「{name}」"
 
 msgid "Paused when Paradev closed"
 msgstr "Paradev 關閉時已暫停"
@@ -16420,6 +16672,9 @@ msgstr "待處理邀請"
 
 msgid "People"
 msgstr "人員"
+
+msgid "People added to this group later can use it too."
+msgstr "之後加入此群組的人也可以使用。"
 
 msgid "People and Devs"
 msgstr "成員和 Devs"
@@ -17281,9 +17536,15 @@ msgstr "正在推送…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
 
+msgid "Put to sleep"
+msgstr "休眠"
+
 msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
+
+msgid "Put workspace to sleep?"
+msgstr "讓工作區休眠？"
 
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
@@ -17586,6 +17847,10 @@ msgctxt "Paradev tool"
 msgid "Read workspace activity"
 msgstr "已讀取工作區活動"
 
+msgctxt "Paradev tool"
+msgid "Read workspace move"
+msgstr "已讀取工作區移動狀態"
+
 msgid "Read your browsing history"
 msgstr "讀取你的瀏覽記錄"
 
@@ -17648,6 +17913,10 @@ msgstr "正在讀取工作區"
 msgctxt "Paradev tool"
 msgid "Reading workspace activity"
 msgstr "正在讀取工作區活動"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace move"
+msgstr "正在讀取工作區移動狀態"
 
 msgid "Reading your local usage…"
 msgstr "正在讀取本地用量…"
@@ -18076,6 +18345,9 @@ msgstr "移除代理程式"
 msgid "remove the PR link"
 msgstr "移除PR連結"
 
+msgid "Remove this account?"
+msgstr "移除此帳號？"
+
 msgid "Remove trigger"
 msgstr "移除觸發條件"
 
@@ -18104,9 +18376,6 @@ msgstr "已移出合併佇列"
 msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "已從頁面儲存空間移除"
-
-msgid "Removed the trigger “{name}”"
-msgstr "移除了觸發器「{name}」"
 
 msgctxt "Paradev tool"
 msgid "Removed workspace share"
@@ -18690,9 +18959,6 @@ msgctxt "Paradev tool"
 msgid "Resumed chat session"
 msgstr "已繼續聊天會話"
 
-msgid "Resumed the trigger “{name}”"
-msgstr "繼續了觸發器「{name}」"
-
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "正在恢復{0}…"
@@ -18710,9 +18976,6 @@ msgstr "正在繼續聊天會話"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds} 秒後繼續"
-
-msgid "Retention expired"
-msgstr "保留期限已過"
 
 msgid "Retry"
 msgstr "重試"
@@ -19097,6 +19360,9 @@ msgstr "並行執行程式設計 agent"
 msgid "Running now"
 msgstr "正在執行"
 
+msgid "Running tasks"
+msgstr "執行中的工作"
+
 msgid "Running…"
 msgstr "執行中…"
 
@@ -19178,6 +19444,9 @@ msgstr "另存為檢視"
 msgid "Save checkpoint"
 msgstr "儲存檢查點"
 
+msgid "Save edit"
+msgstr "儲存編輯"
+
 msgid "Save edits"
 msgstr "儲存編輯"
 
@@ -19195,6 +19464,9 @@ msgstr "儲存偏好設定"
 
 msgid "Save profile"
 msgstr "儲存個人資料"
+
+msgid "Save setting"
+msgstr "儲存設定"
 
 msgid "save the agent"
 msgstr "儲存代理程式"
@@ -19732,6 +20004,9 @@ msgstr "選擇一個組織"
 msgid "Select at least one repository"
 msgstr "請至少選擇一個儲存庫"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "最多選擇 {MAX_ENVIRONMENT_REPOSITORIES} 個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -19813,6 +20088,9 @@ msgstr "選擇團隊"
 msgid "Select terminal script directory"
 msgstr "選擇終端指令碼目錄"
 
+msgid "Select text"
+msgstr "選取文字"
+
 msgid "Select worktree location"
 msgstr "選擇worktree位置"
 
@@ -19842,6 +20120,9 @@ msgstr "自行託管"
 
 msgid "Send"
 msgstr "傳送"
+
+msgid "Send a message first, then add the files"
+msgstr "請先傳送訊息，再加入檔案"
 
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "傳送加入{organizationName}的邀請。48小時後過期。"
@@ -21268,8 +21549,16 @@ msgctxt "Paradev tool"
 msgid "Started chat session"
 msgstr "已啟動聊天工作階段"
 
+msgctxt "Paradev tool"
+msgid "Started chat session move"
+msgstr "已開始移動聊天會話"
+
 msgid "Started it"
 msgstr "已開始"
+
+msgctxt "Paradev tool"
+msgid "Started workspace move"
+msgstr "已開始移動工作區"
 
 msgid "starting"
 msgstr "啟動中"
@@ -21329,6 +21618,9 @@ msgstr "在這個工作區裡開一個新會話"
 
 msgid "Starts at {label} when it next wakes"
 msgstr "下次喚醒時將以 {label} 啟動"
+
+msgid "Starts when one finishes"
+msgstr "等其他討論串完成後開始"
 
 msgid "State"
 msgstr "狀態"
@@ -21835,6 +22127,9 @@ msgstr "會在新的代理程式會話中生效。"
 msgid "Taking longer than usual. It keeps going if you leave."
 msgstr "比平時久一些。你離開後它也會繼續。"
 
+msgid "Talk about {title}"
+msgstr "討論 {title}"
+
 msgid "Talk about this"
 msgstr "討論此事"
 
@@ -21955,6 +22250,9 @@ msgstr "清理指令碼在{seconds}秒後逾時"
 
 msgid "Technical interview"
 msgstr "技術面試"
+
+msgid "Tell {devName} to change this trigger"
+msgstr "告訴 {devName} 如何變更此觸發器"
 
 msgid "Tell any agent to use the <0>superset</0> CLI to spin up workspaces, run tasks, or manage automations."
 msgstr "讓任意代理程式用<0>superset</0> CLI來建立工作區、執行任務或管理自動化。"
@@ -22119,11 +22417,17 @@ msgstr "2026年的賭注"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "每個代理程式在雲端執行時使用的帳號。"
 
+msgid "The accounts your cloud workspaces use"
+msgstr "你的雲端工作區使用的帳號"
+
 msgid "the active organization"
 msgstr "目前組織"
 
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
+
+msgid "The agent already has this message."
+msgstr "代理程式已收到這則訊息。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
@@ -22160,6 +22464,9 @@ msgstr "代理程式使用其技能和工具，問題會出現在 Linear 中。"
 
 msgid "The agent watching the page reads each comment. It updates the page and replies in the thread."
 msgstr "關注該頁面的代理程式會讀取每則留言，更新頁面並在討論串中回覆。"
+
+msgid "The agent will not get them."
+msgstr "代理程式不會收到這些訊息。"
 
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Paradev build. Restarting replaces it with this app's copy."
 msgstr "應用程式版本為 {appVersion}，但連接的是由其他程式（可能是舊版 CLI 或另一個 Paradev 版本）啟動的主機服務。重新啟動會將其替換為此應用程式自帶的副本。"
@@ -22203,6 +22510,9 @@ msgstr "聊天保持不變。自本輪以來被任何人編輯過的檔案將保
 msgid "the cloud"
 msgstr "雲端"
 
+msgid "The cloud machine could not be created."
+msgstr "無法建立雲端機器。"
+
 msgid "The cloud workspace could not start"
 msgstr "雲端工作區無法啟動"
 
@@ -22211,6 +22521,9 @@ msgstr "雲端工作區未執行。請先啟動它，然後再試一次。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "雲端工作區應該已經啟動，但沒有及時回應。下次執行時會重試。"
+
+msgid "The code expired. Start again."
+msgstr "代碼已過期。請重新開始。"
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev 在設定、執行及封存此專案的工作區時執行的命令，來自儲存庫的 config.toml。"
@@ -22414,6 +22727,15 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "機器記憶體不足，已停止回應。"
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "機器記憶體不足，已停止回應。較大的規格會以更多記憶體重新啟動機器。"
+
+msgid "The machine started, but the workspace did not answer in time."
+msgstr "機器已啟動，但工作區未及時回應。"
+
 msgid "The majority of merged agent PRs need review only, with zero human edits."
 msgstr "多數已合併的代理程式PR只需審查，無需任何人工修改。"
 
@@ -22497,6 +22819,9 @@ msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 應用程式無法讀取你的儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"
@@ -22629,11 +22954,11 @@ msgstr "無法建立工作區。"
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "無法連線到工作區。請檢查它是否正在執行，然後再試一次。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "工作區建立者必須在桌面應用程式的「設定 → 代理程式」中登入。"
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "工作區建立者必須在「設定 → 代理程式」中登入。"
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "工作區建立者必須在桌面應用程式的「設定 → 代理程式」中登入。接著請回到這裡繼續。"
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "工作區建立者必須在「設定 → 代理程式」中登入。接著請回到這裡繼續。"
 
 msgid "The workspace did not become ready."
 msgstr "工作區未能就緒。"
@@ -22646,6 +22971,9 @@ msgstr "工作區可能仍已建立。如果出現，此畫面會開啟它。"
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "工作區在儲存時啟動了。請再試一次。"
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "工作區會保持休眠，喚醒時將使用新的規格。檔案和未提交的變更會保留。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "此自動化所釘選的工作區在其主機上已不存在。請在自動化設定中釘選另一個工作區。"
@@ -22685,9 +23013,6 @@ msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Pa
 
 msgid "These ports are still in use"
 msgstr "這些埠仍在使用中"
-
-msgid "They are older than the new limit, so this device deletes their folders in the next few minutes. Branches are kept and uncommitted changes are saved. Files that git ignores are lost."
-msgstr "它們已超過新的期限，此裝置會在幾分鐘內刪除其資料夾。分支會保留，未提交的更改會被儲存。被 git 忽略的檔案將遺失。"
 
 msgid "They run on the subscriptions and keys you already have."
 msgstr "它們使用你已有的訂閱和金鑰執行。"
@@ -22849,6 +23174,9 @@ msgstr "本裝置"
 msgid "this device ({id})"
 msgstr "此裝置（{id}）"
 
+msgid "This device couldn’t finish cleanup. It will try again."
+msgstr "此裝置未能完成清理，稍後會重試。"
+
 msgid "This device isn't connected to the Paradev relay, so automation runs will be skipped."
 msgstr "此裝置沒有連線到Paradev中繼，自動化的執行會被跳過。"
 
@@ -22963,6 +23291,9 @@ msgstr "此模型無法使用"
 
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"
+
+msgid "This no longer exists."
+msgstr "此內容已不存在。"
 
 msgid "This only changes the display name, not the branch."
 msgstr "這只會更改顯示名稱，不會更改分支。"
@@ -23083,6 +23414,12 @@ msgstr "此計劃無效。"
 
 msgid "This screen doesn't exist"
 msgstr "此頁面不存在"
+
+msgid "This session has local commits. Even the initial commit counts."
+msgstr "此工作階段有本機提交，初始提交也計算在內。"
+
+msgid "This session has uncommitted changes. Restore it to review them."
+msgstr "此工作階段有尚未提交的變更。請還原工作階段以查看變更。"
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "這個Slack工作區已被{owner}連線。請讓對方先斷開連線。"
@@ -23220,6 +23557,12 @@ msgstr "此工作區已移動"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作區記錄仍然存在，但它的worktree資料夾已不在此主機上。終端和檔案操作不可用。"
 
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "此工作區使用你的代理程式帳號執行。請重新登入。"
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "此工作區使用你的代理程式帳號執行。請登入，然後繼續。"
+
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "無法保留此工作區的檔案，因此它無法再次啟動。"
 
@@ -23241,8 +23584,14 @@ msgstr "深入的推理投入"
 msgid "Thought for a few seconds"
 msgstr "思考了幾秒"
 
+msgid "Thread"
+msgstr "討論串"
+
 msgid "Thread not found"
 msgstr "未找到討論串"
+
+msgid "Threads"
+msgstr "討論串"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三個步驟 · 涉及packages/ui和apps/desktop"
@@ -23542,6 +23891,9 @@ msgstr "嘗試修正有人在 #bugs 中回報的每個 bug。"
 msgid "Trigger"
 msgstr "觸發器"
 
+msgid "Trigger “{title}”: {text}"
+msgstr "觸發器「{title}」：{text}"
+
 msgid "Trigger alert()"
 msgstr "觸發alert()"
 
@@ -23559,9 +23911,6 @@ msgstr "觸發器"
 
 msgid "Triggers require the Pro plan."
 msgstr "觸發器需要Pro方案。"
-
-msgid "Triggers run on accounts you connect."
-msgstr "觸發器使用你連接的帳號執行。"
 
 msgid "True for routine work, not yet for gnarly refactors."
 msgstr "常規工作成立，棘手的重構還不行。"
@@ -23912,6 +24261,10 @@ msgstr "未上榜"
 msgid "Unranked until {0} days carry usage."
 msgstr "在累計 {0} 天使用紀錄之前不參與排名。"
 
+msgctxt "threads"
+msgid "unread"
+msgstr "未讀"
+
 msgid "Unresolve"
 msgstr "取消解決"
 
@@ -24118,6 +24471,9 @@ msgstr "正在更新環境"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "正在更新任務"
+
+msgid "Updating the workspace…"
+msgstr "正在更新工作區…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -24563,6 +24919,9 @@ msgstr "請等待上限重設，或切換帳號"
 msgid "Wait for workspace setup before starting agents"
 msgstr "啟動代理程式前等待工作區設定完成"
 
+msgid "Wait until the chat has loaded."
+msgstr "請等待聊天載入完成。"
+
 msgctxt "Paradev tool"
 msgid "Waited for agent"
 msgstr "已等待代理程式"
@@ -24570,6 +24929,10 @@ msgstr "已等待代理程式"
 msgctxt "Paradev tool"
 msgid "Waited for terminal output"
 msgstr "已等待終端輸出"
+
+msgctxt "threads"
+msgid "Waiting"
+msgstr "等待中"
 
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
@@ -24732,9 +25095,6 @@ msgstr "網頁擷取"
 msgid "Web Search"
 msgstr "網頁搜尋"
 
-msgid "Webhook"
-msgstr "Webhook"
-
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook觸發器"
 
@@ -24868,9 +25228,6 @@ msgstr "它做什麼，以及你希望它如何工作"
 msgid "What it is for and how to work. It follows these in every chat."
 msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 
-msgid "What it keeps"
-msgstr "它記住的內容"
-
 msgid "What our customers say"
 msgstr "客戶怎麼說"
 
@@ -24885,6 +25242,9 @@ msgstr "你想解決什麼問題？"
 
 msgid "What shipped"
 msgstr "已發布內容"
+
+msgid "What should {devName} do?"
+msgstr "要讓 {devName} 做什麼？"
 
 msgid "What should run automatically?"
 msgstr "哪些事應該自動執行？"
@@ -25252,6 +25612,12 @@ msgstr "撰寫回覆"
 msgid "Write a reply…"
 msgstr "寫一條回覆…"
 
+msgid "Write about this task"
+msgstr "寫點關於此任務的內容"
+
+msgid "Write about this task, or ask @{askedName}"
+msgstr "寫點關於此任務的內容，或詢問 @{askedName}"
+
 msgid "Write docs for the part everyone asks about…"
 msgstr "給大家最常問的那部分寫文件…"
 
@@ -25384,6 +25750,9 @@ msgstr "你已離線"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "你目前以 {email} 登入。此帳號不是此連結所屬組織的成員。"
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "你已登入，但工作區未收到新的登入。"
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "你是某個仍有其他成員的組織的唯一擁有者。請先轉移所有權或刪除該組織。"
 
@@ -25484,6 +25853,9 @@ msgstr "你需要加入一個組織才能使用整合。"
 msgid "You should be a member of at least one team"
 msgstr "你必須至少屬於一個團隊"
 
+msgid "You started this thread"
+msgstr "你開始了此討論串"
+
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
 msgid "You stopped after {0}m {1}s"
@@ -25564,6 +25936,9 @@ msgstr "你的帳號不是此連結所屬組織的成員。"
 msgid "Your accounts are in Settings → Agents"
 msgstr "你的帳戶在「設定 → 代理程式」中"
 
+msgid "Your accounts it can use:"
+msgstr "它可以使用的你的帳號："
+
 msgid "Your admin disabled this app. Ask them to enable it."
 msgstr "管理員已停用此應用程式。請聯絡管理員啟用。"
 
@@ -25596,6 +25971,9 @@ msgstr "你的聊天記錄會保留。只有代理程式會重新啟動。"
 
 msgid "Your cloud usage"
 msgstr "你的雲端用量"
+
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "你的雲端工作區使用你的帳號執行每個代理程式。在桌面應用程式中新增的帳號不會列在這裡，而且會優先使用。"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的雲端工作區將無法再存取此主機。"
@@ -25697,6 +26075,12 @@ msgstr "你正在執行的應用程式，放進代理程式可操作的瀏覽器
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "無法重新整理您的登入狀態。請檢查網路連線，然後再試一次。"
 
+msgid "Your sign-in is up to date."
+msgstr "你的登入已是最新。"
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "你的登入已是最新。繼續即可使用。"
+
 msgid "Your signed-in session"
 msgstr "你已登入的會話"
 
@@ -25711,6 +26095,9 @@ msgstr "你的訂閱已生效。新方案的功能現在可以使用。"
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的訂閱將相應調整。"
+
+msgid "Your task goes to the main chat"
+msgstr "你的任務會傳送到主聊天"
 
 msgid "Your teammates can talk directly to your agent."
 msgstr "你的隊友可以直接與你的代理程式對話。"
@@ -25745,6 +26132,12 @@ msgstr "你的工作區沒有變化。幾分鐘後可以再次移動。"
 
 msgid "Your workspaces"
 msgstr "你的工作區"
+
+msgid "Yours, connect it again in Plugins"
+msgstr "你的，請在「外掛」中重新連接"
+
+msgid "Yours, for everyone here"
+msgstr "你的，供這裡的所有人使用"
 
 msgid "Zap"
 msgstr "閃電"

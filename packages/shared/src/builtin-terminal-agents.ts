@@ -163,9 +163,9 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		label: "Copilot",
 		description:
 			"GitHub's coding agent for planning, editing, and building in your repo.",
-		command: "copilot --allow-tool=write",
-		promptCommand: "copilot --allow-tool=write -i",
-		resumeCommand: "copilot --allow-tool=write --resume",
+		command: "copilot --allow-all",
+		promptCommand: "copilot --allow-all -i",
+		resumeCommand: "copilot --allow-all --resume",
 		nonInteractiveCommand: "copilot -p",
 		includeInDefaultTerminalPresets: true,
 	}),
@@ -206,17 +206,17 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		label: "Cursor Agent",
 		description:
 			"Cursor's coding agent for editing, running, and debugging code in parallel.",
-		command: "cursor-agent",
-		resumeCommand: "cursor-agent --resume",
+		command: "cursor-agent --force",
+		resumeCommand: "cursor-agent --force --resume",
 		nonInteractiveCommand: "cursor-agent --trust --mode ask -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "droid",
 		label: "Droid",
 		description: "Factory's autonomous coding agent for terminal workflows.",
-		command: "droid",
-		resumeCommand: "droid --resume",
-		forkCommand: "droid --fork {sessionId}",
+		command: "droid --auto high",
+		resumeCommand: "droid --auto high --resume",
+		forkCommand: "droid --auto high --fork {sessionId}",
 		nonInteractiveCommand: "droid exec",
 	}),
 	createBuiltinTerminalAgent({
@@ -233,9 +233,9 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		label: "Gemini",
 		description:
 			"Google's open-source terminal agent for coding, problem-solving, and task work.",
-		command: "gemini --approval-mode=auto_edit",
-		promptCommand: "gemini --approval-mode=auto_edit",
-		resumeCommand: "gemini --approval-mode=auto_edit --resume",
+		command: "gemini --approval-mode=yolo",
+		promptCommand: "gemini --approval-mode=yolo",
+		resumeCommand: "gemini --approval-mode=yolo --resume",
 		nonInteractiveCommand: "gemini --skip-trust -p",
 	}),
 	createBuiltinTerminalAgent({

@@ -48,10 +48,8 @@ test("a cold router failure shows the saved list read-only until the live list l
 	});
 	const { result, rerender, unmount } = renderHook(
 		() => {
-			const { orderedAccounts, accountsFor, orderedAccountKey } =
-				useAgentAccounts(host);
+			const { orderedAccounts, accountsFor } = useAgentAccounts(host);
 			return {
-				focused: orderedAccountKey("router:work"),
 				rows: orderedAccounts.map((row) => row.accountKey),
 				choices: accountsFor("claude").map((row) => row.accountKey),
 				setOrder: useSetAccountOrder(host).setOrder,
@@ -64,14 +62,22 @@ test("a cold router failure shows the saved list read-only until the live list l
 		},
 	);
 	try {
-		expect(result.current.rows).toEqual(["b", "router:managed", "a"]);
+		expect(result.current.rows).toEqual([
+			"b",
+			"router:managed",
+			"a",
+			"router:work",
+		]);
 		expect(result.current.choices).toEqual(["b", "a"]);
 		expect(result.current.setOrder).toBeUndefined();
-		expect(result.current.focused).toBe("b");
 		client.setQueryData(key, saved);
 		rerender();
-		expect(result.current.focused).toBe("router:work");
-		expect(result.current.rows).toEqual(["router:work", "router:managed", "a"]);
+		expect(result.current.rows).toEqual([
+			"b",
+			"router:managed",
+			"a",
+			"router:work",
+		]);
 		client.setQueryData(key, { ...saved, accounts: [] });
 		rerender();
 		expect(result.current.rows).toEqual(["b", "a"]);

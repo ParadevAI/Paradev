@@ -24,6 +24,10 @@ export function isLargePaste(text: string): boolean {
 	return text.trim() !== "" && text.length >= PASTED_TEXT_MIN_CHARS;
 }
 
+export function formatPastedText(paste: string): string {
+	return `<pasted_text lines="${countLines(paste)}">\n${paste}\n${CLOSE_TAG}`;
+}
+
 /**
  * Reads the trailing `<pasted_text lines="N">` blocks older builds appended
  * to a message. New messages carry pastes as attachments; this only renders

@@ -1,14 +1,18 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
+	buildChatHandoffTranscript,
 	deriveQueuedPrompts,
+	editableMessageIds,
 	runningTurnId as findRunningTurnId,
 	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
 	type PromptSteer,
 	presetForAnyHarness,
+	rewindTranscript,
 	type SessionSnapshot,
+	settledToolCalls,
 	userMessageText,
 } from "@superset/chat/core";
 import type {
@@ -55,9 +59,7 @@ import {
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
-import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
-import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
@@ -92,6 +94,7 @@ import {
 import { AccountLimitNotice } from "./components/AccountLimitNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
+import { OptionalQuestions } from "./components/OptionalQuestions";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
@@ -107,7 +110,6 @@ import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
 import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
-import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
 import { subagentsInTurn } from "./utils/subagentsInTurn";
 
@@ -305,6 +307,7 @@ export function SessionView({
 			previous.preview === next.preview,
 	);
 	const approvals = useApprovals(session.snapshot);
+	const [selectedQuestionId, selectQuestion] = useState<string | null>(null);
 	const harness = session.snapshot.session?.harness;
 	const history = useStableList(
 		useMemo(() => promptHistory(timeline, harness), [timeline, harness]),
@@ -792,7 +795,7 @@ export function SessionView({
 				booting ||
 				held !== undefined ||
 				runningTurnId !== null ||
-				approvals.length > 0 ||
+				approvals.some(isBlockingApproval) ||
 				outbox.length > 0,
 			canSwitchAgent: (agentSwitcher?.agents.length ?? 0) > 1,
 			configOptions,
@@ -841,6 +844,8 @@ export function SessionView({
 		focusedSubagentId || sessionState?.status === "dead"
 			? undefined
 			: sessionState?.goal;
+	const showOptionalQuestions =
+		loaded && !focusedSubagentId && session.history === "loaded";
 	const setupRunningNotice = shownSetupNotice === "running" && (
 		<SetupRunningNotice />
 	);
@@ -849,6 +854,7 @@ export function SessionView({
 	// sizes to its content and leaves the right of the pane empty.
 	return (
 		<ChatPaneActionsProvider
+			openQuestion={showOptionalQuestions ? selectQuestion : undefined}
 			sessionId={client.sessionId}
 			editMessage={editMessage}
 			editableMessageIds={editableIds}
@@ -961,6 +967,16 @@ export function SessionView({
 						runningTurnId={runningTurnId}
 						sessionId={client.sessionId}
 						terminalId={terminalId}
+					/>
+				)}
+				{showOptionalQuestions && (
+					<OptionalQuestions
+						approvals={sendApprovals}
+						items={session.snapshot.items}
+						activeTurnId={isActive ? runningTurnId : null}
+						onRespond={onRespond}
+						selectedId={selectedQuestionId}
+						onSelect={selectQuestion}
 					/>
 				)}
 				{shownSetupNotice === "offer" && (

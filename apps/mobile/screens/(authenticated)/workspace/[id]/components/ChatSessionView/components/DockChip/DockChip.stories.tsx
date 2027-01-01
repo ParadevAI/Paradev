@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
-import { ListEnd } from "lucide-react-native";
+import { Activity, FileText, ListEnd } from "lucide-react-native";
 import { action } from "storybook/actions";
+import { Text } from "@/components/ui/text";
 import { PULL_REQUEST_STATUS } from "../../../../utils/pullRequest";
 import { Diffstat } from "../../../Diffstat";
 import { DockChip } from "./DockChip";
@@ -43,6 +44,23 @@ export const MergedPullRequests: Story = {
 		count: undefined,
 		icon: PULL_REQUEST_STATUS.merged.icon,
 		iconClassName: PULL_REQUEST_STATUS.merged.ink,
+	},
+};
+
+export const Pages: Story = {
+	args: { label: "2 pages", count: undefined, icon: FileText },
+};
+
+/** Background work: the count and the age of the oldest task. */
+export const RunningTasks: Story = {
+	args: {
+		label: "Running",
+		count: 3,
+		icon: Activity,
+		iconClassName: "text-amber-500",
+		children: (
+			<Text className="text-muted-foreground/60 text-[15px]">20m ago</Text>
+		),
 	},
 };
 

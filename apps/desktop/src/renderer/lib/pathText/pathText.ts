@@ -1,4 +1,4 @@
-import { splitFileLocation } from "renderer/lib/fileLocation";
+import { splitFileLocation } from "@superset/shared/file-links";
 
 const MAX_PATH_TEXT_LENGTH = 240;
 const FILE_NAME = /^[\w%@+().-]+$/;

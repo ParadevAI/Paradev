@@ -1,7 +1,7 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,15 @@ import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useReadableInset } from "@/hooks/useReadableInset";
 import { useTheme } from "@/hooks/useTheme";
 import { openUrl } from "@/lib/open-url";
-import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDot";
-import { ListRow } from "@/screens/(authenticated)/components/ListRow";
+import { useRefreshHostsPresence } from "@/screens/(authenticated)/(home)/home/hooks/useRefreshHostsPresence";
+import { HostRow } from "./components/HostRow";
 
 export function HostsSettingsScreen() {
-	const { t } = useLingui();
 	const appName = BRAND.NAME;
 	const theme = useTheme();
-	const { hosts, query: hostsQuery } = useOrgHosts();
+	const { hosts, query: hostsQuery, presenceStatus } = useOrgHosts();
+	const refreshPresence = useRefreshHostsPresence();
+	const [checking, setChecking] = useState(false);
 
 	const hostRows = useMemo(
 		() => [...hosts].sort((a, b) => a.name.localeCompare(b.name)),
@@ -62,23 +63,30 @@ export function HostsSettingsScreen() {
 					</View>
 				) : null}
 				{hostRows.map((host, index) => (
-					<ListRow
+					<HostRow
 						key={host.machineId}
-						icon={<HostStatusDot isOnline={host.isOnline} />}
-						label={host.name}
-						trailing={
-							<Text
-								className="text-sm"
-								style={{ color: theme.mutedForeground }}
-							>
-								{host.isOnline
-									? t({ message: "Online" })
-									: t({ message: "Offline" })}
-							</Text>
-						}
+						name={host.name}
+						isOnline={host.isOnline}
+						presenceStatus={presenceStatus}
 						isLast={index === hostRows.length - 1}
 					/>
 				))}
+				{presenceStatus === "unavailable" ? (
+					<Button
+						className="mt-6 self-center"
+						size="sm"
+						variant="secondary"
+						disabled={checking}
+						onPress={() => {
+							setChecking(true);
+							void refreshPresence().finally(() => setChecking(false));
+						}}
+					>
+						<Text>
+							{checking ? <Trans>Checking…</Trans> : <Trans>Try again</Trans>}
+						</Text>
+					</Button>
+				) : null}
 			</SafeAreaView>
 		</ScrollView>
 	);

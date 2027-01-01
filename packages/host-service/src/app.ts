@@ -27,6 +27,8 @@ import {
 	createChatV3Mount,
 	registerChatV3Routes,
 } from "./chat-v3";
+import { readChatActivity } from "./chat-v3/chatAgentActivity";
+import { registerCodexImageHook } from "./codex-images";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
@@ -85,6 +87,7 @@ import {
 	disposeLocalMobileDevices,
 	startLocalMobileDeviceCleanup,
 } from "./trpc/router/mobile";
+import { getHostWorktreeBaseDir } from "./trpc/router/settings/worktree-location";
 import {
 	resumeCrashedAgentSessions,
 	resumeSessionDepsFor,
@@ -120,6 +123,8 @@ export interface CreateAppOptions {
 		allowedOrigins: string | string[];
 		/** Loopback surface for driving desktop browser panes; desktop-only. */
 		browserBridge?: BrowserBridgeConfig;
+		/** Set where sharp cannot run in this process: Codex gets images at full size. */
+		keepOriginalImages?: boolean;
 	};
 	providers: {
 		auth: ApiAuthProvider;
@@ -171,6 +176,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		options.api ??
 		createApiClient(config.cloudApiUrl, providers.auth, config.organizationId);
 	const db = options.db ?? createDb(config.dbPath, config.migrationsFolder);
+	// Initialize host settings with the v1 path before an older host can run cleanup.
+	getHostWorktreeBaseDir({ db });
 	void applyLegacyHomeMove(db);
 	// A sandbox is provisioned for exactly one workspace, and the env says
 	// which. Seeding it here rather than from the API keeps the schema in one
@@ -288,7 +295,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			error,
 		);
 	}
-	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
+	const terminalAgentStore = new TerminalAgentStore(
+		terminalAgentPersistence,
+		(sessionId) => readChatActivity(chatV3.existingRuntime()?.db, sessionId),
+	);
 
 	const pageWatch = new PageWatchManager({
 		api: {
@@ -369,6 +379,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
+	if (!config.keepOriginalImages) {
+		registerCodexImageHook(app, {
+			isCodexTerminal: (terminalId) =>
+				terminalAgentStore.getChatOrTerminalAgent(terminalId)?.agentId ===
+				"codex",
+		});
+	}
+
 	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
@@ -392,6 +410,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		db,
 		api,
 		dbPath: config.dbPath,
+		keepOriginalImages: config.keepOriginalImages,
 		agents: createChatAgentBridge(chatAgentContext),
 		onSessionChanged: ({ scopeId, occurredAt }) =>
 			eventBus.broadcastChatSessionsChanged({

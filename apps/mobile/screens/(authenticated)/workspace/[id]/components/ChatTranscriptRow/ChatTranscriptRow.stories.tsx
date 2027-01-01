@@ -38,14 +38,13 @@ const meta = {
 		row: itemRow(AGENT_REPLY),
 		text: AGENT_REPLY.text,
 		position: "single",
-		isLastReply: true,
 		items: NO_ITEMS,
 		harness: "claude-code",
 		onRespond: async (approvalId, decision) =>
 			action("respond")(approvalId, decision),
 		onRetryPrompt: action("retry prompt"),
 		onDiscardPrompt: action("discard prompt"),
-		onLongPressMessage: action("long press message"),
+		onBranchMessage: action("branch message"),
 		onOpenActivity: action("open activity"),
 	},
 } satisfies Meta<typeof ChatTranscriptRow>;
@@ -59,7 +58,7 @@ export const EndsGroup: Story = {};
 
 /** More rows from the same side follow, so the gap is smaller. */
 export const InsideGroup: Story = {
-	args: { position: "first", isLastReply: false },
+	args: { position: "first" },
 };
 
 /** An approval whose parent is a subagent names it. */

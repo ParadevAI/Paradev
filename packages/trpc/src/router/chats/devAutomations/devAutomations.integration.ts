@@ -6,10 +6,13 @@ stub(await import("../publish"), { publishChats: () => {} });
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 const { LOOP_OUTSIDE_FLAG } = await import("../turns/loop-outside");
+const { THREADS_FLAG } = await import("../threads/flag");
 const loopOrgs = new Set<string>();
 stub(posthog, {
 	isFeatureEnabled: (flag: string, id: string) =>
-		Promise.resolve(flag === LOOP_OUTSIDE_FLAG ? loopOrgs.has(id) : true),
+		Promise.resolve(
+			flag === LOOP_OUTSIDE_FLAG ? loopOrgs.has(id) : flag !== THREADS_FLAG,
+		),
 });
 const {
 	automationEvents,

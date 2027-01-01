@@ -873,9 +873,10 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	{
 		id: SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_RETENTION,
 		section: "git",
-		title: "Delete archived workspaces",
+		title: "Automatically delete my archives",
 		description: "How long an archived workspace is kept before it is deleted",
 		keywords: [
+			"delete archived workspaces",
 			"archive",
 			"archived",
 			"archiving",
@@ -889,6 +890,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"disk space",
 			"days",
 			"hours",
+			"after 1 minute",
 			"after 1 hour",
 			"after 1 day",
 			"after 3 days",

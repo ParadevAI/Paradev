@@ -407,6 +407,20 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Reading workspace", context: "Paradev tool" }),
 		settled: msg({ message: "Read workspace", context: "Paradev tool" }),
 	},
+	workspaces_move: {
+		running: msg({ message: "Moving workspace", context: "Paradev tool" }),
+		settled: msg({
+			message: "Started workspace move",
+			context: "Paradev tool",
+		}),
+	},
+	workspaces_move_status: {
+		running: msg({
+			message: "Reading workspace move",
+			context: "Paradev tool",
+		}),
+		settled: msg({ message: "Read workspace move", context: "Paradev tool" }),
+	},
 	workspaces_open: {
 		running: msg({
 			message: "Getting workspace link",
@@ -484,6 +498,13 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 	sessions_list: {
 		running: msg({ message: "Listing chat sessions", context: "Paradev tool" }),
 		settled: msg({ message: "Listed chat sessions", context: "Paradev tool" }),
+	},
+	sessions_move: {
+		running: msg({ message: "Moving chat session", context: "Paradev tool" }),
+		settled: msg({
+			message: "Started chat session move",
+			context: "Paradev tool",
+		}),
 	},
 	sessions_resume: {
 		running: msg({ message: "Resuming chat session", context: "Paradev tool" }),

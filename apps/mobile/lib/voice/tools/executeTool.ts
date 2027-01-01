@@ -380,7 +380,7 @@ const handlers: Handlers = {
 				await ctx.data.listEnvironments(),
 				args.environment,
 				"environment",
-				"No environment with a repository exists; one is set up in Settings on the desktop.",
+				"No environment with a repository exists; the user can create one in this app, in Settings, Environments.",
 			);
 			const workspace = await ctx.data.createWorkspace({
 				environmentId: environment.id,

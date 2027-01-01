@@ -5,15 +5,17 @@ import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { type Href, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
+import { waitForPrepared } from "@/lib/attachments/swapPrepared";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
+import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
-import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
+import { useCloudSettings } from "@/screens/(authenticated)/(home)/hooks/useCloudSettings";
 import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import {
 	agentLaunchPresetId,
@@ -21,6 +23,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
 import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
+import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
@@ -32,8 +35,12 @@ import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsS
 import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
+import { useHeldSend } from "./hooks/useHeldSend";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
+import { useScreenShown } from "./hooks/useScreenShown";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
+import { cloudSettingsControl } from "./utils/cloudSettingsControl";
+import { sendReadiness } from "./utils/sendReadiness";
 
 /** The built-in preset a cloud workspace launches, in the shape a host config has. */
 function cloudAgentConfig(
@@ -92,17 +99,20 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const {
-		place,
-		selectedTarget,
-		isResolving: targetsResolving,
-	} = useNewChatTargets(workspaces);
-	const awaitingTarget = !selectedTarget && targetsResolving;
+	const { place, selectedTarget, targetsAnswer, targetsError, retryTargets } =
+		useNewChatTargets(workspaces);
 	const isCloudTarget = place?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const { environment: selectedEnvironment } = useCloudCreateSelection(
+	const cloud = useCloudSettings(
 		isCloudTarget ? (selectedTarget?.projectId ?? null) : null,
+		{ enabled: isCloudTarget },
 	);
+	const { environment: selectedEnvironment, environmentsQuery } = cloud;
+	const readiness = sendReadiness({
+		hasTarget: selectedTarget !== null,
+		targets: targetsAnswer,
+		environments: isCloudTarget ? environmentsQuery : null,
+	});
 
 	const { data: branchData } = useQuery({
 		queryKey: [
@@ -129,6 +139,7 @@ export function NewChatWidget({
 	const createTerminalWorkspace = useCreateTerminalWorkspace();
 	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	const createCloudWorkspace = useCreateCloudWorkspace();
+	const alertCloudFailure = useCloudFailureAlert();
 	const { data: agentConfigs } = useHostAgentConfigs({
 		machineId: selectedTarget?.machineId ?? null,
 		hostUrl: selectedTarget?.hostUrl ?? null,
@@ -183,23 +194,30 @@ export function NewChatWidget({
 
 	// Only a request made after mount counts: the store keeps the last nonce,
 	// and a remount that read it as "positive" would focus without anyone
-	// asking.
+	// asking. A request made under another screen waits for this one to show:
+	// the native composer cannot take focus while the screen is off the stack.
 	const focusNonce = useComposerFocusStore((state) => state.focusNonce);
 	const seenFocusNonce = useRef(focusNonce);
+	const shown = useScreenShown();
 	useEffect(() => {
-		if (focusNonce === seenFocusNonce.current) return;
+		if (!shown || focusNonce === seenFocusNonce.current) return;
 		seenFocusNonce.current = focusNonce;
 		composerRef.current?.focus();
-	}, [focusNonce]);
+	}, [focusNonce, shown]);
 
-	// A send now begins with an await — the attachment uploads — so the
-	// mutation's own `isPending` no longer covers the whole of it. Without a
-	// lock taken before that await, a second tap slips through the gap and
-	// creates a second workspace with its own id.
-	const sending = useRef(false);
-	const [isHoldingSend, setIsHoldingSend] = useState(false);
+	// A send begins with an await (the attachment uploads), so the mutation's own
+	// `isPending` does not cover all of it: a second tap would slip through and
+	// create a second workspace.
+	const { submit, isHolding } = useHeldSend<PromptInputMessage>({
+		readiness,
+		retry: () =>
+			readiness === "projectsFailed"
+				? retryTargets()
+				: environmentsQuery.refetch(),
+		send: (message) => send(message),
+	});
 	const isSending =
-		isHoldingSend ||
+		isHolding ||
 		createTerminalWorkspace.isPending ||
 		createCloudWorkspace.isPending;
 
@@ -212,41 +230,11 @@ export function NewChatWidget({
 		draft.clear();
 	};
 
-	const heldMessage = useRef<PromptInputMessage | null>(null);
-
-	const submit = async (message: PromptInputMessage) => {
-		if (__DEV__) logChatTiming("send", null);
-		if (sending.current) return;
-		sending.current = true;
-		setIsHoldingSend(true);
-		if (awaitingTarget) {
-			heldMessage.current = message;
-			return;
-		}
-		try {
-			await send(message);
-		} finally {
-			sending.current = false;
-			setIsHoldingSend(false);
-		}
-	};
-
-	const sendHeldMessage = useEffectEvent(async () => {
-		const message = heldMessage.current;
-		if (!message) return;
-		heldMessage.current = null;
-		try {
-			await send(message);
-		} finally {
-			sending.current = false;
-			setIsHoldingSend(false);
-		}
-	});
-	useEffect(() => {
-		if (!awaitingTarget) void sendHeldMessage();
-	}, [awaitingTarget]);
-
-	const send = async (message: PromptInputMessage) => {
+	const send = async (held: PromptInputMessage) => {
+		const message = {
+			...held,
+			attachments: await waitForPrepared(HOME_DRAFT_KEY, held.attachments),
+		};
 		posthog.capture("chat_message_sent", {
 			has_attachments: message.attachments.length > 0,
 			attachment_count: message.attachments.length,
@@ -257,12 +245,33 @@ export function NewChatWidget({
 			effort,
 			destination: isCloudTarget ? "new_cloud_workspace" : "new_workspace",
 		});
+		if (readiness === "projectsFailed") {
+			Alert.alert(
+				t({ message: "Could not load projects" }),
+				errorCopy(targetsError),
+			);
+			return;
+		}
 		if (!selectedTarget) {
 			Alert.alert(
 				place && !place.isOnline
 					? t({ message: "Host is not online" })
 					: t({ message: "No project available" }),
 			);
+			return;
+		}
+		if (readiness === "environmentsFailed") {
+			alertCloudFailure(
+				t({ message: "Could not load environments" }),
+				environmentsQuery.error,
+			);
+			return;
+		}
+		if (selectedTarget.kind === "cloud" && !selectedEnvironment) {
+			router.push({
+				pathname: "/(authenticated)/settings/environments/new",
+				params: { forNewSession: "1" },
+			});
 			return;
 		}
 		// Before the create is recorded, so the failed screen's retry replays
@@ -283,11 +292,12 @@ export function NewChatWidget({
 			);
 			return;
 		}
-		if (selectedTarget.kind === "cloud") {
+		if (selectedEnvironment && selectedTarget.kind === "cloud") {
 			await createCloudWorkspace
 				.mutateAsync({
-					branch: null,
-					environmentId: selectedEnvironment?.id ?? null,
+					branch: baseBranch,
+					machineSize: cloud.pickedSize,
+					environmentId: selectedEnvironment.id,
 					agent: effectiveAgentId,
 					model,
 					effort,
@@ -350,9 +360,11 @@ export function NewChatWidget({
 	return (
 		<Composer
 			ref={composerRef}
-			placeholder={t({
-				message: "What do you want to do?",
-			})}
+			placeholder={
+				isCloudTarget && baseBranch
+					? t({ message: `From ${baseBranch}: what do you want to do?` })
+					: t({ message: "What do you want to do?" })
+			}
 			initialDraft={initialDraft}
 			isSending={isSending}
 			onDictationError={(message: string) => Alert.alert(message)}
@@ -363,12 +375,30 @@ export function NewChatWidget({
 				name: item.name,
 				// Dropped the moment the id lands, so a settled tray draws no
 				// rings — only what is still in flight is marked.
-				progress: uploads[item.id]?.fileId
-					? undefined
-					: uploads[item.id]?.progress,
+				progress: item.preparing
+					? 0
+					: uploads[item.id]?.fileId
+						? undefined
+						: uploads[item.id]?.progress,
 				failed: uploads[item.id]?.error !== undefined,
 			}))}
 			headerChips={headerChips}
+			cloudSettings={
+				selectedTarget && isCloudTarget
+					? cloudSettingsControl({
+							branch: cloud.branch,
+							sizeName: cloud.sizeName,
+							changed: cloud.changed,
+						})
+					: undefined
+			}
+			onCloudSettingsPress={() => {
+				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+				pushSheet({
+					pathname: "/(authenticated)/(home)/new-session/cloud-settings",
+					params: { projectId: selectedTarget?.projectId ?? "" },
+				});
+			}}
 			selectedModel={selectedModel}
 			launchOptions={launchOptions}
 			onLaunchOptionPress={(optionId: string) => {
@@ -395,7 +425,10 @@ export function NewChatWidget({
 					},
 				});
 			}}
-			onSubmit={(text) => void submit({ text, attachments: draft.attachments })}
+			onSubmit={(text) => {
+				if (__DEV__) logChatTiming("send", null);
+				void submit({ text, attachments: draft.attachments });
+			}}
 			onDraftChange={draft.setText}
 			onRemoveAttachment={(id) => draft.remove(id)}
 			onExpandedChange={(expanded) => {

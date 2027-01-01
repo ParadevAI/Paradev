@@ -5,5 +5,6 @@ export * from "./replyTool/index.ts";
 export * from "./reportEventTool/index.ts";
 export * from "./searchTool/index.ts";
 export * from "./sketchTool/index.ts";
+export * from "./threadsTool/index.ts";
 export * from "./triggersTool/index.ts";
 export * from "./updateTool/index.ts";

@@ -33,6 +33,7 @@ import {
 import { deleteObjects, getObject } from "../../lib/r2";
 import { nudge } from "../../lib/realtime";
 import { personProcedure } from "../../trpc";
+import { takeBackLostPlugins } from "../chats/lentPlugins/takeBack";
 import { verifyOrgAdmin } from "../integration/utils";
 import { requireActiveOrgId } from "../utils/active-org";
 import { type PluginManifest, pluginConnector } from "./manifest";
@@ -347,6 +348,7 @@ export const organizationPluginsRouter = {
 						),
 					),
 				);
+				await takeBackLostPlugins({ organizationId });
 			}
 			nudge(organizationId, "plugins");
 			return { name: row.name, policy: row.installPolicy };

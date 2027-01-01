@@ -50,7 +50,7 @@ function questionText(question: Question): string {
  * has nothing on the server to delete yet.
  */
 export function canDeleteMessage(state: ChatState, message: Message): boolean {
-	if (message.id.startsWith("local-")) return false;
+	if (message.id.startsWith("local-") || message.taskActivityId) return false;
 	if (message.authorId !== null && message.authorId === state.meId) return true;
 	return !!state.chats
 		.find((c) => c.id === message.chatId)
@@ -69,6 +69,7 @@ export function canEditMessage(state: ChatState, message: Message): boolean {
 	)
 		return false;
 	return (
+		!message.taskActivityId &&
 		!message.taskId &&
 		!message.appId &&
 		!message.question &&

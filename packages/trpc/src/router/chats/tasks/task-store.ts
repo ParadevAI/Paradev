@@ -10,14 +10,18 @@ import {
 	chatsMessages,
 	chatsTaskNotes,
 	chatsTasks,
+	chatsThreads,
+	chatsTurns,
 	taskStatuses,
 	tasks,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, like } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { recordTaskActivity } from "../../task/activity";
 import { publishChats } from "../publish";
+import { mainOf, type Place, publishIn } from "../threads/place";
+import { touchThread } from "../threads/threads";
 import { messageView, taskChangeClientId } from "../views";
 
 type TaskRow = typeof tasks.$inferSelect;
@@ -80,6 +84,21 @@ const toChatTask = (row: Selected): ChatTask => ({
 	status: STATUS_BY_TYPE[row.statusType] ?? "todo",
 	statusProvider: row.statusProvider,
 });
+
+/** When an agent starts a task due on a date with no time: that morning, in UTC. */
+export const dayStart = (date: Date) =>
+	new Date(`${date.toISOString().slice(0, 10)}T09:00:00Z`);
+
+/** When the task starts by itself; null when nothing starts it. */
+export const runAt = ({ task, chat }: ChatTask) =>
+	chat.scheduledAt ??
+	(chat.assigneeAgentId && task.dueDate ? dayStart(task.dueDate) : null);
+
+/** To do, with no time to come at which it starts by itself. */
+export const waitsToBeDone = (found: ChatTask, now: Date) => {
+	const at = runAt(found);
+	return found.status === "todo" && !(at && at > now);
+};
 
 export async function findChatTask(taskId: string): Promise<ChatTask | null> {
 	const [row] = await selectTasks().where(
@@ -150,11 +169,14 @@ export async function taskNotes(taskId: string): Promise<TaskActivity[]> {
 	return rows.map(noteView);
 }
 
-/** Adds entries to a task's timeline and tells the chat. `actor` null: the system did it. */
+/**
+ * Adds entries to a task's timeline and tells the chat. `actor` null: the system did it.
+ * An entry with an `id` is added once; one that is a message of the task's thread too has that message's.
+ */
 export async function addNotes(
 	found: Pick<ChatTask, "task" | "chat">,
 	actor: TaskActor | null,
-	entries: { kind: TaskActivityKind; text?: string }[],
+	entries: { kind: TaskActivityKind; text?: string; id?: string }[],
 ): Promise<TaskActivity[]> {
 	if (entries.length === 0) return [];
 	// One insert each: entries made together share a timestamp, and the timeline reads in the order they were made.
@@ -163,6 +185,7 @@ export async function addNotes(
 		const [row] = await db
 			.insert(chatsTaskNotes)
 			.values({
+				id: entry.id,
 				taskId: found.task.id,
 				kind: entry.kind,
 				text: entry.text ?? "",
@@ -170,6 +193,7 @@ export async function addNotes(
 				agentId: actor?.kind === "dev" ? actor.agentId : null,
 				createdAt: new Date(Date.now() + index),
 			})
+			.onConflictDoNothing()
 			.returning();
 		if (row) rows.push(row);
 	}
@@ -255,25 +279,87 @@ export async function setTaskStatus(
 		note ?? { kind: statusActivityKind(found.status, to), text: to },
 	]);
 	if (actor?.kind === "dev" && to !== "in_progress" && logged) {
-		await postStatusCard(found, to, actor, logged.id);
+		const threadId =
+			actor.turnId && waitsToBeDone({ ...found, status: to }, now)
+				? await threadOfWork(found.task.id, actor.turnId)
+				: null;
+		await postStatusCard(found, to, actor, {
+			key: logged.id,
+			threadId,
+			// An app that shows the task's notes in its thread shows the two once; a failure's note has the reason.
+			id: threadId && logged.kind !== "failed" ? logged.id : undefined,
+		});
 	}
 	return true;
 }
 
+/** The task's thread, when the turn works there. */
+async function threadOfWork(
+	taskId: string,
+	turnId: string,
+): Promise<string | null> {
+	const [turn] = await db
+		.select({ threadId: chatsTurns.threadId })
+		.from(chatsTurns)
+		.innerJoin(chatsThreads, eq(chatsThreads.id, chatsTurns.threadId))
+		.where(
+			and(
+				eq(chatsTurns.id, turnId),
+				isNull(chatsTurns.parentTurnId),
+				eq(chatsThreads.taskId, taskId),
+			),
+		);
+	return turn?.threadId ?? null;
+}
+
 /**
- * A Dev's card in the chat for finishing a task or putting it back to do.
+ * A turn that put its thread's task back to do ended, and the main
+ * conversation is told nothing of it, as when the Dev then put the task off:
+ * the card is posted there too.
+ */
+export async function cardInMainChat(
+	turn: { id: string; agentId: string } & Place,
+) {
+	if (turn.threadId === null) return;
+	const [card] = await db
+		.select({ taskId: chatsMessages.taskId })
+		.from(chatsMessages)
+		.where(
+			and(
+				eq(chatsMessages.turnId, turn.id),
+				eq(chatsMessages.threadId, turn.threadId),
+				like(chatsMessages.clientId, taskChangeClientId("todo", "%")),
+			),
+		)
+		.limit(1);
+	const found = card?.taskId ? await findChatTask(card.taskId) : null;
+	if (found?.status !== "todo") return;
+	await postStatusCard(
+		found,
+		"todo",
+		{ kind: "dev", agentId: turn.agentId, userId: null, turnId: turn.id },
+		{ key: turn.id, threadId: null },
+	);
+}
+
+/**
+ * A Dev's card for finishing a task or putting it back to do. It is in the main
+ * conversation, but in the task's thread when the work there waits for a
+ * person: the main conversation gets one message about all of those.
  * Starting one gets none: every task its Dev works on starts with its turn.
  */
 async function postStatusCard(
 	found: ChatTask,
 	to: TaskStatus,
 	actor: Extract<TaskActor, { kind: "dev" }>,
-	key: string,
+	{ key, threadId, id }: { key: string; threadId: string | null; id?: string },
 ) {
+	const place = { ...mainOf(found.chat), threadId };
 	const [message] = await db
 		.insert(chatsMessages)
 		.values({
-			groupId: found.chat.groupId,
+			...place,
+			id,
 			authorAgentId: actor.agentId,
 			turnId: actor.turnId ?? null,
 			text:
@@ -287,9 +373,10 @@ async function postStatusCard(
 		.returning();
 	const current = message && (await findChatTask(found.task.id));
 	if (!message || !current) return;
-	publishChats(chatsGroupChannel(found.chat.groupId), {
+	publishIn(place, {
 		type: "message.created",
 		message: await messageView(message),
 		task: taskView(current),
 	});
+	await touchThread(place);
 }

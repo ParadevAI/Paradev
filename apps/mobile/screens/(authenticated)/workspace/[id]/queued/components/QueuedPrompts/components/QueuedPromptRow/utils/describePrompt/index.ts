@@ -1,0 +1,1 @@
+export { describePrompt } from "./describePrompt";

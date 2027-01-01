@@ -567,6 +567,7 @@ test("function turns of one Dev in two chats run at once, a box turn waits for t
 	await enqueueTurn(deps, {
 		agentId: devId,
 		groupId: otherChat,
+		threadId: null,
 		messageId: message?.id ?? "",
 	});
 	const state = async (turnId: string) =>
@@ -759,7 +760,7 @@ test("a retried step whose first attempt stopped before the model answered sends
 		startedAt: new Date(),
 		prompt: "Pay the rent",
 	});
-	const session = await openSession(devId, groupId);
+	const session = await openSession(devId, { groupId, threadId: null });
 	await logOf(session.id).append({
 		stepKey: `${turn.id}:0:0:0`,
 		turnId: turn.id,
@@ -802,7 +803,7 @@ test("a function turn no step ended writes its end to the session's log", async 
 	};
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	await openSession(devId, groupId);
+	await openSession(devId, { groupId, threadId: null });
 	const [turn] = await db
 		.insert(chatsTurns)
 		.values({
@@ -905,6 +906,7 @@ test("an answer to a step's question that came before the step let go of it stil
 	const { id } = await stepChatActions({
 		agentId: devId,
 		groupId,
+		threadId: null,
 		userId: OWNER,
 		turnId: running.id,
 	}).questions.ask({
@@ -943,6 +945,7 @@ test("a connect card asks the owner, lets the turn end, and connecting starts on
 	await stepChatActions({
 		agentId: devId,
 		groupId,
+		threadId: null,
 		userId: OWNER,
 		turnId: running.id,
 	}).connect?.({
@@ -999,6 +1002,7 @@ test("a connect card still open is not asked again by a later turn, which hears 
 			await stepChatActions({
 				agentId: devId,
 				groupId,
+				threadId: null,
 				userId: OWNER,
 				turnId: running.id,
 			}).connect?.({
@@ -1047,6 +1051,7 @@ test("a plugin ready for the owner gets a switch-on card only when the Dev doesn
 			await stepChatActions({
 				agentId: devId,
 				groupId,
+				threadId: null,
 				userId: OWNER,
 				turnId: running.id,
 			}).switchOn?.({
@@ -1370,7 +1375,7 @@ test("send_message to an ended helper starts its next run, which ends with anoth
 	deps = testDeps(undefined, 0, { script: helperScript() });
 	setChatsTurnRuntime(deps);
 	const { groupId, devId } = await newDev();
-	const parent = await openSession(devId, groupId);
+	const parent = await openSession(devId, { groupId, threadId: null });
 	const [helper] = await db
 		.insert(chatsSessions)
 		.values({

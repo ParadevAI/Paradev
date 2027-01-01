@@ -214,7 +214,44 @@ export const RetryPayload: Story = {
 export const RunHistory: Story = {
 	args: { path: "/automations/runs" },
 	play: async ({ canvasElement }) => {
-		await within(canvasElement).findByText("Review flaky tests");
+		const canvas = within(canvasElement);
+		await canvas.findByText("Review flaky tests");
+		const status = canvas.getByText("missed");
+		const error = canvas.getByRole("button", { name: "Device offline" });
+		await expect(error.getBoundingClientRect().top).toBeLessThan(
+			status.getBoundingClientRect().bottom,
+		);
+		await userEvent.click(error);
+		const details = await within(document.body).findByRole("dialog");
+		await expect(details).toHaveTextContent(/device was offline/i);
+		await expect(details).toHaveTextContent("Device offline");
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(details).not.toBeInTheDocument());
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		await expect(
+			await within(document.body).findByRole("dialog"),
+		).toHaveTextContent("The selected agent could not start");
+		await userEvent.keyboard("{Escape}");
+	},
+};
+
+export const NarrowRunHistory: Story = {
+	args: RunHistory.args,
+	decorators: [
+		(Story) => (
+			<div className="w-[480px]">
+				<Story />
+			</div>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const reason = await canvas.findByRole("button", {
+			name: "Device offline",
+		});
+		await expect(reason.clientWidth).toBeGreaterThanOrEqual(reason.scrollWidth);
+		const rows = canvas.getAllByRole("row").slice(1);
+		await expect(new Set(rows.map((row) => row.offsetHeight)).size).toBe(1);
 	},
 };
 

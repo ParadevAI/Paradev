@@ -1,0 +1,1 @@
+export { linkMenuTarget } from "./linkMenuTarget";

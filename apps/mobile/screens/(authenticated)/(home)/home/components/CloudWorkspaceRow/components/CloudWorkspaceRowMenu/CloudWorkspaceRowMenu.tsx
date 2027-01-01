@@ -10,6 +10,7 @@ import { useWorkspaceRowActions } from "../../../WorkspaceRow/hooks/useWorkspace
 
 export function CloudWorkspaceRowMenu({
 	row,
+	isMine,
 	cache,
 	isUnread,
 	onToggleUnread,
@@ -17,6 +18,7 @@ export function CloudWorkspaceRowMenu({
 	children,
 }: {
 	row: CloudWorkspaceRow;
+	isMine: boolean;
 	cache: HostWorkspacesCacheOps;
 	isUnread: boolean;
 	onToggleUnread: () => void;
@@ -36,7 +38,7 @@ export function CloudWorkspaceRowMenu({
 	return (
 		<WorkspaceRowMenu
 			canRename={isLiveCloudWorkspaceStatus(row.status)}
-			canDelete={row.status !== "provisioning"}
+			canDelete={isMine && row.status !== "provisioning"}
 			isCloud
 			isUnread={isUnread}
 			onToggleUnread={onToggleUnread}

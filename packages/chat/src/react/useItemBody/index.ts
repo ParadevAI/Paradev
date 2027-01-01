@@ -1,1 +1,5 @@
-export { ItemBodiesProvider, useItemBody } from "./useItemBody";
+export {
+	ItemBodiesProvider,
+	type RequestItemBodies,
+	useItemBody,
+} from "./useItemBody";

@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
+import { chatStartModeForHost } from "@superset/shared/host-version";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRouter } from "expo-router";
@@ -126,14 +127,18 @@ export function useCreateTerminalWorkspace() {
 				);
 				const attachmentIds = imported.map((entry) => entry.attachmentId);
 				const prompt = message.text.trim();
-				const hostLaunchesChat =
-					!!chatHarness &&
-					hostStartsChats(
-						await client.host.info
+				const hostVersion = chatHarness
+					? await client.host.info
 							.query()
 							.then((info) => info.version)
-							.catch(() => null),
-					);
+							.catch(() => null)
+					: null;
+				const hostLaunchesChat = !!chatHarness && hostStartsChats(hostVersion);
+				const startMode = chatStartModeForHost(
+					agentId,
+					mode ?? undefined,
+					hostVersion,
+				);
 				const phoneLaunchesChat = !!chatHarness && !hostLaunchesChat;
 
 				const agents = phoneLaunchesChat
@@ -147,7 +152,7 @@ export function useCreateTerminalWorkspace() {
 								model: model ?? undefined,
 								effort: effort ?? undefined,
 								...(hostLaunchesChat
-									? { surface: "chat" as const, mode: mode ?? undefined }
+									? { surface: "chat" as const, mode: startMode }
 									: {}),
 							},
 						];
@@ -181,7 +186,7 @@ export function useCreateTerminalWorkspace() {
 								harness: chatHarness,
 								modelId: model ?? undefined,
 								effortId: effort ?? undefined,
-								modeId: mode ?? undefined,
+								modeId: startMode,
 							});
 							const content: UserContent[] = [
 								...(prompt ? [{ type: "text" as const, text: prompt }] : []),

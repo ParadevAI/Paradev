@@ -31,7 +31,7 @@ The **New cloud environment** dialog is one screen:
 - **Set up with agent** saves the environment and starts a cloud workspace where an agent installs what the project needs and writes its config. Setup runs in the background and can take 30 minutes or more. You can leave the chat; Paradev notifies you when it is done.
 - **Save without setup** (in the menu next to **Set up with agent**) saves the environment with nothing installed. Start the agent later or write the install script yourself.
 
-A new environment is named after its primary repository, is visible only to you, and runs in the region nearest to you. Click it in **Settings → Environments** to change who can see it (**Organization** or **Only you**) and to see its region.
+A new environment is named after its primary repository, is visible only to you, and runs in the region nearest to you. Click it in **Settings → Environments** to rename it, to change who can see it (**Organization** or **Only you**), and to see its region. When the organization can see an environment, only its creator or an organization admin can rename it, and only its creator can change it to **Only you**.
 
 An environment can also hold its own config: open it in **Settings → Environments** and edit **Config**. When it has one, its builds and cloud workspaces run it instead of the primary repository's file.
 
@@ -150,4 +150,5 @@ The checkout lives at `/workspace`. An environment with more than one repository
 - **The project is missing from the Cloud picker**: link the project to a GitHub repository, and make sure the Paradev GitHub App can access it.
 - **The environment editor says a repository "isn't shared with the Paradev GitHub App yet"**: click **Configure GitHub App** and add the repository.
 - **"Your GitHub account cannot reach…"**: your connected GitHub account has no access to a repository in the environment. Ask for access, or pick another environment.
+- **"Too many cloud workspaces are starting at once"**: your organization started many workspaces in a short time. Wait a few seconds, then try again.
 - **"This machine size is not available for your organization"**: pick a size your plan includes. X-Large needs Team or Ultra, and 2X-Large needs Ultra.

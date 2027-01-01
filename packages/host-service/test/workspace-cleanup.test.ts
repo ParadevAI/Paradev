@@ -127,7 +127,7 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 } {
 	gitOpsSpec = spec;
 	const workspaceRow = spec.workspace
-		? { type: "worktree", ...spec.workspace }
+		? { type: "worktree", createdByUserId: "owner", ...spec.workspace }
 		: undefined;
 	const workspaceFindFirst = mock(() => ({
 		sync: () => workspaceRow,
@@ -153,6 +153,7 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 
 	const ctx = {
 		isAuthenticated: true,
+		userId: "owner",
 		organizationId: "org-1",
 		git: (async () => {
 			throw new Error("unexpected ctx.git call — cleanup goes through git-ops");

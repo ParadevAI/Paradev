@@ -311,6 +311,14 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
 		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules);
 	}
+
+	// Other packages install other sharp versions, so look these up from ours.
+	const sharpDir = findPackagePath("sharp", hostServiceDir, repoRoot);
+	if (!sharpDir) throw new Error("Package not found: sharp");
+	for (const pkg of [`@img/sharp-${target}`, `@img/sharp-libvips-${target}`]) {
+		console.log(`[build-dist]   copying ${pkg}`);
+		copyPackageWithDeps(pkg, sharpDir, repoRoot, destModules);
+	}
 }
 
 /**

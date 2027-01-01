@@ -33,6 +33,7 @@ export async function beginWorkspaceMove(
 		fromHostId?: string;
 		/** The computer it moves to; omitted when it moves to a new cloud workspace. */
 		toHostId?: string;
+		chatsOnly?: boolean;
 	},
 ): Promise<{ workspaceMoveId: string }> {
 	await assertSourceInOrganization(args, args.fromWorkspaceId);
@@ -51,6 +52,7 @@ export async function beginWorkspaceMove(
 		fromWorkspaceId: args.fromWorkspaceId,
 		fromHostId,
 		toHostId: args.toHostId ?? null,
+		...(args.chatsOnly ? { chatsOnly: true } : {}),
 	});
 	return { workspaceMoveId: move.id };
 }

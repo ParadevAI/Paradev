@@ -2,5 +2,5 @@ export {
 	type Attention,
 	chatNotification,
 	chatNotificationGroup,
-	chatOfReplyTarget,
+	placeOfReplyTarget,
 } from "./chatNotification";
