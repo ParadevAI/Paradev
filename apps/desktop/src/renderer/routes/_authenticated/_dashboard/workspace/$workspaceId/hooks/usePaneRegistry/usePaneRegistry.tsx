@@ -281,26 +281,45 @@ export function usePaneRegistry({
 	const openSideChat = useSideChat(workspaceId);
 	const openSideChatBeside = useCallback(
 		(ctx: RendererContext<PaneViewerData>, question: string) =>
-			openSideChat(ctx.pane, question, (pane) => {
-				if (rightStore && ctx.store !== rightStore) {
-					rightStore.getState().addTab({ panes: [pane] });
-					revealLinkedStores?.();
-					return;
-				}
-				const state = ctx.store.getState();
-				const source = state.getPane(ctx.pane.id);
-				if (!source) {
-					state.addTab({ panes: [pane] });
-					return;
-				}
-				state.splitPane({
-					tabId: source.tabId,
-					paneId: ctx.pane.id,
-					position: "right",
-					newPane: pane,
-				});
-			}),
-		[openSideChat, rightStore, revealLinkedStores],
+			openSideChat(
+				ctx.pane,
+				question,
+				(pane) => {
+					if (rightStore && ctx.store !== rightStore) {
+						rightStore.getState().addTab({ panes: [pane] });
+						revealLinkedStores?.();
+						return;
+					}
+					const state = ctx.store.getState();
+					const source = state.getPane(ctx.pane.id);
+					if (!source) {
+						state.addTab({ panes: [pane] });
+						return;
+					}
+					state.splitPane({
+						tabId: source.tabId,
+						paneId: ctx.pane.id,
+						position: "right",
+						newPane: pane,
+					});
+				},
+				{
+					panes: () =>
+						[store, ...(linkedStores ?? [])].flatMap((paneStore) =>
+							paneStore
+								.getState()
+								.tabs.flatMap((tab) => Object.values(tab.panes)),
+						),
+					focus: (paneId) => {
+						const owner = [store, ...(linkedStores ?? [])].find((paneStore) =>
+							paneStore.getState().getPane(paneId),
+						);
+						owner?.getState().focusPane(paneId);
+						if (owner && owner !== store) revealLinkedStores?.();
+					},
+				},
+			),
+		[openSideChat, rightStore, store, linkedStores, revealLinkedStores],
 	);
 
 	const startNewShell = useCallback(

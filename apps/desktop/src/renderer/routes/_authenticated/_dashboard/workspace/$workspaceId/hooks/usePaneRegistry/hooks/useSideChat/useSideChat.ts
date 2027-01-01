@@ -6,11 +6,16 @@ import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
 import { useForkChatSession } from "../useForkChatSession";
+import { copyMark, unaskedSideChat } from "./utils/unaskedSideChat";
 
 export type OpenSideChat = (
 	source: Pane<PaneViewerData>,
 	question: string,
 	place: (pane: CreatePaneInput<PaneViewerData>) => void,
+	reuse?: {
+		panes: () => Pane<PaneViewerData>[];
+		focus: (paneId: string) => void;
+	},
 ) => Promise<boolean>;
 
 /** Forks a chat in an ask-only mode. Explains a failure in a toast and resolves to false. */
@@ -21,7 +26,7 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 	const opening = useRef(new Set<string>());
 
 	return useCallback(
-		async (source, question, place) => {
+		async (source, question, place, reuse) => {
 			const data = source.data as ChatPaneData;
 			const { sessionId } = data;
 			if (!sessionId || opening.current.has(sessionId)) return false;
@@ -33,6 +38,24 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				if (main.session && !("sideChat" in main.session)) {
 					toast.error(t({ message: "Update this host to open a side chat" }));
 					return false;
+				}
+				const readOutline = async (id: string) => {
+					const outline = await transport
+						.getOutline({ sessionId: id })
+						.catch(() => null);
+					return outline?.ok ? outline.outline : null;
+				};
+				const mark = question ? null : copyMark(await readOutline(sessionId));
+				if (reuse && mark) {
+					const open = await unaskedSideChat(
+						reuse.panes(),
+						{ sessionId, mark },
+						readOutline,
+					);
+					if (open) {
+						reuse.focus(open.id);
+						return true;
+					}
 				}
 				if (!main.live) {
 					toast.error(
@@ -61,6 +84,11 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 						...forkedChatPaneData(data, forked),
 						chatModeId: modeId,
 						sideChat: { modeId, ...(title ? { title } : {}) },
+						copiedFrom: {
+							sessionId,
+							at: Date.now(),
+							...(mark ? { mark } : {}),
+						},
 						...(question ? { pendingPrompt: question } : {}),
 					} satisfies ChatPaneData,
 				});

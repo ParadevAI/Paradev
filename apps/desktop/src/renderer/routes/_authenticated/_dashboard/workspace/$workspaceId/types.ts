@@ -124,6 +124,8 @@ export interface ChatPaneData {
 	chatTitle?: string;
 	/** What the host says this side chat is; never the chat a new side chat copies. */
 	sideChat?: SideChat;
+	/** The chat this side chat copied, when, and where that chat stood. */
+	copiedFrom?: { sessionId: string; at: number; mark?: string };
 	/** A Paradev agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }
