@@ -18,6 +18,7 @@ export function useCloudSettings(
 	const { environment, environmentsQuery } = useCloudCreateSelection(projectId);
 	const environmentId = environment?.id ?? null;
 	const repository = environment?.repositories[0] ?? null;
+	const defaultBranch = repository?.defaultBranch ?? null;
 
 	const pickedBranch = useNewSessionPreferencesStore(
 		(state) => state.baseBranch,
@@ -50,7 +51,8 @@ export function useCloudSettings(
 		environment,
 		environmentsQuery,
 		repositoryId: repository?.id ?? null,
-		branch: pickedBranch ?? repository?.defaultBranch ?? null,
+		defaultBranch,
+		branch: pickedBranch ?? defaultBranch,
 		sizes,
 		size,
 		sizeName: size ? i18n._(MACHINE_SIZE_NAMES[size]) : null,

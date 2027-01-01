@@ -54,6 +54,7 @@ export function BranchPickerScreen() {
 		projectId?: string;
 		machineId?: string;
 		repositoryId?: string;
+		defaultBranch?: string;
 	}>();
 	const baseBranch = useNewSessionPreferencesStore((state) => state.baseBranch);
 	const setBaseBranch = useNewSessionPreferencesStore(
@@ -64,6 +65,7 @@ export function BranchPickerScreen() {
 	const trimmedQuery = query.trim();
 	const { defaultBranch, branches, answer, retry } = useBranchOptions({
 		repositoryId: params.repositoryId || null,
+		repositoryDefault: params.defaultBranch || null,
 		projectId: params.projectId || null,
 		machineId: params.machineId || null,
 		query: trimmedQuery,
