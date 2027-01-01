@@ -159,8 +159,28 @@ export function createChatAgentBridge(
 		});
 
 	const attach = (chat: BoundChat) => {
-		const occurredAt = Date.now();
-		store(chat, chat.lastEventType ?? "Attached", occurredAt);
+		const prior = ctx.terminalAgentStore.lastChatActivity(
+			chat.workspaceId,
+			chat.terminalId,
+		);
+		const sameChat =
+			prior &&
+			prior.workspaceId === chat.workspaceId &&
+			prior.agentId === chat.agentId &&
+			(prior.chatSessionId === chat.sessionId ||
+				(chat.agentSessionId !== undefined &&
+					prior.agentSessionId === chat.agentSessionId));
+		const previous = sameChat ? prior : undefined;
+		const settled =
+			previous?.lastEventType === "Stop" || previous?.lastEventType === "Failed"
+				? previous.lastEventType
+				: undefined;
+		const event = chat.lastEventType ?? settled ?? "Attached";
+		store(
+			chat,
+			event,
+			previous?.lastEventType === event ? previous.lastEventAt : Date.now(),
+		);
 		bindingsChanged(chat.workspaceId);
 	};
 
@@ -381,6 +401,13 @@ export function createChatAgentBridge(
 		closedMidTurn(closed) {
 			const agentId = agentIdForHarness(closed.harness);
 			if (!closed.terminalId || !agentId) return;
+			if (
+				ctx.terminalAgentStore.lastChatActivity(
+					closed.scopeId,
+					closed.terminalId,
+				)
+			)
+				return;
 			ctx.terminalAgentStore.recordChatEvent({
 				terminalId: closed.terminalId,
 				workspaceId: closed.scopeId,

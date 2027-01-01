@@ -46,6 +46,16 @@ export const chatSessionsLocal = sqliteTable(
 	(table) => [index("chat_sessions_local_scope_id_idx").on(table.scopeId)],
 );
 
+export const chatAgentActivity = sqliteTable("chat_agent_activity", {
+	sessionId: text("session_id")
+		.primaryKey()
+		.references(() => chatSessionsLocal.sessionId, { onDelete: "cascade" }),
+	terminalId: text("terminal_id").notNull().unique(),
+	startedAt: integer("started_at").notNull(),
+	eventType: text("event_type").notNull(),
+	eventAt: integer("event_at").notNull(),
+});
+
 /** How far a session's journal has been pushed to the cloud, per epoch. */
 export const chatSyncState = sqliteTable("chat_sync_state", {
 	sessionId: text("session_id").primaryKey(),
