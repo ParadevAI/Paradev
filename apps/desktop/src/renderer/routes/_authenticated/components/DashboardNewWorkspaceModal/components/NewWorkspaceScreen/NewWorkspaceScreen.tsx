@@ -1245,10 +1245,7 @@ export function NewWorkspaceScreen({
 			if (typed === "not-app") handleSubmit();
 			if (typed === "ran") {
 				updateDraft({ promptDraft: [] });
-				composerRef.current?.restoreDraft({
-					segments: [],
-					attachments: draft.promptAttachments,
-				});
+				setPromptSeed((seed) => seed + 1);
 			}
 		};
 		window.addEventListener("keydown", handler);
@@ -1259,7 +1256,6 @@ export function NewWorkspaceScreen({
 		handleSubmit,
 		runTypedCommand,
 		draft.promptDraft,
-		draft.promptAttachments,
 		draftHasAttachments,
 		updateDraft,
 	]);
