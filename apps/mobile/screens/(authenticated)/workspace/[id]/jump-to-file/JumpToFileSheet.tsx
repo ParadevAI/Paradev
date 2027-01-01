@@ -7,6 +7,7 @@ import { Text } from "@/components/ui/text";
 import { HeaderToolbar } from "@/lib/navigation";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
 import { FileStatusBadge } from "../components/FileStatusBadge";
+import { HostReadState } from "../components/HostReadState";
 import { useViewedPaths } from "../files-changed/stores/viewedFilesStore";
 import { useChangeset } from "../hooks/useChangeset";
 import { useReviewedTurn } from "../hooks/useReviewedTurn";
@@ -124,11 +125,19 @@ export function JumpToFileSheet() {
 					);
 				}}
 				ListEmptyComponent={
-					<View className="items-center py-16">
-						<Text className="text-muted-foreground text-sm">
-							<Trans>No changed files.</Trans>
-						</Text>
-					</View>
+					changeset.status === "ready" ? (
+						<View className="items-center py-16">
+							<Text className="text-muted-foreground text-sm">
+								<Trans>No changed files.</Trans>
+							</Text>
+						</View>
+					) : (
+						<HostReadState
+							message={t({ message: "Could not load the changes." })}
+							onRetry={changeset.refetch}
+							status={changeset.status}
+						/>
+					)
 				}
 			/>
 		</>
