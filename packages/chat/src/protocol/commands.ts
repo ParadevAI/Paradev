@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { cursorSchema } from "./cursor";
-import { goalActionSchema } from "./envelope";
+import { goalActionSchema, sideChatSchema } from "./envelope";
 import { decisionSchema, userContentSchema } from "./items";
 
 const commandBaseFields = {
@@ -36,6 +36,8 @@ export const createSessionInputSchema = z.object({
 	terminalId: z.string().min(1).optional(),
 	/** `terminalId` names one launch: the chat already made for it in this workspace is returned, also after the host restarted. */
 	reuseLaunchChat: z.boolean().optional(),
+	/** Starts a side chat over, in its ask-only mode unless `modeId` names another. */
+	sideChat: sideChatSchema.optional(),
 });
 export type CreateSessionInput = z.infer<typeof createSessionInputSchema>;
 
@@ -167,7 +169,7 @@ export const forkSessionInputSchema = z.object({
 	fromItemId: z.string().min(1).optional(),
 	harness: z.string().min(1).optional(),
 	terminalId: z.string().min(1).optional(),
-	/** Makes the copy a side chat, locked to a mode that changes no files. Fails if the agent does not take it. */
+	/** Makes the copy a side chat, which starts in a mode that changes no files. Fails if the agent does not take it. */
 	sideChat: z.object({ title: z.string().optional() }).optional(),
 });
 export type ForkSessionInput = z.infer<typeof forkSessionInputSchema>;

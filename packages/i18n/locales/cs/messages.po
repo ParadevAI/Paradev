@@ -2119,9 +2119,6 @@ msgstr "Běžící stroj se restartuje. Soubory a necommitnuté změny zůstanou
 msgid "A selection of integrations curated by our team."
 msgstr "Výběr integrací sestavený naším týmem."
 
-msgid "A side chat stays ask-only. Use the main chat to make changes."
-msgstr "Vedlejší chat slouží jen k dotazům. Změny proveďte v hlavním chatu."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Klíč úkolů má 1 až 5 písmen nebo číslic a začíná písmenem."
 
@@ -3597,9 +3594,6 @@ msgstr "Požádejte o změny, zmiňte soubory přes @, spouštějte /commands"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Zeptej se, co dělají tvoji agenti, nebo jednomu řekni, co má dělat dál."
-
-msgid "Ask-only"
-msgstr "Jen dotazy"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Dotaz na <0>{name}</0> odeslán"
@@ -21508,9 +21502,6 @@ msgstr "Spustí novou relaci agenta s nedávným kontextem tohoto terminálu. Zd
 msgid "Start a new chat"
 msgstr "Zahájit nový chat"
 
-msgid "Start a new chat from the main chat"
-msgstr "Nový chat začněte z hlavního chatu"
-
 msgid "Start a new workspace from {branch}"
 msgstr "Založit nový pracovní prostor z {branch}"
 
@@ -23470,9 +23461,6 @@ msgstr "Tato relace obsahuje místní commity. Počítá se i první commit."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Tato relace obsahuje změny bez commitu. Obnovte ji a zkontrolujte je."
-
-msgid "This side chat can't continue. Open a new one from the main chat."
-msgstr "V tomto vedlejším chatu nelze pokračovat. Otevřete nový z hlavního chatu."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Tento Slack workspace už má připojený {owner}. Požádejte je, ať se nejdřív odpojí."

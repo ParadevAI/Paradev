@@ -321,14 +321,19 @@ test("a stopped chat whose agent never ran gives back its unsent prompts and sta
 	expect(created).not.toHaveProperty("resume");
 });
 
-test("a side chat with nothing to resume says so, and never starts a fresh session in its pane", async () => {
+test("a session started over in a side chat is ask-only, whatever mode the side chat was in", async () => {
 	host = startChatHost();
 	host.setSession(CHAT_ID, chat({ live: false, harness: null }));
-	const { view } = open({ agent: { id: "claude" }, isSideChat: true });
+	host.setSession("created-1", replacement({ live: true, status: "idle" }));
+	const sideChat = { modeId: "plan", title: "Fix the build" };
+	open({ agent: { id: "claude" }, modeId: "bypassPermissions", sideChat });
 
-	await view.findByText(/side chat can't continue/);
-	await afterAnotherCheck();
-	expect(host.callsTo("createSession")).toHaveLength(0);
+	await waitFor(() =>
+		expect(host.callsTo("createSession").length).toBeGreaterThan(0),
+	);
+	const created = host.callsTo("createSession")[0]?.input;
+	expect(created).toMatchObject({ modeId: "plan", sideChat });
+	expect(created).not.toHaveProperty("rememberSelections");
 });
 
 test("a replacement that is not live yet when the pane closes is closed with it", async () => {

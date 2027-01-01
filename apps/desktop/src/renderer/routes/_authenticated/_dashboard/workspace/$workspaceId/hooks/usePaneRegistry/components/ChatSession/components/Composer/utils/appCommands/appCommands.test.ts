@@ -99,20 +99,6 @@ describe("APP_COMMANDS", () => {
 		expect(openSideChat).toHaveBeenLastCalledWith("", "side");
 	});
 
-	test("says why a side chat cannot start over or change its mode", () => {
-		const explainUnavailable = mock(() => {});
-		const context: AppCommandContext = {
-			newChat: { explainUnavailable },
-			plan: { explainUnavailable },
-		};
-		expect(listedNames(context)).toEqual(["attach"]);
-		for (const name of ["new", "plan", "default"]) {
-			expect(command(name).available(context)).toBe(true);
-			expect(command(name).run(context, "", COMPOSER)).toBe("done");
-		}
-		expect(explainUnavailable).toHaveBeenCalledTimes(3);
-	});
-
 	test("explains an unavailable fast mode instead of passing /fast to the agent", () => {
 		const explainUnavailable = mock(() => {});
 		const context: AppCommandContext = { fast: { explainUnavailable } };

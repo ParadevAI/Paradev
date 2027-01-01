@@ -457,16 +457,11 @@ export function SessionView({
 			),
 		[],
 	);
-	const inSideChat = Boolean(session.snapshot.session?.sideChat);
 	const agentSwitcher = useMemo<AgentSwitcher | undefined>(
 		() =>
 			agentSwitch && {
 				currentPresetId: agentSwitch.currentPresetId,
-				agents: inSideChat
-					? agentSwitch.agents.filter(
-							(agent) => agent.presetId === agentSwitch.currentPresetId,
-						)
-					: agentSwitch.agents,
+				agents: agentSwitch.agents,
 				onSwitch: (presetId, model) =>
 					agentSwitch.onSwitch(
 						presetId,
@@ -479,7 +474,7 @@ export function SessionView({
 						snapshotRef.current.session?.modeId,
 					),
 			},
-		[agentSwitch, agentLabel, inSideChat],
+		[agentSwitch, agentLabel],
 	);
 	const {
 		cancelTurn,
@@ -1035,8 +1030,7 @@ export function SessionView({
 					onModelPickerOpenChange={onModelPickerOpenChange}
 					modes={sessionState?.availableModes}
 					currentModeId={sessionState?.modeId}
-					onSetMode={inSideChat ? undefined : onSetMode}
-					inSideChat={inSideChat}
+					onSetMode={onSetMode}
 					goal={goal}
 					onControlGoal={onControlGoal}
 					onResumeGoal={onResumeGoal}

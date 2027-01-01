@@ -24,12 +24,14 @@ import { AcpChatPane } from "./components/AcpChatPane";
 import { AgentChatPane } from "./components/AgentChatPane";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
 import { useOpenChatPage } from "./hooks/useOpenChatPage";
+import { newChatPaneData } from "./utils/newChatPaneData";
 import {
 	pendingChatPrompts,
 	prependChatPrompts,
 } from "./utils/pendingChatPrompts";
 import { restartedChatPaneData } from "./utils/restartedChatPaneData";
 import { sessionInfoPaneData } from "./utils/sessionInfoPaneData";
+import { sideChatFor } from "./utils/sideChatFor";
 
 export function ChatPane({
 	ctx,
@@ -81,6 +83,7 @@ export function ChatPane({
 		[onOpenSideChat],
 	);
 	const agentId = data.agent?.id;
+	const { sideChat } = data;
 	const store = ctx.store;
 	const onNewChat = useCallback(
 		(label: string | undefined) => {
@@ -89,17 +92,12 @@ export function ChatPane({
 				panes: [
 					{
 						kind: "chat-v3",
-						data: {
-							terminalId: crypto.randomUUID(),
-							sessionId: null,
-							agent: { id: agentId },
-							...(label ? { chatTitle: label } : {}),
-						} satisfies ChatPaneData,
+						data: newChatPaneData({ agentId, label, sideChat }),
 					},
 				],
 			});
 		},
-		[agentId, store],
+		[agentId, sideChat, store],
 	);
 	const { pendingPrompt, pendingAttachments, queuedPrompts } = data;
 	const pendingPrompts = useMemo(
@@ -209,7 +207,7 @@ export function ChatPane({
 				modelId={data.chatModelId}
 				effortId={data.chatEffortId}
 				modeId={data.chatModeId}
-				isSideChat={data.sideChat !== undefined}
+				sideChat={data.sideChat}
 				onSessionInfo={(info) => {
 					const next = sessionInfoPaneData(latest.current, info);
 					if (!next) return;
@@ -228,6 +226,9 @@ export function ChatPane({
 						restartedChatPaneData(data, {
 							agent: { id: presetId },
 							chatTitle: label,
+							...(data.sideChat
+								? { sideChat: sideChatFor(presetId, data.sideChat) }
+								: {}),
 							...(model ? { chatModelId: model.id } : {}),
 							...(modeId ? { chatModeId: modeId } : {}),
 							...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
@@ -274,6 +275,9 @@ export function ChatPane({
 							...(chatModelId ? { chatModelId } : {}),
 							...(chatEffortId ? { chatEffortId } : {}),
 							...(chatModeId ? { chatModeId } : {}),
+							...(latest.current.sideChat
+								? { sideChat: latest.current.sideChat }
+								: {}),
 							pendingPrompt: prompt,
 						}),
 					);

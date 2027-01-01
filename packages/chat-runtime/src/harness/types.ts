@@ -49,8 +49,6 @@ export type HarnessStartOptions = ChatSelections & {
 	 * makes. Codex lets only the process that made a copy write to it.
 	 */
 	fork?: { harnessSessionId: string; cut?: ForkCut; quiet?: boolean };
-	/** The only mode the session may run in: a turn fails rather than run in another. */
-	lockedModeId?: string;
 };
 
 /** Asks a harness for its own history. Must not open a session. */

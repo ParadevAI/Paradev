@@ -64,7 +64,6 @@ import { LEADING_COMMAND } from "../../utils/commandChip";
 import { fileMentionChip, fileMentionMatches } from "../../utils/fileMentions";
 import { mcpContextLine } from "../../utils/mcpServerChips";
 import { elementsForChips } from "../../utils/messageElements";
-import { AskOnlyPill } from "./components/AskOnlyPill";
 import { ContextWindowRing } from "./components/ContextWindowRing";
 import { GoalPill } from "./components/GoalPill";
 import { PdevUsage } from "./components/PdevUsage";
@@ -131,7 +130,6 @@ export type ComposerProps = {
 	onFork?: (target: ChatForkTarget) => void;
 	canForkToWorktree?: boolean;
 	onOpenSideChat?: (question: string) => Promise<boolean>;
-	inSideChat?: boolean;
 	onOpenFind?: () => void;
 	history?: string[];
 	isActive?: boolean;
@@ -194,7 +192,6 @@ export const Composer = memo(function Composer({
 	onSend,
 	onOpenHistory,
 	onOpenSideChat,
-	inSideChat = false,
 	placeholder,
 	sessionUsage,
 	target,
@@ -553,7 +550,6 @@ export const Composer = memo(function Composer({
 		...(onFork ? { onFork } : {}),
 		...(canForkToWorktree ? { canForkToWorktree } : {}),
 		...(onOpenSideChat ? { onOpenSideChat } : {}),
-		inSideChat,
 		...(onOpenHistory ? { onOpenHistory } : {}),
 		...(onOpenFind ? { onOpenFind } : {}),
 		...(status.available ? { openStatus: status.open } : {}),
@@ -747,7 +743,6 @@ export const Composer = memo(function Composer({
 							</span>
 						) : (
 							<>
-								{inSideChat && <AskOnlyPill iconOnly={footerTier >= 2} />}
 								{modes && onSetMode && (
 									<ModePicker
 										currentModeId={currentModeId}

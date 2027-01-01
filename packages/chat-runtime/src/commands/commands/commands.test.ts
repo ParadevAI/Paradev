@@ -1014,7 +1014,7 @@ describe("chat commands", () => {
 		await runtime.dispose();
 	});
 
-	test("a side chat closed and resumed from history is still a side chat, locked to its mode", async () => {
+	test("a side chat starts ask-only, and resumed from history keeps the mode the user chose", async () => {
 		const startModes: (string | undefined)[] = [];
 		const runtime = forkingRuntime({
 			availableModes: ["bypassPermissions", "plan"],
@@ -1029,38 +1029,30 @@ describe("chat commands", () => {
 			cwd: "/tmp/workspace",
 			sideChat: { title: "Fix the build" },
 		});
-		await commands.closeSession({
-			sessionId: forked?.sessionId ?? "",
-			userClosed: true,
-		});
+		const sessionId = forked?.sessionId ?? "";
+		expect(startModes.at(-1)).toBe("plan");
 
+		commands.setMode({
+			commandId: randomUUID(),
+			sessionId,
+			modeId: "bypassPermissions",
+		});
+		await waitFor(
+			() => runtime.live.get(sessionId)?.state.modeId === "bypassPermissions",
+		);
+		await commands.closeSession({ sessionId, userClosed: true });
 		const reopened = commands.createSession({
 			commandId: randomUUID(),
 			scopeId: "workspace-1",
 			harness: FAKE_HARNESS,
 			cwd: "/tmp/workspace",
-			modeId: "bypassPermissions",
-			resume: { harnessSessionId: "agent-copy" },
+			resume: { harnessSessionId: "agent-copy", replacesSessionId: sessionId },
 		});
 
-		expect(startModes.at(-1)).toBe("plan");
-		const listed = commands
-			.listSessions({})
-			.find((session) => session.sessionId === reopened.sessionId);
-		expect(listed?.sideChat).toEqual({
-			modeId: "plan",
-			title: "Fix the build",
-		});
-		const setMode = (modeId: string) =>
-			commands.setMode({
-				commandId: randomUUID(),
-				sessionId: reopened.sessionId,
-				modeId,
-			});
-		expect(() => setMode("bypassPermissions")).toThrow(
-			"cannot change its mode",
-		);
-		expect(() => setMode("plan")).not.toThrow();
+		expect(startModes.at(-1)).toBe("bypassPermissions");
+		expect(
+			commands.getSession({ sessionId: reopened.sessionId }).session?.sideChat,
+		).toEqual({ modeId: "plan", title: "Fix the build" });
 		await runtime.dispose();
 	});
 

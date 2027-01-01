@@ -2119,9 +2119,6 @@ msgstr "Uma máquina em execução reinicia. Os arquivos e as alterações não 
 msgid "A selection of integrations curated by our team."
 msgstr "Uma seleção de integrações escolhidas pelo nosso time."
 
-msgid "A side chat stays ask-only. Use the main chat to make changes."
-msgstr "Um chat paralelo serve apenas para perguntas. Use o chat principal para fazer alterações."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Uma chave de tarefa tem de 1 a 5 letras ou números e começa com uma letra."
 
@@ -3597,9 +3594,6 @@ msgstr "Peça alterações, use @ para mencionar arquivos, /comandos para execut
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Pergunte o que seus agentes estão fazendo ou diga a um deles o que fazer em seguida."
-
-msgid "Ask-only"
-msgstr "Somente perguntas"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Perguntou a <0>{name}</0>"
@@ -21508,9 +21502,6 @@ msgstr "Inicia uma nova sessão de agente com o contexto recente deste terminal.
 msgid "Start a new chat"
 msgstr "Iniciar um novo chat"
 
-msgid "Start a new chat from the main chat"
-msgstr "Inicie um novo chat a partir do chat principal"
-
 msgid "Start a new workspace from {branch}"
 msgstr "Iniciar uma nova área de trabalho a partir de {branch}"
 
@@ -23470,9 +23461,6 @@ msgstr "Esta sessão tem commits locais. Até o commit inicial conta."
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "Esta sessão tem alterações sem commit. Restaure a sessão para revisá-las."
-
-msgid "This side chat can't continue. Open a new one from the main chat."
-msgstr "Este chat paralelo não pode continuar. Abra um novo a partir do chat principal."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Este workspace do Slack já está conectado por {owner}. Peça para essa pessoa desconectar primeiro."

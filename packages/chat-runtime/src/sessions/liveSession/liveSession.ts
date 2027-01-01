@@ -730,14 +730,7 @@ export class LiveSession {
 	}
 
 	setMode(modeId: string): Promise<boolean> {
-		this.keepSideChatMode(modeId);
 		return this.options.adapter.setMode(modeId);
-	}
-
-	private keepSideChatMode(modeId: string): void {
-		const { sideChat } = this.options;
-		if (sideChat && modeId !== sideChat.modeId)
-			throw new Error("A side chat cannot change its mode");
 	}
 
 	/** Null when the agent cannot say which start selections it took. */
@@ -749,12 +742,6 @@ export class LiveSession {
 		if (!this.options.adapter.setConfigOption) {
 			throw new Error("this agent has no settings to change");
 		}
-		if (
-			this.sessionState.configOptions?.some(
-				(option) => option.id === configId && option.category === "mode",
-			)
-		)
-			this.keepSideChatMode(value);
 		const limited = this.sessionState.usageLimit !== undefined;
 		const picksOtherModel = this.sessionState.configOptions?.some(
 			(option) =>

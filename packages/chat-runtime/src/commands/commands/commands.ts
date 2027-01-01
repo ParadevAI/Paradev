@@ -76,7 +76,6 @@ import {
 	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
 	setModeInputSchema,
-	sideChatSchema,
 	steerSubagentInputSchema,
 	stopBackgroundTaskInputSchema,
 	type UndoTurnFilesInput,
@@ -134,7 +133,6 @@ export const createSessionCommandSchema = createSessionInputSchema
 				quiet: z.boolean().optional(),
 			})
 			.optional(),
-		sideChat: sideChatSchema.optional(),
 	});
 export type CreateSessionCommandInput = z.input<
 	typeof createSessionCommandSchema
@@ -276,7 +274,7 @@ export type DiscoverSessionsCommandInput = z.input<
 	typeof discoverSessionsCommandSchema
 >;
 
-/** `modeId` is the mode a side chat is locked to. */
+/** `modeId` is the mode a side chat started in. */
 export type ForkSessionResult = CreateSessionResult & { modeId?: string };
 
 export type CreateSessionResult = {
@@ -913,7 +911,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					selections.modeId = parsed.fallbackModeId;
 				}
 				const sideChat = sideChatOf(parsed, replacedRow);
-				if (sideChat) selections.modeId = sideChat.modeId;
+				// Never the remembered mode, which can have more access than the side chat had.
+				if (sideChat)
+					selections.modeId =
+						parsed.modeId ?? continued?.modeId ?? sideChat.modeId;
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const source =
 					replay?.ok &&
@@ -1093,7 +1094,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				},
 				terminalId: input.terminalId,
 				...(session.sideChat
-					? { sideChat: session.sideChat, modeId: session.sideChat.modeId }
+					? {
+							sideChat: session.sideChat,
+							modeId: selections.modeId ?? session.sideChat.modeId,
+						}
 					: {}),
 			});
 			if (
@@ -1416,7 +1420,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					cwd: parsed.cwd,
 					harness: source.harness,
 					...sessionSelections(live.state),
-					...(sideChat ? { sideChat } : {}),
+					...(sideChat ? { sideChat, modeId: sideChat.modeId } : {}),
 					...(source.agentConfigId
 						? { agentConfigId: source.agentConfigId }
 						: {}),

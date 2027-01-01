@@ -73,12 +73,7 @@ export function addChatTab({
 							? { sessionId: session.harnessSessionId }
 							: {}),
 					},
-					...(session.sideChat
-						? {
-								sideChat: session.sideChat,
-								chatModeId: session.sideChat.modeId,
-							}
-						: {}),
+					...(session.sideChat ? { sideChat: session.sideChat } : {}),
 					...(session.title && !session.sideChat
 						? { chatTitle: session.title }
 						: {}),

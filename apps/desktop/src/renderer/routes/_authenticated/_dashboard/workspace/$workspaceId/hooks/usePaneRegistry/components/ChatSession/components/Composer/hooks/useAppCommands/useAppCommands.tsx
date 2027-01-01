@@ -58,8 +58,6 @@ export type UseAppCommandsOptions = {
 	onNewChat?: () => void;
 	onFork?: (target: ChatForkTarget) => void;
 	canForkToWorktree?: boolean;
-	/** In a side chat, which is a copy of its main chat and never starts over. */
-	inSideChat?: boolean;
 	/** Resolves false when the side chat did not open. */
 	onOpenSideChat?: (question: string) => Promise<boolean>;
 	onOpenHistory?: () => void;
@@ -89,7 +87,6 @@ export function useAppCommands({
 	onNewChat,
 	onFork,
 	canForkToWorktree,
-	inSideChat = false,
 	onOpenSideChat,
 	onOpenHistory,
 	onOpenFind,
@@ -158,18 +155,7 @@ export function useAppCommands({
 						),
 					}
 				: {}),
-			...(inSideChat
-				? {
-						newChat: {
-							explainUnavailable: () =>
-								toast.info(
-									t({ message: "Start a new chat from the main chat" }),
-								),
-						},
-					}
-				: onNewChat
-					? { newChat: onNewChat }
-					: {}),
+			...(onNewChat ? { newChat: onNewChat } : {}),
 			...(openModelPicker
 				? { openModelPicker: leaveComposer(openModelPicker) }
 				: {}),
@@ -204,19 +190,7 @@ export function useAppCommands({
 							leave: () => apply(plan.leave),
 						},
 					}
-				: inSideChat
-					? {
-							plan: {
-								explainUnavailable: () =>
-									toast.info(
-										t({
-											message:
-												"A side chat stays ask-only. Use the main chat to make changes.",
-										}),
-									),
-							},
-						}
-					: {}),
+				: {}),
 			...(onFork
 				? {
 						fork: {
@@ -301,7 +275,6 @@ export function useAppCommands({
 		createAutomation,
 		currentModeId,
 		goal,
-		inSideChat,
 		inputRef,
 		modeBeforePlan,
 		modes,

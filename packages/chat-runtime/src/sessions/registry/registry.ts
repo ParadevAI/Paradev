@@ -191,7 +191,6 @@ export class LiveSessionRegistry {
 				...(options.fast ? { fast: options.fast } : {}),
 				resume: options.resume,
 				fork: options.fork,
-				...(options.sideChat ? { lockedModeId: options.sideChat.modeId } : {}),
 			});
 		} catch (error) {
 			this.live.delete(options.sessionId);

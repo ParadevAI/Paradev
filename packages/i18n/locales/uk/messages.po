@@ -2113,9 +2113,6 @@ msgstr "Запущена машина перезапуститься. Файли
 msgid "A selection of integrations curated by our team."
 msgstr "Добірка інтеграцій від нашої команди."
 
-msgid "A side chat stays ask-only. Use the main chat to make changes."
-msgstr "Побічний чат — лише для запитань. Вносьте зміни в основному чаті."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Ключ завдань містить від 1 до 5 літер або цифр і починається з літери."
 
@@ -3591,9 +3588,6 @@ msgstr "Попросіть внести зміни, @згадайте файли
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Запитайте, чим зайняті ваші агенти, або скажіть одному з них, що робити далі."
-
-msgid "Ask-only"
-msgstr "Лише запитання"
 
 msgid "Asked <0>{name}</0>"
 msgstr "Запитав у <0>{name}</0>"
@@ -21502,9 +21496,6 @@ msgstr "Запускає новий сеанс агента з недавнім 
 msgid "Start a new chat"
 msgstr "Почати новий чат"
 
-msgid "Start a new chat from the main chat"
-msgstr "Почніть новий чат з основного чату"
-
 msgid "Start a new workspace from {branch}"
 msgstr "Створити новий робочий простір з {branch}"
 
@@ -23464,9 +23455,6 @@ msgstr "У цьому сеансі є локальні коміти. Врахо�
 
 msgid "This session has uncommitted changes. Restore it to review them."
 msgstr "У цьому сеансі є незакомічені зміни. Відновіть сеанс, щоб переглянути їх."
-
-msgid "This side chat can't continue. Open a new one from the main chat."
-msgstr "Цей побічний чат не можна продовжити. Відкрийте новий з основного чату."
 
 msgid "This Slack workspace is already connected by {owner}. Ask them to disconnect first."
 msgstr "Цей робочий простір Slack уже підключив {owner}. Попросіть спершу відключити його."

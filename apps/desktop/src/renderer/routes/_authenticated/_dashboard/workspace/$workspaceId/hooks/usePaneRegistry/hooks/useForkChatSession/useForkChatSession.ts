@@ -8,7 +8,7 @@ import { chatHasMessages } from "../../utils/chatHasMessages";
 export interface ForkedChat {
 	sessionId: string;
 	terminalId: string;
-	/** The mode a side chat is locked to. */
+	/** The mode a side chat started in. */
 	modeId?: string;
 }
 

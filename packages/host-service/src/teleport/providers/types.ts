@@ -12,7 +12,7 @@ export type BundleManifest = {
 	sourceDir: string;
 	/** The chat's permission mode and model, which its history does not carry. */
 	selections?: { modeId?: string; modelId?: string };
-	/** Set when the chat is a side chat, so it stays locked to its mode at the destination. */
+	/** Set when the chat is a side chat, so it is still one at the destination. */
 	sideChat?: SideChat;
 	/** The agent was in a turn when the move started, and the mover asked that it go on at the destination. */
 	continuation?: ChatContinuation;

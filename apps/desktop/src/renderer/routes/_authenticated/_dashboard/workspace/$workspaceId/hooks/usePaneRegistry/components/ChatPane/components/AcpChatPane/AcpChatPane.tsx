@@ -1,7 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { createWhenReachable } from "@superset/chat/client";
 import { acpHarnessForPreset, isUnrestrictedMode } from "@superset/chat/core";
-import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	type SideChat,
+	type UserContent,
+} from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
 import { getAgentModelSupport } from "@superset/shared/agent-models";
@@ -139,7 +143,7 @@ export function AcpChatPane({
 	modelId,
 	effortId,
 	modeId,
-	isSideChat = false,
+	sideChat,
 }: {
 	workspaceId: string;
 	terminalId: string;
@@ -184,8 +188,8 @@ export function AcpChatPane({
 	modelId?: string;
 	effortId?: string;
 	modeId?: string;
-	/** A copy of a main chat: it resumes, but never starts over in this pane. */
-	isSideChat?: boolean;
+	/** Set in a side chat: a session started over in this pane is ask-only again. */
+	sideChat?: SideChat;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -287,17 +291,6 @@ export function AcpChatPane({
 			resume?: string,
 			replacing = false,
 		): Promise<boolean> => {
-			if (isSideChat && !resume) {
-				recoveryInFlight.current = false;
-				recoveries.current = MAX_RECOVERIES;
-				setFailure(
-					t({
-						message:
-							"This side chat can't continue. Open a new one from the main chat.",
-					}),
-				);
-				return false;
-			}
 			attaching.current = true;
 			setFailure(null);
 			try {
@@ -305,7 +298,7 @@ export function AcpChatPane({
 					resume || !agent ? undefined : readSavedChatMode(agent.id);
 				const startModeId = resume
 					? modeId
-					: freshStartMode(modeId, savedModeId);
+					: (sideChat?.modeId ?? freshStartMode(modeId, savedModeId));
 				const fresh = !resume && agent;
 				const startModelId =
 					modelId ??
@@ -328,7 +321,8 @@ export function AcpChatPane({
 										...(startModelId ? { modelId: startModelId } : {}),
 										...(startEffortId ? { effortId: startEffortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
-										...(resume ? {} : { rememberSelections: true }),
+										...(resume || sideChat ? {} : { rememberSelections: true }),
+										...(sideChat && !resume ? { sideChat } : {}),
 										...(resume
 											? {
 													resume: {
@@ -384,8 +378,7 @@ export function AcpChatPane({
 			agent,
 			sessionId,
 			hostInfo.data?.version,
-			isSideChat,
-			t,
+			sideChat,
 		],
 	);
 
@@ -446,21 +439,13 @@ export function AcpChatPane({
 
 	const startFresh = useCallback(() => {
 		if (!harness) return;
-		if (isSideChat) {
-			newChat?.();
-			return;
-		}
 		continueAfterRestart.current = null;
 		attaching.current = false;
 		void start(harness);
-	}, [harness, start, isSideChat, newChat]);
+	}, [harness, start]);
 
 	const startNewChat = useCallback(async () => {
 		if (!harness) return false;
-		if (isSideChat) {
-			newChat?.();
-			return newChat !== undefined;
-		}
 		const previous = sessionId;
 		attaching.current = false;
 		const started = await start(harness);
@@ -472,7 +457,7 @@ export function AcpChatPane({
 				);
 		}
 		return started;
-	}, [harness, sessionId, start, wiring.transport, isSideChat, newChat]);
+	}, [harness, sessionId, start, wiring.transport]);
 
 	const configuredChatPresetIds = useMemo(
 		() =>

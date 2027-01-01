@@ -51,7 +51,10 @@ export function useSideChat(workspaceId: string): OpenSideChat {
 				if (!forked) return false;
 				copyId = forked.sessionId;
 				const { modeId } = forked;
-				if (!modeId) throw new Error("the host did not lock the side chat");
+				if (!modeId)
+					throw new Error(
+						"the host did not say which mode the side chat started in",
+					);
 				place({
 					kind: "chat-v3",
 					data: {

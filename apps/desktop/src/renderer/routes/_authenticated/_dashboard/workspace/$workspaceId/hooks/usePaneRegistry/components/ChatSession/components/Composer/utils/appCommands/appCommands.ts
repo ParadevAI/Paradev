@@ -24,14 +24,12 @@ import { FORK_TARGET_ARGS, parseForkTarget, parseSwitch } from "../commandArgs";
 
 /** What the chat can do right now; a missing action hides its commands. */
 export type AppCommandContext = {
-	newChat?: (() => void) | { explainUnavailable: () => void };
+	newChat?: () => void;
 	openModelPicker?: () => void;
 	fast?:
 		| { on: boolean; set: (on: boolean) => void }
 		| { explainUnavailable: () => void };
-	plan?:
-		| { active: boolean; enter: () => void; leave: () => void }
-		| { explainUnavailable: () => void };
+	plan?: { active: boolean; enter: () => void; leave: () => void };
 	fork?: {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
@@ -83,16 +81,6 @@ function withoutArgs(
 	return "done";
 }
 
-function planSwitch({ plan }: AppCommandContext) {
-	return plan && "enter" in plan ? plan : undefined;
-}
-
-function explainPlan({ plan }: AppCommandContext): (() => void) | undefined {
-	return plan && "explainUnavailable" in plan
-		? plan.explainUnavailable
-		: undefined;
-}
-
 function goalControl(
 	context: AppCommandContext,
 	args: string,
@@ -113,14 +101,7 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		icon: MessageSquarePlus,
 		description: msg({ message: "Start a new chat" }),
 		available: (context) => context.newChat !== undefined,
-		listed: (context) => typeof context.newChat === "function",
-		run: (context, args) => {
-			const { newChat } = context;
-			return withoutArgs(
-				args,
-				typeof newChat === "object" ? newChat.explainUnavailable : newChat,
-			);
-		},
+		run: (context, args) => withoutArgs(args, context.newChat),
 	},
 	{
 		name: "model",
@@ -154,18 +135,16 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 		icon: NotebookPen,
 		description: msg({ message: "Read and plan without changing anything" }),
 		available: (context) => context.plan !== undefined,
-		listed: (context) => planSwitch(context)?.active === false,
-		run: (context, args) =>
-			withoutArgs(args, planSwitch(context)?.enter ?? explainPlan(context)),
+		listed: (context) => context.plan?.active === false,
+		run: (context, args) => withoutArgs(args, context.plan?.enter),
 	},
 	{
 		name: "default",
 		icon: Undo2,
 		description: msg({ message: "Leave plan mode" }),
 		available: (context) => context.plan !== undefined,
-		listed: (context) => planSwitch(context)?.active === true,
-		run: (context, args) =>
-			withoutArgs(args, planSwitch(context)?.leave ?? explainPlan(context)),
+		listed: (context) => context.plan?.active === true,
+		run: (context, args) => withoutArgs(args, context.plan?.leave),
 	},
 	{
 		name: "goal",

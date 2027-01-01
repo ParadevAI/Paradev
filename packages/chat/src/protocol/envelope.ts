@@ -88,7 +88,7 @@ export const sessionGoalSchema = z.looseObject({
 });
 export type SessionGoal = z.infer<typeof sessionGoalSchema>;
 
-/** A copy of another chat to ask about it. It runs only in `modeId`, for as long as it exists. */
+/** A chat to ask about another one. `modeId` is the ask-only mode it starts in, also when it starts over; the user can leave it. */
 export const sideChatSchema = z.object({
 	modeId: z.string().min(1),
 	title: z.string().optional(),
