@@ -92,6 +92,8 @@ export type SessionGoal = z.infer<typeof sessionGoalSchema>;
 export const sideChatSchema = z.object({
 	modeId: z.string().min(1),
 	title: z.string().optional(),
+	/** How many of its first prompts are copied from the main chat. Absent when nothing was copied. */
+	copiedPrompts: z.number().int().positive().optional(),
 });
 export type SideChat = z.infer<typeof sideChatSchema>;
 

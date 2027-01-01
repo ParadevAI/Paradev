@@ -23,6 +23,7 @@ import {
 	type CSSProperties,
 	type KeyboardEvent,
 	type PointerEvent,
+	type ReactNode,
 	type Ref,
 	useCallback,
 	useDeferredValue,
@@ -90,6 +91,8 @@ export type TranscriptProps = {
 	snapshot: SessionSnapshot;
 	approvals: ApprovalRequest[];
 	outbox: OutboxEntry[];
+	/** A row above the first message. */
+	lead?: ReactNode;
 	hasOlder: boolean;
 	onLoadOlder: () => Promise<boolean>;
 	onRequestItemBodies: (itemIds: readonly string[]) => void;
@@ -143,6 +146,7 @@ export function Transcript({
 	groups,
 	hasOlder,
 	isActive = false,
+	lead,
 	onCloseFind,
 	onFork,
 	onLoadOlder,
@@ -465,6 +469,9 @@ export function Transcript({
 								olderPages.loading && <Spinner className="size-4" />
 							)}
 						</div>
+					)}
+					{lead && (
+						<div className={cn(CHAT_COLUMN_CLASSNAME, "px-4 pt-4")}>{lead}</div>
 					)}
 					{transcriptWindow.startIndex > 0 && (
 						<div

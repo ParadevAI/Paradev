@@ -103,6 +103,11 @@ function forkingRuntime({
 					new ForkingHarness({
 						...SCRIPT,
 						start: [
+							...["one", "two"].map((text) => ({
+								kind: "item" as const,
+								item: userMessage(text, text),
+								turnId: text,
+							})),
 							{
 								kind: "session",
 								session: {
@@ -1031,6 +1036,13 @@ describe("chat commands", () => {
 		});
 		const sessionId = forked?.sessionId ?? "";
 		expect(startModes.at(-1)).toBe("plan");
+		const sideChatOf = (id: string) =>
+			commands.getSession({ sessionId: id }).session?.sideChat;
+		expect(sideChatOf(sessionId)).toEqual({
+			modeId: "plan",
+			title: "Fix the build",
+			copiedPrompts: 2,
+		});
 
 		commands.setMode({
 			commandId: randomUUID(),
@@ -1050,9 +1062,39 @@ describe("chat commands", () => {
 		});
 
 		expect(startModes.at(-1)).toBe("bypassPermissions");
+		expect(sideChatOf(reopened.sessionId)).toMatchObject({
+			title: "Fix the build",
+			copiedPrompts: 2,
+		});
+		await runtime.dispose();
+	});
+
+	test("editing a copied prompt leaves only the prompts before it as copied", async () => {
+		const runtime = forkingRuntime({
+			availableModes: ["bypassPermissions", "plan"],
+			taken: "plan",
+		});
+		const { commands } = runtime;
+		const source = createSession(runtime);
+		const forked = await commands.forkSession({
+			commandId: randomUUID(),
+			sessionId: source.sessionId,
+			cwd: "/tmp/workspace",
+			sideChat: {},
+		});
+		const edited = await commands
+			.rewindSession({
+				commandId: randomUUID(),
+				sessionId: forked?.sessionId ?? "",
+				itemId: "two",
+				cwd: "/tmp/workspace",
+				prompt: "two, edited",
+			})
+			.catch(() => null);
 		expect(
-			commands.getSession({ sessionId: reopened.sessionId }).session?.sideChat,
-		).toEqual({ modeId: "plan", title: "Fix the build" });
+			commands.getSession({ sessionId: edited?.sessionId ?? "" }).session
+				?.sideChat?.copiedPrompts,
+		).toBe(1);
 		await runtime.dispose();
 	});
 

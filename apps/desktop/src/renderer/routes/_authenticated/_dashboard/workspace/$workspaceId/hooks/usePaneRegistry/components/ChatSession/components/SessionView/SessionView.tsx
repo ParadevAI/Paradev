@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@superset/chat/client";
 import {
 	buildChatHandoffTranscript,
+	copiedTurnCount,
 	deriveQueuedPrompts,
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
@@ -98,6 +99,7 @@ import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
 import { OptionalQuestions } from "./components/OptionalQuestions";
 import { SetupRunningNotice } from "./components/SetupRunningNotice";
+import { SideChatCopyRow } from "./components/SideChatCopyRow";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
 import { UsageLimitNotice } from "./components/UsageLimitNotice";
@@ -302,8 +304,18 @@ export function SessionView({
 	useRestoreUnsentPrompts(draftKey, outbox, draftOf);
 	const shownSnapshot = useStoredHistory(storedSnapshot, session.snapshot);
 	const timeline = useTimeline(shownSnapshot, { nestChildItems: true });
+	const sideChat = session.snapshot.session?.sideChat;
+	const [showsCopied, setShowsCopied] = useState(false);
+	const copiedPrompts = session.hasOlder ? undefined : sideChat?.copiedPrompts;
+	const shownTimeline = useMemo(
+		() =>
+			copiedPrompts && !showsCopied
+				? timeline.slice(copiedTurnCount(timeline, copiedPrompts))
+				: timeline,
+		[timeline, copiedPrompts, showsCopied],
+	);
 	const rail = useStableList(
-		useMemo(() => railMessages(timeline), [timeline]),
+		useMemo(() => railMessages(shownTimeline), [shownTimeline]),
 		(previous, next) =>
 			previous.id === next.id &&
 			previous.role === next.role &&
@@ -926,7 +938,16 @@ export function SessionView({
 											<Transcript
 												approvals={approvals}
 												canForkToWorktree={canForkToWorktree}
-												groups={timeline}
+												groups={shownTimeline}
+												lead={
+													copiedPrompts ? (
+														<SideChatCopyRow
+															expanded={showsCopied}
+															onToggle={() => setShowsCopied((shown) => !shown)}
+															title={sideChat?.title}
+														/>
+													) : undefined
+												}
 												hasOlder={session.hasOlder}
 												isActive={isActive}
 												onCloseFind={focusComposer}
@@ -1021,6 +1042,9 @@ export function SessionView({
 					ref={drawerRef}
 				/>
 				<Composer
+					placeholder={
+						sideChat ? t({ message: "Ask a quick question" }) : undefined
+					}
 					presetId={presetId}
 					sessionId={client.sessionId}
 					agentSwitcher={agentSwitcher}

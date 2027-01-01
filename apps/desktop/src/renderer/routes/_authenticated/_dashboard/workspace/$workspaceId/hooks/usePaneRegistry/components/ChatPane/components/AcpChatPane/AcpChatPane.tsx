@@ -322,7 +322,9 @@ export function AcpChatPane({
 										...(startEffortId ? { effortId: startEffortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
 										...(resume || sideChat ? {} : { rememberSelections: true }),
-										...(sideChat && !resume ? { sideChat } : {}),
+										...(sideChat && !resume
+											? { sideChat: { ...sideChat, copiedPrompts: undefined } }
+											: {}),
 										...(resume
 											? {
 													resume: {

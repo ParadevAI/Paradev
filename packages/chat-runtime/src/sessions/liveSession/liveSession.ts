@@ -791,6 +791,10 @@ export class LiveSession {
 		return this.started;
 	}
 
+	setSideChat(sideChat: SideChat): void {
+		this.emitSession({ sideChat });
+	}
+
 	/** A copy taken during a turn holds tool calls that only the source will finish. */
 	settleCopiedItems(): void {
 		this.settleStranded();

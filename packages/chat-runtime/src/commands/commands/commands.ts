@@ -11,6 +11,7 @@ import {
 	isContinuePrompt,
 	isStartingMode,
 	outlineSnapshot,
+	promptCount,
 	reduceMany,
 	SELECTION_CATEGORIES,
 	type SelectionCategory,
@@ -739,6 +740,12 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
+	const withCopied = (sideChat: SideChat, sessionId: string): SideChat => {
+		const replay = replaySession(sessionId);
+		const copied = replay.ok ? promptCount(deriveTimeline(replay.snapshot)) : 0;
+		return copied > 0 ? { ...sideChat, copiedPrompts: copied } : sideChat;
+	};
+
 	/** A conversation that was opened as a side chat is one each time it is resumed. */
 	const sideChatOf = (
 		input: z.output<typeof createSessionCommandSchema>,
@@ -1432,7 +1439,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					copy?.settleCopiedItems();
 					if (!modeId) return created;
 					const taken = await copy?.startSelections();
-					if (taken?.modeId === modeId) return { ...created, modeId };
+					if (taken?.modeId === modeId) {
+						if (copy && sideChat)
+							copy.setSideChat(withCopied(sideChat, created.sessionId));
+						return { ...created, modeId };
+					}
 				}
 				await discardFailedStart(created.sessionId);
 				throw new Error("Could not branch this conversation");
@@ -1509,6 +1520,16 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					try {
 						const live = options.live.require(created.sessionId);
 						live.seed(before.events);
+						const { sideChat } = live.state;
+						if (sideChat?.copiedPrompts) {
+							const kept = withCopied(sideChat, created.sessionId);
+							live.setSideChat({
+								...sideChat,
+								copiedPrompts:
+									Math.min(sideChat.copiedPrompts, kept.copiedPrompts ?? 0) ||
+									undefined,
+							});
+						}
 						live.prompt(
 							[
 								...(parsed.handoffPrompt && !forked

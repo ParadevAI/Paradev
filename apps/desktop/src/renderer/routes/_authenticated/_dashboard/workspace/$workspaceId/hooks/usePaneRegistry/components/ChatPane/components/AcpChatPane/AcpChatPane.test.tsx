@@ -321,6 +321,52 @@ test("a stopped chat whose agent never ran gives back its unsent prompts and sta
 	expect(created).not.toHaveProperty("resume");
 });
 
+test("a side chat shows only its own messages until the copied ones are asked for", async () => {
+	host = startChatHost();
+	host.setSession(CHAT_ID, chat({ live: true }));
+	const prompt = (seq: number, text: string) => ({
+		v: 1 as const,
+		sessionId: CHAT_ID,
+		ts: seq,
+		cursor: { epoch: "e1", seq },
+		event: {
+			type: "item" as const,
+			turnId: `t${seq}`,
+			item: {
+				id: `u${seq}`,
+				kind: "user_message" as const,
+				startedAtMs: seq,
+				content: [{ type: "text" as const, text }],
+			},
+		},
+	});
+	host.setHistory(CHAT_ID, [
+		prompt(1, "main chat prompt"),
+		prompt(2, "my side question"),
+		{
+			v: 1,
+			sessionId: CHAT_ID,
+			ts: 3,
+			cursor: { epoch: "e1", seq: 3 },
+			event: {
+				type: "session",
+				session: {
+					status: "idle",
+					harness: "claude-acp",
+					sideChat: { modeId: "plan", title: "Fix the build", copiedPrompts: 1 },
+				},
+			},
+		},
+	]);
+	const { view } = open();
+
+	await view.findByText("my side question");
+	expect(view.queryByText("main chat prompt")).toBeNull();
+	expect(view.container.querySelectorAll("[data-message-id]")).toHaveLength(1);
+	view.getByRole("button", { name: "Show messages" }).click();
+	await view.findByRole("button", { name: "Hide messages" });
+});
+
 test("a session started over in a side chat is ask-only, whatever mode the side chat was in", async () => {
 	host = startChatHost();
 	host.setSession(CHAT_ID, chat({ live: false, harness: null }));

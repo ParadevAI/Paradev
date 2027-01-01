@@ -40,6 +40,7 @@ export * from "./storedHistory/loadStoredChat";
 export * from "./storedHistory/storedEnvelopes";
 export * from "./storedHistory/withStoredHistory";
 export * from "./subagents/subagents";
+export * from "./timeline/copiedTurns";
 export * from "./timeline/deriveTimeline";
 export * from "./transcript/transcript";
 export * from "./turnChanges/turnChanges";
