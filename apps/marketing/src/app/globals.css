@@ -81,6 +81,54 @@
 	}
 }
 
+/* Agent tracks: 5px cells on a 7px grid */
+.agent-track-rail {
+	width: 100%;
+	height: 26px;
+	background:
+		conic-gradient(
+			from 270deg at 5px 5px,
+			oklch(1 0 0 / 9%) 90deg,
+			transparent 0
+		)
+		0 21px / 7px 7px repeat-x;
+}
+
+/* The 2px gap after the last cell hangs outside the column */
+.agent-track-rail-snapped {
+	width: round(down, calc(100% + 2px), 7px);
+	margin-right: -2px;
+}
+
+/* --track-unit is the width of one cell. Both ends snap to the grid */
+.agent-track-segment {
+	--from: round(calc(var(--start) * var(--track-unit, 7px)), 7px);
+	--to: round(
+		calc((var(--start) + var(--cells)) * var(--track-unit, 7px)),
+		7px
+	);
+	left: var(--from);
+	width: calc(var(--to) - var(--from));
+	background:
+		conic-gradient(from 270deg at 5px 5px, currentColor 90deg, transparent 0) 0
+		21px / 7px 7px repeat-x;
+}
+
+@supports not (width: round(1px, 1px)) {
+	.agent-track-segment {
+		--from: calc(var(--start) * var(--track-unit, 7px));
+		--to: calc((var(--start) + var(--cells)) * var(--track-unit, 7px));
+	}
+}
+
+.agent-track-segment-active {
+	background-position: 0 0;
+	background-repeat: repeat;
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='672' height='26'%3E%3Cpath d='M0 26v-26h14v6h21v7h35v7h21v-7h21v-7h14v7h7v-7h42v7h21v-7h21v7h21v-7h7v7h28v-7h7v-6h98v6h35v7h21v-7h14v7h7v-7h21v7h28v7h7v-7h49v-7h21v-6h42v6h28v-6h21V26z'/%3E%3C/svg%3E")
+		calc((var(--from) + var(--shape-offset) * 7px) * -1) 0 / 672px 26px repeat-x;
+}
+
 @utility scrollbar-hide {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
