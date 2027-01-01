@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { hostAgentLaunch } from "@superset/chat/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
@@ -59,13 +59,22 @@ export function useLaunchSession({
 				),
 				resolveAcpChatEnabled,
 			);
-			const chatHarness = chat
-				? acpHarnessForPreset(preset?.presetId)
-				: undefined;
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
-			const launchFor = currentAgentLaunchPreferences;
+			const preferences = preset && currentAgentLaunchPreferences(preset);
+			const { chatHarness, model, effort } = await hostAgentLaunch(
+				{
+					presetId: preset?.presetId,
+					chat,
+					model:
+						preset?.presetId === "grok"
+							? preferences?.launchModel
+							: preferences?.model?.id,
+					effort: preferences?.effort?.id,
+				},
+				client?.sessions.capabilities.query,
+			);
 			let launched: LaunchedSession;
-			if (preset === null) {
+			if (!preset || !preferences) {
 				if (!client) throw new Error(unreachable);
 				const created = await client.terminal.createSession.mutate({
 					workspaceId,
@@ -76,7 +85,7 @@ export function useLaunchSession({
 					workspaceId,
 					harness: chatHarness,
 					agentConfigId: preset.id,
-					launch: launchFor(preset),
+					launch: preferences,
 					boxUrl: () =>
 						cloudId
 							? (sandboxHostUrlFor(cloudId) ?? undefined)
@@ -87,13 +96,12 @@ export function useLaunchSession({
 				launched = { terminalId, fresh: true };
 			} else {
 				if (!client) throw new Error(unreachable);
-				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
 					workspaceId,
 					agent: preset.presetId,
 					prompt: "",
-					model: model?.id,
-					effort: effort?.id,
+					model,
+					effort,
 				});
 				if (result.kind !== "terminal") {
 					throw new Error(`${result.label} did not start a terminal session`);

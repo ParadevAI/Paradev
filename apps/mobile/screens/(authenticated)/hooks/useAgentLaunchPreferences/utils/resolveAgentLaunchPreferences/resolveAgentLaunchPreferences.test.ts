@@ -21,6 +21,16 @@ test("a saved pick is used as written", () => {
 	expect(launch.effort?.id).toBe("low");
 });
 
+test("Grok Auto does not send a literal model or effort to a new session", () => {
+	const launch = resolveAgentLaunchPreferences({
+		presetId: "grok",
+		modelByAgent: { grok: "default" },
+		effortByAgent: { grok: "high" },
+	});
+	expect(launch.launchModel).toBeNull();
+	expect(launch.launchEffort).toBeNull();
+});
+
 test("the remembered Grok 5 pick launches in chat and terminal", () => {
 	const launch = resolveAgentLaunchPreferences({
 		presetId: "grok",

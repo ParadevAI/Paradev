@@ -40,12 +40,19 @@ async function grokSignedIn(
 			"--format",
 			"json",
 		]);
-		if (code !== 0) return undefined;
+		if (code !== 0) {
+			console.warn("[coding-agents] grok whoami failed with exit code", code);
+			return undefined;
+		}
 		const authenticated = JSON.parse(stdout)?.isAuthenticated;
-		return typeof authenticated === "boolean" ? authenticated : undefined;
-	} catch {
+		if (typeof authenticated === "boolean") return authenticated;
+		console.warn("[coding-agents] grok whoami returned no sign-in status");
+	} catch (error) {
 		// JSON parse errors can include account details from whoami.
-		return undefined;
+		console.warn(
+			"[coding-agents] Could not check Grok sign-in",
+			error instanceof SyntaxError ? "invalid JSON" : "command failed",
+		);
 	}
 }
 

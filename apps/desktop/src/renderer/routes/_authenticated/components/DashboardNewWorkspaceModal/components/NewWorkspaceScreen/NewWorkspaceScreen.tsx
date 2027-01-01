@@ -822,6 +822,7 @@ export function NewWorkspaceScreen({
 		hostId,
 		isSession,
 		hostLaunchesChatWithEffort(launchHostInfo.data?.version),
+		hostId !== machineId && !isCloudHost ? launchHostUrl : null,
 	);
 
 	const submitBlocker = useMemo<string | null>(() => {

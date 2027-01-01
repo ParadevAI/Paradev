@@ -25,6 +25,12 @@ export async function grokLoginExitCode(
 		data: { grokSignedIn?: boolean } | undefined;
 	}>,
 ): Promise<0 | 1> {
-	const result = await refetch({ throwOnError: true }).catch(() => null);
+	const result = await refetch({ throwOnError: true }).catch((error) => {
+		console.warn(
+			"[coding-agents] Could not refresh Grok sign-in status",
+			error instanceof Error ? error.name : "unknown error",
+		);
+		return null;
+	});
 	return result?.isSuccess && result.data?.grokSignedIn === true ? 0 : 1;
 }

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import type { AgentBinary } from "@superset/agent-setup/agent-binary";
 import { cliFloor } from "@superset/host-service/acp-catalogue";
 import { detectCodingAgent } from "./detect-coding-agent";
@@ -43,6 +43,24 @@ describe("detectCodingAgent", () => {
 		]);
 		expect(status.grokSignedIn).toBe(isAuthenticated);
 		expect(status).not.toHaveProperty("email");
+	});
+
+	test("reports invalid Grok sign-in data without logging the account", async () => {
+		const d = deps(
+			{ path: "/managed/grok", source: "paradev" },
+			`grok ${cliFloor("grok-acp").minVersion} (unified)`,
+			"test@example.com",
+		);
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			expect((await detectCodingAgent("grok", d)).grokSignedIn).toBeUndefined();
+			expect(warn).toHaveBeenCalledWith(
+				"[coding-agents] Could not check Grok sign-in",
+				"invalid JSON",
+			);
+		} finally {
+			warn.mockRestore();
+		}
 	});
 
 	test("does not send whoami to an old Grok CLI", async () => {

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { hostAgentLaunch } from "@superset/chat/core";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
@@ -11,6 +12,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useResolveOpenAsChat } from "renderer/hooks/useResolveOpenAsChat";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useCreateCloudWorkspace } from "renderer/routes/_authenticated/hooks/useCreateCloudWorkspace";
 import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
@@ -50,6 +52,7 @@ export function useSubmitWorkspace(
 	hostId: string | null = null,
 	isSession = false,
 	hostLaunchesChatWithEffort = false,
+	remoteHostUrl: string | null = null,
 ) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -312,21 +315,41 @@ export function useSubmitWorkspace(
 					})
 				: null;
 
-			const openAsChat =
-				wantAgent && (await resolveOpenAsChat(selectedPresetId));
-			const agents = wantAgent
+			const launch = wantAgent
+				? await hostAgentLaunch(
+						{
+							presetId: selectedPresetId,
+							chat: await resolveOpenAsChat(selectedPresetId),
+							model: selectedModel,
+							effort: selectedEffort,
+							mode: selectedMode,
+						},
+						remoteHostUrl
+							? (input) =>
+									getHostServiceClientByUrl(
+										remoteHostUrl,
+									).sessions.capabilities.query(input)
+							: undefined,
+					).catch((error) => {
+						toast.error(errorMessage(error));
+						return null;
+					})
+				: null;
+			if (wantAgent && !launch) return false;
+			const openAsChat = !!launch?.chatHarness;
+			const agents = launch
 				? [
 						{
 							agent: selectedAgent,
 							prompt: finalPrompt ?? "",
 							attachmentIds:
 								attachmentIds.length > 0 ? attachmentIds : undefined,
-							model: selectedModel ?? undefined,
-							effort: launchEffort(selectedEffort, {
+							model: launch.model,
+							effort: launchEffort(launch.effort ?? null, {
 								openAsChat,
 								hostLaunchesChatWithEffort,
 							}),
-							mode: selectedMode ?? undefined,
+							mode: launch.mode,
 							...(openAsChat ? { surface: "chat" as const } : {}),
 						},
 					]
@@ -457,6 +480,7 @@ export function useSubmitWorkspace(
 			uploadAttachments,
 			cloudEnvironmentId,
 			hostLaunchesChatWithEffort,
+			remoteHostUrl,
 		],
 	);
 

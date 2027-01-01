@@ -1,5 +1,11 @@
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { collectGrokEntries } from "./grok";
@@ -47,6 +53,26 @@ function writeFixture({
 }
 
 describe("collectGrokEntries", () => {
+	test("only recent usage files count toward the session limit across hosts", async () => {
+		const root = join(home, "expired");
+		const expired = join(root, "agent-host", "sessions", "old");
+		mkdirSync(expired, { recursive: true });
+		const oldFile = join(expired, "usage.json");
+		writeFileSync(oldFile, JSON.stringify({ turns: [{ inputTokens: 1 }] }));
+		utimesSync(oldFile, 10, 10);
+		for (const sid of ["one", "two"]) {
+			const dir = join(root, "agent-host-daemon", "sessions", sid);
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(
+				join(dir, "usage.json"),
+				JSON.stringify({ turns: [{ inputTokens: 7 }] }),
+			);
+		}
+		const out: UsageLogEntry[] = [];
+		expect(await collectGrokEntries(root, 30_000, out, undefined, 1)).toBe(1);
+		expect(out.map((entry) => entry.uncachedInput)).toEqual([7]);
+	});
+
 	test("attributes each turn to the models that ran it, even after switching", async () => {
 		const root = join(home, "models");
 		const dir = join(root, "agent-host", "sessions", "mixed");

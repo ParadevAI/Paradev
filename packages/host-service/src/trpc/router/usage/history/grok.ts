@@ -42,8 +42,7 @@ interface GrokSessionMeta {
 	label: string | null;
 }
 
-// One corrupt or enormous sessions root must not stall the scan.
-const MAX_SESSION_DIRS = 4096;
+const MAX_SESSION_FILES = 4096;
 
 /**
  * Indexes `<home>/sessions/<encoded-cwd>/<sid>` by sid. Only summary.json is
@@ -59,8 +58,8 @@ async function indexGrokSessions(
 	for await (const group of subdirectories(sessionsDir)) {
 		const groupDir = join(sessionsDir, group);
 		for await (const sid of subdirectories(groupDir)) {
-			if (++visited > MAX_SESSION_DIRS) return meta;
 			if (!wantedSids.has(sid) || meta.has(sid)) continue;
+			if (++visited > MAX_SESSION_FILES) return meta;
 			const file = await readSessionFile<{
 				info?: { cwd?: string };
 				current_model_id?: string;
@@ -77,6 +76,7 @@ async function indexGrokSessions(
 				cwd: typeof summary.info?.cwd === "string" ? summary.info.cwd : null,
 				label: summary.session_summary || summary.generated_title || null,
 			});
+			if (meta.size === wantedSids.size) return meta;
 		}
 	}
 	return meta;
@@ -198,12 +198,10 @@ async function* subdirectories(root: string) {
 }
 
 async function* sessionDirectories(home: string) {
-	let remaining = MAX_SESSION_DIRS;
 	for (const host of ["agent-host", "agent-host-daemon"]) {
 		const root = join(home, host, "sessions");
 		for await (const name of subdirectories(root)) {
 			yield { dir: join(root, name), name };
-			if (--remaining === 0) return;
 		}
 	}
 }
@@ -245,16 +243,20 @@ export async function collectGrokEntries(
 	cutoffMs: number,
 	out: UsageLogEntry[],
 	sessionLabels?: Map<string, string>,
+	maxSessionFiles = MAX_SESSION_FILES,
 ): Promise<number> {
 	const legacy = await collectLegacyEntries(home, cutoffMs, out, sessionLabels);
 	const sessions = new Map<string, Set<string | number>>();
+	let remaining = maxSessionFiles;
 	for await (const { dir, name } of sessionDirectories(home)) {
+		if (remaining <= 0) break;
 		const file = await readSessionFile<GrokUsageFile>(
 			join(dir, "usage.json"),
 			JSON.parse,
 			cutoffMs,
 		);
 		if (!file || !Array.isArray(file.value?.turns)) continue;
+		remaining--;
 		const { sessionId: id, turns } = file.value;
 		const sessionId = typeof id === "string" && id ? id : name;
 		const seen = sessions.get(sessionId) ?? new Set<string | number>();
