@@ -40,7 +40,12 @@ test("a plain Grok terminal still opens on an older host", async () => {
 		capabilities,
 		updateRequired,
 	);
-	expect(launch.chatHarness).toBeUndefined();
+	expect(launch).toEqual({
+		chatHarness: undefined,
+		model: undefined,
+		effort: undefined,
+		mode: undefined,
+	});
 	expect(capabilities).not.toHaveBeenCalled();
 });
 

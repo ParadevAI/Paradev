@@ -179,6 +179,7 @@ export function RunInWorkspacePopover({
 	};
 
 	const [open, setOpen] = useState(false);
+	const [checkingHost, setCheckingHost] = useState(false);
 	const [projectPickerOpen, setProjectPickerOpen] = useState(false);
 
 	const submitBlocker = useMemo<string | null>(() => {
@@ -284,6 +285,7 @@ export function RunInWorkspacePopover({
 	};
 
 	const handleRun = async () => {
+		if (checkingHost) return;
 		if (isCloud) {
 			if (submitBlocker || !selectedEnvironment || !organizationId) {
 				if (submitBlocker) toast.error(submitBlocker);
@@ -324,16 +326,21 @@ export function RunInWorkspacePopover({
 		const agentChoice = agentConfigs.find(
 			(agent) => agent.id === selectedAgent,
 		);
-		const openAsChat =
-			agentChoice !== undefined &&
-			(await resolveOpenAsChat(
-				agentLaunchPreset(agentChoice),
-				launchHostUrl,
-			).catch((error) => {
+		let openAsChat = false;
+		if (agentChoice) {
+			setCheckingHost(true);
+			try {
+				openAsChat = await resolveOpenAsChat(
+					agentLaunchPreset(agentChoice),
+					launchHostUrl,
+				);
+			} catch (error) {
 				toast.error(errorMessage(error));
-				return null;
-			}));
-		if (openAsChat === null) return;
+				return;
+			} finally {
+				setCheckingHost(false);
+			}
+		}
 		setOpen(false);
 		onComplete();
 
@@ -583,7 +590,7 @@ export function RunInWorkspacePopover({
 					<Button
 						size="sm"
 						className="w-full h-8"
-						disabled={!!submitBlocker}
+						disabled={!!submitBlocker || checkingHost}
 						onClick={handleRun}
 					>
 						<Plural

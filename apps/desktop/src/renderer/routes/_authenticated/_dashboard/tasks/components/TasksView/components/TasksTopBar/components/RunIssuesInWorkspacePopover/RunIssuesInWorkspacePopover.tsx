@@ -149,6 +149,7 @@ export function RunIssuesInWorkspacePopover({
 	};
 
 	const [open, setOpen] = useState(false);
+	const [checkingHost, setCheckingHost] = useState(false);
 	const [projectPickerOpen, setProjectPickerOpen] = useState(false);
 
 	// Workspaces launch against one project; a mixed-repo selection would
@@ -223,6 +224,7 @@ export function RunIssuesInWorkspacePopover({
 	]);
 
 	const handleRun = async () => {
+		if (checkingHost) return;
 		if (!selectedProjectId || !hostId) return;
 		if (submitBlocker) {
 			if (hostId === machineId && !activeHostUrl) {
@@ -239,16 +241,21 @@ export function RunIssuesInWorkspacePopover({
 		const agentChoice = agentConfigs.find(
 			(agent) => agent.id === selectedAgent,
 		);
-		const openAsChat =
-			agentChoice !== undefined &&
-			(await resolveOpenAsChat(
-				agentLaunchPreset(agentChoice),
-				launchHostUrl,
-			).catch((error) => {
+		let openAsChat = false;
+		if (agentChoice) {
+			setCheckingHost(true);
+			try {
+				openAsChat = await resolveOpenAsChat(
+					agentLaunchPreset(agentChoice),
+					launchHostUrl,
+				);
+			} catch (error) {
 				toast.error(errorMessage(error));
-				return null;
-			}));
-		if (openAsChat === null) return;
+				return;
+			} finally {
+				setCheckingHost(false);
+			}
+		}
 		setOpen(false);
 		onComplete();
 
@@ -430,7 +437,7 @@ export function RunIssuesInWorkspacePopover({
 					<Button
 						size="sm"
 						className="w-full h-8"
-						disabled={!!submitBlocker}
+						disabled={!!submitBlocker || checkingHost}
 						title={submitBlocker ?? undefined}
 						onClick={handleRun}
 					>

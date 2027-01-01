@@ -22,25 +22,12 @@ The toggle appears for running sessions of supported agents.
 | Codex | ✅ | 0.160.0 | `npm i -g @openai/codex@latest` |
 | [OpenCode](/agents/opencode) | ✅ | 1.15.5 | `npm i -g opencode-ai@latest` |
 | Antigravity | ✅ | 1.5.13 | `agy update` |
-| [Grok Build](https://docs.grok.com/build/overview) | ✅ | 2.0.31 | `grok update --channel unified` |
 | Pi | ✅ | Any | None |
 | Other agents | No | None | None |
 
 If your CLI is older than the minimum, Paradev tells you and shows the upgrade command. Agents without chat support still run in a Paradev terminal.
 
 Chats start in **Full access** when the agent offers it.
-
-### Grok
-
-On macOS, install or update **Grok Build** in **Settings → Agents**. On other hosts, follow the [Grok Build installation instructions](https://docs.grok.com/build/overview).
-
-On desktop or mobile, choose **Grok** in the agent picker. Choose **Grok 4.7**, **Grok 5 Beta** if your account has access, or **Auto** to use Grok's default model. The same choices work in a terminal.
-
-When Grok reports your account's models, the picker uses that list. If the list is unavailable, the picker offers Auto, Grok 5 Beta, and Grok 4.7. If Grok rejects a saved model, choose an available model and retry.
-
-Sign in with `grok login` on the machine running the session. If that machine has no browser, run `grok login --device-auth` in the workspace terminal and follow the instructions on your device. You can retry the original message after signing in.
-
-Grok chats start in **Ask for approval**, which Grok calls **Agent** mode.
 
 ### Antigravity modes
 
