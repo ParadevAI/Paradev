@@ -1,5 +1,6 @@
 import type { SelectConnection } from "@superset/db/schema";
 import {
+	advanceGmailHistoryId,
 	canReadGmail,
 	findGoogleConnectionById,
 	googleConfigOf,
@@ -28,6 +29,7 @@ export type GmailWatchDeps = {
 	now: number;
 	watch?: typeof watchMailbox;
 	patch?: typeof patchGmailState;
+	advance?: typeof advanceGmailHistoryId;
 	sync?: typeof syncMailbox;
 };
 
@@ -69,6 +71,7 @@ export async function reconcileGmailWatch(
 		now,
 		watch = watchMailbox,
 		patch = patchGmailState,
+		advance = advanceGmailHistoryId,
 		sync = syncMailbox,
 	}: GmailWatchDeps,
 ): Promise<GmailWatchOutcome> {
@@ -96,15 +99,15 @@ export async function reconcileGmailWatch(
 		}
 		throw error;
 	}
-	await patch(connection.id, {
-		watchExpiresAt: watched.expiration,
-		// Continue from where we were; only a first watch starts from now.
-		historyId: state?.historyId ?? watched.historyId,
-	});
+	// Continue from where we were; only a first watch starts from now.
+	if (!state?.historyId) await advance(connection.id, watched.historyId);
+	await patch(connection.id, { watchExpiresAt: watched.expiration });
 	if (expiresAt === undefined || expiresAt > now) return { status: "watched" };
 
 	// Nothing pushed while the watch was dead; record that mail now.
-	const catchUp = await sync(connection).catch((error: unknown) => ({
+	const catchUp = await sync(connection, {
+		latestHistoryId: watched.historyId,
+	}).catch((error: unknown) => ({
 		error: error instanceof Error ? error.message : String(error),
 	}));
 	return { status: "rewatched_after_lapse", catchUp };
