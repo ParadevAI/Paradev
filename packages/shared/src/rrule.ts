@@ -252,6 +252,15 @@ export function describeSchedule(
 	) {
 		return custom();
 	}
+	// A month or day-of-month limit that the sentence for this FREQ does not name → Custom.
+	const namesFullDate =
+		freq === "YEARLY" && byMonth !== null && byMonthDay !== null;
+	if (
+		!namesFullDate &&
+		(parts.BYMONTH || (parts.BYMONTHDAY && freq !== "MONTHLY"))
+	) {
+		return custom();
+	}
 	if (parts.COUNT || parts.UNTIL) {
 		// Still describable, but prefer Custom so the bounded nature isn't hidden.
 		return custom();
