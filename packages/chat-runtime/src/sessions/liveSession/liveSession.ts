@@ -1206,6 +1206,7 @@ export class LiveSession {
 				return;
 			}
 			if (!ready) {
+				if (this.steerTarget === prompt.item.id) this.steerTarget = null;
 				this.queuePaused = true;
 				this.requeueFirst(prompt);
 				this.emitSession({
@@ -1231,13 +1232,15 @@ export class LiveSession {
 		});
 	}
 
-	/** An agent still starting answers false but applies the mode before its first prompt. */
+	/** An agent that is not up yet refuses a mode it takes once it has started. */
 	private async switchTo(change: PromptSwitch): Promise<boolean> {
 		const starting = this.sessionState.status === "starting";
 		try {
 			if (!("modeId" in change))
 				return await this.setConfigOption(change.configId, change.value);
-			return (await this.setMode(change.modeId)) || starting;
+			if (await this.setMode(change.modeId)) return true;
+			if (!starting || !(await this.started)) return false;
+			return await this.setMode(change.modeId);
 		} catch (error) {
 			console.warn(
 				`[chat-runtime] could not switch ${this.options.sessionId} before its prompt`,
