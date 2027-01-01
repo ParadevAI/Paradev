@@ -98,6 +98,7 @@ type PendingApproval = {
 	turnId: string;
 	input: Record<string, unknown>;
 	reason: string | undefined;
+	plan: boolean;
 	questions: AskedQuestion[] | undefined;
 	settle: (result: PermissionResult) => void;
 };
@@ -482,10 +483,19 @@ export class ClaudeAdapter implements HarnessAdapter {
 			});
 		}
 		const reason = questions ? undefined : decisionReason?.trim() || undefined;
+		const plan = toolName === "ExitPlanMode";
 		const approvalId = this.mintId();
 		const turnId = this.translator?.currentTurnId ?? "unattributed";
 		return new Promise<PermissionResult>((settle) => {
-			const pending = { toolUseId, turnId, input, reason, questions, settle };
+			const pending = {
+				toolUseId,
+				turnId,
+				input,
+				reason,
+				plan,
+				questions,
+				settle,
+			};
 			this.approvals.set(approvalId, pending);
 			this.emitApproval(approvalId, pending, "pending");
 			this.events.push({
@@ -497,7 +507,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 
 	private emitApproval(
 		approvalId: string,
-		{ toolUseId, turnId, reason, questions }: PendingApproval,
+		{ toolUseId, turnId, reason, plan, questions }: PendingApproval,
 		status: ApprovalRequest["status"],
 		decision?: Decision,
 	): void {
@@ -511,6 +521,7 @@ export class ClaudeAdapter implements HarnessAdapter {
 			title: form?.message ?? "Allow this tool call?",
 			...(form ? { form } : {}),
 			...(reason ? { reason } : {}),
+			...(plan ? { plan } : {}),
 			status,
 			...(decision ? { decision } : {}),
 		};

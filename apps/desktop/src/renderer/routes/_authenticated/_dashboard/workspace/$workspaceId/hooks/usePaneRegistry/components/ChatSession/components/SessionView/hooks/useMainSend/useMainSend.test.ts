@@ -119,6 +119,34 @@ test("a send queues and keeps a tool approval open, for both settings and ⌘↵
 	}
 });
 
+test("a message on a plan approval cancels it and steers, as feedback on the plan", () => {
+	const respondToApproval = mock(async (_id: string, _answer: Decision) => {});
+	const sendPrompt = mock(
+		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
+	);
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [{ ...approval("approval:plan"), plan: true }],
+			holdPrompt: undefined,
+			loaded: true,
+			onAnswerFailed: () => {},
+			respondToApproval,
+			runningTurnId: "t1",
+			sendPrompt,
+			softSteer: false,
+		}),
+	);
+	result.current([{ type: "text", text: "skip step 2" }], {
+		steer: false,
+		draft: { segments: [], attachments: [] },
+	});
+	expect(respondToApproval.mock.calls).toEqual([
+		["approval:plan", { type: "cancel" }],
+	]);
+	expect(sendPrompt).toHaveBeenCalledTimes(1);
+	expect(sendPrompt.mock.calls[0]?.[1]).toEqual({ expectedTurnId: "t1" });
+});
+
 test("a subagent's tool approval does not stop a steer", () => {
 	expect(
 		sentWith(true, true, [approval("approval:sub", "subagent:c1")]),

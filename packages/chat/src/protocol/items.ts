@@ -272,6 +272,8 @@ export const approvalRequestSchema = z.looseObject({
 		})
 		.optional(),
 	link: z.looseObject({ url: z.string() }).optional(),
+	/** The user approves a plan, not a tool that acts. */
+	plan: z.boolean().optional(),
 	status: z.enum(["pending", "answered", "stale"]),
 	decision: decisionSchema.optional(),
 });

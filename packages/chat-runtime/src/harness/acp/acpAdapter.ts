@@ -3257,6 +3257,10 @@ export class AcpAdapter implements HarnessAdapter {
 			)
 		)
 			detail.unshift({ type: "text", text: description });
+		const stream =
+			this.subagents.get(parsed.data.sessionId)?.stream ?? this.main;
+		const agentKind =
+			toolCall?.kind ?? stream.agentKind(toolCall?.toolCallId ?? "");
 		const plan = planOfInput(toolCall?.rawInput);
 		if (plan && !detail.length) detail.push({ type: "text", text: plan });
 		const reason = airPermissionReason(request.params);
@@ -3310,6 +3314,7 @@ export class AcpAdapter implements HarnessAdapter {
 			title,
 			...(detail.length ? { detail } : {}),
 			...(reason ? { reason } : {}),
+			...(agentKind === "switch_mode" ? { plan: true } : {}),
 			status: "pending",
 			startedAtMs: this.nextStartMs(),
 			...(question

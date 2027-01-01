@@ -253,9 +253,9 @@ export function isBlockingApproval(approval: ApprovalRequest): boolean {
 	return approval.form?.nonBlocking !== true;
 }
 
-/** The agent wants to run a tool, as opposed to asking the user something. */
+/** The agent wants to run a tool. A question or a plan takes a typed reply instead. */
 export function isToolApproval(approval: ApprovalRequest): boolean {
-	return !approval.form && !approval.link;
+	return !approval.form && !approval.link && !approval.plan;
 }
 
 export function isPendingApproval(

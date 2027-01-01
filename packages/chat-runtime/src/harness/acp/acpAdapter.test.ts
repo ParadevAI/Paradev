@@ -2679,7 +2679,43 @@ describe("AcpAdapter", () => {
 		).toMatchObject({
 			targetItemId: "exit-plan",
 			detail: [{ type: "text", text: "# Word count CLI\n\n1. Write wc.js" }],
+			plan: true,
 		});
+		await adapter.dispose();
+	});
+
+	it("marks a plan approval whose kind came only with the streamed tool call", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		for (const [toolCallId, kind] of [
+			["exit-plan", "switch_mode"],
+			["write", "edit"],
+		] as const) {
+			agent.notify("sess-1", {
+				sessionUpdate: "tool_call",
+				toolCallId,
+				title: toolCallId,
+				kind,
+				status: "pending",
+			});
+			agent.requestPermissionWith(
+				{
+					toolCall: { toolCallId, title: toolCallId, rawInput: {} },
+					options: [{ optionId: "allow", name: "Yes", kind: "allow_once" }],
+				},
+				toolCallId === "write" ? 9001 : 9002,
+			);
+			await flush();
+		}
+		const plans = itemsOf(events).flatMap((item) =>
+			item.kind === "approval_request" ? [[item.targetItemId, item.plan]] : [],
+		);
+		expect(plans).toEqual([
+			["exit-plan", true],
+			["write", undefined],
+		]);
 		await adapter.dispose();
 	});
 
