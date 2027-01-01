@@ -20,7 +20,7 @@ type GroupedWorkspace = SortableWorkspace & {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const lastAgentMessageAt = (workspace: SortableWorkspace) =>
+export const lastAgentMessageAt = (workspace: SortableWorkspace) =>
 	(workspace.agentStatusAt ?? workspace.createdAt).getTime();
 
 const sortedAt = (workspace: SortableWorkspace, sort: CloudWorkspaceSort) =>

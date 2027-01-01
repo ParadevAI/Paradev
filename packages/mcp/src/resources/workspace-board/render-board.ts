@@ -33,7 +33,13 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		return "neutral";
 	};
 	const timeOf = (row: Row) => {
-		for (const value of [row.lastActivityAt, row.updatedAt, row.createdAt]) {
+		const times = [
+			row.lastActivityAt,
+			row.agentStatusAt,
+			row.updatedAt,
+			row.createdAt,
+		];
+		for (const value of times) {
 			if (typeof value !== "string" && typeof value !== "number") continue;
 			const time = new Date(value).getTime();
 			if (time > 0) return time;
@@ -79,7 +85,10 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		result.structuredContent && typeof result.structuredContent === "object"
 			? (result.structuredContent as Row)
 			: {};
-	const rows = (Array.isArray(content.result) ? content.result : []).filter(
+	if (!Array.isArray(content.result)) {
+		return '<p class="empty">The workspace list has not reached this card. It may be too long for this app. Ask for fewer workspaces, or search by name.</p>';
+	}
+	const rows = content.result.filter(
 		(row): row is Row => !!row && typeof row === "object",
 	);
 	if (rows.length === 0) {
@@ -146,9 +155,11 @@ export function renderBoard(toolResult: unknown, now = Date.now()): string {
 		})
 		.join("");
 
-	const summary =
-		groups.length > 1
-			? `${rows.length} in ${groups.length} projects`
+	const count =
+		Number(content.total) > rows.length
+			? `${rows.length} of ${Number(content.total)}`
 			: String(rows.length);
+	const summary =
+		groups.length > 1 ? `${count} in ${groups.length} projects` : count;
 	return `<header><h1>Workspaces</h1><span class="count">${summary}</span></header>${sections}`;
 }
