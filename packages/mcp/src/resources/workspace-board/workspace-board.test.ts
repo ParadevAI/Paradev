@@ -2,7 +2,83 @@ import { expect, test } from "bun:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createMcpServer } from "../../server";
-import { MCP_APP_MIME_TYPE, WORKSPACE_BOARD_URI } from "./workspace-board";
+import {
+	MCP_APP_MIME_TYPE,
+	WORKSPACE_BOARD_HTML,
+	WORKSPACE_BOARD_URI,
+} from "./workspace-board";
+
+function openBoard() {
+	const [, content = ""] =
+		/<main id="board">(.*)<\/main>/.exec(WORKSPACE_BOARD_HTML) ?? [];
+	const [, script = ""] =
+		/<script>([\s\S]*)<\/script>/.exec(WORKSPACE_BOARD_HTML) ?? [];
+	const board = { innerHTML: content, addEventListener() {} };
+	const host = { postMessage() {} };
+	let receive = (_event: { source: unknown; data: unknown }) => {};
+	let wait: (() => void) | undefined;
+	new Function(
+		"window",
+		"document",
+		"ResizeObserver",
+		"setTimeout",
+		"clearTimeout",
+		script,
+	)(
+		{
+			parent: host,
+			addEventListener: (_type: string, listener: typeof receive) => {
+				receive = listener;
+			},
+		},
+		{ getElementById: () => board },
+		class {
+			observe() {}
+		},
+		(callback: () => void) => {
+			wait = callback;
+		},
+		() => {
+			wait = undefined;
+		},
+	);
+	return {
+		board,
+		endWait: () => wait?.(),
+		send: (method: string, params: unknown) =>
+			receive({ source: host, data: { jsonrpc: "2.0", method, params } }),
+	};
+}
+
+const oneWorkspace = {
+	structuredContent: { result: [{ id: "1", name: "Docs", status: "awake" }] },
+};
+
+test("has text before the result, and explains a result that never comes", () => {
+	const { board, endWait, send } = openBoard();
+	expect(board.innerHTML).toContain("Loading workspaces");
+
+	endWait();
+	expect(board.innerHTML).toContain("has not reached this card");
+
+	send("ui/notifications/tool-result", oneWorkspace);
+	expect(board.innerHTML).toContain(">Docs<");
+});
+
+test("keeps the workspaces on screen after the wait ends", () => {
+	const { board, endWait, send } = openBoard();
+	send("ui/notifications/tool-result", oneWorkspace);
+	endWait();
+
+	expect(board.innerHTML).toContain(">Docs<");
+});
+
+test("shows why a call was cancelled", () => {
+	const { board, send } = openBoard();
+	send("ui/notifications/tool-cancelled", { reason: "Stopped by the user" });
+
+	expect(board.innerHTML).toBe('<p class="error">Stopped by the user</p>');
+});
 
 test("serves the workspace board and links workspaces_list to it", async () => {
 	const server = createMcpServer();
