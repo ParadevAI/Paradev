@@ -4390,7 +4390,7 @@ describe("AcpAdapter on protocol v2", () => {
 				toolCall: { toolCallId: "tc-exit", title: "Ready to code?" },
 				options: [
 					{ optionId: "exit-plan-auto", name: "Yes", kind: "allow_always" },
-					{ optionId: "plan", name: "No, keep planning", kind: "reject_once" },
+					{ optionId: "plan", name: "No, keep planning" },
 				],
 			},
 			9502,

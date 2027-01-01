@@ -51,6 +51,20 @@ describe("ChatJournal.importSession", () => {
 		await runtime.dispose();
 	});
 
+	test("a side chat that moved here is still one, for the host and for its clients", () => {
+		const sideChat = { modeId: "plan", title: "Fix the upload" };
+		const { session, events } = moved();
+		runtime.journal.importSession({
+			session: { ...session, sideChat },
+			events,
+		});
+		expect(
+			runtime.commands.getSession({ sessionId: SESSION }).session?.sideChat,
+		).toEqual(sideChat);
+		const outline = runtime.commands.getOutline({ sessionId: SESSION });
+		expect(outline.ok && outline.outline.session?.sideChat).toEqual(sideChat);
+	});
+
 	test("keeps the source's order and head seq under a new epoch, and the next append follows it", () => {
 		expect(runtime.journal.importSession(moved())).toBe(true);
 		const { epoch } = runtime.journal.cursor(SESSION);

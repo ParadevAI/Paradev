@@ -55,7 +55,7 @@ export type ChatJournalOptions = {
 
 /** A chat recorded elsewhere, with each event at the seq it first appeared at. */
 export type ImportedSession = {
-	session: ChatSessionInit & { lastSeq: number };
+	session: ChatSessionInit & { lastSeq: number; sideChat?: SideChat };
 	events: readonly { seq: number; event: DurableEvent }[];
 	/** Overwrites a journal this host already has, as when a chat moves back. */
 	replace?: boolean;
@@ -259,17 +259,6 @@ export class ChatJournal {
 		const epoch = mintEpoch();
 		const now = Date.now();
 		const status = session.status ?? "idle";
-		const moved = events.map((row) => ({
-			seq: row.seq,
-			event: durableEventSchema.parse(row.event),
-		}));
-		const sideChat =
-			moved
-				.map(({ event }) =>
-					event.type === "session" ? event.session.sideChat : undefined,
-				)
-				.filter((found) => found !== undefined)
-				.at(-1) ?? null;
 		const sessionEvent = durableEventSchema.parse({
 			type: "session",
 			session: {
@@ -279,12 +268,15 @@ export class ChatJournal {
 				...(session.harnessSessionId
 					? { harnessSessionId: session.harnessSessionId }
 					: {}),
-				...(sideChat ? { sideChat } : {}),
+				...(session.sideChat ? { sideChat: session.sideChat } : {}),
 			},
 		});
 		const taken = new Set(events.map((row) => row.seq));
 		const rows = [
-			...moved,
+			...events.map((row) => ({
+				seq: row.seq,
+				event: durableEventSchema.parse(row.event),
+			})),
 			...(session.lastSeq > 0 && !taken.has(session.lastSeq)
 				? [{ seq: session.lastSeq, event: sessionEvent }]
 				: []),
@@ -313,7 +305,7 @@ export class ChatJournal {
 				epoch,
 				status,
 				title: session.title ?? null,
-				sideChat,
+				sideChat: session.sideChat ?? null,
 				queuedCount: queued.size,
 				updatedAt: now,
 				closedAt: null,

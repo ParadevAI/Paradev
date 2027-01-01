@@ -31,6 +31,9 @@ test("falls back to the chat active last, and never guesses between chats", () =
 	const center = stateWith(["a", {}], ["b", {}], ["files"]);
 	expect(findMainChat([center], "b")?.id).toBe("b");
 	expect(findMainChat([center], null)).toBeNull();
+	expect(
+		findMainChat([stateWith(["files"]), stateWith(["c", {}], ["d", {}])], null),
+	).toBeNull();
 	expect(findMainChat([stateWith(["a", {}], ["files"])], null)?.id).toBe("a");
 });
 

@@ -3549,7 +3549,7 @@ msgid "Ask a member to add you to this channel"
 msgstr "Pide a un miembro que te añada a este canal"
 
 msgid "Ask about “{mainTitle}”"
-msgstr "Preguntar sobre «{mainTitle}»"
+msgstr "Pregunta sobre «{mainTitle}»"
 
 msgid "Ask about the main chat"
 msgstr "Pregunta sobre el chat principal"

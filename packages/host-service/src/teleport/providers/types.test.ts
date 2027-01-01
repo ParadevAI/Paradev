@@ -19,6 +19,17 @@ describe("parseBundleManifest", () => {
 		expect(parseBundleManifest({ ...base, selections: "full" })).toEqual(base);
 	});
 
+	test("keeps what a side chat is, and drops one without a mode", () => {
+		const sideChat = { modeId: "plan", title: "Fix the build" };
+		expect(parseBundleManifest({ ...base, sideChat })).toEqual({
+			...base,
+			sideChat,
+		});
+		expect(
+			parseBundleManifest({ ...base, sideChat: { title: "no mode" } }),
+		).toEqual(base);
+	});
+
 	test("keeps how a chat goes on at the destination, and drops what it cannot read", () => {
 		expect(
 			parseBundleManifest({

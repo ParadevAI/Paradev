@@ -1,4 +1,5 @@
 import { posix, win32 } from "node:path";
+import { type SideChat, sideChatSchema } from "@superset/chat/protocol";
 import type { HarnessEnv } from "../../terminal-agents/harness-sessions/types";
 
 /** Where an agent's session files were recorded, packed with them. */
@@ -11,6 +12,8 @@ export type BundleManifest = {
 	sourceDir: string;
 	/** The chat's permission mode and model, which its history does not carry. */
 	selections?: { modeId?: string; modelId?: string };
+	/** Set when the chat is a side chat, so it stays locked to its mode at the destination. */
+	sideChat?: SideChat;
 	/** The agent was in a turn when the move started, and the mover asked that it go on at the destination. */
 	continuation?: ChatContinuation;
 };
@@ -77,6 +80,7 @@ export function parseBundleManifest(value: unknown): BundleManifest | null {
 	const modeId = selectionValue(selections.modeId);
 	const modelId = selectionValue(selections.modelId);
 	const continuation = continuationOf(manifest.continuation);
+	const sideChat = sideChatSchema.safeParse(manifest.sideChat).data;
 	return {
 		version: 1,
 		harnessSessionId: manifest.harnessSessionId,
@@ -90,6 +94,7 @@ export function parseBundleManifest(value: unknown): BundleManifest | null {
 					},
 				}
 			: {}),
+		...(sideChat ? { sideChat } : {}),
 		...(continuation ? { continuation } : {}),
 	};
 }

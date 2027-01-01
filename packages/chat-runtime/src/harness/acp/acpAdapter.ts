@@ -3393,7 +3393,11 @@ export class AcpAdapter implements HarnessAdapter {
 			this.lockedModeId &&
 			options.some((option) => option.optionId.startsWith(EXIT_PLAN))
 		)
-			return options.filter((option) => option.kind?.startsWith("reject"));
+			return options.filter(
+				(option) =>
+					!option.optionId.startsWith(EXIT_PLAN) &&
+					!option.kind?.startsWith("allow"),
+			);
 		if (this.replannedFrom !== FULL_ACCESS_MODE_ID) return options;
 		const auto = options.findIndex((o) => o.optionId === EXIT_PLAN_AUTO);
 		const bypass = options.findIndex((o) => o.optionId === EXIT_PLAN_BYPASS);

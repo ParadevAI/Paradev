@@ -457,7 +457,7 @@ export function SessionView({
 			),
 		[],
 	);
-	const inSideChat = session.snapshot.session?.sideChat !== undefined;
+	const inSideChat = Boolean(session.snapshot.session?.sideChat);
 	const agentSwitcher = useMemo<AgentSwitcher | undefined>(
 		() =>
 			agentSwitch && {
