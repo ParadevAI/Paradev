@@ -6624,8 +6624,8 @@ msgstr "Не удалось связаться с хостом, чтобы на�
 msgid "Could not reach the provider. Try again."
 msgstr "Не удалось связаться с провайдером. Повторите попытку."
 
-msgid "Could not reach the server."
-msgstr "Не удалось подключиться к серверу."
+msgid "Could not reach the server. Check your connection."
+msgstr "Не удалось подключиться к серверу. Проверьте подключение."
 
 msgid "Could not reach the workspace host"
 msgstr "Не удалось связаться с хостом рабочего пространства"

@@ -6624,8 +6624,8 @@ msgstr "Güncellemeyi başlatmak için ana makineye ulaşılamadı. Çevrimiçi 
 msgid "Could not reach the provider. Try again."
 msgstr "Sağlayıcıya ulaşılamadı. Yeniden deneyin."
 
-msgid "Could not reach the server."
-msgstr "Sunucuya ulaşılamadı."
+msgid "Could not reach the server. Check your connection."
+msgstr "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin."
 
 msgid "Could not reach the workspace host"
 msgstr "Çalışma alanı sunucusuna ulaşılamadı"

@@ -6624,8 +6624,8 @@ msgstr "Nepodařilo se spojit s hostitelem a zahájit aktualizaci. Zkontrolujte,
 msgid "Could not reach the provider. Try again."
 msgstr "Poskytovatele se nepodařilo kontaktovat. Zkuste to znovu."
 
-msgid "Could not reach the server."
-msgstr "Nepodařilo se spojit se serverem."
+msgid "Could not reach the server. Check your connection."
+msgstr "Nepodařilo se spojit se serverem. Zkontrolujte připojení."
 
 msgid "Could not reach the workspace host"
 msgstr "Nelze se spojit s hostitelem pracovního prostoru"

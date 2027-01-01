@@ -6624,8 +6624,8 @@ msgstr "No se pudo contactar con el host para iniciar la actualización. Comprue
 msgid "Could not reach the provider. Try again."
 msgstr "No se pudo contactar con el proveedor. Inténtalo de nuevo."
 
-msgid "Could not reach the server."
-msgstr "No se pudo conectar con el servidor."
+msgid "Could not reach the server. Check your connection."
+msgstr "No se pudo conectar con el servidor. Comprueba tu conexión."
 
 msgid "Could not reach the workspace host"
 msgstr "No se pudo conectar con el host del espacio de trabajo"
