@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { useLargerMachineSize } from "@/hooks/useMachineSizeOptions";
-import { useMachineControls } from "../../../../hooks/useMachineControls";
+import { useMachineControls } from "@/screens/(authenticated)/hooks/useMachineControls";
 import { OutOfMemoryView } from "./components/OutOfMemoryView";
 
 export function CloudWorkspaceOutOfMemoryState({

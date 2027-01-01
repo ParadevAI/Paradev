@@ -91,7 +91,13 @@ export function useMachineControls(workspaceId: string) {
 			},
 		);
 
-	const confirmRestart = (onConfirmed?: () => void) =>
+	const confirmRestart = ({
+		onConfirmed,
+		onRestarted,
+	}: {
+		onConfirmed?: () => void;
+		onRestarted?: () => void;
+	} = {}) =>
 		confirm(
 			t({ message: "Restart workspace" }),
 			restartNotice,
@@ -99,7 +105,10 @@ export function useMachineControls(workspaceId: string) {
 			() => {
 				onConfirmed?.();
 				mutate({
-					run: () => restart(workspaceId),
+					run: async () => {
+						await restart(workspaceId);
+						onRestarted?.();
+					},
 					failedTitle: t({ message: "Couldn't restart workspace" }),
 				});
 			},

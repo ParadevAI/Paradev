@@ -1044,6 +1044,12 @@ msgstr "{count} variables no se pueden guardar. Revisa las filas resaltadas"
 msgid "{count}/day"
 msgstr "{count}/día"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} creó este espacio de trabajo y debe iniciar sesión en Configuración → Agentes."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} creó este espacio de trabajo y debe iniciar sesión en Configuración → Agentes. Luego continúa aquí."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} de crédito se aplicará a tus próximas facturas."
 
@@ -2638,6 +2644,9 @@ msgstr "Frente a main"
 msgid "Agent"
 msgstr "Agente"
 
+msgid "Agent accounts"
+msgstr "Cuentas de agentes"
+
 msgid "Agent Configs"
 msgstr "Configuraciones de agente"
 
@@ -2746,6 +2755,9 @@ msgstr "Agentes en marcha a la vez"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Los agentes ven un marcador de posición. Paradev añade tu inicio de sesión a las solicitudes salientes."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Los agentes que ya están en ejecución conservan el inicio de sesión con el que empezaron. Reinicia un espacio de trabajo para usar el nuevo."
 
 msgid "Agents that run while you're away"
 msgstr "Agentes que trabajan mientras no estás"
@@ -4588,6 +4600,9 @@ msgstr "Error de certificado"
 msgid "Chain of Thought"
 msgstr "Cadena de razonamiento"
 
+msgid "Change account"
+msgstr "Cambiar cuenta"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "¿Cambiar el plazo de eliminación automática a {duration}?"
 
@@ -5433,6 +5448,9 @@ msgstr "Los espacios de trabajo en la nube no están habilitados para {account}.
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Los espacios de trabajo en la nube no están incluidos en tu plan."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Los espacios de trabajo en la nube ya no podrán usarla para ejecutar {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Los espacios de trabajo en la nube no pueden iniciarse hasta que la asignación se restablezca el {date} o hasta que compres créditos."
@@ -6668,6 +6686,9 @@ msgstr "No se pudo quitar el acceso"
 
 msgid "Could not remove repository"
 msgstr "No se pudo quitar el repositorio"
+
+msgid "Could not remove the account"
+msgstr "No se pudo quitar la cuenta"
 
 msgid "Could not rename the session"
 msgstr "No se pudo cambiar el nombre de la sesión"
@@ -13122,8 +13143,14 @@ msgstr "Cuentas de agentes gestionadas en Orca. Inicia sesión de nuevo en cada 
 msgid "Manual"
 msgstr "Manual"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "El modo manual está activado. Si inicias sesión aquí, se reemplaza en todos los espacios de trabajo en la nube."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "El modo manual está activado. Inicia su sesión con tu script y continúa."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "El modo manual está activado. Inicia su sesión con tu script."
 
 msgid "Manual order"
 msgstr "Orden manual"
@@ -18318,6 +18345,9 @@ msgstr "quitar el agente"
 msgid "remove the PR link"
 msgstr "quitar el enlace a la PR"
 
+msgid "Remove this account?"
+msgstr "¿Quitar esta cuenta?"
+
 msgid "Remove trigger"
 msgstr "Eliminar disparador"
 
@@ -22387,6 +22417,9 @@ msgstr "La apuesta de 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "La cuenta que usa cada agente cuando se ejecuta en la nube."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Las cuentas que usan tus espacios de trabajo en la nube"
+
 msgid "the active organization"
 msgstr "la organización activa"
 
@@ -22488,6 +22521,9 @@ msgstr "El espacio de trabajo en la nube no se está ejecutando. Inícialo e int
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "El espacio de trabajo en la nube debería haberse iniciado, pero no respondió a tiempo. La próxima ejecución lo volverá a intentar."
+
+msgid "The code expired. Start again."
+msgstr "El código caducó. Empieza de nuevo."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Los comandos que Paradev ejecuta para preparar, iniciar y archivar los espacios de trabajo de este proyecto, desde el config.toml del repositorio."
@@ -22918,11 +22954,11 @@ msgstr "No se pudo crear el espacio de trabajo."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "No se pudo acceder al espacio de trabajo. Comprueba que se esté ejecutando e inténtalo de nuevo."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Quien creó el espacio de trabajo debe iniciar sesión en Configuración → Agentes en la aplicación de escritorio."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Quien creó el espacio de trabajo debe iniciar sesión en Configuración → Agentes."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Quien creó el espacio de trabajo debe iniciar sesión en Configuración → Agentes en la aplicación de escritorio. Luego continúa aquí."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Quien creó el espacio de trabajo debe iniciar sesión en Configuración → Agentes. Luego continúa aquí."
 
 msgid "The workspace did not become ready."
 msgstr "El espacio de trabajo no llegó a estar listo."
@@ -23520,6 +23556,12 @@ msgstr "Este espacio de trabajo se movió"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "El registro de este espacio de trabajo sigue existiendo, pero su carpeta de worktree ya no está en este host. Las terminales y las acciones de archivo no están disponibles."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Este espacio de trabajo usa tu cuenta de agente. Inicia sesión de nuevo."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Este espacio de trabajo usa tu cuenta de agente. Inicia sesión y luego continúa."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "No se pudieron conservar los archivos de este espacio de trabajo, así que no puede volver a iniciarse."
@@ -24429,6 +24471,9 @@ msgstr "Actualizando entorno"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Actualizando tarea"
+
+msgid "Updating the workspace…"
+msgstr "Actualizando el espacio de trabajo…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25750,9 @@ msgstr "Estás sin conexión"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Has iniciado sesión como {email}. Esta cuenta no es miembro de la organización de este enlace."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Iniciaste sesión, pero el espacio de trabajo no recibió el nuevo inicio de sesión."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Eres el único propietario de una organización que tiene otros miembros. Transfiere la propiedad o elimina la organización primero."
 
@@ -25924,6 +25972,9 @@ msgstr "Tu historial de chat se conserva. Solo se reinicia el agente."
 msgid "Your cloud usage"
 msgstr "Tu uso de la nube"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Tus espacios de trabajo en la nube ejecutan cada agente con tu cuenta. Una cuenta añadida en la aplicación de escritorio no aparece aquí y se usa primero."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Tus espacios de trabajo en la nube ya no podrán acceder a este host."
 
@@ -26023,6 +26074,12 @@ msgstr "Tu app en ejecución, en un navegador que tus agentes pueden controlar."
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "No se pudo actualizar tu inicio de sesión. Comprueba tu conexión y vuelve a intentarlo."
+
+msgid "Your sign-in is up to date."
+msgstr "Tu inicio de sesión está actualizado."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Tu inicio de sesión está actualizado. Continúa para usarlo."
 
 msgid "Your signed-in session"
 msgstr "Tu sesión iniciada"

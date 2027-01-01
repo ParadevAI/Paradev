@@ -1044,6 +1044,12 @@ msgstr "{count} variabelen kunnen niet worden opgeslagen. Zie de gemarkeerde rij
 msgid "{count}/day"
 msgstr "{count}/dag"
 
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} heeft deze werkruimte gemaakt en moet zich aanmelden via Instellingen → Agents."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} heeft deze werkruimte gemaakt en moet zich aanmelden via Instellingen → Agents. Ga daarna hier verder."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} tegoed wordt verrekend met je volgende facturen."
 
@@ -2638,6 +2644,9 @@ msgstr "Ten opzichte van main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent accounts"
+msgstr "Agentaccounts"
+
 msgid "Agent Configs"
 msgstr "Agentconfiguraties"
 
@@ -2746,6 +2755,9 @@ msgstr "Agents die tegelijk draaien"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Agents zien alleen een placeholder. Paradev voegt je aanmelding toe aan uitgaande verzoeken."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Agents die al draaien, houden de aanmelding waarmee ze zijn gestart. Herstart een werkruimte om de nieuwe te gebruiken."
 
 msgid "Agents that run while you're away"
 msgstr "Agents die doorwerken als je weg bent"
@@ -4588,6 +4600,9 @@ msgstr "Certificaatfout"
 msgid "Chain of Thought"
 msgstr "Gedachtegang"
 
+msgid "Change account"
+msgstr "Account wijzigen"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Automatische verwijdering instellen op {duration}?"
 
@@ -5433,6 +5448,9 @@ msgstr "Cloudwerkruimtes zijn niet ingeschakeld voor {account}. Ze horen bij elk
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloudwerkruimtes zijn niet inbegrepen in je plan."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Cloudwerkruimtes kunnen er {agentLabel} dan niet meer mee draaien."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloudwerkruimtes kunnen pas starten wanneer het tegoed op {date} wordt gereset, of wanneer je tegoed koopt."
@@ -6668,6 +6686,9 @@ msgstr "Kan toegang niet verwijderen"
 
 msgid "Could not remove repository"
 msgstr "Kan repository niet verwijderen"
+
+msgid "Could not remove the account"
+msgstr "Het account kon niet worden verwijderd"
 
 msgid "Could not rename the session"
 msgstr "Kan de naam van de sessie niet wijzigen"
@@ -13122,8 +13143,14 @@ msgstr "Beheerde agentaccounts in Orca. Log opnieuw in bij elke agent"
 msgid "Manual"
 msgstr "Handmatig"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "De handmatige modus staat aan. Een aanmelding hier vervangt die in alle cloudwerkruimtes."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "De handmatige modus staat aan. Log de agent in met je script en ga dan verder."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "De handmatige modus staat aan. Log de agent in met je script."
 
 msgid "Manual order"
 msgstr "Handmatige volgorde"
@@ -18318,6 +18345,9 @@ msgstr "de agent verwijderen"
 msgid "remove the PR link"
 msgstr "de PR-koppeling verwijderen"
 
+msgid "Remove this account?"
+msgstr "Dit account verwijderen?"
+
 msgid "Remove trigger"
 msgstr "Trigger verwijderen"
 
@@ -22387,6 +22417,9 @@ msgstr "De weddenschap voor 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Het account dat elke agent gebruikt als hij in de cloud draait."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "De accounts die je cloudwerkruimtes gebruiken"
+
 msgid "the active organization"
 msgstr "de actieve organisatie"
 
@@ -22488,6 +22521,9 @@ msgstr "De cloudwerkruimte draait niet. Start hem en probeer het opnieuw."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "De cloudwerkruimte had gestart moeten zijn, maar reageerde niet op tijd. De volgende run probeert het opnieuw."
+
+msgid "The code expired. Start again."
+msgstr "De code is verlopen. Begin opnieuw."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "De opdrachten die Paradev uitvoert om de werkruimtes van dit project in te richten, te starten en te archiveren, uit de config.toml van de repository."
@@ -22918,11 +22954,11 @@ msgstr "De werkruimte kon niet worden gemaakt."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "De werkruimte kon niet worden bereikt. Controleer of hij draait en probeer het opnieuw."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "De maker van de werkruimte moet zich in de desktopapp aanmelden via Instellingen → Agents."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "De maker van de werkruimte moet zich aanmelden via Instellingen → Agents."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "De maker van de werkruimte moet zich in de desktopapp aanmelden via Instellingen → Agents. Ga daarna hier verder."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "De maker van de werkruimte moet zich aanmelden via Instellingen → Agents. Ga daarna hier verder."
 
 msgid "The workspace did not become ready."
 msgstr "De werkruimte werd niet gereed."
@@ -23520,6 +23556,12 @@ msgstr "Deze werkruimte is verplaatst"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dit werkruimterecord bestaat nog, maar de worktree-map staat niet meer op deze host. Terminals en bestandsacties zijn niet beschikbaar."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Deze werkruimte draait op jouw agentaccount. Meld je opnieuw aan."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Deze werkruimte draait op jouw agentaccount. Meld je aan en ga dan verder."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "De bestanden van deze werkruimte konden niet worden bewaard, dus hij kan niet opnieuw starten."
@@ -24429,6 +24471,9 @@ msgstr "Omgeving bijwerken"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Taak bijwerken"
+
+msgid "Updating the workspace…"
+msgstr "Werkruimte bijwerken…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25750,9 @@ msgstr "Je bent offline"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Je bent aangemeld als {email}. Dit account is geen lid van de organisatie van deze link."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Je bent aangemeld, maar de werkruimte heeft de nieuwe aanmelding niet gekregen."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Je bent de enige eigenaar van een organisatie met andere leden. Draag het eigendom over of verwijder de organisatie eerst."
 
@@ -25924,6 +25972,9 @@ msgstr "Je chatgeschiedenis blijft bewaard. Alleen de agent start opnieuw."
 msgid "Your cloud usage"
 msgstr "Jouw cloudgebruik"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Je cloudwerkruimtes draaien elke agent op jouw account. Een account dat in de desktopapp is toegevoegd, staat hier niet en wordt als eerste gebruikt."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Je cloudwerkruimtes hebben geen toegang meer tot deze host."
 
@@ -26023,6 +26074,12 @@ msgstr "Je draaiende app, in een browser die je agents kunnen besturen."
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Je aanmelding kon niet worden vernieuwd. Controleer je verbinding en probeer het opnieuw."
+
+msgid "Your sign-in is up to date."
+msgstr "Je aanmelding is up-to-date."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Je aanmelding is up-to-date. Ga verder om deze te gebruiken."
 
 msgid "Your signed-in session"
 msgstr "Je ingelogde sessie"

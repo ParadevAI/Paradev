@@ -52,3 +52,13 @@ export function userMessageText(
 		)
 		.join(separator);
 }
+
+/** Whether two messages say the same; a replay has other ids, and can split or join the text. */
+export function sameMessage(a: UserMessage, b: UserMessage): boolean {
+	if (
+		a.content.every((part) => part.type === "text") &&
+		b.content.every((part) => part.type === "text")
+	)
+		return userMessageText(a, "") === userMessageText(b, "");
+	return JSON.stringify(a.content) === JSON.stringify(b.content);
+}

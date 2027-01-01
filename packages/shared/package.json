@@ -180,6 +180,10 @@
 			"types": "./src/agent-credentials.ts",
 			"default": "./src/agent-credentials.ts"
 		},
+		"./wait-for-approval": {
+			"types": "./src/wait-for-approval/index.ts",
+			"default": "./src/wait-for-approval/index.ts"
+		},
 		"./agent-status": {
 			"types": "./src/agent-status.ts",
 			"default": "./src/agent-status.ts"
