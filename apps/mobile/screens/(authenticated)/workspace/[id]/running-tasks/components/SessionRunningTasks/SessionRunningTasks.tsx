@@ -31,6 +31,9 @@ export function SessionRunningTasks({
 	const { tasks } = useRunningWork(chat.snapshot);
 
 	const loaded = chat.status === "ready" && chat.history === "loaded";
+	const failed =
+		chat.history === "failed" ||
+		(chat.status === "loading" && chat.connection === "closed");
 	const finished = loaded && tasks.length === 0;
 	useEffect(() => {
 		if (finished && focused && router.canGoBack()) router.back();
@@ -54,7 +57,7 @@ export function SessionRunningTasks({
 		<HostReadState
 			message={t({ message: "Could not load the running tasks." })}
 			onRetry={async () => chat.retryHistory()}
-			status={chat.history === "failed" ? "failed" : "pending"}
+			status={failed ? "failed" : "pending"}
 		/>
 	);
 }

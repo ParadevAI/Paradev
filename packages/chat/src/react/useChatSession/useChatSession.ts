@@ -597,6 +597,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			},
 			retry: () => {
 				if (cancelled || historyScheduled) return;
+				if (retryAttempt !== null) {
+					retryNow();
+					return;
+				}
 				historyAttempts = 0;
 				setHistory("retrying");
 				void resync();

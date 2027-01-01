@@ -21,7 +21,9 @@ const devServer: BackgroundTask = {
 	canStop: true,
 };
 
+let session = "chat-1";
 let tasks: BackgroundTask[] = [];
+let getSession: () => Promise<unknown>;
 let stop: (taskId: string) => Promise<boolean>;
 let stream: SessionSubscribeOptions;
 let opened: unknown[] = [];
@@ -42,7 +44,7 @@ mockNative({
 		Stack: { Screen: () => null },
 		useFocusEffect: () => {},
 		useIsFocused: () => true,
-		useLocalSearchParams: () => ({ id: "ws-1", session: "chat-1" }),
+		useLocalSearchParams: () => ({ id: "ws-1", session }),
 		useRouter: () => router,
 	},
 	"@/hooks/useWorkspaceHost": { useWorkspaceHost: () => ({ host: HOST }) },
@@ -61,7 +63,7 @@ mockNative({
 			opened.push(options);
 			return {
 				sessionId: options.sessionId,
-				getSession: async () => ({ session: null, cursor: cursor(1) }),
+				getSession: () => getSession(),
 				getOutline: async () => ({
 					ok: true,
 					outline: {
@@ -89,7 +91,9 @@ const { act, cleanup, fireEvent, render, waitFor } = await import(
 const { RunningTasksSheet } = await import("./RunningTasksSheet");
 
 beforeEach(() => {
+	session = "chat-1";
 	tasks = [devServer];
+	getSession = async () => ({ session: null, cursor: cursor(1) });
 	stop = async () => true;
 	opened = [];
 	closed = 0;
@@ -146,4 +150,24 @@ test("a stop that cannot reach the host gives no cause either", async () => {
 	stop = () => Promise.reject(new Error("Host is not online"));
 	await pressStop();
 	expect(alerts).toEqual([["Couldn't stop the background task"]]);
+});
+
+test("a chat that cannot be read says so, and trying again reads it at once", async () => {
+	session = "chat-2";
+	let reads = 0;
+	getSession = () => {
+		reads += 1;
+		return Promise.reject(new Error("Host is not online"));
+	};
+	const view = render(<RunningTasksSheet />);
+	const retry = await view.findByText("Try again");
+	expect(view.queryByText("Could not load the running tasks.")).not.toBeNull();
+	const before = reads;
+	getSession = async () => {
+		reads += 1;
+		return { session: null, cursor: cursor(1) };
+	};
+	fireEvent.click(retry);
+	expect(reads).toBe(before + 1);
+	await view.findByText("bun run dev");
 });
