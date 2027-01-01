@@ -253,7 +253,11 @@ describe("chat activity across host restarts", () => {
 		]);
 	});
 
-	test("a goal becomes unread at completion even if it went idle earlier", async () => {
+	test.each([
+		["completed", "Stop", 800],
+		["failed", "Failed", 900],
+		["interrupted", undefined, undefined],
+	] as const)("a goal that went idle earlier settles on its final turn (%s)", async (status, expected, lastEventAt) => {
 		const { runtime, store } = await restartAfter("idle", "completed");
 		const session = (status: "active" | "complete") =>
 			runtime.journal.append(chat.sessionId, {
@@ -269,12 +273,21 @@ describe("chat activity across host restarts", () => {
 			session: { status: "running", harness: chat.harness },
 		});
 		session("active");
+		if (status !== "completed")
+			runtime.journal.append(chat.sessionId, {
+				type: "turn",
+				turn: { id: "last", status, startedAtMs: 1 },
+			});
 		session("complete");
 		session("complete");
 		runtime.db.run(sql`UPDATE chat_journal SET ts = seq * 100`);
-		expect(store.list(activity)).toMatchObject([
-			{ lastEventAt: 800, lastEventType: "Stop" },
-		]);
+		if (expected) {
+			expect(store.list(activity)).toMatchObject([
+				{ lastEventAt, lastEventType: expected },
+			]);
+		} else {
+			expect(store.list(activity)).toEqual([]);
+		}
 	});
 
 	test("a user interruption stays quiet", async () => {

@@ -101,33 +101,31 @@ function lastResult(db: ChatDb, chat: Chat) {
 				json_extract(event_json,'$.session.status') IN ('idle','awaiting_input')
 			END
 		ORDER BY seq`);
-	const first = endings[0];
-	if (!first) return;
-	const turn = db.all<{ status: string; kind: string | null }>(sql`
+	for (const end of endings) {
+		const turn = db.all<{ status: string; kind: string | null }>(sql`
 			SELECT json_extract(event_json,'$.turn.status') AS status,
 				json_extract(event_json,'$.turn.error.kind') AS kind
 			FROM chat_journal WHERE session_id = ${sessionId} AND epoch = ${epoch}
-				AND seq < ${first.seq}
+				AND seq < ${end.seq}
 				AND CASE WHEN json_valid(event_json) THEN
 					json_extract(event_json,'$.type') = 'turn'
 					OR json_extract(event_json,'$.session.status') IN ('idle','starting','dead')
 				END
 			ORDER BY seq DESC LIMIT 1`)[0];
-	if (turn?.status === "interrupted" && turn.kind !== "host_stopped") return;
-	const failed = turn?.status === "failed";
-	const end = failed
-		? first
-		: endings.find(
-				({ goal }) =>
-					!goal ||
-					!startsNextTurnItself(
-						sessionGoalSchema.safeParse(JSON.parse(goal)).data,
-					),
-			);
-	if (!end) return;
-	return {
-		startedAt: activity.ts,
-		lastEventAt: end.ts,
-		lastEventType: failed ? "Failed" : "Stop",
-	};
+		if (turn?.status === "interrupted" && turn.kind !== "host_stopped") return;
+		const failed = turn?.status === "failed";
+		if (
+			!failed &&
+			end.goal &&
+			startsNextTurnItself(
+				sessionGoalSchema.safeParse(JSON.parse(end.goal)).data,
+			)
+		)
+			continue;
+		return {
+			startedAt: activity.ts,
+			lastEventAt: end.ts,
+			lastEventType: failed ? "Failed" : "Stop",
+		};
+	}
 }
