@@ -27,7 +27,6 @@ import {
 	createChatV3Mount,
 	registerChatV3Routes,
 } from "./chat-v3";
-import { readChatActivity } from "./chat-v3/chatAgentActivity";
 import { registerCodexImageHook } from "./codex-images";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
@@ -295,10 +294,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			error,
 		);
 	}
-	const terminalAgentStore = new TerminalAgentStore(
-		terminalAgentPersistence,
-		(sessionId) => readChatActivity(chatV3.existingRuntime()?.db, sessionId),
-	);
+	const terminalAgentStore = new TerminalAgentStore(terminalAgentPersistence);
 
 	const pageWatch = new PageWatchManager({
 		api: {
