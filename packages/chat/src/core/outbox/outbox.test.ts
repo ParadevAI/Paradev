@@ -101,3 +101,77 @@ test("a client id already in the outbox is not reused", () => {
 	);
 	expect(second.clientId).not.toBe("c1");
 });
+
+function heldOutbox(inflightWaitMs?: number) {
+	const sent: string[] = [];
+	const settle: Record<string, () => void> = {};
+	const outbox = new Outbox({
+		inflightWaitMs,
+		send: (entry) => {
+			sent.push(entry.clientId);
+			return new Promise<void>((resolve) => {
+				settle[entry.clientId] = resolve;
+			});
+		},
+	});
+	const send = (clientId: string) => {
+		outbox.enqueue([{ type: "text", text: clientId }], undefined, clientId);
+		return outbox.flush();
+	};
+	return { outbox, sent, settle, send };
+}
+
+test("prompts sent while an earlier one is in flight go out once each, in order", async () => {
+	const { sent, settle, send } = heldOutbox();
+	const flushes = [send("a"), send("b"), send("c")];
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a"]);
+	settle.a?.();
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b"]);
+	settle.b?.();
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b", "c"]);
+	settle.c?.();
+	await Promise.all(flushes);
+	expect(sent).toEqual(["a", "b", "c"]);
+});
+
+test("a confirmed prompt whose request never settles does not hold the next one", async () => {
+	const { outbox, sent, send } = heldOutbox();
+	void send("a");
+	void send("b");
+	outbox.confirm("a");
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a", "b"]);
+});
+
+test("a prompt that is neither confirmed nor settled holds the next one only for the wait limit", async () => {
+	const { sent, send } = heldOutbox(5);
+	void send("a");
+	void send("b");
+	await Bun.sleep(0);
+	expect(sent).toEqual(["a"]);
+	await Bun.sleep(20);
+	expect(sent).toEqual(["a", "b"]);
+});
+
+test("a flush that waited does not send again a prompt that the other flush sent", async () => {
+	const sent: string[] = [];
+	let settleFirst = () => {};
+	const outbox = new Outbox({
+		send: (entry) => {
+			sent.push(entry.clientId);
+			if (entry.clientId !== "a") return Promise.resolve();
+			return new Promise<void>((resolve) => {
+				settleFirst = resolve;
+			});
+		},
+	});
+	outbox.enqueue([{ type: "text", text: "a" }], undefined, "a");
+	outbox.enqueue([{ type: "text", text: "b" }], undefined, "b");
+	const first = outbox.flush();
+	settleFirst();
+	await Promise.all([first, outbox.flush()]);
+	expect(sent).toEqual(["a", "b"]);
+});
