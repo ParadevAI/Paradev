@@ -1,6 +1,13 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import {
+	chmodSync,
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
@@ -8,9 +15,14 @@ import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import { clearAgentCliCache } from "../../../chat-v3/agentCli";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
 import { recordTerminalCatalog } from "../../../model-catalog/reported";
+import {
+	initTerminalBaseEnv,
+	resetTerminalBaseEnvForTests,
+} from "../../../terminal/env";
 import { TerminalAgentStore } from "../../../terminal-agents";
 import type { HostServiceContext } from "../../../types";
 import { importCloudAttachments } from "../attachments/attachments";
@@ -28,6 +40,7 @@ import {
 	chatLaunchTarget,
 	continuationTarget,
 	continueAgent,
+	detectLaunchAgentVersion,
 	validateAgentEffortSelection,
 	validateAgentForkSelection,
 	validateAgentLaunchOptions,
@@ -363,16 +376,100 @@ describe("buildTerminalAgentLaunch", () => {
 			})
 			.run();
 		const launch = (agent: string, model: string) =>
-			buildTerminalAgentLaunch(db, {
-				workspaceId: "workspace",
-				agent,
-				prompt: "p",
-				model,
-			});
+			buildTerminalAgentLaunch(
+				db,
+				{
+					workspaceId: "workspace",
+					agent,
+					prompt: "p",
+					model,
+				},
+				"1.19.6",
+			);
 		expect(launch("opencode", "private/new").fullCommand).toContain(
 			"--model private/new",
 		);
 		expect(() => launch("opencode", "bad id")).toThrow(/Invalid model/);
+	});
+
+	it("sends --model to OpenCode 1 only, because OpenCode 2 rejects it", () => {
+		const db = createTestDb();
+		seedConfig(db);
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000b",
+				presetId: "opencode",
+				label: "OpenCode",
+				command: "opencode",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				forkArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 1,
+			})
+			.run();
+		const launch = (agentVersion?: string) =>
+			buildTerminalAgentLaunch(
+				db,
+				{
+					workspaceId: "workspace",
+					agent: "opencode",
+					prompt: "p",
+					model: "anthropic/claude-opus-5-6",
+				},
+				agentVersion,
+			).fullCommand;
+		expect(launch("1.19.6")).toBe(
+			"opencode --model anthropic/claude-opus-5-6 p",
+		);
+		expect(launch("2.6.7")).toBe("opencode p");
+		expect(launch(undefined)).toBe("opencode p");
+	});
+
+	it("reads the OpenCode version only when a model was picked", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "opencode-version-"));
+		try {
+			const binary = join(dir, "opencode");
+			writeFileSync(binary, "#!/bin/sh\necho opencode v2.6.7\n");
+			chmodSync(binary, 0o755);
+			initTerminalBaseEnv({ PATH: dir });
+			const db = createTestDb();
+			seedConfig(db);
+			db.insert(schema.hostAgentConfigs)
+				.values({
+					id: "00000000-0000-0000-0000-00000000000b",
+					presetId: "opencode",
+					label: "OpenCode",
+					command: "opencode",
+					argsJson: "[]",
+					promptTransport: "argv",
+					promptArgsJson: "[]",
+					resumeArgsJson: "[]",
+					forkArgsJson: "[]",
+					envJson: "{}",
+					displayOrder: 1,
+				})
+				.run();
+			const model = "anthropic/claude-opus-5-6";
+			expect(
+				await detectLaunchAgentVersion(db, { agent: "opencode", model }),
+			).toBe("2.6.7");
+			expect(
+				await detectLaunchAgentVersion(db, { agent: "opencode" }),
+			).toBeUndefined();
+			expect(
+				await detectLaunchAgentVersion(db, { agent: "claude", model: "opus" }),
+			).toBeUndefined();
+			expect(
+				await detectLaunchAgentVersion(db, { agent: "missing", model }),
+			).toBeUndefined();
+		} finally {
+			resetTerminalBaseEnvForTests();
+			clearAgentCliCache();
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 
 	it("drops a chat effort when a chat launch falls back to a terminal that takes none", () => {

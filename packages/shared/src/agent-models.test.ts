@@ -18,6 +18,9 @@ import {
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
+const OPENCODE_1 = "1.19.6";
+const OPENCODE_2 = "2.6.7";
+
 describe("AGENT_MODEL_SUPPORT", () => {
 	it("gives every agent a default it offers", () => {
 		for (const support of AGENT_MODEL_SUPPORT) {
@@ -195,9 +198,15 @@ describe("buildAgentModelArgs", () => {
 		expect(
 			buildAgentModelArgs("cursor-agent", "claude-fable-5-1-thinking-high"),
 		).toEqual(["--model", "claude-fable-5-1-thinking-high"]);
-		expect(buildAgentModelArgs("opencode", "anthropic/claude-fable-5")).toEqual(
-			["--model", "anthropic/claude-fable-5"],
-		);
+		expect(
+			buildAgentModelArgs(
+				"opencode",
+				"anthropic/claude-fable-5",
+				undefined,
+				undefined,
+				OPENCODE_1,
+			),
+		).toEqual(["--model", "anthropic/claude-fable-5"]);
 	});
 
 	it("includes fable 5.1 as a pinned claude release and for the models.dev harnesses", () => {
@@ -206,9 +215,15 @@ describe("buildAgentModelArgs", () => {
 			"claude-fable-5-1",
 		]);
 		for (const preset of ["opencode", "omp"]) {
-			expect(buildAgentModelArgs(preset, "anthropic/claude-fable-5-1")).toEqual(
-				["--model", "anthropic/claude-fable-5-1"],
-			);
+			expect(
+				buildAgentModelArgs(
+					preset,
+					"anthropic/claude-fable-5-1",
+					undefined,
+					undefined,
+					OPENCODE_1,
+				),
+			).toEqual(["--model", "anthropic/claude-fable-5-1"]);
 		}
 	});
 
@@ -260,10 +275,15 @@ describe("buildAgentModelArgs", () => {
 			"openai/gpt-5.6-terra",
 			"openai/gpt-5.6-luna",
 		]) {
-			expect(buildAgentModelArgs("opencode", model)).toEqual([
-				"--model",
-				model,
-			]);
+			expect(
+				buildAgentModelArgs(
+					"opencode",
+					model,
+					undefined,
+					undefined,
+					OPENCODE_1,
+				),
+			).toEqual(["--model", model]);
 		}
 	});
 
@@ -420,10 +440,15 @@ describe("buildAgentEffortArgs", () => {
 			"openai/gpt-6.2-astra",
 			"openai/gpt-6.2-sol",
 		]) {
-			expect(buildAgentModelArgs("opencode", model)).toEqual([
-				"--model",
-				model,
-			]);
+			expect(
+				buildAgentModelArgs(
+					"opencode",
+					model,
+					undefined,
+					undefined,
+					OPENCODE_1,
+				),
+			).toEqual(["--model", model]);
 		}
 		expect(buildAgentModelArgs("copilot", "claude-fable-5.2")).toEqual([
 			"--model",
@@ -689,7 +714,9 @@ describe("Claude Opus 5.6 and Sonnet 5.6", () => {
 		expect(
 			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
 		).toBe(true);
-		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+		expect(
+			buildAgentModelArgs(preset, model, undefined, undefined, OPENCODE_1),
+		).toEqual(["--model", model]);
 	});
 
 	it.each(["opencode", "omp"])("makes Opus 5.6 the %s default", (preset) => {
@@ -702,6 +729,52 @@ describe("Claude Opus 5.6 and Sonnet 5.6", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
 		expect(ids).toContain("anthropic/claude-opus-5-6");
 		expect(ids).toContain("anthropic/claude-sonnet-5-6");
+	});
+});
+
+describe("opencode model flag by version", () => {
+	const args = (version?: string) =>
+		buildAgentModelArgs(
+			"opencode",
+			"anthropic/claude-opus-5-6",
+			undefined,
+			undefined,
+			version,
+		);
+
+	it("sends --model to OpenCode 1", () => {
+		expect(args(OPENCODE_1)).toEqual(["--model", "anthropic/claude-opus-5-6"]);
+	});
+
+	it("sends nothing to OpenCode 2, whose root command rejects --model", () => {
+		expect(args(OPENCODE_2)).toEqual([]);
+		expect(args("2.0.0")).toEqual([]);
+	});
+
+	it("sends nothing when the version is unknown", () => {
+		expect(args(undefined)).toEqual([]);
+		expect(args("not a version")).toEqual([]);
+	});
+
+	it("applies the version range to the effort variant as well", () => {
+		const model = "anthropic/claude-opus-5-6";
+		const effort = (version: string) =>
+			buildAgentModelArgs("opencode", model, "high", undefined, version);
+		expect(effort(OPENCODE_2)).toEqual([]);
+		expect(effort(OPENCODE_1)[0]).toBe("--model");
+	});
+
+	it("does not gate an agent without a version range", () => {
+		expect(buildAgentModelArgs("claude", "opus")).toEqual(["--model", "opus"]);
+		expect(
+			buildAgentModelArgs("claude", "opus", undefined, undefined, "1.0.0"),
+		).toEqual(["--model", "opus"]);
+	});
+
+	it("keeps the opencode catalog and default for chat and the picker", () => {
+		const support = getAgentModelSupport("opencode");
+		expect(support?.defaultModel).toBe("anthropic/claude-opus-5-6");
+		expect(support?.models.length).toBeGreaterThan(0);
 	});
 });
 
@@ -725,7 +798,9 @@ describe("September 2026 model launches", () => {
 		expect(
 			getAgentModelSupport(preset)?.models.some((entry) => entry.id === model),
 		).toBe(true);
-		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+		expect(
+			buildAgentModelArgs(preset, model, undefined, undefined, OPENCODE_1),
+		).toEqual(["--model", model]);
 	});
 
 	it.each([

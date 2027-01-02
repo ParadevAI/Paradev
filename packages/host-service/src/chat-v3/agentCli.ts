@@ -92,6 +92,16 @@ async function probeVersion(
 	return version;
 }
 
+export async function detectAgentVersion(
+	binary: string,
+	env: NodeJS.ProcessEnv,
+): Promise<string | null> {
+	const command = agentCliCommand(binary, env);
+	const version = await probeVersion(command, env);
+	if (version) cache.set(command, { at: Date.now(), version });
+	return version;
+}
+
 export function clearAgentCliCache(): void {
 	cache.clear();
 }

@@ -3,6 +3,7 @@ export {
 	type AgentRunResult,
 	agentsRouter,
 	buildTerminalAgentLaunch,
+	detectLaunchAgentVersion,
 	runAgentInWorkspace,
 	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
