@@ -1,77 +1,76 @@
-"use client";
+import { Trans } from "@lingui/react/macro";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import { LocaleLink } from "../LocaleLink";
 
-import { useLingui } from "@lingui/react/macro";
-import { LuArrowRight } from "react-icons/lu";
-import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
-import { AutomationsDemo } from "./components/AutomationsDemo";
-import { CliDemo } from "./components/CliDemo";
-import { FeatureDemo } from "./components/FeatureDemo";
-import { ParallelExecutionDemo } from "./components/ParallelExecutionDemo";
-import { UniversalCompatibilityDemo } from "./components/UniversalCompatibilityDemo";
-import { FEATURES } from "./constants";
-
-const DEMO_COMPONENTS = [
-	UniversalCompatibilityDemo,
-	ParallelExecutionDemo,
-	AutomationsDemo,
-	CliDemo,
+const links = [
+	{
+		id: "cloud",
+		title: <Trans>Cloud workspaces</Trans>,
+		description: <Trans>Agents keep working when your laptop is closed.</Trans>,
+	},
+	{
+		id: "browser",
+		title: <Trans>In-app browser</Trans>,
+		description: <Trans>Hand the browser to your agent.</Trans>,
+	},
+	{
+		id: "pages",
+		title: <Trans>Pages</Trans>,
+		description: (
+			<Trans>
+				Share designs and reports. Let your agent handle the feedback.
+			</Trans>
+		),
+	},
+	{
+		id: "plugins",
+		title: <Trans>Plugins</Trans>,
+		description: <Trans>Connect agents to your apps</Trans>,
+	},
 ];
 
 export function FeaturesSection() {
-	const { t, i18n } = useLingui();
-
 	return (
-		<section id="features" className="relative py-16 sm:py-24">
-			<div className="max-w-7xl mx-auto px-6 sm:px-8">
-				{/* Feature Rows */}
-				<div className="space-y-16 sm:space-y-20">
-					{FEATURES.map((feature, index) => {
-						const isReversed = index % 2 === 1;
-						const DemoComponent = DEMO_COMPONENTS[index];
-						return (
-							<div
-								key={feature.id}
-								className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center"
+		<section
+			id="features"
+			className="scroll-mt-16 border-y border-border bg-white"
+		>
+			<div className="mx-auto max-w-7xl px-6 py-14 sm:px-8 sm:py-20">
+				<h2 className="mb-6 text-3xl font-medium tracking-tight sm:text-4xl">
+					<Trans>Explore</Trans>
+				</h2>
+				<ul className="grid gap-x-16 md:grid-cols-2">
+					{links.map(({ id, title, description }) => (
+						<li key={id} className="border-t border-border">
+							<LocaleLink
+								href={`/${id}`}
+								className="group flex items-center gap-4 py-6"
 							>
-								{/* Text Content */}
-								<div
-									className={`space-y-6 ${isReversed ? "lg:order-2" : "lg:order-1"}`}
-								>
-									<h3 className="text-2xl sm:text-3xl font-light tracking-tight text-foreground">
-										{feature.href ? (
-											<LocaleLink
-												href={
-													i18n.locale === "en"
-														? feature.href
-														: `/${i18n.locale}${feature.href}`
-												}
-												className="group rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground/40"
-											>
-												{t(feature.title)}
-												<LuArrowRight
-													aria-hidden="true"
-													className="ml-2 inline size-[0.75em] -translate-x-1 align-baseline text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-60"
-												/>
-											</LocaleLink>
-										) : (
-											t(feature.title)
-										)}
-									</h3>
-									<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-[500px]">
-										{t(feature.description)}
-									</p>
-								</div>
-
-								{/* Demo */}
-								<div className={`${isReversed ? "lg:order-1" : "lg:order-2"}`}>
-									<FeatureDemo fitContent={feature.id === "agent-independence"}>
-										{DemoComponent && <DemoComponent />}
-									</FeatureDemo>
-								</div>
-							</div>
-						);
-					})}
-				</div>
+								<Image
+									src={`/images/jobs/${id}.png`}
+									width={46}
+									height={46}
+									unoptimized
+									alt=""
+									className="shrink-0"
+								/>
+								<span>
+									<span className="text-lg font-medium tracking-tight group-hover:text-brand-dark">
+										{title}
+									</span>
+									<span className="mt-1 block text-[0.9375rem] text-muted-foreground">
+										{description}
+									</span>
+								</span>
+								<ArrowUpRight
+									aria-hidden="true"
+									className="ml-auto size-5 shrink-0 text-muted-foreground group-hover:text-brand-dark"
+								/>
+							</LocaleLink>
+						</li>
+					))}
+				</ul>
 			</div>
 		</section>
 	);

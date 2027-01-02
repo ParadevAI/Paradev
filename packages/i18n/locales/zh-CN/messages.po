@@ -2020,6 +2020,9 @@ msgstr "云端自动化的指令最多 {max} 个字符"
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "云端工作区无法调用 {path}。请在你已登录的客户端中执行。"
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "第 19 行的评论下方有向 Claude Code 提问的选项。"
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}已经在删除中。"
 
@@ -3556,6 +3559,9 @@ msgstr "让智能体从桌面应用中发布一个页面。"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "关闭仍有进程在运行的终端、标签页或端口前先询问"
 
+msgid "Ask for a fix on the diff"
+msgstr "直接在差异视图中提出修改要求"
+
 msgid "Ask for approval"
 msgstr "请求批准"
 
@@ -3791,6 +3797,9 @@ msgstr "自动更新仅在macOS和Linux上可用。"
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "自动补全变好了。模型会建议接下来的几个token，但没有哪次交付不是人敲出大部分代码的。"
+
+msgid "Automate a task"
+msgstr "自动执行任务"
 
 msgid "Automate Tasks"
 msgstr "自动化任务"
@@ -5003,6 +5012,9 @@ msgstr "CI失败"
 msgid "Clarify this"
 msgstr "阐明这里"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code 在修复测试，Codex 同时在开发深色模式。"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 会话（使用 claude --resume）"
 
@@ -5543,10 +5555,6 @@ msgstr "代码块"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 团队"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
 
 msgid "Collapse"
 msgstr "折叠"
@@ -10708,6 +10716,9 @@ msgstr "GitHub 用户名..."
 msgid "GitHub username…"
 msgstr "GitHub用户名…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "把偶尔失败的测试交给 Claude Code，把设置页面交给 Codex。每个智能体都使用独立的 Git worktree。"
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "为 Claude Code、Codex 或任何 CLI 智能体分配独立的工作空间和分支，然后在一处审阅所有改动。"
 
@@ -15205,6 +15216,9 @@ msgstr "在{offScopeHostName}上，不会在这里运行"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "在 Mac 上，Git 随 Apple 的 Command Line Tools 一起提供。"
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "手机上显示 Claude Code 的报告，20 次测试全部通过。"
+
 msgid "On an older install, run"
 msgstr "在较旧的安装中，请运行"
 
@@ -15246,6 +15260,9 @@ msgstr "新手引导改版"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "每个组织一次，用于列出和克隆仓库"
+
+msgid "One branch per task"
+msgstr "每个任务都有独立的分支"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "一个聊天窗口规划任务，把并行智能体分派到各个worktree，再把结果汇总回来。"
@@ -16436,6 +16453,9 @@ msgstr "Paradev 投资人"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面应用。留下邮箱，我们会把下载链接发给你，在Mac上打开即可。"
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev 是一个开源工作区，支持 Claude Code、Codex 等编程智能体。"
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev正在构建能自我改进的软件。第一步，是给工程师最好的工具，并让它随需求一起演进。"
 
@@ -16849,6 +16869,9 @@ msgstr "在{hostName}上选择项目的worktree文件夹。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "在{hostName}上选择worktree文件夹。"
+
+msgid "Pick up the same workspace"
+msgstr "在同一工作区继续"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "选择你的智能体获取一行安装命令，或者手动复制配置。所有客户端（含OAuth和API密钥设置）都在<0>完整的MCP服务器文档</0>里。"
@@ -19079,6 +19102,9 @@ msgstr "审查和CI排队把智能体带来的收益吃掉了。"
 msgid "Review becomes the bottleneck"
 msgstr "审查成为瓶颈"
 
+msgid "Review changes"
+msgstr "审查更改"
+
 msgid "Review Dismissed"
 msgstr "审查已忽略"
 
@@ -19241,6 +19267,9 @@ msgstr "在你的机器上并行运行10个以上的编码智能体。"
 msgid "Run again"
 msgstr "重新运行"
 
+msgid "Run agents in parallel"
+msgstr "并行运行智能体"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "在不同的机器上并行运行智能体"
 
@@ -19252,10 +19281,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
 
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
@@ -19594,6 +19619,9 @@ msgstr "计划"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "安排一个每天上午9点分类新Linear议题的自动化"
+
+msgid "Schedule a weekly changelog"
+msgstr "设置每周生成更新日志"
 
 msgid "Schedule meetings"
 msgstr "安排会议"
@@ -20069,6 +20097,9 @@ msgstr "选择IDE"
 msgid "Select issue"
 msgstr "选择议题"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "在拉取请求中选中代码行，将反馈直接发送给智能体。"
+
 msgid "Select method"
 msgstr "选择方式"
 
@@ -20352,6 +20383,9 @@ msgstr "会话"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "会话 · 按费用排名前{0}"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "设置自动化任务，每周五根据团队已合并的拉取请求起草发布说明。"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "在电脑上或云端启动智能体。打开 Paradev 手机应用即可检查智能体的工作并回复。"
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "启动一个智能体或终端，开始在此工作区中工作。"
 
@@ -22541,6 +22578,9 @@ msgstr "按钮现在更醒目了。我已在你的窗格中确认过。"
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "变更立即生效。您只需支付本期剩余时间的差价。"
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "更新日志自动化任务在每周五下午 3 点运行。"
 
 msgid "The chat gets a reminder then"
 msgstr "聊天会在那时收到提醒"
@@ -25449,6 +25489,9 @@ msgstr "文字标志，白色"
 
 msgid "Work"
 msgstr "工作"
+
+msgid "Work from my phone"
+msgstr "用手机工作"
 
 msgid "Work from tickets"
 msgstr "从工单开始工作"

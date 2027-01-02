@@ -2020,6 +2020,9 @@ msgstr "雲端自動化的指示最多 {max} 個字元"
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "雲端工作區無法呼叫 {path}。請在你已登入的用戶端中執行。"
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "第 19 行的留言下方有向 Claude Code 提問的選項。"
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}已經在刪除中。"
 
@@ -3556,6 +3559,9 @@ msgstr "請代理程式從桌面應用程式發佈一個頁面。"
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "關閉仍有程序在執行的終端機、分頁或連接埠前先詢問"
 
+msgid "Ask for a fix on the diff"
+msgstr "直接在差異檢視中要求修正"
+
 msgid "Ask for approval"
 msgstr "要求批准"
 
@@ -3791,6 +3797,9 @@ msgstr "自動更新僅在macOS和Linux上可用。"
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "自動補全變好了。模型會建議接下來的幾個token，但沒有哪次交付不是人敲出大部分程式碼的。"
+
+msgid "Automate a task"
+msgstr "自動執行任務"
 
 msgid "Automate Tasks"
 msgstr "自動化任務"
@@ -5003,6 +5012,9 @@ msgstr "CI失敗"
 msgid "Clarify this"
 msgstr "闡明這裡"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code 正在修正測試，Codex 同時在開發深色模式。"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 工作階段（使用 claude --resume）"
 
@@ -5543,10 +5555,6 @@ msgstr "程式碼塊"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 團隊"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "程式代理程式大軍"
 
 msgid "Collapse"
 msgstr "摺疊"
@@ -10708,6 +10716,9 @@ msgstr "GitHub 使用者名稱..."
 msgid "GitHub username…"
 msgstr "GitHub使用者名稱…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "把偶爾失敗的測試交給 Claude Code，把設定頁面交給 Codex。每個代理程式都有專屬的 Git worktree。"
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "為 Claude Code、Codex 或任何 CLI 代理分配獨立的工作空間與分支，然後在同一處審閱所有變更。"
 
@@ -15205,6 +15216,9 @@ msgstr "在{offScopeHostName}上，不會在這裡執行"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "在 Mac 上，Git 隨附於 Apple 的 Command Line Tools。"
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "手機上顯示 Claude Code 的回報，20 次測試全數通過。"
+
 msgid "On an older install, run"
 msgstr "在較舊的安裝中，請執行"
 
@@ -15246,6 +15260,9 @@ msgstr "新手引導改版"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "每個組織一次，用於列出和複製儲存庫"
+
+msgid "One branch per task"
+msgstr "每個任務都有專屬分支"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "一個聊天視窗規劃任務，把並行代理程式分派到各個worktree，再把結果彙總回來。"
@@ -16436,6 +16453,9 @@ msgstr "Paradev 投資人"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面應用程式。留下電子郵件，我們會把下載連結發給你，在Mac上開啟即可。"
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev 是個開放原始碼的工作區，支援 Claude Code、Codex 等程式開發代理程式。"
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev正在構建能自我改進的軟體。第一步，是給工程師最好的工具，並讓它隨需求一起演進。"
 
@@ -16849,6 +16869,9 @@ msgstr "在{hostName}上選擇專案的worktree資料夾。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "在{hostName}上選擇worktree資料夾。"
+
+msgid "Pick up the same workspace"
+msgstr "在同一個工作區繼續"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "選擇你的代理程式獲取一行安裝命令，或者手動複製配置。所有客戶端（含OAuth和API金鑰設定）都在<0>完整的MCP伺服器文件</0>裡。"
@@ -19079,6 +19102,9 @@ msgstr "審查和CI排隊把代理程式帶來的收益吃掉了。"
 msgid "Review becomes the bottleneck"
 msgstr "審查成為瓶頸"
 
+msgid "Review changes"
+msgstr "審查變更"
+
 msgid "Review Dismissed"
 msgstr "審查已忽略"
 
@@ -19241,6 +19267,9 @@ msgstr "在你的機器上並行執行10個以上的編碼代理程式。"
 msgid "Run again"
 msgstr "重新執行"
 
+msgid "Run agents in parallel"
+msgstr "平行執行代理程式"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "在不同的機器上平行執行代理程式"
 
@@ -19252,10 +19281,6 @@ msgstr "依排程或在發生某件事時執行代理程式。"
 
 msgid "Run agents side by side"
 msgstr "並排執行代理程式"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "調動一支"
 
 msgid "Run an army of coding agents"
 msgstr "調動一支程式代理程式大軍"
@@ -19594,6 +19619,9 @@ msgstr "計劃"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "安排一個每天上午9點分類新Linear議題的自動化"
+
+msgid "Schedule a weekly changelog"
+msgstr "排定每週產生更新日誌"
 
 msgid "Schedule meetings"
 msgstr "安排會議"
@@ -20069,6 +20097,9 @@ msgstr "選擇IDE"
 msgid "Select issue"
 msgstr "選擇議題"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "在拉取請求中選取程式碼行，將意見直接傳送給代理程式。"
+
 msgid "Select method"
 msgstr "選擇方式"
 
@@ -20352,6 +20383,9 @@ msgstr "會話"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "會話 · 按費用排名前{0}"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "設定自動化任務，每週五根據團隊已合併的拉取請求草擬發行說明。"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "在雲端工作區中啟動代理程式，即使闔上筆電也會繼續
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "依排程、根據你所用工具中的事件，或透過 webhook 啟動代理程式。每次執行都會開啟一個可供你檢視的工作區。"
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "在電腦上或雲端啟動代理程式。開啟 Paradev 手機應用程式，即可查看代理程式的工作成果並回覆。"
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "啟動一個代理程式或終端，開始在此工作區中工作。"
 
@@ -22541,6 +22578,9 @@ msgstr "按鈕現在更醒目了。我已在你的窗格中確認過。"
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "變更立即生效。您只需支付本期剩餘時間的差額。"
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "更新日誌的自動化任務會在每週五下午 3 點執行。"
 
 msgid "The chat gets a reminder then"
 msgstr "聊天會在那時收到提醒"
@@ -25449,6 +25489,9 @@ msgstr "文字標誌，白色"
 
 msgid "Work"
 msgstr "工作"
+
+msgid "Work from my phone"
+msgstr "用手機工作"
 
 msgid "Work from tickets"
 msgstr "從工單開始工作"

@@ -2020,6 +2020,9 @@ msgstr "Pokyny cloudové automatizace mohou mít nejvýše {max} znaků"
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Cloudový workspace nemůže volat {path}. Spusť to z klienta, kde jsi přihlášený."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "Komentář u řádku 19 s možností zeptat se agenta Claude Code."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Mazání {workspaceName} už probíhá."
 
@@ -3556,6 +3559,9 @@ msgstr "Požádejte agenta, aby nějakou publikoval z desktopové aplikace."
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Zeptat se před zavřením terminálu, karty nebo portu, ve kterém stále běží proces"
 
+msgid "Ask for a fix on the diff"
+msgstr "Požádejte o opravu přímo v diffu"
+
 msgid "Ask for approval"
 msgstr "Žádat o schválení"
 
@@ -3791,6 +3797,9 @@ msgstr "Automatické aktualizace jsou dostupné jen na macOS a Linuxu."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Napovídání se zlepšuje. Model navrhne pár dalších tokenů, ale nic se nedodá, aniž by většinu napsal člověk."
+
+msgid "Automate a task"
+msgstr "Automatizovat úkol"
 
 msgid "Automate Tasks"
 msgstr "Automatizujte úkoly"
@@ -5003,6 +5012,9 @@ msgstr "CI selhalo"
 msgid "Clarify this"
 msgstr "Vyjasni to"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code opravuje testy a Codex mezitím pracuje na tmavém režimu."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Relace Claude Code, s claude --resume"
 
@@ -5543,10 +5555,6 @@ msgstr "Blok kódu"
 
 msgid "Codex at OpenAI"
 msgstr "Codex v OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Kódovacích agentů"
 
 msgid "Collapse"
 msgstr "Sbalit"
@@ -10708,6 +10716,9 @@ msgstr "Uživatelské jméno GitHub..."
 msgid "GitHub username…"
 msgstr "GitHub uživatelské jméno…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "Svěřte nestabilní testy agentovi Claude Code a stránku nastavení agentovi Codex. Každý agent pracuje ve vlastním Git worktree."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Dejte Claude Code, Codexu nebo jakémukoli CLI agentovi vlastní workspace a větev a pak zkontrolujte každou změnu na jednom místě."
 
@@ -15205,6 +15216,9 @@ msgstr "na {offScopeHostName}, tady nepoběží"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Na Macu je Git součástí Command Line Tools od společnosti Apple."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "Claude Code na telefonu hlásí, že všech 20 běhů testů proběhlo úspěšně."
+
 msgid "On an older install, run"
 msgstr "Ve starší instalaci spusťte"
 
@@ -15246,6 +15260,9 @@ msgstr "Redesign onboardingu"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "Jednou pro organizaci, k výpisu a klonování repozitářů"
+
+msgid "One branch per task"
+msgstr "Pro každý úkol vlastní větev"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Jeden chat, který naplánuje úkol, rozešle paralelní agenty do worktree a výsledky zase složí dohromady."
@@ -16436,6 +16453,9 @@ msgstr "Investor Paradevu"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev je desktopová aplikace. Zadejte e-mail a pošleme vám odkaz ke stažení, který otevřete na svém Macu."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev je open-source pracovní prostor pro Claude Code, Codex a další kódovací agenty."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev staví software, který se sám zlepšuje. Začíná to tím, že dá inženýrům nejlepší nástroje, které se časem přizpůsobí jejich potřebám."
 
@@ -16849,6 +16869,9 @@ msgstr "Vyberte složku pro worktree projektu na {hostName}."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Vyberte složku pro worktree na {hostName}."
+
+msgid "Pick up the same workspace"
+msgstr "Pokračujte ve stejném pracovním prostoru"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "Vyberte svého agenta pro instalaci na jeden řádek, nebo konfiguraci zkopírujte ručně. Všechny klienty, včetně nastavení OAuth a API klíčů, pokrývá <0>kompletní dokumentace MCP serveru</0>."
@@ -19079,6 +19102,9 @@ msgstr "Fronty revizí a CI spolykají zisky, které agenti vytvoří."
 msgid "Review becomes the bottleneck"
 msgstr "Úzkým hrdlem se stává revize"
 
+msgid "Review changes"
+msgstr "Zkontrolovat změny"
+
 msgid "Review Dismissed"
 msgstr "Revize zamítnuta"
 
@@ -19241,6 +19267,9 @@ msgstr "Spusťte na svém stroji 10+ paralelních programovacích agentů."
 msgid "Run again"
 msgstr "Spustit znovu"
 
+msgid "Run agents in parallel"
+msgstr "Spustit agenty paralelně"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "Spouštějte agenty souběžně na samostatných strojích"
 
@@ -19252,10 +19281,6 @@ msgstr "Spouštějte agenty podle plánu nebo když se něco stane."
 
 msgid "Run agents side by side"
 msgstr "Spouštějte agenty vedle sebe"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Spusťte armádu"
 
 msgid "Run an army of coding agents"
 msgstr "Řiďte armádu kódovacích agentů"
@@ -19594,6 +19619,9 @@ msgstr "Plán"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "Naplánuj denní automatizaci, která v 9:00 roztřídí nové issues v Linearu"
+
+msgid "Schedule a weekly changelog"
+msgstr "Naplánujte týdenní přehled změn"
 
 msgid "Schedule meetings"
 msgstr "Plánování schůzek"
@@ -20069,6 +20097,9 @@ msgstr "Vyberte IDE"
 msgid "Select issue"
 msgstr "Vybrat issue"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "Vyberte řádky v pull requestu a pošlete zpětnou vazbu přímo agentovi."
+
 msgid "Select method"
 msgstr "Vyberte metodu"
 
@@ -20352,6 +20383,9 @@ msgstr "Relace"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Relace · top {0} podle nákladů"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "Nastavte automatizaci, která každý pátek připraví návrh poznámek k vydání z pull requestů, které váš tým sloučil."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "Spouštějte agenty v cloudových pracovních prostorech, které běží
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Spusťte agenta podle plánu, při události ve vašich nástrojích nebo přes webhook. Každý běh otevře pracovní prostor, který můžete zkontrolovat."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "Spusťte agenta na počítači nebo v cloudu. V mobilní aplikaci Paradev můžete zkontrolovat jeho práci a odpovědět mu."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Spusťte agenta nebo terminál a začněte v tomto pracovním prostoru pracovat."
 
@@ -22541,6 +22578,9 @@ msgstr "Tlačítko je teď výrazné. Zkontroloval jsem to ve vašem panelu."
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Změna platí hned. Platíte jen rozdíl za zbytek období."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "Automatizace pro přehled změn se spouští každý pátek v 15:00."
 
 msgid "The chat gets a reminder then"
 msgstr "Chat v ten čas dostane připomenutí"
@@ -25449,6 +25489,9 @@ msgstr "Logotyp, bílý"
 
 msgid "Work"
 msgstr "Práce"
+
+msgid "Work from my phone"
+msgstr "Pracovat z telefonu"
 
 msgid "Work from tickets"
 msgstr "Práce z ticketů"

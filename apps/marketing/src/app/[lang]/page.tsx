@@ -1,6 +1,7 @@
+import { Trans } from "@lingui/react/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
+import Image from "next/image";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
@@ -8,28 +9,16 @@ import {
 	HomeWebPageJsonLd,
 	ServiceJsonLd,
 } from "@/components/JsonLd";
-import { FAQ_ITEMS } from "./components/FAQSection";
+import { CLIENT_LOGOS } from "@/lib/client-logos";
+import { FAQ_ITEMS, FAQSection } from "./components/FAQSection";
+import { FeaturesSection } from "./components/FeaturesSection";
 import { HeroSection } from "./components/HeroSection";
+import { SecuritySection } from "./components/SecuritySection";
 import { WebMcpTools } from "./components/WebMcpTools";
+import styles from "./page.module.css";
 
-// Lazy load below-fold sections to reduce initial JS bundle (~304 KiB unused JS)
-const TrustedBySection = dynamic(() =>
-	import("./components/TrustedBySection").then((mod) => mod.TrustedBySection),
-);
-const MobileSection = dynamic(() =>
-	import("./components/MobileSection").then((mod) => mod.MobileSection),
-);
-const FeaturesSection = dynamic(() =>
-	import("./components/FeaturesSection").then((mod) => mod.FeaturesSection),
-);
-const WallOfLoveSection = dynamic(() =>
-	import("./components/WallOfLoveSection").then((mod) => mod.WallOfLoveSection),
-);
-const SecuritySection = dynamic(() =>
-	import("./components/SecuritySection").then((mod) => mod.SecuritySection),
-);
-const FAQSection = dynamic(() =>
-	import("./components/FAQSection").then((mod) => mod.FAQSection),
+const logos = CLIENT_LOGOS.filter(({ name }) =>
+	["wix", "mistral", "microsoft", "ramp", "adobe", "nvidia"].includes(name),
 );
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,7 +33,7 @@ export default async function Home() {
 	const i18n = getI18nInstance(locale);
 
 	return (
-		<main className="flex flex-col bg-background">
+		<main className={styles.home}>
 			<FAQPageJsonLd
 				items={FAQ_ITEMS.map((item) => ({
 					question: i18n._(item.question),
@@ -55,12 +44,33 @@ export default async function Home() {
 			<ServiceJsonLd />
 			<WebMcpTools />
 			<HeroSection />
-			<MobileSection />
-			<TrustedBySection />
+			<section className="mx-auto max-w-6xl px-6 py-14 sm:py-20">
+				<h2 className="text-center text-sm text-muted-foreground">
+					<Trans>Trusted by builders from</Trans>
+				</h2>
+				<div className="mt-6 grid grid-cols-3 items-center justify-items-center gap-7 opacity-70 md:grid-cols-6">
+					{logos.map((client) => (
+						<div
+							key={client.name}
+							className="relative w-full"
+							style={{ height: client.height }}
+						>
+							<Image
+								src={client.logo}
+								alt={client.label}
+								fill
+								className="object-contain brightness-0"
+								unoptimized
+							/>
+						</div>
+					))}
+				</div>
+			</section>
 			<FeaturesSection />
-			<WallOfLoveSection />
-			<SecuritySection />
-			<FAQSection />
+			<div className={styles.details}>
+				<SecuritySection />
+				<FAQSection />
+			</div>
 		</main>
 	);
 }

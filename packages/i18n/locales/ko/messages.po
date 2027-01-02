@@ -2020,6 +2020,9 @@ msgstr "클라우드 자동화의 지침은 최대 {max}자까지 입력할 수 
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "클라우드 워크스페이스에서는 {path}를 호출할 수 없습니다. 로그인한 클라이언트에서 실행하세요."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "19번째 줄의 댓글에서 Claude Code에 질문할 수 있습니다."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}에 대한 삭제가 이미 진행 중입니다."
 
@@ -3556,6 +3559,9 @@ msgstr "데스크톱 앱에서 에이전트에게 게시를 요청하세요."
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "프로세스가 아직 실행 중인 터미널, 탭 또는 포트를 닫기 전에 확인합니다"
 
+msgid "Ask for a fix on the diff"
+msgstr "코드 비교 화면에서 바로 수정 요청"
+
 msgid "Ask for approval"
 msgstr "승인 요청"
 
@@ -3791,6 +3797,9 @@ msgstr "자동 업데이트는 macOS와 Linux에서만 사용할 수 있습니�
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "자동 완성이 좋아집니다. 모델이 다음 몇 개의 토큰을 제안하지만, 사람이 대부분을 직접 타이핑하지 않으면 아무것도 나가지 않습니다."
+
+msgid "Automate a task"
+msgstr "작업 자동화"
 
 msgid "Automate Tasks"
 msgstr "작업 자동화"
@@ -5003,6 +5012,9 @@ msgstr "CI 실패"
 msgid "Clarify this"
 msgstr "이것을 명확히 해 주세요"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code가 테스트를 수정하는 동안 Codex는 다크 모드를 구현하고 있습니다."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 세션 (claude --resume 사용)"
 
@@ -5543,10 +5555,6 @@ msgstr "코드 블록"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 담당"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "실행하세요"
 
 msgid "Collapse"
 msgstr "접기"
@@ -10708,6 +10716,9 @@ msgstr "GitHub 사용자 이름..."
 msgid "GitHub username…"
 msgstr "GitHub 사용자 이름…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "간헐적으로 실패하는 테스트는 Claude Code에, 설정 페이지는 Codex에 맡기세요. 각 에이전트는 별도의 Git 워크트리에서 작업합니다."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex 또는 모든 CLI 에이전트에 자체 워크스페이스와 브랜치를 주고, 모든 변경 사항을 한곳에서 검토하세요."
 
@@ -15205,6 +15216,9 @@ msgstr "{offScopeHostName}에 있음, 여기서는 실행되지 않습니다"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac에서는 Git이 Apple의 Command Line Tools에 포함되어 있습니다."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "휴대폰 화면에서 Claude Code가 테스트를 20번 실행해 모두 통과했다고 보고합니다."
+
 msgid "On an older install, run"
 msgstr "이전 설치에서는 다음을 실행하세요:"
 
@@ -15246,6 +15260,9 @@ msgstr "온보딩 리디자인"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "조직당 한 번, 저장소 목록 확인 및 복제용"
+
+msgid "One branch per task"
+msgstr "작업마다 별도의 브랜치 사용"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "하나의 채팅이 작업을 계획하고, worktree 전반에 에이전트를 병렬로 펼치고, 결과를 다시 모읍니다."
@@ -16436,6 +16453,9 @@ msgstr "Paradev 투자자"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev는 데스크톱 앱입니다. 이메일을 입력하시면 Mac에서 열 수 있는 다운로드 링크를 보내 드립니다."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev는 Claude Code, Codex 등 코딩 에이전트를 위한 오픈 소스 워크스페이스입니다."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev는 스스로 나아지는 소프트웨어를 만듭니다. 그 시작은 엔지니어에게 시간이 지날수록 필요에 맞춰지는 최고의 도구를 주는 일입니다."
 
@@ -16849,6 +16869,9 @@ msgstr "{hostName}에서 프로젝트 worktree 폴더를 선택하세요."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}에서 worktree 폴더를 선택하세요."
+
+msgid "Pick up the same workspace"
+msgstr "같은 워크스페이스에서 작업 이어가기"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "한 줄 설치를 위해 에이전트를 고르거나 설정을 직접 복사하세요. OAuth와 API 키 설정을 포함한 모든 클라이언트는 <0>전체 MCP 서버 문서</0>에서 다룹니다."
@@ -19079,6 +19102,9 @@ msgstr "리뷰와 CI 대기열이 에이전트가 만든 이득을 깎아먹습�
 msgid "Review becomes the bottleneck"
 msgstr "리뷰가 병목이 됩니다"
 
+msgid "Review changes"
+msgstr "변경 사항 검토"
+
 msgid "Review Dismissed"
 msgstr "리뷰 무시됨"
 
@@ -19241,6 +19267,9 @@ msgstr "내 머신에서 10개 이상의 코딩 에이전트를 병렬로 실행
 msgid "Run again"
 msgstr "다시 실행"
 
+msgid "Run agents in parallel"
+msgstr "에이전트 병렬 실행"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "각각의 머신에서 에이전트 병렬 실행"
 
@@ -19252,10 +19281,6 @@ msgstr "일정에 따라 또는 어떤 일이 생겼을 때 에이전트를 실�
 
 msgid "Run agents side by side"
 msgstr "에이전트를 나란히 실행"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "코딩 에이전트 군단을"
 
 msgid "Run an army of coding agents"
 msgstr "코딩 에이전트 군단을 운영하세요"
@@ -19594,6 +19619,9 @@ msgstr "일정"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "매일 오전 9시에 새 Linear 이슈를 분류하는 자동화를 예약해 줘"
+
+msgid "Schedule a weekly changelog"
+msgstr "매주 변경 로그 작성 예약"
 
 msgid "Schedule meetings"
 msgstr "회의 일정 잡기"
@@ -20069,6 +20097,9 @@ msgstr "IDE 선택"
 msgid "Select issue"
 msgstr "이슈 선택"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "풀 리퀘스트에서 코드 줄을 선택하고 에이전트에게 직접 피드백을 보내세요."
+
 msgid "Select method"
 msgstr "방식 선택"
 
@@ -20352,6 +20383,9 @@ msgstr "세션"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "세션 · 비용 상위 {0}개"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "팀에서 병합한 풀 리퀘스트를 바탕으로 매주 금요일에 릴리스 노트 초안을 작성하도록 자동화를 설정하세요."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이�
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "일정, 도구의 이벤트, 또는 웹훅으로 에이전트를 시작하세요. 실행마다 검토할 수 있는 워크스페이스가 열립니다."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "컴퓨터나 클라우드에서 에이전트를 실행하세요. Paradev 모바일 앱에서 작업 내용을 확인하고 답장할 수 있습니다."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "에이전트나 터미널을 시작해 이 워크스페이스에서 작업을 시작하세요."
 
@@ -22541,6 +22578,9 @@ msgstr "버튼이 이제 눈에 띕니다. 패널에서 확인했습니다."
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "변경은 바로 적용됩니다. 남은 기간에 대한 차액만 결제합니다."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "변경 로그 자동화는 매주 금요일 오후 3시에 실행됩니다."
 
 msgid "The chat gets a reminder then"
 msgstr "그때 채팅에 알림이 옵니다"
@@ -25449,6 +25489,9 @@ msgstr "워드마크, 흰색"
 
 msgid "Work"
 msgstr "업무"
+
+msgid "Work from my phone"
+msgstr "휴대폰에서 작업"
 
 msgid "Work from tickets"
 msgstr "티켓에서 바로 작업"
