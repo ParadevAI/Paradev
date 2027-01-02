@@ -1986,6 +1986,9 @@ msgstr "Daha iyi bir uygulama içi tarayıcı: değişikliklerinizi önizleyin v
 msgid "A build of this environment is already running"
 msgstr "Bu ortamın bir derlemesi zaten çalışıyor"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "Bir rm -rf komutu için onay isteyen bir kart. Boş bir yol değişkeninin yanlış klasörü silebileceği konusunda uyarıyor. Düğmeler: Deny ve Run once."
+
 msgid "A CDP endpoint per pane"
 msgstr "Her bölme için bir CDP uç noktası"
 
@@ -2019,6 +2022,9 @@ msgstr "Bulut otomasyonunun talimatları en fazla {max} karakter olabilir"
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Bulut çalışma alanı {path} çağıramaz. Bunu oturum açtığın bir istemciden yap."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "pricing.ts dosyasının 19. satırındaki yorum: Burada epsilon yerine tam sent kullanın, böylece sonuç hiçbir zaman kayan nokta hatasına bağlı olmaz."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName} için zaten bir silme işlemi sürüyor."
@@ -2100,6 +2106,9 @@ msgstr "Bir alıntı en fazla {limit} karakter olabilir"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "Ajanları yönetmek için yeniden yapılmış bir sohbet yüzeyi: daha zengin araç çıktısı, daha akıcı yönlendirme, her şey daha hızlı."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "Yorum konusu olan bir rapor. Bir ekip üyesi bir sayının nereden geldiğini soruyor. Claude sayıyı kontrol edip bir dipnot ekliyor."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Bir depo bu organizasyona bağlı değil veya depolar farklı GitHub kurulumlarından geliyor"
@@ -3067,6 +3076,9 @@ msgstr "Doğrudan engellenen ajana bağlanan bildirimlerle, hangi ajanın size i
 msgid "Amount"
 msgstr "Tutar"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "Bir ajan bulgularını sayfa olarak yayımlayabilir. Ekibiniz sorularını sayfaya iğneler, ajan da konuda yanıt verir."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "Bir ajan, çok dosyalı değişiklikleri baştan sona tamamlar."
 
@@ -3084,6 +3096,9 @@ msgstr "Bir Anthropic API anahtarı."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Bir otomasyon yalnızca sizin oluşturduğunuz bir bulut çalışma alanını kullanabilir"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Daily release digest adlı bir otomasyon. Her gün 09:00'da, son 24 saatte birleştirilen pull request'leri incelemesi için Claude'u yeni bir bulut çalışma alanında başlatıyor."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Yoldaki bir değişken boşsa bu komut yanlış klasörü silebilir."
@@ -3591,6 +3606,9 @@ msgstr "Değişiklik isteyin, dosyaları @ ile anın, /komut çalıştırın"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Ajanlarının ne yaptığını sor ya da birine sırada ne yapacağını söyle."
+
+msgid "Ask where a number came from."
+msgstr "Bir sayının nereden geldiğini sorun."
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> adlı Dev'e soruldu"
@@ -5003,6 +5021,12 @@ msgstr "CI başarısız"
 msgid "Clarify this"
 msgstr "Bunu netleştir"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code, epsilon'un kaldırıldığını ve kesirli yüzdeler için eklenen yeni test dahil 7 testin tümünün geçtiğini söylüyor."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code notu aldı, yuvarlamayı tam sayılarla yeniden yazdı ve bir test ekledi."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code oturumları, claude --resume ile"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude artık component-showcase çalışma alanında çalışıyor."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude son bir günün pull request'lerini okur ve bir özet yazar. Bulutta çalışır, bu yüzden dizüstünüz kapalı olabilir. GitHub, Slack, Linear ve Sentry olayları da bir ajanı başlatabilir. Bunun için Paradev Pro gerekir."
 
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
@@ -5653,6 +5680,9 @@ msgstr "Yorum bulunamadı"
 
 msgid "Comment not posted"
 msgstr "Yorum gönderilmedi"
+
+msgid "Comment on a line."
+msgstr "Bir satıra yorum yapın."
 
 msgid "Comment on this page"
 msgstr "Bu sayfaya yorum yap"
@@ -8818,6 +8848,9 @@ msgstr "Her başarılı derleme bir anlık görüntü kaydeder. Yeni çalışma 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizlemelerde hemen görünür."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "Soldaki her görevin kendi dalı ve dosyaların kendi kopyası vardır, bu yüzden ajanlar birbirinin işinin üzerine yazmaz. Sohbet ortada, değişiklikler sağdadır."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Her çalışma alanı kendi bulut makinesini alır ve dizüstünüz kapalıyken de çalışmaya devam eder. Masaüstünden veya telefonunuzdan kontrol edin."
 
@@ -8959,6 +8992,9 @@ msgstr "Öğe yakalandı. Değişikliği açıklayın."
 
 msgid "Elevated usage"
 msgstr "Yükselmiş kullanım"
+
+msgid "Eleven seconds later."
+msgstr "On bir saniye sonra."
 
 msgid "Email"
 msgstr "E-posta"
@@ -9131,6 +9167,9 @@ msgstr "çıkmak için esc"
 msgid "estimated cost"
 msgstr "tahmini maliyet"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "Claude Code, tam erişimde bile böyle bir komuttan önce durur. Kart nedenini söyler, kararı siz verirsiniz."
+
 msgid "Event log"
 msgstr "Olay günlüğü"
 
@@ -9163,6 +9202,9 @@ msgstr "Her cuma 16.00'da bu haftanın birleştirilen PR'larından sürüm notla
 
 msgid "Every minute"
 msgstr "Her dakika"
+
+msgid "Every morning at nine."
+msgstr "Her sabah dokuzda."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "Tüm hedefler bir sonraki basamak için üzerine düşeni yapıyor. Son 30 gün üzerinden ölçülür."
@@ -11972,6 +12014,9 @@ msgstr "Silinmiş olabilir veya başka bir kuruluşa ait olabilir."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Birleştirilmesi için yeniden katılması ve kontrollerini geçmesi gerekir."
+
+msgid "It still asks first."
+msgstr "Yine de önce sorar."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "Birkaç dakika sürer ve denerken Orca'yı kurulu bırakabilirsiniz."
@@ -15262,6 +15307,9 @@ msgstr "Bir mühendis 10 veya daha fazla eşzamanlı iş akışını sürdürür
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "Bir mühendis, bir iş günü boyunca 3 veya daha fazla ajan iş akışını sürdürür."
 
+msgid "One Git worktree per task."
+msgstr "Her göreve bir Git worktree."
+
 msgid "One human drives at most one agent at a time."
 msgstr "Bir insan aynı anda en fazla bir ajanı yönetir."
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise, takımlar için Paradev'dir. Nelerin dahil olduğunu
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "iPhone, iPad ve Android için Paradev"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "iPhone, iPad ve Android için Paradev, bilgisayarınızdaki çalışma alanlarının aynısını açar. Ajanları başlatın, onlara yanıt verin ve değişikliklerini inceleyin. Uygulama için Paradev Pro gerekir."
+
 msgid "Paradev for your team"
 msgstr "Takımınız için Paradev"
 
@@ -16519,6 +16570,9 @@ msgstr "Paradev bu adı ayırır, bu yüzden çalışma alanları onu almaz. Sil
 
 msgid "Paradev reviews"
 msgstr "Paradev yorumları"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev; Claude Code, Codex ve diğer tüm CLI ajanlarını bilgisayarınızda veya bulutta yan yana çalıştırır."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev, geliştiricilerinizin makinelerinde yerel olarak çalışır. Kodunuzu veya AI konuşmalarınızı saklamayız ve Paradev, bağımsız bir denetçiyle SOC 2 Type II denetimini tamamlamıştır. Raporu talep edin ve güvenlik belgelerimizi {trustHost} adresinde inceleyin."
@@ -19994,6 +20048,9 @@ msgstr "{0} öğesini seç"
 msgid "Select a file to view it here"
 msgstr "Burada görüntülemek için bir dosya seçin"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "Diff'te bir satır seçin ve neyin değişmesi gerektiğini yazın. Ajan, notunuzu dosya adı ve satır numarasıyla birlikte alır."
+
 msgid "Select a project"
 msgstr "Bir proje seçin"
 
@@ -22301,6 +22358,12 @@ msgstr "Çalışma alanı açmak, görev çalıştırmak veya otomasyonları yö
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "Neyin yanlış olduğunu anlatın. Bildirim tek başına sayfayı kaldırmaz."
 
+msgid "Ten coding agents at work"
+msgstr "On kodlama ajanı iş başında"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "İki projede on demo görev. Yedi ajan çalışıyor, ikisi bitirdi, biri yanıt bekliyor."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "Her biri birleştirilmiş iş üreten on paralel iş akışı"
 
@@ -22870,6 +22933,12 @@ msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({c
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "Paradev görev listesi: acme-web ve acme-api olmak üzere iki projede on görev. Her görevde durumunu gösteren bir işaret var."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "Görev listesi, Claude Code ile bir sohbet ve pricing.ts içindeki değişikliklerle Paradev penceresi."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "Yol deponun içinde kalmalı"
@@ -22920,6 +22989,12 @@ msgstr "Bu cihaz Paradev rölesine bağlı olmadığı için çalıştırma atla
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "Aynı uygulama iPad'de yerel olarak, dikey ve yatay modda çalışır."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "Telefondaki Paradev'de aynı değişiklikler ve 19. satırdaki aynı yorum."
+
+msgid "The same comment, from a phone."
+msgstr "Aynı yorum, telefondan."
 
 msgid "The scorecard"
 msgstr "Puan tablosu"

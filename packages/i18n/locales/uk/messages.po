@@ -1980,6 +1980,9 @@ msgstr "Кращий вбудований браузер: переглядайт
 msgid "A build of this environment is already running"
 msgstr "Збірка цього середовища вже виконується"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "Картка, що просить підтвердити команду rm -rf. Вона попереджає, що порожня змінна зі шляхом може призвести до видалення не тієї папки. Кнопки: Deny і Run once."
+
 msgid "A CDP endpoint per pane"
 msgstr "Окремий CDP-ендпоінт для кожної панелі"
 
@@ -2013,6 +2016,9 @@ msgstr "Інструкції хмарної автоматизації можу�
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Хмарний робочий простір не може викликати {path}. Зробіть це в клієнті, де ви ввійшли."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "Коментар до рядка 19 у pricing.ts: використайте тут цілі центи замість епсилона, щоб результат ніколи не залежав від похибки чисел із рухомою комою."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Видалення {workspaceName} уже триває."
@@ -2094,6 +2100,9 @@ msgstr "Цитата може містити не більше {limit} симв�
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "Перероблений чат для керування агентами: багатший вивід інструментів, плавніше керування, усе швидше."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "Звіт із тредом коментарів. Учасник команди запитує, звідки взялася цифра. Claude перевіряє її й додає виноску."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Репозиторій не підключено до цієї організації, або репозиторії належать до різних встановлень GitHub"
@@ -3061,6 +3070,9 @@ msgstr "Завжди знайте, якому агенту ви потрібні
 msgid "Amount"
 msgstr "Сума"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "Агент може опублікувати свої висновки як сторінку. Ваша команда прикріплює до неї запитання, а агент відповідає в треді."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "Агент повністю виконує зміни в кількох файлах."
 
@@ -3078,6 +3090,9 @@ msgstr "Ключ API Anthropic."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Автоматизація може використовувати лише хмарний робочий простір, який створили ви"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Автоматизація з назвою Daily release digest. Щодня о 09:00 вона запускає Claude в новому хмарному робочому просторі, щоб переглянути пул-реквести, злиті за останні 24 години."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Якщо змінна в шляху порожня, ця команда може видалити не ту папку."
@@ -3585,6 +3600,9 @@ msgstr "Попросіть внести зміни, @згадайте файли
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Запитайте, чим зайняті ваші агенти, або скажіть одному з них, що робити далі."
+
+msgid "Ask where a number came from."
+msgstr "Запитайте, звідки взялася цифра."
 
 msgid "Asked <0>{name}</0>"
 msgstr "Запитав у <0>{name}</0>"
@@ -4997,6 +5015,12 @@ msgstr "CI не пройдено"
 msgid "Clarify this"
 msgstr "Уточнити це"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code відповідає, що епсилона більше немає і всі 7 тестів проходять, зокрема новий для дробових відсотків."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code отримав коментар, переписав округлення на цілі числа й додав тест."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Сеанси Claude Code, через claude --resume"
 
@@ -5023,6 +5047,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude тепер працює в робочому просторі component-showcase."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude читає пул-реквести за останній день і пише дайджест. Він працює в хмарі, тож ноутбук може бути закритий. Події в GitHub, Slack, Linear і Sentry теж можуть запустити агента. Для цього потрібен Paradev Pro."
 
 msgid "Clean up stale TODOs…"
 msgstr "Прибери застарілі TODO…"
@@ -5647,6 +5674,9 @@ msgstr "Коментар не знайдено"
 
 msgid "Comment not posted"
 msgstr "Коментар не опубліковано"
+
+msgid "Comment on a line."
+msgstr "Прокоментуйте рядок."
 
 msgid "Comment on this page"
 msgstr "Коментувати цю сторінку"
@@ -8812,6 +8842,9 @@ msgstr "Кожна успішна збірка зберігає знімок. Н
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Кожна поверхня має власну типографіку. Зміни одразу видно в живому попередньому перегляді."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "Кожне завдання ліворуч має власну гілку і власну копію файлів, тож агенти не перезаписують роботу один одного. Чат посередині, а зміни праворуч."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Кожен робочий простір отримує власну хмарну машину і працює далі, коли ноутбук закрито. Стежте за ним з комп'ютера або телефона."
 
@@ -8953,6 +8986,9 @@ msgstr "Елемент захоплено. Опишіть зміну."
 
 msgid "Elevated usage"
 msgstr "Підвищене використання"
+
+msgid "Eleven seconds later."
+msgstr "Через одинадцять секунд."
 
 msgid "Email"
 msgstr "Електронна пошта"
@@ -9125,6 +9161,9 @@ msgstr "esc, щоб вийти"
 msgid "estimated cost"
 msgstr "орієнтовна вартість"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "Навіть із повним доступом Claude Code зупиняється перед такою командою. Картка пояснює чому, а вирішуєте ви."
+
 msgid "Event log"
 msgstr "Журнал подій"
 
@@ -9157,6 +9196,9 @@ msgstr "Щоп'ятниці о 16:00 готуй чернетку нотаток 
 
 msgid "Every minute"
 msgstr "Щохвилини"
+
+msgid "Every morning at nine."
+msgstr "Щоранку о дев'ятій."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "Кожна мета робить свій внесок у наступну сходинку. Виміряно за останні 30 днів."
@@ -11966,6 +12008,9 @@ msgstr "Можливо, його видалено або він належить
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Щоб його злити, він має знову стати в чергу й пройти перевірки."
+
+msgid "It still asks first."
+msgstr "Він усе одно спершу запитує."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "Це займе кілька хвилин, а Orca можна залишити встановленим, поки ви пробуєте."
@@ -15256,6 +15301,9 @@ msgstr "Один інженер веде 10 або більше паралель
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "Один інженер веде 3 або більше напрямів роботи агентів протягом робочого дня."
 
+msgid "One Git worktree per task."
+msgstr "Один Git worktree на завдання."
+
 msgid "One human drives at most one agent at a time."
 msgstr "Одна людина керує щонайбільше одним агентом одночасно."
 
@@ -16400,6 +16448,9 @@ msgstr "Paradev Enterprise призначений для команд. Зв'яж
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "Paradev для iPhone, iPad та Android"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "Paradev для iPhone, iPad та Android відкриває ті самі робочі простори, що й ваш комп'ютер. Запускайте агентів, відповідайте їм і переглядайте їхні зміни. Для застосунку потрібен Paradev Pro."
+
 msgid "Paradev for your team"
 msgstr "Paradev для вашої команди"
 
@@ -16513,6 +16564,9 @@ msgstr "Paradev резервує цю назву, тому робочі прос
 
 msgid "Paradev reviews"
 msgstr "Відгуки про Paradev"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev запускає Claude Code, Codex і будь-якого іншого CLI-агента паралельно, на вашому комп'ютері або в хмарі."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev працює локально на комп'ютерах ваших розробників. Ми не зберігаємо ваш код або розмови з ШІ, а Paradev пройшов аудит SOC 2 Type II у незалежного аудитора. Запросіть звіт і перегляньте нашу документацію з безпеки на {trustHost}."
@@ -19988,6 +20042,9 @@ msgstr "Вибрати {0}"
 msgid "Select a file to view it here"
 msgstr "Виберіть файл, щоб переглянути його тут"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "Виберіть рядок у diff і напишіть, що треба змінити. Агент отримає ваш коментар з іменем файлу та номером рядка."
+
 msgid "Select a project"
 msgstr "Виберіть проєкт"
 
@@ -22295,6 +22352,12 @@ msgstr "Попросіть будь-якого агента використат
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "Розкажіть, що з нею не так. Сама скарга не видаляє сторінку."
 
+msgid "Ten coding agents at work"
+msgstr "Десять кодинг-агентів за роботою"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "Десять демонстраційних завдань у двох проєктах. Сім агентів працюють, двоє завершили, а один чекає на відповідь."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "Десять паралельних робочих потоків, кожен з яких доводить роботу до злиття"
 
@@ -22864,6 +22927,12 @@ msgstr "Служба хоста Paradev для {organization} неочікува
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "Список завдань Paradev: десять завдань у двох проєктах, acme-web і acme-api. Кожне завдання має позначку з його статусом."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "Вікно Paradev зі списком завдань, чатом із Claude Code та змінами в pricing.ts."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "Шлях має бути всередині репозиторію"
@@ -22914,6 +22983,12 @@ msgstr "Запуск пропущено, бо цей пристрій не пі�
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "Той самий застосунок працює нативно на iPad у книжковій та альбомній орієнтації."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "Ті самі зміни й той самий коментар до рядка 19 у Paradev на телефоні."
+
+msgid "The same comment, from a phone."
+msgstr "Той самий коментар, з телефона."
 
 msgid "The scorecard"
 msgstr "Таблиця оцінок"

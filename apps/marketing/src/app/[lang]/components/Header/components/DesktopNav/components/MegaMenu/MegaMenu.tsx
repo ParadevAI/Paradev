@@ -42,7 +42,7 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 			<NavigationMenuLink asChild className="p-0 hover:bg-transparent">
 				<LocaleLink
 					href={featured.href}
-					className="group relative flex min-h-72 flex-col justify-between overflow-hidden border border-border p-5"
+					className="dark group relative flex min-h-72 flex-col justify-between overflow-hidden border border-border bg-popover p-5"
 				>
 					<Image
 						src={featured.image}

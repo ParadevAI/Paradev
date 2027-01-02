@@ -1986,6 +1986,9 @@ msgstr "アプリ内ブラウザを改良します。変更をプレビューし
 msgid "A build of this environment is already running"
 msgstr "この環境のビルドはすでに実行中です"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "rm -rfコマンドの承認を求めるカード。空のパス変数によって誤ったフォルダが削除される可能性があると警告しています。ボタンは「Deny」と「Run once」です。"
+
 msgid "A CDP endpoint per pane"
 msgstr "ペインごとに専用のCDPエンドポイント"
 
@@ -2019,6 +2022,9 @@ msgstr "クラウドオートメーションの指示は最大 {max} 文字ま�
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "クラウドワークスペースからは {path} を呼び出せません。サインイン済みのクライアントから実行してください。"
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "pricing.tsの19行目へのコメント：ここではイプシロンではなく整数のセントを使い、浮動小数点の誤差に左右されないようにしてください。"
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}の削除はすでに進行中です。"
@@ -2100,6 +2106,9 @@ msgstr "引用は {limit} 文字までです"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "エージェントを操作するためのチャット画面を作り直します。ツール出力はより豊かに、誘導はよりスムーズに、すべてが速くなります。"
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "コメントスレッドの付いたレポート。チームメイトが数字の出どころを尋ね、Claudeが確認して脚注を追加しています。"
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "リポジトリがこの組織に接続されていないか、リポジトリが異なる GitHub インストールに属しています"
@@ -3067,6 +3076,9 @@ msgstr "どのエージェントがあなたを必要としているかが常に
 msgid "Amount"
 msgstr "金額"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "エージェントは調査結果をページとして公開できます。チームがページに質問をピン留めすると、エージェントがスレッドで答えます。"
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "エージェントが複数ファイルにまたがる変更を最後までやり切る。"
 
@@ -3084,6 +3096,9 @@ msgstr "AnthropicのAPIキー。"
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "オートメーションで使用できるのは、自分が作成したクラウドワークスペースのみです"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "「Daily release digest」という名前のオートメーション。毎日09:00に新しいクラウドワークスペースでClaudeを起動し、直近24時間にマージされたプルリクエストを確認します。"
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "パス内の変数が空の場合、このコマンドで誤ったフォルダが削除されるおそれがあります。"
@@ -3591,6 +3606,9 @@ msgstr "変更を依頼、@でファイルをメンション、/でコマンド�
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "エージェントの様子を聞いたり、次にやることを指示したりできます。"
+
+msgid "Ask where a number came from."
+msgstr "数字の出どころを尋ねる。"
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> に質問しました"
@@ -5003,6 +5021,12 @@ msgstr "CIが失敗しました"
 msgid "Clarify this"
 msgstr "これを明確にして"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Codeの返答。イプシロンはなくなり、小数のパーセンテージを扱う新しいテストを含む7件のテストがすべて通ったと伝えています。"
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Codeはメモを受け取り、丸め処理を整数で書き直し、テストを追加しました。"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code のセッション（claude --resume で再開）"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "ワークスペースcomponent-showcaseでClaudeが実行中です。"
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claudeが直近1日のプルリクエストを読み、まとめを書きます。クラウドで動くので、ノートパソコンは閉じたままで構いません。GitHub、Slack、Linear、Sentryのイベントでもエージェントを起動できます。Paradev Proが必要です。"
 
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
@@ -5653,6 +5680,9 @@ msgstr "コメントが見つかりません"
 
 msgid "Comment not posted"
 msgstr "コメントを投稿できませんでした"
+
+msgid "Comment on a line."
+msgstr "行にコメントする。"
 
 msgid "Comment on this page"
 msgstr "このページにコメント"
@@ -8818,6 +8848,9 @@ msgstr "ビルドが成功するたびにスナップショットが保存され
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "サーフェスごとに独自のタイポグラフィがあります。変更はライブプレビューに即座に反映されます。"
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "左側の各タスクには専用のブランチとファイルのコピーがあるため、エージェントが互いの作業を上書きすることはありません。中央がチャット、右側が変更内容です。"
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "ワークスペースごとに専用のクラウドマシンが割り当てられ、ノートパソコンを閉じても動き続けます。デスクトップやスマートフォンから様子を確認できます。"
 
@@ -8959,6 +8992,9 @@ msgstr "要素を取得しました。変更内容を伝えてください。"
 
 msgid "Elevated usage"
 msgstr "使用量やや高"
+
+msgid "Eleven seconds later."
+msgstr "11秒後。"
 
 msgid "Email"
 msgstr "メール"
@@ -9131,6 +9167,9 @@ msgstr "escで終了"
 msgid "estimated cost"
 msgstr "推定コスト"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "フルアクセスでも、Claude Codeはこのようなコマンドの前で止まります。カードに理由が表示され、決めるのはあなたです。"
+
 msgid "Event log"
 msgstr "イベントログ"
 
@@ -9163,6 +9202,9 @@ msgstr "毎週金曜午後4時に、今週マージされたPRからリリース
 
 msgid "Every minute"
 msgstr "毎分"
+
+msgid "Every morning at nine."
+msgstr "毎朝9時。"
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "すべての目標が次の段に向けて力を発揮しています。直近30日間で計測。"
@@ -11972,6 +12014,9 @@ msgstr "削除されたか、別の組織に属している可能性がありま
 
 msgid "It must join again and pass its checks to merge."
 msgstr "マージするには、もう一度キューに入れてチェックに合格する必要があります。"
+
+msgid "It still asks first."
+msgstr "それでも、先に確認します。"
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "数分で完了します。試している間、Orca はインストールしたままで構いません。"
@@ -15262,6 +15307,9 @@ msgstr "エンジニア1人が10以上の並行ワークストリームを維持
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "エンジニア1人が1日を通して3つ以上のエージェントのワークストリームを維持する。"
 
+msgid "One Git worktree per task."
+msgstr "1タスクに1つのGitワークツリー。"
+
 msgid "One human drives at most one agent at a time."
 msgstr "人間1人が同時に動かすエージェントは最大1体。"
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterpriseは、チーム向けのParadevです。含まれる�
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "iPhone・iPad・Android 用 Paradev"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "iPhone、iPad、Android版のParadevは、コンピューターと同じワークスペースを開きます。エージェントを起動し、質問に答え、変更をレビューできます。アプリの利用にはParadev Proが必要です。"
+
 msgid "Paradev for your team"
 msgstr "チームのためのParadev"
 
@@ -16519,6 +16570,9 @@ msgstr "この名前は Paradev が予約しているため、ワークスペー
 
 msgid "Paradev reviews"
 msgstr "Paradevのレビュー"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "ParadevはClaude Code、Codex、その他どのCLIエージェントも並べて実行します。お使いのコンピューターでも、クラウドでも動きます。"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradevは開発者のマシン上でローカルに動作します。コードやAIとの会話を当社が保存することはありません。また、Paradevは独立監査人によるSOC 2 Type II監査を完了しています。レポートのご請求やセキュリティ関連ドキュメントの確認は{trustHost}から行えます。"
@@ -19994,6 +20048,9 @@ msgstr "{0} を選択"
 msgid "Select a file to view it here"
 msgstr "ファイルを選択するとここに表示されます"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "差分の行を選び、どう変えるべきかを書きます。エージェントには、ファイル名と行番号付きでメモが届きます。"
+
 msgid "Select a project"
 msgstr "プロジェクトを選択してください"
 
@@ -22301,6 +22358,12 @@ msgstr "任意のエージェントに<0>superset</0> CLIを使わせて、ワ�
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "どこに問題があるか教えてください。報告しただけでページが削除されることはありません。"
 
+msgid "Ten coding agents at work"
+msgstr "10体の​エージェントが​作業中"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "2つのプロジェクトにある10件のデモタスクです。7体のエージェントが作業中、2体は完了、1体は返答待ちです。"
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "10本の並列作業がそれぞれ成果をマージします"
 
@@ -22870,6 +22933,12 @@ msgstr "{organization}のParadevホストサービスが予期せず停止し ({
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Paradevのホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "Paradevのタスク一覧。acme-webとacme-apiの2つのプロジェクトに10件のタスクがあり、それぞれに状態を示す印が付いています。"
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "タスク一覧、Claude Codeとのチャット、pricing.tsの変更内容が表示されたParadevのウィンドウ。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "パスはリポジトリ内にある必要があります"
@@ -22920,6 +22989,12 @@ msgstr "このデバイスがParadevリレーに接続されていないため�
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "同じアプリが iPad でネイティブに動作し、縦向きにも横向きにも対応します。"
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "スマートフォンのParadevに表示された、同じ変更と19行目への同じコメント。"
+
+msgid "The same comment, from a phone."
+msgstr "同じコメントを、スマートフォンから。"
 
 msgid "The scorecard"
 msgstr "スコアカード"

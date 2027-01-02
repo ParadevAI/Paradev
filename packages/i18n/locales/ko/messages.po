@@ -1986,6 +1986,9 @@ msgstr "더 나은 인앱 브라우저입니다. 변경 사항을 미리 보고,
 msgid "A build of this environment is already running"
 msgstr "이 환경의 빌드가 이미 실행 중입니다"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "rm -rf 명령의 승인을 요청하는 카드. 빈 경로 변수 때문에 잘못된 폴더가 삭제될 수 있다고 경고합니다. 버튼은 Deny와 Run once입니다."
+
 msgid "A CDP endpoint per pane"
 msgstr "패널마다 전용 CDP 엔드포인트"
 
@@ -2019,6 +2022,9 @@ msgstr "클라우드 자동화의 지침은 최대 {max}자까지 입력할 수 
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "클라우드 워크스페이스에서는 {path}를 호출할 수 없습니다. 로그인한 클라이언트에서 실행하세요."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "pricing.ts 19번째 줄의 댓글: 여기서는 엡실론 대신 정수 센트를 사용해 부동 소수점 오차에 영향을 받지 않게 하세요."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}에 대한 삭제가 이미 진행 중입니다."
@@ -2100,6 +2106,9 @@ msgstr "인용은 최대 {limit}자까지 가능합니다"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "에이전트를 다루기 위해 새로 만든 채팅 화면입니다. 더 풍부한 도구 출력, 더 매끄러운 조종, 전반적으로 더 빠른 속도."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "댓글 스레드가 있는 보고서. 팀원이 숫자의 출처를 묻고, Claude가 확인한 뒤 각주를 추가합니다."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "리포지토리가 이 조직에 연결되어 있지 않거나, 리포지토리들이 서로 다른 GitHub 설치에서 왔습니다"
@@ -3067,6 +3076,9 @@ msgstr "어떤 에이전트가 나를 필요로 하는지 항상 알 수 있습�
 msgid "Amount"
 msgstr "금액"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "에이전트는 조사 결과를 페이지로 게시할 수 있습니다. 팀이 페이지에 질문을 고정하면 에이전트가 스레드에서 답합니다."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "에이전트가 여러 파일에 걸친 변경을 처음부터 끝까지 완료합니다."
 
@@ -3084,6 +3096,9 @@ msgstr "Anthropic API 키."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "자동화는 내가 만든 클라우드 워크스페이스만 사용할 수 있습니다"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Daily release digest라는 자동화. 매일 09:00에 새 클라우드 워크스페이스에서 Claude를 시작해 지난 24시간 동안 병합된 풀 리퀘스트를 검토합니다."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "경로의 변수가 비어 있으면 이 명령이 잘못된 폴더를 삭제할 수 있습니다."
@@ -3591,6 +3606,9 @@ msgstr "변경을 요청하고, @로 파일을 멘션하고, /명령을 실행�
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "에이전트가 무엇을 하고 있는지 물어보거나, 다음에 할 일을 지시하세요."
+
+msgid "Ask where a number came from."
+msgstr "숫자의 출처를 물어보세요."
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0>에게 질문함"
@@ -5003,6 +5021,12 @@ msgstr "CI 실패"
 msgid "Clarify this"
 msgstr "이것을 명확히 해 주세요"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code가 엡실론을 없앴고 소수 퍼센트에 대한 새 테스트를 포함해 테스트 7개가 모두 통과했다고 답합니다."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code가 메모를 받아 반올림을 정수 계산으로 다시 작성하고 테스트를 추가했습니다."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 세션 (claude --resume 사용)"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "이제 워크스페이스 component-showcase에서 Claude가 실행 중입니다."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude가 지난 하루의 풀 리퀘스트를 읽고 요약을 작성합니다. 클라우드에서 실행되므로 노트북을 닫아 두어도 됩니다. GitHub, Slack, Linear, Sentry 이벤트로도 에이전트를 시작할 수 있습니다. Paradev Pro가 필요합니다."
 
 msgid "Clean up stale TODOs…"
 msgstr "오래된 TODO 정리…"
@@ -5653,6 +5680,9 @@ msgstr "코멘트를 찾을 수 없습니다"
 
 msgid "Comment not posted"
 msgstr "코멘트를 게시하지 못했습니다"
+
+msgid "Comment on a line."
+msgstr "줄에 댓글을 다세요."
 
 msgid "Comment on this page"
 msgstr "이 페이지에 댓글 달기"
@@ -8818,6 +8848,9 @@ msgstr "빌드가 성공할 때마다 스냅샷이 저장됩니다. 새 워크�
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "각 화면마다 타이포그래피를 따로 설정합니다. 변경 사항은 실시간 미리보기에 바로 반영됩니다."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "왼쪽의 각 작업에는 자체 브랜치와 파일 사본이 있어 에이전트가 서로의 작업을 덮어쓰지 않습니다. 가운데는 채팅이고, 오른쪽은 변경 사항입니다."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "워크스페이스마다 전용 클라우드 머신이 있어 노트북을 덮어도 계속 작업합니다. 데스크톱이나 휴대폰에서 확인하세요."
 
@@ -8959,6 +8992,9 @@ msgstr "요소를 캡처했습니다. 변경 내용을 설명하세요."
 
 msgid "Elevated usage"
 msgstr "사용량 다소 높음"
+
+msgid "Eleven seconds later."
+msgstr "11초 뒤."
 
 msgid "Email"
 msgstr "이메일"
@@ -9131,6 +9167,9 @@ msgstr "esc로 종료"
 msgid "estimated cost"
 msgstr "예상 비용"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "전체 액세스에서도 Claude Code는 이런 명령 앞에서 멈춥니다. 카드에 이유가 나오고, 결정은 사용자가 합니다."
+
 msgid "Event log"
 msgstr "이벤트 로그"
 
@@ -9163,6 +9202,9 @@ msgstr "매주 금요일 오후 4시에 이번 주 머지된 PR로 릴리스 노
 
 msgid "Every minute"
 msgstr "1분마다"
+
+msgid "Every morning at nine."
+msgstr "매일 아침 9시."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "모든 목표가 다음 단계를 향해 제 몫을 하고 있습니다. 최근 30일 기준입니다."
@@ -11972,6 +12014,9 @@ msgstr "삭제되었거나 다른 조직에 속한 페이지일 수 있습니다
 
 msgid "It must join again and pass its checks to merge."
 msgstr "머지하려면 다시 대기열에 넣고 체크를 통과해야 합니다."
+
+msgid "It still asks first."
+msgstr "그래도 먼저 묻습니다."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "몇 분이면 되고, 써 보는 동안 Orca를 설치된 채로 둘 수 있습니다."
@@ -15262,6 +15307,9 @@ msgstr "엔지니어 한 명이 10개 이상의 작업 흐름을 동시에 유�
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "엔지니어 한 명이 하루 근무 내내 3개 이상의 에이전트 작업 흐름을 유지합니다."
 
+msgid "One Git worktree per task."
+msgstr "작업마다 Git worktree 하나."
+
 msgid "One human drives at most one agent at a time."
 msgstr "사람 한 명이 한 번에 최대 한 개의 에이전트를 다룹니다."
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise는 팀을 위한 Paradev입니다. 어떤 기능이 �
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "iPhone, iPad 및 Android용 Paradev"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "iPhone, iPad, Android용 Paradev는 컴퓨터와 같은 워크스페이스를 엽니다. 에이전트를 시작하고, 질문에 답하고, 변경 사항을 검토하세요. 앱을 사용하려면 Paradev Pro가 필요합니다."
+
 msgid "Paradev for your team"
 msgstr "팀을 위한 Paradev"
 
@@ -16519,6 +16570,9 @@ msgstr "Paradev가 예약한 이름이라 워크스페이스에 전달되지 않
 
 msgid "Paradev reviews"
 msgstr "Paradev 사용자 후기"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev는 Claude Code, Codex를 비롯한 모든 CLI 에이전트를 내 컴퓨터나 클라우드에서 나란히 실행합니다."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev는 개발자의 로컬 머신에서 실행됩니다. 코드나 AI 대화를 저장하지 않으며, 독립 감사인과 함께 SOC 2 Type II 감사를 완료했습니다. {trustHost}에서 보고서를 요청하고 보안 문서를 확인하세요."
@@ -19994,6 +20048,9 @@ msgstr "{0} 선택"
 msgid "Select a file to view it here"
 msgstr "파일을 선택하면 여기에 표시됩니다"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "diff에서 줄을 선택하고 무엇을 바꿔야 하는지 적으세요. 에이전트는 파일 이름과 줄 번호가 담긴 메모를 받습니다."
+
 msgid "Select a project"
 msgstr "프로젝트를 선택하세요"
 
@@ -22301,6 +22358,12 @@ msgstr "어떤 에이전트에게든 <0>superset</0> CLI로 워크스페이스�
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "무엇이 문제인지 알려주세요. 신고만으로 페이지가 삭제되지는 않습니다."
 
+msgid "Ten coding agents at work"
+msgstr "코딩 에이전트 열 개가 작업 중"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "두 프로젝트에 있는 데모 작업 열 개입니다. 에이전트 일곱 개가 작업 중이고, 두 개는 끝났으며, 하나는 답변을 기다립니다."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "10개의 병렬 작업 흐름이 각각 병합된 결과를 만듭니다"
 
@@ -22870,6 +22933,12 @@ msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "acme-web과 acme-api 두 프로젝트의 작업 열 개가 있는 Paradev 작업 목록. 각 작업에 상태를 보여 주는 표시가 있습니다."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "작업 목록, Claude Code와의 채팅, pricing.ts의 변경 사항이 보이는 Paradev 창."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "경로는 리포지토리 안에 있어야 합니다"
@@ -22920,6 +22989,12 @@ msgstr "이 기기가 Paradev 릴레이에 연결되어 있지 않아 실행을 
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "같은 앱이 iPad에서 네이티브로 실행되며 세로와 가로 방향을 모두 지원합니다."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "휴대폰의 Paradev에 표시된 같은 변경 사항과 19번째 줄의 같은 댓글."
+
+msgid "The same comment, from a phone."
+msgstr "같은 댓글을 휴대폰에서."
 
 msgid "The scorecard"
 msgstr "성적표"

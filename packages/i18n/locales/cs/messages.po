@@ -1986,6 +1986,9 @@ msgstr "Lepší vestavěný prohlížeč: prohlédněte si své změny a kliknut
 msgid "A build of this environment is already running"
 msgstr "Sestavení tohoto prostředí už probíhá"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "Karta, která žádá o schválení příkazu rm -rf. Varuje, že prázdná proměnná s cestou by mohla smazat nesprávnou složku. Tlačítka jsou Deny a Run once."
+
 msgid "A CDP endpoint per pane"
 msgstr "Jeden CDP endpoint na panel"
 
@@ -2019,6 +2022,9 @@ msgstr "Pokyny cloudové automatizace mohou mít nejvýše {max} znaků"
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Cloudový workspace nemůže volat {path}. Spusť to z klienta, kde jsi přihlášený."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "Komentář k řádku 19 v souboru pricing.ts: použijte tu celé centy místo epsilonu, aby výsledek nikdy nezávisel na chybě plovoucí desetinné čárky."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Mazání {workspaceName} už probíhá."
@@ -2100,6 +2106,9 @@ msgstr "Citace může mít nejvýše {limit} znaků"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "Přestavěné chatovací rozhraní pro řízení agentů: bohatší výstup nástrojů, plynulejší usměrňování, všechno rychlejší."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "Zpráva s vláknem komentářů. Člen týmu se ptá, odkud se číslo vzalo. Claude ho ověří a přidá poznámku pod čarou."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Repozitář není připojen k této organizaci, nebo repozitáře pocházejí z různých instalací GitHubu"
@@ -3067,6 +3076,9 @@ msgstr "Vždy víte, který agent vás potřebuje — oznámení vedou přímo n
 msgid "Amount"
 msgstr "Částka"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "Agent může svá zjištění zveřejnit jako stránku. Váš tým k ní připíná otázky a agent odpovídá ve vlákně."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "Agent dokončí změnu napříč více soubory od začátku do konce."
 
@@ -3084,6 +3096,9 @@ msgstr "Klíč API od Anthropic."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatizace může používat jen cloudový pracovní prostor, který jste vytvořili"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Automatizace s názvem Daily release digest. Každý den v 09:00 spustí Claude v novém cloudovém pracovním prostoru, aby prošel pull requesty sloučené za posledních 24 hodin."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Prázdná proměnná v cestě může způsobit, že tento příkaz smaže nesprávnou složku."
@@ -3591,6 +3606,9 @@ msgstr "Požádejte o změny, zmiňte soubory přes @, spouštějte /commands"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Zeptej se, co dělají tvoji agenti, nebo jednomu řekni, co má dělat dál."
+
+msgid "Ask where a number came from."
+msgstr "Zeptejte se, odkud se číslo vzalo."
 
 msgid "Asked <0>{name}</0>"
 msgstr "Dotaz na <0>{name}</0> odeslán"
@@ -5003,6 +5021,12 @@ msgstr "CI selhalo"
 msgid "Clarify this"
 msgstr "Vyjasni to"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code odpovídá, že epsilon je pryč a všech 7 testů prochází, včetně nového pro desetinná procenta."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code dostal poznámku, přepsal zaokrouhlování na celá čísla a přidal test."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Relace Claude Code, s claude --resume"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude teď běží v pracovním prostoru component-showcase."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude přečte pull requesty za poslední den a napíše souhrn. Běží v cloudu, takže notebook může být zavřený. Agenta mohou spustit i události z GitHubu, Slacku, Linearu a Sentry. Vyžaduje to Paradev Pro."
 
 msgid "Clean up stale TODOs…"
 msgstr "Ukliď zastaralé TODO…"
@@ -5653,6 +5680,9 @@ msgstr "Komentář nenalezen"
 
 msgid "Comment not posted"
 msgstr "Komentář se nepodařilo odeslat"
+
+msgid "Comment on a line."
+msgstr "Okomentujte řádek."
 
 msgid "Comment on this page"
 msgstr "Okomentovat tuto stránku"
@@ -8818,6 +8848,9 @@ msgstr "Každé úspěšné sestavení uloží snímek. Nové pracovní prostory
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Každá plocha má vlastní typografii. Změny se okamžitě projeví v živých náhledech."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "Každý úkol vlevo má vlastní větev a vlastní kopii souborů, takže si agenti navzájem nepřepisují práci. Chat je uprostřed a změny jsou vpravo."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Každý pracovní prostor dostane vlastní cloudový stroj a pracuje dál i se zavřeným notebookem. Stav sledujte na počítači nebo telefonu."
 
@@ -8959,6 +8992,9 @@ msgstr "Prvek zachycen. Popište změnu."
 
 msgid "Elevated usage"
 msgstr "Zvýšené využití"
+
+msgid "Eleven seconds later."
+msgstr "O jedenáct sekund později."
 
 msgid "Email"
 msgstr "E-mail"
@@ -9131,6 +9167,9 @@ msgstr "esc pro ukončení"
 msgid "estimated cost"
 msgstr "odhadované náklady"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "I s plným přístupem se Claude Code před takovým příkazem zastaví. Karta řekne proč a rozhodnete vy."
+
 msgid "Event log"
 msgstr "Protokol událostí"
 
@@ -9163,6 +9202,9 @@ msgstr "Každý pátek v 16:00 sepiš poznámky k vydání ze sloučených PR za
 
 msgid "Every minute"
 msgstr "Každou minutu"
+
+msgid "Every morning at nine."
+msgstr "Každé ráno v devět."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "Všechny cíle táhnou k dalšímu stupni. Měřeno za posledních 30 dní."
@@ -11972,6 +12014,9 @@ msgstr "Mohla být smazána nebo patří jiné organizaci."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Aby se sloučil, musí se znovu zařadit a projít kontrolami."
+
+msgid "It still asks first."
+msgstr "Stále se nejdřív zeptá."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "Zabere to pár minut a Orca si můžete nechat nainstalovaný, dokud to zkoušíte."
@@ -15262,6 +15307,9 @@ msgstr "Jeden inženýr udrží 10 a více souběžných proudů práce a i ře�
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "Jeden inženýr udrží 3 a více proudů práce agentů po celý pracovní den."
 
+msgid "One Git worktree per task."
+msgstr "Jeden Git worktree na úkol."
+
 msgid "One human drives at most one agent at a time."
 msgstr "Jeden člověk řídí nejvýš jednoho agenta naráz."
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise je Paradev pro týmy. Ozvěte se a řekneme vám, co 
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "Paradev pro iPhone, iPad a Android"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "Paradev pro iPhone, iPad a Android otevírá stejné pracovní prostory jako váš počítač. Spouštějte agenty, odpovídejte jim a kontrolujte jejich změny. Aplikace vyžaduje Paradev Pro."
+
 msgid "Paradev for your team"
 msgstr "Paradev pro váš tým"
 
@@ -16519,6 +16570,9 @@ msgstr "Paradev si tento název vyhrazuje, takže ho workspacy nedostanou. Smaž
 
 msgid "Paradev reviews"
 msgstr "Recenze Paradevu"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev spouští Claude Code, Codex a jakéhokoli dalšího CLI agenta vedle sebe, na vašem počítači nebo v cloudu."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev běží lokálně na počítačích vašich vývojářů. Neukládáme váš kód ani konverzace s AI a Paradev prošel auditem SOC 2 Type II u nezávislého auditora. Vyžádejte si zprávu a projděte si dokumentaci k bezpečnosti na {trustHost}."
@@ -19994,6 +20048,9 @@ msgstr "Vybrat {0}"
 msgid "Select a file to view it here"
 msgstr "Vyberte soubor a zobrazí se zde"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "Vyberte řádek v diffu a napište, co se má změnit. Agent dostane vaši poznámku s názvem souboru a číslem řádku."
+
 msgid "Select a project"
 msgstr "Vyberte projekt"
 
@@ -22301,6 +22358,12 @@ msgstr "Řekněte libovolnému agentovi, ať použije CLI <0>superset</0> k vytv
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "Napište nám, co je špatně. Samotné nahlášení stránku neodstraní."
 
+msgid "Ten coding agents at work"
+msgstr "Deset kódovacích agentů při práci"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "Deset ukázkových úkolů ve dvou projektech. Sedm agentů pracuje, dva skončili a jeden čeká na odpověď."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "Deset souběžných pracovních toků, z nichž každý dodává sloučenou práci"
 
@@ -22870,6 +22933,12 @@ msgstr "Host service Paradev pro {organization} se nečekaně zastavila ({cause}
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Paradev se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "Seznam úkolů v Paradev s deseti úkoly ve dvou projektech, acme-web a acme-api. Každý úkol má značku, která ukazuje jeho stav."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "Okno Paradev se seznamem úkolů, chatem s Claude Code a změnami v pricing.ts."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "Cesta musí zůstat uvnitř repozitáře"
@@ -22920,6 +22989,12 @@ msgstr "Běh byl přeskočen, protože toto zařízení není připojené k Para
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "Stejná aplikace běží na iPadu nativně, na výšku i na šířku."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "Stejné změny a stejný komentář k řádku 19 v Paradev na telefonu."
+
+msgid "The same comment, from a phone."
+msgstr "Stejný komentář, z telefonu."
 
 msgid "The scorecard"
 msgstr "Hodnocení"

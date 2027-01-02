@@ -1,0 +1,1 @@
+export { ApprovalPhoto } from "./ApprovalPhoto";
