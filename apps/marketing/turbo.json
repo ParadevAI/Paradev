@@ -17,7 +17,10 @@
 		"test": {
 			"inputs": [
 				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/apps/docs/content/docs/plugins/available/*"
+				"$TURBO_ROOT$/apps/docs/content/docs/plugins/available/*",
+				"$TURBO_ROOT$/apps/docs/content/docs/supported-agents.mdx",
+				"$TURBO_ROOT$/apps/desktop/src/renderer/hotkeys/registry.ts",
+				"$TURBO_ROOT$/packages/cli/src/commands/**"
 			]
 		}
 	}

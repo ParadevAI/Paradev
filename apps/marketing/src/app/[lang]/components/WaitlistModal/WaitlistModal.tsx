@@ -38,7 +38,12 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
 			/>
 
 			<div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
-				<div className="pointer-events-auto w-full max-w-md mx-4 bg-background rounded-2xl shadow-2xl border border-border overflow-hidden p-8 relative">
+				<div
+					role="dialog"
+					aria-modal="true"
+					aria-label={t({ message: "Join the waitlist" })}
+					className="pointer-events-auto w-full max-w-md mx-4 bg-background rounded-2xl shadow-2xl border border-border overflow-hidden p-8 relative"
+				>
 					<button
 						type="button"
 						onClick={onClose}

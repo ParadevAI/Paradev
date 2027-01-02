@@ -1,0 +1,1 @@
+export { useActiveWindow } from "./useActiveWindow";

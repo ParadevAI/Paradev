@@ -1,0 +1,1 @@
+export { TrustFacts } from "./TrustFacts";
