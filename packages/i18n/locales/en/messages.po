@@ -23417,6 +23417,9 @@ msgstr "This schedule has no runs left."
 msgid "This schedule isn't valid."
 msgstr "This schedule isn't valid."
 
+msgid "This screen could not be shown."
+msgstr "This screen could not be shown."
+
 msgid "This screen doesn't exist"
 msgstr "This screen doesn't exist"
 

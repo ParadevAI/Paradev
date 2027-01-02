@@ -23417,6 +23417,9 @@ msgstr "Cette planification n'a plus d'exécutions à venir."
 msgid "This schedule isn't valid."
 msgstr "Cette planification n'est pas valide."
 
+msgid "This screen could not be shown."
+msgstr "Impossible d'afficher cet écran."
+
 msgid "This screen doesn't exist"
 msgstr "Cet écran n'existe pas"
 

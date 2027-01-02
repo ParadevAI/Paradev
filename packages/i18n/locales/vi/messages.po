@@ -23417,6 +23417,9 @@ msgstr "Lịch này không còn lần chạy nào."
 msgid "This schedule isn't valid."
 msgstr "Lịch này không hợp lệ."
 
+msgid "This screen could not be shown."
+msgstr "Không thể hiển thị màn hình này."
+
 msgid "This screen doesn't exist"
 msgstr "Màn hình này không tồn tại"
 

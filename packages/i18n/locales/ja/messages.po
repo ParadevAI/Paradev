@@ -23417,6 +23417,9 @@ msgstr "このスケジュールには残りの実行がありません。"
 msgid "This schedule isn't valid."
 msgstr "このスケジュールは無効です。"
 
+msgid "This screen could not be shown."
+msgstr "この画面を表示できませんでした。"
+
 msgid "This screen doesn't exist"
 msgstr "この画面は存在しません"
 
