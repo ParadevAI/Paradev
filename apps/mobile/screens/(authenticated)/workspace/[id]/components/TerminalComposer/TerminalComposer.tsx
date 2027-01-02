@@ -21,9 +21,9 @@ import { posthog } from "@/lib/posthog";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
 import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
-import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { QUICK_KEYS, type TerminalQuickKey } from "./constants";
 import { useComposerEdit } from "./hooks/useComposerEdit";
 import {
@@ -155,7 +155,7 @@ export const TerminalComposer = forwardRef<
 		appendDraft: (text: string) => composerRef.current?.appendDraft(text),
 	}));
 
-	const draftKey = workspaceDraftKey(workspaceId);
+	const draftKey = useDraftKeys().workspace(workspaceId);
 	const draft = useComposerDraft(draftKey);
 	const openAttachmentsSheet = useAttachmentsSheet(draftKey);
 	const addPasted = usePasteAttachments(draftKey);

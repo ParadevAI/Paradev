@@ -12,7 +12,7 @@ import { oversizedImageCandidate } from "@/lib/attachments/fitImage";
 import { posthog } from "@/lib/posthog";
 import { THEME } from "@/lib/theme";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
-import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import { draftSurface } from "@/screens/(authenticated)/stores/composerDraftsStore";
 
 /**
  * Opens the native attachments sheet. Row actions arrive after the sheet's
@@ -29,7 +29,7 @@ export function useAttachmentsSheet(draftKey: string) {
 
 	return useCallback(
 		(options?: { onClosed?: () => void }) => {
-			const composer = draftKey === HOME_DRAFT_KEY ? "home" : "workspace";
+			const composer = draftSurface(draftKey);
 			posthog.capture("attachments_sheet_opened", { composer });
 
 			const openCamera = async () => {

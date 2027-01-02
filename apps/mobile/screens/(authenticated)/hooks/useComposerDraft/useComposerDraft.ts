@@ -26,15 +26,12 @@ import {
 } from "@/lib/attachments/upload";
 import { posthog } from "@/lib/posthog";
 import {
+	draftSurface,
 	EMPTY_DRAFT,
-	HOME_DRAFT_KEY,
 	useComposerDraftsStore,
 } from "@/screens/(authenticated)/stores/composerDraftsStore";
 
 export type AttachmentSource = "camera" | "photos" | "files" | "paste";
-
-const composerName = (key: string) =>
-	key === HOME_DRAFT_KEY ? "home" : "workspace";
 
 /**
  * The picker's own figure where it gave one, the file on disk otherwise —
@@ -198,7 +195,7 @@ export function useComposerDraft(key: string) {
 				posthog.capture("attachment_added", {
 					source,
 					count: added,
-					composer: composerName(key),
+					composer: draftSurface(key),
 				});
 			}
 		},
@@ -209,7 +206,7 @@ export function useComposerDraft(key: string) {
 		(id: string) => {
 			cancelAttachmentUpload(id);
 			removeForKey(key, id);
-			posthog.capture("attachment_removed", { composer: composerName(key) });
+			posthog.capture("attachment_removed", { composer: draftSurface(key) });
 		},
 		[key, removeForKey],
 	);

@@ -5,6 +5,7 @@ import {
 	createWarmTerminalWriter,
 	readWarmTerminal,
 } from "@/lib/terminal/warmTerminalCache";
+import { useComposerDraftsStore } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { signOutOfAccount } from "./signOutOfAccount";
 
 test("the outgoing account's data is gone before an offline logout can expose sign-in", async () => {
@@ -13,11 +14,13 @@ test("the outgoing account's data is gone before an offline logout can expose si
 	client.setQueryData(key, ["private"]);
 	const rememberWarmTerminal = createWarmTerminalWriter();
 	rememberWarmTerminal("first", { data: "private", epoch: null, seq: 0 });
+	useComposerDraftsStore.getState().setText("first", "private");
 
 	await expect(
 		signOutOfAccount(client, async () => {
 			expect(client.getQueryData(key)).toBeUndefined();
 			expect(readWarmTerminal("first")).toBeNull();
+			expect(useComposerDraftsStore.getState().draftsByKey).toEqual({});
 			throw new Error("offline");
 		}),
 	).rejects.toThrow("offline");

@@ -27,11 +27,11 @@ import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFa
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
 import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useStartMode } from "@/screens/(authenticated)/hooks/useStartMode";
-import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
@@ -76,22 +76,23 @@ export function NewChatWidget({
 		if (wasExpanded.current) reopenComposerOnReturn();
 		router.push(href);
 	};
-	const draft = useComposerDraft(HOME_DRAFT_KEY);
-	const openAttachmentsSheet = useAttachmentsSheet(HOME_DRAFT_KEY);
-	const addPasted = usePasteAttachments(HOME_DRAFT_KEY);
-	const uploads = useAttachmentUploads(HOME_DRAFT_KEY);
+	const { home: draftKey } = useDraftKeys();
+	const draft = useComposerDraft(draftKey);
+	const openAttachmentsSheet = useAttachmentsSheet(draftKey);
+	const addPasted = usePasteAttachments(draftKey);
+	const uploads = useAttachmentUploads(draftKey);
 
 	// What was typed here last time, pinned at mount: a starting value handed to
 	// the composer as it is set up, never a binding.
 	const [initialDraft] = useState(() => draft.readText());
 	const refused = usePendingCloudCreatesStore(
-		(state) => state.byId[HOME_DRAFT_KEY]?.draft,
+		(state) => state.byId[draftKey]?.draft,
 	);
 	useEffect(() => {
 		if (!refused) return;
 		composerRef.current?.appendDraft(refused);
-		usePendingCloudCreatesStore.getState().put(HOME_DRAFT_KEY, { draft: null });
-	}, [refused]);
+		usePendingCloudCreatesStore.getState().put(draftKey, { draft: null });
+	}, [refused, draftKey]);
 
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 	const baseBranch = useNewSessionPreferencesStore((state) => state.baseBranch);
@@ -233,7 +234,7 @@ export function NewChatWidget({
 	const send = async (held: PromptInputMessage) => {
 		const message = {
 			...held,
-			attachments: await waitForPrepared(HOME_DRAFT_KEY, held.attachments),
+			attachments: await waitForPrepared(draftKey, held.attachments),
 		};
 		posthog.capture("chat_message_sent", {
 			has_attachments: message.attachments.length > 0,
@@ -282,7 +283,7 @@ export function NewChatWidget({
 		let attachmentFileIds: string[];
 		try {
 			attachmentFileIds = await awaitAttachmentUploads(
-				HOME_DRAFT_KEY,
+				draftKey,
 				message.attachments,
 			);
 		} catch (error) {

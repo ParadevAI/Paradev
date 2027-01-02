@@ -10,6 +10,8 @@ import {
 import { errorCopy, isTransportError } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { isTrpcErrorWithData } from "@/lib/host-service/errors";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
+import { useComposerDraftsStore } from "@/screens/(authenticated)/stores/composerDraftsStore";
 
 export interface DeleteWorkspaceTarget {
 	id: string;
@@ -47,6 +49,7 @@ const RELAY_ERROR_CODES = new Set(["BAD_GATEWAY", "SERVICE_UNAVAILABLE"]);
 export function useDeleteWorkspace() {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
+	const draftKeys = useDraftKeys();
 
 	return useCallback(
 		(target: DeleteWorkspaceTarget, onConfirmed?: () => void) => {
@@ -62,6 +65,11 @@ export function useDeleteWorkspace() {
 			const client = getHostServiceClientByUrl(hostUrl);
 			const listKey = getHostWorkspacesQueryPrefix(hostId);
 
+			const dropDraft = () =>
+				useComposerDraftsStore
+					.getState()
+					.clearDraft(draftKeys.workspace(target.id));
+
 			const destroy = async (skipTeardown: boolean): Promise<void> => {
 				try {
 					await client.workspaceCleanup.destroy.mutate({
@@ -70,6 +78,7 @@ export function useDeleteWorkspace() {
 						force: true,
 						skipTeardown,
 					});
+					dropDraft();
 				} catch (error) {
 					if (isTrpcErrorWithData(error)) {
 						// Another destroy already owns this workspace and will
@@ -90,7 +99,10 @@ export function useDeleteWorkspace() {
 					// that fails leaves the optimistic removal behind and would
 					// read as success.
 					const rows = await client.workspace.list.query().catch(() => null);
-					if (rows && !rows.some((row) => row.id === target.id)) return;
+					if (rows && !rows.some((row) => row.id === target.id)) {
+						dropDraft();
+						return;
+					}
 					void queryClient.invalidateQueries({ queryKey: listKey });
 					Alert.alert(
 						t({
@@ -137,7 +149,7 @@ export function useDeleteWorkspace() {
 				],
 			);
 		},
-		[queryClient, t],
+		[queryClient, draftKeys, t],
 	);
 }
 
