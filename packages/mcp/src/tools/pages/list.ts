@@ -24,12 +24,14 @@ export const mcpPagesList: AnyOperation = defineOperation({
 			);
 			return { items: items.map(toListedRow), nextCursor };
 		};
-		const batch = await list();
-		const { length } = batch.items;
-		const fits = mostThatFits(length, (count) => ({
-			...batch,
-			items: batch.items.slice(0, count),
-		}));
-		return fits < length ? list(fits) : batch;
+		for (let batch = await list(); ; ) {
+			const { items, nextCursor } = batch;
+			const fits = mostThatFits(items.length, (count) => ({
+				items: items.slice(0, count),
+				nextCursor,
+			}));
+			if (fits === items.length) return batch;
+			batch = await list(fits);
+		}
 	},
 });

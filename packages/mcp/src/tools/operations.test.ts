@@ -47,12 +47,20 @@ interface Query {
 
 const page = ({ limit = ROW_COUNT, offset = 0 }: Query = {}) =>
 	rows.slice(offset, offset + limit);
+const orderedByLimit = (input?: Query) => page(input).reverse();
+const filteredAfterLimit = (input?: Query) =>
+	page(input).filter((_, index) => index % 10 > 0);
 
 const RESPONSES: Record<string, (input?: Query) => unknown> = {
 	"cloudWorkspace.available": () => ({ available: true }),
 	"cloudWorkspace.sharing.get": () => ({ visibility: "org", grantees: rows }),
 	"environment.builds": (input) => ({ builds: page(input) }),
-	"integration.triggerOptions": () => ({ channels: rows, people: rows }),
+	"integration.triggerOptions": () => ({
+		channels: rows,
+		people: rows.slice(0, 30),
+		teams: [],
+	}),
+	"organization.members.list": orderedByLimit,
 	"page.listPaginated": ({ limit = 50, cursor = "0" } = {}) => {
 		const end = Number(cursor) + limit;
 		return {
@@ -60,6 +68,7 @@ const RESPONSES: Record<string, (input?: Query) => unknown> = {
 			nextCursor: end < ROW_COUNT ? String(end) : null,
 		};
 	},
+	"sessions.list": filteredAfterLimit,
 	"sessions.read": ({ limit = 200, before = { seq: ROW_COUNT } } = {}) => {
 		const start = Math.max(0, before.seq - limit);
 		return {
@@ -159,12 +168,13 @@ function nextPage({ note, nextCursor, nextBefore }: Page) {
 
 test.each([
 	["environments_repos", {}, ROW_COUNT],
-	["automations_trigger_options", {}, 2 * ROW_COUNT],
+	["automations_trigger_options", {}, ROW_COUNT + 30],
 	["tasks_list", { limit: 20 }, ROW_COUNT],
 	["tasks_list", { limit: 500 }, ROW_COUNT],
 	["automations_logs", {}, 100],
 	["environments_builds", {}, 100],
 	["organization_members_list", { limit: 20 }, 100],
+	["sessions_list", {}, 180],
 	["pages_list", { limit: 200 }, ROW_COUNT],
 	["sessions_read", {}, ROW_COUNT],
 	["agents_read", {}, ROW_COUNT],
@@ -173,6 +183,7 @@ test.each([
 	const seen: string[] = [];
 	for (let next: object | undefined = input; next; ) {
 		const output = (await call(name, { ...input, ...next })) as Page;
+		expect(resultBytes(output)).toBeLessThanOrEqual(MAX_RESULT_BYTES);
 		const lists = Object.values(output).filter(Array.isArray);
 		const text = "text" in output ? String(output.text).split("\n") : [];
 		seen.push(
@@ -186,12 +197,32 @@ test.each([
 	expect(new Set(seen).size).toBe(Math.min(reached, ROW_COUNT));
 });
 
-test("returns 200 rows by default when the tool has no page size of its own", async () => {
+test("returns 500 rows by default when the tool has no page size of its own", async () => {
 	expect(await call("environments_repos")).toMatchObject({
 		total: ROW_COUNT,
-		note: "200 of 1000 rows. Pass offset 200 for the next ones.",
-		result: { length: 200 },
+		note: "500 of 1000 rows. Pass offset 500 for the next ones.",
+		result: { length: 500 },
 	});
+});
+
+test("names the most rows that a tool can list instead of an offset past them", async () => {
+	expect(
+		await call("organization_members_list", { limit: 20, offset: 80 }),
+	).toMatchObject({
+		note: "20 rows. This tool can list only the first 100.",
+	});
+	expect(
+		await call("organization_members_list", { offset: 100 }),
+	).toMatchObject({
+		note: "0 rows. This tool can list only the first 100.",
+		members: [],
+	});
+});
+
+test("leaves out a list that an earlier page completed, but not one that is empty", async () => {
+	const page = await call("automations_trigger_options", { offset: 30 });
+	expect(page).toMatchObject({ channels: expect.anything(), teams: [] });
+	expect(page).not.toHaveProperty("people");
 });
 
 test.each([

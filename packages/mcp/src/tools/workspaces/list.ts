@@ -69,6 +69,7 @@ const scopedWorkspacesList = defineOperation({
 		const notCreatedByUser = visible.length - result.length;
 		if (notCreatedByUser === 0) return result;
 		return {
+			total: result.length,
 			note: `This leaves out ${notCreatedByUser} that the user did not create; scope "all" includes them.`,
 			result,
 		};

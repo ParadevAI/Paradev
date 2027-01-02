@@ -56,6 +56,7 @@ test("lists the user's own cloud workspaces, and everyone's with scope all", asy
 	}));
 
 	expect(await list({}, [own, ...others])).toMatchObject({
+		total: 1,
 		note: expect.stringContaining("leaves out 2"),
 		result: [{ id: own.id }],
 	});

@@ -2,13 +2,15 @@ import type { AnyOperation } from "@superset/tools";
 import { z } from "zod";
 import { mostThatFits } from "../tool-result";
 
-export const DEFAULT_PAGE_SIZE = 200;
+const DEFAULT_PAGE_SIZE = 500;
 
 export function pagedList(
 	operation: AnyOperation,
 	pageSize = DEFAULT_PAGE_SIZE,
 ): AnyOperation {
 	const own = operation.input.shape;
+	const ownMaximum: number | undefined =
+		own.limit && !own.offset ? own.limit.unwrap().maxValue : undefined;
 	return {
 		...operation,
 		description: `${operation.description} When rows are left out, \`note\` says how to get them.`,
@@ -29,50 +31,61 @@ export function pagedList(
 					.min(0)
 					.default(0)
 					.describe(
-						"Skip this many rows, to get the ones after an earlier call.",
+						"Skip this many rows, to get the ones after an earlier call. Start at 0 again if you changed any rows.",
 					),
 		}),
 		async run({ limit, offset, ...filters }, ctx) {
 			const output = await operation.run(
 				{
 					...filters,
-					...(own.limit && {
-						limit: offset && !own.offset ? own.limit.unwrap().maxValue : limit,
-					}),
+					...(own.limit && { limit: ownMaximum ?? limit }),
 					...(own.offset && { offset }),
 				},
 				ctx,
 			);
-			const { note: ownNote, ...lists } = Array.isArray(output)
+			const { note: ownNote, ...fields } = Array.isArray(output)
 				? { note: undefined, result: output }
 				: output;
 			const length = Math.max(
 				0,
-				...Object.values(lists).map((value) =>
+				...Object.values(fields).map((value) =>
 					Array.isArray(value) ? value.length : 0,
 				),
 			);
 			const start = own.offset ? 0 : offset;
 			const left = Math.max(0, length - start);
-			const stoppedAtOwnLimit = own.limit && left >= limit;
+			const mayHaveMore = own.offset && left >= limit;
+			const isWholeList = !own.offset && length !== ownMaximum;
+			const wasCompleted = (value: unknown) =>
+				Array.isArray(value) &&
+				value.length > 0 &&
+				value.length <= start &&
+				left > 0;
+
 			const page = (count: number) => {
-				if (count === length && !stoppedAtOwnLimit) return output;
 				const end = start + count;
+				const rest =
+					end < length || mayHaveMore
+						? `Pass offset ${offset + count} for the next ones.`
+						: length === ownMaximum &&
+							`This tool can list only the first ${ownMaximum}.`;
+				if (count === length && !rest) return output;
 				return {
-					...(!own.limit && { total: length }),
+					...(isWholeList && { total: length }),
 					note: [
-						own.limit ? `${count} rows.` : `${count} of ${length} rows.`,
-						(end < length || stoppedAtOwnLimit) &&
-							`Pass offset ${offset + count} for the next ones.`,
+						isWholeList ? `${count} of ${length} rows.` : `${count} rows.`,
+						rest,
 						ownNote,
 					]
 						.filter(Boolean)
 						.join(" "),
 					...Object.fromEntries(
-						Object.entries(lists).map(([key, value]) => [
-							key,
-							Array.isArray(value) ? value.slice(start, end) : value,
-						]),
+						Object.entries(fields)
+							.filter(([, value]) => !wasCompleted(value))
+							.map(([key, value]) => [
+								key,
+								Array.isArray(value) ? value.slice(start, end) : value,
+							]),
 					),
 				};
 			};
