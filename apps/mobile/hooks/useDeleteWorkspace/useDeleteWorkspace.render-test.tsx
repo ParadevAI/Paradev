@@ -38,7 +38,6 @@ const { useDeleteWorkspace } = await import("./useDeleteWorkspace");
 const KEY = draftKeysFor("maya", "org").workspace("workspace");
 
 beforeEach(() => {
-	confirmDelete = undefined;
 	Alert.alert = (_title, _message, buttons) => {
 		confirmDelete ??= buttons?.find(
 			(button) => button.style === "destructive",
@@ -49,6 +48,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function deleteWorkspace() {
+	confirmDelete = undefined;
 	const { result } = renderHook(useDeleteWorkspace, {
 		wrapper: ({ children }) => (
 			<QueryClientProvider client={new QueryClient()}>

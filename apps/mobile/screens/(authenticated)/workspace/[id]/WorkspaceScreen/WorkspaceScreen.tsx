@@ -2166,6 +2166,7 @@ export function WorkspaceScreen() {
 
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
+					key={draftKey}
 					workspaceId={id}
 					sessionId={activeTerminalId}
 					onSaveEdit={saveEdit}
