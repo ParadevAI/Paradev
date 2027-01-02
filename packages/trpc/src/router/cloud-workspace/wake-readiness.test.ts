@@ -107,6 +107,19 @@ describe("wake readiness", () => {
 		expect(alerts).toBe(1);
 	});
 	test.each([
+		"archived",
+		"user",
+	])("a current boot stopped as %s does not count", async (reason) => {
+		await pg.query(
+			"update cloud_workspace_boots set end_reason=$1 where id='latest'",
+			[reason],
+		);
+		expect(await classifyWakeFailure(scope, startup)).toMatchObject({
+			retryable: true,
+		});
+		expect(alerts).toBe(0);
+	});
+	test.each([
 		"end_reason='archived'",
 		"cloud_workspace_id='another'",
 		"started_at=now()-interval '25 hours'",

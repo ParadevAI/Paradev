@@ -60,8 +60,7 @@ async function failedWakes(workspaceId: string, failedBootId?: string) {
 			(boot) =>
 				boot.origin === "wake" &&
 				boot.vercelSessionId === null &&
-				(boot.id === failedBootId ||
-					boot.endReason === "released" ||
+				(boot.endReason === "released" ||
 					(boot.endReason === null && boot.stoppedAt === null)),
 		)
 		? boots
