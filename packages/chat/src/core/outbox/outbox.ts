@@ -110,7 +110,8 @@ export class Outbox {
 	flush(): Promise<void> {
 		if (this.flushing) {
 			this.flushAgain = true;
-			return this.drained;
+			// A call from inside a send runs before `drained` is set.
+			return Promise.resolve().then(() => this.drained);
 		}
 		this.flushing = true;
 		this.drained = this.drain();

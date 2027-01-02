@@ -16,6 +16,7 @@ import {
 	type UnsentPrompt,
 	usePendingPromptsStore,
 } from "../../../stores/pendingPromptsStore";
+import { useClosedScreenSend } from "./hooks/useClosedScreenSend";
 
 function unsent({ commandId, content, steer }: OutboxEntry): UnsentPrompt {
 	return { commandId, content, ...(steer ? { steer } : {}) };
@@ -95,7 +96,9 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const sending = useBackgroundChatsStore(
 			(state) => sessionId in state.sending,
 		);
-		const held = hold.held || sessionGone.holding || sending;
+		const closedScreenSends = useClosedScreenSend(sessionId);
+		const held =
+			hold.held || sessionGone.holding || sending || closedScreenSends;
 		const { stopped } = hold;
 		const harness = hold.session?.harness;
 		const agentConfigId = hold.session?.agentConfigId ?? undefined;

@@ -68,7 +68,8 @@ export function clearSavedPrompts(storage: PromptStorage): Promise<void> {
 /**
  * Puts the prompts the last run of the app did not send for this user back in
  * the queue, to be sent with no screen, then saves the unsent prompts at each
- * change. Returns the function that stops the saving.
+ * change. Saves nothing over a record it could not read: it reads again at the
+ * next change. Returns the function that stops the saving.
  */
 export function keepSavedPrompts(
 	storage: PromptStorage,
@@ -90,40 +91,47 @@ export function keepSavedPrompts(
 			.setItem(STORAGE_KEY, JSON.stringify(saved))
 			.catch(warn("save"));
 	};
-	void storage
-		.getItem(STORAGE_KEY)
-		.then(parseSaved, (error) => {
-			warn("read")(error);
-			return undefined;
-		})
-		.then((saved) => {
-			if (stopped) return;
-			const own = saved?.ownerId === ownerId ? saved : undefined;
-			usePendingPromptsStore.getState().restore(own, ownerId);
-			useBackgroundChatsStore
-				.getState()
-				.restored(
-					Object.keys(usePendingPromptsStore.getState().bySession),
-					own?.blocked ?? [],
-				);
-			save();
-			const stopPrompts = usePendingPromptsStore.subscribe(
-				(state, previous) => {
-					if (
-						state.bySession !== previous.bySession ||
-						state.withScreen !== previous.withScreen
-					)
-						save();
-				},
+	const keep = (saved: SavedPrompts | undefined) => {
+		const own = saved?.ownerId === ownerId ? saved : undefined;
+		usePendingPromptsStore.getState().restore(own, ownerId);
+		useBackgroundChatsStore
+			.getState()
+			.restored(
+				Object.keys(usePendingPromptsStore.getState().bySession),
+				own?.blocked ?? [],
 			);
-			const stopChats = useBackgroundChatsStore.subscribe((state, previous) => {
-				if (state.gaveUp !== previous.gaveUp) save();
-			});
-			stopSaving = () => {
-				stopPrompts();
-				stopChats();
-			};
+		save();
+		const stopPrompts = usePendingPromptsStore.subscribe((state, previous) => {
+			if (
+				state.bySession !== previous.bySession ||
+				state.withScreen !== previous.withScreen
+			)
+				save();
 		});
+		const stopChats = useBackgroundChatsStore.subscribe((state, previous) => {
+			if (state.gaveUp !== previous.gaveUp) save();
+		});
+		stopSaving = () => {
+			stopPrompts();
+			stopChats();
+		};
+	};
+	const read = () => {
+		void storage.getItem(STORAGE_KEY).then(
+			(raw) => {
+				if (!stopped) keep(parseSaved(raw));
+			},
+			(error) => {
+				warn("read")(error);
+				if (stopped) return;
+				stopSaving = usePendingPromptsStore.subscribe(() => {
+					stopSaving();
+					read();
+				});
+			},
+		);
+	};
+	read();
 	return () => {
 		stopped = true;
 		stopSaving();

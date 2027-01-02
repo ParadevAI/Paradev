@@ -207,6 +207,7 @@ import { knownChats } from "./utils/knownChats";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import { newSessionMenuItems } from "./utils/newSessionMenuItems";
+import { nextTerminalPrompt } from "./utils/nextTerminalPrompt";
 import { opensBlankChat } from "./utils/opensBlankChat";
 import {
 	dropLaunch,
@@ -1225,11 +1226,7 @@ export function WorkspaceScreen() {
 			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
 			void sendQueued({
 				key: terminalId,
-				next: () => {
-					const store = usePendingPromptsStore.getState();
-					store.clearFromLastRun(terminalId);
-					return store.bySession[terminalId]?.[0]?.content;
-				},
+				next: () => nextTerminalPrompt(terminalId),
 				send: (content) =>
 					terminal.send.mutate({
 						terminalId,

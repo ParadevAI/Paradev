@@ -295,3 +295,28 @@ test("a failed prompt retried while another is in flight is sent after it", asyn
 	await flushing;
 	expect(sent).toEqual([failed.clientId, flying.clientId, failed.clientId]);
 });
+
+test("a flush asked for from inside a send ends when that send ends", async () => {
+	let answer = () => {};
+	let inner: Promise<void> | undefined;
+	let innerDone = false;
+	const outbox = new Outbox({
+		send: () => {
+			inner = outbox.flush().then(() => {
+				innerDone = true;
+			});
+			return new Promise<void>((resolve) => {
+				answer = resolve;
+			});
+		},
+	});
+	outbox.enqueue([{ type: "text", text: "only" }]);
+	const flushing = outbox.flush();
+	await Promise.resolve();
+	await Promise.resolve();
+	expect(innerDone).toBe(false);
+	answer();
+	await flushing;
+	await inner;
+	expect(innerDone).toBe(true);
+});

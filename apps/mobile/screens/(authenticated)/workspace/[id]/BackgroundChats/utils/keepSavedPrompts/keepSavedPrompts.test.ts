@@ -23,8 +23,8 @@ function deviceStorage(read: () => Promise<string | null>) {
 		setItem: async (_key: string, value: string) => {
 			written.push(value);
 		},
-		removeItem: async () => {
-			written.length = 0;
+		removeItem: async (key: string) => {
+			if (key === "pending-prompts-v1") written.length = 0;
 		},
 	};
 }
@@ -113,25 +113,45 @@ test("a prompt the box took is not saved any more", async () => {
 	stop();
 });
 
-test("storage that cannot be read or holds no prompts keeps the prompts of this run", async () => {
-	for (const read of [
-		async () => "not json",
-		async () => Promise.reject(new Error("no storage")),
-	]) {
-		usePendingPromptsStore.setState(
-			usePendingPromptsStore.getInitialState(),
-			true,
-		);
-		state().queue("chat", prompt("typed before the read ended"));
-		const storage = deviceStorage(read);
-		const stop = keepSavedPrompts(storage, "user");
-		await settled();
+test("storage that holds no prompts keeps the prompts of this run", async () => {
+	state().queue("chat", prompt("typed before the read ended"));
+	const storage = deviceStorage(async () => "not json");
+	const stop = keepSavedPrompts(storage, "user");
+	await settled();
 
-		expect(queued("chat")).toEqual(["typed before the read ended"]);
-		expect(state().ownerId).toBe("user");
-		expect(storage.written).toHaveLength(1);
-		stop();
-	}
+	expect(queued("chat")).toEqual(["typed before the read ended"]);
+	expect(state().ownerId).toBe("user");
+	expect(storage.written).toHaveLength(1);
+	stop();
+});
+
+test("a saved record that could not be read is not written over, and is read again at the next change", async () => {
+	const saved = JSON.stringify({
+		ownerId: "user",
+		bySession: { chat: [prompt("saved by the last run")] },
+	});
+	let readable = false;
+	const storage = deviceStorage(async () => {
+		if (!readable) throw new Error("no storage");
+		return saved;
+	});
+	state().queue("chat", prompt("typed before the read ended"));
+	const stop = keepSavedPrompts(storage, "user");
+	await settled();
+
+	expect(storage.written).toEqual([]);
+	expect(queued("chat")).toEqual(["typed before the read ended"]);
+
+	readable = true;
+	state().queue("other", prompt("typed later"));
+	await settled();
+
+	expect(queued("chat")).toEqual([
+		"saved by the last run",
+		"typed before the read ended",
+	]);
+	expect(storage.written).toHaveLength(1);
+	stop();
 });
 
 test("the prompts one user did not send are not put back for the next user of the device", async () => {

@@ -76,6 +76,15 @@ test("prompts a screen gives back go ahead of the ones queued after them, and th
 	expect(held("s")).toBeUndefined();
 });
 
+test("a prompt given back that the screen was not seen to hold goes ahead of the ones queued", () => {
+	state().queue("s", prompt("typed later"));
+
+	state().queueFirst("s", "workspace", [prompt("not held")]);
+
+	expect(queued("s")).toEqual(["not held", "typed later"]);
+	expect(state().bySession.s?.[0]?.workspaceId).toBe("workspace");
+});
+
 test("prompts given back one failed request at a time keep the order the screen took them in", () => {
 	for (const value of ["one", "two", "three"])
 		state().hold("s", "workspace", prompt(value));
