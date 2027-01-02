@@ -44,8 +44,11 @@ describe("computeChecksStatus", () => {
 		expect(computeChecksStatus(checks("pending", "failure"))).toBe("failure");
 	});
 
-	test("cancelled beats pending", () => {
-		expect(computeChecksStatus(checks("pending", "cancelled"))).toBe("failure");
+	test("pending beats cancelled until all checks settle", () => {
+		expect(computeChecksStatus(checks("pending", "cancelled"))).toBe("pending");
+		expect(computeChecksStatus(checks("success", "pending", "cancelled"))).toBe(
+			"pending",
+		);
 	});
 
 	test("pending beats success and skipped", () => {

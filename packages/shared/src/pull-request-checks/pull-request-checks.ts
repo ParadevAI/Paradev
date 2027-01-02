@@ -28,18 +28,17 @@ export function checkRunStatus(
 	}
 }
 
-/** A cancelled run never produced a verdict, so it fails the pull request. */
+/**
+ * Roll up per-check statuses into an overall PR checks status.
+ * Pending outranks cancelled so in-flight runs stay yellow until everything settles;
+ * once settled, a cancelled run still fails the pull request because it never produced a verdict.
+ */
 export function computeChecksStatus(
 	checks: Pick<PullRequestCheck, "status">[],
 ): PullRequestChecksStatus {
 	if (checks.length === 0) return "none";
-	if (
-		checks.some(
-			(check) => check.status === "failure" || check.status === "cancelled",
-		)
-	) {
-		return "failure";
-	}
+	if (checks.some((check) => check.status === "failure")) return "failure";
 	if (checks.some((check) => check.status === "pending")) return "pending";
+	if (checks.some((check) => check.status === "cancelled")) return "failure";
 	return "success";
 }
