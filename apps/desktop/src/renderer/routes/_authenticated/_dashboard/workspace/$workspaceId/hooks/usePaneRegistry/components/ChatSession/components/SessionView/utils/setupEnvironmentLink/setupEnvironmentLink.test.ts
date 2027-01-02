@@ -21,4 +21,13 @@ describe("setupEnvironmentId", () => {
 		);
 		expect(setupEnvironmentId(null, WEB)).toBe(null);
 	});
+
+	it("ignores a malformed percent-encoded environment id", () => {
+		expect(
+			setupEnvironmentId(
+				`Use the paradev:environment skill ${WEB}/environments/%`,
+				WEB,
+			),
+		).toBe(null);
+	});
 });
