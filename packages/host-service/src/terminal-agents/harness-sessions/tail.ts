@@ -14,6 +14,12 @@ const INITIAL_TAIL_BYTES = 4 * 1024 * 1024;
  */
 const MAX_TAIL_BYTES = 128 * 1024 * 1024;
 
+export interface TailTurns {
+	text: string;
+	/** Byte offset where the earliest parsed line begins; 0 means the whole file. */
+	startByte: number;
+}
+
 /**
  * The newest turns of a session file, joined, reading only as far back as it
  * takes to fill `maxChars`. Each widening reads just the bytes before the
@@ -30,7 +36,7 @@ export function readTurnsFromTail(
 	path: string,
 	maxChars: number,
 	parseTurns: (raw: string) => string[],
-): string | null {
+): TailTurns | null {
 	let fd: number;
 	let size: number;
 	try {
@@ -43,6 +49,7 @@ export function readTurnsFromTail(
 		const batches: string[] = [];
 		let chars = 0;
 		let end = size;
+		let startByte = size;
 		let window = INITIAL_TAIL_BYTES;
 		let partialLine = Buffer.alloc(0);
 		while (end > 0) {
@@ -57,22 +64,26 @@ export function readTurnsFromTail(
 			if (read < chunk.length) break;
 			const bytes = Buffer.concat([chunk, partialLine]);
 			let complete = bytes;
+			let completeStart = start;
 			if (start > 0) {
 				const firstBreak = bytes.indexOf(0x0a);
 				partialLine = firstBreak < 0 ? bytes : bytes.subarray(0, firstBreak);
 				complete =
 					firstBreak < 0 ? Buffer.alloc(0) : bytes.subarray(firstBreak + 1);
+				completeStart = firstBreak < 0 ? startByte : start + firstBreak + 1;
 			}
 			const older = parseTurns(complete.toString("utf8")).join("\n\n");
 			if (older) {
 				batches.unshift(older);
 				chars += older.length;
 			}
+			startByte = completeStart;
 			end = start;
 			if (chars >= maxChars || window >= MAX_TAIL_BYTES) break;
 			window = Math.min(window * 4, MAX_TAIL_BYTES);
 		}
-		return batches.join("\n\n") || null;
+		const text = batches.join("\n\n");
+		return text ? { text, startByte } : null;
 	} catch {
 		return null;
 	} finally {
