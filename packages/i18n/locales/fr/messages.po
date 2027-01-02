@@ -2020,6 +2020,9 @@ msgstr "Les instructions d'une automatisation cloud peuvent contenir au maximum 
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Un espace de travail cloud ne peut pas appeler {path}. Faites-le depuis un client où vous êtes connecté."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "Un commentaire à la ligne 19 avec la possibilité d'interroger Claude Code."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Une suppression est déjà en cours pour {workspaceName}."
 
@@ -3556,6 +3559,9 @@ msgstr "Demandez à un agent d'en publier une depuis l'application de bureau."
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Demander avant de fermer un terminal, un onglet ou un port dans lequel un processus est encore en cours"
 
+msgid "Ask for a fix on the diff"
+msgstr "Demandez une correction dans le diff"
+
 msgid "Ask for approval"
 msgstr "Demander une approbation"
 
@@ -3791,6 +3797,9 @@ msgstr "Les mises à jour automatiques ne sont disponibles que sur macOS et Linu
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "L'autocomplétion devient bonne. Un modèle suggère les quelques tokens suivants, mais rien n'est livré sans qu'un humain en tape l'essentiel."
+
+msgid "Automate a task"
+msgstr "Automatiser une tâche"
 
 msgid "Automate Tasks"
 msgstr "Automatiser les tâches"
@@ -5003,6 +5012,9 @@ msgstr "CI en échec"
 msgid "Clarify this"
 msgstr "Clarifier ceci"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code corrige les tests pendant que Codex travaille sur le mode sombre."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Sessions Claude Code, avec claude --resume"
 
@@ -5543,10 +5555,6 @@ msgstr "Bloc de code"
 
 msgid "Codex at OpenAI"
 msgstr "Codex chez OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "d'agents de code"
 
 msgid "Collapse"
 msgstr "Réduire"
@@ -10708,6 +10716,9 @@ msgstr "Nom d’utilisateur GitHub..."
 msgid "GitHub username…"
 msgstr "Nom d'utilisateur GitHub…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "Confiez les tests instables à Claude Code et la page des paramètres à Codex. Chaque agent travaille dans son propre worktree Git."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Donnez à Claude Code, Codex ou tout agent CLI son propre workspace et sa propre branche, puis relisez chaque changement au même endroit."
 
@@ -15205,6 +15216,9 @@ msgstr "sur {offScopeHostName}, ne s'exécutera pas ici"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Sur Mac, Git est fourni avec les Command Line Tools d'Apple."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "Sur le téléphone, Claude Code indique que les tests ont réussi les 20 fois."
+
 msgid "On an older install, run"
 msgstr "Sur une installation plus ancienne, exécutez"
 
@@ -15246,6 +15260,9 @@ msgstr "Refonte de l'onboarding"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "Une fois par organisation, pour lister et cloner les dépôts"
+
+msgid "One branch per task"
+msgstr "Une branche par tâche"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Un seul chat qui planifie une tâche, déploie des agents en parallèle sur plusieurs worktrees et rassemble les résultats."
@@ -16436,6 +16453,9 @@ msgstr "Investisseur de Paradev"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev est une app de bureau. Saisissez votre e-mail et nous vous enverrons un lien de téléchargement à ouvrir sur votre Mac."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev est un espace de travail open source pour Claude Code, Codex et d'autres agents de code."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev construit du logiciel qui s'améliore tout seul. Cela commence par donner aux ingénieurs les meilleurs outils, des outils qui s'adaptent à leurs besoins avec le temps."
 
@@ -16849,6 +16869,9 @@ msgstr "Choisissez le dossier des worktrees du projet sur {hostName}."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Choisissez le dossier des worktrees sur {hostName}."
+
+msgid "Pick up the same workspace"
+msgstr "Reprenez dans le même espace de travail"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "Choisissez votre agent pour une installation en une ligne, ou copiez la configuration à la main. Chaque client, y compris la configuration OAuth et par clé d'API, est traité dans la <0>documentation complète du serveur MCP</0>."
@@ -19079,6 +19102,9 @@ msgstr "Les files d'attente de revue et de CI absorbent les gains créés par le
 msgid "Review becomes the bottleneck"
 msgstr "La revue devient le goulot d'étranglement"
 
+msgid "Review changes"
+msgstr "Vérifier les modifications"
+
 msgid "Review Dismissed"
 msgstr "Revue rejetée"
 
@@ -19241,6 +19267,9 @@ msgstr "Exécutez plus de 10 agents de code en parallèle sur votre machine."
 msgid "Run again"
 msgstr "Relancer"
 
+msgid "Run agents in parallel"
+msgstr "Lancer des agents en parallèle"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "Exécutez des agents en parallèle sur des machines distinctes"
 
@@ -19252,10 +19281,6 @@ msgstr "Lancez des agents selon un planning ou quand quelque chose se produit."
 
 msgid "Run agents side by side"
 msgstr "Exécutez des agents côte à côte"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Lancez une armée"
 
 msgid "Run an army of coding agents"
 msgstr "Lancez une armée d’agents de code"
@@ -19594,6 +19619,9 @@ msgstr "Planification"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "Planifie une automatisation quotidienne qui trie les nouvelles issues Linear à 9 h"
+
+msgid "Schedule a weekly changelog"
+msgstr "Planifiez un changelog hebdomadaire"
 
 msgid "Schedule meetings"
 msgstr "Planifier des réunions"
@@ -20069,6 +20097,9 @@ msgstr "Sélectionner un IDE"
 msgid "Select issue"
 msgstr "Sélectionner l'issue"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "Sélectionnez des lignes dans une pull request et envoyez vos commentaires directement à un agent."
+
 msgid "Select method"
 msgstr "Sélectionner une méthode"
 
@@ -20352,6 +20383,9 @@ msgstr "Sessions"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sessions · top {0} par coût"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "Configurez une automatisation qui prépare chaque vendredi un brouillon des notes de version à partir des pull requests que votre équipe a fusionnées."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "Lancez des agents dans des espaces de travail cloud qui continuent de to
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Lancez un agent selon un planning, sur un événement de vos outils ou via un webhook. Chaque exécution ouvre un espace de travail que vous pouvez relire."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "Lancez un agent sur votre ordinateur ou dans le cloud. Vérifiez son travail et répondez-lui depuis l'application mobile Paradev."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Démarrez un agent ou un terminal pour commencer à travailler dans cet espace de travail."
 
@@ -22541,6 +22578,9 @@ msgstr "Le bouton ressort maintenant. Je l'ai vérifié dans votre volet."
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Le changement s'applique tout de suite. Vous payez seulement la différence pour le reste de la période."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "L'automatisation du changelog s'exécute chaque vendredi à 15 h."
 
 msgid "The chat gets a reminder then"
 msgstr "Le chat reçoit un rappel à ce moment-là"
@@ -25449,6 +25489,9 @@ msgstr "Logotype, blanc"
 
 msgid "Work"
 msgstr "Travail"
+
+msgid "Work from my phone"
+msgstr "Travailler sur mon téléphone"
 
 msgid "Work from tickets"
 msgstr "Travailler depuis les tickets"

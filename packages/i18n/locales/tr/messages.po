@@ -2020,6 +2020,9 @@ msgstr "Bulut otomasyonunun talimatları en fazla {max} karakter olabilir"
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Bulut çalışma alanı {path} çağıramaz. Bunu oturum açtığın bir istemciden yap."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "19. satırdaki yorumda Claude Code'a soru sorma seçeneği var."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName} için zaten bir silme işlemi sürüyor."
 
@@ -3556,6 +3559,9 @@ msgstr "Bir ajandan masaüstü uygulamasından bir tane yayımlamasını isteyin
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "İçinde hâlâ çalışan bir işlem olan bir terminali, sekmeyi veya portu kapatmadan önce sor"
 
+msgid "Ask for a fix on the diff"
+msgstr "Fark görünümünde düzeltme isteyin"
+
 msgid "Ask for approval"
 msgstr "Onay iste"
 
@@ -3791,6 +3797,9 @@ msgstr "Otomatik güncellemeler yalnızca macOS ve Linux'ta kullanılabilir."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Otomatik tamamlama iyileşir. Model sonraki birkaç token'ı önerir, ancak çoğunu bir insan yazmadan hiçbir şey gönderilmez."
+
+msgid "Automate a task"
+msgstr "Bir görevi otomatikleştir"
 
 msgid "Automate Tasks"
 msgstr "Görevleri otomatikleştirin"
@@ -5003,6 +5012,9 @@ msgstr "CI başarısız"
 msgid "Clarify this"
 msgstr "Bunu netleştir"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code testleri düzeltirken Codex karanlık mod üzerinde çalışıyor."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code oturumları, claude --resume ile"
 
@@ -5543,10 +5555,6 @@ msgstr "Kod bloğu"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI’da Codex"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "bir ordu çalıştırın"
 
 msgid "Collapse"
 msgstr "Daralt"
@@ -10708,6 +10716,9 @@ msgstr "GitHub kullanıcı adı..."
 msgid "GitHub username…"
 msgstr "GitHub kullanıcı adı…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "Bazen başarısız olan testleri Claude Code'a, ayarlar sayfasını ise Codex'e verin. Her ajan kendi Git çalışma ağacında çalışır."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex veya herhangi bir CLI ajanına kendi workspace'ini ve branch'ini verin, ardından her değişikliği tek bir yerde inceleyin."
 
@@ -15205,6 +15216,9 @@ msgstr "{offScopeHostName} üzerinde, burada çalışmaz"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "Telefon ekranında Claude Code, 20 test çalıştırmasının tamamının başarılı olduğunu bildiriyor."
+
 msgid "On an older install, run"
 msgstr "Daha eski bir kurulumda şunu çalıştırın:"
 
@@ -15246,6 +15260,9 @@ msgstr "Onboarding yeniden tasarımı"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "Kuruluş başına bir kez, depoları listelemek ve klonlamak için"
+
+msgid "One branch per task"
+msgstr "Her görev için ayrı bir dal"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Bir görevi planlayan, worktree'ler arasında paralel ajanlara dağıtan ve sonuçları geri toplayan tek bir sohbet."
@@ -16436,6 +16453,9 @@ msgstr "Paradev yatırımcısı"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev bir masaüstü uygulamasıdır. E-postanızı girin, Mac'inizde açabileceğiniz bir indirme bağlantısı gönderelim."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev, Claude Code, Codex ve diğer kodlama ajanları için açık kaynaklı bir çalışma alanıdır."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev, kendini geliştiren yazılım üretiyor. Bu, mühendislere zamanla ihtiyaçlarına uyum sağlayan en iyi araçları vermekle başlıyor."
 
@@ -16849,6 +16869,9 @@ msgstr "{hostName} üzerindeki proje worktree klasörünü seçin."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName} üzerindeki worktree klasörünü seçin."
+
+msgid "Pick up the same workspace"
+msgstr "Aynı çalışma alanında devam edin"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "Tek satırlık kurulum için ajanınızı seçin veya yapılandırmayı elle kopyalayın. OAuth ve API anahtarı kurulumu dahil her istemci, <0>tam MCP sunucusu belgelerinde</0> anlatılıyor."
@@ -19079,6 +19102,9 @@ msgstr "İnceleme ve CI kuyrukları, ajanların yarattığı kazancı yiyor."
 msgid "Review becomes the bottleneck"
 msgstr "İnceleme darboğaz hâline gelir"
 
+msgid "Review changes"
+msgstr "Değişiklikleri incele"
+
 msgid "Review Dismissed"
 msgstr "İnceleme yok sayıldı"
 
@@ -19241,6 +19267,9 @@ msgstr "Makinenizde 10+ paralel kodlama ajanı çalıştırın."
 msgid "Run again"
 msgstr "Yeniden çalıştır"
 
+msgid "Run agents in parallel"
+msgstr "Ajanları paralel çalıştır"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "Ajanları ayrı makinelerde paralel olarak çalıştırın"
 
@@ -19252,10 +19281,6 @@ msgstr "Ajanları bir zamanlamayla veya bir şey olduğunda çalıştırın."
 
 msgid "Run agents side by side"
 msgstr "Ajanları yan yana çalıştırın"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Kodlama ajanlarından"
 
 msgid "Run an army of coding agents"
 msgstr "Bir kodlama ajanı ordusu yönetin"
@@ -19594,6 +19619,9 @@ msgstr "Zamanlama"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "Her gün 09.00'da yeni Linear issue'larını sınıflandıran bir otomasyon zamanla"
+
+msgid "Schedule a weekly changelog"
+msgstr "Haftalık değişiklik günlüğü planlayın"
 
 msgid "Schedule meetings"
 msgstr "Toplantı planlayın"
@@ -20069,6 +20097,9 @@ msgstr "IDE seçin"
 msgid "Select issue"
 msgstr "Issue seç"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "Bir pull request'te satırları seçin ve geri bildiriminizi doğrudan bir ajana gönderin."
+
 msgid "Select method"
 msgstr "Yöntem seçin"
 
@@ -20352,6 +20383,9 @@ msgstr "Oturumlar"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Oturumlar · maliyete göre ilk {0}"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "Ekibinizin birleştirdiği pull request'lerden her cuma sürüm notları taslağı hazırlayacak bir otomasyon ayarlayın."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "Dizüstü bilgisayarınız kapalıyken de çalışmaya devam eden bulut 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Bir ajanı zamanlamayla, araçlarınızdaki bir olayla veya bir webhook ile başlatın. Her çalıştırma inceleyebileceğiniz bir çalışma alanı açar."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "Bilgisayarınızda veya bulutta bir ajan başlatın. Paradev mobil uygulamasından ajanın çalışmasını inceleyin ve yanıt verin."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Bu çalışma alanında çalışmaya başlamak için bir ajan veya terminal başlatın."
 
@@ -22541,6 +22578,9 @@ msgstr "Düğme artık öne çıkıyor. Bölmenizde kontrol ettim."
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Değişiklik hemen başlar. Dönemin kalanı için yalnızca farkı ödersiniz."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "Değişiklik günlüğü otomasyonu her cuma saat 15.00'te çalışır."
 
 msgid "The chat gets a reminder then"
 msgstr "Sohbet o zaman bir hatırlatma alır"
@@ -25449,6 +25489,9 @@ msgstr "Yazı logosu, beyaz"
 
 msgid "Work"
 msgstr "İş"
+
+msgid "Work from my phone"
+msgstr "Telefondan çalış"
 
 msgid "Work from tickets"
 msgstr "Biletlerden çalışma"

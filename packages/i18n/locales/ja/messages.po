@@ -2020,6 +2020,9 @@ msgstr "クラウドオートメーションの指示は最大 {max} 文字ま�
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "クラウドワークスペースからは {path} を呼び出せません。サインイン済みのクライアントから実行してください。"
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "19 行目のコメントから Claude Code に質問できます。"
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}の削除はすでに進行中です。"
 
@@ -3556,6 +3559,9 @@ msgstr "デスクトップアプリからエージェントに公開してもら
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "プロセスが実行中のターミナル、タブ、ポートを閉じる前に確認します"
 
+msgid "Ask for a fix on the diff"
+msgstr "差分から直接修正を依頼"
+
 msgid "Ask for approval"
 msgstr "承認を求める"
 
@@ -3791,6 +3797,9 @@ msgstr "自動アップデートはmacOSとLinuxでのみ利用できます。"
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "補完が賢くなります。モデルが次の数トークンを提案しますが、人間がほとんどを打たなければ何も出荷されません。"
+
+msgid "Automate a task"
+msgstr "タスクを自動化"
 
 msgid "Automate Tasks"
 msgstr "タスクを自動化"
@@ -5003,6 +5012,9 @@ msgstr "CIが失敗しました"
 msgid "Clarify this"
 msgstr "これを明確にして"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code がテストを修正する間に、Codex がダークモードの実装を進めています。"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code のセッション（claude --resume で再開）"
 
@@ -5543,10 +5555,6 @@ msgstr "Code Block"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex担当"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "コードを書こう"
 
 msgid "Collapse"
 msgstr "折りたたむ"
@@ -10708,6 +10716,9 @@ msgstr "GitHubユーザー名..."
 msgid "GitHub username…"
 msgstr "GitHubユーザー名…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "不安定なテストの修正は Claude Code に、設定ページの作業は Codex に任せましょう。各エージェントはそれぞれ別の Git ワークツリーで作業します。"
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code、Codex、その他の CLI エージェントそれぞれに専用のワークスペースとブランチを用意し、すべての変更を一か所でレビューできます。"
 
@@ -15205,6 +15216,9 @@ msgstr "{offScopeHostName}上、ここでは実行されません"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Macでは、GitはAppleのCommand Line Toolsに含まれています。"
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "スマホの画面で、Claude Code がテストに 20 回すべて合格したと報告しています。"
+
 msgid "On an older install, run"
 msgstr "古いインストールでは次を実行してください:"
 
@@ -15246,6 +15260,9 @@ msgstr "オンボーディングの再設計"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "組織ごとに 1 回、リポジトリの一覧表示とクローンに使用します"
+
+msgid "One branch per task"
+msgstr "タスクごとに専用のブランチ"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "1つのチャットがタスクを計画し、ワークツリーをまたいで並列エージェントに展開し、結果をまとめて返します。"
@@ -16436,6 +16453,9 @@ msgstr "Paradevの投資家"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradevはデスクトップアプリです。メールアドレスを入力していただければ、Macで開けるダウンロードリンクをお送りします。"
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev は、Claude Code や Codex などのコーディングエージェントを使えるオープンソースのワークスペースです。"
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradevは自己改善するソフトウェアを作っています。その第一歩は、時間とともにニーズに適応していく最高のツールをエンジニアに届けることです。"
 
@@ -16849,6 +16869,9 @@ msgstr "{hostName}のプロジェクトのワークツリーフォルダを選�
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}のワークツリーフォルダを選択してください。"
+
+msgid "Pick up the same workspace"
+msgstr "同じワークスペースで作業を再開"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "エージェントを選べば1行でインストールできます。設定を手でコピーしても構いません。OAuthやAPIキーの設定を含む各クライアントの手順は<0>MCPサーバーの完全なドキュメント</0>にあります。"
@@ -19079,6 +19102,9 @@ msgstr "レビューとCIの待ち行列が、エージェントの生んだ余�
 msgid "Review becomes the bottleneck"
 msgstr "レビューがボトルネックになる"
 
+msgid "Review changes"
+msgstr "変更をレビュー"
+
 msgid "Review Dismissed"
 msgstr "レビューが却下されました"
 
@@ -19241,6 +19267,9 @@ msgstr "手元のマシンで10以上のコーディングエージェントを�
 msgid "Run again"
 msgstr "再実行"
 
+msgid "Run agents in parallel"
+msgstr "エージェントを並列で実行"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "別々のマシンでエージェントを並列実行"
 
@@ -19252,10 +19281,6 @@ msgstr "スケジュールで、または何かが起きたときにエージェ
 
 msgid "Run agents side by side"
 msgstr "エージェントを並べて実行"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "エージェント軍団で"
 
 msgid "Run an army of coding agents"
 msgstr "コーディングエージェント軍団を動かす"
@@ -19594,6 +19619,9 @@ msgstr "スケジュール"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "毎朝9時に新しいLinearのissueをトリアージするオートメーションを設定して"
+
+msgid "Schedule a weekly changelog"
+msgstr "変更履歴を毎週作成するように設定"
 
 msgid "Schedule meetings"
 msgstr "会議のスケジュール調整"
@@ -20069,6 +20097,9 @@ msgstr "IDEを選択"
 msgid "Select issue"
 msgstr "issueを選択"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "プルリクエストで行を選択し、エージェントに直接フィードバックを送れます。"
+
 msgid "Select method"
 msgstr "方法を選択"
 
@@ -20352,6 +20383,9 @@ msgstr "セッション"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "セッション · コスト上位{0}件"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "毎週金曜日に、チームがマージしたプルリクエストをもとにリリースノートの下書きを作成するオートメーションを設定しましょう。"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "ノートパソコンを閉じても動き続けるクラウドワーク
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "パソコンまたはクラウドでエージェントを起動します。Paradev のモバイルアプリから作業内容を確認し、返信できます。"
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "エージェントかターミナルを開始して、このワークスペースでの作業を始めましょう。"
 
@@ -22541,6 +22578,9 @@ msgstr "ボタンが目立つようになりました。ペインで確認済み
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "変更はすぐに適用されます。期間の残りについて差額のみをお支払いいただきます。"
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "変更履歴を作成するオートメーションは毎週金曜日の午後 3 時に実行されます。"
 
 msgid "The chat gets a reminder then"
 msgstr "その時刻にチャットへリマインドが届きます"
@@ -25449,6 +25489,9 @@ msgstr "ワードマーク（白）"
 
 msgid "Work"
 msgstr "仕事"
+
+msgid "Work from my phone"
+msgstr "スマホで作業"
 
 msgid "Work from tickets"
 msgstr "チケットから作業を始める"

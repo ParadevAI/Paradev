@@ -2020,6 +2020,9 @@ msgstr "Hướng dẫn của một automation trên cloud tối đa {max} ký t�
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace trên cloud không thể gọi {path}. Hãy làm việc này từ một client bạn đã đăng nhập."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "Bình luận ở dòng 19 có tùy chọn hỏi Claude Code."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Đang có một thao tác xóa cho {workspaceName}."
 
@@ -3556,6 +3559,9 @@ msgstr "Hãy nhờ một agent xuất bản một trang từ ứng dụng máy t
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Hỏi trước khi đóng terminal, tab hoặc cổng vẫn còn tiến trình đang chạy"
 
+msgid "Ask for a fix on the diff"
+msgstr "Yêu cầu sửa ngay trong phần so sánh"
+
 msgid "Ask for approval"
 msgstr "Yêu cầu phê duyệt"
 
@@ -3791,6 +3797,9 @@ msgstr "Tự động cập nhật chỉ có trên macOS và Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Tự động hoàn thành trở nên khá. Mô hình gợi ý vài token kế tiếp, nhưng không gì được ship mà không do con người gõ phần lớn."
+
+msgid "Automate a task"
+msgstr "Tự động hóa tác vụ"
 
 msgid "Automate Tasks"
 msgstr "Tự động hóa tác vụ"
@@ -5003,6 +5012,9 @@ msgstr "CI thất bại"
 msgid "Clarify this"
 msgstr "Làm rõ điều này"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code sửa các bài kiểm thử trong khi Codex phát triển chế độ tối."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Phiên Claude Code, với claude --resume"
 
@@ -5543,10 +5555,6 @@ msgstr "Code Block"
 
 msgid "Codex at OpenAI"
 msgstr "Codex tại OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agent lập trình"
 
 msgid "Collapse"
 msgstr "Thu gọn"
@@ -10708,6 +10716,9 @@ msgstr "Tên người dùng GitHub..."
 msgid "GitHub username…"
 msgstr "Tên người dùng GitHub…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "Giao cho Claude Code xử lý các bài kiểm thử lúc đạt lúc không và giao trang cài đặt cho Codex. Mỗi agent làm việc trong một worktree Git riêng."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Cho Claude Code, Codex hoặc bất kỳ agent CLI nào một workspace và nhánh riêng, rồi xem lại mọi thay đổi ở một nơi."
 
@@ -15205,6 +15216,9 @@ msgstr "trên {offScopeHostName}, sẽ không chạy ở đây"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Trên Mac, Git đi kèm với Command Line Tools của Apple."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "Trên điện thoại, Claude Code báo rằng cả 20 lần chạy kiểm thử đều thành công."
+
 msgid "On an older install, run"
 msgstr "Trên bản cài đặt cũ hơn, hãy chạy"
 
@@ -15246,6 +15260,9 @@ msgstr "Thiết kế lại onboarding"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "Một lần cho mỗi tổ chức, để liệt kê và clone repository"
+
+msgid "One branch per task"
+msgstr "Mỗi tác vụ một nhánh"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Một khung chat lên kế hoạch cho tác vụ, tỏa ra nhiều agent song song trên các worktree và gom kết quả lại."
@@ -16436,6 +16453,9 @@ msgstr "Nhà đầu tư của Paradev"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev là ứng dụng máy tính. Nhập email và chúng tôi sẽ gửi liên kết tải để bạn mở trên máy Mac."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev là workspace mã nguồn mở dành cho Claude Code, Codex và các agent lập trình khác."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev đang xây dựng phần mềm tự cải thiện. Nó bắt đầu bằng việc trao cho kỹ sư những công cụ tốt nhất, biết thích nghi với nhu cầu của họ theo thời gian."
 
@@ -16849,6 +16869,9 @@ msgstr "Chọn thư mục worktree của dự án trên {hostName}."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Chọn thư mục worktree trên {hostName}."
+
+msgid "Pick up the same workspace"
+msgstr "Tiếp tục trong cùng workspace"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "Chọn agent của bạn để cài bằng một dòng lệnh, hoặc tự sao chép cấu hình. Mọi client, kể cả thiết lập OAuth và khóa API, đều có trong <0>tài liệu đầy đủ về server MCP</0>."
@@ -19079,6 +19102,9 @@ msgstr "Hàng đợi review và CI ăn mất phần lợi mà agent tạo ra."
 msgid "Review becomes the bottleneck"
 msgstr "Review trở thành nút thắt"
 
+msgid "Review changes"
+msgstr "Xem lại thay đổi"
+
 msgid "Review Dismissed"
 msgstr "Review đã bị bỏ qua"
 
@@ -19241,6 +19267,9 @@ msgstr "Chạy hơn 10 agent lập trình song song trên máy của bạn."
 msgid "Run again"
 msgstr "Chạy lại"
 
+msgid "Run agents in parallel"
+msgstr "Chạy các agent song song"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "Chạy song song các tác nhân trên các máy riêng biệt"
 
@@ -19252,10 +19281,6 @@ msgstr "Chạy agent theo lịch hoặc khi có sự kiện xảy ra."
 
 msgid "Run agents side by side"
 msgstr "Chạy các agent cạnh nhau"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Chạy cả một đội quân"
 
 msgid "Run an army of coding agents"
 msgstr "Vận hành cả một đội quân agent lập trình"
@@ -19594,6 +19619,9 @@ msgstr "Lịch"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "Lên lịch một tự động hóa hằng ngày phân loại issue Linear mới lúc 9h sáng"
+
+msgid "Schedule a weekly changelog"
+msgstr "Lên lịch tổng hợp thay đổi hằng tuần"
 
 msgid "Schedule meetings"
 msgstr "Lên lịch cuộc họp"
@@ -20069,6 +20097,9 @@ msgstr "Chọn IDE"
 msgid "Select issue"
 msgstr "Chọn issue"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "Chọn các dòng trong một pull request và gửi phản hồi trực tiếp cho agent."
+
 msgid "Select method"
 msgstr "Chọn phương thức"
 
@@ -20352,6 +20383,9 @@ msgstr "Phiên"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Phiên · {0} phiên tốn nhiều nhất"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "Thiết lập quy trình tự động soạn bản nháp ghi chú phát hành vào mỗi thứ Sáu dựa trên các pull request mà nhóm bạn đã hợp nhất."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "Khởi chạy agent trong không gian làm việc đám mây, vẫn ti�
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Khởi chạy agent theo lịch, theo sự kiện trong công cụ của bạn hoặc qua webhook. Mỗi lượt chạy mở một workspace để bạn xem lại."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "Khởi chạy agent trên máy tính hoặc trên đám mây. Kiểm tra kết quả và trả lời ngay trong ứng dụng Paradev trên điện thoại."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Hãy khởi động một agent hoặc terminal để bắt đầu làm việc trong workspace này."
 
@@ -22541,6 +22578,9 @@ msgstr "Nút giờ đã nổi bật. Tôi đã kiểm tra trong ngăn của bạ
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Thay đổi có hiệu lực ngay. Bạn chỉ trả phần chênh lệch cho thời gian còn lại của kỳ này."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "Quy trình tự động tổng hợp thay đổi chạy vào 15 giờ mỗi thứ Sáu."
 
 msgid "The chat gets a reminder then"
 msgstr "Cuộc trò chuyện nhận lời nhắc vào lúc đó"
@@ -25449,6 +25489,9 @@ msgstr "Wordmark, trắng"
 
 msgid "Work"
 msgstr "Công việc"
+
+msgid "Work from my phone"
+msgstr "Làm việc trên điện thoại"
 
 msgid "Work from tickets"
 msgstr "Làm việc từ ticket"

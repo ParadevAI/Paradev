@@ -1,0 +1,35 @@
+.home,
+header:has(~ .home) {
+	--background: #faf9f5;
+	--foreground: #1c1c1b;
+	--muted-foreground: #535452;
+	--border: #deded7;
+	--card: white;
+	--muted: #eeede7;
+	--popover: white;
+	--popover-foreground: var(--foreground);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--ring: var(--brand-dark);
+	color-scheme: light;
+	color: var(--foreground);
+}
+.home {
+	background: var(--background);
+}
+header:has(~ .home) {
+	background: var(--background);
+	border-color: var(--border);
+}
+
+.details > section:first-child {
+	scroll-margin-top: 4rem;
+	border-bottom: 1px solid var(--border);
+}
+.details > section {
+	padding-block: clamp(3.5rem, 6vw, 6rem);
+}
+.details > section h2 {
+	font-weight: 500;
+	letter-spacing: -0.045em;
+}

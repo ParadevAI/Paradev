@@ -2020,6 +2020,9 @@ msgstr "Instruksi automasi cloud maksimal {max} karakter"
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace cloud tidak bisa memanggil {path}. Lakukan dari klien tempat kamu masuk."
 
+msgid "A comment on line 19 with an option to ask Claude Code."
+msgstr "Komentar di baris 19 dengan opsi untuk bertanya kepada Claude Code."
+
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Penghapusan untuk {workspaceName} sedang berlangsung."
 
@@ -3556,6 +3559,9 @@ msgstr "Minta agen untuk memublikasikan satu dari aplikasi desktop."
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Tanyakan sebelum menutup terminal, tab, atau port yang masih menjalankan proses"
 
+msgid "Ask for a fix on the diff"
+msgstr "Minta perbaikan langsung di diff"
+
 msgid "Ask for approval"
 msgstr "Minta persetujuan"
 
@@ -3791,6 +3797,9 @@ msgstr "Pembaruan otomatis hanya tersedia di macOS dan Linux."
 
 msgid "Autocomplete gets good. A model suggests the next few tokens, but nothing ships without a human typing most of it."
 msgstr "Autocomplete jadi bagus. Model menyarankan beberapa token berikutnya, tapi tidak ada yang dirilis tanpa manusia mengetik sebagian besarnya."
+
+msgid "Automate a task"
+msgstr "Otomatiskan tugas"
 
 msgid "Automate Tasks"
 msgstr "Otomatiskan Tugas"
@@ -5003,6 +5012,9 @@ msgstr "CI gagal"
 msgid "Clarify this"
 msgstr "Perjelas ini"
 
+msgid "Claude Code fixes tests while Codex works on dark mode."
+msgstr "Claude Code memperbaiki pengujian sementara Codex mengerjakan mode gelap."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Sesi Claude Code, dengan claude --resume"
 
@@ -5543,10 +5555,6 @@ msgstr "Blok Kode"
 
 msgid "Codex at OpenAI"
 msgstr "Codex di OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agen Coding"
 
 msgid "Collapse"
 msgstr "Ciutkan"
@@ -10708,6 +10716,9 @@ msgstr "Nama pengguna GitHub..."
 msgid "GitHub username…"
 msgstr "Username GitHub…"
 
+msgid "Give Claude Code the flaky tests and Codex the settings page. Each agent works in a separate Git worktree."
+msgstr "Tugaskan Claude Code untuk memperbaiki pengujian yang kadang gagal dan Codex untuk menangani halaman pengaturan. Setiap agen bekerja di worktree Git tersendiri."
+
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Beri Claude Code, Codex, atau agen CLI apa pun workspace dan branch sendiri, lalu tinjau setiap perubahan di satu tempat."
 
@@ -15205,6 +15216,9 @@ msgstr "di {offScopeHostName}, tidak akan berjalan di sini"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Di Mac, Git disertakan dalam Command Line Tools dari Apple."
 
+msgid "On a phone, Claude Code reports that all 20 test runs passed."
+msgstr "Di ponsel, Claude Code melaporkan bahwa pengujian berhasil dalam 20 kali percobaan."
+
 msgid "On an older install, run"
 msgstr "Pada instalasi lama, jalankan"
 
@@ -15246,6 +15260,9 @@ msgstr "Desain ulang onboarding"
 
 msgid "Once per organization, to list and clone repositories"
 msgstr "Sekali per organisasi, untuk menampilkan dan meng-clone repositori"
+
+msgid "One branch per task"
+msgstr "Satu branch per tugas"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "Satu chat yang merencanakan tugas, menyebar agen paralel ke seluruh worktree, dan menyatukan hasilnya kembali."
@@ -16436,6 +16453,9 @@ msgstr "Investor Paradev"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev adalah aplikasi desktop. Masukkan email Anda dan kami akan mengirim tautan unduhan untuk dibuka di Mac Anda."
 
+msgid "Paradev is an open-source workspace for Claude Code, Codex, and other coding agents."
+msgstr "Paradev adalah workspace open source untuk Claude Code, Codex, dan agen coding lainnya."
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev sedang membangun perangkat lunak yang memperbaiki dirinya sendiri. Dimulai dengan memberi engineer alat terbaik yang menyesuaikan diri dengan kebutuhan mereka seiring waktu."
 
@@ -16849,6 +16869,9 @@ msgstr "Pilih folder worktree proyek di {hostName}."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Pilih folder worktree di {hostName}."
+
+msgid "Pick up the same workspace"
+msgstr "Lanjutkan di workspace yang sama"
 
 msgid "Pick your agent for a one-line install, or copy the config by hand. Every client, including OAuth and API key setup, is covered in the <0>full MCP server docs</0>."
 msgstr "Pilih agen Anda untuk pemasangan satu baris, atau salin konfigurasinya secara manual. Semua klien, termasuk penyiapan OAuth dan kunci API, dibahas di <0>dokumentasi lengkap server MCP</0>."
@@ -19079,6 +19102,9 @@ msgstr "Antrean review dan CI memakan keuntungan yang dihasilkan agen."
 msgid "Review becomes the bottleneck"
 msgstr "Review menjadi hambatan utama"
 
+msgid "Review changes"
+msgstr "Tinjau perubahan"
+
 msgid "Review Dismissed"
 msgstr "Review Diabaikan"
 
@@ -19241,6 +19267,9 @@ msgstr "Jalankan 10+ agen coding paralel di mesin Anda."
 msgid "Run again"
 msgstr "Jalankan lagi"
 
+msgid "Run agents in parallel"
+msgstr "Jalankan agen secara paralel"
+
 msgid "Run agents in parallel on separate machines"
 msgstr "Jalankan agen secara paralel di mesin terpisah"
 
@@ -19252,10 +19281,6 @@ msgstr "Jalankan agen sesuai jadwal atau saat sesuatu terjadi."
 
 msgid "Run agents side by side"
 msgstr "Jalankan agen berdampingan"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Jalankan Pasukan"
 
 msgid "Run an army of coding agents"
 msgstr "Jalankan pasukan agen coding"
@@ -19594,6 +19619,9 @@ msgstr "Jadwal"
 
 msgid "Schedule a daily automation that triages new Linear issues at 9am"
 msgstr "Jadwalkan otomatisasi harian yang mentriase issue Linear baru jam 9 pagi"
+
+msgid "Schedule a weekly changelog"
+msgstr "Jadwalkan changelog mingguan"
 
 msgid "Schedule meetings"
 msgstr "Jadwalkan rapat"
@@ -20069,6 +20097,9 @@ msgstr "Pilih IDE"
 msgid "Select issue"
 msgstr "Pilih issue"
 
+msgid "Select lines in a pull request and send your feedback straight to an agent."
+msgstr "Pilih baris dalam pull request dan kirim masukan Anda langsung ke agen."
+
 msgid "Select method"
 msgstr "Pilih metode"
 
@@ -20352,6 +20383,9 @@ msgstr "Sesi"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sesi · {0} teratas menurut biaya"
+
+msgid "Set an automation to draft release notes every Friday using the pull requests your team merged."
+msgstr "Atur otomatisasi agar setiap Jumat agen menyusun draf catatan rilis dari pull request yang sudah digabungkan oleh tim Anda."
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"
@@ -21526,6 +21560,9 @@ msgstr "Jalankan agen di workspace cloud yang tetap berjalan saat laptop Anda di
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Mulai agen dari jadwal, peristiwa di alat Anda, atau webhook. Setiap run membuka workspace yang bisa Anda tinjau."
 
+msgid "Start an agent on your computer or in the cloud. Check its work and reply from the Paradev mobile app."
+msgstr "Jalankan agen di komputer Anda atau di cloud. Periksa hasil kerjanya dan balas pesannya dari aplikasi seluler Paradev."
+
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Mulai sebuah agen atau terminal untuk mulai bekerja di workspace ini."
 
@@ -22541,6 +22578,9 @@ msgstr "Tombolnya kini menonjol. Saya sudah memeriksanya di panel Anda."
 
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Perubahan berlaku sekarang. Anda hanya membayar selisih untuk sisa periode ini."
+
+msgid "The changelog automation runs every Friday at 3 PM."
+msgstr "Otomatisasi changelog berjalan setiap Jumat pukul 15.00."
 
 msgid "The chat gets a reminder then"
 msgstr "Chat mendapat pengingat saat itu"
@@ -25449,6 +25489,9 @@ msgstr "Wordmark, putih"
 
 msgid "Work"
 msgstr "Kerja"
+
+msgid "Work from my phone"
+msgstr "Bekerja dari ponsel"
 
 msgid "Work from tickets"
 msgstr "Bekerja dari tiket"
