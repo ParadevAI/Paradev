@@ -1,0 +1,1 @@
+export { HeroHeadline } from "./HeroHeadline";
