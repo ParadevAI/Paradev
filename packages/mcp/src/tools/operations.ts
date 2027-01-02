@@ -11,6 +11,7 @@ import { pagedText } from "./paged-text";
 import { mcpPagesCommentsList } from "./pages/comments-list";
 import { mcpPagesList } from "./pages/list";
 import { mcpSessionsRead } from "./sessions/read";
+import { mcpTasksList } from "./tasks/list";
 import { mcpWorkspacesList } from "./workspaces/list";
 import { mcpWorkspacesPullRequests } from "./workspaces/pull-requests";
 
@@ -40,6 +41,7 @@ const OPERATION_OVERRIDES: Record<string, AnyOperation> = {
 	pages_watch_list: pagedList(withOptionalHost(pagesWatchList)),
 	projects_list: pagedList(withOptionalHost(projectsList)),
 	sessions_read: mcpSessionsRead,
+	tasks_list: pagedList(mcpTasksList),
 	terminals_read: pagedText(terminalsRead),
 	workspaces_list: mcpWorkspacesList,
 	workspaces_pull_requests: pagedList(mcpWorkspacesPullRequests),
