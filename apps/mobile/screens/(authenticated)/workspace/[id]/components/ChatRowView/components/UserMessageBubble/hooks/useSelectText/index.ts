@@ -1,0 +1,1 @@
+export { useSelectText } from "./useSelectText";

@@ -10767,6 +10767,31 @@ it("discovers model options announced after the native session opens", async () 
 	await adapter.dispose();
 });
 
+it("gives the commands the agent reports for a discovery session, or none in time", async () => {
+	const agent = new FakeAcpAgent();
+	const adapter = new AcpAdapter({
+		command: "fake",
+		createTransport: (_launch, handlers) => agent.transport(handlers),
+	});
+	await adapter.discoverModels("/repo");
+	expect(await adapter.discoverCommands(1)).toEqual([]);
+	const commands = adapter.discoverCommands(1_000);
+	agent.notify("sess-1", {
+		sessionUpdate: "available_commands_update",
+		availableCommands: [
+			{ name: "review", description: "Review the changes" },
+			{ name: "$deploy", description: "Deploy" },
+		],
+	});
+	const reported = [
+		{ name: "review", description: "Review the changes" },
+		{ name: "$deploy", description: "Deploy" },
+	];
+	expect(await commands).toEqual(reported);
+	expect(await adapter.discoverCommands(1)).toEqual(reported);
+	await adapter.dispose();
+});
+
 describe("goals", () => {
 	const OBJECTIVE = "Create a.txt and b.txt";
 	const CODEX_ACTIONS = ["set", "pause", "resume", "clear"];

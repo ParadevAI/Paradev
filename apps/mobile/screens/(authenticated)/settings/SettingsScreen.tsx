@@ -290,6 +290,28 @@ export function SettingsScreen() {
 							onPress={() => router.push("/(authenticated)/pages")}
 						/>
 					) : null}
+					{plan ? (
+						<ListRow
+							icon={
+								<Ionicons
+									name="cube-outline"
+									size={20}
+									color={theme.mutedForeground}
+								/>
+							}
+							label={t({ message: "Environments" })}
+							trailing={
+								<Ionicons
+									name="chevron-forward"
+									size={18}
+									color={theme.mutedForeground}
+								/>
+							}
+							onPress={() =>
+								router.push("/(authenticated)/settings/environments")
+							}
+						/>
+					) : null}
 					<ListRow
 						icon={
 							<Ionicons
@@ -376,6 +398,26 @@ export function SettingsScreen() {
 				</SettingsSection>
 
 				<SettingsSection label={t({ message: "Agents" })}>
+					<ListRow
+						icon={
+							<Ionicons
+								name="key-outline"
+								size={20}
+								color={theme.mutedForeground}
+							/>
+						}
+						label={t({ message: "Agent accounts" })}
+						subtitle={t({ message: "The accounts your cloud workspaces use" })}
+						subtitleLines={2}
+						trailing={
+							<Ionicons
+								name="chevron-forward"
+								size={18}
+								color={theme.mutedForeground}
+							/>
+						}
+						onPress={() => router.push("/(authenticated)/settings/agents")}
+					/>
 					<ListRow
 						icon={
 							<Ionicons

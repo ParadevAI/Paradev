@@ -1,9 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { CHATGPT_DEVICE_CODE_LIFETIME_MS } from "@superset/shared/agent-credentials";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-
-const DEVICE_CODE_LIFETIME_MS = 15 * 60 * 1000;
 
 interface ChatgptDeviceCode {
 	id: string;
@@ -68,7 +67,7 @@ export function useChatgptDeviceSignIn({
 			if (stopped) return;
 			const device = {
 				...started,
-				expiresAt: Date.now() + DEVICE_CODE_LIFETIME_MS,
+				expiresAt: Date.now() + CHATGPT_DEVICE_CODE_LIFETIME_MS,
 			};
 			setCode(device);
 			poll(device);

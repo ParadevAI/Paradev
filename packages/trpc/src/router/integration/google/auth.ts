@@ -36,6 +36,19 @@ export function googleErrorStatus(error: unknown): number | undefined {
 	return error instanceof GaxiosError ? error.status : undefined;
 }
 
+const QUOTA_MESSAGE = /(?:quota|rate limit|daily limit).*exceeded/i;
+
+/** Gmail reports its per-minute quota as 403 as well as 429. */
+export function isGoogleQuotaError(error: unknown): boolean {
+	const status = googleErrorStatus(error);
+	if (status === 429) return true;
+	return (
+		status === 403 &&
+		error instanceof Error &&
+		QUOTA_MESSAGE.test(error.message)
+	);
+}
+
 type GetTokenResponse = { tokens: Credentials; res: GaxiosResponse | null };
 
 export type GoogleOAuthClient = { clientId: string; clientSecret: string };

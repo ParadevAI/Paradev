@@ -28,7 +28,7 @@ export const FileHeaderRow = memo(function FileHeaderRow({
 	onCopyPath: (file: ChangesetFile) => void;
 	onViewFile: (file: ChangesetFile) => void;
 	onAddComment: (file: ChangesetFile) => void;
-	onDelete: (file: ChangesetFile) => void;
+	onDelete?: (file: ChangesetFile) => void;
 	onToggleViewed: (path: string) => void;
 }) {
 	const { t } = useLingui();
@@ -57,7 +57,7 @@ export const FileHeaderRow = memo(function FileHeaderRow({
 				onCopyPath={() => onCopyPath(file)}
 				onViewFile={() => onViewFile(file)}
 				onAddComment={() => onAddComment(file)}
-				onDelete={() => onDelete(file)}
+				onDelete={onDelete && (() => onDelete(file))}
 			/>
 			<PressableScale
 				accessibilityLabel={

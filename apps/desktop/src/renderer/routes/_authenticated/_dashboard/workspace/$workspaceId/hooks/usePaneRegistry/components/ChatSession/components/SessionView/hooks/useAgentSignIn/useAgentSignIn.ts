@@ -1,4 +1,5 @@
 import { signsInOnWorkspace } from "@superset/shared/cloud-agent-launch";
+import { waitForApproval } from "@superset/shared/wait-for-approval";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
@@ -10,7 +11,6 @@ import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspac
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentSignIn } from "../../../../providers/TurnFailureActionsProvider";
 import { manualSignInFor } from "./manualSignInFor";
-import { waitForApproval } from "./waitForApproval";
 
 const AGENTS: Record<string, { label: string; login: string }> = {
 	claude: { label: "Claude", login: "claude auth login" },
@@ -93,7 +93,12 @@ export function useAgentSignIn(presetId: string | undefined): {
 			},
 			waitForDeviceCode: async (code, signal) => {
 				await waitForApproval({
-					poll: () => accounts.pollChatgptSignIn.mutate({ id: code.handle }),
+					isApproved: async () => {
+						const { status } = await accounts.pollChatgptSignIn.mutate({
+							id: code.handle,
+						});
+						return status === "done";
+					},
 					intervalMs: code.intervalSeconds * 1000,
 					signal,
 				});

@@ -33,6 +33,7 @@ import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
 import {
+	discoverAgentCommands,
 	discoverAgentModels,
 	primeLaunchCatalog,
 } from "../../../model-catalog/catalog";
@@ -941,6 +942,18 @@ export const agentsRouter = router({
 			}
 			return discoverAgentModels(ctx.db, input);
 		}),
+	/** The commands and skills a new chat with this agent would offer, as the agent reports them. */
+	commands: protectedProcedure
+		.input(
+			z.object({
+				agent: z.string().min(1),
+				workspaceId: z.string().optional(),
+				projectId: z.string().optional(),
+			}),
+		)
+		.query(async ({ ctx, input }) => ({
+			commands: await discoverAgentCommands(ctx.db, input),
+		})),
 	run: protectedProcedure
 		.input(
 			z.object({

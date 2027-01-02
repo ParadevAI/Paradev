@@ -4,6 +4,10 @@ import type { Item, Turn, UserMessage } from "@superset/chat/protocol";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { action } from "storybook/actions";
 import {
+	answered,
+	TWO_QUESTIONS,
+} from "../../../components/ChatRowView/components/ApprovalCard/components/AnsweredQuestion/fixtures";
+import {
 	AGENT_REPLY,
 	READ_ROUTER,
 	STARTED_AT_MS,
@@ -64,6 +68,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Loaded: Story = {};
+
+export const AnsweredQuestion: Story = {
+	args: {
+		snapshot: chat(
+			[
+				PROMPT,
+				answered(TWO_QUESTIONS, {
+					database_custom: "SQLite",
+					checks: ["types", "tests"],
+				}),
+				AGENT_REPLY,
+			],
+			{ status: "completed" },
+		),
+	},
+};
 
 /** The history is pending: the chat says so and does not look empty. */
 export const Loading: Story = {

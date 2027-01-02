@@ -4,7 +4,7 @@ import {
 	type GoogleConfig,
 	type SelectConnection,
 } from "@superset/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
 	type ConnectionLookupOptions,
 	connectionById,
@@ -77,6 +77,29 @@ export async function patchGmailState(
 			)`,
 		})
 		.where(eq(connections.id, connectionId));
+}
+
+/** Syncs of one mailbox can overlap; the slower one must not move it back. */
+export async function advanceGmailHistoryId(
+	connectionId: string,
+	historyId: string,
+): Promise<void> {
+	const json = JSON.stringify({ historyId });
+	await db
+		.update(connections)
+		.set({
+			state: sql`jsonb_set(
+				coalesce(${connections.state}, '{}'::jsonb) || '{"provider":"google"}'::jsonb,
+				'{gmail}',
+				coalesce(${connections.state} -> 'gmail', '{}'::jsonb) || ${json}::jsonb
+			)`,
+		})
+		.where(
+			and(
+				eq(connections.id, connectionId),
+				sql`coalesce((${connections.state} #>> '{gmail,historyId}')::numeric, 0) < ${historyId}::numeric`,
+			),
+		);
 }
 
 /** Rows migrated from the legacy table carry no scopes; that flow required Gmail. */

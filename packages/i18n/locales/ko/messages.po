@@ -305,7 +305,7 @@ msgstr "{0, plural, one {워크스페이스 #개} other {워크스페이스 #개
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {자동화 #개를 보관했습니다} other {자동화 #개를 보관했습니다}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, other {질문 #개를 했습니다}}"
 
@@ -1043,6 +1043,18 @@ msgstr "변수 {count}개를 저장할 수 없습니다. 강조 표시된 행을
 msgid "{count}/day"
 msgstr "하루 {count}개"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 터미널에서 로그인해야 합니다."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 터미널에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 설정 → 에이전트에서 로그인해야 합니다."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 설정 → 에이전트에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} 크레딧은 다음 청구서에 적용됩니다."
 
@@ -1692,6 +1704,9 @@ msgstr "{used} 사용됨 / {held}"
 
 msgid "{used} used of {held} ({over} overage)"
 msgstr "{used} 사용됨 / {held} (초과 {over})"
+
+msgid "{values}, changed"
+msgstr "{values}, 변경됨"
 
 msgid "{vcpuCount} vCPU · {memory} GB"
 msgstr "{vcpuCount} vCPU · {memory} GB"
@@ -2634,6 +2649,9 @@ msgstr "main 기준"
 msgid "Agent"
 msgstr "에이전트"
 
+msgid "Agent accounts"
+msgstr "에이전트 계정"
+
 msgid "Agent Configs"
 msgstr "에이전트 설정"
 
@@ -2742,6 +2760,9 @@ msgstr "동시에 실행 중인 에이전트"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "에이전트에는 자리 표시자만 보입니다. Paradev가 나가는 요청에 로그인 정보를 추가합니다."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "이미 실행 중인 에이전트는 시작할 때의 로그인을 계속 사용합니다. 새 로그인을 사용하려면 워크스페이스를 다시 시작하세요."
 
 msgid "Agents that run while you're away"
 msgstr "자리를 비운 동안에도 실행되는 에이전트"
@@ -3949,6 +3970,9 @@ msgstr "칩 스타일을 tooltip.tsx에 반영"
 msgid "Bar"
 msgstr "막대"
 
+msgid "Base branch"
+msgstr "기준 브랜치"
+
 msgid "Base directory for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스가 만들어질 기준 디렉터리입니다."
 
@@ -4480,6 +4504,9 @@ msgstr "취소"
 msgid "Cancel download"
 msgstr "다운로드 취소"
 
+msgid "Cancel edit"
+msgstr "편집 취소"
+
 msgid "Cancel edits"
 msgstr "편집 취소"
 
@@ -4577,6 +4604,9 @@ msgstr "인증서 오류"
 
 msgid "Chain of Thought"
 msgstr "생각의 흐름"
+
+msgid "Change account"
+msgstr "계정 변경"
 
 msgid "Change automatic deletion to {duration}?"
 msgstr "자동 삭제 시간을 {duration}(으)로 변경할까요?"
@@ -5342,6 +5372,9 @@ msgstr "클라우드 환경은 현재 플랜에 포함되어 있지 않습니다
 msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
 msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 이것들을 연결하세요. 한 번만 하면 됩니다."
 
+msgid "Cloud environments check out your repositories from GitHub. Install the Paradev GitHub App first; you only do this once."
+msgstr "클라우드 환경은 GitHub에서 리포지토리를 체크아웃합니다. 먼저 Paradev GitHub App을 설치하세요. 한 번만 하면 됩니다."
+
 msgid "Cloud GB-hours per seat each month"
 msgstr "좌석당 매월 클라우드 GB 시간"
 
@@ -5353,6 +5386,15 @@ msgstr "클라우드 준비 미완료"
 
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
+
+msgid "Cloud settings"
+msgstr "클라우드 설정"
+
+msgid "Cloud settings: branch {branch}"
+msgstr "클라우드 설정: 브랜치 {branch}"
+
+msgid "Cloud settings: branch {branch}, size {sizeName}"
+msgstr "클라우드 설정: 브랜치 {branch}, 크기 {sizeName}"
 
 msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
 msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
@@ -5411,6 +5453,9 @@ msgstr "{account}에는 클라우드 워크스페이스가 활성화되어 있�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "클라우드 워크스페이스는 현재 플랜에 포함되어 있지 않습니다."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "클라우드 워크스페이스에서 더 이상 이 계정으로 {agentLabel}을(를) 실행할 수 없습니다."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "사용량이 {date}에 초기화되거나 크레딧을 구매할 때까지 클라우드 워크스페이스를 시작할 수 없습니다."
@@ -6500,6 +6545,9 @@ msgstr "이미지를 불러올 수 없음"
 msgid "Could not load invitations."
 msgstr "초대를 불러올 수 없습니다."
 
+msgid "Could not load machine sizes"
+msgstr "머신 크기를 불러오지 못했습니다"
+
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
 
@@ -6518,6 +6566,9 @@ msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 msgid "Could not load projects"
 msgstr "프로젝트를 불러오지 못했습니다"
 
+msgid "Could not load repositories from GitHub."
+msgstr "GitHub에서 리포지토리를 불러오지 못했습니다."
+
 msgid "Could not load repositories."
 msgstr "저장소를 불러오지 못했습니다."
 
@@ -6529,6 +6580,9 @@ msgstr "변경 사항을 불러오지 못했습니다."
 
 msgid "Could not load the pull requests."
 msgstr "풀 리퀘스트를 불러오지 못했습니다."
+
+msgid "Could not load the running tasks."
+msgstr "실행 중인 작업을 불러오지 못했습니다."
 
 msgid "Could not load the sessions"
 msgstr "세션을 불러오지 못했습니다"
@@ -6596,8 +6650,8 @@ msgstr "업데이트를 시작하기 위해 호스트에 연결할 수 없습니
 msgid "Could not reach the provider. Try again."
 msgstr "제공사에 연결하지 못했습니다. 다시 시도하세요."
 
-msgid "Could not reach the server."
-msgstr "서버에 연결할 수 없습니다."
+msgid "Could not reach the server. Check your connection."
+msgstr "서버에 연결할 수 없습니다. 연결을 확인하세요."
 
 msgid "Could not reach the workspace host"
 msgstr "워크스페이스 호스트에 연결할 수 없습니다"
@@ -6640,6 +6694,9 @@ msgstr "접근 권한을 제거할 수 없습니다"
 
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
+
+msgid "Could not remove the account"
+msgstr "계정을 제거하지 못했습니다"
 
 msgid "Could not rename the session"
 msgstr "세션 이름을 변경할 수 없습니다"
@@ -6773,6 +6830,9 @@ msgstr "대화를 분기할 수 없습니다"
 
 msgid "Couldn't cancel the move"
 msgstr "옮기기를 취소하지 못했습니다"
+
+msgid "Couldn't change machine size"
+msgstr "머신 크기를 변경하지 못했습니다"
 
 msgid "Couldn't change the group color"
 msgstr "그룹 색상을 바꿀 수 없습니다"
@@ -10152,6 +10212,9 @@ msgstr "폴더 링크"
 msgid "Folder view"
 msgstr "폴더 보기"
 
+msgid "Folders can't be opened here."
+msgstr "여기에서는 폴더를 열 수 없습니다."
+
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "새 worktree에 체크아웃할 폴더를 리포지토리 루트 기준으로 한 줄에 하나씩 적습니다. 루트에 있는 파일은 항상 포함됩니다. 비워 두면 전체를 체크아웃합니다."
 
@@ -10353,6 +10416,9 @@ msgstr "자주 묻는<0/>질문"
 
 msgid "From"
 msgstr "기존 위치"
+
+msgid "From {baseBranch}: what do you want to do?"
+msgstr "{baseBranch}에서 시작: 무엇을 하고 싶으신가요?"
 
 msgid "from {parentName}"
 msgstr "{parentName}에서"
@@ -13088,8 +13154,14 @@ msgstr "Orca의 관리형 에이전트 계정. 각 에이전트에 다시 로그
 msgid "Manual"
 msgstr "수동"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "수동 모드가 켜져 있습니다. 여기에서 로그인하면 모든 클라우드 워크스페이스에서 수동 모드를 대체합니다."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "수동 모드가 켜져 있습니다. 스크립트로 로그인시킨 뒤 계속하세요."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "수동 모드가 켜져 있습니다. 스크립트로 로그인시키세요."
 
 msgid "Manual order"
 msgstr "수동 정렬"
@@ -14293,9 +14365,6 @@ msgstr "이모지를 찾을 수 없음"
 msgid "No environment variables yet"
 msgstr "아직 환경 변수가 없습니다"
 
-msgid "No environments available"
-msgstr "사용 가능한 환경 없음"
-
 msgid "No environments found."
 msgstr "환경을 찾을 수 없습니다."
 
@@ -15321,6 +15390,9 @@ msgstr "작성자만 댓글을 변경할 수 있습니다"
 
 msgid "Only the author can edit a comment"
 msgstr "작성자만 코멘트를 수정할 수 있습니다"
+
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "채팅만 되돌렸습니다. 파일은 변경되지 않았습니다."
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "처음 {MAX_ATTACHMENTS}개 파일만 전송되었습니다"
@@ -18287,6 +18359,9 @@ msgstr "에이전트를 제거할"
 msgid "remove the PR link"
 msgstr "PR 링크를 제거할"
 
+msgid "Remove this account?"
+msgstr "이 계정을 제거할까요?"
+
 msgid "Remove trigger"
 msgstr "트리거 제거"
 
@@ -19299,6 +19374,9 @@ msgstr "코딩 에이전트 병렬 실행"
 msgid "Running now"
 msgstr "지금 실행 중"
 
+msgid "Running tasks"
+msgstr "실행 중인 작업"
+
 msgid "Running…"
 msgstr "실행 중…"
 
@@ -19379,6 +19457,9 @@ msgstr "뷰로 저장"
 
 msgid "Save checkpoint"
 msgstr "체크포인트 저장"
+
+msgid "Save edit"
+msgstr "편집 저장"
 
 msgid "Save edits"
 msgstr "편집 저장"
@@ -19937,6 +20018,9 @@ msgstr "조직을 선택하세요"
 msgid "Select at least one repository"
 msgstr "리포지토리를 하나 이상 선택하세요"
 
+msgid "Select at most {MAX_ENVIRONMENT_REPOSITORIES} repositories"
+msgstr "리포지토리는 최대 {MAX_ENVIRONMENT_REPOSITORIES}개까지 선택할 수 있습니다"
+
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
 
@@ -20017,6 +20101,9 @@ msgstr "팀 선택"
 
 msgid "Select terminal script directory"
 msgstr "터미널 스크립트 디렉터리 선택"
+
+msgid "Select text"
+msgstr "텍스트 선택"
 
 msgid "Select worktree location"
 msgstr "worktree 위치 선택"
@@ -22344,6 +22431,9 @@ msgstr "2026년의 베팅"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "각 에이전트가 클라우드에서 실행될 때 사용하는 계정입니다."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "클라우드 워크스페이스에서 사용하는 계정"
+
 msgid "the active organization"
 msgstr "활성 조직"
 
@@ -22445,6 +22535,9 @@ msgstr "클라우드 워크스페이스가 실행 중이 아닙니다. 시작한
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "클라우드 워크스페이스가 시작되었어야 하지만 제시간에 응답하지 않았습니다. 다음 실행에서 다시 시도합니다."
+
+msgid "The code expired. Start again."
+msgstr "코드가 만료되었습니다. 다시 시작하세요."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev가 이 프로젝트의 워크스페이스를 설정, 실행, 보관할 때 실행하는 명령어(리포지토리의 config.toml)."
@@ -22648,6 +22741,12 @@ msgstr "로컬 호스트 서비스가 실행 중이 아니어서 이 기기에�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 연결하는 중입니다."
 
+msgid "The machine ran out of memory and stopped answering."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다."
+
+msgid "The machine ran out of memory and stopped answering. A larger size restarts it with more."
+msgstr "머신의 메모리가 부족해 응답이 중단되었습니다. 더 큰 크기로 변경하면 더 많은 메모리로 다시 시작됩니다."
+
 msgid "The machine started, but the workspace did not answer in time."
 msgstr "머신은 시작되었지만 워크스페이스가 제시간에 응답하지 않았습니다."
 
@@ -22734,6 +22833,9 @@ msgstr "Paradev GitHub 앱은 리포지토리 1개만 볼 수 있습니다."
 
 msgid "The Paradev GitHub app cannot see any repositories yet."
 msgstr "Paradev GitHub 앱이 아직 어떤 리포지토리도 볼 수 없습니다."
+
+msgid "The Paradev GitHub app could not read your repositories."
+msgstr "Paradev GitHub 앱이 리포지토리를 읽지 못했습니다."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
@@ -22866,11 +22968,17 @@ msgstr "워크스페이스를 만들 수 없습니다."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "워크스페이스를 만든 사람이 데스크톱 앱의 설정 → 에이전트에서 로그인해야 합니다."
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "워크스페이스를 만든 사람이 터미널에서 로그인해야 합니다."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "워크스페이스를 만든 사람이 데스크톱 앱의 설정 → 에이전트에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "워크스페이스를 만든 사람이 터미널에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "워크스페이스를 만든 사람이 설정 → 에이전트에서 로그인해야 합니다."
+
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "워크스페이스를 만든 사람이 설정 → 에이전트에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
 
 msgid "The workspace did not become ready."
 msgstr "워크스페이스가 준비되지 않았습니다."
@@ -22883,6 +22991,9 @@ msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 
 
 msgid "The workspace started while it was being saved. Try again."
 msgstr "저장하는 동안 워크스페이스가 시작되었습니다. 다시 시도하세요."
+
+msgid "The workspace stays asleep and wakes at the new size. Files and uncommitted changes are kept."
+msgstr "워크스페이스는 절전 모드를 유지하며, 해제되면 새 크기로 시작합니다. 파일과 커밋하지 않은 변경 사항은 유지됩니다."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "이 자동화가 고정된 워크스페이스가 해당 호스트에 더 이상 존재하지 않습니다. 자동화 설정에서 다른 워크스페이스를 고정하세요."
@@ -23465,6 +23576,12 @@ msgstr "이 워크스페이스를 옮겼습니다"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "이 워크스페이스 기록은 남아 있지만, worktree 폴더가 이 호스트에 더 이상 없습니다. 터미널과 파일 작업을 사용할 수 없습니다."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "이 워크스페이스는 내 에이전트 계정으로 실행됩니다. 다시 로그인하세요."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "이 워크스페이스는 내 에이전트 계정으로 실행됩니다. 로그인한 후 계속하세요."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "이 워크스페이스의 파일을 보존할 수 없어 다시 시작할 수 없습니다."
@@ -24375,6 +24492,9 @@ msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "작업 업데이트 중"
 
+msgid "Updating the workspace…"
+msgstr "워크스페이스 업데이트 중…"
+
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
 msgstr "{0}(으)로 업데이트 중"
@@ -24818,6 +24938,9 @@ msgstr "한도가 재설정될 때까지 기다리거나 계정을 전환하세�
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"
+
+msgid "Wait until the chat has loaded."
+msgstr "채팅을 모두 불러올 때까지 기다려 주세요."
 
 msgctxt "Paradev tool"
 msgid "Waited for agent"
@@ -25647,6 +25770,9 @@ msgstr "오프라인 상태입니다"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "{email}(으)로 로그인되어 있습니다. 이 계정은 이 링크의 조직 구성원이 아닙니다."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "로그인했지만 워크스페이스에 새 로그인이 적용되지 않았습니다."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "다른 멤버가 있는 조직의 유일한 소유자입니다. 먼저 소유권을 이전하거나 조직을 삭제하세요."
 
@@ -25866,6 +25992,9 @@ msgstr "채팅 기록은 유지됩니다. 에이전트만 다시 시작됩니다
 msgid "Your cloud usage"
 msgstr "내 클라우드 사용량"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "클라우드 워크스페이스는 각 에이전트를 내 계정으로 실행합니다. 데스크톱 앱에서 추가한 계정은 여기에 표시되지 않으며 먼저 사용됩니다."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "클라우드 워크스페이스가 더 이상 이 호스트에 접근할 수 없습니다."
 
@@ -25965,6 +26094,12 @@ msgstr "실행 중인 앱을 에이전트가 조작할 수 있는 브라우저�
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "로그인을 갱신하지 못했습니다. 연결을 확인한 후 다시 시도하세요."
+
+msgid "Your sign-in is up to date."
+msgstr "로그인이 최신 상태입니다."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "로그인이 최신 상태입니다. 사용하려면 계속하세요."
 
 msgid "Your signed-in session"
 msgstr "로그인된 내 세션"

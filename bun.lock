@@ -1384,6 +1384,7 @@
         "semver": "7.8.6",
         "shell-quote": "1.11.0",
         "smol-toml": "1.9.1",
+        "tldts": "7.0.28",
         "zod": "4.6.6",
       },
       "devDependencies": {

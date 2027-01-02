@@ -160,6 +160,7 @@ import {
 	useActiveChatRunning,
 	useActiveChatStore,
 } from "../stores/activeChatStore";
+import { useMessageEditStore } from "../stores/messageEditStore";
 import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
@@ -184,6 +185,7 @@ import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
 import { startAgentChat, startStoredLaunch } from "../utils/startAgentChat";
+import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
 import { ChatPane, type ChatPaneHandle } from "./components/ChatPane";
 import { CloudWorkspaceRefusedState } from "./components/CloudWorkspaceRefusedState";
 import { StoredChatView } from "./components/StoredChatView";
@@ -734,6 +736,8 @@ export function WorkspaceScreen() {
 		(terminalId: string) => {
 			adoptedTabRef.current = params.tab ?? null;
 			pickUnder(terminalId, params.tab ?? null);
+			// A link to the session just left has to change ?tab= to be followed again.
+			if (params.tab) setScreenParams({ tab: terminalId });
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
@@ -741,7 +745,7 @@ export function WorkspaceScreen() {
 				});
 			}
 		},
-		[params.tab, activeTerminalId, id, pickUnder],
+		[params.tab, activeTerminalId, id, pickUnder, setScreenParams],
 	);
 	useEffect(() => {
 		if (
@@ -1127,6 +1131,14 @@ export function WorkspaceScreen() {
 		},
 		[setScreenParams, invalidateTerminals],
 	);
+	const editedInto = useMessageEditStore((state) =>
+		activeTerminalId ? state.nextChat[activeTerminalId] : undefined,
+	);
+	useEffect(() => {
+		if (!activeTerminalId || !editedInto) return;
+		openSession(editedInto);
+		useMessageEditStore.getState().opened(activeTerminalId);
+	}, [activeTerminalId, editedInto, openSession]);
 
 	const openReplacement = useCallback(
 		async (sessionId: string) => {
@@ -1392,6 +1404,8 @@ export function WorkspaceScreen() {
 		copySessionId: copyTerminalId,
 		closeSession: confirmCloseTerminal,
 		details: openActions,
+		filesChanged: () =>
+			id && router.push(`/(authenticated)/workspace/${id}/files-changed`),
 		renameWorkspace: () => void renameWorkspace(),
 		togglePin: () => id && togglePin(id),
 		markUnread: () => id && setManualUnread(id),
@@ -1591,6 +1605,11 @@ export function WorkspaceScreen() {
 			t,
 		],
 	);
+
+	const saveEdit = useCallback(async () => {
+		if (!chatRef.current) throw new Error("Chat is not connected");
+		return chatRef.current.saveEdit();
+	}, []);
 
 	const handleQuickKey = useCallback(
 		(key: TerminalQuickKey) => {
@@ -2148,11 +2167,16 @@ export function WorkspaceScreen() {
 						)}
 					</View>
 				</LoadClockProvider>
+				{cloud && host && !refusal && !wakeFailed ? (
+					<BoxOutOfMemoryBanner cloud={cloud} />
+				) : null}
 			</View>
 
 			{showComposer && !voiceActive ? (
 				<TerminalComposer
 					workspaceId={id}
+					sessionId={activeTerminalId}
+					onSaveEdit={saveEdit}
 					allowAttachments={chatOpen || activeRow?.agentId != null}
 					slashCommands={slashCommands}
 					quickKeysAction={

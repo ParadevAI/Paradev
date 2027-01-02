@@ -1,22 +1,24 @@
-import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { toolCallCommand } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	Item,
-	ToolCall,
-} from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
+import {
+	approvalCommand,
+	approvalDetail,
+	approvalDetailKind,
+	approvalOutcome,
+	isUnrestrictedMode,
+	shellCall,
+} from "@superset/chat/core";
+import type { ApprovalRequest, Decision, Item } from "@superset/chat/protocol";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import {
+	ChevronRight,
 	MessageCircleQuestion,
 	ShieldQuestion,
 	SquareTerminal,
 } from "lucide-react";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import { useId, useState } from "react";
+import { useOutcomeLabel } from "../../../../hooks/useOutcomeLabel";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { QuestionForm } from "../../../QuestionForm";
 import { useSessionMode } from "../../providers/SessionModeProvider";
@@ -26,39 +28,6 @@ import { AskerLabel } from "./components/AskerLabel";
 import { CommandApproval } from "./components/CommandApproval";
 import { LinkCard } from "./components/LinkCard";
 import { OptionButtons } from "./components/OptionButtons";
-import type { ApprovalOption } from "./utils/optionRole";
-
-const DECISION_ANSWERED = msg({
-	message: "Answered",
-});
-
-function decisionLabel(
-	decision: Decision | undefined,
-	options: readonly ApprovalOption[],
-): string {
-	if (!decision) return i18n._(DECISION_ANSWERED);
-	switch (decision.type) {
-		case "accept":
-			return i18n._(msg({ message: "Allowed" }));
-		case "accept_for_session":
-			return i18n._(
-				msg({
-					message: "Allowed for session",
-				}),
-			);
-		case "decline":
-			return i18n._(msg({ message: "Denied" }));
-		case "cancel":
-			return i18n._(msg({ message: "Canceled" }));
-		case "option":
-			return (
-				options.find((option) => option.optionId === decision.optionId)
-					?.label ?? decision.optionId
-			);
-		default:
-			return i18n._(DECISION_ANSWERED);
-	}
-}
 
 export function ApprovalRow({
 	afterTarget = false,
@@ -73,7 +42,10 @@ export function ApprovalRow({
 	onRespond: (approvalId: string, decision: Decision) => void;
 	target?: Item | undefined;
 }) {
+	const outcomeLabel = useOutcomeLabel();
 	const pending = item.status === "pending";
+	const [expanded, setExpanded] = useState(false);
+	const detailId = useId();
 	const unrestricted = isUnrestrictedMode(useSessionMode());
 	const { openQuestion } = useChatPaneActions();
 	if (pending && item.form?.nonBlocking && !item.parentItemId && openQuestion) {
@@ -91,49 +63,15 @@ export function ApprovalRow({
 			</div>
 		);
 	}
-	const options = item.options ?? [];
-	const tool = target?.kind === "tool_call" ? (target as ToolCall) : undefined;
-	const execute = tool?.toolKind === "execute";
-	const terminal = item.detail?.find((entry) => entry.type === "terminal");
-	const command = execute
-		? (toolCallCommand(tool) ??
-			(terminal?.command.trim() ? terminal.command : undefined))
-		: undefined;
+	const outcome = outcomeLabel(approvalOutcome(item));
+	const execute = shellCall(target) !== undefined;
+	const command = approvalCommand(item, target);
 	const Icon = execute ? SquareTerminal : ShieldQuestion;
-	const detail = item.detail?.length
-		? item.detail
-		: tool?.content.filter((entry) => entry.type === "diff");
-	const actions =
-		options.length > 0 ? (
-			<OptionButtons
-				command={!!command}
-				item={{ ...item, options }}
-				onRespond={onRespond}
-			/>
-		) : (
-			<div className="flex flex-wrap items-center justify-end gap-2">
-				<Button
-					onClick={() => onRespond(item.id, { type: "decline" })}
-					size="sm"
-					variant="outline"
-				>
-					<Trans>Deny</Trans>
-				</Button>
-				<Button
-					onClick={() => onRespond(item.id, { type: "accept_for_session" })}
-					size="sm"
-					variant="outline"
-				>
-					<Trans>Allow for session</Trans>
-				</Button>
-				<Button
-					onClick={() => onRespond(item.id, { type: "accept" })}
-					size="sm"
-				>
-					{command ? <Trans>Run once</Trans> : <Trans>Allow</Trans>}
-				</Button>
-			</div>
-		);
+	const detail = approvalDetail(item, target) ?? [];
+	const detailKind = approvalDetailKind(detail);
+	const actions = (
+		<OptionButtons command={!!command} item={item} onRespond={onRespond} />
+	);
 	const card = item.form ? (
 		<QuestionForm form={item.form} item={item} onRespond={onRespond} />
 	) : item.link ? (
@@ -183,7 +121,7 @@ export function ApprovalRow({
 				)}
 				{item.status === "stale" && (
 					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
-						<Trans>Expired</Trans>
+						{outcome}
 					</Badge>
 				)}
 				{item.status === "answered" && (
@@ -192,12 +130,10 @@ export function ApprovalRow({
 							"min-w-0 max-w-[50%] shrink",
 							!afterTarget && "ml-auto",
 						)}
-						title={decisionLabel(item.decision, options)}
+						title={outcome}
 						variant="secondary"
 					>
-						<span className="min-w-0 truncate">
-							{decisionLabel(item.decision, options)}
-						</span>
+						<span className="min-w-0 truncate">{outcome}</span>
 					</Badge>
 				)}
 			</div>
@@ -214,8 +150,24 @@ export function ApprovalRow({
 			{pending && (item.reason || unrestricted) && (
 				<ApprovalReason reason={item.reason} unrestricted={unrestricted} />
 			)}
-			{pending && detail && detail.length > 0 && (
-				<div className="max-h-96 min-w-0 overflow-y-auto">
+			{pending && detailKind && (
+				<button
+					type="button"
+					className="group flex items-center gap-1 self-start rounded py-1 text-[13px] text-muted-foreground hover:text-foreground"
+					aria-expanded={expanded}
+					aria-controls={expanded ? detailId : undefined}
+					onClick={() => setExpanded(!expanded)}
+				>
+					<ChevronRight className="size-3.5 group-aria-expanded:rotate-90" />
+					{detailKind === "changes" ? (
+						<Trans>Changes</Trans>
+					) : (
+						<Trans>Details</Trans>
+					)}
+				</button>
+			)}
+			{pending && detailKind && expanded && (
+				<div id={detailId} className="max-h-96 min-w-0 overflow-y-auto">
 					<ToolContentList itemId={item.id} items={detail} />
 				</div>
 			)}

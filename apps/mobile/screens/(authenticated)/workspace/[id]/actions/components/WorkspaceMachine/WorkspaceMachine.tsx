@@ -7,7 +7,7 @@ import {
 import { MACHINE_SIZE_NAMES } from "@superset/shared/machine-size-names";
 import { useRouter } from "expo-router";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
-import { useMachineControls } from "../../../hooks/useMachineControls";
+import { useMachineControls } from "@/screens/(authenticated)/hooks/useMachineControls";
 import { MachineActions } from "./components/MachineActions";
 
 /** The controls of a cloud workspace's box; a box being made or gone has none. */
@@ -24,7 +24,13 @@ export function WorkspaceMachine({ cloud }: { cloud: CloudWorkspaceRow }) {
 			)}
 			awake={isAwakeCloudWorkspaceStatus(cloud.status)}
 			busy={busy}
-			onRestart={() => confirmRestart(() => router.back())}
+			onResize={() =>
+				router.push({
+					pathname: "/(authenticated)/workspace/[id]/machine-size",
+					params: { id: cloud.id },
+				})
+			}
+			onRestart={() => confirmRestart({ onConfirmed: () => router.back() })}
 			onSleep={confirmSleep}
 		/>
 	);

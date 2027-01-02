@@ -16,6 +16,7 @@ import {
 	machineSpec,
 	maxYearlyDiscount,
 	memberCapOf,
+	nextMachineSize,
 	offeredMachineSizes,
 	offersYearlyDiscount,
 	planAllowsAutomations,
@@ -507,6 +508,19 @@ describe("machine sizes", () => {
 	test("a workspace without a stored size runs at the size used before sizes existed", () => {
 		expect(workspaceMachineSize("small")).toBe("small");
 		expect(workspaceMachineSize(null)).toBe("large");
+	});
+
+	test("suggests the smallest larger size the plan offers, whatever the list order", () => {
+		expect(nextMachineSize(["xlarge", "small", "large"], "medium")).toBe(
+			"large",
+		);
+	});
+
+	test("stays on the current size when nothing larger is offered", () => {
+		expect(nextMachineSize(["small", "medium"], "medium")).toBe("medium");
+		expect(nextMachineSize(["small", "medium", "large"], "xlarge")).toBe(
+			"xlarge",
+		);
 	});
 });
 

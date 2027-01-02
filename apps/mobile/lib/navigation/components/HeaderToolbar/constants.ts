@@ -8,6 +8,7 @@ import {
 	Copy,
 	Ellipsis,
 	ExternalLink,
+	FileDiff,
 	Files,
 	Funnel,
 	FunnelX,
@@ -72,6 +73,7 @@ export const TOOLBAR_ICONS: Record<ToolbarIconName, LucideIcon> = {
 export const MENU_ICONS: Record<MenuIconName, LucideIcon> = {
 	add: Plus,
 	archive: Archive,
+	changes: FileDiff,
 	close: X,
 	collection: Files,
 	copy: Copy,

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import {
 	type ChatSelections,
 	continuePrompt,
+	sameMessage,
 	sessionSelections,
-	userMessageText,
 	userStopOf,
 	withoutWaitingContinues,
 } from "@superset/chat/core";
@@ -119,15 +119,6 @@ type PendingPrompt = {
 	/** The worktree snapshot taken just before the prompt was sent. */
 	before?: string | null;
 };
-
-function matchesReplay(replayed: UserMessage, original: UserMessage) {
-	if (
-		replayed.content.every((part) => part.type === "text") &&
-		original.content.every((part) => part.type === "text")
-	)
-		return userMessageText(replayed, "") === userMessageText(original, "");
-	return JSON.stringify(replayed.content) === JSON.stringify(original.content);
-}
 
 function withoutQueued(item: UserMessage): UserMessage {
 	const next = { ...item };
@@ -816,7 +807,11 @@ export class LiveSession {
 		this.clearResumeTimer();
 		this.interruptRunningTurn(this.now(), error);
 		this.clearPending({ keepQueued: false });
-		await this.options.adapter.dispose();
+		const exited = this.options.adapter.dispose();
+		// Before the wait: another agent can take this chat over while this one exits.
+		if (this.sessionState.backgroundTasks?.length)
+			this.emitSession({ backgroundTasks: [], awaitingBackground: false });
+		await exited;
 		await this.pump;
 		this.settleStranded();
 	}
@@ -851,7 +846,7 @@ export class LiveSession {
 				if (this.unanswered && event.item.kind !== "notice") {
 					this.replayedPromptId =
 						event.item.kind === "user_message" &&
-						matchesReplay(event.item as UserMessage, this.unanswered)
+						sameMessage(event.item as UserMessage, this.unanswered)
 							? event.item.id
 							: undefined;
 				}

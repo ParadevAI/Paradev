@@ -51,6 +51,8 @@ export interface NewWorkspaceDraft {
 	branchNameFromProvider: boolean;
 	selectedAgentId: string | null;
 	promptAttachments: PromptInputAttachment[];
+	/** The agent a typed /plan applies to, for this launch only. */
+	planForAgent: string | null;
 }
 
 interface NewWorkspaceDraftState extends NewWorkspaceDraft {
@@ -77,6 +79,7 @@ function buildInitialDraft(): NewWorkspaceDraft {
 		branchNameFromProvider: false,
 		selectedAgentId: null,
 		promptAttachments: [],
+		planForAgent: null,
 	};
 }
 

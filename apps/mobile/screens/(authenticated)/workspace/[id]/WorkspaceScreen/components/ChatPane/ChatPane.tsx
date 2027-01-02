@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { UserContent } from "@superset/chat/protocol";
-import { useSessionGoneHandoff } from "@superset/chat/react";
+import { useChatSession, useSessionGoneHandoff } from "@superset/chat/react";
 import { randomUUID } from "expo-crypto";
 import {
 	forwardRef,
@@ -17,6 +17,7 @@ import {
 	type ChatSessionViewHandle,
 	type ChatSessionViewProps,
 } from "../../../components/ChatSessionView";
+import { useChatClient } from "../../../hooks/useChatClient";
 import { resumeChat } from "../../../utils/resumeChat";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useChatRecovery } from "./hooks/useChatRecovery";
@@ -28,11 +29,12 @@ export interface ChatPaneHandle {
 		text: string,
 		attachments?: () => Promise<ChatAttachment[]>,
 	) => Promise<void>;
+	saveEdit: ChatSessionViewHandle["saveEdit"];
 }
 
 type ChatPaneProps = Omit<
 	ChatSessionViewProps,
-	"holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
+	"chat" | "holdPendingPrompts" | "onSessionGone" | "notice" | "onNewChat"
 > & {
 	onQueuePrompt: (content: UserContent[]) => void;
 	/** The resumed chat runs under a new session id. */
@@ -50,16 +52,18 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const { t } = useLingui();
 		const { sessionId, workspaceId, host, hostUrl, hostReady } = view;
 		const answers = hostReady !== false;
-		const [connection, setConnection] = useState(0);
+		const client = useChatClient({ sessionId, host, hostUrl });
+		const chat = useChatSession({ client, hostReady });
+		const [wakes, setWakes] = useState(0);
 		const [answered, setAnswered] = useState(answers);
 		if (answered !== answers) {
 			setAnswered(answers);
-			if (answers) setConnection((count) => count + 1);
+			if (answers) setWakes((count) => count + 1);
 		}
 		const liveness = useChatLiveness(
 			hostUrl,
 			answers ? sessionId : null,
-			connection,
+			wakes + chat.reconnects,
 		);
 		const checking = !answers || liveness.checking;
 
@@ -118,6 +122,10 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 					if (!chatRef.current) throw new Error("Chat is not connected");
 					await chatRef.current.send(text, (await attachments?.()) ?? []);
 				},
+				saveEdit: async () => {
+					if (!chatRef.current) throw new Error("Chat is not connected");
+					return chatRef.current.saveEdit();
+				},
 			}),
 			[stopped, held, onQueuePrompt, t],
 		);
@@ -125,6 +133,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		return (
 			<ChatSessionView
 				{...view}
+				chat={chat}
 				holdPendingPrompts={held}
 				onNewChat={
 					harness ? () => onStartNew({ harness, agentConfigId }) : undefined

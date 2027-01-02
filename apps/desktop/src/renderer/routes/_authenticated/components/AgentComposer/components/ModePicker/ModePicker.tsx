@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { HIDDEN_MODE_IDS } from "@superset/chat/core";
+import { HIDDEN_MODE_IDS, isUnrestrictedMode } from "@superset/chat/core";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -15,7 +15,6 @@ import {
 	SlidersHorizontal,
 } from "lucide-react";
 import { LuCheck, LuChevronDown } from "react-icons/lu";
-import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import {
 	MENU_DESCRIPTION_CLASS,
 	MENU_PANEL_CLASS,

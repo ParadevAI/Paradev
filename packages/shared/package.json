@@ -52,6 +52,14 @@
 			"types": "./src/machine-size-names.ts",
 			"default": "./src/machine-size-names.ts"
 		},
+		"./bare-web-url": {
+			"types": "./src/bare-web-url/index.ts",
+			"default": "./src/bare-web-url/index.ts"
+		},
+		"./file-links": {
+			"types": "./src/file-links/index.ts",
+			"default": "./src/file-links/index.ts"
+		},
 		"./html-preview": {
 			"types": "./src/html-preview.ts",
 			"default": "./src/html-preview.ts"
@@ -136,6 +144,10 @@
 			"types": "./src/public-env.ts",
 			"default": "./src/public-env.ts"
 		},
+		"./environment-setup-prompt": {
+			"types": "./src/environment-setup-prompt.ts",
+			"default": "./src/environment-setup-prompt.ts"
+		},
 		"./environment-secrets": {
 			"types": "./src/environment-secrets.ts",
 			"default": "./src/environment-secrets.ts"
@@ -167,6 +179,10 @@
 		"./agent-credentials": {
 			"types": "./src/agent-credentials.ts",
 			"default": "./src/agent-credentials.ts"
+		},
+		"./wait-for-approval": {
+			"types": "./src/wait-for-approval/index.ts",
+			"default": "./src/wait-for-approval/index.ts"
 		},
 		"./agent-status": {
 			"types": "./src/agent-status.ts",
@@ -580,6 +596,10 @@
 			"types": "./src/host-version.ts",
 			"default": "./src/host-version.ts"
 		},
+		"./github-app-settings-url": {
+			"types": "./src/github-app-settings-url.ts",
+			"default": "./src/github-app-settings-url.ts"
+		},
 		"./github-remote": {
 			"types": "./src/github-remote.ts",
 			"default": "./src/github-remote.ts"
@@ -690,6 +710,7 @@
 		"semver": "7.8.6",
 		"shell-quote": "1.11.0",
 		"smol-toml": "1.9.1",
+		"tldts": "7.0.28",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {

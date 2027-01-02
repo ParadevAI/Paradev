@@ -1,16 +1,13 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
 	answerText,
-	type FormValues,
+	choicesFor,
 	isInvalidNumber,
 	isPageAnswered,
 	questionPages,
+	questionSummary,
 } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	FormField,
-} from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { useQuestionDraft } from "@superset/chat/react";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
@@ -22,6 +19,7 @@ import {
 	MessageCircleQuestion,
 } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
+import { useOutcomeLabel } from "../../hooks/useOutcomeLabel";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
 import { breakAtSeparators } from "./utils/breakAtSeparators";
@@ -45,6 +43,7 @@ export function QuestionForm({
 	onRespond: (approvalId: string, decision: Decision) => void;
 }) {
 	const { t } = useLingui();
+	const outcomeLabel = useOutcomeLabel();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
 	const pending = item.status === "pending";
 	const { sessionId } = useChatPaneActions();
@@ -69,74 +68,43 @@ export function QuestionForm({
 		if (pending && !embedded) focusIfLost(cardRef.current);
 	}, [pending, embedded]);
 
-	const choicesFor = (field: FormField) =>
-		field.input === "boolean"
-			? [
-					{ value: "true", label: t`Yes` },
-					{ value: "false", label: t`No` },
-				]
-			: (field.options ?? []);
-
-	const display = (field: FormField, value: string | string[] | undefined) => {
-		const label = (answer: string) =>
-			choicesFor(field).find((choice) => choice.value === answer)?.label ??
-			answer;
-		if (value === undefined) return "";
-		return answerText(Array.isArray(value) ? value.map(label) : label(value));
-	};
+	const booleanLabels = { yes: t`Yes`, no: t`No` };
 
 	if (!pending) {
-		const answers =
-			item.decision?.type === "form"
-				? (item.decision.values as FormValues)
-				: {};
-		const answered = pages.filter((entry) => isPageAnswered(entry, answers));
+		const summary = questionSummary(item, form, booleanLabels);
 		return (
 			<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
 				<div className="flex min-w-0 items-center gap-2 text-muted-foreground text-sm">
 					<MessageCircleQuestion className="size-4 shrink-0" />
 					<span className="min-w-0 flex-1 truncate">
-						{several ? (
+						{summary.asked > 1 ? (
 							<Plural
 								one="Asked # question"
 								other="Asked # questions"
-								value={pages.length}
+								value={summary.asked}
 							/>
 						) : (
 							form.message
 						)}
 					</span>
 					<span className="shrink-0 text-xs">
-						{item.status === "stale" ? (
-							<Trans>Expired</Trans>
-						) : item.decision?.type !== "form" ? (
-							<Trans>Skipped</Trans>
-						) : answered.length === 0 ? (
-							<Trans>Answered</Trans>
-						) : null}
+						{summary.outcome ? outcomeLabel(summary.outcome) : null}
 					</span>
 				</div>
-				{answered.length > 0 && (
+				{summary.answers.length > 0 && (
 					<dl className="flex flex-col gap-3 pb-0.5 text-sm">
-						{answered.map((entry) => (
+						{summary.answers.map(({ id, question, answer }) => (
 							<div
 								className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 gap-y-1"
-								key={entry.field.id}
+								key={id}
 							>
 								<dt className="col-start-2 text-muted-foreground wrap-break-word">
-									{entry.field.title ?? entry.field.description ?? form.message}
+									{question}
 								</dt>
 								<dd className="col-span-2 grid grid-cols-subgrid">
 									<Check className="mt-[3px] size-3.5 justify-self-center text-muted-foreground" />
 									<span className="min-w-0 wrap-break-word">
-										{breakAtSeparators(
-											[
-												display(entry.field, answers[entry.field.id]),
-												entry.other ? answerText(answers[entry.other.id]) : "",
-											]
-												.filter(Boolean)
-												.join(", "),
-										)}
+										{breakAtSeparators(answer)}
 									</span>
 								</dd>
 							</div>
@@ -193,7 +161,7 @@ export function QuestionForm({
 		if (!unpick && !last) goTo(index + 1);
 	};
 
-	const choices = page ? choicesFor(page.field) : [];
+	const choices = page ? choicesFor(page.field, booleanLabels) : [];
 
 	const onKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>) => {
 		if (event.metaKey || event.ctrlKey || event.altKey) return;

@@ -1,10 +1,13 @@
+import type { MachineSize } from "@superset/shared/billing";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getArchivedCloudWorkspacesQueryKey } from "@/hooks/useArchivedCloudWorkspaces";
+import { useBoxPressureStore } from "@/hooks/useBoxPressure";
 import {
 	type CloudWorkspaceRow,
 	getCloudWorkspacesQueryKey,
 } from "@/hooks/useCloudWorkspaces";
+import { useSandboxWakesStore } from "@/hooks/useCloudWorkspaces/stores/sandboxWakesStore";
 import { SANDBOX_WAKE_QUERY_KEY } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import { clearSandboxAccess } from "@/lib/sandbox-access";
@@ -143,6 +146,7 @@ export function useCloudWorkspaceActions() {
 
 	const sleep = useCallback(
 		async (id: string) => {
+			useSandboxWakesStore.getState().end(id);
 			try {
 				await apiClient.cloudWorkspace.sleep.mutate({ id }, ALONE);
 			} finally {
@@ -163,9 +167,15 @@ export function useCloudWorkspaceActions() {
 
 	const restart = useCallback(
 		async (id: string) => {
+			const { put, end } = useSandboxWakesStore.getState();
+			put(id, "restarting");
 			try {
 				await apiClient.cloudWorkspace.restart.mutate({ id }, ALONE);
+				put(id, "answered");
 				void refreshAccess(id);
+			} catch (error) {
+				end(id);
+				throw error;
 			} finally {
 				await invalidate();
 			}
@@ -173,5 +183,43 @@ export function useCloudWorkspaceActions() {
 		[invalidate, refreshAccess],
 	);
 
-	return { rename, archive, unarchive, retry, sleep, restart };
+	const resize = useCallback(
+		async (
+			id: string,
+			machineSize: MachineSize,
+			{ asleep }: { asleep: boolean },
+		) => {
+			const { beginResize, endResize } = useBoxPressureStore.getState();
+			const { put, end } = useSandboxWakesStore.getState();
+			beginResize(id);
+			if (!asleep) put(id, "restarting");
+			let resized = false;
+			try {
+				const result = await apiClient.cloudWorkspace.setMachineSize.mutate(
+					{ id, machineSize },
+					ALONE,
+				);
+				resized = true;
+				if (result.running) put(id, "answered");
+				else end(id);
+				if (result.restarted) void refreshAccess(id);
+				return result;
+			} catch (error) {
+				end(id);
+				throw error;
+			} finally {
+				await invalidate();
+				// The API stores the size first, so a resize that failed can still have changed it.
+				const row = queryClient
+					.getQueryData<CloudWorkspaceRow[]>(
+						getCloudWorkspacesQueryKey(organizationId),
+					)
+					?.find((candidate) => candidate.id === id);
+				endResize(id, resized || row?.machineSize === machineSize);
+			}
+		},
+		[invalidate, organizationId, queryClient, refreshAccess],
+	);
+
+	return { rename, archive, unarchive, retry, sleep, restart, resize };
 }

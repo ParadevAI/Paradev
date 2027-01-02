@@ -11,6 +11,7 @@ const meta = {
 		sizeName: "Large",
 		awake: true,
 		busy: false,
+		onResize: action("resize"),
 		onRestart: action("restart"),
 		onSleep: action("sleep"),
 	},

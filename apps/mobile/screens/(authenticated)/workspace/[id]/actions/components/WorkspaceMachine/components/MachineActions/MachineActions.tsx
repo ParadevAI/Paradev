@@ -10,12 +10,14 @@ export function MachineActions({
 	sizeName,
 	awake,
 	busy,
+	onResize,
 	onRestart,
 	onSleep,
 }: {
 	sizeName: string;
 	awake: boolean;
 	busy: boolean;
+	onResize: () => void;
 	onRestart: () => void;
 	onSleep: () => void;
 }) {
@@ -33,10 +35,9 @@ export function MachineActions({
 			<ListRow
 				icon={<CpuIcon size={19} color={theme.foreground} />}
 				label={t({ message: "Machine size" })}
+				onPress={busy ? undefined : onResize}
 				subtitle={stacked ? sizeName : undefined}
-				trailing={
-					stacked ? null : <ListRowValue value={sizeName} chevron={false} />
-				}
+				trailing={stacked ? null : <ListRowValue value={sizeName} />}
 			/>
 			<ListRow
 				icon={<RotateCwIcon size={19} color={theme.foreground} />}
