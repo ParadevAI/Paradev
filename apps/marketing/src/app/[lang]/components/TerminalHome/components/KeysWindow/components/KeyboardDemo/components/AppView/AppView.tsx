@@ -47,7 +47,7 @@ export function AppView({ state, keymap }: AppViewProps) {
 			<div
 				className={cn(
 					"shrink-0 border-(color:--tty-line) border-r bg-foreground/[0.03]",
-					state.showWorkspaces ? "w-32 sm:w-52" : "w-9 sm:w-12",
+					state.showWorkspaces ? "w-35 sm:w-52" : "w-9 sm:w-12",
 				)}
 			>
 				<p className="flex h-8 items-center border-(color:--tty-line) border-b px-3 text-foreground sm:px-4">
