@@ -176,6 +176,7 @@ msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file berubah} other {# file berubah}}"
 
 #. placeholder {0}: 4
+#. placeholder {0}: CHANGED_FILES.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# file} other {# file}}"
 
@@ -2718,6 +2719,9 @@ msgstr "Agen"
 msgid "Agents and workspaces"
 msgstr "Agen dan workspace"
 
+msgid "Agents can start other agents."
+msgstr "Agen dapat menjalankan agen lain."
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Agen tidak dapat menjangkau alat {0}"
@@ -2980,6 +2984,9 @@ msgstr "Semua pembaruan"
 msgid "All workspaces"
 msgstr "Semua workspace"
 
+msgid "All your agents and their changes in one window."
+msgstr "Semua agen Anda dan perubahannya dalam satu jendela."
+
 msgid "Allow"
 msgstr "Izinkan"
 
@@ -3085,6 +3092,9 @@ msgstr "Kunci API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Otomatisasi hanya bisa menggunakan workspace cloud yang kamu buat"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Otomatisasi menjalankan agen saat sesuatu terjadi di GitHub, Slack, Linear, atau Sentry, atau pada waktu yang Anda tentukan. Setiap run memiliki workspace yang dapat Anda buka dan lanjutkan."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Jika variabel dalam jalur kosong, perintah ini bisa menghapus folder yang salah."
 
@@ -3097,6 +3107,9 @@ msgstr "Repositori environment tidak bisa diubah. Buat environment baru untuk re
 msgid "An error occurred"
 msgstr "Terjadi kesalahan"
 
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Auditor independen telah menyelesaikan audit SOC 2 Type II kami."
+
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Worktree git terisolasi tempat agen berjalan tanpa menyentuh checkout utama Anda."
 
@@ -3105,6 +3118,9 @@ msgstr "Kunci API OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Pembaruan siap dipasang."
+
+msgid "and any other CLI agent"
+msgstr "dan agen CLI lainnya"
 
 msgid "Android app"
 msgstr "Aplikasi Android"
@@ -3555,6 +3571,9 @@ msgstr "Minta agen untuk memublikasikan satu dari aplikasi desktop."
 
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Tanyakan sebelum menutup terminal, tab, atau port yang masih menjalankan proses"
+
+msgid "Ask Claude Code or Codex to split a task. It starts a workspace for each part with the Paradev CLI or MCP server, then reads the results."
+msgstr "Minta Claude Code atau Codex membagi sebuah tugas. Agen itu memulai workspace untuk setiap bagian dengan CLI atau server MCP Paradev, lalu membaca hasilnya."
 
 msgid "Ask for approval"
 msgstr "Minta persetujuan"
@@ -7434,6 +7453,9 @@ msgstr "Buat Tugas"
 msgid "Create team"
 msgstr "Buat tim"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Buat pull request GitHub di aplikasi, pantau check dan komentar review di sana, lalu merge. Setelah Anda mengarsipkan workspace, Paradev menghapus worktree-nya."
+
 msgid "create the project"
 msgstr "membuat proyek"
 
@@ -8797,6 +8819,9 @@ msgstr "Masing-masing di tab barunya sendiri"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Tiap pagi jam 8, lihat run CI yang gagal kemarin, diagnosis kegagalan paling umum, dan buka PR perbaikan."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Setiap baris adalah satu agen di workspace-nya sendiri"
+
 msgid "Each run makes its own"
 msgstr "Setiap run membuat miliknya sendiri"
 
@@ -8820,6 +8845,9 @@ msgstr "Tiap permukaan punya tipografinya sendiri. Perubahan langsung terlihat d
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Setiap workspace mendapat mesin cloud sendiri dan tetap bekerja saat laptop Anda tertutup. Pantau dari desktop atau ponsel Anda."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Setiap workspace berjalan di mesin cloud sendiri, jadi agen tetap bekerja setelah Anda menutup laptop. Mendukung Claude Code, Codex, dan Antigravity."
 
 msgid "Early 2024"
 msgstr "Awal 2024"
@@ -10236,6 +10264,9 @@ msgstr "Folder yang di-checkout ke worktree baru, satu per baris, relatif terhad
 msgid "FOLLOW ON X"
 msgstr "IKUTI DI X"
 
+msgid "Follow one task from prompt to merge."
+msgstr "Ikuti satu tugas dari prompt hingga merge."
+
 msgid "FOLLOW US"
 msgstr "IKUTI KAMI"
 
@@ -10707,6 +10738,9 @@ msgstr "Nama pengguna GitHub..."
 
 msgid "GitHub username…"
 msgstr "Username GitHub…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Beri agen akses penuh, atau minta agen bertanya sebelum bertindak. Saat agen perlu jawaban, workspace-nya ditandai Perlu perhatian. Jawab di aplikasi, atau dari ponsel Anda dengan paket berbayar."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Beri Claude Code, Codex, atau agen CLI apa pun workspace dan branch sendiri, lalu tinjau setiap perubahan di satu tempat."
@@ -11501,6 +11535,9 @@ msgstr "Dalam review"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Di aplikasi desktop {appName}, buka Pengaturan → Akses Jarak Jauh dan aktifkan “Izinkan akses jarak jauh ke perangkat ini melalui relay”."
 
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "Di workspace pertama di atas, Claude Code sedang memindahkan Pengaturan ke modal. Beginilah perubahan itu di-merge."
+
 msgid "in the last 30 days"
 msgstr "dalam 30 hari terakhir"
 
@@ -11940,6 +11977,9 @@ msgstr "URL issue harus cocok dengan {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "Agen bertanya sebelum push."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Ia dapat memulai workspace dan agen coding dengan akses Anda, juga saat orang lain memintanya di grup."
 
@@ -11951,6 +11991,9 @@ msgstr "Komentar ini tidak bisa dikembalikan."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Menyalin cookie dari profil \"{profileName}\" Anda ke browser di dalam aplikasi. Agen lalu dapat bertindak di situs tempat Anda masuk."
+
+msgid "It gets its own worktree."
+msgstr "Tugas itu mendapat worktree sendiri."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Langganan ini sudah terhubung ke organisasi yang bukan tempat Anda menjadi anggota. Minta pemiliknya untuk mengundang Anda."
@@ -12531,8 +12574,10 @@ msgstr "Linear membatasi permintaan. Coba lagi dalam beberapa menit."
 msgid "Linear issues"
 msgstr "Issue Linear"
 
+#. placeholder {0}: SELECTION.start
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
+#. placeholder {1}: SELECTION.end
 #. placeholder {1}: m.endLine
 #. placeholder {1}: metadata.endLine
 msgid "Lines {0}–{1}"
@@ -15533,6 +15578,9 @@ msgstr "Buka pull request yang menambahkannya ke repositori Paradev. Kami meninj
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Buka sebuah pull request untuk melihat status review, check, dan komentar."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Buka workspace untuk membaca chat atau terminal agen. Diff-nya ada di jendela yang sama, dengan tombol untuk commit, push, atau membuat pull request."
+
 msgid "Open actions menu"
 msgstr "Buka menu aksi"
 
@@ -15851,6 +15899,9 @@ msgstr "Open Source"
 
 msgid "Open source (MIT)"
 msgstr "Open source (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Open source dan lokal secara default."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Open source dengan lisensi MIT. Gunakan agen apa pun dengan langganan dan kunci Anda sendiri."
@@ -16364,11 +16415,17 @@ msgstr "Paradev hanya bisa memasang {name} di Mac. Pasang sendiri, lalu klik Per
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud"
+msgstr "Paradev Cloud"
+
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
 msgstr "Dengan Paradev Cloud, agen pemrograman Anda tetap bekerja meski laptop sudah ditutup."
 
 msgid "Paradev cloud workspaces"
 msgstr "Workspace cloud Paradev"
+
+msgid "Paradev comes set up for {agentCount, plural, one {# agent} other {# agents}}, and you can add your own. They run on your subscriptions and API keys, so your provider bills you directly."
+msgstr "Paradev sudah disiapkan untuk {agentCount, plural, other {# agen}}, dan Anda dapat menambahkan agen sendiri. Semuanya berjalan dengan langganan dan kunci API Anda, jadi penyedia menagih Anda secara langsung."
 
 msgid "Paradev components"
 msgstr "Komponen Paradev"
@@ -16387,6 +16444,9 @@ msgstr "CPU Paradev"
 
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · 5 menit terakhir"
+
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev membuat Git worktree dan branch untuk setiap tugas, jadi sepuluh agen dapat berjalan sekaligus tanpa menimpa file satu sama lain. Jika dua agen mengubah baris yang sama, Anda menyelesaikan konfliknya saat merge."
 
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev menghapus data masuk yang tersimpan. Agen di semua mesin dan di workspace cloud berhenti menggunakannya. Akunnya sendiri tidak terpengaruh."
@@ -16415,8 +16475,8 @@ msgstr "Paradev meneruskan port yang dibuka workspace jarak jauh selama workspac
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev punya paket gratis. Kode sumbernya ada di GitHub dengan Lisensi MIT, jadi Anda bisa memeriksa, mengubah, dan meng-host-nya sendiri."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev punya paket gratis. Kode sumbernya ada di GitHub dengan Lisensi MIT, jadi Anda bisa memeriksa, mengubah, dan membuat fork-nya."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev mengalami kesalahan tak terduga. Muat ulang untuk mencoba lagi."
@@ -16450,6 +16510,9 @@ msgstr "Paradev dirancang untuk bekerja dengan alat yang sudah Anda pakai; kami 
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev berlisensi MIT, jadi Anda tidak pernah terkunci. Baca atau ubah kodenya di GitHub."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev berlisensi MIT. Baca kodenya atau buat fork."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev bersifat open source. Setiap pull request, review, dan bug terbuka untuk publik di GitHub."
@@ -17698,6 +17761,9 @@ msgstr "Dokumentasi Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Menjalankan <0>bun test settings</0> · 14 lulus · 1 gagal"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "Menjalankan <0>bun test settings</0> · 15 lulus"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Otomatisasi dijalankan"
@@ -18645,6 +18711,9 @@ msgstr "Minta"
 msgid "Request Body"
 msgstr "Body Permintaan"
 
+msgid "Request the report"
+msgstr "Minta laporannya"
+
 msgid "requested changes"
 msgstr "meminta perubahan"
 
@@ -19250,6 +19319,9 @@ msgstr "Jalankan agen secara paralel, masing-masing di branch-nya sendiri. Tinja
 msgid "Run agents on a schedule or when something happens."
 msgstr "Jalankan agen sesuai jadwal atau saat sesuatu terjadi."
 
+msgid "Run agents on your computer, your server, or Paradev Cloud."
+msgstr "Jalankan agen di komputer Anda, server Anda, atau Paradev Cloud."
+
 msgid "Run agents side by side"
 msgstr "Jalankan agen berdampingan"
 
@@ -19415,6 +19487,9 @@ msgstr "Berjalan di dalam aplikasi Paradev di perangkat itu, jadi memperbaruinya
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Run mendarat di sebuah workspace. Review diff-nya, merge yang bagus."
+
+msgid "Runs on macOS. The Linux build is experimental, and Windows is planned."
+msgstr "Berjalan di macOS. Versi Linux masih eksperimental, dan versi Windows sedang direncanakan."
 
 msgid "Runs that found no host online"
 msgstr "Run yang tidak menemukan host online"
@@ -19978,6 +20053,9 @@ msgstr "Lihat apa yang bisa dilakukannya"
 msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
 msgstr "Lihat apa yang sedang kami bangun, apa yang akan datang, dan ke mana arah Paradev, dari workspace cloud dan otomatisasi hingga aplikasi seluler."
 
+msgid "See what you can automate"
+msgstr "Lihat apa yang bisa Anda otomatiskan"
+
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "Lihat apa yang sedang dikerjakan, dirilis, dan menghambat agen rekan tim Anda."
 
@@ -20122,6 +20200,9 @@ msgstr "Pilih direktori skrip terminal"
 
 msgid "Select text"
 msgstr "Pilih teks"
+
+msgid "Select the lines you want changed and write a comment. The agent gets it with the file name and the line range."
+msgstr "Pilih baris yang ingin Anda ubah dan tulis komentar. Agen menerimanya bersama nama file dan rentang baris."
 
 msgid "Select worktree location"
 msgstr "Pilih lokasi worktree"
@@ -20397,6 +20478,9 @@ msgstr "Siapkan host lewat SSH"
 msgid "Set up an automation"
 msgstr "Siapkan otomatisasi"
 
+msgid "Set up another machine over SSH and run agents on it. Your repositories and agent sign-ins are stored there."
+msgstr "Siapkan mesin lain melalui SSH dan jalankan agen di sana. Repositori dan login agen Anda disimpan di mesin itu."
+
 msgid "Set up cloud"
 msgstr "Siapkan cloud"
 
@@ -20601,6 +20685,9 @@ msgstr "Panduan singkat"
 
 msgid "Shortcut already in use"
 msgstr "Pintasan sudah dipakai"
+
+msgid "Should this be scoped to the window instead of global?"
+msgstr "Apakah ini sebaiknya dibatasi ke jendela, bukan global?"
 
 msgid "Show"
 msgstr "Tampilkan"
@@ -21520,8 +21607,14 @@ msgstr "Mulai lagi"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Mulai agen secara otomatis: dari error Sentry, isu Linear, pull request GitHub, atau jadwal yang diatur sendiri oleh agen."
 
+msgid "Start agents from Slack or on a schedule."
+msgstr "Jalankan agen dari Slack atau sesuai jadwal."
+
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Jalankan agen di workspace cloud yang tetap berjalan saat laptop Anda ditutup. Termasuk dalam semua paket berbayar."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Jalankan agen, jawab pertanyaannya, tinjau diff, dan merge pull request. Berjalan di iPhone, iPad, dan Android."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Mulai agen dari jadwal, peristiwa di alat Anda, atau webhook. Setiap run membuka workspace yang bisa Anda tinjau."
@@ -22809,6 +22902,9 @@ msgstr "Koneksi jaringan berubah"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Akun baru menjadi akun default. Login sebelumnya tetap tersedia."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Aplikasi desktop open source untuk menjalankan Claude Code, Codex, dan agen CLI lainnya secara paralel, masing-masing di Git worktree sendiri."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace open source untuk Claude Code, Codex, dan agen apa pun. Secara lokal atau di cloud."
@@ -24672,6 +24768,9 @@ msgstr "Gunakan Paradev di ponsel dengan Pro."
 msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
 msgstr "Gunakan paket agen dan kunci API yang sudah Anda punya. Penyedia menagih Anda secara langsung."
 
+msgid "Use the agents you already pay for."
+msgstr "Gunakan agen yang sudah Anda bayar."
+
 msgid "Use the best agent. Never get locked in."
 msgstr "Gunakan agen terbaik. Tanpa pernah terkunci."
 
@@ -25587,6 +25686,9 @@ msgstr "Worktree workspace tidak tersedia"
 msgid "Workspaces"
 msgstr "Workspace"
 
+msgid "Workspaces on all three show up in the same sidebar."
+msgstr "Workspace di ketiga tempat itu muncul di sidebar yang sama."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."
 
@@ -25858,6 +25960,9 @@ msgstr "Anda tidak dapat keluar dari organisasi sebagai satu-satunya pemilik"
 msgid "You changed the prompt, so it was not sent. Press send again."
 msgstr "Anda mengubah prompt, jadi prompt tidak dikirim. Tekan kirim lagi."
 
+msgid "You comment on the diff."
+msgstr "Anda mengomentari diff."
+
 msgid "You control the access"
 msgstr "Anda mengendalikan akses"
 
@@ -25887,6 +25992,9 @@ msgstr "Ada variabel environment yang belum disimpan. Yakin ingin menutup?"
 
 msgid "You install and connect once per account."
 msgstr "Anda menginstal dan menghubungkan sekali per akun."
+
+msgid "You merge the pull request."
+msgstr "Anda me-merge pull request."
 
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Anda harus menjadi bagian dari organisasi untuk menghubungkan akun."
@@ -26022,6 +26130,9 @@ msgstr "Ruang kerja cloud Anda menjalankan setiap agen dengan akun Anda. Akun ya
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Workspace cloud Anda tidak akan bisa lagi menjangkau host ini."
 
+msgid "Your computer"
+msgstr "Komputer Anda"
+
 msgid "Your download starts automatically."
 msgstr "Unduhan Anda dimulai secara otomatis."
 
@@ -26079,6 +26190,9 @@ msgstr "Akun milik Anda sendiri. Integrasi organisasi memungkinkan Paradev menja
 msgid "your own install"
 msgstr "pemasangan Anda sendiri"
 
+msgid "Your own server"
+msgstr "Server Anda sendiri"
+
 msgid "Your Paradev access"
 msgstr "Akses Paradev Anda"
 
@@ -26087,6 +26201,9 @@ msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk mel
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Sesi Paradev Anda di browser ini telah kedaluwarsa. Masuk lagi untuk melanjutkan."
+
+msgid "Your phone"
+msgstr "Ponsel Anda"
 
 msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
 msgstr "Paket Anda mengizinkan hingga {limit} anggota. Upgrade ke Team untuk menambah lebih banyak."
@@ -26108,6 +26225,9 @@ msgstr "Prompt Anda"
 
 msgid "Your rank"
 msgstr "Peringkat Anda"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Repositori Anda tetap di mesin Anda sendiri kecuali Anda memakai workspace cloud. Agen tetap mengirim apa yang mereka baca ke penyedia modelnya."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

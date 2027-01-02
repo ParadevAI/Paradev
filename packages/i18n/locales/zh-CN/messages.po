@@ -176,6 +176,7 @@ msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
 
 #. placeholder {0}: 4
+#. placeholder {0}: CHANGED_FILES.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {#个文件} other {#个文件}}"
 
@@ -2718,6 +2719,9 @@ msgstr "智能体"
 msgid "Agents and workspaces"
 msgstr "智能体和工作区"
 
+msgid "Agents can start other agents."
+msgstr "智能体可以启动其他智能体。"
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "智能体无法访问 {0} 的工具"
@@ -2980,6 +2984,9 @@ msgstr "全部更新"
 msgid "All workspaces"
 msgstr "全部工作区"
 
+msgid "All your agents and their changes in one window."
+msgstr "在一个窗口中查看所有智能体及其更改。"
+
 msgid "Allow"
 msgstr "允许"
 
@@ -3085,6 +3092,9 @@ msgstr "Anthropic API 密钥。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自动化只能使用你创建的云端工作区"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "当 GitHub、Slack、Linear 或 Sentry 中有事件发生，或到了你设定的时间，自动化就会启动一个智能体。每次运行都有一个工作区，你可以打开并继续工作。"
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "如果路径中的变量为空，此命令可能会误删文件夹。"
 
@@ -3097,6 +3107,9 @@ msgstr "环境的仓库无法更改。如需其他仓库，请创建新环境。
 msgid "An error occurred"
 msgstr "发生错误"
 
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "独立审计机构已完成我们的 SOC 2 Type II 审计。"
+
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "一个隔离的git worktree，智能体在其中运行，不会动到你的主检出。"
 
@@ -3105,6 +3118,9 @@ msgstr "OpenAI API 密钥。"
 
 msgid "An update is ready to install."
 msgstr "更新已准备好安装。"
+
+msgid "and any other CLI agent"
+msgstr "以及任何其他 CLI 智能体"
 
 msgid "Android app"
 msgstr "Android应用"
@@ -3555,6 +3571,9 @@ msgstr "让智能体从桌面应用中发布一个页面。"
 
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "关闭仍有进程在运行的终端、标签页或端口前先询问"
+
+msgid "Ask Claude Code or Codex to split a task. It starts a workspace for each part with the Paradev CLI or MCP server, then reads the results."
+msgstr "让 Claude Code 或 Codex 拆分一项任务。它会通过 Paradev CLI 或 MCP 服务器为每个部分启动一个工作区，然后读取结果。"
 
 msgid "Ask for approval"
 msgstr "请求批准"
@@ -7434,6 +7453,9 @@ msgstr "创建任务"
 msgid "Create team"
 msgstr "创建团队"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "在应用中创建 GitHub 拉取请求，跟进检查结果和审查评论，然后合并。归档工作区后，Paradev 会删除它的 worktree。"
+
 msgid "create the project"
 msgstr "创建项目"
 
@@ -8797,6 +8819,9 @@ msgstr "每条各占一个新标签页"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "每天早上8点，查看昨天失败的CI运行，诊断最常见的失败原因，并提一个修复PR。"
 
+msgid "Each row is one agent in its own workspace"
+msgstr "每一行是一个在自己工作区中运行的智能体"
+
 msgid "Each run makes its own"
 msgstr "每次运行都新建一个"
 
@@ -8820,6 +8845,9 @@ msgstr "每个界面都有各自的排版设置。更改会立即体现在实时
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每个工作区都有独立的云端机器，笔记本合上也能继续工作。可在桌面端或手机上查看进度。"
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "每个工作区都在自己的云端机器上运行，因此合上笔记本后，智能体仍会继续工作。支持 Claude Code、Codex 和 Antigravity。"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -10236,6 +10264,9 @@ msgstr "要检出到新worktree的文件夹，每行一个，相对于仓库根�
 msgid "FOLLOW ON X"
 msgstr "在X上关注"
 
+msgid "Follow one task from prompt to merge."
+msgstr "看一项任务如何从提示词走到合并。"
+
 msgid "FOLLOW US"
 msgstr "关注我们"
 
@@ -10707,6 +10738,9 @@ msgstr "GitHub 用户名..."
 
 msgid "GitHub username…"
 msgstr "GitHub用户名…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "你可以给智能体完全访问权限，也可以让它在操作前先询问。当它需要你回答时，它的工作区会标记为“需要处理”。你可以在应用中回答；使用付费套餐时，还可以用手机回答。"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "为 Claude Code、Codex 或任何 CLI 智能体分配独立的工作空间和分支，然后在一处审阅所有改动。"
@@ -11501,6 +11535,9 @@ msgstr "审查中"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "在{appName}桌面应用中打开“设置 → 远程访问”，开启“允许通过中继远程访问本设备”。"
 
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "在上方的第一个工作区中，Claude Code 正在把设置改成模态框。下面是这项更改被合并的过程。"
+
 msgid "in the last 30 days"
 msgstr "过去 30 天内"
 
@@ -11940,6 +11977,9 @@ msgstr "议题URL必须匹配{repoMismatch}。"
 msgid "Issue…"
 msgstr "议题…"
 
+msgid "It asks before it pushes."
+msgstr "它在推送前会先询问。"
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "它可以使用你的访问权限启动工作区和编码智能体，即使是群组中的其他人提出请求。"
 
@@ -11951,6 +11991,9 @@ msgstr "删除后无法恢复。"
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "将你的 \"{profileName}\" 配置文件中的 Cookie 复制到应用内浏览器中。之后智能体可以在你已登录的网站上执行操作。"
+
+msgid "It gets its own worktree."
+msgstr "它有自己的 worktree。"
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "该订阅已关联到你不是成员的组织。请让该组织的所有者邀请你。"
@@ -12531,8 +12574,10 @@ msgstr "Linear正在限制请求，请几分钟后重试。"
 msgid "Linear issues"
 msgstr "Linear议题"
 
+#. placeholder {0}: SELECTION.start
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
+#. placeholder {1}: SELECTION.end
 #. placeholder {1}: m.endLine
 #. placeholder {1}: metadata.endLine
 msgid "Lines {0}–{1}"
@@ -15533,6 +15578,9 @@ msgstr "提交一个拉取请求，将它添加到 Paradev 仓库。我们会审
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "创建拉取请求后即可查看评审状态、检查和评论。"
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "打开一个工作区，即可查看智能体的聊天或终端。代码差异也在同一个窗口中，旁边有提交、推送和创建拉取请求的按钮。"
+
 msgid "Open actions menu"
 msgstr "打开操作菜单"
 
@@ -15851,6 +15899,9 @@ msgstr "开源"
 
 msgid "Open source (MIT)"
 msgstr "开源 (MIT)"
+
+msgid "Open source and local by default."
+msgstr "开源，默认在本地运行。"
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "基于 MIT 许可证开源。用你自己的订阅和密钥使用任何智能体。"
@@ -16364,11 +16415,17 @@ msgstr "Paradev 只能在 Mac 上安装 {name}。请自行安装，然后点击�
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
+msgid "Paradev Cloud"
+msgstr "Paradev Cloud"
+
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
 msgstr "有了 Paradev Cloud，合上笔记本电脑后，你的编程智能体仍会继续工作。"
 
 msgid "Paradev cloud workspaces"
 msgstr "Paradev 云工作区"
+
+msgid "Paradev comes set up for {agentCount, plural, one {# agent} other {# agents}}, and you can add your own. They run on your subscriptions and API keys, so your provider bills you directly."
+msgstr "Paradev 已为 {agentCount, plural, other {# 种智能体}}做好配置，你也可以添加自己的智能体。它们使用你的订阅和 API 密钥运行，因此由提供商直接向你收费。"
 
 msgid "Paradev components"
 msgstr "Paradev 组件"
@@ -16387,6 +16444,9 @@ msgstr "Paradev CPU"
 
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · 最近5分钟"
+
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev 会为每项任务创建一个 Git worktree 和一个分支，因此十个智能体可以同时运行，而不会覆盖彼此的文件。如果其中两个修改了相同的行，你在合并时解决冲突。"
 
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev 会删除已保存的登录信息。所有机器和云端工作区中的智能体都将停止使用它。账户本身不受影响。"
@@ -16415,8 +16475,8 @@ msgstr "当你选中某个远程工作区时，Paradev 会转发它打开的端�
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev提供免费方案。源码在GitHub上以MIT许可证开源，你可以查阅、修改并自行部署。"
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev提供免费方案。源码在GitHub上以MIT许可证开源，你可以查阅、修改并fork。"
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev遇到意外错误。重新加载以重试。"
@@ -16450,6 +16510,9 @@ msgstr "Paradev的设计就是配合你现有的工具。我们原生支持深�
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev 采用 MIT 许可，不会把你锁定。你可以在 GitHub 上阅读或修改代码。"
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev 采用 MIT 许可证。你可以阅读代码，也可以 fork 它。"
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev 是开源的。每个拉取请求、评审和 bug 都在 GitHub 上公开。"
@@ -17698,6 +17761,9 @@ msgstr "Radix Tooltip文档"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "已运行 <0>bun test settings</0> · 14 个通过 · 1 个失败"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "已运行 <0>bun test settings</0> · 15 个通过"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "已运行自动化"
@@ -18645,6 +18711,9 @@ msgstr "请求"
 msgid "Request Body"
 msgstr "请求体"
 
+msgid "Request the report"
+msgstr "索取报告"
+
 msgid "requested changes"
 msgstr "请求了更改"
 
@@ -19250,6 +19319,9 @@ msgstr "并行运行智能体，每个都在自己的分支上工作。用内置
 msgid "Run agents on a schedule or when something happens."
 msgstr "按计划或在发生某件事时运行智能体。"
 
+msgid "Run agents on your computer, your server, or Paradev Cloud."
+msgstr "在你的电脑、服务器或 Paradev Cloud 上运行智能体。"
+
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
 
@@ -19415,6 +19487,9 @@ msgstr "运行在该设备的 Paradev 应用内，因此更新它意味着更新
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "运行结果会落在一个工作区里。审查差异，把合适的合并进去。"
+
+msgid "Runs on macOS. The Linux build is experimental, and Windows is planned."
+msgstr "在 macOS 上运行。Linux 版本为实验性版本，Windows 版本在计划中。"
 
 msgid "Runs that found no host online"
 msgstr "未找到在线主机的运行"
@@ -19978,6 +20053,9 @@ msgstr "看看它能做什么"
 msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
 msgstr "了解我们正在构建什么、接下来会做什么，以及 Paradev 的发展方向，从云工作区、自动化到移动应用。"
 
+msgid "See what you can automate"
+msgstr "看看可以自动化什么"
+
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "查看队友的智能体正在做什么、交付了什么，以及卡在哪里。"
 
@@ -20122,6 +20200,9 @@ msgstr "选择终端脚本目录"
 
 msgid "Select text"
 msgstr "选择文本"
+
+msgid "Select the lines you want changed and write a comment. The agent gets it with the file name and the line range."
+msgstr "选中想要修改的行并写下评论。智能体会收到这条评论，以及文件名和行范围。"
 
 msgid "Select worktree location"
 msgstr "选择worktree位置"
@@ -20397,6 +20478,9 @@ msgstr "通过 SSH 设置主机"
 msgid "Set up an automation"
 msgstr "设置自动化"
 
+msgid "Set up another machine over SSH and run agents on it. Your repositories and agent sign-ins are stored there."
+msgstr "通过 SSH 设置另一台机器，并在上面运行智能体。你的仓库和智能体登录信息都保存在那台机器上。"
+
 msgid "Set up cloud"
 msgstr "设置云"
 
@@ -20601,6 +20685,9 @@ msgstr "简短演示"
 
 msgid "Shortcut already in use"
 msgstr "快捷键已被使用"
+
+msgid "Should this be scoped to the window instead of global?"
+msgstr "这个是不是应该限定在窗口范围，而不是全局？"
 
 msgid "Show"
 msgstr "显示"
@@ -21520,8 +21607,14 @@ msgstr "重新开始"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉取请求触发，或按智能体自己设定的计划运行。"
 
+msgid "Start agents from Slack or on a schedule."
+msgstr "从 Slack 或按计划启动智能体。"
+
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续运行。包含在所有付费套餐中。"
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "启动智能体、回答它们的问题、审查差异并合并拉取请求。可在 iPhone、iPad 和 Android 上使用。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"
@@ -22809,6 +22902,9 @@ msgstr "网络连接已变更"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "新账户将成为默认账户。之前的登录仍可使用。"
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "开源桌面应用，可并行运行 Claude Code、Codex 和任何其他 CLI 智能体，每个智能体都在自己的 Git worktree 中工作。"
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "开源工作区，容纳Claude Code、Codex和任何智能体。本地或云端皆可运行。"
@@ -24672,6 +24768,9 @@ msgstr "通过 Pro 在手机上使用 Paradev。"
 msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
 msgstr "使用你已有的智能体套餐和 API 密钥。由提供商直接向你收费。"
 
+msgid "Use the agents you already pay for."
+msgstr "使用你已经付费的智能体。"
+
 msgid "Use the best agent. Never get locked in."
 msgstr "用最好的智能体，永不被锁定。"
 
@@ -25587,6 +25686,9 @@ msgstr "工作区worktree不可用"
 msgid "Workspaces"
 msgstr "工作区"
 
+msgid "Workspaces on all three show up in the same sidebar."
+msgstr "这三处的工作区都显示在同一个侧边栏中。"
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "从此环境启动的工作区将不再收到它。"
 
@@ -25858,6 +25960,9 @@ msgstr "你是唯一的所有者，无法退出组织"
 msgid "You changed the prompt, so it was not sent. Press send again."
 msgstr "你更改了提示词，因此未发送。请再次点击发送。"
 
+msgid "You comment on the diff."
+msgstr "你在差异上写评论。"
+
 msgid "You control the access"
 msgstr "访问权限由你掌控"
 
@@ -25887,6 +25992,9 @@ msgstr "你有未保存的环境变量。确定要关闭吗？"
 
 msgid "You install and connect once per account."
 msgstr "每个账号只需安装和连接一次。"
+
+msgid "You merge the pull request."
+msgstr "你合并拉取请求。"
 
 msgid "You need to be part of an organization to connect accounts."
 msgstr "您需要加入一个组织才能连接账户。"
@@ -26022,6 +26130,9 @@ msgstr "你的云工作区使用你的账号运行每个智能体。在桌面应
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的云端工作区将无法再访问此主机。"
 
+msgid "Your computer"
+msgstr "你的电脑"
+
 msgid "Your download starts automatically."
 msgstr "下载会自动开始。"
 
@@ -26079,6 +26190,9 @@ msgstr "你自己的账户。组织的集成让 Paradev 访问其工具；连接
 msgid "your own install"
 msgstr "你自己安装的版本"
 
+msgid "Your own server"
+msgstr "你自己的服务器"
+
 msgid "Your Paradev access"
 msgstr "你的 Paradev 访问权限"
 
@@ -26087,6 +26201,9 @@ msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续。"
+
+msgid "Your phone"
+msgstr "你的手机"
 
 msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
 msgstr "你的套餐最多允许 {limit} 名成员。升级到 Team 以添加更多成员。"
@@ -26108,6 +26225,9 @@ msgstr "你的提示词"
 
 msgid "Your rank"
 msgstr "你的排名"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "除非你使用云端工作区，否则仓库会保留在你自己的机器上。智能体仍会把读取的内容发送给其模型提供商。"
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

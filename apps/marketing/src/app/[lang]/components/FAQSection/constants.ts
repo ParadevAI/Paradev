@@ -74,7 +74,7 @@ export const FAQ_ITEMS: FAQItem[] = [
 		}),
 		answer: msg({
 			message:
-				"Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it.",
+				"Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it.",
 		}),
 	},
 	{

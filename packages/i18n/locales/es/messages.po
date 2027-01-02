@@ -176,6 +176,7 @@ msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# archivo modificado} other {# archivos modificados}}"
 
 #. placeholder {0}: 4
+#. placeholder {0}: CHANGED_FILES.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# archivo} other {# archivos}}"
 
@@ -2718,6 +2719,9 @@ msgstr "Agentes"
 msgid "Agents and workspaces"
 msgstr "Agentes y espacios de trabajo"
 
+msgid "Agents can start other agents."
+msgstr "Los agentes pueden iniciar otros agentes."
+
 #. placeholder {0}: displayName(name)
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Los agentes no pueden acceder a las herramientas de {0}"
@@ -2980,6 +2984,9 @@ msgstr "Todas las actualizaciones"
 msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
+msgid "All your agents and their changes in one window."
+msgstr "Todos tus agentes y sus cambios en una sola ventana."
+
 msgid "Allow"
 msgstr "Permitir"
 
@@ -3085,6 +3092,9 @@ msgstr "Una clave de API de Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Una automatización solo puede usar un espacio de trabajo en la nube que hayas creado tú"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Una automatización inicia un agente cuando ocurre algo en GitHub, Slack, Linear o Sentry, o a la hora que tú fijes. Cada ejecución tiene un espacio de trabajo que puedes abrir para continuar."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Si una variable de la ruta está vacía, este comando podría eliminar la carpeta equivocada."
 
@@ -3097,6 +3107,9 @@ msgstr "Los repositorios de un entorno no se pueden cambiar. Crea un entorno nue
 msgid "An error occurred"
 msgstr "Se produjo un error"
 
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Un auditor independiente completó nuestra auditoría SOC 2 Type II."
+
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Un worktree de git aislado donde un agente trabaja sin tocar tu checkout principal."
 
@@ -3105,6 +3118,9 @@ msgstr "Una clave de API de OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Hay una actualización lista para instalar."
+
+msgid "and any other CLI agent"
+msgstr "y cualquier otro agente de CLI"
 
 msgid "Android app"
 msgstr "App para Android"
@@ -3555,6 +3571,9 @@ msgstr "Pide a un agente que publique una desde la aplicación de escritorio."
 
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Preguntar antes de cerrar un terminal, una pestaña o un puerto que todavía tiene un proceso en ejecución"
+
+msgid "Ask Claude Code or Codex to split a task. It starts a workspace for each part with the Paradev CLI or MCP server, then reads the results."
+msgstr "Pide a Claude Code o a Codex que divida una tarea. El agente inicia un espacio de trabajo para cada parte con la CLI o el servidor MCP de Paradev y después lee los resultados."
 
 msgid "Ask for approval"
 msgstr "Pedir aprobación"
@@ -7434,6 +7453,9 @@ msgstr "Crear tarea"
 msgid "Create team"
 msgstr "Crear un equipo"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Crea la pull request de GitHub en la aplicación, sigue ahí sus comprobaciones y comentarios de revisión, y fusiónala. Después de archivar el espacio de trabajo, Paradev elimina su worktree."
+
 msgid "create the project"
 msgstr "crear el proyecto"
 
@@ -8797,6 +8819,9 @@ msgstr "Cada uno en su propia pestaña"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Cada mañana a las 8:00, revisa las ejecuciones de CI fallidas de ayer, diagnostica el fallo más habitual y abre un PR con la corrección."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Cada fila es un agente en su propio espacio de trabajo"
+
 msgid "Each run makes its own"
 msgstr "Cada ejecución crea el suyo"
 
@@ -8820,6 +8845,9 @@ msgstr "Cada superficie tiene su propia tipografía. Los cambios se ven al insta
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Cada espacio de trabajo tiene su propia máquina en la nube y sigue trabajando con el portátil cerrado. Revísalo desde el escritorio o el teléfono."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Cada espacio de trabajo se ejecuta en su propia máquina en la nube, así que los agentes siguen trabajando cuando cierras el portátil. Compatible con Claude Code, Codex y Antigravity."
 
 msgid "Early 2024"
 msgstr "Principios de 2024"
@@ -10236,6 +10264,9 @@ msgstr "Carpetas que se extraen en los worktrees nuevos, una por línea, relativ
 msgid "FOLLOW ON X"
 msgstr "SEGUIR EN X"
 
+msgid "Follow one task from prompt to merge."
+msgstr "Sigue una tarea desde el prompt hasta la fusión."
+
 msgid "FOLLOW US"
 msgstr "SÍGUENOS"
 
@@ -10707,6 +10738,9 @@ msgstr "Nombre de usuario de GitHub..."
 
 msgid "GitHub username…"
 msgstr "Nombre de usuario de GitHub…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Da acceso total a un agente o haz que pregunte antes de actuar. Cuando necesita una respuesta, su espacio de trabajo se marca como «Necesita atención». Responde en la aplicación o, con un plan de pago, desde el teléfono."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Da a Claude Code, Codex o cualquier agente CLI su propio workspace y rama, y revisa cada cambio en un solo lugar."
@@ -11501,6 +11535,9 @@ msgstr "En revisión"
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "En la app de escritorio de {appName}, abre Configuración → Acceso remoto y activa “Permitir el acceso remoto a este dispositivo a través del relay”."
 
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "En el primer espacio de trabajo de arriba, Claude Code está pasando Ajustes a un modal. Así es como se fusiona ese cambio."
+
 msgid "in the last 30 days"
 msgstr "en los últimos 30 días"
 
@@ -11940,6 +11977,9 @@ msgstr "La URL del issue debe coincidir con {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "El agente pregunta antes de hacer push."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Puede iniciar espacios de trabajo y agentes de programación con tu acceso, también cuando otra persona se lo pide en un grupo."
 
@@ -11951,6 +11991,9 @@ msgstr "No se podrá recuperar."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Copia las cookies de tu perfil \"{profileName}\" al navegador de la app. Así los agentes pueden actuar en los sitios donde tienes la sesión iniciada."
+
+msgid "It gets its own worktree."
+msgstr "La tarea tiene su propio worktree."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Ya está vinculada a una organización de la que no eres miembro. Pide a su propietario que te invite."
@@ -12531,8 +12574,10 @@ msgstr "Linear está limitando las solicitudes. Inténtalo de nuevo en unos minu
 msgid "Linear issues"
 msgstr "Issues de Linear"
 
+#. placeholder {0}: SELECTION.start
 #. placeholder {0}: m.startLine
 #. placeholder {0}: metadata.startLine
+#. placeholder {1}: SELECTION.end
 #. placeholder {1}: m.endLine
 #. placeholder {1}: metadata.endLine
 msgid "Lines {0}–{1}"
@@ -15533,6 +15578,9 @@ msgstr "Abre un pull request que lo añada al repositorio de Paradev. Lo revisam
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Abre una pull request para ver el estado de la revisión, las comprobaciones y los comentarios."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Abre un espacio de trabajo para leer el chat o la terminal del agente. Su diff está en la misma ventana, con botones para hacer commit, hacer push o crear una pull request."
+
 msgid "Open actions menu"
 msgstr "Abrir el menú de acciones"
 
@@ -15851,6 +15899,9 @@ msgstr "Código abierto"
 
 msgid "Open source (MIT)"
 msgstr "Código abierto (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Código abierto y local por defecto."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Código abierto con licencia MIT. Usa cualquier agente con tus propias suscripciones y claves."
@@ -16364,11 +16415,17 @@ msgstr "Paradev solo puede instalar {name} en un Mac. Instálalo tú mismo y lue
 msgid "Paradev CLI"
 msgstr "CLI de Paradev"
 
+msgid "Paradev Cloud"
+msgstr "Paradev Cloud"
+
 msgid "Paradev Cloud keeps your coding agents working after you close your laptop."
 msgstr "Con Paradev Cloud, tus agentes de código siguen trabajando aunque cierres el portátil."
 
 msgid "Paradev cloud workspaces"
 msgstr "Espacios de trabajo en la nube de Paradev"
+
+msgid "Paradev comes set up for {agentCount, plural, one {# agent} other {# agents}}, and you can add your own. They run on your subscriptions and API keys, so your provider bills you directly."
+msgstr "Paradev viene configurado para {agentCount, plural, one {# agente} other {# agentes}}, y puedes añadir los tuyos. Usan tus suscripciones y claves de API, así que tu proveedor te factura directamente."
 
 msgid "Paradev components"
 msgstr "Componentes de Paradev"
@@ -16387,6 +16444,9 @@ msgstr "CPU de Paradev"
 
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU de Paradev · últimos 5 min"
+
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev crea un worktree de Git y una rama para cada tarea, así que diez agentes pueden trabajar a la vez sin sobrescribir los archivos de los demás. Si dos de ellos cambian las mismas líneas, resuelves el conflicto al fusionar."
 
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev elimina el inicio de sesión guardado. Los agentes de todos los equipos y de los espacios de trabajo en la nube dejan de usarlo. La cuenta en sí no se ve afectada."
@@ -16415,8 +16475,8 @@ msgstr "Paradev reenvía los puertos que abre un espacio de trabajo remoto mient
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev tiene un plan gratuito. El código fuente está en GitHub bajo la licencia MIT, así que puedes inspeccionarlo, modificarlo y alojarlo tú mismo."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev tiene un plan gratuito. El código fuente está en GitHub bajo la licencia MIT, así que puedes inspeccionarlo, modificarlo y hacer un fork."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev ha encontrado un error inesperado. Recargar para volver a intentarlo."
@@ -16450,6 +16510,9 @@ msgstr "Paradev está pensado para funcionar con tu herramienta actual: admitimo
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev tiene licencia MIT, así que nunca quedas atado. Lee o cambia el código en GitHub."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev tiene licencia MIT. Lee el código o haz un fork."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev es de código abierto. Cada pull request, revisión y bug es público en GitHub."
@@ -17698,6 +17761,9 @@ msgstr "Documentación de Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Se ejecutó <0>bun test settings</0> · 14 superadas · 1 fallida"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "Se ejecutó <0>bun test settings</0> · 15 superadas"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Automatización ejecutada"
@@ -18645,6 +18711,9 @@ msgstr "Solicitar"
 msgid "Request Body"
 msgstr "Cuerpo de la solicitud"
 
+msgid "Request the report"
+msgstr "Solicitar el informe"
+
 msgid "requested changes"
 msgstr "solicitó cambios"
 
@@ -19250,6 +19319,9 @@ msgstr "Ejecuta agentes en paralelo, cada uno en su propia rama. Revisa su traba
 msgid "Run agents on a schedule or when something happens."
 msgstr "Ejecuta agentes según un horario o cuando pasa algo."
 
+msgid "Run agents on your computer, your server, or Paradev Cloud."
+msgstr "Ejecuta agentes en tu ordenador, en tu servidor o en Paradev Cloud."
+
 msgid "Run agents side by side"
 msgstr "Ejecuta agentes en paralelo"
 
@@ -19415,6 +19487,9 @@ msgstr "Se ejecuta dentro de la app de Paradev en ese dispositivo, así que actu
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Las ejecuciones llegan a un espacio de trabajo. Revisa el diff y fusiona lo que esté bien."
+
+msgid "Runs on macOS. The Linux build is experimental, and Windows is planned."
+msgstr "Funciona en macOS. La versión para Linux es experimental y la de Windows está prevista."
 
 msgid "Runs that found no host online"
 msgstr "Ejecuciones que no encontraron un host en línea"
@@ -19978,6 +20053,9 @@ msgstr "Mira lo que puede hacer"
 msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
 msgstr "Mira qué estamos construyendo, qué viene después y hacia dónde va Paradev, de los espacios de trabajo en la nube y las automatizaciones a las apps móviles."
 
+msgid "See what you can automate"
+msgstr "Mira qué puedes automatizar"
+
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "Mira en qué trabajan los agentes de tus compañeros, qué están entregando y dónde están bloqueados."
 
@@ -20122,6 +20200,9 @@ msgstr "Seleccionar el directorio del script de terminal"
 
 msgid "Select text"
 msgstr "Seleccionar texto"
+
+msgid "Select the lines you want changed and write a comment. The agent gets it with the file name and the line range."
+msgstr "Selecciona las líneas que quieres cambiar y escribe un comentario. El agente lo recibe con el nombre del archivo y el rango de líneas."
 
 msgid "Select worktree location"
 msgstr "Seleccionar la ubicación del worktree"
@@ -20397,6 +20478,9 @@ msgstr "Configurar un host por SSH"
 msgid "Set up an automation"
 msgstr "Configura una automatización"
 
+msgid "Set up another machine over SSH and run agents on it. Your repositories and agent sign-ins are stored there."
+msgstr "Configura otra máquina por SSH y ejecuta agentes en ella. Tus repositorios y los inicios de sesión de tus agentes se guardan ahí."
+
 msgid "Set up cloud"
 msgstr "Configura la nube"
 
@@ -20601,6 +20685,9 @@ msgstr "Tutoriales breves"
 
 msgid "Shortcut already in use"
 msgstr "El atajo ya está en uso"
+
+msgid "Should this be scoped to the window instead of global?"
+msgstr "¿No debería limitarse esto a la ventana en lugar de ser global?"
 
 msgid "Show"
 msgstr "Mostrar"
@@ -21520,8 +21607,14 @@ msgstr "Empezar de nuevo"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Inicia agentes automáticamente: a partir de un error de Sentry, una incidencia de Linear, una pull request de GitHub o una programación que el propio agente establece."
 
+msgid "Start agents from Slack or on a schedule."
+msgstr "Inicia agentes desde Slack o de forma programada."
+
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Inicia agentes en espacios de trabajo en la nube que siguen funcionando con el portátil cerrado. Incluido en todos los planes de pago."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Inicia agentes, responde a sus preguntas, revisa diffs y fusiona pull requests. Funciona en iPhone, iPad y Android."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Inicia un agente según un horario, un evento en tus herramientas o un webhook. Cada ejecución abre un espacio de trabajo que puedes revisar."
@@ -22809,6 +22902,9 @@ msgstr "Cambió la conexión de red"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "La nueva cuenta será la predeterminada. Tu inicio de sesión anterior seguirá disponible."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "La aplicación de escritorio de código abierto para ejecutar en paralelo Claude Code, Codex y cualquier otro agente de CLI, cada uno en su propio worktree de Git."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "El espacio de trabajo de código abierto para Claude Code, Codex y cualquier agente. En local o en la nube."
@@ -24672,6 +24768,9 @@ msgstr "Usa Paradev en tu teléfono con Pro."
 msgid "Use the agent plans and API keys you already have. Your provider bills you directly."
 msgstr "Usa los planes de agentes y las claves de API que ya tienes. Tu proveedor te factura directamente."
 
+msgid "Use the agents you already pay for."
+msgstr "Usa los agentes que ya pagas."
+
 msgid "Use the best agent. Never get locked in."
 msgstr "Usa el mejor agente. Sin quedar atado a ninguno."
 
@@ -25587,6 +25686,9 @@ msgstr "El worktree del espacio de trabajo no está disponible"
 msgid "Workspaces"
 msgstr "Espacios de trabajo"
 
+msgid "Workspaces on all three show up in the same sidebar."
+msgstr "Los espacios de trabajo de los tres aparecen en la misma barra lateral."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Los espacios de trabajo iniciados desde este entorno dejarán de recibirla."
 
@@ -25858,6 +25960,9 @@ msgstr "No puedes salir de la organización siendo el único propietario"
 msgid "You changed the prompt, so it was not sent. Press send again."
 msgstr "Cambiaste el prompt, así que no se envió. Pulsa enviar de nuevo."
 
+msgid "You comment on the diff."
+msgstr "Comentas el diff."
+
 msgid "You control the access"
 msgstr "Tú controlas el acceso"
 
@@ -25887,6 +25992,9 @@ msgstr "Tienes variables de entorno sin guardar. ¿Seguro que quieres cerrar?"
 
 msgid "You install and connect once per account."
 msgstr "Instalas y conectas una vez por cuenta."
+
+msgid "You merge the pull request."
+msgstr "Fusionas la pull request."
 
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Necesitas formar parte de una organización para conectar cuentas."
@@ -26022,6 +26130,9 @@ msgstr "Tus espacios de trabajo en la nube ejecutan cada agente con tu cuenta. U
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Tus espacios de trabajo en la nube ya no podrán acceder a este host."
 
+msgid "Your computer"
+msgstr "Tu ordenador"
+
 msgid "Your download starts automatically."
 msgstr "Tu descarga empieza automáticamente."
 
@@ -26079,6 +26190,9 @@ msgstr "Tus propias cuentas. Las integraciones de tu organización permiten a Pa
 msgid "your own install"
 msgstr "tu propia instalación"
 
+msgid "Your own server"
+msgstr "Tu propio servidor"
+
 msgid "Your Paradev access"
 msgstr "Tu acceso a Paradev"
 
@@ -26087,6 +26201,9 @@ msgstr "Tu sesión de Paradev en este navegador ha caducado. Vuelve a iniciar se
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "Tu sesión de Paradev en este navegador ha caducado. Vuelve a iniciar sesión para continuar."
+
+msgid "Your phone"
+msgstr "Tu teléfono"
 
 msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
 msgstr "Tu plan permite hasta {limit} miembros. Mejora a Team para añadir más."
@@ -26108,6 +26225,9 @@ msgstr "Tu prompt"
 
 msgid "Your rank"
 msgstr "Tu puesto"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Tus repositorios se quedan en tus propias máquinas, salvo que uses un espacio de trabajo en la nube. Los agentes siguen enviando lo que leen a su proveedor de modelos."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."
