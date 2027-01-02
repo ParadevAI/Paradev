@@ -115,7 +115,7 @@ export function useOpenChatLink({
 					}
 					const action = chosen ?? filePolicy.getAction(event);
 					if (action === null) {
-						showHint(event.clientX, event.clientY);
+						if (!isPlain) showHint(event.clientX, event.clientY);
 						return;
 					}
 					runFileLinkAction(

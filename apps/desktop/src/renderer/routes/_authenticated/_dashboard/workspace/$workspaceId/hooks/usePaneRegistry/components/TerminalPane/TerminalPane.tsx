@@ -353,9 +353,9 @@ export function TerminalPane({
 						return;
 					}
 
-					const action = filePolicy.getAction(event);
+					const { tier, action } = filePolicy.resolve(event);
 					if (action === null) {
-						showHint(event.clientX, event.clientY);
+						if (tier !== "plain") showHint(event.clientX, event.clientY);
 						return;
 					}
 					event.preventDefault();
