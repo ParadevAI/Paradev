@@ -282,6 +282,14 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 ## Available Tools
 
+### Long Results
+
+A tool result holds at most 100,000 bytes, because chat apps cut or drop larger ones. Most lists are shorter than that and come back whole.
+
+- **Lists** take `limit` and `offset`. A list returns 200 rows by default, or the lower default that its `limit` names, and fewer when the rows are large. When rows are left out, the result is `{ total, note, result }` instead of the plain list, and `note` gives the next `offset`.
+- **`pages_list` and `sessions_read`** use a cursor. Pass `nextCursor` back as `cursor`, or `nextBefore` back as `before`.
+- **`agents_read` and `terminals_read`** return the newest lines. Pass `offset` for the lines before them.
+
 ### Tasks
 
 | Tool | Description |
@@ -297,7 +305,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 | Tool | Description |
 |------|-------------|
-| `workspaces_list` | List the cloud workspaces you created (`scope: "all"` for every one you can see), or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag`; `archived` lists archived ones instead. Returns the 50 most recently active, or fewer with `limit`; pass `offset` for the next ones. When rows are left out, the result is `{ total, note, result }` instead of the array of rows |
+| `workspaces_list` | List the cloud workspaces you created (`scope: "all"` for every one you can see), or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag`; `archived` lists archived ones instead. Returns 50 by default, the most recently active first |
 | `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
 | `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
 | `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
@@ -308,7 +316,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 | `workspaces_restart` | Restart a cloud workspace's terminals and agents |
 | `workspaces_open` | Resolve a workspace's desktop deep link |
 | `workspaces_activity` | Show a cloud workspace's timeline |
-| `workspaces_pull_requests` | List the pull requests of cloud workspaces |
+| `workspaces_pull_requests` | List the pull requests of cloud workspaces; pass `id` for one workspace to also get each check |
 | `workspaces_description_set` | Set a cloud workspace's markdown description |
 | `workspaces_share_list` | Show who a cloud workspace is shared with |
 | `workspaces_share_add` | Share a cloud workspace with members or teams |
@@ -318,7 +326,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 | Tool | Description |
 |------|-------------|
-| `agents_list` | List agents configured on a host |
+| `agents_list` | List agents configured on a host (pass `hostId` from `hosts_list` when you have several machines) |
 | `agents_create` | Create (launch) an agent session with optional per-launch model and effort overrides |
 | `agents_read` | Read an agent's own transcript, beyond its terminal screen |
 | `agents_wait` | Wait until an agent is settled, idle, blocked or working |
@@ -388,7 +396,7 @@ publishing updates. Otherwise each publish creates a separate page.
 
 | Tool | Description |
 |------|-------------|
-| `projects_list` | List projects (checked-out repos) on a host (get the hostId from `hosts_list`) |
+| `projects_list` | List projects (checked-out repos) on a host (pass `hostId` from `hosts_list` when you have several machines) |
 | `projects_create` | Create a project on a host by cloning a git remote or importing an existing repo |
 
 ### Hosts
