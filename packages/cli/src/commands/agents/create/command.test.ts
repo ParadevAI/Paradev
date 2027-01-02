@@ -171,6 +171,23 @@ describe("agents create", () => {
 		expect(runInput?.surface).toBe("chat");
 	});
 
+	test("opens a terminal when asked, whatever the chat setting", async () => {
+		experimentalChat = true;
+
+		await invoke(undefined, {
+			prompt: "Review this diff",
+			surface: "terminal",
+		});
+
+		expect(runInput?.surface).toBe("terminal");
+	});
+
+	test("asks for a chat when asked, whatever the chat setting", async () => {
+		await invoke(undefined, { prompt: "Review this diff", surface: "chat" });
+
+		expect(runInput?.surface).toBe("chat");
+	});
+
 	test("rejects combining resume and fork", async () => {
 		await expect(
 			invoke(undefined, {
