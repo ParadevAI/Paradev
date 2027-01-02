@@ -130,7 +130,7 @@
 		"@vitejs/plugin-react": "6.2.1",
 		"react": "19.3.0",
 		"react-dom": "19.3.0",
-		"shadcn": "4.16.2",
+		"shadcn": "4.24.1",
 		"storybook": "11.0.1",
 		"tailwindcss": "4.2.2",
 		"typescript": "7.0.2",
