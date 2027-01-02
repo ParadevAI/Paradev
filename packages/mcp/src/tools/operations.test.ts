@@ -160,8 +160,11 @@ function nextPage({ note, nextCursor, nextBefore }: Page) {
 test.each([
 	["environments_repos", {}, ROW_COUNT],
 	["automations_trigger_options", {}, 2 * ROW_COUNT],
+	["tasks_list", { limit: 20 }, ROW_COUNT],
 	["tasks_list", { limit: 500 }, ROW_COUNT],
-	["automations_logs", { limit: 100 }, 100],
+	["automations_logs", {}, 100],
+	["environments_builds", {}, 100],
+	["organization_members_list", { limit: 20 }, 100],
 	["pages_list", { limit: 200 }, ROW_COUNT],
 	["sessions_read", {}, ROW_COUNT],
 	["agents_read", {}, ROW_COUNT],

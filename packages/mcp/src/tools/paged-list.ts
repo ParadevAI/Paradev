@@ -9,12 +9,9 @@ export function pagedList(
 	pageSize = DEFAULT_PAGE_SIZE,
 ): AnyOperation {
 	const own = operation.input.shape;
-	const howToGetTheRest = own.limit
-		? "A page holds fewer rows than `limit` when they are large; `note` then says how to get the next ones."
-		: "When rows are left out, `note` says how to get them.";
 	return {
 		...operation,
-		description: `${operation.description} ${howToGetTheRest}`,
+		description: `${operation.description} When rows are left out, \`note\` says how to get them.`,
 		input: operation.input.safeExtend({
 			limit:
 				own.limit ??
@@ -56,14 +53,17 @@ export function pagedList(
 				),
 			);
 			const start = own.offset ? 0 : offset;
+			const left = Math.max(0, length - start);
+			const stoppedAtOwnLimit = own.limit && left >= limit;
 			const page = (count: number) => {
-				if (count === length) return output;
+				if (count === length && !stoppedAtOwnLimit) return output;
 				const end = start + count;
 				return {
 					...(!own.limit && { total: length }),
 					note: [
 						own.limit ? `${count} rows.` : `${count} of ${length} rows.`,
-						end < length && `Pass offset ${offset + count} for the next ones.`,
+						(end < length || stoppedAtOwnLimit) &&
+							`Pass offset ${offset + count} for the next ones.`,
 						ownNote,
 					]
 						.filter(Boolean)
@@ -76,8 +76,7 @@ export function pagedList(
 					),
 				};
 			};
-			const left = Math.max(0, length - start);
-			return page(mostThatFits(Math.min(limit ?? left, left), page));
+			return page(mostThatFits(Math.min(limit, left), page));
 		},
 	};
 }

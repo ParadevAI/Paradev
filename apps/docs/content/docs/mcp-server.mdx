@@ -286,7 +286,7 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 A tool result holds at most 100,000 bytes, because chat apps cut or drop larger ones. Most lists are shorter than that and come back whole.
 
-- **Lists** take `limit` and `offset`. A list returns 200 rows by default, or the lower default that its `limit` names, and fewer when the rows are large. When rows are left out, `note` gives the next `offset`, and a plain list becomes `{ total, note, result }`.
+- **Lists** take `limit` and `offset`. A list returns 200 rows by default, or the lower default that its `limit` names, and fewer when the rows are large. When rows are left out, `note` gives the next `offset`, and a plain list becomes `{ note, result }`, with `total` when the tool knows it.
 - **`pages_list` and `sessions_read`** use a cursor. Pass `nextCursor` back as `cursor`, or `nextBefore` back as `before`.
 - **`agents_read` and `terminals_read`** return the newest lines. Pass `offset` for the lines before them.
 
