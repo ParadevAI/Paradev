@@ -33,6 +33,10 @@ import { assertMayBoot } from "../cloud-workspace/meter";
 import { startCloudWorkspace } from "../cloud-workspace/start";
 import { failCloudWorkspace } from "../cloud-workspace/transition";
 import { wakeCloudWorkspace } from "../cloud-workspace/wake";
+import {
+	hasRepeatedWakeFailures,
+	WakeReadinessError,
+} from "../cloud-workspace/wake-readiness";
 import type { DispatchableAutomation } from "./dispatch";
 import { launchAgentSession } from "./hostSession";
 import {
@@ -87,7 +91,11 @@ export async function runInCloud(
 	args: RunInCloudArgs,
 ): Promise<AgentRunResult | null> {
 	// The deadline bounds getting ready; sending the agent or starting the box is never cut off.
-	const launch = await withDeadline(prepareLaunch(args));
+	const launch = await withDeadline(
+		prepareLaunch(args),
+		CLOUD_DISPATCH_DEADLINE_MS,
+		args.automation.cloudWorkspaceId,
+	);
 	const { automation, prompt, placed, runId } = args;
 
 	const chat = await acpChatEnabled(automation.ownerUserId);
@@ -190,25 +198,28 @@ export function sandboxAnswer<T>(call: Promise<T>): Promise<T> {
 	});
 }
 
-export function withDeadline<T>(
+export async function withDeadline<T>(
 	work: Promise<T>,
 	deadlineMs = CLOUD_DISPATCH_DEADLINE_MS,
+	workspaceId?: string | null,
 ): Promise<T> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const deadline = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() =>
-				reject(
-					new RunFailure(
-						`the cloud workspace should have started but did not answer within ${deadlineMs / 1000} seconds`,
-						"cloud_not_ready",
-						true,
-					),
-				),
-			deadlineMs,
-		);
+	const elapsed = Symbol("deadline");
+	const deadline = new Promise<typeof elapsed>((resolve) => {
+		timer = setTimeout(() => resolve(elapsed), deadlineMs);
 	});
-	return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+	const result = await Promise.race([work, deadline]).finally(() =>
+		clearTimeout(timer),
+	);
+	if (result !== elapsed) return result;
+	const repeated =
+		workspaceId &&
+		(await hasRepeatedWakeFailures(workspaceId).catch(() => false));
+	throw new RunFailure(
+		`the cloud workspace should have started but did not answer within ${deadlineMs / 1000} seconds`,
+		"cloud_not_ready",
+		!repeated,
+	);
 }
 
 async function prepareLaunch({
@@ -331,6 +342,9 @@ export async function reachablePin(
 	const { hostTarget } = await wakeCloudWorkspace(row, {
 		caller: "automation.dispatch",
 	}).catch((error) => {
+		if (error instanceof WakeReadinessError) {
+			throw new RunFailure(error.message, "cloud_not_ready", error.retryable);
+		}
 		if (!isBurstRefusal(error)) throw error;
 		throw new RunFailure(
 			"too many cloud workspaces are starting at once",

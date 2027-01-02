@@ -55,6 +55,7 @@ import {
 	recordBootTrace,
 	recordBoxStopped,
 } from "./sandbox-sleep";
+import { classifyWakeFailure } from "./wake-readiness";
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 
@@ -368,6 +369,14 @@ async function wake(
 			{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
 			"error",
 		);
+	const startupFailure = async (error: unknown) => {
+		if (isCloudUsageRefusal(error) || isBurstRefusal(error)) return error;
+		logFailed(error);
+		return classifyWakeFailure(scope, error).catch((failure) => {
+			Sentry.captureException(failure, { tags: controlTags(scope) });
+			return error;
+		});
+	};
 	const race: { error?: unknown } = {};
 	const woken = await wakeOrReplace().catch(async (error) => {
 		if (error instanceof HeldBackError) throw error;
@@ -387,8 +396,7 @@ async function wake(
 			race.error = error;
 			return null;
 		}
-		if (!usageRefusal && !isBurstRefusal(error)) logFailed(error);
-		throw error;
+		throw await startupFailure(error);
 	});
 	if ("error" in race) {
 		const other = await awaitOtherWake(
@@ -402,8 +410,7 @@ async function wake(
 			});
 			return other;
 		}
-		if (!isBurstRefusal(race.error)) logFailed(race.error);
-		throw race.error;
+		throw await startupFailure(race.error);
 	}
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
