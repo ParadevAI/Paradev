@@ -14,6 +14,7 @@ const prompt = (value: string) => ({
 	content: [{ type: "text" as const, text: value }],
 });
 const state = () => usePendingPromptsStore.getState();
+const sender = {};
 
 afterEach(cleanup);
 beforeEach(() =>
@@ -25,7 +26,7 @@ beforeEach(() =>
 
 test("a screen waits for the request the closed screen left in flight, until the box takes it", () => {
 	state().hold("chat", "workspace", prompt("in flight"));
-	const { result } = renderHook(() => useClosedScreenSend("chat"));
+	const { result } = renderHook(() => useClosedScreenSend("chat", sender));
 	expect(result.current).toBe(true);
 
 	act(() => state().release("in flight"));
@@ -35,7 +36,7 @@ test("a screen waits for the request the closed screen left in flight, until the
 
 test("a screen waits no more when the closed screen's request failed and came back to the queue", () => {
 	state().hold("chat", "workspace", prompt("in flight"));
-	const { result } = renderHook(() => useClosedScreenSend("chat"));
+	const { result } = renderHook(() => useClosedScreenSend("chat", sender));
 
 	act(() => state().queueFirst("chat", "workspace", [prompt("in flight")]));
 
@@ -43,9 +44,29 @@ test("a screen waits no more when the closed screen's request failed and came ba
 });
 
 test("a screen does not wait for the prompts it takes itself", () => {
-	const { result } = renderHook(() => useClosedScreenSend("chat"));
+	const { result } = renderHook(() => useClosedScreenSend("chat", sender));
 
 	act(() => state().hold("chat", "workspace", prompt("typed now")));
 
+	expect(result.current).toBe(false);
+});
+
+test("a chat resumed under a new id waits for the request its old connection left in flight", () => {
+	const { result, rerender } = renderHook(
+		({ sessionId, sender }) => useClosedScreenSend(sessionId, sender),
+		{ initialProps: { sessionId: "old", sender: {} } },
+	);
+	act(() => {
+		state().hold("old", "workspace", prompt("in flight"));
+		state().hold("old", "workspace", prompt("waiting"));
+	});
+	expect(result.current).toBe(false);
+
+	act(() => state().move("old", "new"));
+	rerender({ sessionId: "new", sender: {} });
+	act(() => state().queueFirst("new", "workspace", [prompt("waiting")]));
+	expect(result.current).toBe(true);
+
+	act(() => state().release("in flight"));
 	expect(result.current).toBe(false);
 });

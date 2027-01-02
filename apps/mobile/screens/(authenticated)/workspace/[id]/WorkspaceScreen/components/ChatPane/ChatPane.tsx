@@ -96,7 +96,7 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const sending = useBackgroundChatsStore(
 			(state) => sessionId in state.sending,
 		);
-		const closedScreenSends = useClosedScreenSend(sessionId);
+		const closedScreenSends = useClosedScreenSend(sessionId, client);
 		const held =
 			hold.held || sessionGone.holding || sending || closedScreenSends;
 		const { stopped } = hold;
