@@ -42,7 +42,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
-			replayUserAttachment: replayInlineImage,
+			replayUserAttachment: entry.replaysImagesAsLinks
+				? replayInlineImage
+				: undefined,
 			...(entry.binary === "codex"
 				? { mapItem: withOriginalPath(options.cwd) }
 				: {}),

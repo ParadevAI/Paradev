@@ -44,6 +44,7 @@ it("leaves prose, other links and malformed images alone", () => {
 		"[@image](data:image/png;base64,??)",
 		"[@image](data:image/png;base64,A)",
 		"[@image](data:image/png;base64,AQID)",
+		"[@image](data:image/png;base64,iVBORw0KGgo=)",
 		link.replace("image/png", "image/gif"),
 	]) {
 		expect(replayInlineImage(text, 0, dir)).toBeNull();

@@ -28,6 +28,11 @@ describe("ACP_HARNESSES", () => {
 		expect(acpStartModes(preset)?.defaultModeId).toBe(entry.startModeId);
 	});
 
+	it("decodes replay links only for adapters that encode images as text", () => {
+		expect(ACP_HARNESSES["codex-acp"]?.replaysImagesAsLinks).toBe(true);
+		expect(ACP_HARNESSES["claude-acp"]?.replaysImagesAsLinks).toBeFalsy();
+	});
+
 	it("runs pdev as its own ACP server with no adapter", () => {
 		expect(acpHarnessForPreset("pdev")).toBe("pdev-acp");
 		expect(ACP_HARNESSES["pdev-acp"]).toMatchObject({
