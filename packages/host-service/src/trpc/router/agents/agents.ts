@@ -178,6 +178,8 @@ export interface AgentRunInput {
 	 */
 	continueTerminalId?: string;
 	surface?: "terminal" | "chat";
+	/** Set by the host to relaunch a session whose agent has no row here. */
+	relaunchConfig?: ResolvedHostAgentConfig;
 }
 
 export type AgentRunResult = {
@@ -417,7 +419,8 @@ export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
 ): { fullCommand: string; label: string; config: ResolvedHostAgentConfig } {
-	const config = resolveHostAgentConfig(db, input.agent);
+	const config =
+		input.relaunchConfig ?? resolveHostAgentConfig(db, input.agent);
 	if (!config) {
 		// Worded for end users (automation run errors show this verbatim), but
 		// keep "No host agent config matching" — the desktop matches on it to
@@ -505,7 +508,9 @@ export function bindResumedSession(
 	terminalId: string,
 ): void {
 	if (!input.resumeSessionId) return;
-	const presetId = resolveHostAgentConfig(ctx.db, input.agent)?.presetId;
+	const presetId = (
+		input.relaunchConfig ?? resolveHostAgentConfig(ctx.db, input.agent)
+	)?.presetId;
 	if (!presetId || !isBuiltinAgentId(presetId)) return;
 
 	ctx.terminalAgentStore.recordEvent({
@@ -885,7 +890,8 @@ export async function runAgentInWorkspace(
 	}
 
 	validateChatLaunchOptions(input);
-	const config = resolveHostAgentConfig(ctx.db, input.agent);
+	const config =
+		input.relaunchConfig ?? resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	const chat = launchChatAgent(
 		ctx,

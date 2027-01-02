@@ -14,7 +14,11 @@ import type {
 	TerminalAgentBinding,
 	TerminalAgentStore,
 } from "../../../terminal-agents";
-import { resolveHostAgentConfig } from "../../../terminal-agents/agent-config";
+import {
+	type ResolvedHostAgentConfig,
+	resolveHostAgentConfig,
+	resolveRelaunchAgentConfig,
+} from "../../../terminal-agents/agent-config";
 import { terminalHarnessSession } from "../../../terminal-agents/harness-session-ref";
 import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { readHarnessTranscriptOffLoop } from "../../../terminal-agents/harness-sessions/read-off-loop";
@@ -50,6 +54,7 @@ export interface ResumeSessionDeps {
 		agent: string;
 		prompt: string;
 		resumeSessionId?: string;
+		relaunchConfig?: ResolvedHostAgentConfig;
 	}) => Promise<AgentRunResult>;
 	disposeSession: (
 		terminalId: string,
@@ -123,12 +128,11 @@ export async function resumeTerminalAgentSession(
 		);
 		if (!claimed?.agentSessionId) return { resumed: false };
 
-		const config = resolveHostAgentConfig(
-			deps.db,
-			claimed.definitionId ?? claimed.agentId,
-		);
+		const agent = claimed.definitionId ?? claimed.agentId;
+		const installed = resolveHostAgentConfig(deps.db, agent);
+		const config = installed ?? resolveRelaunchAgentConfig(deps.db, agent);
 		if (!config || config.resumeArgs.length === 0) {
-			// Config gone or resume unsupported — leave the candidate intact
+			// Unknown agent or resume unsupported — leave the candidate intact
 			// rather than silently destroying the session id.
 			unclaimResumeCandidateBinding(deps.db, terminalId);
 			return { resumed: false };
@@ -147,6 +151,7 @@ export async function resumeTerminalAgentSession(
 				agent: config.id,
 				prompt: "",
 				...(resumable ? { resumeSessionId: claimed.agentSessionId } : {}),
+				...(installed ? {} : { relaunchConfig: config }),
 			});
 		} catch (error) {
 			unclaimResumeCandidateBinding(deps.db, terminalId);
@@ -403,7 +408,7 @@ export function findResumedSuccessor(
 	);
 	const origin = getTerminalAgentBinding(db, terminalId);
 	if (!successorTerminalId || !origin) return null;
-	const config = resolveHostAgentConfig(
+	const config = resolveRelaunchAgentConfig(
 		db,
 		origin.definitionId ?? origin.agentId,
 	);
@@ -462,7 +467,7 @@ export const terminalAgentsRouter = router({
 	 * (kill, crash, daemon death, reboot) rather than the agent detaching
 	 * cleanly. `agent` is the value to pass to `agents.run` together with
 	 * `resumeSessionId`; `resumeSupported` is false when the matching agent
-	 * config has no resume args (or the config was removed).
+	 * config has no resume args.
 	 */
 	resumeCandidate: protectedProcedure
 		.input(z.object({ workspaceId: z.string(), terminalId: z.string() }))
@@ -474,7 +479,7 @@ export const terminalAgentsRouter = router({
 			);
 			if (!binding?.agentSessionId) return null;
 
-			const config = resolveHostAgentConfig(
+			const config = resolveRelaunchAgentConfig(
 				ctx.db,
 				binding.definitionId ?? binding.agentId,
 			);
