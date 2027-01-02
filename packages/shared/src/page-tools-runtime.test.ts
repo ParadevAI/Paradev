@@ -80,7 +80,7 @@ function mount({
 		clock.clearTimeout,
 		clock.Date,
 	);
-	const tools = (win.superset as { tools: Tools }).tools;
+	const tools = (win.paradev as { tools: Tools }).tools;
 	const fromHost = (body: Record<string, unknown>) => {
 		for (const fn of listeners) {
 			fn({ data: { channel: TOOLS_HOST_CHANNEL, ...body }, source: parent });

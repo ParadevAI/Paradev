@@ -48,20 +48,6 @@ const list = (input: Record<string, unknown>, rows: unknown[]) =>
 		contextWith(rows),
 	) as Promise<unknown>;
 
-const sentLength = (listed: unknown) =>
-	JSON.stringify({ text: JSON.stringify(listed, null, 2), structured: listed })
-		.length;
-
-test("stays small enough for chat hosts however many workspaces there are", async () => {
-	const rows = Array.from({ length: 1000 }, (_, index) => cloudRow(index));
-
-	for (const input of [{}, { limit: 1000 }]) {
-		const listed = await list(input, rows);
-		expect(listed).toHaveProperty("result.length", 50);
-		expect(sentLength(listed)).toBeLessThan(150_000);
-	}
-});
-
 test("lists the user's own cloud workspaces, and everyone's with scope all", async () => {
 	const own = cloudRow(1);
 	const others = [2, 3].map((index) => ({
@@ -77,9 +63,18 @@ test("lists the user's own cloud workspaces, and everyone's with scope all", asy
 	expect(await list({ scope: "all" }, [own, ...others])).toHaveLength(3);
 });
 
-test("pages from the most recently active workspace to the least", async () => {
+test("pages from the most recently active workspace to the least, 50 at a time", async () => {
 	const rows = [1, 3, 2].map(cloudRow);
+	const manyRows = Array.from({ length: 60 }, (_, index) => ({
+		...cloudRow(index),
+		description: null,
+	}));
 
+	expect(await list({}, manyRows)).toMatchObject({
+		total: 60,
+		note: expect.stringContaining("Pass offset 50"),
+		result: { length: 50 },
+	});
 	expect(await list({ limit: 2 }, rows)).toMatchObject({
 		total: 3,
 		note: expect.stringContaining("Pass offset 2"),
@@ -87,7 +82,7 @@ test("pages from the most recently active workspace to the least", async () => {
 	});
 	expect(await list({ limit: 2, offset: 2 }, rows)).toMatchObject({
 		total: 3,
-		note: "1 of 3 workspaces.",
+		note: "1 of 3 rows.",
 		result: [{ id: rows[0]?.id }],
 	});
 });

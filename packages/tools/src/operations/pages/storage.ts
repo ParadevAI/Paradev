@@ -15,7 +15,7 @@ export const pagesStorage = defineOperation({
 	cli: ["pages", "storage"],
 	title: "Read page storage",
 	description:
-		"Read what viewers stored on a page through window.superset.storage. Each key holds one slot per person, or one private or shared value when scope is set. Without key, lists every key with its record count and last update. With key, returns every person's slot for that key: name, value, and updatedAt. With scope private, you see only your own value. On a just_me page only the creator can read storage; on an org or everyone page, members of the page's organization can, even when the page is public. Anyone else gets an error. Write with pages_storage_set and pages_storage_remove. Address the page by id or slug; exactly one is required.",
+		"Read what viewers stored on a page through window.paradev.storage. Each key holds one slot per person, or one private or shared value when scope is set. Without key, lists every key with its record count and last update. With key, returns every person's slot for that key: name, value, and updatedAt. With scope private, you see only your own value. On a just_me page only the creator can read storage; on an org or everyone page, members of the page's organization can, even when the page is public. Anyone else gets an error. Write with pages_storage_set and pages_storage_remove. Address the page by id or slug; exactly one is required.",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,

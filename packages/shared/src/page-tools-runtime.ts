@@ -132,6 +132,7 @@ export function pageToolsRuntimeSource({
 
 	window.superset = window.superset || {};
 	window.superset.tools = tools;
+	window.paradev = window.paradev || window.superset;
 })();`;
 }
 

@@ -15,7 +15,7 @@ import {
 	withLookupHint,
 } from "./tracker";
 
-const MAX_LINEAR_ISSUES = 500;
+export const MAX_LINEAR_ISSUES = 500;
 const sortByValues = ["createdAt", "updatedAt", "dueDate", "priority"] as const;
 type SortBy = (typeof sortByValues)[number];
 type SortOrder = "asc" | "desc";

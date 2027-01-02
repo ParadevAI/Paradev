@@ -21,7 +21,7 @@ export const environmentsBuilds = defineOperation({
 			.int()
 			.min(1)
 			.max(100)
-			.optional()
+			.default(20)
 			.describe("How many builds to return. Default 20."),
 	}),
 	async run(input, ctx) {

@@ -10,7 +10,7 @@ export const pagesStorageSet = defineOperation({
 	cli: ["pages", "storage-set"],
 	title: "Set page storage value",
 	description:
-		"Store a JSON value on a page through window.superset.storage, as you. Use scope shared for data the page renders for everyone, like a dashboard an automation refreshes. Values are at most 64 KiB and a page holds at most 20 MiB. Address the page by id or slug; exactly one is required.",
+		"Store a JSON value on a page through window.paradev.storage, as you. Use scope shared for data the page renders for everyone, like a dashboard an automation refreshes. Values are at most 64 KiB and a page holds at most 20 MiB. Address the page by id or slug; exactly one is required.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: true,

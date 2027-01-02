@@ -20,6 +20,7 @@ interface Storage {
 }
 
 interface Harness {
+	win: Record<string, unknown>;
 	storage: Storage;
 	posted: Record<string, unknown>[];
 	sent: Record<string, unknown>[];
@@ -78,9 +79,10 @@ function mount({ framed = true, helloTimeoutMs = 2000 } = {}): Harness {
 		FakeSocket,
 	);
 
-	const superset = win.superset as { storage: Storage };
+	const paradev = win.paradev as { storage: Storage };
 	return {
-		storage: superset.storage,
+		win,
+		storage: paradev.storage,
 		posted,
 		sent,
 		toFrame(body) {
@@ -113,6 +115,11 @@ async function connect(h: Harness): Promise<void> {
 
 const lastCall = (sent: Record<string, unknown>[]) =>
 	sent.filter((m) => m.type === "call").at(-1);
+
+test("published pages can use the older window.superset", () => {
+	const { win } = mount();
+	expect(win.superset).toBe(win.paradev);
+});
 
 describe("page storage runtime, socket path", () => {
 	test("asks the host for a connection, then opens the socket it is given", async () => {

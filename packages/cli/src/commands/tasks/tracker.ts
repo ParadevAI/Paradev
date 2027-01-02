@@ -6,7 +6,7 @@ import {
 import type { CliToolContext } from "../../lib/tool-context";
 
 export const trackerOption = string()
-	.enum("superset", "linear")
+	.enum("paradev", "linear", "superset")
 	.desc(
 		"Work on Paradev tasks or Linear issues (default: the organization's setting)",
 	);
@@ -16,10 +16,7 @@ export function resolveCliTracker(
 	tools: CliToolContext,
 	requested: string | undefined,
 ): Promise<TaskTracker> {
-	return resolveTracker(
-		tools.api,
-		requested === "superset" || requested === "linear" ? requested : undefined,
-	);
+	return resolveTracker(tools.api, requested);
 }
 
 export function splitLabels(labels: string | undefined): string[] | undefined {

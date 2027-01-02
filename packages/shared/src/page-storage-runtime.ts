@@ -299,6 +299,7 @@ export function pageStorageRuntimeSource({
 
 	window.superset = window.superset || {};
 	window.superset.storage = storage;
+	window.paradev = window.paradev || window.superset;
 })();`;
 }
 

@@ -19,7 +19,7 @@ export const sessionsSearch = defineOperation({
 			.int()
 			.min(1)
 			.max(50)
-			.optional()
+			.default(20)
 			.describe(
 				"Maximum number of conversations to return (1-50, default 20).",
 			),

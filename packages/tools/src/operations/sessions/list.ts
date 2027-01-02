@@ -20,7 +20,7 @@ export const sessionsList = defineOperation({
 			.int()
 			.min(1)
 			.max(200)
-			.optional()
+			.default(50)
 			.describe("Maximum number of sessions to return (1-200, default 50)."),
 	}),
 	async run(input, ctx) {
