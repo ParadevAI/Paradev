@@ -13,6 +13,7 @@ export function openNewWorkspace(
 	projectId?: string | null,
 	requestedHostId?: string,
 	repository?: string | null,
+	folderId?: string,
 ) {
 	if (projectId) {
 		useNewWorkspaceDraftStore.getState().selectProject(projectId, repository);
@@ -21,14 +22,24 @@ export function openNewWorkspace(
 		to: "/new-workspace",
 		search:
 			projectId || requestedHostId
-				? { projectId: projectId ?? undefined, host: requestedHostId }
+				? {
+						projectId: projectId ?? undefined,
+						host: requestedHostId,
+						folder: folderId,
+					}
 				: undefined,
 	});
 }
 
-export function openNewSession({ navigate }: NewWorkspaceHandoff) {
+export function openNewSession(
+	{ navigate }: NewWorkspaceHandoff,
+	folderId?: string,
+) {
 	useNewWorkspaceDraftStore.getState().selectSession();
-	void navigate({ to: "/new-workspace", search: { session: true } });
+	void navigate({
+		to: "/new-workspace",
+		search: { session: true, folder: folderId },
+	});
 }
 
 /** Opens the `/new-workspace` create surface. */
@@ -41,12 +52,14 @@ export function useOpenNewWorkspace() {
 			projectId?: string | null,
 			requestedHostId?: string,
 			repository?: string | null,
+			folderId?: string,
 		) =>
 			openNewWorkspace(
 				{ machineId, navigate },
 				projectId,
 				requestedHostId,
 				repository,
+				folderId,
 			),
 		[machineId, navigate],
 	);
@@ -75,7 +88,7 @@ export function useOpenNewSession() {
 	const { machineId } = useLocalHostService();
 
 	return useCallback(
-		() => openNewSession({ machineId, navigate }),
+		(folderId?: string) => openNewSession({ machineId, navigate }, folderId),
 		[machineId, navigate],
 	);
 }
@@ -88,8 +101,14 @@ export function useOpenNewWorkspaceForHost() {
 	const navigate = useNavigate();
 
 	return useCallback(
-		(hostId: string, projectId?: string) => {
-			openNewWorkspace({ machineId: null, navigate }, projectId, hostId);
+		(hostId: string, projectId?: string, folderId?: string) => {
+			openNewWorkspace(
+				{ machineId: null, navigate },
+				projectId,
+				hostId,
+				undefined,
+				folderId,
+			);
 		},
 		[navigate],
 	);

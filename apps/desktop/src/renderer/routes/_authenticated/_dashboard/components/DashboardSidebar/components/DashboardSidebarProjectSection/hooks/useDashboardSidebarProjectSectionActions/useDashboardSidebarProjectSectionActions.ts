@@ -184,12 +184,12 @@ export function useDashboardSidebarProjectSectionActions({
 
 	// A stand-in repo project has no host checkout to create in; only the
 	// cloud can. Its id is the one the cloud picker gives that repository.
-	const handleNewWorkspace = () => {
+	const handleNewWorkspace = (folderId?: string) => {
 		if (project.kind === "cloud-repo") {
-			openNewWorkspaceForHost(CLOUD_HOST_ID, project.id);
+			openNewWorkspaceForHost(CLOUD_HOST_ID, project.id, folderId);
 			return;
 		}
-		openNewWorkspace(project.id);
+		openNewWorkspace(project.id, undefined, undefined, folderId);
 	};
 
 	// Menu action: list the worktrees git knows about that have no workspace

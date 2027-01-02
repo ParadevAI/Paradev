@@ -116,6 +116,7 @@ export function DashboardSidebarSessionsSection({
 					onDeleteSection={onDeleteSection}
 					onRenameSection={onRenameSection}
 					onToggleSectionCollapse={onToggleSectionCollapse}
+					onNewWorkspaceInSection={openNewSession}
 				/>
 			</DashboardSidebarLaneBody>
 			{collapsedDropZoneEligible && (

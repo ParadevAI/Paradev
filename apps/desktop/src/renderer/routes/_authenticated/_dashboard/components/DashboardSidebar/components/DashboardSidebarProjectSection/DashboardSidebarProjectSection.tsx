@@ -182,6 +182,7 @@ export function DashboardSidebarProjectSection({
 					onDeleteSection={deleteSection}
 					onRenameSection={renameSection}
 					onToggleSectionCollapse={toggleSectionCollapsed}
+					onNewWorkspaceInSection={handleNewWorkspace}
 				/>
 			</DashboardSidebarCollapsible>
 			{importWorktreesDialog}

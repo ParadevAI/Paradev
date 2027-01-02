@@ -4,6 +4,7 @@ import { errorMessage } from "@superset/i18n/errors";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { parseSidebarFolderKey } from "@superset/shared/workspace-tag-folders";
 import { toast } from "@superset/ui/sonner";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -50,6 +51,7 @@ export function useSubmitWorkspace(
 	hostId: string | null = null,
 	isSession = false,
 	hostLaunchesChatWithEffort = false,
+	folderId: string | null = null,
 ) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -79,6 +81,8 @@ export function useSubmitWorkspace(
 	const submitWorkspaceInner = useCallback(
 		async (overrides?: Overrides): Promise<boolean> => {
 			const isCloud = hostId === CLOUD_HOST_ID;
+			const folderTag = parseSidebarFolderKey(folderId)?.tag;
+			const tags = folderTag ? [folderTag] : undefined;
 			// A cloud workspace clones the one cloud repo, so it has no use for a
 			// project — and the create surface hides the project picker when cloud
 			// is the target, which would make this an unanswerable error.
@@ -208,6 +212,7 @@ export function useSubmitWorkspace(
 								.slice(0, 10),
 							branch: draft.baseBranch ?? branchName ?? undefined,
 							...(overrides?.fromOnboarding ? { fromOnboarding: true } : {}),
+							tags,
 							...(projectId && !isSession
 								? { analyticsProjectId: projectId }
 								: {}),
@@ -264,7 +269,10 @@ export function useSubmitWorkspace(
 						startedId &&
 						router.state.location.pathname === `/workspace/${startedId}`
 					) {
-						void navigate({ to: "/new-workspace" });
+						void navigate({
+							to: "/new-workspace",
+							search: { folder: folderId ?? undefined },
+						});
 					}
 					toast.error(
 						errorMessage(
@@ -357,6 +365,7 @@ export function useSubmitWorkspace(
 						agents,
 						namingPrompt,
 						namingAgent,
+						tags,
 					}
 				: isLocalCheckout
 					? {
@@ -368,6 +377,7 @@ export function useSubmitWorkspace(
 							agents,
 							namingPrompt,
 							namingAgent,
+							tags,
 						}
 					: {
 							id: workspaceId,
@@ -386,6 +396,7 @@ export function useSubmitWorkspace(
 							agents,
 							namingPrompt: isPrCheckout ? undefined : namingPrompt,
 							namingAgent: isPrCheckout ? undefined : namingAgent,
+							tags,
 						};
 
 			if (trimmedPrompt) {
@@ -457,6 +468,7 @@ export function useSubmitWorkspace(
 			uploadAttachments,
 			cloudEnvironmentId,
 			hostLaunchesChatWithEffort,
+			folderId,
 		],
 	);
 

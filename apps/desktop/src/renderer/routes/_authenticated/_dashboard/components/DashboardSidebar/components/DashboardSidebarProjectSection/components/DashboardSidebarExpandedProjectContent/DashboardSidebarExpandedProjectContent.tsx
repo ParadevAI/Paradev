@@ -47,6 +47,7 @@ interface DashboardSidebarExpandedProjectContentProps {
 	onDeleteSection: (sectionId: string) => void;
 	onRenameSection: (sectionId: string, name: string) => void;
 	onToggleSectionCollapse: (sectionId: string) => void;
+	onNewWorkspaceInSection: (sectionId: string) => void;
 }
 
 /**
@@ -64,6 +65,7 @@ export function DashboardSidebarExpandedProjectContent({
 	onDeleteSection,
 	onRenameSection,
 	onToggleSectionCollapse,
+	onNewWorkspaceInSection,
 }: DashboardSidebarExpandedProjectContentProps) {
 	const { t } = useLingui();
 	const {
@@ -146,6 +148,7 @@ export function DashboardSidebarExpandedProjectContent({
 									onDelete={onDeleteSection}
 									onRename={onRenameSection}
 									onToggleCollapse={onToggleSectionCollapse}
+									onNewWorkspace={onNewWorkspaceInSection}
 								/>
 							);
 						}

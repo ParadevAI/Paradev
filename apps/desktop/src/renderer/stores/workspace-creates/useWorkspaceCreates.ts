@@ -329,6 +329,7 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 				type: isSession ? "session" : "worktree",
 				createdByUserId: userId,
 				taskId: ("taskId" in snapshot ? snapshot.taskId : undefined) ?? null,
+				tags: snapshot.tags,
 				createdAt: now,
 				updatedAt: now,
 				worktreePath: "",

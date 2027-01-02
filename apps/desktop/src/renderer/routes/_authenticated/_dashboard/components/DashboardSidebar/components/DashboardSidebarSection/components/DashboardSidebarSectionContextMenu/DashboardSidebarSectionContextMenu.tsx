@@ -13,6 +13,8 @@ interface DashboardSidebarSectionContextMenuProps
 
 export function DashboardSidebarSectionContextMenu({
 	color,
+	onNewWorkspace,
+	createsSession,
 	onRename,
 	onSetColor,
 	onDelete,
@@ -30,6 +32,8 @@ export function DashboardSidebarSectionContextMenu({
 				<SectionActionsMenuItems
 					color={color}
 					kind="context"
+					onNewWorkspace={onNewWorkspace}
+					createsSession={createsSession}
 					onRename={onRename}
 					onSetColor={onSetColor}
 					onHide={onHide}
