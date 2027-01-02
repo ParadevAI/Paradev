@@ -32,7 +32,13 @@ function isStartupFailure(error: unknown): error is Error {
 async function failedWakes(workspaceId: string, failedBootId?: string) {
 	const now = Date.now();
 	const boots = await db.query.cloudWorkspaceBoots.findMany({
-		columns: { id: true, vercelSessionId: true, origin: true },
+		columns: {
+			id: true,
+			vercelSessionId: true,
+			origin: true,
+			endReason: true,
+			stoppedAt: true,
+		},
 		where: and(
 			eq(cloudWorkspaceBoots.cloudWorkspaceId, workspaceId),
 			gt(cloudWorkspaceBoots.startedAt, new Date(now - 24 * 60 * 60_000)),
@@ -51,7 +57,12 @@ async function failedWakes(workspaceId: string, failedBootId?: string) {
 	});
 	return boots.length >= ALERT_AFTER &&
 		boots.every(
-			(boot) => boot.origin === "wake" && boot.vercelSessionId === null,
+			(boot) =>
+				boot.origin === "wake" &&
+				boot.vercelSessionId === null &&
+				(boot.id === failedBootId ||
+					boot.endReason === "released" ||
+					(boot.endReason === null && boot.stoppedAt === null)),
 		)
 		? boots
 		: null;

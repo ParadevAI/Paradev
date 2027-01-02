@@ -38,16 +38,16 @@ describe("wake readiness", () => {
 	afterAll(() => pg.close());
 	beforeAll(async () => {
 		await pg.exec(
-			"create table cloud_workspace_boots(id text,cloud_workspace_id text,started_at timestamptz, stopped_at timestamptz, origin text,vercel_session_id text)",
+			"create table cloud_workspace_boots(id text,cloud_workspace_id text,started_at timestamptz, stopped_at timestamptz, origin text,vercel_session_id text, end_reason text default 'released')",
 		);
 	});
 	beforeEach(async () => {
 		alerts = 0;
 		await pg.exec(`truncate cloud_workspace_boots;
- insert into cloud_workspace_boots values
-  ('latest','ws',now(),now(),'wake',null),
-  ('second','ws',now()-interval '5 minutes',now(),'wake',null),
-  ('first','ws',now()-interval '10 minutes',now(),'wake',null)`);
+			insert into cloud_workspace_boots values
+				('latest','ws',now(),now(),'wake',null),
+				('second','ws',now()-interval '5 minutes',now(),'wake',null),
+				('first','ws',now()-interval '10 minutes',now(),'wake',null)`);
 	});
 	stub(db.query.cloudWorkspaceBoots, { findMany: boots.findMany.bind(boots) });
 	stub(Sentry, {
@@ -99,7 +99,7 @@ describe("wake readiness", () => {
 
 	test("failed session lookup leaves a wake without a release record", async () => {
 		await pg.exec(
-			"update cloud_workspace_boots set stopped_at=null where id='latest'",
+			"update cloud_workspace_boots set stopped_at=null,end_reason=null where id='latest'",
 		);
 		expect(await classifyWakeFailure(scope, startup)).toMatchObject({
 			retryable: false,
@@ -107,6 +107,7 @@ describe("wake readiness", () => {
 		expect(alerts).toBe(1);
 	});
 	test.each([
+		"end_reason='archived'",
 		"cloud_workspace_id='another'",
 		"started_at=now()-interval '25 hours'",
 	])("excludes a boot with %s", async (change) => {
@@ -120,7 +121,7 @@ describe("wake readiness", () => {
 	});
 	test("a dispatch deadline ignores a pending wake and respects prior failures", async () => {
 		await pg.exec(
-			"insert into cloud_workspace_boots values ('pending','ws',now(),null,'wake',null)",
+			"insert into cloud_workspace_boots values ('pending','ws',now(),null,'wake',null,null)",
 		);
 		const timeout = () =>
 			withDeadline(new Promise<never>(() => {}), 1, scope.cloudWorkspaceId);
