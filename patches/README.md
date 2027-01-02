@@ -438,6 +438,25 @@ finger does not press on release. A second reset from `arm` throws
 `ios/RNSScreenStackAnimator.mm`. Verify in the simulator: open a workspace, go
 back, swipe in from Home's right edge, let go past half way and short of it.
 
+### Stacks are not recycled
+
+**Why:** Fabric can unmount a stack while a push or pop still runs, for example
+when a rotation or a fold lays out the window. Upstream's `prepareForRecycle`
+then calls `setViewControllers:` on that navigation controller, and UIKit
+throws "Failed to preempt running transition"
+([#5296](https://github.com/software-mansion/react-native-screens/issues/5296)).
+
+**What it changes** (`ios/RNSScreenStack.mm`): `shouldBeRecycled` returns `NO`,
+as it does for `RNSScreen`, so Fabric calls `invalidate` and never
+`prepareForRecycle`. `invalidate` does the same cleanup without the reset, which
+only prepared the controller for reuse.
+
+**Guard test:** `apps/mobile/react-native-screens-stack-recycle-patch.test.ts`.
+
+**Removing:** drop the hunk when a release fixes #5296
+([#5564](https://github.com/software-mansion/react-native-screens/pull/5564) is
+open).
+
 ### Menu images load before the menu is built
 
 **Why:** the workspace Sessions menu shows each agent's logo, a bundled PNG.

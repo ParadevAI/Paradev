@@ -44,7 +44,7 @@ index 9ae11c3..3902fec 100644
  @property (nonatomic) BOOL disableSwipeBack;
  
 diff --git a/ios/RNSScreenStack.mm b/ios/RNSScreenStack.mm
-index 5da1196..ab078aa 100644
+index 5da1196..e8e4015 100644
 --- a/ios/RNSScreenStack.mm
 +++ b/ios/RNSScreenStack.mm
 @@ -261,6 +261,12 @@ namespace react = facebook::react;
@@ -149,6 +149,32 @@ index 5da1196..ab078aa 100644
  - (void)cancelTouchesInParent
  {
    // cancel touches in parent, this is needed to cancel RN touch events. For example when Touchable
+@@ -1458,9 +1543,15 @@ RNS_IGNORE_SUPER_CALL_END
+   }
+ }
+ 
+-- (void)prepareForRecycle
++// Superset patch: a reused stack keeps its controller's running transition, and resetting that controller throws.
+++ (BOOL)shouldBeRecycled
+ {
+-  [super prepareForRecycle];
++  return NO;
++}
++
++- (void)invalidate
++{
++  [super invalidate];
+   _reactSubviews = [NSMutableArray new];
+ 
+   for (UIViewController *controller in _presentedModals) {
+@@ -1470,7 +1561,6 @@ RNS_IGNORE_SUPER_CALL_END
+   [_presentedModals removeAllObjects];
+   [_controller willMoveToParentViewController:nil];
+   [_controller removeFromParentViewController];
+-  [_controller setViewControllers:@[ [UIViewController new] ]];
+ }
+ 
+ + (react::ComponentDescriptorProvider)componentDescriptorProvider
 diff --git a/ios/RNSScreenStackAnimator.mm b/ios/RNSScreenStackAnimator.mm
 index 90792c3..26e0117 100644
 --- a/ios/RNSScreenStackAnimator.mm
