@@ -12,6 +12,7 @@ import {
 	SHORT_ANSWERS,
 	shortForm,
 	singleForm,
+	unbrokenForm,
 } from "./fixtures";
 import { QuestionForm } from "./QuestionForm";
 
@@ -85,6 +86,20 @@ export const SingleQuestion: Story = {
 		item: answered(singleForm, { plan: "stage" }),
 	},
 	play: answersFit,
+};
+
+export const SkippedUnbrokenQuestionNarrowPane: Story = {
+	decorators: [width("w-60")],
+	args: {
+		form: unbrokenForm,
+		item: { ...answered(unbrokenForm, {}), decision: { type: "decline" } },
+	},
+	play: async ({ canvasElement }) => {
+		const question = within(canvasElement).getByText(unbrokenForm.message);
+		await expect(question.scrollWidth).toBeLessThanOrEqual(
+			question.clientWidth,
+		);
+	},
 };
 
 export const NarrowPane: Story = {

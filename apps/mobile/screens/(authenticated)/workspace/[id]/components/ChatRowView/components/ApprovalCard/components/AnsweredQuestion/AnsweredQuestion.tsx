@@ -21,25 +21,25 @@ export function AnsweredQuestion({
 	const outcomeLabel = useOutcomeLabel();
 	const { fontScale } = useWindowDimensions();
 	const largeText = fontScale > 1.5;
+	const lineHeight = LINE_HEIGHT * fontScale;
 	const summary = questionSummary(approval, form, { yes: t`Yes`, no: t`No` });
 
 	return (
 		<View className="w-full gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-			<View className={largeText ? "gap-1" : "flex-row items-center gap-2"}>
+			<View className={largeText ? "gap-1" : "flex-row items-start gap-2"}>
 				<View
 					className={cn(
-						"flex-row items-center gap-2",
+						"flex-row items-start gap-2",
 						!largeText && "min-w-0 flex-1",
 					)}
 				>
-					<Icon
-						as={MessageCircleQuestion}
-						className="text-muted-foreground size-4"
-					/>
-					<Text
-						className="text-muted-foreground min-w-0 flex-1 text-[13px]"
-						numberOfLines={largeText ? 2 : 1}
-					>
+					<View className="justify-center" style={{ height: lineHeight }}>
+						<Icon
+							as={MessageCircleQuestion}
+							className="text-muted-foreground size-4"
+						/>
+					</View>
+					<Text className="text-muted-foreground min-w-0 flex-1 text-[13px]">
 						{summary.asked > 1 ? (
 							<Plural
 								one="Asked # question"
@@ -67,7 +67,7 @@ export function AnsweredQuestion({
 					<View className="flex-row items-start gap-2">
 						<View
 							className="w-4 items-center justify-center"
-							style={{ height: LINE_HEIGHT * fontScale }}
+							style={{ height: lineHeight }}
 						>
 							<Icon as={Check} className="text-muted-foreground size-3.5" />
 						</View>

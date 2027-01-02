@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { AnsweredQuestion } from "./AnsweredQuestion";
-import { answered, ONE_QUESTION, TWO_QUESTIONS } from "./fixtures";
+import {
+	answered,
+	LONG_QUESTION,
+	ONE_QUESTION,
+	TWO_QUESTIONS,
+} from "./fixtures";
 
 const meta = {
 	title: "workspace/AnsweredQuestion",
@@ -44,6 +49,20 @@ export const LongAnswer: Story = {
 			database_custom:
 				"Use the staging replica at postgres://replica.internal.example.com:5432/preview_branch_for_pull_requests and drop it when the pull request closes.",
 		}),
+	},
+};
+
+export const LongQuestion: Story = {
+	args: {
+		approval: answered(LONG_QUESTION, { database: "neon" }),
+		form: LONG_QUESTION,
+	},
+};
+
+export const LongQuestionSkipped: Story = {
+	args: {
+		approval: { ...answered(LONG_QUESTION, {}), decision: { type: "decline" } },
+		form: LONG_QUESTION,
 	},
 };
 

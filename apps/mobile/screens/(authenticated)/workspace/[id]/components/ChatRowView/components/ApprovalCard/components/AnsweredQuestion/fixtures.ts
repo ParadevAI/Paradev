@@ -38,6 +38,12 @@ export const ONE_QUESTION: Form = {
 	fields: [DATABASE, DATABASE_OTHER],
 };
 
+export const LONG_QUESTION: Form = {
+	message:
+		"Which database should the preview use, given that the replica at postgres://replica.internal.example.com:5432/preview_branch_for_pull_requests is read-only and resets each day?",
+	fields: [DATABASE, DATABASE_OTHER],
+};
+
 export const TWO_QUESTIONS: Form = {
 	message: "Please answer the following questions.",
 	fields: [DATABASE, DATABASE_OTHER, CHECKS],
