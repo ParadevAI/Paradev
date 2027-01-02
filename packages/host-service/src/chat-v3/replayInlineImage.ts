@@ -6,7 +6,7 @@ import {
 	handOutAttachment,
 	writeAttachment,
 } from "../trpc/router/attachments/storage";
-import { imageSize } from "../trpc/router/link-preview/image-size";
+import { previewImageSize } from "../trpc/router/link-preview/image-size";
 
 const REPLAY_IMAGE_NAMESPACE = "24d84b9a-8bb7-437f-814d-a1348ae513dc";
 
@@ -29,8 +29,7 @@ export function replayInlineImage(
 	const name = `image.${format}`;
 	const bytes = Buffer.from(data, "base64");
 	if (imageMediaType(bytes) !== mimeType) return null;
-	const size = imageSize(bytes, mimeType);
-	if (!size?.width || !size.height) return null;
+	if (!previewImageSize(bytes, mimeType)) return null;
 	const attachmentId = uuidv5(
 		bytes,
 		uuidv5(String(partIndex), REPLAY_IMAGE_NAMESPACE),

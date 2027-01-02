@@ -5,7 +5,7 @@ import {
 	documentImageHref,
 	documentTitle,
 } from "./html-metadata";
-import { type ImageSize, imageSize } from "./image-size";
+import { type ImageSize, previewImageSize } from "./image-size";
 import {
 	assertPublicTarget,
 	LinkPreviewUnavailableError,
@@ -42,8 +42,6 @@ const MAX_REDIRECTS = 5;
 const MAX_PAGE_BYTES = 512 * 1024;
 const MAX_ICON_BYTES = 256 * 1024;
 const MAX_IMAGE_BYTES = 1024 * 1024;
-const MAX_IMAGE_SIDE = 8192;
-const MAX_IMAGE_PIXELS = 16_000_000;
 const HEAD_END = "</head";
 const PREVIEW_IMAGE_TYPES = new Set([
 	"image/png",
@@ -198,17 +196,8 @@ async function loadImage(
 		);
 		const mediaType = imageMediaType(image.bytes);
 		if (!mediaType || !PREVIEW_IMAGE_TYPES.has(mediaType)) return null;
-		const size = imageSize(image.bytes, mediaType);
-		if (
-			!size ||
-			size.width <= 0 ||
-			size.height <= 0 ||
-			size.width > MAX_IMAGE_SIDE ||
-			size.height > MAX_IMAGE_SIDE ||
-			size.width * size.height > MAX_IMAGE_PIXELS
-		) {
-			return null;
-		}
+		const size = previewImageSize(image.bytes, mediaType);
+		if (!size) return null;
 		return { ...size, dataUrl: dataUrl(mediaType, image.bytes) };
 	} catch (error) {
 		if (error instanceof LinkPreviewUnavailableError) return null;
