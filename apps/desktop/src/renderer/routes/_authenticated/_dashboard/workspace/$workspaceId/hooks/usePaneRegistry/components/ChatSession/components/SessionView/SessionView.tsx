@@ -52,7 +52,7 @@ import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_
 import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
-import { copiedPromptsAfterEdit } from "../../../../utils/copiedTurns";
+import { sideChatAfterEdit } from "../../../../utils/copiedTurns";
 import {
 	ChatPaneActionsProvider,
 	type OpenDiff,
@@ -518,7 +518,6 @@ export function SessionView({
 	);
 	const editableIds = useMemo(() => new Set(editableIdList), [editableIdList]);
 	const editable = onEditMessage !== undefined && held === undefined;
-	const copiedPrompts = sideChat?.copiedPrompts;
 	const editMessage = useMemo(
 		() =>
 			editable && onEditMessage
@@ -543,17 +542,13 @@ export function SessionView({
 								itemId,
 								snapshotRef.current.items,
 							),
-							copiedPrompts:
-								copiedPrompts &&
-								copiedPromptsAfterEdit(
-									timelineRef.current,
-									itemId,
-									copiedPrompts,
-								),
+							sideChat:
+								sideChat &&
+								sideChatAfterEdit(sideChat, timelineRef.current, itemId),
 						});
 					}
 				: undefined,
-		[editable, onEditMessage, runningTurnId, agentLabel, copiedPrompts, t],
+		[editable, onEditMessage, runningTurnId, agentLabel, sideChat, t],
 	);
 	const holdPrompt = held?.onQueue;
 	const onAnswerFailed = useCallback(

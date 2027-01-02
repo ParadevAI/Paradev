@@ -281,18 +281,16 @@ export function ChatPane({
 					latest.current = { ...latest.current, chatModeId };
 					ctx.actions.updateData(latest.current);
 				}}
-				onSessionCreated={(sessionId, pendingPrompt, copiedPrompts) => {
+				onSessionCreated={(sessionId, pendingPrompt, sideChat) => {
 					const {
 						launchPrompt: _launch,
 						launchSessionId: _launched,
 						...rest
 					} = latest.current;
-					const resumed: ChatPaneData = {
+					const resumed = {
 						...rest,
 						sessionId,
-						...(copiedPrompts === undefined
-							? {}
-							: { sideChat: { ...rest.sideChat, copiedPrompts } }),
+						...(sideChat ? { sideChat } : {}),
 					};
 					latest.current = pendingPrompt
 						? prependChatPrompts(resumed, [pendingPrompt])

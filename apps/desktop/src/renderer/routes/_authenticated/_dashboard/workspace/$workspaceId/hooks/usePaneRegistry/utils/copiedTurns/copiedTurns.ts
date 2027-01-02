@@ -3,6 +3,7 @@ import {
 	type SessionSnapshot,
 	type TurnGroup,
 } from "@superset/chat/core";
+import type { ChatPaneData } from "../../../../types";
 
 function promptIdsIn(group: TurnGroup): string[] {
 	return group.entries.flatMap((entry) =>
@@ -21,12 +22,14 @@ export function shownPromptCount(snapshot: SessionSnapshot): number {
 }
 
 /** An edit replaces the prompt and all after it, so only the prompts before it are still copies. */
-export function copiedPromptsAfterEdit(
+export function sideChatAfterEdit(
+	sideChat: NonNullable<ChatPaneData["sideChat"]>,
 	groups: readonly TurnGroup[],
 	editedId: string,
-	copiedPrompts: number,
-): number {
-	return Math.min(copiedPrompts, groups.flatMap(promptIdsIn).indexOf(editedId));
+) {
+	const before = groups.flatMap(promptIdsIn).indexOf(editedId);
+	const copiedPrompts = Math.min(sideChat.copiedPrompts, before);
+	return { ...sideChat, copiedPrompts };
 }
 
 /**

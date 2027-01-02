@@ -16,10 +16,7 @@ export type OpenSideChat = (
 	place: (pane: CreatePaneInput<PaneViewerData>) => boolean,
 ) => Promise<boolean>;
 
-/**
- * Forks a chat in an ask-only mode. `place` returns false when its pane is gone.
- * Explains a failure in a toast and resolves to false.
- */
+/** Forks a chat in an ask-only mode. `place` returns false when its pane is gone. */
 export function useSideChat(workspaceId: string): OpenSideChat {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();

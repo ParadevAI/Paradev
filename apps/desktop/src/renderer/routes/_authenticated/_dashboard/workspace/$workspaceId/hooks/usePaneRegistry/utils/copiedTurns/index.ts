@@ -1,5 +1,1 @@
-export {
-	copiedPromptsAfterEdit,
-	copiedTurnCount,
-	shownPromptCount,
-} from "./copiedTurns";
+export * from "./copiedTurns";

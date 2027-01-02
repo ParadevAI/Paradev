@@ -168,7 +168,7 @@ export function AcpChatPane({
 	onSessionCreated: (
 		sessionId: string,
 		pendingPrompt?: UserContent[],
-		copiedPrompts?: number,
+		sideChat?: ChatPaneData["sideChat"],
 	) => void;
 	onModeChange?: (modeId: string) => void;
 	onSessionInfo: (info: SessionInfo) => void;
@@ -1005,7 +1005,7 @@ export function AcpChatPane({
 					}),
 				);
 			if (rewound) {
-				onSessionCreated(rewound.sessionId, undefined, request.copiedPrompts);
+				onSessionCreated(rewound.sessionId, undefined, request.sideChat);
 			} else {
 				attaching.current = false;
 				onRewound(
