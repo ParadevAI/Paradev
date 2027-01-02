@@ -5,7 +5,7 @@ import type { AgentId } from "@/app/[lang]/components/AgentLogo";
 export interface Workspace {
 	agent: AgentId;
 	name: string;
-	status: "working" | "needs";
+	status: "working" | "attention";
 	title: MessageDescriptor;
 	branch: string;
 	prompt: MessageDescriptor;
@@ -75,7 +75,7 @@ export const WORKSPACES = [
 	{
 		agent: "gemini",
 		name: "Gemini",
-		status: "needs",
+		status: "attention",
 		title: msg({ message: "Paginate invoices" }),
 		branch: "feat/invoices",
 		prompt: msg({ message: "Split the invoice list into pages." }),

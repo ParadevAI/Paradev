@@ -69,13 +69,13 @@ export function WorkspacePreview() {
 										<span className="flex items-center gap-1.5">
 											{workspace.status === "working" ? (
 												<>
-													<span className="size-1.5 shrink-0 rounded-full bg-[#58da98]" />
-													<Trans context="agent status">Working</Trans>
+													<span className="size-1.5 shrink-0 rounded-full bg-amber-500" />
+													<Trans>Working</Trans>
 												</>
 											) : (
 												<>
-													<span className="size-1.5 shrink-0 rounded-full bg-[#ffb02b]" />
-													<Trans context="agent status">Needs you</Trans>
+													<span className="size-1.5 shrink-0 rounded-full bg-yellow-500" />
+													<Trans>Needs attention</Trans>
 												</>
 											)}
 										</span>
