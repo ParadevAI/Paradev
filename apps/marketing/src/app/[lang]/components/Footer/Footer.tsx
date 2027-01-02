@@ -19,7 +19,7 @@ import { m } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, Languages } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
 import { track } from "@/lib/analytics";
@@ -212,12 +212,18 @@ const AD_LANDING_PATHS = new Set([
 
 export function Footer({
 	locale,
-	year,
+	year: initialYear,
 }: {
 	locale?: SupportedLocale;
 	year: number;
 }) {
 	const pathname = usePathname();
+	const [year, setYear] = useState(initialYear);
+
+	useEffect(() => {
+		setYear(new Date().getFullYear());
+	}, []);
+
 	const [, firstSegment = "", ...restSegments] = pathname.split("/");
 	const barePath = isSupportedLocale(firstSegment)
 		? `/${restSegments.join("/")}`
