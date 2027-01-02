@@ -88,3 +88,20 @@ export const createCloudWorkspaceOutputSchema =
 
 export const setCloudWorkspaceTagsOutputSchema =
 	cloudWorkspaceOutputSchema.extend({ tags: listExtras.tags });
+
+export const cloudAgentModesOutputSchema = z.array(
+	z.object({
+		presetId: z.string(),
+		label: z.string(),
+		surface: z.enum(CLOUD_AGENT_LAUNCH_SURFACES),
+		modes: z.array(
+			z.object({
+				id: z.string(),
+				label: z.string(),
+				description: z.string().optional(),
+			}),
+		),
+		/** The mode a launch that names none asks for; null when the agent picks. */
+		defaultModeId: z.string().nullable(),
+	}),
+);

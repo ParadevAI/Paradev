@@ -72,6 +72,7 @@ import {
 } from "./access";
 import { cloudActivationTracking } from "./activation";
 import { recordCloudWorkspaceActivity } from "./activity";
+import { cloudAgentModes } from "./agent-modes";
 import { archiveCloudWorkspace } from "./archive";
 import { withClientStatus } from "./client-status";
 import { organizationHasCloudWorkspaces } from "./has-cloud-workspaces";
@@ -86,6 +87,7 @@ import { cloudWorkspaceRecordRouter } from "./record";
 import { queueWatch, recordSandboxAwake } from "./sandbox-expiry";
 import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import {
+	cloudAgentModesOutputSchema,
 	cloudWorkspaceOutputSchema,
 	createCloudWorkspaceOutputSchema,
 	listCloudWorkspacesOutputSchema,
@@ -380,6 +382,23 @@ export const cloudWorkspaceRouter = {
 				defaultSize,
 				sizes: sizes.map((name) => ({ name, ...machineSpec(name) })),
 			};
+		}),
+
+	/** The modes `create` can launch an agent in; every agent a cloud workspace runs without `agent`. */
+	agentModes: personProcedure
+		.input(
+			z.object({
+				organizationId: z.string().uuid(),
+				agent: z.string().min(1).optional(),
+			}),
+		)
+		.output(cloudAgentModesOutputSchema)
+		.query(async ({ ctx, input }) => {
+			await assertMember(ctx, input.organizationId);
+			return cloudAgentModes(
+				input.agent,
+				await acpChatEnabled(ctx.principal.userId),
+			);
 		}),
 
 	listBranches: personProcedure
