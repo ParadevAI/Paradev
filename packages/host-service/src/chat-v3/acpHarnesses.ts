@@ -5,7 +5,7 @@ import {
 	DEFAULT_EFFORT_ID,
 	getAgentModelSupport,
 } from "@superset/shared/agent-models";
-import { withOriginalPath } from "../codex-images";
+import { replayCodexImage, withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
@@ -42,7 +42,10 @@ export function acpHarnessFactory(
 			resolveAttachment,
 			storeImage: storeAgentImage,
 			...(entry.binary === "codex"
-				? { mapItem: withOriginalPath(options.cwd) }
+				? {
+						mapItem: withOriginalPath(options.cwd),
+						replayUserAttachment: replayCodexImage,
+					}
 				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),

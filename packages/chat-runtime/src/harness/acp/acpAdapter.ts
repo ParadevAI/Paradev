@@ -103,7 +103,11 @@ import {
 	AcpTimeoutError,
 	spawnAcpTransport,
 } from "./rpcClient";
-import { messageIdOf, SessionStream } from "./sessionStream";
+import {
+	messageIdOf,
+	SessionStream,
+	type SessionStreamOptions,
+} from "./sessionStream";
 import type {
 	AcpConfigSelectOption,
 	AcpElicitationProperty,
@@ -373,6 +377,7 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	requestTimeoutMs?: number;
 	startOptionsGraceMs?: number;
 	resolveAttachment?: ResolveAttachment;
+	replayUserAttachment?: SessionStreamOptions["replayUserAttachment"];
 	/** Changes an item before it goes into the chat. */
 	mapItem?: (item: Item) => Item;
 	/** Without it, images the agent sends are dropped. */
@@ -683,6 +688,7 @@ export class AcpAdapter implements HarnessAdapter {
 			idPrefix: "",
 			scopeIdsByTurn: true,
 			streamUserMessages: false,
+			replayUserAttachment: options.replayUserAttachment,
 			emitItem: (item, turnId) => this.emitItem(item, turnId),
 			emitTextDelta: (itemId, append) => this.emitTextDelta(itemId, append),
 			attachmentOf: (block, referenceId) =>

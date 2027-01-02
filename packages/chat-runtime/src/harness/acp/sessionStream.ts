@@ -10,6 +10,7 @@ import type {
 	ToolContent,
 } from "@superset/chat/protocol";
 import { limitToolContent, limitToolOutput } from "../limitToolOutput";
+import type { AttachmentPart } from "../types";
 import {
 	type AcpToolState,
 	compactionText,
@@ -55,6 +56,7 @@ type OpenText = {
 	text: string;
 	shown: string | null;
 	attachments: ItemAttachment[];
+	userAttachments?: AttachmentPart[];
 	turnId: string;
 	startedAtMs: number;
 	model?: string;
@@ -66,6 +68,7 @@ export type SessionStreamOptions = {
 	scopeIdsByTurn: boolean;
 	parentItemId?: string;
 	streamUserMessages: boolean;
+	replayUserAttachment?: (text: string) => AttachmentPart | null;
 	emitItem: (item: Item, turnId: string) => void;
 	emitTextDelta: (itemId: string, append: string) => void;
 	attachmentOf: (
@@ -84,14 +87,7 @@ export class SessionStream {
 	private open: OpenText | null = null;
 	private readonly messages = new Map<
 		string,
-		{
-			text: string;
-			shown: string | null;
-			attachments: ItemAttachment[];
-			startedAtMs: number;
-			model?: string;
-			from?: "parent";
-		}
+		Omit<OpenText, "itemId" | "turnId" | "kind" | "messageId">
 	>();
 	private readonly toolCalls = new Map<
 		string,
@@ -257,6 +253,7 @@ export class SessionStream {
 				text: open.text,
 				shown: open.shown,
 				attachments: open.attachments,
+				userAttachments: open.userAttachments,
 				startedAtMs: open.startedAtMs,
 				...(open.model ? { model: open.model } : {}),
 				...(open.from ? { from: open.from } : {}),
@@ -295,7 +292,8 @@ export class SessionStream {
 		if (!chunk) return;
 		const open = this.openMessage(kind, turnId, messageId, from);
 		if (kind === "agent_message" && model) open.model = model;
-		open.text += chunk;
+		if (kind === "user_message") this.appendUserChunk(open, chunk);
+		else open.text += chunk;
 		if (kind === "agent_message") {
 			this.streamAgentText(open);
 			return;
@@ -306,6 +304,16 @@ export class SessionStream {
 		}
 		if (this.options.streamUserMessages)
 			this.emit(this.textItem(open, "open"), turnId);
+	}
+
+	private appendUserChunk(open: OpenText, chunk: string): void {
+		const part = this.options.replayUserAttachment?.(chunk);
+		if (!part) {
+			open.text += chunk;
+			return;
+		}
+		open.userAttachments ??= [];
+		open.userAttachments.push(part);
 	}
 
 	private openMessage(
@@ -333,6 +341,7 @@ export class SessionStream {
 			text: flushed?.text ?? "",
 			shown: flushed?.shown ?? null,
 			attachments: [...(flushed?.attachments ?? [])],
+			userAttachments: flushed?.userAttachments?.slice(),
 			turnId,
 			startedAtMs: flushed?.startedAtMs ?? this.options.nextStartMs(),
 			...(kind === "agent_message"
@@ -387,7 +396,14 @@ export class SessionStream {
 		if (kind === "agent_message" && model) open.model = model;
 		if (parsed.data.content !== undefined) {
 			const content = parsed.data.content ?? [];
-			open.text = messageText(content);
+			if (kind === "user_message" && this.options.replayUserAttachment) {
+				open.text = "";
+				open.userAttachments = [];
+				for (const block of content) {
+					if (block.type === "text" && block.text)
+						this.appendUserChunk(open, block.text);
+				}
+			} else open.text = messageText(content);
 			open.attachments =
 				kind === "agent_message"
 					? content.flatMap((block) => {
@@ -430,7 +446,13 @@ export class SessionStream {
 					...base,
 					kind: "user_message",
 					...(open.from ? { from: open.from } : {}),
-					content: [{ type: "text", text: open.text }],
+					content:
+						!open.text && open.userAttachments?.length
+							? open.userAttachments
+							: [
+									{ type: "text", text: open.text },
+									...(open.userAttachments ?? []),
+								],
 				};
 			default:
 				return { ...base, kind: "reasoning", text: open.text };
