@@ -259,7 +259,6 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				getHostServiceClientByUrl(hostUrl).terminalAgents.listByWorkspace.query(
 					{
 						workspaceId: target.workspaceId,
-						includeChatActivity: true,
 					},
 				),
 			),

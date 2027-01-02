@@ -212,7 +212,7 @@ describe("createChatAgentBridge", () => {
 			pausedPrompts: [],
 		});
 
-		expect(terminalAgentStore.lastChatActivity(TERMINAL)).toMatchObject({
+		expect(terminalAgentStore.getChat(TERMINAL)).toMatchObject({
 			lastEventType: "Stop",
 			chatSessionId: "chat-1",
 		});
