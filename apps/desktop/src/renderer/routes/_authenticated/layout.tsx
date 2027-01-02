@@ -52,6 +52,7 @@ import { useSettingsStore } from "renderer/stores/settings-state";
 import { MOCK_ORG_ID, NOTIFICATION_EVENTS } from "shared/constants";
 import { ChatsStoreBridge } from "./_dashboard/chats/components/ChatsStoreBridge";
 import { AgentHooks } from "./components/AgentHooks";
+import { BrowserWorkspaceArchiveCleanup } from "./components/BrowserWorkspaceArchiveCleanup";
 import { BrowserWorkspaceCleanup } from "./components/BrowserWorkspaceCleanup";
 import { DockBadgeController } from "./components/DockBadgeController";
 import { FileAutoSave } from "./components/FileAutoSave";
@@ -282,6 +283,7 @@ function AuthenticatedLayout() {
 					<SandboxAccessProvider>
 						<HostWorkspacesProvider>
 							<BrowserWorkspaceCleanup />
+							<BrowserWorkspaceArchiveCleanup />
 							<TagFolderWorkspacesProvider>
 								<WorkerPoolContextProvider
 									poolOptions={PIERRE_POOL_OPTIONS}
