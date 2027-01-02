@@ -3946,6 +3946,9 @@ msgstr "Torna alle pagine"
 msgid "Back to the leaderboard"
 msgstr "Torna alla classifica"
 
+msgid "Back to top"
+msgstr "Torna in alto"
+
 msgid "Backed by"
 msgstr "Sostenuti da"
 
@@ -4728,6 +4731,9 @@ msgstr "Canale creato"
 
 msgid "Channel not found"
 msgstr "Canale non trovato"
+
+msgid "Chapter {number}"
+msgstr "Capitolo {number}"
 
 msgid "Chat"
 msgstr "Chat"
@@ -5544,10 +5550,6 @@ msgstr "Code Block"
 msgid "Codex at OpenAI"
 msgstr "Codex in OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agenti di coding"
-
 msgid "Collapse"
 msgstr "Comprimi"
 
@@ -5738,6 +5740,9 @@ msgstr "Confronta Paradev con Cursor, Claude Code, Codex, Windsurf, Devin, GitHu
 
 msgid "Compare plans"
 msgstr "Confronta i piani"
+
+msgid "Compare the same sentence before and after the fix. Then commit, push, and open a pull request on GitHub without leaving Paradev."
+msgstr "Confronta la stessa frase prima e dopo la correzione. Poi fai commit e push delle modifiche e apri una pull request su GitHub senza uscire da Paradev."
 
 msgid "Compared against the default style"
 msgstr "Confrontato con lo stile predefinito"
@@ -8169,9 +8174,6 @@ msgstr "Descrivi il task per l'agente…"
 msgid "Describe the work to your agent"
 msgstr "Descrivi il lavoro al tuo agente"
 
-msgid "Describe what you need. Paradev creates a workspace with its own worktree and branch for the task."
-msgstr "Descrivi ciò che ti serve. Paradev crea per l'attività un workspace con il proprio worktree e il proprio branch."
-
 msgid "Describe what you'd like to see built…"
 msgstr "Descrivi cosa vorresti vedere realizzato…"
 
@@ -10233,8 +10235,14 @@ msgstr "Le cartelle non possono essere aperte qui."
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Cartelle da estrarre nei nuovi worktree, una per riga, relative alla radice del repo. I file nella radice sono sempre inclusi. Se vuoto, estrae tutto."
 
+msgid "Follow a real fix in Paradev, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Segui la correzione di un bug reale in Paradev, il workspace open source in cui puoi eseguire Claude Code, Codex e altri agenti di programmazione in parallelo."
+
 msgid "FOLLOW ON X"
 msgstr "SEGUICI SU X"
+
+msgid "Follow the fix"
+msgstr "Segui la correzione"
 
 msgid "FOLLOW US"
 msgstr "SEGUICI"
@@ -10446,6 +10454,9 @@ msgstr "Da progetto di hackathon allo spazio di lavoro per agenti di codice in p
 
 msgid "From a template"
 msgstr "Da un modello"
+
+msgid "From bug report <0>to pull request.</0>"
+msgstr "Dal bug segnalato <0>alla pull request.</0>"
 
 msgid "From GitHub"
 msgstr "Da GitHub"
@@ -10716,6 +10727,9 @@ msgstr "Dagli un nome e di' a cosa serve."
 
 msgid "Give me an example"
 msgstr "Fammi un esempio"
+
+msgid "Give the fix its own branch."
+msgstr "Crea un branch per la correzione."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Dai alla chiave un nome descrittivo per ricordare dove viene usata."
@@ -11883,6 +11897,9 @@ msgstr "iPhone, iPad e Android"
 msgid "Is {companyName} open source?"
 msgstr "{companyName} è open source?"
 
+msgid "is live."
+msgstr "è online."
+
 msgid "Is my data secure?"
 msgstr "I miei dati sono al sicuro?"
 
@@ -12131,6 +12148,9 @@ msgstr "Continua a modificare"
 
 msgid "Keep paused"
 msgstr "Lascia in pausa"
+
+msgid "Keep text typed after a pasted URL out of the link. Add a regression test."
+msgstr "Evita che il testo digitato dopo aver incollato un URL diventi parte del link. Aggiungi un test di regressione."
 
 msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
 msgstr "Tieni i worktree che hai già ed esegui i tuoi agenti come chat o in un terminale. Revisione, cloud e mobile sono integrati."
@@ -14120,6 +14140,9 @@ msgstr "Successivo (Invio)"
 msgid "Next branch"
 msgstr "Branch successivo"
 
+msgid "Next chapter"
+msgstr "Capitolo successivo"
+
 msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
 msgstr "Prossimo addebito: {nextTotal} il {nextDate}, più l'utilizzo oltre il pool."
 
@@ -15569,6 +15592,9 @@ msgstr "Apri le modifiche"
 msgid "Open Changes"
 msgstr "Apri le modifiche"
 
+msgid "Open Changes to see how the fix works. The editor now ends the link at the URL. A regression test checks that the next words stay plain text."
+msgstr "Apri Modifiche per vedere come funziona la correzione. Ora il link si ferma alla fine dell’URL. Un test di regressione verifica che le parole successive rimangano testo normale."
+
 msgid "Open Chat"
 msgstr "Apri la chat"
 
@@ -15798,6 +15824,7 @@ msgid "Open PR"
 msgstr "Apri PR"
 
 #. placeholder {0}: pr.number
+#. placeholder {0}: pullRequest.number
 msgid "Open PR #{0}"
 msgstr "Apri PR #{0}"
 
@@ -15920,6 +15947,9 @@ msgstr "Apri l’originale"
 
 msgid "Open the original workspace"
 msgstr "Apri il workspace originale"
+
+msgid "Open the pull request."
+msgstr "Apri la pull request."
 
 msgid "Open the resource usage view in the command palette"
 msgstr "Apri la vista dell'utilizzo delle risorse nella palette dei comandi"
@@ -16607,6 +16637,9 @@ msgstr "Incolla un link"
 msgid "Paste a setup token"
 msgstr "Incolla un token di configurazione"
 
+msgid "Paste a URL into Paradev's Markdown editor and keep typing. Before the fix, every word you typed became part of the link."
+msgstr "Incolla un URL nell’editor Markdown di Paradev e continua a scrivere. Prima della correzione, ogni parola che digitavi diventava parte del link."
+
 msgid "Paste an API key instead"
 msgstr "Incolla invece una chiave API"
 
@@ -16837,9 +16870,6 @@ msgstr "Scegline uno nell'app Paradev. Viene salvato nel tuo account."
 
 msgid "Pick repositories. An agent then gets them installed and running in the cloud."
 msgstr "Scegli i repository. Poi un agente li installa e li avvia nel cloud."
-
-msgid "Pick the best agent."
-msgstr "Scegli l'agente migliore."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Scegli la nuova cartella del progetto su {hostName}."
@@ -18561,6 +18591,9 @@ msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "Sostituzione dell'ambiente"
 
+msgid "Replay"
+msgstr "Rivedi"
+
 msgctxt "Paradev tool"
 msgid "Replied to comment"
 msgstr "Risposta al commento inviata"
@@ -19109,8 +19142,8 @@ msgstr "Richiesta di revisione"
 msgid "Review required"
 msgstr "Revisione richiesta"
 
-msgid "Review the result."
-msgstr "Rivedi il risultato."
+msgid "Review the diff."
+msgstr "Controlla il diff."
 
 msgid "Review these runs in All runs"
 msgstr "Esamina queste esecuzioni in Tutte le esecuzioni"
@@ -19252,10 +19285,6 @@ msgstr "Esegui agenti a orario o quando succede qualcosa."
 
 msgid "Run agents side by side"
 msgstr "Esegui gli agenti fianco a fianco"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Esegui un esercito di"
 
 msgid "Run an army of coding agents"
 msgstr "Gestisci un esercito di agenti di coding"
@@ -19968,9 +19997,6 @@ msgstr "Guarda le posizioni aperte, oppure prova prima Paradev."
 
 msgid "See this gate on the scorecard"
 msgstr "Vedi questo gate nella scheda di valutazione"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Guarda cosa è cambiato, dai un feedback e unisci il lavoro quando è pronto."
 
 msgid "See what it can do"
 msgstr "Scopri cosa può fare"
@@ -21505,6 +21531,9 @@ msgstr "Avvia una conversazione per vedere i messaggi qui"
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Avvia una nuova sessione dell'agente con il contesto recente di questo terminale. I file dello spazio di lavoro restano la fonte di verità."
 
+msgid "Start a local workspace and ask Codex to fix the bug. Paradev creates a separate Git worktree so you can keep working on your current branch."
+msgstr "Avvia un workspace locale e chiedi a Codex di correggere il bug. Paradev crea un worktree Git separato così puoi continuare a lavorare sul branch attuale."
+
 msgid "Start a new chat"
 msgstr "Avvia una nuova chat"
 
@@ -21567,9 +21596,6 @@ msgstr "Script di avvio"
 
 msgid "Start voice mode"
 msgstr "Avvia la modalità vocale"
-
-msgid "Start with the work."
-msgstr "Parti dal lavoro."
 
 msgid "Start work from anywhere"
 msgstr "Inizia a lavorare ovunque"
@@ -22521,9 +22547,6 @@ msgstr "L’automazione è stata modificata altrove. Controlla la selezione prim
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Il proprietario dell'automazione non può più usare i workspace cloud in questa organizzazione. Chiedigli di verificare il suo accesso, oppure esegui l'automazione su un dispositivo."
 
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Il miglior agente cambierà.<0/>Il tuo flusso di lavoro no."
-
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "La macchina è ripartita con {actual} vCPU invece di {wanted}. Riavviala per riprovare."
 
@@ -22743,6 +22766,9 @@ msgstr "L'automazione Launch watch con un trigger di Sentry e una pianificazione
 
 msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
 msgstr "La classifica ha limitato alcune stime dei costi giornalieri a {limit} per agente, modello e macchina. Sono stati conteggiati tutti i token."
+
+msgid "The link keeps growing."
+msgstr "Il link continua ad allungarsi."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Il link potrebbe essere sbagliato oppure ciò che era qui è stato spostato."
@@ -24641,9 +24667,6 @@ msgstr "Usa come esecuzione del workspace"
 
 msgid "Use cases"
 msgstr "Casi d'uso"
-
-msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
-msgstr "Usa Claude Code, Codex o qualsiasi agente di programmazione. Scegli per ogni task o falli girare affiancati."
 
 msgid "Use global default"
 msgstr "Usa il valore predefinito globale"

@@ -3946,6 +3946,9 @@ msgstr "Quay lại danh sách trang"
 msgid "Back to the leaderboard"
 msgstr "Quay lại bảng xếp hạng"
 
+msgid "Back to top"
+msgstr "Về đầu trang"
+
 msgid "Backed by"
 msgstr "Được hậu thuẫn bởi"
 
@@ -4728,6 +4731,9 @@ msgstr "Kênh được tạo"
 
 msgid "Channel not found"
 msgstr "Không tìm thấy kênh"
+
+msgid "Chapter {number}"
+msgstr "Chương {number}"
 
 msgid "Chat"
 msgstr "Chat"
@@ -5544,10 +5550,6 @@ msgstr "Code Block"
 msgid "Codex at OpenAI"
 msgstr "Codex tại OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agent lập trình"
-
 msgid "Collapse"
 msgstr "Thu gọn"
 
@@ -5738,6 +5740,9 @@ msgstr "So sánh Paradev với Cursor, Claude Code, Codex, Windsurf, Devin, GitH
 
 msgid "Compare plans"
 msgstr "So sánh gói"
+
+msgid "Compare the same sentence before and after the fix. Then commit, push, and open a pull request on GitHub without leaving Paradev."
+msgstr "So sánh cách hiển thị của cùng một câu trước và sau khi sửa lỗi. Sau đó, bạn có thể commit, push và tạo pull request trên GitHub ngay trong Paradev."
 
 msgid "Compared against the default style"
 msgstr "So sánh với kiểu mặc định"
@@ -8169,9 +8174,6 @@ msgstr "Mô tả tác vụ cho agent…"
 msgid "Describe the work to your agent"
 msgstr "Mô tả công việc cho tác tử của bạn"
 
-msgid "Describe what you need. Paradev creates a workspace with its own worktree and branch for the task."
-msgstr "Mô tả những gì bạn cần. Paradev tạo cho tác vụ một workspace có worktree và nhánh riêng."
-
 msgid "Describe what you'd like to see built…"
 msgstr "Mô tả điều bạn muốn được xây dựng…"
 
@@ -10233,8 +10235,14 @@ msgstr "Không thể mở thư mục tại đây."
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Các thư mục sẽ được checkout vào worktree mới, mỗi dòng một thư mục, tính từ gốc repo. Tệp ở gốc luôn được đưa vào. Để trống sẽ checkout tất cả."
 
+msgid "Follow a real fix in Paradev, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Xem cách sửa một lỗi thực tế trong Paradev. Đây là workspace mã nguồn mở cho phép bạn chạy song song Claude Code, Codex và các agent lập trình khác."
+
 msgid "FOLLOW ON X"
 msgstr "THEO DÕI TRÊN X"
+
+msgid "Follow the fix"
+msgstr "Xem cách sửa lỗi"
 
 msgid "FOLLOW US"
 msgstr "THEO DÕI CHÚNG TÔI"
@@ -10446,6 +10454,9 @@ msgstr "Từ một dự án hackathon đến không gian làm việc cho các ag
 
 msgid "From a template"
 msgstr "Từ mẫu"
+
+msgid "From bug report <0>to pull request.</0>"
+msgstr "Từ báo cáo lỗi <0>đến pull request.</0>"
 
 msgid "From GitHub"
 msgstr "Từ GitHub"
@@ -10716,6 +10727,9 @@ msgstr "Đặt tên và cho biết nó dùng để làm gì."
 
 msgid "Give me an example"
 msgstr "Cho tôi một ví dụ"
+
+msgid "Give the fix its own branch."
+msgstr "Tạo nhánh riêng để sửa lỗi."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Đặt tên gợi nhớ để biết khóa này dùng ở đâu."
@@ -11883,6 +11897,9 @@ msgstr "iPhone, iPad và Android"
 msgid "Is {companyName} open source?"
 msgstr "{companyName} có phải mã nguồn mở không?"
 
+msgid "is live."
+msgstr "đã ra mắt."
+
 msgid "Is my data secure?"
 msgstr "Dữ liệu của tôi có an toàn không?"
 
@@ -12131,6 +12148,9 @@ msgstr "Tiếp tục chỉnh sửa"
 
 msgid "Keep paused"
 msgstr "Giữ tạm dừng"
+
+msgid "Keep text typed after a pasted URL out of the link. Add a regression test."
+msgstr "Đừng để phần văn bản gõ thêm sau khi dán URL trở thành một phần của liên kết. Thêm một bài kiểm thử hồi quy."
 
 msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
 msgstr "Giữ những worktree bạn đang có và chạy các agent dưới dạng chat hoặc trong terminal. Review, cloud và di động đều có sẵn."
@@ -14120,6 +14140,9 @@ msgstr "Tiếp (Enter)"
 msgid "Next branch"
 msgstr "Nhánh kế tiếp"
 
+msgid "Next chapter"
+msgstr "Chương tiếp theo"
+
 msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
 msgstr "Lần thu tiếp theo: {nextTotal} vào {nextDate}, cộng phần sử dụng vượt quỹ."
 
@@ -15569,6 +15592,9 @@ msgstr "Mở thay đổi"
 msgid "Open Changes"
 msgstr "Mở thay đổi"
 
+msgid "Open Changes to see how the fix works. The editor now ends the link at the URL. A regression test checks that the next words stay plain text."
+msgstr "Mở mục Thay đổi để xem cách sửa lỗi. Giờ đây, trình soạn thảo chỉ tạo liên kết cho phần URL. Bài kiểm thử hồi quy xác nhận rằng những từ gõ tiếp vẫn là văn bản thuần."
+
 msgid "Open Chat"
 msgstr "Mở chat"
 
@@ -15798,6 +15824,7 @@ msgid "Open PR"
 msgstr "Mở PR"
 
 #. placeholder {0}: pr.number
+#. placeholder {0}: pullRequest.number
 msgid "Open PR #{0}"
 msgstr "Mở PR #{0}"
 
@@ -15920,6 +15947,9 @@ msgstr "Mở bản gốc"
 
 msgid "Open the original workspace"
 msgstr "Mở không gian làm việc ban đầu"
+
+msgid "Open the pull request."
+msgstr "Tạo pull request."
 
 msgid "Open the resource usage view in the command palette"
 msgstr "Mở khung tài nguyên trong bảng lệnh"
@@ -16607,6 +16637,9 @@ msgstr "Dán liên kết"
 msgid "Paste a setup token"
 msgstr "Dán token thiết lập"
 
+msgid "Paste a URL into Paradev's Markdown editor and keep typing. Before the fix, every word you typed became part of the link."
+msgstr "Dán một URL vào trình soạn thảo Markdown của Paradev rồi tiếp tục gõ. Trước khi sửa lỗi, mọi từ bạn gõ thêm đều trở thành một phần của liên kết."
+
 msgid "Paste an API key instead"
 msgstr "Dán khóa API thay thế"
 
@@ -16837,9 +16870,6 @@ msgstr "Chọn một plugin trong ứng dụng Paradev. Plugin được lưu và
 
 msgid "Pick repositories. An agent then gets them installed and running in the cloud."
 msgstr "Chọn repository. Sau đó agent sẽ cài đặt và chạy chúng trên cloud."
-
-msgid "Pick the best agent."
-msgstr "Chọn agent tốt nhất."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Chọn thư mục dự án mới trên {hostName}."
@@ -18561,6 +18591,9 @@ msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "Đang thay thế môi trường"
 
+msgid "Replay"
+msgstr "Phát lại"
+
 msgctxt "Paradev tool"
 msgid "Replied to comment"
 msgstr "Đã trả lời bình luận"
@@ -19109,8 +19142,8 @@ msgstr "Yêu cầu review"
 msgid "Review required"
 msgstr "Cần review"
 
-msgid "Review the result."
-msgstr "Review kết quả."
+msgid "Review the diff."
+msgstr "Xem lại diff."
 
 msgid "Review these runs in All runs"
 msgstr "Xem lại các lần chạy này trong Tất cả lần chạy"
@@ -19252,10 +19285,6 @@ msgstr "Chạy agent theo lịch hoặc khi có sự kiện xảy ra."
 
 msgid "Run agents side by side"
 msgstr "Chạy các agent cạnh nhau"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Chạy cả một đội quân"
 
 msgid "Run an army of coding agents"
 msgstr "Vận hành cả một đội quân agent lập trình"
@@ -19968,9 +19997,6 @@ msgstr "Xem các vị trí đang tuyển, hoặc dùng thử Paradev trước."
 
 msgid "See this gate on the scorecard"
 msgstr "Xem cổng này trên bảng điểm"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Xem những gì đã thay đổi, góp ý, và merge khi đã sẵn sàng."
 
 msgid "See what it can do"
 msgstr "Xem nó làm được gì"
@@ -21505,6 +21531,9 @@ msgstr "Bắt đầu một cuộc trò chuyện để thấy tin nhắn ở đâ
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Bắt đầu một phiên agent mới với ngữ cảnh gần đây của terminal này. Tệp trong workspace vẫn là nguồn đáng tin cậy."
 
+msgid "Start a local workspace and ask Codex to fix the bug. Paradev creates a separate Git worktree so you can keep working on your current branch."
+msgstr "Mở một workspace cục bộ và yêu cầu Codex sửa lỗi. Paradev tạo một Git worktree riêng để bạn có thể tiếp tục làm việc trên nhánh hiện tại."
+
 msgid "Start a new chat"
 msgstr "Bắt đầu trò chuyện mới"
 
@@ -21567,9 +21596,6 @@ msgstr "Script khởi động"
 
 msgid "Start voice mode"
 msgstr "Bắt đầu chế độ giọng nói"
-
-msgid "Start with the work."
-msgstr "Bắt đầu từ công việc."
 
 msgid "Start work from anywhere"
 msgstr "Bắt đầu công việc từ bất cứ đâu"
@@ -22521,9 +22547,6 @@ msgstr "Tác vụ tự động đã được thay đổi ở nơi khác. Hãy ki
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Chủ sở hữu của tự động hóa không còn dùng được workspace cloud trong tổ chức này. Hãy nhờ họ kiểm tra quyền truy cập, hoặc chạy tự động hóa trên một thiết bị."
 
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Agent tốt nhất sẽ thay đổi.<0/>Quy trình của bạn thì không."
-
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Máy khởi động lại với {actual} vCPU thay vì {wanted}. Hãy khởi động lại để thử lần nữa."
 
@@ -22743,6 +22766,9 @@ msgstr "Automation Launch watch với trigger Sentry và lịch hằng ngày, ha
 
 msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
 msgstr "Bảng xếp hạng đã giới hạn một số ước tính chi phí hằng ngày ở mức {limit} cho từng tổ hợp tác nhân, mô hình và máy. Tất cả token đều được tính."
+
+msgid "The link keeps growing."
+msgstr "Liên kết cứ dài ra."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Liên kết có thể sai, hoặc thứ từng ở đây đã chuyển đi."
@@ -24641,9 +24667,6 @@ msgstr "Dùng làm lệnh chạy của workspace"
 
 msgid "Use cases"
 msgstr "Trường hợp sử dụng"
-
-msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
-msgstr "Dùng Claude Code, Codex hay bất kỳ coding agent nào. Chọn theo từng tác vụ hoặc chạy nhiều agent cạnh nhau."
 
 msgid "Use global default"
 msgstr "Dùng mặc định toàn cục"

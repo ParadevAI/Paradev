@@ -3946,6 +3946,9 @@ msgstr "返回頁面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
+msgid "Back to top"
+msgstr "回到頂端"
+
 msgid "Backed by"
 msgstr "投資方"
 
@@ -4728,6 +4731,9 @@ msgstr "頻道已建立"
 
 msgid "Channel not found"
 msgstr "找不到頻道"
+
+msgid "Chapter {number}"
+msgstr "第 {number} 章"
 
 msgid "Chat"
 msgstr "聊天"
@@ -5544,10 +5550,6 @@ msgstr "程式碼塊"
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 團隊"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "程式代理程式大軍"
-
 msgid "Collapse"
 msgstr "摺疊"
 
@@ -5738,6 +5740,9 @@ msgstr "將 Paradev 與 Cursor、Claude Code、Codex、Windsurf、Devin、GitHub
 
 msgid "Compare plans"
 msgstr "方案對比"
+
+msgid "Compare the same sentence before and after the fix. Then commit, push, and open a pull request on GitHub without leaving Paradev."
+msgstr "比較同一句話在修正前後的顯示方式。接著，你可以直接在 Paradev 裡提交並推送變更，還能在 GitHub 上建立 PR。"
 
 msgid "Compared against the default style"
 msgstr "與預設樣式做了對比"
@@ -8169,9 +8174,6 @@ msgstr "描述交給代理程式的任務…"
 msgid "Describe the work to your agent"
 msgstr "向代理描述工作內容"
 
-msgid "Describe what you need. Paradev creates a workspace with its own worktree and branch for the task."
-msgstr "描述你的需求。Paradev 會為該任務建立一個擁有自己 worktree 和分支的工作區。"
-
 msgid "Describe what you'd like to see built…"
 msgstr "描述你希望實現的功能…"
 
@@ -10233,8 +10235,14 @@ msgstr "無法在此處開啟資料夾。"
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫根目錄。根目錄下的檔案始終包含在內。留空則檢出全部。"
 
+msgid "Follow a real fix in Paradev, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "透過實際案例，看看如何在 Paradev 裡修正錯誤。Paradev 是個開源工作區，能讓 Claude Code、Codex 等 AI 代理程式同時撰寫程式碼。"
+
 msgid "FOLLOW ON X"
 msgstr "在X上關注"
+
+msgid "Follow the fix"
+msgstr "查看修正過程"
 
 msgid "FOLLOW US"
 msgstr "關注我們"
@@ -10446,6 +10454,9 @@ msgstr "從一個黑客松專案，到平行程式設計代理的工作空間。
 
 msgid "From a template"
 msgstr "從模板開始"
+
+msgid "From bug report <0>to pull request.</0>"
+msgstr "從回報錯誤<0>到提出 PR。</0>"
 
 msgid "From GitHub"
 msgstr "來自 GitHub"
@@ -10716,6 +10727,9 @@ msgstr "給它取個名字，並說明它的用途。"
 
 msgid "Give me an example"
 msgstr "給我一個範例"
+
+msgid "Give the fix its own branch."
+msgstr "為這次修正建立專用分支。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
@@ -11883,6 +11897,9 @@ msgstr "iPhone、iPad 和 Android"
 msgid "Is {companyName} open source?"
 msgstr "{companyName} 是開源的嗎？"
 
+msgid "is live."
+msgstr "已上線。"
+
 msgid "Is my data secure?"
 msgstr "我的資料安全嗎？"
 
@@ -12131,6 +12148,9 @@ msgstr "繼續編輯"
 
 msgid "Keep paused"
 msgstr "保持暫停"
+
+msgid "Keep text typed after a pasted URL out of the link. Add a regression test."
+msgstr "貼上網址後，請別把接著輸入的文字也變成連結。再加一個迴歸測試。"
 
 msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
 msgstr "保留你已有的 worktree，以聊天方式或在終端機中執行代理程式。審查、雲端和行動裝置都已內建。"
@@ -14120,6 +14140,9 @@ msgstr "下一個匹配項（Enter）"
 msgid "Next branch"
 msgstr "下一個分支"
 
+msgid "Next chapter"
+msgstr "下一章"
+
 msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
 msgstr "下次扣款：{nextDate} 扣 {nextTotal}，另加超出額度池的用量。"
 
@@ -15569,6 +15592,9 @@ msgstr "開啟更改"
 msgid "Open Changes"
 msgstr "開啟更改"
 
+msgid "Open Changes to see how the fix works. The editor now ends the link at the URL. A regression test checks that the next words stay plain text."
+msgstr "開啟「更改」，看看這次改了什麼。現在編輯器只會把網址本身設為連結。迴歸測試會檢查後續輸入的內容是否仍是純文字。"
+
 msgid "Open Chat"
 msgstr "開啟聊天"
 
@@ -15798,6 +15824,7 @@ msgid "Open PR"
 msgstr "建立 PR"
 
 #. placeholder {0}: pr.number
+#. placeholder {0}: pullRequest.number
 msgid "Open PR #{0}"
 msgstr "開啟PR #{0}"
 
@@ -15920,6 +15947,9 @@ msgstr "開啟原文"
 
 msgid "Open the original workspace"
 msgstr "開啟原工作區"
+
+msgid "Open the pull request."
+msgstr "建立 PR。"
 
 msgid "Open the resource usage view in the command palette"
 msgstr "在命令面板中開啟資源用量檢視"
@@ -16607,6 +16637,9 @@ msgstr "貼上連結"
 msgid "Paste a setup token"
 msgstr "貼上設定權杖"
 
+msgid "Paste a URL into Paradev's Markdown editor and keep typing. Before the fix, every word you typed became part of the link."
+msgstr "在 Paradev 的 Markdown 編輯器裡貼上網址，然後繼續打字。修正前，接著輸入的每個字都會變成連結的一部分。"
+
 msgid "Paste an API key instead"
 msgstr "改為貼上 API 金鑰"
 
@@ -16837,9 +16870,6 @@ msgstr "在 Paradev 應用程式中選一個，它會儲存到你的帳號。"
 
 msgid "Pick repositories. An agent then gets them installed and running in the cloud."
 msgstr "選擇儲存庫。代理程式接著會在雲端完成安裝並執行起來。"
-
-msgid "Pick the best agent."
-msgstr "挑選最合適的代理程式。"
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "在{hostName}上選擇新的專案資料夾。"
@@ -18561,6 +18591,9 @@ msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "正在取代環境"
 
+msgid "Replay"
+msgstr "重播"
+
 msgctxt "Paradev tool"
 msgid "Replied to comment"
 msgstr "已回覆評論"
@@ -19109,8 +19142,8 @@ msgstr "已請求審查"
 msgid "Review required"
 msgstr "需要審查"
 
-msgid "Review the result."
-msgstr "審查結果。"
+msgid "Review the diff."
+msgstr "檢視程式碼差異。"
 
 msgid "Review these runs in All runs"
 msgstr "在「所有執行」中檢視這些執行"
@@ -19252,10 +19285,6 @@ msgstr "依排程或在發生某件事時執行代理程式。"
 
 msgid "Run agents side by side"
 msgstr "並排執行代理程式"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "調動一支"
 
 msgid "Run an army of coding agents"
 msgstr "調動一支程式代理程式大軍"
@@ -19968,9 +19997,6 @@ msgstr "查看空缺職位，或先試用 Paradev。"
 
 msgid "See this gate on the scorecard"
 msgstr "在評分表中檢視這道關卡"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "檢視改動、給出回饋，就緒後合併成果。"
 
 msgid "See what it can do"
 msgstr "看看它能做什麼"
@@ -21505,6 +21531,9 @@ msgstr "開始一段對話，訊息會顯示在這裡"
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "以這個終端最近的上下文啟動新的代理程式會話。工作區中的檔案仍是準確來源。"
 
+msgid "Start a local workspace and ask Codex to fix the bug. Paradev creates a separate Git worktree so you can keep working on your current branch."
+msgstr "啟動本地工作區，請 Codex 修正這個錯誤。Paradev 會另外建立一個 Git worktree，讓你能繼續在目前的分支上工作。"
+
 msgid "Start a new chat"
 msgstr "開始新的聊天"
 
@@ -21567,9 +21596,6 @@ msgstr "啟動指令碼"
 
 msgid "Start voice mode"
 msgstr "開始語音模式"
-
-msgid "Start with the work."
-msgstr "從工作本身開始。"
 
 msgid "Start work from anywhere"
 msgstr "隨時隨地開始工作"
@@ -22521,9 +22547,6 @@ msgstr "自動化已在其他位置變更。請在重新儲存前檢查你的選
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "此自動化的擁有者已無法在此組織中使用雲端工作區。請對方檢查存取權限，或在裝置上執行此自動化。"
 
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最好的代理程式會變。<0/>你的工作流不該變。"
-
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "機器以 {actual} vCPU 啟動，而非 {wanted} vCPU。請重新啟動後再試一次。"
 
@@ -22743,6 +22766,9 @@ msgstr "帶有 Sentry 觸發器和每日排程的 Launch watch 自動化、它�
 
 msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
 msgstr "排行榜已將部分每日預估費用限制為每台機器上每個代理程式和模型組合 {limit}。所有 Token 均已計入。"
+
+msgid "The link keeps growing."
+msgstr "連結越打越長。"
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "連結可能有誤，或者這裡的內容已經移走了。"
@@ -24641,9 +24667,6 @@ msgstr "用作工作區執行指令碼"
 
 msgid "Use cases"
 msgstr "使用情境"
-
-msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
-msgstr "使用Claude Code、Codex或任何編碼代理程式。按任務選擇，或讓多個並行執行。"
 
 msgid "Use global default"
 msgstr "使用全域性預設值"
