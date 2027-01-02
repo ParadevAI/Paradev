@@ -25,6 +25,28 @@ describe("writeFileIfChanged", () => {
 		expect(fs.readdirSync(TEST_DIR)).toEqual(["notify.sh"]);
 	});
 
+	it("never widens the mode of an existing file", () => {
+		const target = path.join(TEST_DIR, "config.toml");
+		fs.writeFileSync(target, "a");
+		fs.chmodSync(target, 0o600);
+
+		writeFileIfChanged(target, "a", 0o644);
+		expect(fs.statSync(target).mode & 0o777).toBe(0o600);
+
+		writeFileIfChanged(target, "b", 0o644);
+		expect(fs.statSync(target).mode & 0o777).toBe(0o600);
+	});
+
+	it("restores the exec bits of an existing script", () => {
+		const target = path.join(TEST_DIR, "notify.sh");
+		fs.writeFileSync(target, "#!/bin/bash\n");
+		fs.chmodSync(target, 0o644);
+
+		writeFileIfChanged(target, "#!/bin/bash\n", 0o755);
+
+		expect(fs.statSync(target).mode & 0o777).toBe(0o755);
+	});
+
 	it("skips the write when content is unchanged", () => {
 		const target = path.join(TEST_DIR, "settings.json");
 		writeFileIfChanged(target, "{}", 0o644);
