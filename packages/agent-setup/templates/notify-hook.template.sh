@@ -86,7 +86,7 @@ TRANSCRIPT_PATH=$(json_field transcript_path transcriptPath)
 AGENT_TRANSCRIPT_PATH=$(json_field agent_transcript_path agentTranscriptPath)
 
 HOOK_SESSION_ID=$(json_field session_id sessionId conversationId)
-RESOURCE_ID=$(json_field resourceId resource_id)
+RESOURCE_ID=$(INPUT=$HOOK_FIELDS json_field resourceId resource_id)
 SESSION_ID=${RESOURCE_ID:-$HOOK_SESSION_ID}
 if [ -z "$SESSION_ID" ]; then
   # Codex's legacy notify callback (agent-turn-complete) carries the
