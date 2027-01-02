@@ -90,6 +90,7 @@ import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
 } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import { ComposerDraftScope } from "@/screens/(authenticated)/components/ComposerDraftScope";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
 import {
 	anchorOf,
@@ -1650,7 +1651,6 @@ export function WorkspaceScreen() {
 	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		draftsHydrated &&
 		!wakeFailed &&
 		!refusal &&
 		(failedCreate !== null ||
@@ -1663,10 +1663,11 @@ export function WorkspaceScreen() {
 		(state) => (id && state.byId[id]?.draft) || null,
 	);
 	useEffect(() => {
-		if (!id || !returnedDraft || !showComposer || !composerRef.current) return;
+		if (!id || !returnedDraft || !showComposer || !draftsHydrated) return;
+		if (!composerRef.current) return;
 		composerRef.current.appendDraft(returnedDraft);
 		usePendingCloudCreatesStore.getState().put(id, { draft: null });
-	}, [id, returnedDraft, showComposer]);
+	}, [id, returnedDraft, showComposer, draftsHydrated]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -2165,48 +2166,50 @@ export function WorkspaceScreen() {
 			</View>
 
 			{showComposer && !voiceActive ? (
-				<TerminalComposer
-					key={draftKey}
-					workspaceId={id}
-					sessionId={activeTerminalId}
-					onSaveEdit={saveEdit}
-					allowAttachments={chatOpen || activeRow?.agentId != null}
-					slashCommands={slashCommands}
-					quickKeysAction={
-						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
-					}
-					onQuickKeysActionPress={openPullRequests}
-					attachmentTarget={attachmentTarget}
-					onActiveChange={setComposerActive}
-					onHeightChange={setComposerHeight}
-					onCopySelection={() => terminalRef.current?.copySelection()}
-					onQuickKey={handleQuickKey}
-					onSubmit={handleSubmit}
-					ref={composerRef}
-					selectActive={select.active}
-					selectHasSelection={select.hasSelection}
-					hideQuickKeys={
-						chatShown ||
-						showsLaunchView(mode) ||
-						(cloud !== null && listUnknown) ||
-						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
-					}
-					sendsAttachments={chatShown}
-					canStop={chatOpen && chatRunning}
-					onStop={stopChat}
-					selectedModel={chatSettings.selectedModel}
-					onModelPress={() => {
-						if (composerActive) reopenComposerOnReturn();
-						composerRef.current?.blur();
-						chatSettings.onModelPress();
-					}}
-					launchOptions={chatSettings.launchOptions}
-					onLaunchOptionPress={() => {
-						if (composerActive) reopenComposerOnReturn();
-						composerRef.current?.blur();
-						chatSettings.onLaunchOptionPress();
-					}}
-				/>
+				<ComposerDraftScope draftKey={draftKey}>
+					<TerminalComposer
+						workspaceId={id}
+						sessionId={activeTerminalId}
+						onSaveEdit={saveEdit}
+						allowAttachments={chatOpen || activeRow?.agentId != null}
+						slashCommands={slashCommands}
+						quickKeysAction={
+							chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
+						}
+						onQuickKeysActionPress={openPullRequests}
+						attachmentTarget={attachmentTarget}
+						onActiveChange={setComposerActive}
+						onHeightChange={setComposerHeight}
+						onCopySelection={() => terminalRef.current?.copySelection()}
+						onQuickKey={handleQuickKey}
+						onSubmit={handleSubmit}
+						ref={composerRef}
+						selectActive={select.active}
+						selectHasSelection={select.hasSelection}
+						hideQuickKeys={
+							chatShown ||
+							showsLaunchView(mode) ||
+							(cloud !== null && listUnknown) ||
+							(typingInTerminal !== null &&
+								typingInTerminal === activeTerminalId)
+						}
+						sendsAttachments={chatShown}
+						canStop={chatOpen && chatRunning}
+						onStop={stopChat}
+						selectedModel={chatSettings.selectedModel}
+						onModelPress={() => {
+							if (composerActive) reopenComposerOnReturn();
+							composerRef.current?.blur();
+							chatSettings.onModelPress();
+						}}
+						launchOptions={chatSettings.launchOptions}
+						onLaunchOptionPress={() => {
+							if (composerActive) reopenComposerOnReturn();
+							composerRef.current?.blur();
+							chatSettings.onLaunchOptionPress();
+						}}
+					/>
+				</ComposerDraftScope>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />
 		</View>

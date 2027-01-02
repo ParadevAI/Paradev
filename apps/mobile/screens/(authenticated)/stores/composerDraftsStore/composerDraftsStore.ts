@@ -1,6 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import {
+	createJSONStorage,
+	type PersistStorage,
+	persist,
+	type StateStorage,
+} from "zustand/middleware";
+import { shallow } from "zustand/shallow";
 import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-input";
 
 /**
@@ -39,7 +45,7 @@ const MAX_SAVED_DRAFTS = 100;
 const MAX_SAVED_CHARACTERS = 500_000;
 
 /**
- * Drafts per composer surface, oldest change first.
+ * Drafts per composer surface, oldest text change first.
  *
  * Only the text outlives the app, as on desktop. Attachment URIs point at files
  * in the app's cache, which the OS is free to evict between launches.
@@ -76,8 +82,8 @@ const update = (
 	key: string,
 	change: (draft: ComposerDraft) => ComposerDraft,
 ) => {
-	const { [key]: current = EMPTY_DRAFT, ...rest } = draftsByKey;
-	return { draftsByKey: { ...rest, [key]: change(current) } };
+	const draft = change(draftsByKey[key] ?? EMPTY_DRAFT);
+	return { draftsByKey: { ...draftsByKey, [key]: draft } };
 };
 
 /** The newest drafts that fit. One that is too long alone stays in memory only. */
@@ -94,13 +100,48 @@ const draftsToSave = ({ draftsByKey }: ComposerDraftsStore): DraftsByKey => {
 	return { draftsByKey: Object.fromEntries(saved.reverse()) };
 };
 
+const savedTexts = ({ draftsByKey }: DraftsByKey) =>
+	Object.entries(draftsByKey).flatMap(([key, { text }]) => [key, text]);
+
+/**
+ * Writes only texts that differ from the saved ones, so nothing until a read
+ * has told what is saved. Most changes are upload progress, which is not saved.
+ */
+export function createDraftsStorage(
+	storage: StateStorage,
+): PersistStorage<DraftsByKey> | undefined {
+	const json = createJSONStorage<DraftsByKey>(() => storage);
+	if (!json) return undefined;
+	let saved: string[] | null = null;
+	return {
+		getItem: async (name) => {
+			const value = await json.getItem(name);
+			saved = value ? savedTexts(value.state) : [];
+			return value;
+		},
+		setItem: (name, value) => {
+			const texts = savedTexts(value.state);
+			if (!saved || shallow(saved, texts)) return;
+			saved = texts;
+			return json.setItem(name, value);
+		},
+		removeItem: (name) => {
+			saved = [];
+			return json.removeItem(name);
+		},
+	};
+}
+
 export const useComposerDraftsStore = create<ComposerDraftsStore>()(
 	persist(
 		(set) => ({
 			draftsByKey: {},
 			hasHydrated: false,
 			setText: (key, text) =>
-				set((state) => update(state, key, (draft) => ({ ...draft, text }))),
+				set(({ draftsByKey }) => {
+					const { [key]: current = EMPTY_DRAFT, ...rest } = draftsByKey;
+					return { draftsByKey: { ...rest, [key]: { ...current, text } } };
+				}),
 			addAttachments: (key, items) =>
 				set((state) =>
 					update(state, key, (draft) => ({
@@ -136,7 +177,10 @@ export const useComposerDraftsStore = create<ComposerDraftsStore>()(
 					const { [key]: _removed, ...rest } = state.draftsByKey;
 					return { draftsByKey: rest };
 				}),
-			clearAllDrafts: () => set({ draftsByKey: {} }),
+			clearAllDrafts: () => {
+				useComposerDraftsStore.persist.clearStorage();
+				set({ draftsByKey: {} });
+			},
 			beginUpload: (key, id) =>
 				set((state) => {
 					const draft = state.draftsByKey[key];
@@ -164,7 +208,7 @@ export const useComposerDraftsStore = create<ComposerDraftsStore>()(
 		}),
 		{
 			name: "composer-drafts-v1",
-			storage: createJSONStorage(() => AsyncStorage),
+			storage: createDraftsStorage(AsyncStorage),
 			partialize: draftsToSave,
 			onRehydrateStorage: () => () =>
 				useComposerDraftsStore.setState({ hasHydrated: true }),

@@ -6,6 +6,7 @@ registerDom();
 afterAll(unregisterDom);
 
 let destroy: () => Promise<void>;
+let listed: { id: string }[];
 let confirmDelete: (() => void) | undefined;
 mockNative({
 	"@/lib/auth/client": {
@@ -17,7 +18,7 @@ mockNative({
 	"@/lib/host-service/client": {
 		getHostServiceClientByUrl: () => ({
 			workspaceCleanup: { destroy: { mutate: () => destroy() } },
-			workspace: { list: { query: async () => [] } },
+			workspace: { list: { query: async () => listed } },
 		}),
 	},
 	"@/hooks/useHostWorkspaces": {
@@ -26,6 +27,7 @@ mockNative({
 	},
 });
 const { Alert } = await import("react-native");
+const { TRPCClientError } = await import("@trpc/client");
 const { QueryClient, QueryClientProvider } = await import(
 	"@tanstack/react-query"
 );
@@ -66,16 +68,43 @@ async function deleteWorkspace() {
 	await act(async () => confirmDelete?.());
 }
 
-test("a draft goes only when the host confirms the deletion", async () => {
+const timeout = () => new Error("relay timed out");
+const inProgress = () =>
+	Object.assign(new TRPCClientError("in progress"), {
+		data: { deleteInProgress: { kind: "DELETE_IN_PROGRESS" } },
+	});
+
+test.each([
+	["the host answers", undefined, [], undefined],
+	[
+		"the relay times out and the host no longer lists it",
+		timeout,
+		[],
+		undefined,
+	],
+	[
+		"another delete runs and the host no longer lists it",
+		inProgress,
+		[],
+		undefined,
+	],
+	[
+		"the relay times out and the host still lists it",
+		timeout,
+		[{ id: "workspace" }],
+		"half a message",
+	],
+	[
+		"another delete runs and the host still lists it",
+		inProgress,
+		[{ id: "workspace" }],
+		"half a message",
+	],
+])("the draft after a delete where %s", async (_name, failure, rows, left) => {
+	listed = rows;
 	destroy = async () => {
-		throw new Error("relay timed out");
+		if (failure) throw failure();
 	};
 	await deleteWorkspace();
-	expect(useComposerDraftsStore.getState().draftsByKey[KEY]?.text).toBe(
-		"half a message",
-	);
-
-	destroy = async () => {};
-	await deleteWorkspace();
-	expect(useComposerDraftsStore.getState().draftsByKey[KEY]).toBeUndefined();
+	expect(useComposerDraftsStore.getState().draftsByKey[KEY]?.text).toBe(left);
 });

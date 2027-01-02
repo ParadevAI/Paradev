@@ -1,24 +1,43 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { draftKeysFor, useComposerDraftsStore } from "./composerDraftsStore";
+import {
+	createDraftsStorage,
+	draftKeysFor,
+	useComposerDraftsStore,
+} from "./composerDraftsStore";
 
 const KEY = "workspace:test";
 
 const draftText = (key: string) =>
 	useComposerDraftsStore.getState().draftsByKey[key]?.text;
 
-async function restartApp() {
-	const { name = "", storage } = useComposerDraftsStore.persist.getOptions();
-	const saved = await storage?.getItem(name);
-	useComposerDraftsStore.setState({ draftsByKey: {} });
-	if (saved) await storage?.setItem(name, saved);
+let row: string | null;
+let writes: number;
+let readRow: () => string | null;
+
+async function startApp() {
+	const storage = createDraftsStorage({
+		getItem: async () => readRow(),
+		setItem: async (_name, value) => {
+			writes++;
+			row = value;
+		},
+		removeItem: async () => {
+			row = null;
+		},
+	});
+	useComposerDraftsStore.persist.setOptions({ storage });
+	useComposerDraftsStore.setState({ draftsByKey: {}, hasHydrated: false });
 	await useComposerDraftsStore.persist.rehydrate();
 }
 
 const uploads = () =>
 	useComposerDraftsStore.getState().draftsByKey[KEY]?.uploads;
 
-beforeEach(() => {
-	useComposerDraftsStore.setState({ draftsByKey: {} });
+beforeEach(async () => {
+	row = null;
+	readRow = () => row;
+	await startApp();
+	writes = 0;
 });
 
 describe("composerDraftsStore uploads", () => {
@@ -53,7 +72,7 @@ describe("composerDraftsStore after a restart", () => {
 			{ id: "a", type: "image", uri: "file:///a.jpg" },
 		]);
 		store.beginUpload(KEY, "a");
-		await restartApp();
+		await startApp();
 
 		expect(useComposerDraftsStore.getState().draftsByKey[KEY]).toEqual({
 			text: "fix the login",
@@ -67,7 +86,7 @@ describe("composerDraftsStore after a restart", () => {
 		store.setText(KEY, "sent");
 		store.clearDraft(KEY);
 		store.setText(KEY, "");
-		await restartApp();
+		await startApp();
 
 		expect(draftText(KEY)).toBeUndefined();
 	});
@@ -84,7 +103,7 @@ describe("composerDraftsStore after a restart", () => {
 		];
 		for (const [index, key] of keys.entries())
 			useComposerDraftsStore.getState().setText(key, `draft ${index}`);
-		await restartApp();
+		await startApp();
 
 		expect(keys.map(draftText)).toEqual(
 			keys.map((_, index) => `draft ${index}`),
@@ -96,7 +115,7 @@ describe("composerDraftsStore after a restart", () => {
 		for (let index = 0; index <= 100; index++)
 			store.setText(`workspace:${index}`, "draft");
 		store.setText("workspace:0", "changed last");
-		await restartApp();
+		await startApp();
 
 		expect(draftText("workspace:0")).toBe("changed last");
 		expect(draftText("workspace:1")).toBeUndefined();
@@ -109,10 +128,57 @@ describe("composerDraftsStore after a restart", () => {
 		store.setText("workspace:long", "x".repeat(400_000));
 		store.setText("workspace:huge", "x".repeat(500_001));
 		expect(draftText("workspace:huge")).toHaveLength(500_001);
-		await restartApp();
+		await startApp();
 
 		expect(draftText("workspace:short")).toBe("short");
 		expect(draftText("workspace:long")).toHaveLength(400_000);
 		expect(draftText("workspace:huge")).toBeUndefined();
+	});
+
+	test.each([
+		[
+			"the read fails",
+			() => {
+				throw new Error("disk error");
+			},
+		],
+		["the row cannot be parsed", () => "{"],
+	])("the saved drafts are still there after a start where %s", async (_name, failedRead) => {
+		useComposerDraftsStore.getState().setText(KEY, "saved");
+		readRow = failedRead;
+		await startApp();
+		expect(useComposerDraftsStore.getState().hasHydrated).toBe(true);
+		useComposerDraftsStore.getState().setText("workspace:other", "typed");
+
+		readRow = () => row;
+		await startApp();
+		expect(draftText(KEY)).toBe("saved");
+	});
+
+	test("sign-out removes drafts that could not be read", async () => {
+		useComposerDraftsStore.getState().setText(KEY, "private");
+		readRow = () => "{";
+		await startApp();
+		useComposerDraftsStore.getState().clearAllDrafts();
+
+		readRow = () => row;
+		await startApp();
+		expect(draftText(KEY)).toBeUndefined();
+	});
+
+	test("only a changed text is written", () => {
+		const store = useComposerDraftsStore.getState();
+		store.setText(KEY, "look at this");
+		store.setText("workspace:other", "other");
+		expect(writes).toBe(2);
+
+		store.addAttachments(KEY, [
+			{ id: "a", type: "image", uri: "file:///a.jpg" },
+		]);
+		store.beginUpload(KEY, "a");
+		store.setUploadProgress(KEY, "a", 0.5);
+		store.finishUpload(KEY, "a", "file");
+		store.removeAttachment(KEY, "a");
+		expect(writes).toBe(2);
 	});
 });
