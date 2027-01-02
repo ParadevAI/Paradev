@@ -13,7 +13,7 @@ export function HeroSection() {
 	return (
 		<section
 			id="intro"
-			className="relative isolate scroll-mt-16 overflow-clip border-b border-white/10"
+			className="relative scroll-mt-16 overflow-clip border-b border-white/10"
 		>
 			<div className="mx-auto grid max-w-7xl items-center px-5 pt-12 sm:px-8 md:grid-cols-[53%_47%] md:py-12 lg:py-14">
 				<div className="relative z-10 md:pr-5">
@@ -54,18 +54,19 @@ export function HeroSection() {
 						/>
 					</div>
 				</div>
-				<div className="relative mx-auto mt-3 w-full max-w-[24rem] md:mt-0 md:max-w-none">
+				<div className="relative isolate mx-auto mt-3 w-full max-w-[24rem] md:mt-0 md:max-w-none">
 					<div
 						aria-hidden
 						className="absolute -inset-16 -z-10 bg-[radial-gradient(circle,#ff985a35_1px,transparent_1px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_closest-side,black_32%,transparent)]"
 					/>
 					<Image
-						src="/hero/link-bug.png"
+						src="/hero/link-bug.webp"
 						alt=""
 						width={280}
 						height={222}
 						unoptimized
 						loading="eager"
+						fetchPriority="high"
 						className="w-full scale-110 [image-rendering:pixelated] lg:scale-125"
 					/>
 				</div>
