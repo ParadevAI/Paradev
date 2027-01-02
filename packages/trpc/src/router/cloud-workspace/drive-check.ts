@@ -74,12 +74,13 @@ const defaultDeps: DriveCheckDeps = {
 
 /** Alerts, and changes nothing, when a drive a live workspace or environment mounts is gone. */
 export async function checkDrivesExist(deps = defaultDeps) {
-	const [rows, envs, newestBundle, names] = await Promise.all([
-		deps.workspaces(new Date(deps.now() - SETTLE_MS)),
+	const [envs, newestBundle, names] = await Promise.all([
 		deps.environments(),
 		deps.currentBundleSha(),
 		deps.driveNames(),
 	]);
+	// Must follow the listing: a retire clears the row, then deletes its drive.
+	const rows = await deps.workspaces(new Date(deps.now() - SETTLE_MS));
 	const existing = new Set(names);
 	const agentsOf = ({ region, bundleSha, sourceRef, drive }: Mounter) =>
 		sandboxAgentToolsDrive(
