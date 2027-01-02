@@ -44,6 +44,9 @@ export const useWorkspaceTransactionsStore = create<WorkspaceTransactionsState>(
 			if (transaction.state === "completed" || transaction.state === "failed") {
 				return;
 			}
+			const createIsPending =
+				get().byWorkspaceId[workspaceId]?.type === "insert";
+			if (createIsPending && mutation.type !== "insert") return;
 
 			const writeSnapshot = (state: WorkspaceTransactionState) => {
 				set((current) => ({

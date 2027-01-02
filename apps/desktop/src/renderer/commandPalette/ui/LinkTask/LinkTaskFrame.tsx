@@ -130,7 +130,7 @@ export function LinkTaskFrame({ workspaceId }: LinkTaskFrameProps) {
 	}, [deferredQuery, search, tasks, statusMap]);
 
 	const handleSelect = (taskId: string, slug: string) => {
-		v2Workspaces.updateWorkspace(workspaceId, { taskId });
+		if (!v2Workspaces.updateWorkspace(workspaceId, { taskId })) return;
 		toast.success(
 			t({
 				message: `Linked ${slug} to workspace`,

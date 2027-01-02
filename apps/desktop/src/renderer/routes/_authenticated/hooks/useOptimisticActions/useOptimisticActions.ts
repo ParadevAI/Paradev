@@ -314,6 +314,16 @@ export function useOptimisticActions() {
 			patch: WorkspacePatch,
 		) => {
 			const transaction = runWorkspaceMutation(failureTitle, () => {
+				const pending =
+					useWorkspaceTransactionsStore.getState().byWorkspaceId[workspaceId];
+				if (pending?.type === "insert") {
+					throw new Error(
+						t({
+							message:
+								"The workspace is still being created. Try again when it's ready.",
+						}),
+					);
+				}
 				const workspace = hostWorkspaces.find(
 					(item) => item.id === workspaceId,
 				);
