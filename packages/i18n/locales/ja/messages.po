@@ -99,6 +99,9 @@ msgstr "[目標|clear]"
 msgid "[prompt]"
 msgstr "[プロンプト]"
 
+msgid "[question]"
+msgstr "[質問]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
@@ -2492,6 +2495,9 @@ msgstr "テストが不足している箇所に追加"
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation のプロンプトをメッセージに戻しますか？"
 
+msgid "Add the /btw question back to your message?"
+msgstr "/btw の質問をメッセージに戻しますか？"
+
 msgid "Add this label"
 msgstr "このラベルを追加"
 
@@ -3538,6 +3544,9 @@ msgstr "チャットで Dev に頼むと、ここに追加されます。"
 msgid "Ask a member to add you to this channel"
 msgstr "メンバーにこのチャンネルへの追加を依頼してください"
 
+msgid "Ask a quick question"
+msgstr "ちょっとした質問をする"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "エージェントにデザインドキュメントやレポートを頼みます。ページを作って公開します。"
 
@@ -3552,6 +3561,9 @@ msgstr "承認を求める"
 
 msgid "Ask for this to be removed"
 msgstr "削除を依頼"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "このチャットのコピーであるサイドチャットで質問する"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "エージェントに依頼、@でファイルを指定、/コマンドを実行"
@@ -6310,6 +6322,12 @@ msgstr "Markdownをコピー"
 msgid "Copy message"
 msgstr "メッセージをコピー"
 
+msgid "Copy of “{title}”"
+msgstr "「{title}」のコピー"
+
+msgid "Copy of the main chat"
+msgstr "メインのチャットのコピー"
+
 msgid "Copy on select"
 msgstr "選択でコピー"
 
@@ -7055,6 +7073,9 @@ msgstr "ファイルを編集用に開けませんでした"
 
 msgid "Couldn't open the screenshot"
 msgstr "スクリーンショットを開けませんでした"
+
+msgid "Couldn't open the side chat"
+msgstr "サイドチャットを開けませんでした"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "ブラウザを開けませんでした。もう一度お試しください。"
@@ -10970,6 +10991,9 @@ msgstr "サイドバーから非表示"
 
 msgid "Hide log"
 msgstr "ログを隠す"
+
+msgid "Hide messages"
+msgstr "メッセージを非表示"
 
 msgid "Hide pull request list"
 msgstr "プルリクエスト一覧を隠す"
@@ -15967,6 +15991,9 @@ msgstr "チャット画面で開いています…"
 msgid "Opening pages"
 msgstr "ページを開く"
 
+msgid "Opening side chat…"
+msgstr "サイドチャットを開いています…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "ターミナルを起動中"
@@ -20696,6 +20723,9 @@ msgstr "Linearトリアージのオートメーションの直近10件の実行�
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Paradev CLI で何ができるか見せてください。`paradev --help` と `paradev schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `paradev workspaces list`、`paradev tasks list`、`paradev automations list`、`paradev hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
 
+msgid "Show messages"
+msgstr "メッセージを表示"
+
 msgid "Show more"
 msgstr "もっと見る"
 
@@ -20780,6 +20810,12 @@ msgstr "並べて比較"
 
 msgid "Side by Side"
 msgstr "並べて表示"
+
+msgid "Side chat"
+msgstr "サイドチャット"
+
+msgid "Side chat: {title}"
+msgstr "サイドチャット: {title}"
 
 msgid "sidebar"
 msgstr "サイドバー"

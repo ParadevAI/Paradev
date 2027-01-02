@@ -20,6 +20,7 @@ import { fn } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import { OptionalQuestions } from "../SessionView/components/OptionalQuestions";
+import { useCopiedMessages } from "../SessionView/hooks/useCopiedMessages";
 import {
 	STORY_SESSION_ID,
 	STORY_WORKSPACE_ID,
@@ -132,6 +133,7 @@ export function TranscriptStage({
 	snapshot,
 	outbox = NO_OUTBOX,
 	hasOlder = false,
+	copiedPrompts = 0,
 	width,
 	height = 720,
 	answers = STORY_HOST_FILES,
@@ -141,6 +143,8 @@ export function TranscriptStage({
 	snapshot: SessionSnapshot;
 	outbox?: OutboxEntry[];
 	hasOlder?: boolean;
+	/** Shows the chat as a side chat that copied this many prompts. */
+	copiedPrompts?: number;
 	width?: number;
 	height?: number;
 }) {
@@ -152,6 +156,12 @@ export function TranscriptStage({
 			}),
 		[snapshot],
 	);
+	const copied = useCopiedMessages({
+		groups,
+		sideChat: copiedPrompts
+			? { title: "Tidy the settings page", copiedPrompts }
+			: undefined,
+	});
 	const childrenByParent = useMemo(
 		() => deriveChildrenByParent(snapshot),
 		[snapshot],
@@ -207,7 +217,9 @@ export function TranscriptStage({
 										>
 											<Transcript
 												approvals={approvals}
-												groups={groups}
+												groups={copied.groups}
+												lead={copied.lead}
+												leadOpen={copied.leadOpen}
 												hasOlder={hasOlder}
 												isActive
 												onFork={fn()}

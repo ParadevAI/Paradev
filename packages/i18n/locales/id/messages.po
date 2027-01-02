@@ -99,6 +99,9 @@ msgstr "[tujuan|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[pertanyaan]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} dari # chat dipindahkan} other {{done} dari # chat dipindahkan}}"
@@ -2492,6 +2495,9 @@ msgstr "Tambahkan tes yang belum ada"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Tambahkan lagi prompt /automation ke pesan Anda?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Tambahkan lagi pertanyaan /btw ke pesan Anda?"
+
 msgid "Add this label"
 msgstr "Tambahkan label ini"
 
@@ -3538,6 +3544,9 @@ msgstr "Minta Dev di chat, dan ia menambahkannya di sini."
 msgid "Ask a member to add you to this channel"
 msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 
+msgid "Ask a quick question"
+msgstr "Ajukan pertanyaan singkat"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Minta agen membuat dokumen desain atau laporan. Agen membuat halamannya lalu menerbitkannya."
 
@@ -3552,6 +3561,9 @@ msgstr "Minta persetujuan"
 
 msgid "Ask for this to be removed"
 msgstr "Minta ini dihapus"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Bertanya di obrolan samping, salinan obrolan ini"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Tanya agen, @sebut berkas, jalankan /perintah"
@@ -6310,6 +6322,12 @@ msgstr "Salin Markdown"
 msgid "Copy message"
 msgstr "Salin pesan"
 
+msgid "Copy of “{title}”"
+msgstr "Salinan dari “{title}”"
+
+msgid "Copy of the main chat"
+msgstr "Salinan obrolan utama"
+
 msgid "Copy on select"
 msgstr "Salin saat memilih"
 
@@ -7055,6 +7073,9 @@ msgstr "Tidak dapat membuka file untuk diedit"
 
 msgid "Couldn't open the screenshot"
 msgstr "Tidak dapat membuka tangkapan layar"
+
+msgid "Couldn't open the side chat"
+msgstr "Tidak dapat membuka obrolan samping"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Tidak dapat membuka browser Anda. Coba lagi."
@@ -10970,6 +10991,9 @@ msgstr "Sembunyikan dari Sidebar"
 
 msgid "Hide log"
 msgstr "Sembunyikan log"
+
+msgid "Hide messages"
+msgstr "Sembunyikan pesan"
 
 msgid "Hide pull request list"
 msgstr "Sembunyikan daftar pull request"
@@ -15967,6 +15991,9 @@ msgstr "Membuka di antarmuka chat…"
 msgid "Opening pages"
 msgstr "Membuka halaman"
 
+msgid "Opening side chat…"
+msgstr "Membuka obrolan samping…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Sedang membuka terminal"
@@ -20696,6 +20723,9 @@ msgstr "Tunjukkan 10 run terakhir otomatisasi triase Linear saya"
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Tunjukkan apa yang bisa dilakukan CLI Paradev. Jalankan `paradev --help` dan `paradev schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, dan `paradev hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
 
+msgid "Show messages"
+msgstr "Tampilkan pesan"
+
 msgid "Show more"
 msgstr "Tampilkan selengkapnya"
 
@@ -20780,6 +20810,12 @@ msgstr "Berdampingan"
 
 msgid "Side by Side"
 msgstr "Berdampingan"
+
+msgid "Side chat"
+msgstr "Obrolan samping"
+
+msgid "Side chat: {title}"
+msgstr "Obrolan samping: {title}"
 
 msgid "sidebar"
 msgstr "sidebar"

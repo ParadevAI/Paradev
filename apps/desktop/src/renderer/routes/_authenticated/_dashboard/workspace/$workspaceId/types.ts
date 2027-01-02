@@ -122,6 +122,8 @@ export interface ChatPaneData {
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
+	/** Set on a side chat: the main chat's title, and how many of its prompts were copied. */
+	sideChat?: { title?: string; copiedPrompts: number };
 	/** A Paradev agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

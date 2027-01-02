@@ -99,6 +99,9 @@ msgstr "[objectif|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[question]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} discussion sur # déplacée} other {{done} discussions sur # déplacées}}"
@@ -2492,6 +2495,9 @@ msgstr "Ajouter des tests là où il en manque"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Rajouter le prompt /automation à votre message ?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Rajouter la question /btw à votre message ?"
+
 msgid "Add this label"
 msgstr "Ajouter ce libellé"
 
@@ -3538,6 +3544,9 @@ msgstr "Demandez à un Dev dans le chat, et il les ajoute ici."
 msgid "Ask a member to add you to this channel"
 msgstr "Demandez à un membre de vous ajouter à ce canal"
 
+msgid "Ask a quick question"
+msgstr "Posez une question rapide"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Demandez à un agent un document de design ou un rapport. Il crée la page et la publie."
 
@@ -3552,6 +3561,9 @@ msgstr "Demander une approbation"
 
 msgid "Ask for this to be removed"
 msgstr "Demander la suppression"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Poser une question dans une discussion annexe, copie de cette discussion"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Demandez à l'agent, @mentionnez des fichiers, lancez des /commandes"
@@ -6310,6 +6322,12 @@ msgstr "Copier le Markdown"
 msgid "Copy message"
 msgstr "Copier le message"
 
+msgid "Copy of “{title}”"
+msgstr "Copie de « {title} »"
+
+msgid "Copy of the main chat"
+msgstr "Copie de la discussion principale"
+
 msgid "Copy on select"
 msgstr "Copier lors de la sélection"
 
@@ -7055,6 +7073,9 @@ msgstr "Impossible d’ouvrir le fichier pour le modifier"
 
 msgid "Couldn't open the screenshot"
 msgstr "Impossible d'ouvrir la capture d'écran"
+
+msgid "Couldn't open the side chat"
+msgstr "Impossible d’ouvrir la discussion annexe"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Impossible d'ouvrir votre navigateur. Réessayez."
@@ -10970,6 +10991,9 @@ msgstr "Masquer de la barre latérale"
 
 msgid "Hide log"
 msgstr "Masquer le journal"
+
+msgid "Hide messages"
+msgstr "Masquer les messages"
 
 msgid "Hide pull request list"
 msgstr "Masquer la liste des pull requests"
@@ -15967,6 +15991,9 @@ msgstr "Ouverture dans l’interface de chat…"
 msgid "Opening pages"
 msgstr "Ouverture des pages"
 
+msgid "Opening side chat…"
+msgstr "Ouverture de la discussion annexe…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Ouverture du terminal"
@@ -20696,6 +20723,9 @@ msgstr "Montre-moi les 10 dernières exécutions de mon automatisation de tri Li
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Montrez-moi ce que la CLI Paradev sait faire. Exécutez `paradev --help` et `paradev schema` pour voir ses commandes, puis essayez quelques commandes en lecture seule sur mon compte : `paradev workspaces list`, `paradev tasks list`, `paradev automations list` et `paradev hosts list`. Résumez ce que vous avez trouvé et proposez trois façons d'utiliser ou de scripter la CLI dans mon workflow. Ne créez, ne modifiez et ne supprimez rien."
 
+msgid "Show messages"
+msgstr "Afficher les messages"
+
 msgid "Show more"
 msgstr "Afficher plus"
 
@@ -20780,6 +20810,12 @@ msgstr "Côte à côte"
 
 msgid "Side by Side"
 msgstr "Côte à côte"
+
+msgid "Side chat"
+msgstr "Discussion annexe"
+
+msgid "Side chat: {title}"
+msgstr "Discussion annexe : {title}"
 
 msgid "sidebar"
 msgstr "barre latérale"

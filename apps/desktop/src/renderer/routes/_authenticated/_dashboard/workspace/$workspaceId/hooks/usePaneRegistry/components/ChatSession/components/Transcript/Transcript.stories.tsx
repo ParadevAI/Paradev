@@ -436,3 +436,42 @@ export const PreviousResponses: Story = {
 		if (desktop) await expect(second).not.toBeVisible();
 	},
 };
+
+export const SideChatCopy: Story = {
+	args: { snapshot: longChat(20).snapshot(), copiedPrompts: 19 },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		const canvas = within(viewport);
+		await canvas.findByText(/Step 20:/);
+		expect(canvas.queryByText(/Step 19:/)).toBeNull();
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Show messages" }),
+		);
+		await waitFor(() => {
+			expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+			expect(viewport.scrollTop).toBe(0);
+			expect(canvas.getByText(/Step 1:/)).toBeVisible();
+		});
+		const nextFrames = () =>
+			new Promise((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(resolve)),
+			);
+		const spacer = document.createElement("div");
+		const growReply = async (height: string) => {
+			spacer.style.height = height;
+			viewport
+				.querySelector("[data-message-id]")
+				?.parentElement?.append(spacer);
+			await nextFrames();
+		};
+		await growReply("300px");
+		expect(viewport.scrollTop).toBe(0);
+		viewport.scrollTop = viewport.scrollHeight;
+		await nextFrames();
+		await growReply("900px");
+		expect(
+			viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
+		).toBeLessThan(24);
+		spacer.remove();
+	},
+};

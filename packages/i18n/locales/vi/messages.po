@@ -99,6 +99,9 @@ msgstr "[mục tiêu|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[câu hỏi]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Đã chuyển {done}/# cuộc trò chuyện} other {Đã chuyển {done}/# cuộc trò chuyện}}"
@@ -2492,6 +2495,9 @@ msgstr "Thêm test ở những chỗ còn thiếu"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Thêm lại prompt /automation vào tin nhắn của bạn?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Thêm lại câu hỏi /btw vào tin nhắn của bạn?"
+
 msgid "Add this label"
 msgstr "Thêm nhãn này"
 
@@ -3538,6 +3544,9 @@ msgstr "Hãy nhờ một Dev trong cuộc trò chuyện, nó sẽ thêm vào đ�
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 
+msgid "Ask a quick question"
+msgstr "Hỏi nhanh một câu"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Nhờ agent viết tài liệu thiết kế hoặc báo cáo. Agent tạo trang và xuất bản."
 
@@ -3552,6 +3561,9 @@ msgstr "Yêu cầu phê duyệt"
 
 msgid "Ask for this to be removed"
 msgstr "Yêu cầu xóa phần này"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Hỏi trong cuộc trò chuyện phụ, bản sao của cuộc trò chuyện này"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Hỏi tác nhân, @nhắc đến tệp, chạy /lệnh"
@@ -6310,6 +6322,12 @@ msgstr "Sao chép Markdown"
 msgid "Copy message"
 msgstr "Sao chép tin nhắn"
 
+msgid "Copy of “{title}”"
+msgstr "Bản sao của “{title}”"
+
+msgid "Copy of the main chat"
+msgstr "Bản sao của cuộc trò chuyện chính"
+
 msgid "Copy on select"
 msgstr "Sao chép khi chọn"
 
@@ -7055,6 +7073,9 @@ msgstr "Không thể mở tệp để chỉnh sửa"
 
 msgid "Couldn't open the screenshot"
 msgstr "Không thể mở ảnh chụp màn hình"
+
+msgid "Couldn't open the side chat"
+msgstr "Không thể mở cuộc trò chuyện phụ"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Không thể mở trình duyệt. Hãy thử lại."
@@ -10970,6 +10991,9 @@ msgstr "Ẩn khỏi thanh bên"
 
 msgid "Hide log"
 msgstr "Ẩn log"
+
+msgid "Hide messages"
+msgstr "Ẩn tin nhắn"
 
 msgid "Hide pull request list"
 msgstr "Ẩn danh sách pull request"
@@ -15967,6 +15991,9 @@ msgstr "Đang mở trong giao diện chat…"
 msgid "Opening pages"
 msgstr "Mở trang"
 
+msgid "Opening side chat…"
+msgstr "Đang mở cuộc trò chuyện phụ…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Đang mở terminal"
@@ -20696,6 +20723,9 @@ msgstr "Cho tôi xem 10 lần chạy gần nhất của tự động hóa phân 
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Cho tôi xem Paradev CLI làm được gì. Chạy `paradev --help` và `paradev schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` và `paradev hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
 
+msgid "Show messages"
+msgstr "Hiện tin nhắn"
+
 msgid "Show more"
 msgstr "Hiện thêm"
 
@@ -20780,6 +20810,12 @@ msgstr "So sánh song song"
 
 msgid "Side by Side"
 msgstr "Cạnh nhau"
+
+msgid "Side chat"
+msgstr "Trò chuyện phụ"
+
+msgid "Side chat: {title}"
+msgstr "Trò chuyện phụ: {title}"
 
 msgid "sidebar"
 msgstr "sidebar"

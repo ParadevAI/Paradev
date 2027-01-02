@@ -167,6 +167,8 @@ export const forkSessionInputSchema = z.object({
 	fromItemId: z.string().min(1).optional(),
 	harness: z.string().min(1).optional(),
 	terminalId: z.string().min(1).optional(),
+	/** The mode the copy starts in. Left out, it keeps the mode of its source. */
+	modeId: z.string().min(1).optional(),
 });
 export type ForkSessionInput = z.infer<typeof forkSessionInputSchema>;
 

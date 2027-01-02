@@ -99,6 +99,9 @@ msgstr "[목표|clear]"
 msgid "[prompt]"
 msgstr "[프롬프트]"
 
+msgid "[question]"
+msgstr "[질문]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {채팅 #개 중 {done}개를 옮겼습니다} other {채팅 #개 중 {done}개를 옮겼습니다}}"
@@ -2492,6 +2495,9 @@ msgstr "빠진 테스트 추가하기"
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation 프롬프트를 메시지에 다시 추가할까요?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "/btw 질문을 메시지에 다시 추가할까요?"
+
 msgid "Add this label"
 msgstr "이 라벨 추가"
 
@@ -3538,6 +3544,9 @@ msgstr "채팅에서 Dev에게 요청하면 여기에 추가됩니다."
 msgid "Ask a member to add you to this channel"
 msgstr "멤버에게 이 채널에 추가해 달라고 요청하세요"
 
+msgid "Ask a quick question"
+msgstr "간단한 질문하기"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "에이전트에게 디자인 문서나 보고서를 요청하세요. 페이지를 만들고 게시합니다."
 
@@ -3552,6 +3561,9 @@ msgstr "승인 요청"
 
 msgid "Ask for this to be removed"
 msgstr "삭제 요청"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "이 채팅의 사본인 사이드 채팅에서 질문하기"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "에이전트에게 요청하고, @로 파일을 언급하고, /명령을 실행하세요"
@@ -6310,6 +6322,12 @@ msgstr "Markdown 복사"
 msgid "Copy message"
 msgstr "메시지 복사"
 
+msgid "Copy of “{title}”"
+msgstr "“{title}”의 사본"
+
+msgid "Copy of the main chat"
+msgstr "기본 채팅의 사본"
+
 msgid "Copy on select"
 msgstr "선택 시 복사"
 
@@ -7055,6 +7073,9 @@ msgstr "편집할 파일을 열 수 없습니다"
 
 msgid "Couldn't open the screenshot"
 msgstr "스크린샷을 열 수 없습니다"
+
+msgid "Couldn't open the side chat"
+msgstr "사이드 채팅을 열 수 없습니다"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "브라우저를 열 수 없습니다. 다시 시도하세요."
@@ -10970,6 +10991,9 @@ msgstr "사이드바에서 숨기기"
 
 msgid "Hide log"
 msgstr "로그 숨기기"
+
+msgid "Hide messages"
+msgstr "메시지 숨기기"
 
 msgid "Hide pull request list"
 msgstr "풀 리퀘스트 목록 숨기기"
@@ -15967,6 +15991,9 @@ msgstr "채팅 인터페이스에서 여는 중…"
 msgid "Opening pages"
 msgstr "페이지 열기"
 
+msgid "Opening side chat…"
+msgstr "사이드 채팅을 여는 중…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "터미널 여는 중"
@@ -20696,6 +20723,9 @@ msgstr "내 Linear 분류 자동화의 최근 실행 10건을 보여 줘"
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Paradev CLI로 무엇을 할 수 있는지 보여 주세요. `paradev --help`와 `paradev schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `paradev workspaces list`, `paradev tasks list`, `paradev automations list`, `paradev hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
 
+msgid "Show messages"
+msgstr "메시지 표시"
+
 msgid "Show more"
 msgstr "더 보기"
 
@@ -20780,6 +20810,12 @@ msgstr "나란히 비교"
 
 msgid "Side by Side"
 msgstr "나란히 보기"
+
+msgid "Side chat"
+msgstr "사이드 채팅"
+
+msgid "Side chat: {title}"
+msgstr "사이드 채팅: {title}"
 
 msgid "sidebar"
 msgstr "사이드바"

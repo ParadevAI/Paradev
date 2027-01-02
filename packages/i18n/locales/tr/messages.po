@@ -99,6 +99,9 @@ msgstr "[hedef|clear]"
 msgid "[prompt]"
 msgstr "[istem]"
 
+msgid "[question]"
+msgstr "[soru]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {# sohbetten {done} tanesi taşındı} other {# sohbetten {done} tanesi taşındı}}"
@@ -2492,6 +2495,9 @@ msgstr "Eksik olan yerlere test ekle"
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation istemi mesajınıza geri eklensin mi?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "/btw sorusu mesajınıza geri eklensin mi?"
+
 msgid "Add this label"
 msgstr "Bu etiketi ekle"
 
@@ -3538,6 +3544,9 @@ msgstr "Sohbette bir Dev'den isteyin, buraya ekler."
 msgid "Ask a member to add you to this channel"
 msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
+msgid "Ask a quick question"
+msgstr "Kısa bir soru sorun"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Bir ajandan tasarım belgesi veya rapor isteyin. Sayfayı oluşturup yayınlar."
 
@@ -3552,6 +3561,9 @@ msgstr "Onay iste"
 
 msgid "Ask for this to be removed"
 msgstr "Kaldırılmasını iste"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Bu sohbetin kopyası olan bir yan sohbette sorun"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Aracıya sorun, @ile dosya belirtin, /komut çalıştırın"
@@ -6310,6 +6322,12 @@ msgstr "Markdown'ı kopyala"
 msgid "Copy message"
 msgstr "Mesajı kopyala"
 
+msgid "Copy of “{title}”"
+msgstr "“{title}” kopyası"
+
+msgid "Copy of the main chat"
+msgstr "Ana sohbetin kopyası"
+
 msgid "Copy on select"
 msgstr "Seçince kopyala"
 
@@ -7055,6 +7073,9 @@ msgstr "Dosya düzenleme için açılamadı"
 
 msgid "Couldn't open the screenshot"
 msgstr "Ekran görüntüsü açılamadı"
+
+msgid "Couldn't open the side chat"
+msgstr "Yan sohbet açılamadı"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Tarayıcınız açılamadı. Tekrar deneyin."
@@ -10970,6 +10991,9 @@ msgstr "Kenar çubuğundan gizle"
 
 msgid "Hide log"
 msgstr "Günlüğü gizle"
+
+msgid "Hide messages"
+msgstr "Mesajları gizle"
 
 msgid "Hide pull request list"
 msgstr "Pull request listesini gizle"
@@ -15967,6 +15991,9 @@ msgstr "Sohbet arayüzünde açılıyor…"
 msgid "Opening pages"
 msgstr "Sayfaları açma"
 
+msgid "Opening side chat…"
+msgstr "Yan sohbet açılıyor…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Terminal açılıyor"
@@ -20696,6 +20723,9 @@ msgstr "Linear sınıflandırma otomasyonumun son 10 çalıştırmasını göste
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Paradev CLI’ın neler yapabildiğini göster. Komutlarını görmek için `paradev --help` ve `paradev schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` ve `paradev hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
 
+msgid "Show messages"
+msgstr "Mesajları göster"
+
 msgid "Show more"
 msgstr "Daha fazla göster"
 
@@ -20780,6 +20810,12 @@ msgstr "Yan yana"
 
 msgid "Side by Side"
 msgstr "Yan yana"
+
+msgid "Side chat"
+msgstr "Yan sohbet"
+
+msgid "Side chat: {title}"
+msgstr "Yan sohbet: {title}"
 
 msgid "sidebar"
 msgstr "kenar çubuğu"

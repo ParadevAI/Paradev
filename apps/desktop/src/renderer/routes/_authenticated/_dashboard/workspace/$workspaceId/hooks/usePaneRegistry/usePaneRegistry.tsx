@@ -125,6 +125,7 @@ import { TerminalPaneHeaderExtras } from "./components/TerminalPane/components/T
 import { TerminalPaneIcon } from "./components/TerminalPane/components/TerminalPaneIcon";
 import { TerminalSessionDropdown } from "./components/TerminalPane/components/TerminalSessionDropdown";
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
+import { useSideChat } from "./hooks/useSideChat";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
 import { useUndoableTerminalClose } from "./hooks/useUndoableTerminalClose";
@@ -271,6 +272,21 @@ export function usePaneRegistry({
 	const forkIntoOtherSurface = useSurfaceFork(
 		workspaceId,
 		createNewAgentSession,
+	);
+
+	const openSideChat = useSideChat(workspaceId);
+	const openSideChatBeside = useCallback(
+		(ctx: RendererContext<PaneViewerData>, question: string) =>
+			openSideChat(ctx.pane, question, (pane) => {
+				if (rightStore && ctx.store !== rightStore) {
+					rightStore.getState().addTab({ panes: [pane] });
+					revealLinkedStores?.();
+					return true;
+				}
+				ctx.store.getState().addTab({ panes: [pane] });
+				return true;
+			}),
+		[openSideChat, rightStore, revealLinkedStores],
 	);
 
 	const startNewShell = useCallback(
@@ -918,6 +934,8 @@ export function usePaneRegistry({
 					hideHeader: (ctx) => ctx.pane.parentDirection === null,
 					renderPane: (ctx: RendererContext<PaneViewerData>) => (
 						<RightPaneNewTab
+							mainStore={store}
+							onOpenSideChat={openSideChat}
 							onOpen={(pane) =>
 								replaceNewTabPane(
 									ctx.store,
@@ -991,6 +1009,7 @@ export function usePaneRegistry({
 							onOpenDiff={onOpenDiff}
 							onOpenFile={onOpenFile}
 							onRevealPath={onRevealPath}
+							onOpenSideChat={openSideChatBeside}
 							workspaceId={workspaceId}
 						/>
 					),
@@ -1186,6 +1205,8 @@ export function usePaneRegistry({
 			chatPaneIcon,
 			onOpenSubagent,
 			rightStore,
+			openSideChat,
+			openSideChatBeside,
 		],
 	);
 }

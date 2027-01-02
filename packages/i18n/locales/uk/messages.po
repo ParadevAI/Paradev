@@ -93,6 +93,9 @@ msgstr "[ціль|clear]"
 msgid "[prompt]"
 msgstr "[промпт]"
 
+msgid "[question]"
+msgstr "[запитання]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
@@ -2486,6 +2489,9 @@ msgstr "Додай тести там, де їх немає"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Повернути запитання /btw у ваше повідомлення?"
+
 msgid "Add this label"
 msgstr "Додати цю мітку"
 
@@ -3532,6 +3538,9 @@ msgstr "Попросіть Dev у чаті, і він додасть їх сюд
 msgid "Ask a member to add you to this channel"
 msgstr "Попросіть учасника додати вас до цього каналу"
 
+msgid "Ask a quick question"
+msgstr "Поставте коротке запитання"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Попросіть агента підготувати дизайн-документ або звіт. Він створить сторінку й опублікує її."
 
@@ -3546,6 +3555,9 @@ msgstr "Запитувати схвалення"
 
 msgid "Ask for this to be removed"
 msgstr "Попросити видалити це"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Запитати в побічному чаті — копії цього чату"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Запитайте агента, @згадайте файли, запускайте /команди"
@@ -6304,6 +6316,12 @@ msgstr "Копіювати Markdown"
 msgid "Copy message"
 msgstr "Копіювати повідомлення"
 
+msgid "Copy of “{title}”"
+msgstr "Копія чату «{title}»"
+
+msgid "Copy of the main chat"
+msgstr "Копія основного чату"
+
 msgid "Copy on select"
 msgstr "Копіювати під час виділення"
 
@@ -7049,6 +7067,9 @@ msgstr "Не вдалося відкрити файл для редагуван�
 
 msgid "Couldn't open the screenshot"
 msgstr "Не вдалося відкрити знімок екрана"
+
+msgid "Couldn't open the side chat"
+msgstr "Не вдалося відкрити побічний чат"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Не вдалося відкрити браузер. Спробуйте ще раз."
@@ -10964,6 +10985,9 @@ msgstr "Приховати з бічної панелі"
 
 msgid "Hide log"
 msgstr "Приховати лог"
+
+msgid "Hide messages"
+msgstr "Сховати повідомлення"
 
 msgid "Hide pull request list"
 msgstr "Приховати список пул-реквестів"
@@ -15961,6 +15985,9 @@ msgstr "Відкриття в інтерфейсі чату…"
 msgid "Opening pages"
 msgstr "Відкриття сторінок"
 
+msgid "Opening side chat…"
+msgstr "Відкриття побічного чату…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Відкриття термінала"
@@ -20690,6 +20717,9 @@ msgstr "Покажи останні 10 запусків моєї автомат�
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, що вміє Paradev CLI. Запусти `paradev --help` і `paradev schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` і `paradev hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
 
+msgid "Show messages"
+msgstr "Показати повідомлення"
+
 msgid "Show more"
 msgstr "Показати більше"
 
@@ -20774,6 +20804,12 @@ msgstr "Порівняння"
 
 msgid "Side by Side"
 msgstr "Поруч"
+
+msgid "Side chat"
+msgstr "Побічний чат"
+
+msgid "Side chat: {title}"
+msgstr "Побічний чат: {title}"
 
 msgid "sidebar"
 msgstr "бічна панель"

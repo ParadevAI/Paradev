@@ -1384,13 +1384,16 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					cwd: parsed.cwd,
 					harness: source.harness,
 					...sessionSelections(live.state),
+					...(parsed.modeId ? { modeId: parsed.modeId } : {}),
 					...(source.agentConfigId
 						? { agentConfigId: source.agentConfigId }
 						: {}),
 					fork: { harnessSessionId: forkFrom },
 					...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
 				});
-				if (await options.live.get(created.sessionId)?.whenStarted()) {
+				const copy = options.live.get(created.sessionId);
+				if (await copy?.whenStarted()) {
+					if (parsed.modeId) await copy?.startSelections();
 					return created;
 				}
 				await discardFailedStart(created.sessionId);

@@ -99,6 +99,9 @@ msgstr "[cíl|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[otázka]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Přesunuto {done} z # chatu} few {Přesunuto {done} z # chatů} many {Přesunuto {done} z # chatu} other {Přesunuto {done} z # chatů}}"
@@ -2492,6 +2495,9 @@ msgstr "Doplnit testy tam, kde chybí"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Přidat prompt /automation zpět do vaší zprávy?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Přidat otázku /btw zpět do vaší zprávy?"
+
 msgid "Add this label"
 msgstr "Přidat tento štítek"
 
@@ -3538,6 +3544,9 @@ msgstr "Požádejte Deva v chatu a přidá je sem."
 msgid "Ask a member to add you to this channel"
 msgstr "Požádejte člena, aby vás do kanálu přidal"
 
+msgid "Ask a quick question"
+msgstr "Položte rychlou otázku"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Požádejte agenta o designový dokument nebo report. Vytvoří stránku a publikuje ji."
 
@@ -3552,6 +3561,9 @@ msgstr "Žádat o schválení"
 
 msgid "Ask for this to be removed"
 msgstr "Požádat o odstranění"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Zeptat se ve vedlejším chatu, kopii tohoto chatu"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Zeptejte se agenta, @zmiňte soubory, spusťte /příkazy"
@@ -6310,6 +6322,12 @@ msgstr "Kopírovat Markdown"
 msgid "Copy message"
 msgstr "Kopírovat zprávu"
 
+msgid "Copy of “{title}”"
+msgstr "Kopie chatu „{title}“"
+
+msgid "Copy of the main chat"
+msgstr "Kopie hlavního chatu"
+
 msgid "Copy on select"
 msgstr "Kopírovat při výběru"
 
@@ -7055,6 +7073,9 @@ msgstr "Soubor se nepodařilo otevřít k úpravám"
 
 msgid "Couldn't open the screenshot"
 msgstr "Snímek obrazovky se nepodařilo otevřít"
+
+msgid "Couldn't open the side chat"
+msgstr "Vedlejší chat se nepodařilo otevřít"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Prohlížeč se nepodařilo otevřít. Zkuste to znovu."
@@ -10970,6 +10991,9 @@ msgstr "Skrýt z postranního panelu"
 
 msgid "Hide log"
 msgstr "Skrýt log"
+
+msgid "Hide messages"
+msgstr "Skrýt zprávy"
 
 msgid "Hide pull request list"
 msgstr "Skrýt seznam pull requestů"
@@ -15967,6 +15991,9 @@ msgstr "Otevírání v rozhraní chatu…"
 msgid "Opening pages"
 msgstr "Otevírání stránek"
 
+msgid "Opening side chat…"
+msgstr "Otevírání vedlejšího chatu…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "Otevírám terminál"
@@ -20696,6 +20723,9 @@ msgstr "Ukaž mi posledních 10 běhů mé automatizace na třídění v Linearu
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Ukaž mi, co umí Paradev CLI. Spusť `paradev --help` a `paradev schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` a `paradev hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
 
+msgid "Show messages"
+msgstr "Zobrazit zprávy"
+
 msgid "Show more"
 msgstr "Zobrazit více"
 
@@ -20780,6 +20810,12 @@ msgstr "Srovnání"
 
 msgid "Side by Side"
 msgstr "Vedle sebe"
+
+msgid "Side chat"
+msgstr "Vedlejší chat"
+
+msgid "Side chat: {title}"
+msgstr "Vedlejší chat: {title}"
 
 msgid "sidebar"
 msgstr "postranní panel"

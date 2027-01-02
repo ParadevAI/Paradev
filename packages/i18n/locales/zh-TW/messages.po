@@ -99,6 +99,9 @@ msgstr "[目標|clear]"
 msgid "[prompt]"
 msgstr "[提示詞]"
 
+msgid "[question]"
+msgstr "[問題]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {已移動 {done}/# 個聊天} other {已移動 {done}/# 個聊天}}"
@@ -2492,6 +2495,9 @@ msgstr "給缺測試的地方補測試"
 msgid "Add the /automation prompt back to your message?"
 msgstr "要把 /automation 提示詞加回你的訊息嗎？"
 
+msgid "Add the /btw question back to your message?"
+msgstr "要把 /btw 問題加回你的訊息嗎？"
+
 msgid "Add this label"
 msgstr "新增此標籤"
 
@@ -3538,6 +3544,9 @@ msgstr "在聊天中請 Dev 新增，它會出現在這裡。"
 msgid "Ask a member to add you to this channel"
 msgstr "請讓成員將你加入此頻道"
 
+msgid "Ask a quick question"
+msgstr "快速提問"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "請代理程式寫一份設計文件或報告。它會建立頁面並發布。"
 
@@ -3552,6 +3561,9 @@ msgstr "要求批准"
 
 msgid "Ask for this to be removed"
 msgstr "請求移除"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "在側邊聊天（此聊天的副本）中提問"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "向代理提問，用 @ 提及檔案，執行 /命令"
@@ -6310,6 +6322,12 @@ msgstr "複製Markdown"
 msgid "Copy message"
 msgstr "複製訊息"
 
+msgid "Copy of “{title}”"
+msgstr "「{title}」的副本"
+
+msgid "Copy of the main chat"
+msgstr "主聊天的副本"
+
 msgid "Copy on select"
 msgstr "選取即複製"
 
@@ -7055,6 +7073,9 @@ msgstr "無法開啟檔案進行編輯"
 
 msgid "Couldn't open the screenshot"
 msgstr "無法開啟螢幕擷取畫面"
+
+msgid "Couldn't open the side chat"
+msgstr "無法開啟側邊聊天"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "無法開啟瀏覽器。請再試一次。"
@@ -10970,6 +10991,9 @@ msgstr "從側邊欄隱藏"
 
 msgid "Hide log"
 msgstr "隱藏日誌"
+
+msgid "Hide messages"
+msgstr "隱藏訊息"
 
 msgid "Hide pull request list"
 msgstr "隱藏拉取請求列表"
@@ -15967,6 +15991,9 @@ msgstr "正在聊天介面中開啟…"
 msgid "Opening pages"
 msgstr "開啟頁面"
 
+msgid "Opening side chat…"
+msgstr "正在開啟側邊聊天…"
+
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "正在開啟終端"
@@ -20696,6 +20723,9 @@ msgstr "給我看看Linear分類自動化最近10次執行"
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "向我展示 Paradev CLI 能做什麼。執行 `paradev --help` 和 `paradev schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`paradev workspaces list`、`paradev tasks list`、`paradev automations list` 和 `paradev hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
 
+msgid "Show messages"
+msgstr "顯示訊息"
+
 msgid "Show more"
 msgstr "顯示更多"
 
@@ -20780,6 +20810,12 @@ msgstr "並排比較"
 
 msgid "Side by Side"
 msgstr "並排"
+
+msgid "Side chat"
+msgstr "側邊聊天"
+
+msgid "Side chat: {title}"
+msgstr "側邊聊天：{title}"
 
 msgid "sidebar"
 msgstr "側邊欄"

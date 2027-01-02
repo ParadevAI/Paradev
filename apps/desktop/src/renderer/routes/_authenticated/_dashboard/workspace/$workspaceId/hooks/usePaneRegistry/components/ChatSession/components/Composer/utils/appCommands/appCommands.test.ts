@@ -40,6 +40,7 @@ describe("APP_COMMANDS", () => {
 				fast: { on: false, set: NOOP },
 				plan: { active: false, enter: NOOP, leave: NOOP },
 				fork: { targets: ["workspace"], run: NOOP },
+				openSideChat: NOOP,
 				openHistory: NOOP,
 				openMcp: NOOP,
 				openStatus: NOOP,
@@ -52,6 +53,7 @@ describe("APP_COMMANDS", () => {
 			"fast",
 			"plan",
 			"fork",
+			"btw",
 			"resume",
 			"mcp",
 			"status",
@@ -85,6 +87,16 @@ describe("APP_COMMANDS", () => {
 		expect(command("new").run(context, "please", COMPOSER)).toBe("bad-args");
 		expect(command("automation").run(context, "", COMPOSER)).toBe("bad-args");
 		expect(command("fast").run(context, "faster", COMPOSER)).toBe("bad-args");
+	});
+
+	test("opens a side chat with the question, or empty without one", () => {
+		const openSideChat = mock((_question: string) => {});
+		const btw = command("btw");
+		expect(btw.aliases).toContain("side");
+		expect(btw.run({ openSideChat }, "why UTC?", COMPOSER)).toBe("done");
+		expect(openSideChat).toHaveBeenLastCalledWith("why UTC?");
+		expect(btw.run({ openSideChat }, "", COMPOSER)).toBe("done");
+		expect(openSideChat).toHaveBeenLastCalledWith("");
 	});
 
 	test("explains an unavailable fast mode instead of passing /fast to the agent", () => {
