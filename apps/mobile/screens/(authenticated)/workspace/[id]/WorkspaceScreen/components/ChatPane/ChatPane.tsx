@@ -17,6 +17,10 @@ import {
 	usePendingPromptsStore,
 } from "../../../stores/pendingPromptsStore";
 
+function unsent({ commandId, content, steer }: OutboxEntry): UnsentPrompt {
+	return { commandId, content, ...(steer ? { steer } : {}) };
+}
+
 export interface ChatPaneHandle {
 	/** `attachments` is read only when the chat takes the prompt now. */
 	send: (
@@ -34,14 +38,13 @@ type ChatPaneProps = Omit<
 	/** The resumed chat runs under a new session id. */
 	onReplaced: (sessionId: string) => void;
 	onStartNew: (chat: { harness: string; agentConfigId?: string }) => void;
-	onPromptsUnsent?: (prompts: UnsentPrompt[]) => void;
 	notice?: ChatSessionViewProps["notice"];
 };
 
 /** One chat, from its stored copy to its live session: desktop AcpChatPane's checks, resume and held prompts. */
 export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 	function ChatPane(
-		{ onQueuePrompt, onReplaced, onStartNew, onPromptsUnsent, notice, ...view },
+		{ onQueuePrompt, onReplaced, onStartNew, notice, ...view },
 		ref,
 	) {
 		const { t } = useLingui();
@@ -49,16 +52,16 @@ export const ChatPane = forwardRef<ChatPaneHandle, ChatPaneProps>(
 		const client = useChatClient({ sessionId, host, hostUrl });
 		const onUnsent = useCallback(
 			(entries: OutboxEntry[]) =>
-				onPromptsUnsent?.(
-					entries.map(({ commandId, content }) => ({ commandId, content })),
-				),
-			[onPromptsUnsent],
-		);
-		const onPromptHeld = useCallback(
-			({ commandId, content }: OutboxEntry) =>
 				usePendingPromptsStore
 					.getState()
-					.hold(sessionId, workspaceId, { commandId, content }),
+					.queueFirst(sessionId, workspaceId, entries.map(unsent)),
+			[sessionId, workspaceId],
+		);
+		const onPromptHeld = useCallback(
+			(entry: OutboxEntry) =>
+				usePendingPromptsStore
+					.getState()
+					.hold(sessionId, workspaceId, unsent(entry)),
 			[sessionId, workspaceId],
 		);
 		const onPromptReleased = useCallback(

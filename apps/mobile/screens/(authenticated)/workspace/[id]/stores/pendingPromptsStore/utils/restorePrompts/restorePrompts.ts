@@ -1,4 +1,5 @@
 import type { PendingPrompt } from "../../pendingPromptsStore";
+import { inSentOrder } from "../inSentOrder";
 
 export interface SavedPrompts {
 	/** The user who sent them. Another user's prompts are not restored. */
@@ -39,7 +40,7 @@ export function restorePrompts(
 			seen.add(prompt.commandId);
 			return true;
 		});
-		if (prompts.length > 0) restored[sessionId] = prompts;
+		if (prompts.length > 0) restored[sessionId] = inSentOrder(prompts);
 	}
 	return restored;
 }

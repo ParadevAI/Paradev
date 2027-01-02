@@ -136,7 +136,7 @@ export class Outbox {
 				const report = this.abandoned.get(entry.clientId);
 				const failed = this.entries.get(entry.clientId);
 				this.abandoned.delete(entry.clientId);
-				if (report && failed) {
+				if (report && failed?.commandId === entry.commandId) {
 					report([failed]);
 					this.discard(entry.clientId);
 				}
@@ -189,6 +189,7 @@ export class Outbox {
 		const entry = this.entries.get(clientId);
 		if (!entry) return false;
 		this.accepted.delete(clientId);
+		this.abandoned.delete(clientId);
 		this.entries.delete(clientId);
 		this.release(entry);
 		this.notify();

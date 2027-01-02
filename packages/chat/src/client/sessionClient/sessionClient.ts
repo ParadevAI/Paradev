@@ -45,7 +45,7 @@ export type GetItemsPage = {
 };
 
 /** A host that predates `softSteer` drops the field and queues the prompt. */
-function steerFields(steer: PromptSteer | undefined) {
+export function steerFields(steer: PromptSteer | undefined) {
 	if (!steer) return {};
 	const target = { expectedTurnId: steer.expectedTurnId };
 	return steer.soft ? { softSteer: target } : { steer: target };

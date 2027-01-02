@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect } from "react";
+import { AppState } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 import { useSession } from "@/lib/auth/client";
 import {
 	backgroundChats,
@@ -20,9 +22,22 @@ export function BackgroundChats() {
 	useEffect(() => {
 		if (userId) return keepSavedPrompts(AsyncStorage, userId);
 	}, [userId]);
+	useEffect(() => {
+		const subscription = AppState.addEventListener("change", (status) => {
+			if (status === "active") useBackgroundChatsStore.getState().resumed();
+		});
+		return () => subscription.remove();
+	}, []);
 	const pending = usePendingPromptsStore((state) => state.bySession);
 	const withScreen = usePendingPromptsStore((state) => state.withScreen);
-	const background = useBackgroundChatsStore();
+	const background = useBackgroundChatsStore(
+		useShallow(({ shownCount, leftAt, replaces, gaveUp }) => ({
+			shownCount,
+			leftAt,
+			replaces,
+			gaveUp,
+		})),
+	);
 	const chats = backgroundChats(pending, background, withScreen);
 	const unshown = Object.entries(pending).filter(
 		([sessionId]) => !background.shownCount[sessionId],

@@ -22,7 +22,10 @@ export async function deliverPrompt({
 }): Promise<void> {
 	if (sessionId in useBackgroundChatsStore.getState().sending) return;
 	useBackgroundChatsStore.getState().began(sessionId);
-	const outcome = await send(prompt).catch((): SendOutcome => "refused");
+	const outcome = await send(prompt).catch((error): SendOutcome => {
+		console.warn("[background-send] send failed", sessionId, error);
+		return "refused";
+	});
 	if (outcome === "sent")
 		usePendingPromptsStore.getState().removeSent(prompt.commandId);
 	useBackgroundChatsStore.getState().ended(sessionId, outcome);

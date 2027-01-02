@@ -202,16 +202,12 @@ export const ChatSessionView = forwardRef<
 	}, [chrome.launch, onLaunchEnd]);
 	const { sendPrompt } = chat;
 	const sendPending = useCallback(
-		(content: UserContent[], steer: undefined, clientId: string) =>
-			sendPrompt(
-				content,
-				steer,
-				clientId,
-				usePendingPromptsStore
-					.getState()
-					.bySession[sessionId]?.find((prompt) => prompt.content === content)
-					?.commandId,
-			),
+		(content: UserContent[], _steer: undefined, clientId: string) => {
+			const queued = usePendingPromptsStore
+				.getState()
+				.bySession[sessionId]?.find((prompt) => prompt.content === content);
+			return sendPrompt(content, queued?.steer, clientId, queued?.commandId);
+		},
 		[sendPrompt, sessionId],
 	);
 	const onPendingSent = useCallback(

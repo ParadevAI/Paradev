@@ -4,7 +4,7 @@ import {
 	useBackgroundChatsStore,
 } from "../../../stores/backgroundChatsStore";
 import { usePendingPromptsStore } from "../../../stores/pendingPromptsStore";
-import { keepSavedPrompts } from "./keepSavedPrompts";
+import { clearSavedPrompts, keepSavedPrompts } from "./keepSavedPrompts";
 
 const prompt = (value: string) => ({
 	commandId: value,
@@ -23,6 +23,9 @@ function deviceStorage(read: () => Promise<string | null>) {
 		setItem: async (_key: string, value: string) => {
 			written.push(value);
 		},
+		removeItem: async () => {
+			written.length = 0;
+		},
 	};
 }
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -38,9 +41,11 @@ const newStart = () => {
 	);
 };
 const sentForWithNoScreen = () =>
-	backgroundChats(state().bySession, useBackgroundChatsStore.getState()).map(
-		(chat) => chat.sessionId,
-	);
+	backgroundChats(
+		state().bySession,
+		useBackgroundChatsStore.getState(),
+		state().withScreen,
+	).map((chat) => chat.sessionId);
 
 beforeEach(newStart);
 
@@ -144,4 +149,27 @@ test("the prompts one user did not send are not put back for the next user of th
 
 	expect(state().bySession).toEqual({});
 	stop();
+});
+
+test("a saved record that is not in the shape this version writes is ignored", async () => {
+	state().queue("chat", prompt("typed before the read ended"));
+	const stop = keepSavedPrompts(
+		deviceStorage(async () =>
+			JSON.stringify({ ownerId: "user", bySession: { chat: "not a list" } }),
+		),
+		"user",
+	);
+	await settled();
+
+	expect(queued("chat")).toEqual(["typed before the read ended"]);
+	stop();
+});
+
+test("sign-out takes the saved prompts off the device, also when no saver runs", async () => {
+	const storage = deviceStorage(async () => null);
+	await storage.setItem("pending-prompts-v1", "saved by an earlier run");
+
+	await clearSavedPrompts(storage);
+
+	expect(storage.written).toEqual([]);
 });

@@ -34,6 +34,10 @@ interface BackgroundChatsStore {
 	began: (sessionId: string) => void;
 	ended: (sessionId: string, outcome: SendOutcome) => void;
 	giveUp: (sessionId: string, cause: GaveUp) => void;
+	/** The app is in front again. Time with the app closed or behind does not count to the send limit. */
+	resumed: () => void;
+	/** The account signed out. Screens still open keep their count. */
+	reset: () => void;
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -116,10 +120,12 @@ export const useBackgroundChatsStore = create<BackgroundChatsStore>()(
 		ended: (sessionId, outcome) =>
 			set((state) => {
 				const sending = without(state.sending, sessionId);
+				if (!(sessionId in state.sending)) return state;
 				if (outcome === "sent")
 					return {
 						sending,
 						retries: without(state.retries, sessionId),
+						recheckAt: without(state.recheckAt, sessionId),
 						gone: without(state.gone, sessionId),
 					};
 				const recheckAt = { ...state.recheckAt, [sessionId]: Date.now() };
@@ -150,6 +156,31 @@ export const useBackgroundChatsStore = create<BackgroundChatsStore>()(
 					? state
 					: { gaveUp: { ...state.gaveUp, [sessionId]: cause } },
 			),
+		resumed: () =>
+			set((state) => {
+				const now = Date.now();
+				return {
+					leftAt: Object.fromEntries(
+						Object.keys(state.leftAt).map((sessionId) => [sessionId, now]),
+					),
+					retries: {},
+					gaveUp: Object.fromEntries(
+						Object.entries(state.gaveUp).filter(
+							([, cause]) => cause !== "timeout",
+						),
+					),
+				};
+			}),
+		reset: () =>
+			set({
+				leftAt: {},
+				sending: {},
+				retries: {},
+				replaces: {},
+				recheckAt: {},
+				gone: {},
+				gaveUp: {},
+			}),
 	}),
 );
 

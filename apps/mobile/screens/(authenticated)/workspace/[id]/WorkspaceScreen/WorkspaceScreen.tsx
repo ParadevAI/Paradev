@@ -165,7 +165,6 @@ import { useBackgroundChatsStore } from "../stores/backgroundChatsStore";
 import { useMessageEditStore } from "../stores/messageEditStore";
 import {
 	NO_PENDING_PROMPTS,
-	type UnsentPrompt,
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
 import {
@@ -892,15 +891,6 @@ export function WorkspaceScreen() {
 		},
 		[activeTerminalId, queuePromptFor],
 	);
-	const requeuePrompts = useCallback(
-		(prompts: UnsentPrompt[]) => {
-			if (activeTerminalId && id)
-				usePendingPromptsStore
-					.getState()
-					.queueFirst(activeTerminalId, id, prompts);
-		},
-		[activeTerminalId, id],
-	);
 	const pending = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
@@ -1235,8 +1225,11 @@ export function WorkspaceScreen() {
 			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
 			void sendQueued({
 				key: terminalId,
-				next: () =>
-					usePendingPromptsStore.getState().bySession[terminalId]?.[0]?.content,
+				next: () => {
+					const store = usePendingPromptsStore.getState();
+					store.clearFromLastRun(terminalId);
+					return store.bySession[terminalId]?.[0]?.content;
+				},
 				send: (content) =>
 					terminal.send.mutate({
 						terminalId,
@@ -1269,9 +1262,7 @@ export function WorkspaceScreen() {
 		queued: pendingPrompts.length > 0,
 	});
 	useEffect(() => {
-		if (!queuedTerminalId) return;
-		usePendingPromptsStore.getState().clearFromLastRun(queuedTerminalId);
-		sendQueuedToTerminal(queuedTerminalId);
+		if (queuedTerminalId) sendQueuedToTerminal(queuedTerminalId);
 	}, [queuedTerminalId, sendQueuedToTerminal]);
 
 	const [refreshing, setRefreshing] = useState(false);
@@ -1999,7 +1990,6 @@ export function WorkspaceScreen() {
 								onOpenSession={openSession}
 								onPendingPromptsSent={removeSentPrompts}
 								onPromptsReturned={returnFailedPrompts}
-								onPromptsUnsent={requeuePrompts}
 								onQueuePrompt={queuePrompt}
 								onReplaced={(sessionId) => void openReplacement(sessionId)}
 								onStartNew={startFresh}

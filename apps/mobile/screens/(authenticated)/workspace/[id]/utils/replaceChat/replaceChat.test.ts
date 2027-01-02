@@ -51,7 +51,7 @@ test("a resumed chat takes the queued prompts, the background sending and the sa
 	});
 
 	const pending = usePendingPromptsStore.getState().bySession;
-	expect(Object.keys(pending)).toEqual(["new"]);
+	expect(pending).toEqual({ new: [waiting] });
 	expect(
 		backgroundChats(pending, useBackgroundChatsStore.getState()),
 	).toMatchObject([{ sessionId: "new", workspaceId: "workspace" }]);

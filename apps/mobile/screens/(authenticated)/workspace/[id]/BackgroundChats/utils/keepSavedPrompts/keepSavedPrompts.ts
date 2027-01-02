@@ -1,24 +1,68 @@
 import { useBackgroundChatsStore } from "../../../stores/backgroundChatsStore";
 import {
+	type PendingPrompt,
 	type SavedPrompts,
 	usePendingPromptsStore,
 } from "../../../stores/pendingPromptsStore";
 
 const STORAGE_KEY = "pending-prompts-v1";
 
-interface PromptStorage {
+export interface PromptStorage {
 	getItem: (key: string) => Promise<string | null>;
 	setItem: (key: string, value: string) => Promise<void>;
+	removeItem: (key: string) => Promise<void>;
+}
+
+function isPromptLists(
+	value: unknown,
+): value is Record<string, PendingPrompt[]> {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		Object.values(value).every(
+			(prompts) =>
+				Array.isArray(prompts) &&
+				prompts.every(
+					(prompt) =>
+						typeof prompt?.commandId === "string" &&
+						typeof prompt.workspaceId === "string" &&
+						Array.isArray(prompt.content),
+				),
+		)
+	);
 }
 
 function parseSaved(raw: string | null): SavedPrompts | undefined {
 	if (!raw) return undefined;
+	let saved: unknown;
 	try {
-		const saved: unknown = JSON.parse(raw);
-		return typeof saved === "object" && saved !== null ? saved : undefined;
+		saved = JSON.parse(raw);
 	} catch {
 		return undefined;
 	}
+	if (typeof saved !== "object" || saved === null) return undefined;
+	const { ownerId, blocked } = saved as SavedPrompts;
+	const { bySession = {}, withScreen = {} } = saved as SavedPrompts;
+	if (typeof ownerId !== "string") return undefined;
+	if (!isPromptLists(bySession) || !isPromptLists(withScreen)) return undefined;
+	return {
+		ownerId,
+		bySession,
+		withScreen,
+		blocked: Array.isArray(blocked)
+			? blocked.filter((id) => typeof id === "string")
+			: [],
+	};
+}
+
+function warn(action: string) {
+	return (error: unknown) =>
+		console.warn(`[saved-prompts] could not ${action}`, error);
+}
+
+/** The account signed out: its unsent prompts leave the device also when no saver runs. */
+export function clearSavedPrompts(storage: PromptStorage): Promise<void> {
+	return storage.removeItem(STORAGE_KEY).catch(warn("clear"));
 }
 
 /**
@@ -32,6 +76,7 @@ export function keepSavedPrompts(
 ): () => void {
 	let stopped = false;
 	let stopSaving = () => {};
+	usePendingPromptsStore.getState().begin(ownerId);
 	const save = () => {
 		const { bySession, withScreen } = usePendingPromptsStore.getState();
 		const { gaveUp } = useBackgroundChatsStore.getState();
@@ -41,11 +86,16 @@ export function keepSavedPrompts(
 			withScreen,
 			blocked: Object.keys(bySession).filter((id) => gaveUp[id] === "blocked"),
 		};
-		void storage.setItem(STORAGE_KEY, JSON.stringify(saved)).catch(() => {});
+		void storage
+			.setItem(STORAGE_KEY, JSON.stringify(saved))
+			.catch(warn("save"));
 	};
 	void storage
 		.getItem(STORAGE_KEY)
-		.then(parseSaved, () => undefined)
+		.then(parseSaved, (error) => {
+			warn("read")(error);
+			return undefined;
+		})
 		.then((saved) => {
 			if (stopped) return;
 			const own = saved?.ownerId === ownerId ? saved : undefined;

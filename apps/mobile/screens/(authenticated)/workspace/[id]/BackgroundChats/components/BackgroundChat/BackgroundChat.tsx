@@ -12,7 +12,7 @@ import { BackgroundChatSession } from "./components/BackgroundChatSession";
 import { useSendLimit } from "./hooks/useSendLimit";
 
 const NO_HOST = { organizationId: "", machineId: "" };
-const FAILED_RECHECK_MS = 2_000;
+const RECHECK = { failedMs: 2_000, absentMs: 2_000, archivedMs: 30_000 };
 
 /**
  * One chat with prompts waiting and no screen. It wakes the workspace as the
@@ -42,7 +42,7 @@ export function BackgroundChat({
 	useSendLimit({ sessionId, leftAt, refused });
 
 	const workspace = useQuery({
-		...workspaceStateQuery(host ?? NO_HOST, workspaceId, FAILED_RECHECK_MS),
+		...workspaceStateQuery(host ?? NO_HOST, workspaceId, RECHECK),
 		enabled: host !== null,
 	});
 	const live = host !== null && workspace.data === "live";

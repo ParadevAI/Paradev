@@ -1,5 +1,7 @@
+import type { PromptSteer } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { create } from "zustand";
+import { inSentOrder } from "./utils/inSentOrder";
 import { restorePrompts, type SavedPrompts } from "./utils/restorePrompts";
 
 export interface PendingPrompt {
@@ -9,9 +11,15 @@ export interface PendingPrompt {
 	content: UserContent[];
 	/** An earlier run of the app saved it. Only a chat takes it: a terminal would run old text. */
 	fromLastRun?: true;
+	steer?: PromptSteer;
+	/** Its place among the prompts a chat screen took to send. A prompt no screen took has none, and goes after those. */
+	heldOrder?: number;
 }
 
-export type UnsentPrompt = Pick<PendingPrompt, "commandId" | "content">;
+export type UnsentPrompt = Pick<
+	PendingPrompt,
+	"commandId" | "content" | "steer"
+>;
 
 export const NO_PENDING_PROMPTS: PendingPrompt[] = [];
 
@@ -19,10 +27,14 @@ interface PendingPromptsStore {
 	bySession: Record<string, PendingPrompt[]>;
 	/** Prompts a chat screen has to send that the box has not taken. A new start of the app puts them back in the queue. */
 	withScreen: Record<string, PendingPrompt[]>;
-	/** The user the prompts belong to. Null until the prompts the last run saved are back in the queue. */
+	/** The signed-in user the prompts belong to. */
 	ownerId: string | null;
+	/** The user signed out. A screen that closes after that gives back prompts, and they are not kept. */
+	signedOut: boolean;
+	nextHeldOrder: number;
+	begin: (ownerId: string) => void;
 	queue: (sessionId: string, prompt: PendingPrompt) => void;
-	/** Prompts a chat screen gives back unsent go ahead of the ones queued after them. */
+	/** Prompts a chat screen gives back unsent go ahead of the ones no screen took, in the order the screen took them. */
 	queueFirst: (
 		sessionId: string,
 		workspaceId: string,
@@ -68,28 +80,50 @@ export const usePendingPromptsStore = create<PendingPromptsStore>()((set) => ({
 	bySession: {},
 	withScreen: {},
 	ownerId: null,
+	signedOut: false,
+	nextHeldOrder: 1,
+	begin: (ownerId) =>
+		set((state) => {
+			if (state.ownerId === ownerId && !state.signedOut) return state;
+			const own = state.ownerId === null || state.ownerId === ownerId;
+			return {
+				ownerId,
+				signedOut: false,
+				bySession: own ? state.bySession : {},
+				withScreen: own ? state.withScreen : {},
+			};
+		}),
 	queue: (sessionId, prompt) =>
-		set((state) => ({
-			bySession: {
-				...state.bySession,
-				[sessionId]: [...(state.bySession[sessionId] ?? []), prompt],
-			},
-		})),
+		set((state) =>
+			state.signedOut
+				? state
+				: {
+						bySession: {
+							...state.bySession,
+							[sessionId]: [...(state.bySession[sessionId] ?? []), prompt],
+						},
+					},
+		),
 	queueFirst: (sessionId, workspaceId, prompts) =>
 		set((state) => {
-			if (prompts.length === 0) return state;
+			if (prompts.length === 0 || state.signedOut) return state;
 			const held = state.withScreen[sessionId] ?? [];
 			const returned = prompts.map(
-				(prompt) =>
+				(prompt): PendingPrompt =>
 					held.find((entry) => entry.commandId === prompt.commandId) ?? {
+						heldOrder: 0,
 						...prompt,
 						workspaceId,
 					},
 			);
+			const waiting = (state.bySession[sessionId] ?? []).filter(
+				(entry) =>
+					!returned.some((prompt) => prompt.commandId === entry.commandId),
+			);
 			return {
 				bySession: {
 					...state.bySession,
-					[sessionId]: [...returned, ...(state.bySession[sessionId] ?? [])],
+					[sessionId]: inSentOrder([...returned, ...waiting]),
 				},
 				withScreen: withList(
 					state.withScreen,
@@ -126,8 +160,11 @@ export const usePendingPromptsStore = create<PendingPromptsStore>()((set) => ({
 		}),
 	clear: (sessionId) =>
 		set((state) =>
-			sessionId in state.bySession
-				? { bySession: withList(state.bySession, sessionId, []) }
+			sessionId in state.bySession || sessionId in state.withScreen
+				? {
+						bySession: withList(state.bySession, sessionId, []),
+						withScreen: withList(state.withScreen, sessionId, []),
+					}
 				: state,
 		),
 	clearFromLastRun: (sessionId) =>
@@ -144,29 +181,40 @@ export const usePendingPromptsStore = create<PendingPromptsStore>()((set) => ({
 		}),
 	move: (fromSessionId, toSessionId) =>
 		set((state) => {
-			const moving = state.bySession[fromSessionId];
-			if (!moving || fromSessionId === toSessionId) return state;
-			const rest = withList(state.bySession, fromSessionId, []);
-			return {
-				bySession: {
+			if (fromSessionId === toSessionId) return state;
+			const moved = (lists: Lists): Lists => {
+				const moving = lists[fromSessionId];
+				if (!moving) return lists;
+				const rest = withList(lists, fromSessionId, []);
+				return {
 					...rest,
 					[toSessionId]: [...(rest[toSessionId] ?? []), ...moving],
-				},
+				};
 			};
+			const bySession = moved(state.bySession);
+			const withScreen = moved(state.withScreen);
+			return bySession === state.bySession && withScreen === state.withScreen
+				? state
+				: { bySession, withScreen };
 		}),
 	hold: (sessionId, workspaceId, prompt) =>
 		set((state) => {
 			const held = state.withScreen[sessionId] ?? [];
-			if (held.some((entry) => entry.commandId === prompt.commandId))
+			if (
+				state.signedOut ||
+				held.some((entry) => entry.commandId === prompt.commandId)
+			)
 				return state;
 			const queued = state.bySession[sessionId]?.find(
 				(entry) => entry.commandId === prompt.commandId,
 			);
+			const taken: PendingPrompt = {
+				...(queued ?? { ...prompt, workspaceId }),
+				heldOrder: queued?.heldOrder ?? state.nextHeldOrder,
+			};
 			return {
-				withScreen: {
-					...state.withScreen,
-					[sessionId]: [...held, queued ?? { ...prompt, workspaceId }],
-				},
+				nextHeldOrder: state.nextHeldOrder + 1,
+				withScreen: { ...state.withScreen, [sessionId]: [...held, taken] },
 			};
 		}),
 	release: (commandId) =>
@@ -176,15 +224,22 @@ export const usePendingPromptsStore = create<PendingPromptsStore>()((set) => ({
 		}),
 	restore: (saved, ownerId) =>
 		set((state) => {
-			const own = state.ownerId === null || state.ownerId === ownerId;
+			if (state.ownerId !== ownerId || state.signedOut) return state;
+			const bySession = restorePrompts(
+				saved?.ownerId === ownerId ? saved : undefined,
+				state.bySession,
+			);
+			const orders = Object.values(bySession)
+				.flat()
+				.map((prompt) => prompt.heldOrder ?? 0);
 			return {
-				ownerId,
-				bySession: restorePrompts(
-					saved?.ownerId === ownerId ? saved : undefined,
-					own ? state.bySession : {},
+				bySession,
+				nextHeldOrder: Math.max(
+					state.nextHeldOrder,
+					...orders.map((n) => n + 1),
 				),
-				withScreen: own ? state.withScreen : {},
 			};
 		}),
-	reset: () => set({ bySession: {}, withScreen: {} }),
+	reset: () =>
+		set({ bySession: {}, withScreen: {}, ownerId: null, signedOut: true }),
 }));

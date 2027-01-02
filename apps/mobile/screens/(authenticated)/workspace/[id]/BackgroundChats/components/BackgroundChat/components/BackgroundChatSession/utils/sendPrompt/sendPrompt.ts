@@ -1,10 +1,11 @@
+import { steerFields } from "@superset/chat/client";
 import { notRunningSessionId } from "@superset/chat/protocol";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { randomUUID } from "expo-crypto";
 import { getChatTransport } from "@/lib/chat";
-import { isTransportError } from "@/lib/errors";
 import type { SendOutcome } from "@/screens/(authenticated)/workspace/[id]/stores/backgroundChatsStore";
 import type { PendingPrompt } from "@/screens/(authenticated)/workspace/[id]/stores/pendingPromptsStore";
+import { isUnanswered } from "./utils/isUnanswered";
 
 export async function sendPrompt({
 	hostUrl,
@@ -21,10 +22,18 @@ export async function sendPrompt({
 			clientId: randomUUID(),
 			sessionId,
 			content: prompt.content,
+			...steerFields(prompt.steer),
 		});
 		return "sent";
 	} catch (error) {
 		if (notRunningSessionId(rawErrorMessage(error)) !== null) return "gone";
-		return isTransportError(error) ? "unreachable" : "refused";
+		if (isUnanswered(error)) return "unreachable";
+		console.warn(
+			"[background-send] the host refused the prompt",
+			sessionId,
+			prompt.commandId,
+			rawErrorMessage(error),
+		);
+		return "refused";
 	}
 }

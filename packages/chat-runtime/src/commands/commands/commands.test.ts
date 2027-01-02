@@ -317,12 +317,13 @@ describe("chat commands", () => {
 				sessionId: second.sessionId,
 			}),
 		).toEqual({ itemId: taken.itemId, queued: false, duplicate: true });
-		expect(
-			journalEnvelopes(after, second.sessionId).filter(
+		const userMessages = (sessionId: string) =>
+			journalEnvelopes(after, sessionId).filter(
 				({ event }) =>
 					event.type === "item" && event.item.kind === "user_message",
-			),
-		).toEqual([]);
+			);
+		expect(userMessages(second.sessionId)).toEqual([]);
+		expect(userMessages(first.sessionId)).toHaveLength(1);
 		await after.dispose();
 	});
 

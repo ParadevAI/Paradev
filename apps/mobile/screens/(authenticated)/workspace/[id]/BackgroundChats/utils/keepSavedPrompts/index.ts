@@ -1,1 +1,5 @@
-export { keepSavedPrompts } from "./keepSavedPrompts";
+export {
+	clearSavedPrompts,
+	keepSavedPrompts,
+	type PromptStorage,
+} from "./keepSavedPrompts";

@@ -162,3 +162,41 @@ test("replacing a chat no screen has shown changes nothing", () => {
 	store().replace("unknown", "new");
 	expect(store()).toBe(before);
 });
+
+test("a chat that waited too long is sent for again when the app comes back to the front, and a blocked one is not", () => {
+	store().show("slow")();
+	store().show("closed")();
+	store().giveUp("slow", "timeout");
+	store().giveUp("closed", "blocked");
+	useBackgroundChatsStore.setState({ leftAt: { slow: 1, closed: 1 } });
+
+	store().resumed();
+
+	expect(background(["slow", "closed"])).toEqual(["slow"]);
+	expect(store().leftAt.slow).toBeGreaterThan(1);
+});
+
+test("a prompt the box took ends the wait for a new check", () => {
+	store().show("chat")();
+	store().began("chat");
+	store().ended("chat", "unreachable");
+	expect(store().recheckAt.chat).toBeNumber();
+
+	store().began("chat");
+	store().ended("chat", "sent");
+
+	expect(store().recheckAt).toEqual({});
+	expect(store().retries).toEqual({});
+});
+
+test("the answer to a request sent before sign-out changes nothing after it", () => {
+	const close = store().show("chat");
+	store().began("chat");
+
+	store().reset();
+	store().ended("chat", "refused");
+
+	expect(store().gaveUp).toEqual({});
+	expect(store().shownCount).toEqual({ chat: 1 });
+	close();
+});

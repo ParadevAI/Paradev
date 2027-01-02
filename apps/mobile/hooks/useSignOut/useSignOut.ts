@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -12,7 +13,7 @@ export function useSignOut() {
 	const handleSignOut = useCallback(async () => {
 		setIsSigningOut(true);
 		try {
-			await signOutOfAccount(queryClient, signOut);
+			await signOutOfAccount(queryClient, signOut, AsyncStorage);
 			router.replace("/(auth)/sign-in");
 		} catch (error) {
 			console.error("[auth/signOut] Failed to sign out:", error);
