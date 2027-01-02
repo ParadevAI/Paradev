@@ -186,6 +186,27 @@ describe("describeSchedule / fallback to Custom", () => {
 		}
 	});
 
+	it.each([
+		"FREQ=DAILY;BYMONTH=6;BYHOUR=9",
+		"FREQ=WEEKLY;BYDAY=MO;BYMONTH=6;BYHOUR=9",
+		"FREQ=MONTHLY;BYMONTH=6;BYMONTHDAY=1;BYHOUR=9",
+		"FREQ=HOURLY;BYMONTH=6",
+		"FREQ=YEARLY;BYMONTH=6;BYHOUR=9",
+	])("returns Custom for a month the label would leave out: %s", (rrule) => {
+		expect(describeSchedule(rrule, US)).toBe("Custom");
+	});
+
+	it.each([
+		"FREQ=DAILY;BYMONTHDAY=13;BYHOUR=9",
+		"FREQ=WEEKLY;BYDAY=FR;BYMONTHDAY=13;BYHOUR=9",
+		"FREQ=HOURLY;BYMONTHDAY=13",
+		"FREQ=YEARLY;BYMONTHDAY=3;BYHOUR=9",
+		"FREQ=MONTHLY;BYMONTHDAY=-2;BYHOUR=9",
+		"FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=-1;BYHOUR=9",
+	])("returns Custom for a day of the month the label would leave out: %s", (rrule) => {
+		expect(describeSchedule(rrule, US)).toBe("Custom");
+	});
+
 	it("returns Custom for empty or malformed rules", () => {
 		expect(describeSchedule("", US)).toBe("Custom");
 		expect(describeSchedule("FREQ", US)).toBe("Custom");
