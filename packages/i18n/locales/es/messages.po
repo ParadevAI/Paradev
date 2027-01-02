@@ -15515,9 +15515,6 @@ msgstr "Abrir {path} en el panel de archivos"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Abre <0>Paradev</0> desde tu carpeta <1>Aplicaciones</1>"
 
-msgid "Open a chat first"
-msgstr "Abre un chat primero"
-
 msgid "Open a folder"
 msgstr "Abrir una carpeta"
 
@@ -23099,9 +23096,6 @@ msgstr "Este agente no se puede abrir como chat."
 msgid "This agent can't branch a conversation"
 msgstr "Este agente no puede bifurcar una conversaci√≥n"
 
-msgid "This agent can't open a side chat"
-msgstr "Este agente no puede abrir un chat lateral"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Este agente no puede ejecutarse en un espacio de trabajo en la nube"
 
@@ -24467,9 +24461,6 @@ msgstr "Actualiza este host para enviar mensajes a los subagentes. Tu texto est√
 
 msgid "Update this host to move subagents to the background"
 msgstr "Actualiza este host para mover subagentes a segundo plano"
-
-msgid "Update this host to open a side chat"
-msgstr "Actualiza este host para abrir un chat lateral"
 
 msgid "Updated"
 msgstr "Actualizado"

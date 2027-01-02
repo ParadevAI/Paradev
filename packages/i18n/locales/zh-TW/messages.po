@@ -15515,9 +15515,6 @@ msgstr "在檔案面板中開啟{path}"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "從<1>應用程式</1>資料夾開啟 <0>Paradev</0>"
 
-msgid "Open a chat first"
-msgstr "請先開啟一個聊天"
-
 msgid "Open a folder"
 msgstr "開啟資料夾"
 
@@ -23099,9 +23096,6 @@ msgstr "此代理無法以聊天方式開啟。"
 msgid "This agent can't branch a conversation"
 msgstr "此代理無法分叉對話"
 
-msgid "This agent can't open a side chat"
-msgstr "此代理無法開啟側邊聊天"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "此代理程式無法在雲端工作區中執行"
 
@@ -24467,9 +24461,6 @@ msgstr "更新此主機以傳送訊息給子代理程式。你的文字已放回
 
 msgid "Update this host to move subagents to the background"
 msgstr "請更新此主機以將子代理程式移到背景"
-
-msgid "Update this host to open a side chat"
-msgstr "請更新此主機以開啟側邊聊天"
 
 msgid "Updated"
 msgstr "已更新"

@@ -161,7 +161,6 @@ export function TranscriptStage({
 		sideChat: copiedPrompts
 			? { title: "Tidy the settings page", copiedPrompts }
 			: undefined,
-		sending: outbox.length > 0,
 	});
 	const childrenByParent = useMemo(
 		() => deriveChildrenByParent(snapshot),
@@ -198,7 +197,7 @@ export function TranscriptStage({
 					style={{ width: width ?? "100%", height }}
 				>
 					<MessageScroller.Provider
-						autoScroll={copied.followNewest}
+						autoScroll
 						defaultScrollPosition="end"
 						scrollEdgeThreshold={24}
 						scrollPreviousItemPeek={0}

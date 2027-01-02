@@ -35,3 +35,23 @@ test("skips side chats and chats that never started", () => {
 		),
 	).toBeUndefined();
 });
+
+test("does not pick between two chats in one tab when neither is active", () => {
+	const store = createWorkspaceStore<PaneViewerData>();
+	const chat = (id: string) => ({
+		id,
+		kind: "chat-v3",
+		data: { terminalId: id, sessionId: id },
+	});
+	store.getState().addTab({
+		panes: [
+			chat("a"),
+			chat("b"),
+			{ id: "t", kind: "terminal", data: { terminalId: "t" } },
+		],
+		activePaneId: "t",
+	});
+	expect(visibleMainChat(store.getState())).toBeUndefined();
+	store.getState().focusPane("b");
+	expect(visibleMainChat(store.getState())?.id).toBe("b");
+});

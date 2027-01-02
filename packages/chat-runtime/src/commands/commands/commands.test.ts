@@ -880,10 +880,16 @@ describe("chat commands", () => {
 
 	test("forkSession starts the branch in the source's mode, or the one asked for", async () => {
 		const startModes: (string | undefined)[] = [];
+		let modeTaken = false;
 		class ForkingHarness extends FakeHarness {
 			override start(options: Parameters<FakeHarness["start"]>[0]) {
 				startModes.push(options.modeId);
 				return super.start(options);
+			}
+			async startSelections() {
+				await new Promise((resolve) => setTimeout(resolve, 5));
+				modeTaken = true;
+				return {};
 			}
 			canFork() {
 				return true;
@@ -931,6 +937,7 @@ describe("chat commands", () => {
 		});
 
 		expect(startModes).toEqual([undefined, "bypassPermissions", "plan"]);
+		expect(modeTaken).toBe(true);
 		await runtime.dispose();
 	});
 

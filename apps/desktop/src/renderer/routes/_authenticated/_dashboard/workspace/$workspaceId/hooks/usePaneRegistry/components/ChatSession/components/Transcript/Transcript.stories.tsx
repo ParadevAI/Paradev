@@ -452,5 +452,26 @@ export const SideChatCopy: Story = {
 			expect(viewport.scrollTop).toBe(0);
 			expect(canvas.getByText(/Step 1:/)).toBeVisible();
 		});
+		const nextFrames = () =>
+			new Promise((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(resolve)),
+			);
+		const spacer = document.createElement("div");
+		const growReply = async (height: string) => {
+			spacer.style.height = height;
+			viewport
+				.querySelector("[data-message-id]")
+				?.parentElement?.append(spacer);
+			await nextFrames();
+		};
+		await growReply("300px");
+		expect(viewport.scrollTop).toBe(0);
+		viewport.scrollTop = viewport.scrollHeight;
+		await nextFrames();
+		await growReply("900px");
+		expect(
+			viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
+		).toBeLessThan(24);
+		spacer.remove();
 	},
 };

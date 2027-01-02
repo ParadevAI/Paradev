@@ -12,4 +12,6 @@ export type ChatEditRequest = {
 	transcript: string;
 	/** Files the agent changed after the edited message; the rewind does not restore them. */
 	filesLeftChanged: number;
+	/** How many prompts of a side chat are still copies after the edit. */
+	copiedPrompts?: number;
 };

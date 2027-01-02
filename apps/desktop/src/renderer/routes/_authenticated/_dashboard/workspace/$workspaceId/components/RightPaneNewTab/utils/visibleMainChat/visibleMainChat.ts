@@ -7,7 +7,7 @@ function isMainChat(pane: Pane<PaneViewerData> | undefined): boolean {
 	return Boolean(data.sessionId) && !data.sideChat && !data.agentSession;
 }
 
-/** The chat in the tab on screen, else the only chat open. Never a guess between chats. */
+/** The active chat, else the only one in the tab on screen, else the only one open. */
 export function visibleMainChat({
 	tabs,
 	activeTabId,
@@ -16,10 +16,11 @@ export function visibleMainChat({
 	| undefined {
 	const tab = tabs.find((entry) => entry.id === activeTabId);
 	const active = tab?.activePaneId ? tab.panes[tab.activePaneId] : undefined;
-	const shown = [active, ...Object.values(tab?.panes ?? {})].find(isMainChat);
-	if (shown) return shown;
-	const chats = tabs
-		.flatMap((entry) => Object.values(entry.panes))
-		.filter(isMainChat);
-	return chats.length === 1 ? chats[0] : undefined;
+	return [
+		[active],
+		Object.values(tab?.panes ?? {}),
+		tabs.flatMap((entry) => Object.values(entry.panes)),
+	]
+		.map((panes) => panes.filter(isMainChat))
+		.find((chats) => chats.length === 1)?.[0];
 }

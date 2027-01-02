@@ -57,4 +57,15 @@ describe("replaceNewTabPane", () => {
 		expect(state.getPane("new")?.pane.kind).toBe("new-tab");
 		expect(state.activeTabId).toBe("pr");
 	});
+
+	test("says when the New Tab is gone", () => {
+		expect(
+			replaceNewTabPane(
+				storeWithNewTab(),
+				{ tabId: "tab", paneId: "closed" },
+				{ kind: "files", data: {} },
+				getPaneKey,
+			),
+		).toBe(false);
+	});
 });

@@ -4,10 +4,12 @@ import {
 	type TurnGroup,
 } from "@superset/chat/core";
 
-function promptsIn(group: TurnGroup): number {
-	return group.entries.filter(
-		(entry) => entry.kind === "item" && entry.item.kind === "user_message",
-	).length;
+function promptIdsIn(group: TurnGroup): string[] {
+	return group.entries.flatMap((entry) =>
+		entry.kind === "item" && entry.item.kind === "user_message"
+			? [entry.item.id]
+			: [],
+	);
 }
 
 /** Counts what the chat view shows, which leaves out the notes an agent keeps as prompts. */
@@ -15,7 +17,16 @@ export function shownPromptCount(snapshot: SessionSnapshot): number {
 	return deriveTimeline(snapshot, {
 		nestChildItems: true,
 		harness: snapshot.session?.harness,
-	}).reduce((count, group) => count + promptsIn(group), 0);
+	}).flatMap(promptIdsIn).length;
+}
+
+/** An edit replaces the prompt and all after it, so only the prompts before it are still copies. */
+export function copiedPromptsAfterEdit(
+	groups: readonly TurnGroup[],
+	editedId: string,
+	copiedPrompts: number,
+): number {
+	return Math.min(copiedPrompts, groups.flatMap(promptIdsIn).indexOf(editedId));
 }
 
 /**
@@ -28,7 +39,7 @@ export function copiedTurnCount(
 ): number {
 	let prompts = 0;
 	const own = groups.findIndex((group) => {
-		prompts += promptsIn(group);
+		prompts += promptIdsIn(group).length;
 		return prompts > copiedPrompts;
 	});
 	return own === -1 ? groups.length : own;

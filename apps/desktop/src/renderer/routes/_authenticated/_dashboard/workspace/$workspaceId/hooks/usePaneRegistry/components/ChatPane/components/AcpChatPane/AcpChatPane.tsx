@@ -165,7 +165,11 @@ export function AcpChatPane({
 	onLaunchedInTerminal?: () => void;
 	onQueuePrompt: (content: UserContent[]) => void;
 	onRestoreQueuedPrompts: (prompts: UserContent[][]) => void;
-	onSessionCreated: (sessionId: string, pendingPrompt?: UserContent[]) => void;
+	onSessionCreated: (
+		sessionId: string,
+		pendingPrompt?: UserContent[],
+		copiedPrompts?: number,
+	) => void;
 	onModeChange?: (modeId: string) => void;
 	onSessionInfo: (info: SessionInfo) => void;
 	onOpenFile?: OpenFile;
@@ -1001,7 +1005,7 @@ export function AcpChatPane({
 					}),
 				);
 			if (rewound) {
-				onSessionCreated(rewound.sessionId);
+				onSessionCreated(rewound.sessionId, undefined, request.copiedPrompts);
 			} else {
 				attaching.current = false;
 				onRewound(

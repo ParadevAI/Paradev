@@ -15515,9 +15515,6 @@ msgstr "Ouvrir {path} dans le volet Fichier"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Ouvrez <0>Paradev</0> depuis votre dossier <1>Applications</1>"
 
-msgid "Open a chat first"
-msgstr "Ouvrez d’abord une discussion"
-
 msgid "Open a folder"
 msgstr "Ouvrir un dossier"
 
@@ -23099,9 +23096,6 @@ msgstr "Cet agent ne peut pas être ouvert en tant que chat."
 msgid "This agent can't branch a conversation"
 msgstr "Cet agent ne peut pas dupliquer une conversation"
 
-msgid "This agent can't open a side chat"
-msgstr "Cet agent ne peut pas ouvrir de discussion annexe"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Cet agent ne peut pas s'exécuter dans un espace de travail cloud"
 
@@ -24467,9 +24461,6 @@ msgstr "Mettez à jour cet hôte pour envoyer des messages aux sous-agents. Votr
 
 msgid "Update this host to move subagents to the background"
 msgstr "Mettez à jour cet hôte pour passer des sous-agents en arrière-plan"
-
-msgid "Update this host to open a side chat"
-msgstr "Mettez à jour cet hôte pour ouvrir une discussion annexe"
 
 msgid "Updated"
 msgstr "Mis à jour"

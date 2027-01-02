@@ -15515,9 +15515,6 @@ msgstr "파일 패널에서 {path} 열기"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "<1>응용 프로그램</1> 폴더에서 <0>Paradev</0>를 여세요"
 
-msgid "Open a chat first"
-msgstr "먼저 채팅을 여세요"
-
 msgid "Open a folder"
 msgstr "폴더 열기"
 
@@ -23099,9 +23096,6 @@ msgstr "이 에이전트는 채팅으로 열 수 없습니다."
 msgid "This agent can't branch a conversation"
 msgstr "이 에이전트는 대화를 분기할 수 없습니다"
 
-msgid "This agent can't open a side chat"
-msgstr "이 에이전트는 사이드 채팅을 열 수 없습니다"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "이 에이전트는 클라우드 워크스페이스에서 실행할 수 없습니다"
 
@@ -24467,9 +24461,6 @@ msgstr "서브 에이전트에게 메시지를 보내려면 이 호스트를 업
 
 msgid "Update this host to move subagents to the background"
 msgstr "서브 에이전트를 백그라운드로 옮기려면 이 호스트를 업데이트하세요"
-
-msgid "Update this host to open a side chat"
-msgstr "사이드 채팅을 열려면 이 호스트를 업데이트하세요"
 
 msgid "Updated"
 msgstr "업데이트됨"

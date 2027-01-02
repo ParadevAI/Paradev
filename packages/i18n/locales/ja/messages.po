@@ -15515,9 +15515,6 @@ msgstr "{path}をファイルペインで開く"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "<1>アプリケーション</1>フォルダから <0>Paradev</0> を開く"
 
-msgid "Open a chat first"
-msgstr "先にチャットを開いてください"
-
 msgid "Open a folder"
 msgstr "フォルダを開く"
 
@@ -23099,9 +23096,6 @@ msgstr "このエージェントはチャットとして開けません。"
 msgid "This agent can't branch a conversation"
 msgstr "このエージェントは会話を分岐できません"
 
-msgid "This agent can't open a side chat"
-msgstr "このエージェントはサイドチャットを開けません"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "このエージェントはクラウドワークスペースで実行できません"
 
@@ -24467,9 +24461,6 @@ msgstr "サブエージェントにメッセージを送るには、このホス
 
 msgid "Update this host to move subagents to the background"
 msgstr "サブエージェントをバックグラウンドに移動するには、このホストを更新してください"
-
-msgid "Update this host to open a side chat"
-msgstr "サイドチャットを開くには、このホストを更新してください"
 
 msgid "Updated"
 msgstr "更新済み"

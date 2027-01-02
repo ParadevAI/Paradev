@@ -15515,9 +15515,6 @@ msgstr "Otevřít {path} v panelu souboru"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Otevřete <0>Paradev</0> ze složky <1>Aplikace</1>"
 
-msgid "Open a chat first"
-msgstr "Nejdřív otevřete chat"
-
 msgid "Open a folder"
 msgstr "Otevřít složku"
 
@@ -23099,9 +23096,6 @@ msgstr "Tohoto agenta nelze otevřít jako chat."
 msgid "This agent can't branch a conversation"
 msgstr "Tento agent neumí rozvětvit konverzaci"
 
-msgid "This agent can't open a side chat"
-msgstr "Tento agent neumí otevřít vedlejší chat"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Tento agent nemůže běžet v cloudovém pracovním prostoru"
 
@@ -24467,9 +24461,6 @@ msgstr "Aktualizujte tohoto hostitele, abyste mohli posílat zprávy subagentům
 
 msgid "Update this host to move subagents to the background"
 msgstr "Aktualizujte tohoto hostitele, abyste mohli přesouvat subagenty na pozadí"
-
-msgid "Update this host to open a side chat"
-msgstr "Aktualizujte tohoto hostitele, abyste mohli otevřít vedlejší chat"
 
 msgid "Updated"
 msgstr "Aktualizováno"

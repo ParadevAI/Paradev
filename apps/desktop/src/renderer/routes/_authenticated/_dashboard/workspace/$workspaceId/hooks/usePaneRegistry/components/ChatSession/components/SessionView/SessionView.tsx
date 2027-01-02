@@ -52,6 +52,7 @@ import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_
 import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
+import { copiedPromptsAfterEdit } from "../../../../utils/copiedTurns";
 import {
 	ChatPaneActionsProvider,
 	type OpenDiff,
@@ -309,7 +310,6 @@ export function SessionView({
 	const copied = useCopiedMessages({
 		groups: timeline,
 		sideChat: session.hasOlder ? undefined : sideChat,
-		sending: outbox.length > 0,
 	});
 	const shownTimeline = copied.groups;
 	const rail = useStableList(
@@ -518,6 +518,7 @@ export function SessionView({
 	);
 	const editableIds = useMemo(() => new Set(editableIdList), [editableIdList]);
 	const editable = onEditMessage !== undefined && held === undefined;
+	const copiedPrompts = sideChat?.copiedPrompts;
 	const editMessage = useMemo(
 		() =>
 			editable && onEditMessage
@@ -542,10 +543,17 @@ export function SessionView({
 								itemId,
 								snapshotRef.current.items,
 							),
+							copiedPrompts:
+								copiedPrompts &&
+								copiedPromptsAfterEdit(
+									timelineRef.current,
+									itemId,
+									copiedPrompts,
+								),
 						});
 					}
 				: undefined,
-		[editable, onEditMessage, runningTurnId, agentLabel, t],
+		[editable, onEditMessage, runningTurnId, agentLabel, copiedPrompts, t],
 	);
 	const holdPrompt = held?.onQueue;
 	const onAnswerFailed = useCallback(
@@ -907,7 +915,7 @@ export function SessionView({
 					/>
 				)}
 				<MessageScroller.Provider
-					autoScroll={copied.followNewest}
+					autoScroll
 					defaultScrollPosition="end"
 					scrollEdgeThreshold={RESUME_FOLLOW_PX}
 					scrollPreviousItemPeek={0}

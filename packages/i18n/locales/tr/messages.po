@@ -15515,9 +15515,6 @@ msgstr "{path} dosyasını dosya bölmesinde aç"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "<0>Paradev</0>'i <1>Uygulamalar</1> klasöründen aç"
 
-msgid "Open a chat first"
-msgstr "Önce bir sohbet açın"
-
 msgid "Open a folder"
 msgstr "Klasör aç"
 
@@ -23099,9 +23096,6 @@ msgstr "Bu aracı sohbet olarak açamazsınız."
 msgid "This agent can't branch a conversation"
 msgstr "Bu aracı bir konuşmayı çatallayamaz"
 
-msgid "This agent can't open a side chat"
-msgstr "Bu ajan bir yan sohbet açamaz"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Bu ajan bir bulut çalışma alanında çalışamaz"
 
@@ -24467,9 +24461,6 @@ msgstr "Alt ajanlara mesaj göndermek için bu host'u güncelleyin. Metniniz ana
 
 msgid "Update this host to move subagents to the background"
 msgstr "Alt ajanları arka plana taşımak için bu ana makineyi güncelleyin"
-
-msgid "Update this host to open a side chat"
-msgstr "Yan sohbet açmak için bu ana makineyi güncelleyin"
 
 msgid "Updated"
 msgstr "Güncellendi"

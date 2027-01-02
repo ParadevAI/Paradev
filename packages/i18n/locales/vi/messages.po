@@ -15515,9 +15515,6 @@ msgstr "Mở {path} trong khung tệp"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Mở <0>Paradev</0> từ thư mục <1>Ứng dụng</1>"
 
-msgid "Open a chat first"
-msgstr "Hãy mở một cuộc trò chuyện trước"
-
 msgid "Open a folder"
 msgstr "Mở thư mục"
 
@@ -23099,9 +23096,6 @@ msgstr "Không thể mở tác nhân này dưới dạng trò chuyện."
 msgid "This agent can't branch a conversation"
 msgstr "Tác nhân này không thể tạo nhánh hội thoại"
 
-msgid "This agent can't open a side chat"
-msgstr "Tác nhân này không thể mở cuộc trò chuyện phụ"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agent này không thể chạy trong workspace cloud"
 
@@ -24467,9 +24461,6 @@ msgstr "Cập nhật host này để nhắn tin cho agent con. Văn bản của 
 
 msgid "Update this host to move subagents to the background"
 msgstr "Cập nhật máy chủ này để chuyển agent con sang chạy nền"
-
-msgid "Update this host to open a side chat"
-msgstr "Cập nhật máy chủ này để mở cuộc trò chuyện phụ"
 
 msgid "Updated"
 msgstr "Đã cập nhật"

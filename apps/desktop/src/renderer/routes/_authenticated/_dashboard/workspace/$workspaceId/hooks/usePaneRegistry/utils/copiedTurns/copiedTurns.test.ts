@@ -1,6 +1,10 @@
 import { expect, test } from "bun:test";
 import { snapshotFromOutline, type TurnGroup } from "@superset/chat/core";
-import { copiedTurnCount, shownPromptCount } from "./copiedTurns";
+import {
+	copiedPromptsAfterEdit,
+	copiedTurnCount,
+	shownPromptCount,
+} from "./copiedTurns";
 
 const group = (turnId: string, ...kinds: string[]) =>
 	({
@@ -41,4 +45,12 @@ test("a turn that the user stopped does not count as a prompt", () => {
 		cursor: null,
 	});
 	expect(shownPromptCount(snapshot)).toBe(1);
+});
+
+test("an edited copy is shown, and an edit of an own prompt keeps the fold", () => {
+	const groups = ["t1", "t2", "t3"].map((id) => group(id, "user_message"));
+	const kept = copiedPromptsAfterEdit(groups, "t2-0", 2);
+	const edited = [...groups.slice(0, 1), group("new", "user_message")];
+	expect(copiedTurnCount(edited, kept)).toBe(1);
+	expect(copiedPromptsAfterEdit(groups, "t3-0", 2)).toBe(2);
 });

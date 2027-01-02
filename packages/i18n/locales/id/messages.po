@@ -15515,9 +15515,6 @@ msgstr "Buka {path} di panel file"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Buka <0>Paradev</0> dari folder <1>Aplikasi</1>"
 
-msgid "Open a chat first"
-msgstr "Buka obrolan dahulu"
-
 msgid "Open a folder"
 msgstr "Buka folder"
 
@@ -23099,9 +23096,6 @@ msgstr "Agen ini tidak dapat dibuka sebagai chat."
 msgid "This agent can't branch a conversation"
 msgstr "Agen ini tidak dapat mencabangkan percakapan"
 
-msgid "This agent can't open a side chat"
-msgstr "Agen ini tidak dapat membuka obrolan samping"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Agen ini tidak bisa berjalan di workspace cloud"
 
@@ -24467,9 +24461,6 @@ msgstr "Perbarui host ini untuk mengirim pesan ke subagen. Teks Anda kembali ke 
 
 msgid "Update this host to move subagents to the background"
 msgstr "Perbarui host ini untuk memindahkan subagen ke latar belakang"
-
-msgid "Update this host to open a side chat"
-msgstr "Perbarui host ini untuk membuka obrolan samping"
 
 msgid "Updated"
 msgstr "Diperbarui"

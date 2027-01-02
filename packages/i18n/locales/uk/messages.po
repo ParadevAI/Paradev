@@ -15509,9 +15509,6 @@ msgstr "Відкрити {path} на панелі файлів"
 msgid "Open <0>Paradev</0> from your <1>Applications</1> folder"
 msgstr "Відкрийте <0>Paradev</0> з папки <1>Програми</1>"
 
-msgid "Open a chat first"
-msgstr "Спочатку відкрийте чат"
-
 msgid "Open a folder"
 msgstr "Відкрити папку"
 
@@ -23093,9 +23090,6 @@ msgstr "Цього агента не можна відкрити як чат."
 msgid "This agent can't branch a conversation"
 msgstr "Цей агент не може створити гілку розмови"
 
-msgid "This agent can't open a side chat"
-msgstr "Цей агент не може відкрити побічний чат"
-
 msgid "This agent can't run in a cloud workspace"
 msgstr "Цей агент не може працювати в хмарному робочому просторі"
 
@@ -24461,9 +24455,6 @@ msgstr "Оновіть цей хост, щоб надсилати повідом
 
 msgid "Update this host to move subagents to the background"
 msgstr "Оновіть цей хост, щоб переводити субагентів у фоновий режим"
-
-msgid "Update this host to open a side chat"
-msgstr "Оновіть цей хост, щоб відкрити побічний чат"
 
 msgid "Updated"
 msgstr "Оновлено"

@@ -281,9 +281,10 @@ export function usePaneRegistry({
 				if (rightStore && ctx.store !== rightStore) {
 					rightStore.getState().addTab({ panes: [pane] });
 					revealLinkedStores?.();
-					return;
+					return true;
 				}
 				ctx.store.getState().addTab({ panes: [pane] });
+				return true;
 			}),
 		[openSideChat, rightStore, revealLinkedStores],
 	);
