@@ -65,11 +65,6 @@ export function useDeleteWorkspace() {
 			const client = getHostServiceClientByUrl(hostUrl);
 			const listKey = getHostWorkspacesQueryPrefix(hostId);
 
-			const dropDraft = () =>
-				useComposerDraftsStore
-					.getState()
-					.clearDraft(draftKeys.workspace(target.id));
-
 			const destroy = async (skipTeardown: boolean): Promise<void> => {
 				try {
 					await client.workspaceCleanup.destroy.mutate({
@@ -78,7 +73,9 @@ export function useDeleteWorkspace() {
 						force: true,
 						skipTeardown,
 					});
-					dropDraft();
+					useComposerDraftsStore
+						.getState()
+						.clearDraft(draftKeys.workspace(target.id));
 				} catch (error) {
 					if (isTrpcErrorWithData(error)) {
 						// Another destroy already owns this workspace and will
@@ -99,10 +96,7 @@ export function useDeleteWorkspace() {
 					// that fails leaves the optimistic removal behind and would
 					// read as success.
 					const rows = await client.workspace.list.query().catch(() => null);
-					if (rows && !rows.some((row) => row.id === target.id)) {
-						dropDraft();
-						return;
-					}
+					if (rows && !rows.some((row) => row.id === target.id)) return;
 					void queryClient.invalidateQueries({ queryKey: listKey });
 					Alert.alert(
 						t({

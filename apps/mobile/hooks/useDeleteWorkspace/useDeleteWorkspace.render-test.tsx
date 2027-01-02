@@ -17,7 +17,7 @@ mockNative({
 	"@/lib/host-service/client": {
 		getHostServiceClientByUrl: () => ({
 			workspaceCleanup: { destroy: { mutate: () => destroy() } },
-			workspace: { list: { query: async () => [{ id: "workspace" }] } },
+			workspace: { list: { query: async () => [] } },
 		}),
 	},
 	"@/hooks/useHostWorkspaces": {
@@ -66,9 +66,9 @@ async function deleteWorkspace() {
 	await act(async () => confirmDelete?.());
 }
 
-test("only a workspace that is really deleted takes its draft with it", async () => {
+test("a draft goes only when the host confirms the deletion", async () => {
 	destroy = async () => {
-		throw new Error("refused");
+		throw new Error("relay timed out");
 	};
 	await deleteWorkspace();
 	expect(useComposerDraftsStore.getState().draftsByKey[KEY]?.text).toBe(
