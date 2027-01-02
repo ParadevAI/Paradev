@@ -47,7 +47,7 @@ export class Tasks extends APIResource {
 	 */
 	create(body: TaskCreateParams, options?: RequestOptions): APIPromise<Task> {
 		return this._client
-			.mutation<CreateOrUpdateWire>({ method: "tasks.create", procedure: "task.create" }, body, options)
+			.mutation<CreateOrUpdateWire>({ method: "tasks.create", procedure: "task.create", runsOnce: true }, body, options)
 			._thenUnwrap((r) => r.task);
 	}
 

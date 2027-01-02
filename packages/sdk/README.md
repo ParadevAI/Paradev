@@ -85,6 +85,8 @@ try {
 }
 ```
 
+`tasks.create`, `workspaces.create`, `agents.create`, `terminals.create` and `terminals.send` are not retried after a timeout, a dropped connection or a 5xx, because the first request may have worked. Check with `list` or `read` before you send one again.
+
 ## Two transport paths
 
 Most methods hit `api.superset.sh` directly. `terminals.*` and `agents.create` run inside a workspace's sandbox: the SDK asks the API for a short-lived ticket for that workspace (waking its sandbox if it had stopped), caches it, and calls the sandbox through Paradev's gate with it. Your API key is only ever sent to the API.

@@ -17,7 +17,11 @@ export class Terminals extends APIResource {
 	): APIPromise<TerminalCreateResult> {
 		return this._client.workspaceMutation<TerminalCreateResult>(
 			params.workspaceId,
-			{ method: "terminals.create", procedure: "terminal.createSession" },
+			{
+				method: "terminals.create",
+				procedure: "terminal.createSession",
+				runsOnce: true,
+			},
 			{
 				workspaceId: params.workspaceId,
 				initialCommand: params.command,
@@ -51,7 +55,7 @@ export class Terminals extends APIResource {
 	): APIPromise<TerminalSendResult> {
 		return this._client.workspaceMutation<TerminalSendResult>(
 			params.workspaceId,
-			{ method: "terminals.send", procedure: "terminal.send" },
+			{ method: "terminals.send", procedure: "terminal.send", runsOnce: true },
 			{
 				terminalId: params.terminalId,
 				workspaceId: params.workspaceId,

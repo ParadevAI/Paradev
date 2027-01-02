@@ -19,7 +19,7 @@ export class Agents extends APIResource {
 	): APIPromise<AgentCreateResult> {
 		return this._client.workspaceMutation<AgentCreateResult>(
 			params.workspaceId,
-			{ method: "agents.create", procedure: "agents.run" },
+			{ method: "agents.create", procedure: "agents.run", runsOnce: true },
 			{
 				workspaceId: params.workspaceId,
 				agent: params.agent,

@@ -69,3 +69,97 @@ test("the User-Agent does not follow the constructor name", async () => {
 	await client.tasks.list();
 	expect(userAgent).toStartWith("Paradev/JS ");
 });
+
+/** A server that does the work each time, then answers with `respond`. */
+function countingClient(respond: (signal: AbortSignal) => Promise<Response>) {
+	const handled: string[] = [];
+	const client = new Paradev({
+		apiKey: "sk_test_fake",
+		organizationId: "org",
+		baseURL: "https://api.invalid",
+		maxRetries: 1,
+		timeout: 20,
+		fetch: async (url, init) => {
+			const { pathname } = new URL(String(url));
+			if (pathname.endsWith("/analytics.captureEvent"))
+				return Response.json({});
+			if (pathname.endsWith("/cloudWorkspace.hostTicket"))
+				return envelope({
+					url: "https://gate.invalid",
+					token: "ticket",
+					expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+				});
+			if (pathname.endsWith("/environment.list"))
+				return envelope([{ id: "e", name: "web", repositories: [{}] }]);
+			handled.push(pathname);
+			return respond(init?.signal as AbortSignal);
+		},
+	});
+	return { client, handled };
+}
+
+function envelope(json: unknown) {
+	return Response.json({ result: { data: { json } } });
+}
+
+const noAnswer = (signal: AbortSignal) =>
+	new Promise<Response>((_, reject) =>
+		signal.addEventListener("abort", () => reject(signal.reason)),
+	);
+const dropped = async () => {
+	throw new TypeError("fetch failed", {
+		cause: Object.assign(new Error("other side closed"), {
+			code: "UND_ERR_SOCKET",
+		}),
+	});
+};
+const status = (code: number) => async () =>
+	new Response(null, { status: code, headers: { "retry-after-ms": "1" } });
+
+const runsOnce: Array<[string, (client: Paradev) => PromiseLike<unknown>]> = [
+	["tasks.create", (c) => c.tasks.create({ title: "t" })],
+	["workspaces.create", (c) => c.workspaces.create()],
+	["agents.create", (c) => c.agents.create({ workspaceId: "ws", agent: "a" })],
+	["terminals.create", (c) => c.terminals.create({ workspaceId: "ws" })],
+	[
+		"terminals.send",
+		(c) => c.terminals.send({ workspaceId: "ws", terminalId: "t", text: "go" }),
+	],
+];
+
+for (const [name, call] of runsOnce) {
+	for (const [fault, respond] of [
+		["a timeout", noAnswer],
+		["a dropped connection", dropped],
+		["a 504", status(504)],
+	] as const) {
+		test(`${name} is sent once after ${fault}`, async () => {
+			const { client, handled } = countingClient(respond);
+			await expect(Promise.resolve(call(client))).rejects.toThrow();
+			expect(handled).toHaveLength(1);
+		});
+	}
+}
+
+test("a create is sent again when the server refused it or no connection opened", async () => {
+	const refused = async () => {
+		throw new TypeError("fetch failed", {
+			cause: Object.assign(new Error("refused"), { code: "ECONNREFUSED" }),
+		});
+	};
+	for (const respond of [status(429), refused]) {
+		const { client, handled } = countingClient(respond);
+		await expect(
+			Promise.resolve(client.tasks.create({ title: "t" })),
+		).rejects.toThrow();
+		expect(handled).toHaveLength(2);
+	}
+});
+
+test("an update is still sent again after a 504", async () => {
+	const { client, handled } = countingClient(status(504));
+	await expect(
+		Promise.resolve(client.tasks.update({ id: "t", title: "new" })),
+	).rejects.toThrow();
+	expect(handled).toHaveLength(2);
+});

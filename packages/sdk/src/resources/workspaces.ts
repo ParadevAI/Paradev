@@ -106,7 +106,11 @@ export class Workspaces extends APIResource {
 		);
 
 		return this._client.mutation<CloudWorkspace>(
-			{ method: "workspaces.create", procedure: "cloudWorkspace.create" },
+			{
+				method: "workspaces.create",
+				procedure: "cloudWorkspace.create",
+				runsOnce: true,
+			},
 			{
 				organizationId,
 				environmentId: environment.id,

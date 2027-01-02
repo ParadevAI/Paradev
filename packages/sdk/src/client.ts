@@ -218,6 +218,23 @@ const ACCESS_EXPIRY_MARGIN_MS = 60_000;
  */
 const ACCESS_REFRESH_MS = 10 * 60_000;
 
+/** Error codes that Node and Bun give when no connection opened, so nothing was sent. */
+const NEVER_CONNECTED_CODES = new Set([
+	"ECONNREFUSED",
+	"ENOTFOUND",
+	"EAI_AGAIN",
+	"UND_ERR_CONNECT_TIMEOUT",
+	"ConnectionRefused",
+]);
+
+function neverConnected(error: Error): boolean {
+	const { code, cause } = error as {
+		code?: unknown;
+		cause?: { code?: unknown };
+	};
+	return NEVER_CONNECTED_CODES.has(String(cause?.code ?? code));
+}
+
 /**
  * API Client for interfacing with the Paradev API.
  */
@@ -481,6 +498,7 @@ export class Paradev {
 			path: `/api/trpc/${call.procedure}`,
 			body: { json: input ?? null },
 			...options,
+			runsOnce: call.runsOnce,
 		});
 	}
 
@@ -527,6 +545,7 @@ export class Paradev {
 				path: `${access.url}/trpc/${call.procedure}`,
 				body: { json: input ?? null },
 				headers: this._gateHeaders(access, options),
+				runsOnce: call.runsOnce,
 			}),
 		);
 		return this._forgetAccessOnFailure(
@@ -793,7 +812,8 @@ export class Paradev {
 					String(response) +
 						("cause" in response ? String(response.cause) : ""),
 				);
-			if (retriesRemaining) {
+			const mayRetry = !options.runsOnce || neverConnected(response);
+			if (retriesRemaining && mayRetry) {
 				loggerFor(this).info(
 					`[${requestLogID}] connection ${isTimeout ? "timed out" : "failed"} - ${retryMessage}`,
 				);
@@ -813,10 +833,10 @@ export class Paradev {
 				);
 			}
 			loggerFor(this).info(
-				`[${requestLogID}] connection ${isTimeout ? "timed out" : "failed"} - error; no more retries left`,
+				`[${requestLogID}] connection ${isTimeout ? "timed out" : "failed"} - error; not retrying`,
 			);
 			loggerFor(this).debug(
-				`[${requestLogID}] connection ${isTimeout ? "timed out" : "failed"} (error; no more retries left)`,
+				`[${requestLogID}] connection ${isTimeout ? "timed out" : "failed"} (error; not retrying)`,
 				formatRequestDetails({
 					retryOfRequestLogID,
 					url,
@@ -835,7 +855,7 @@ export class Paradev {
 		} with status ${response.status} in ${headersTime - startTime}ms`;
 
 		if (!response.ok) {
-			const shouldRetry = await this.shouldRetry(response);
+			const shouldRetry = await this.shouldRetry(response, options);
 			if (retriesRemaining && shouldRetry) {
 				const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
 
@@ -954,7 +974,10 @@ export class Paradev {
 		}
 	}
 
-	private async shouldRetry(response: Response): Promise<boolean> {
+	private async shouldRetry(
+		response: Response,
+		options: FinalRequestOptions,
+	): Promise<boolean> {
 		// Note this is not a standard header.
 		const shouldRetryHeader = response.headers.get("x-should-retry");
 
@@ -962,14 +985,17 @@ export class Paradev {
 		if (shouldRetryHeader === "true") return true;
 		if (shouldRetryHeader === "false") return false;
 
-		// Retry on request timeouts.
-		if (response.status === 408) return true;
-
 		// Retry on lock timeouts.
 		if (response.status === 409) return true;
 
 		// Retry on rate limits.
 		if (response.status === 429) return true;
+
+		// A timeout or a server error can follow work that is already done.
+		if (options.runsOnce) return false;
+
+		// Retry on request timeouts.
+		if (response.status === 408) return true;
 
 		// Retry internal errors.
 		if (response.status >= 500) return true;
