@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { ChatRuntime } from "../../index";
 import { readSince } from "../../replay";
-import { agentMessage, toolCall, turn } from "../../testing/fixtures";
+import {
+	agentMessage,
+	toolCall,
+	turn,
+	userMessage,
+} from "../../testing/fixtures";
 import { createTestRuntime } from "../../testing/testRuntime";
 import type { ImportedSession } from "./journal";
 
@@ -49,6 +54,34 @@ describe("ChatJournal.importSession", () => {
 
 	afterEach(async () => {
 		await runtime.dispose();
+	});
+
+	test("an imported chat keeps the prompt commands it took", () => {
+		const session = moved();
+		runtime.journal.importSession({
+			...session,
+			events: [
+				...session.events,
+				{
+					seq: 5,
+					event: {
+						type: "item",
+						turnId: "t2",
+						item: userMessage("asked", "And the tests?", {
+							clientId: "client-1",
+							commandId: "command-1",
+						}),
+					},
+				},
+			],
+		});
+
+		expect(runtime.journal.takenPrompt("command-1")).toEqual({
+			sessionId: SESSION,
+			itemId: "asked",
+			clientId: "client-1",
+			queued: false,
+		});
 	});
 
 	test("keeps the source's order and head seq under a new epoch, and the next append follows it", () => {

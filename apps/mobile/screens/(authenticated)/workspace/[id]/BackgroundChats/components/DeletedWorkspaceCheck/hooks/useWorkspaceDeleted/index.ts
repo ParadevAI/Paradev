@@ -1,0 +1,1 @@
+export { useWorkspaceDeleted } from "./useWorkspaceDeleted";

@@ -10,7 +10,7 @@ export function returnFailedLaunch(
 	const prompts = usePendingPromptsStore.getState();
 	const creates = usePendingCloudCreatesStore.getState();
 	const draft = draftAfterFailedStart(
-		prompts.bySession[launchId] ?? [],
+		(prompts.bySession[launchId] ?? []).map((prompt) => prompt.content),
 		creates.byId[workspaceId]?.draft ?? null,
 	);
 	prompts.clear(launchId);

@@ -21,6 +21,7 @@ import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
+import { randomUUID } from "expo-crypto";
 import {
 	type NativeStackNavigationProp,
 	Stack,
@@ -160,6 +161,7 @@ import {
 	useActiveChatRunning,
 	useActiveChatStore,
 } from "../stores/activeChatStore";
+import { useBackgroundChatsStore } from "../stores/backgroundChatsStore";
 import { useMessageEditStore } from "../stores/messageEditStore";
 import {
 	NO_PENDING_PROMPTS,
@@ -183,6 +185,7 @@ import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
+import { replaceChat } from "../utils/replaceChat";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
 import { startAgentChat, startStoredLaunch } from "../utils/startAgentChat";
 import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
@@ -204,6 +207,7 @@ import { knownChats } from "./utils/knownChats";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import { newSessionMenuItems } from "./utils/newSessionMenuItems";
+import { nextTerminalPrompt } from "./utils/nextTerminalPrompt";
 import { opensBlankChat } from "./utils/opensBlankChat";
 import {
 	dropLaunch,
@@ -871,18 +875,36 @@ export function WorkspaceScreen() {
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	const waitLabel =
 		tabKind === "chat" ? t({ message: "Loading chat" }) : undefined;
+	const queuePromptFor = useCallback(
+		(sessionId: string, content: UserContent[]) => {
+			if (!id) return;
+			usePendingPromptsStore.getState().queue(sessionId, {
+				commandId: randomUUID(),
+				workspaceId: id,
+				content,
+			});
+		},
+		[id],
+	);
 	const queuePrompt = useCallback(
 		(content: UserContent[]) => {
-			if (activeTerminalId)
-				usePendingPromptsStore.getState().queue(activeTerminalId, content);
+			if (activeTerminalId) queuePromptFor(activeTerminalId, content);
 		},
-		[activeTerminalId],
+		[activeTerminalId, queuePromptFor],
 	);
-	const pendingPrompts = usePendingPromptsStore((state) =>
+	const pending = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
 			: NO_PENDING_PROMPTS,
 	);
+	const pendingPrompts = useMemo(
+		() => pending.map((prompt) => prompt.content),
+		[pending],
+	);
+	useEffect(() => {
+		if (!activeTerminalId) return;
+		return useBackgroundChatsStore.getState().show(activeTerminalId);
+	}, [activeTerminalId]);
 	// Remembered here rather than in the menu handler: every route into a
 	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
@@ -956,7 +978,7 @@ export function WorkspaceScreen() {
 			)
 				continue;
 			prompts.clear(previous);
-			returned.push(...queued);
+			returned.push(...queued.map((prompt) => prompt.content));
 		}
 		if (returned.length === 0) return;
 		returnDraft(promptsText(returned));
@@ -977,11 +999,13 @@ export function WorkspaceScreen() {
 		},
 		[returnDraft, t],
 	);
-	const clearPendingPrompts = useCallback(() => {
-		if (activeTerminalId) {
-			usePendingPromptsStore.getState().clear(activeTerminalId);
-		}
-	}, [activeTerminalId]);
+	const removeSentPrompts = useCallback(
+		(prompts: UserContent[][]) => {
+			if (activeTerminalId)
+				usePendingPromptsStore.getState().removeAll(activeTerminalId, prompts);
+		},
+		[activeTerminalId],
+	);
 	const [replacement, setReplacement] = useState<{
 		sessionId: string;
 		key: string;
@@ -1142,8 +1166,12 @@ export function WorkspaceScreen() {
 
 	const openReplacement = useCallback(
 		async (sessionId: string) => {
-			if (activeTerminalId)
-				usePendingPromptsStore.getState().move(activeTerminalId, sessionId);
+			if (activeTerminalId && id)
+				replaceChat({
+					workspaceId: id,
+					fromSessionId: activeTerminalId,
+					toSessionId: sessionId,
+				});
 			if (host)
 				await queryClient.invalidateQueries({
 					queryKey: getHostTerminalsQueryKey(host.machineId),
@@ -1151,7 +1179,7 @@ export function WorkspaceScreen() {
 			if (chatKey) setReplacement({ sessionId, key: chatKey });
 			setScreenParams({ tab: sessionId });
 		},
-		[activeTerminalId, chatKey, host, queryClient, setScreenParams],
+		[activeTerminalId, chatKey, host, id, queryClient, setScreenParams],
 	);
 	const startFresh = useCallback(
 		({
@@ -1198,8 +1226,7 @@ export function WorkspaceScreen() {
 			const terminal = getHostServiceClientByUrl(hostUrl).terminal;
 			void sendQueued({
 				key: terminalId,
-				next: () =>
-					usePendingPromptsStore.getState().bySession[terminalId]?.[0],
+				next: () => nextTerminalPrompt(terminalId),
 				send: (content) =>
 					terminal.send.mutate({
 						terminalId,
@@ -1471,9 +1498,7 @@ export function WorkspaceScreen() {
 				if (!text.trim()) return;
 				composerRef.current?.blur();
 				if (blankStart) {
-					usePendingPromptsStore
-						.getState()
-						.queue(await blankStart.session, [{ type: "text", text }]);
+					queuePromptFor(await blankStart.session, [{ type: "text", text }]);
 					return;
 				}
 				const session = (async () => {
@@ -1524,9 +1549,7 @@ export function WorkspaceScreen() {
 						}),
 					);
 				if (!text.trim()) return;
-				usePendingPromptsStore
-					.getState()
-					.queue(activeTerminalId, [{ type: "text", text }]);
+				queuePrompt([{ type: "text", text }]);
 				composerRef.current?.blur();
 				return;
 			}
@@ -1583,6 +1606,8 @@ export function WorkspaceScreen() {
 		[
 			mode,
 			blankStart,
+			queuePrompt,
+			queuePromptFor,
 			agentConfigs.data,
 			openSession,
 			resolveAcpChatEnabled,
@@ -1962,7 +1987,7 @@ export function WorkspaceScreen() {
 								hostUrl={hostUrl}
 								key={chatKey}
 								onOpenSession={openSession}
-								onPendingPromptsSent={clearPendingPrompts}
+								onPendingPromptsSent={removeSentPrompts}
 								onPromptsReturned={returnFailedPrompts}
 								onQueuePrompt={queuePrompt}
 								onReplaced={(sessionId) => void openReplacement(sessionId)}

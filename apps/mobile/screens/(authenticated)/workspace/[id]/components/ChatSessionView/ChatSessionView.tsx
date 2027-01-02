@@ -66,6 +66,7 @@ import { useRunningWork } from "../../hooks/useRunningWork";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
 import { useTapHandlers } from "../../hooks/useTapHandlers";
 import { useActiveChatStore } from "../../stores/activeChatStore";
+import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { pendingOutbox } from "../../utils/pendingOutbox";
 import {
 	PULL_REQUEST_STATUS,
@@ -114,7 +115,7 @@ export interface ChatSessionViewProps {
 	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
-	onPendingPromptsSent: () => void;
+	onPendingPromptsSent: (prompts: UserContent[][]) => void;
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
@@ -199,12 +200,26 @@ export const ChatSessionView = forwardRef<
 		if (chrome.launch === "done" || chrome.launch === "lost")
 			onLaunchEnd?.(chrome.launch === "lost");
 	}, [chrome.launch, onLaunchEnd]);
+	const { sendPrompt } = chat;
+	const sendPending = useCallback(
+		(content: UserContent[], _steer: undefined, clientId: string) => {
+			const queued = usePendingPromptsStore
+				.getState()
+				.bySession[sessionId]?.find((prompt) => prompt.content === content);
+			return sendPrompt(content, queued?.steer, clientId, queued?.commandId);
+		},
+		[sendPrompt, sessionId],
+	);
+	const onPendingSent = useCallback(
+		() => onPendingPromptsSent(pendingPrompts),
+		[onPendingPromptsSent, pendingPrompts],
+	);
 	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
-		onSent: onPendingPromptsSent,
+		onSent: onPendingSent,
 		prompts: pendingPrompts,
 		ready: chat.status === "ready",
-		sendPrompt: chat.sendPrompt,
+		sendPrompt: sendPending,
 	});
 	const sentOutbox = chat.outbox;
 	useStateChangeLog("outbox", __DEV__ ? outboxTiming(sentOutbox) : "");

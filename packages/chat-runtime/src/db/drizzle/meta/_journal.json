@@ -50,6 +50,13 @@
       "when": 1795620142681,
       "tag": "0006_session_terminal_id",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798652414325,
+      "tag": "0007_chat_commands",
+      "breakpoints": true
     }
   ]
 }

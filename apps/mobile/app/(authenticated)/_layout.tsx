@@ -22,6 +22,7 @@ import {
 } from "@/screens/(authenticated)/components/WorkspaceDrawer";
 import { useWorkspaceDrawerEnabled } from "@/screens/(authenticated)/hooks/useWorkspaceDrawerEnabled";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
+import { BackgroundChats } from "@/screens/(authenticated)/workspace/[id]/BackgroundChats";
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useForgetBaseBranch } from "@/screens/(authenticated)/hooks/useForgetBaseBranch";
 
@@ -477,6 +478,7 @@ export default function AuthenticatedLayout() {
 				/>
 			</Stack>
 			<VoiceLayer />
+			<BackgroundChats />
 		</View>
 	);
 }

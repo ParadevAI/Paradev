@@ -14,6 +14,12 @@ beforeEach(() => {
 	);
 });
 
+const followUp = (text: string) => ({
+	commandId: text,
+	workspaceId: "ws",
+	content: [{ type: "text" as const, text }],
+});
+
 const launch = {
 	sessionId: "chat",
 	terminalId: "agent-terminal",
@@ -54,8 +60,8 @@ test("a cloud row that is gone ends the launch, one not yet known does not", () 
 test("dropping a launch clears it and returns its follow-ups as text", () => {
 	usePendingCloudCreatesStore.getState().put("ws", { launch });
 	const prompts = usePendingPromptsStore.getState();
-	prompts.queue("chat", [{ type: "text", text: "a" }]);
-	prompts.queue("chat", [{ type: "text", text: "b" }]);
+	prompts.queue("chat", followUp("a"));
+	prompts.queue("chat", followUp("b"));
 	expect(dropLaunch("ws")).toBe("a\n\nb");
 	expect(usePendingCloudCreatesStore.getState().byId.ws).toBeUndefined();
 	expect(usePendingPromptsStore.getState().bySession.chat).toBeUndefined();
@@ -64,9 +70,7 @@ test("dropping a launch clears it and returns its follow-ups as text", () => {
 test("only a lost chat returns the first prompt; a shown chat keeps its follow-ups queued", () => {
 	const drop = (end: "chat" | "lost" | "ended") => {
 		usePendingCloudCreatesStore.getState().put("ws", { launch });
-		usePendingPromptsStore
-			.getState()
-			.queue("chat", [{ type: "text", text: "a" }]);
+		usePendingPromptsStore.getState().queue("chat", followUp("a"));
 		return dropLaunch("ws", end);
 	};
 	expect(drop("lost")).toBe("hi\n\na");

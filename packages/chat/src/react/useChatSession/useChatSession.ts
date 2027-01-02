@@ -205,6 +205,16 @@ export type UseChatSessionOptions = {
 	wait?: Wait;
 	/** Turning true cuts a waiting first-load retry short. */
 	hostReady?: boolean;
+	/** Takes the prompts the host has not taken when the session closes or its client changes. The callback of the latest render gets them. */
+	onUnsent?: (entries: OutboxEntry[]) => void;
+	/** A prompt is now the session's to send. */
+	onPromptHeld?: (entry: OutboxEntry) => void;
+	/**
+	 * The session has no more to send the prompt: the host took it, or it left
+	 * the outbox first. Also called after the session closes, for a request
+	 * that was in flight.
+	 */
+	onPromptReleased?: (entry: OutboxEntry) => void;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -232,6 +242,7 @@ export type ChatSession = {
 		content: UserContent[],
 		steer?: PromptSteer,
 		clientId?: string,
+		commandId?: string,
 	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
@@ -309,22 +320,27 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	const historyControlRef = useRef<HistoryControl | null>(null);
 	const loadGenerationRef = useRef(0);
 
+	const onPromptHeldRef = useRef(options.onPromptHeld);
+	onPromptHeldRef.current = options.onPromptHeld;
+	const onPromptReleasedRef = useRef(options.onPromptReleased);
+	onPromptReleasedRef.current = options.onPromptReleased;
 	const outbox = useMemo(
 		() =>
 			new Outbox({
+				onHeld: (entry) => onPromptHeldRef.current?.(entry),
+				onReleased: (entry) => onPromptReleasedRef.current?.(entry),
 				canSend: () =>
 					sendEnabledRef.current &&
 					connectedRef.current === client &&
 					clientRef.current === client,
-				send: async (entry) => {
-					await client.prompt({
+				send: (entry) =>
+					client.prompt({
 						commandId: entry.commandId,
 						clientId: entry.clientId,
 						content: entry.content,
 						...(entry.steer ? { steer: entry.steer } : {}),
 						...(snapshotWorktreeRef.current ? { snapshotWorktree: true } : {}),
-					});
-				},
+					}),
 			}),
 		[client],
 	);
@@ -333,6 +349,16 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		setOutboxEntries(outbox.snapshot());
 		return outbox.subscribe(() => setOutboxEntries(outbox.snapshot()));
 	}, [outbox]);
+
+	const onUnsentRef = useRef(options.onUnsent);
+	onUnsentRef.current = options.onUnsent;
+	useEffect(
+		() => () => {
+			if (onUnsentRef.current)
+				outbox.abandon((entries) => onUnsentRef.current?.(entries));
+		},
+		[outbox],
+	);
 
 	useEffect(() => {
 		if (connection === "open" && sendEnabled) void outbox.flush();
@@ -698,8 +724,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
-			const entry = outbox.enqueue(content, steer, clientId);
+		(
+			content: UserContent[],
+			steer?: PromptSteer,
+			clientId?: string,
+			commandId?: string,
+		) => {
+			const entry = outbox.enqueue(content, steer, clientId, commandId);
 			void outbox.flush();
 			return entry;
 		},

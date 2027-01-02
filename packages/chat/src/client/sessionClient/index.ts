@@ -8,4 +8,4 @@ export type {
 	SessionSubscribeOptions,
 	SteerSubagentResult,
 } from "./sessionClient";
-export { createSessionClient } from "./sessionClient";
+export { createSessionClient, steerFields } from "./sessionClient";

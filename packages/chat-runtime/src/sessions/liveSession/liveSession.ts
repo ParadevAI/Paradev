@@ -63,6 +63,8 @@ const MAX_TIMER_MS = 2_147_483_647;
 export type PromptResult = {
 	itemId: string;
 	queued: boolean;
+	/** The command was taken before, and no item has this client id in this session. */
+	duplicate?: true;
 };
 
 export type QueueState = {
@@ -390,13 +392,14 @@ export class LiveSession {
 		content: UserContent[],
 		clientId: string,
 		options: {
+			commandId?: string;
 			steerTurnId?: string;
 			handoff?: SessionHandoff;
 			softSteer?: boolean;
 			snapshotWorktree?: boolean;
 		} = {},
 	): PromptResult {
-		const { steerTurnId, softSteer, snapshotWorktree } = options;
+		const { commandId, steerTurnId, softSteer, snapshotWorktree } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -412,6 +415,7 @@ export class LiveSession {
 				id: itemId,
 				kind: "user_message",
 				clientId,
+				...(commandId ? { commandId } : {}),
 				startedAtMs: this.now(),
 				content: shown,
 			};
@@ -430,6 +434,7 @@ export class LiveSession {
 			id: itemId,
 			kind: "user_message",
 			clientId,
+			...(commandId ? { commandId } : {}),
 			startedAtMs: this.now(),
 			content: shown,
 			...(queued ? { queued: true } : {}),

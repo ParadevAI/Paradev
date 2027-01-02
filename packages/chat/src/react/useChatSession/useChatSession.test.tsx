@@ -22,7 +22,11 @@ import type { ToolCall } from "../../protocol/items";
 import { createManualWait } from "../../testing/manualWait";
 import { createMemoryStreamServer } from "../../testing/memoryStream";
 import { registerDom } from "../../testing/registerDom";
-import type { ChatSession, FrameScheduler } from "./useChatSession";
+import type {
+	ChatSession,
+	FrameScheduler,
+	UseChatSessionOptions,
+} from "./useChatSession";
 import {
 	DEFAULT_DELTAS,
 	prefetchChatSession,
@@ -165,6 +169,7 @@ function Probe(props: {
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
 	hostReady?: boolean;
+	onUnsent?: UseChatSessionOptions["onUnsent"];
 }) {
 	renders += 1;
 	latest = useChatSession({
@@ -176,6 +181,7 @@ function Probe(props: {
 		pageSize: props.pageSize,
 		wait: props.wait,
 		hostReady: props.hostReady,
+		onUnsent: props.onUnsent,
 	});
 	return null;
 }
@@ -362,6 +368,39 @@ describe("useChatSession", () => {
 		await domWaitFor(() => expect(session().outbox).toHaveLength(0));
 		expect(host.prompts()).toBe(1);
 		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("hands back a prompt the host never got when the session closes", async () => {
+		const stack = await startStack();
+		const host = unreachableUntil(stack.transport, () => false);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const unsent: string[] = [];
+		const view = render(
+			<Probe
+				client={client}
+				wait={manual.wait}
+				onUnsent={(entries) =>
+					unsent.push(...entries.map((entry) => entry.clientId))
+				}
+			/>,
+		);
+		let clientId = "";
+		act(() => {
+			clientId = session().sendPrompt([
+				{ type: "text", text: "hello" },
+			]).clientId;
+		});
+		expect(unsent).toEqual([]);
+
+		view.unmount();
+		expect(unsent).toEqual([clientId]);
+		expect(host.prompts()).toBe(0);
 		client.close();
 		await stack.runtime.dispose();
 	});

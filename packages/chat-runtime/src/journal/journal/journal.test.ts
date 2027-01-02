@@ -292,6 +292,36 @@ describe("chat.db lifecycle", () => {
 		await second.dispose();
 	});
 
+	test("a prompt command stays taken after a restart, until its session is discarded", async () => {
+		const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+
+		const first = createChatRuntime({ dataDir, openDatabase: createBunChatDb });
+		first.journal.open(init());
+		first.journal.append(SESSION, {
+			type: "item",
+			item: userMessage("u1", "hello", {
+				clientId: "client-1",
+				commandId: "command-1",
+			}),
+			turnId: "turn-1",
+		});
+		await first.dispose();
+
+		const second = createChatRuntime({
+			dataDir,
+			openDatabase: createBunChatDb,
+		});
+		expect(second.journal.takenPrompt("command-1")).toEqual({
+			sessionId: SESSION,
+			itemId: "u1",
+			clientId: "client-1",
+			queued: false,
+		});
+		second.journal.discard(SESSION);
+		expect(second.journal.takenPrompt("command-1")).toBeNull();
+		await second.dispose();
+	});
+
 	test("creates dataDir when it does not exist", async () => {
 		const dataDir = join(
 			mkdtempSync(join(tmpdir(), "chat-runtime-")),

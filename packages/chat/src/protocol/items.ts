@@ -141,6 +141,8 @@ export const userMessageSchema = z.looseObject({
 	kind: z.literal("user_message"),
 	from: z.literal("parent").optional().catch(undefined),
 	clientId: z.string().min(1).optional(),
+	/** The id of the prompt command. The host takes one id once. */
+	commandId: z.string().min(1).optional(),
 	queued: z.boolean().optional(),
 	discarded: z.boolean().optional(),
 	content: z.array(userContentSchema),
