@@ -18,7 +18,10 @@ export function pagedText(operation: AnyOperation): AnyOperation {
 		}),
 		async run({ offset, maxLines, ...input }, ctx) {
 			const output = await operation.run(
-				{ ...input, maxLines: offset ? undefined : maxLines },
+				{
+					...input,
+					maxLines: offset || !maxLines ? undefined : maxLines + 1,
+				},
 				ctx,
 			);
 			const lines: string[] = output.text.split("\n");
@@ -26,9 +29,9 @@ export function pagedText(operation: AnyOperation): AnyOperation {
 			const page = (count: number) => {
 				if (count === lines.length) return output;
 				const start = end - count;
-				const older = `Pass offset ${lines.length - start} for the ones before them.`;
+				const older = `Pass offset ${offset + count} for the ones before them.`;
 				return {
-					note: `Lines ${start + 1} to ${end} of ${lines.length}.${start > 0 ? ` ${older}` : ""}`,
+					note: `${count} lines.${start > 0 ? ` ${older}` : ""}`,
 					...output,
 					text: lines.slice(start, end).join("\n"),
 				};

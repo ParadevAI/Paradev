@@ -178,7 +178,7 @@ test.each([
 	["pages_list", { limit: 200 }, ROW_COUNT],
 	["sessions_read", {}, ROW_COUNT],
 	["agents_read", {}, ROW_COUNT],
-	["terminals_read", { maxLines: 300 }, ROW_COUNT],
+	["terminals_read", { maxLines: 20 }, ROW_COUNT],
 ])("%s %j reaches %i rows, each of them once", async (name, input, reached) => {
 	const seen: string[] = [];
 	for (let next: object | undefined = input; next; ) {
@@ -216,6 +216,13 @@ test("names the most rows that a tool can list instead of an offset past them", 
 	).toMatchObject({
 		note: "0 rows. This tool can list only the first 100.",
 		members: [],
+	});
+});
+
+test("returns no lines, and no older ones, when the offset is past the text", async () => {
+	expect(await call("terminals_read", { offset: ROW_COUNT })).toEqual({
+		note: "0 lines.",
+		text: "",
 	});
 });
 

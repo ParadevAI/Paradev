@@ -73,6 +73,7 @@ test("pages from the most recently active workspace to the least, 50 at a time",
 	expect(await list({}, manyRows)).toMatchObject({
 		total: 60,
 		note: expect.stringContaining("Pass offset 50"),
+		result: { length: 50 },
 	});
 	expect(await list({ limit: 2 }, rows)).toMatchObject({
 		total: 3,
