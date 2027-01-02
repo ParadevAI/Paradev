@@ -5,6 +5,7 @@ const LOGINS: Record<string, { command: string; profileEnv?: string }> = {
 	codex: { command: "codex login", profileEnv: "CODEX_HOME" },
 	opencode: { command: "opencode auth login" },
 	agy: { command: "agy acp --login" },
+	"kiro-cli": { command: "kiro-cli acp --login" },
 };
 
 /**

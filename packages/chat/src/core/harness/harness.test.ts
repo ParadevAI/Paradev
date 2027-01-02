@@ -15,6 +15,7 @@ describe("acpHarnessForPreset", () => {
 		expect(acpHarnessForPreset("pi")).toBe("pi-acp");
 		expect(acpHarnessForPreset("pdev")).toBe("pdev-acp");
 		expect(acpHarnessForPreset("agy")).toBe("agy-acp");
+		expect(acpHarnessForPreset("kiro")).toBe("kiro-acp");
 	});
 
 	test("anything else is not a chat", () => {
@@ -31,6 +32,7 @@ describe("presetForAcpHarness", () => {
 	test("reverses the ACP map only", () => {
 		expect(presetForAcpHarness("claude-acp")).toBe("claude");
 		expect(presetForAcpHarness("pdev-acp")).toBe("pdev");
+		expect(presetForAcpHarness("kiro-acp")).toBe("kiro");
 		expect(presetForAcpHarness("claude-code")).toBeUndefined();
 	});
 });
@@ -63,6 +65,7 @@ describe("acpStartModes", () => {
 			);
 		}
 		expect(acpStartModes("opencode")).toBeUndefined();
+		expect(acpStartModes("kiro")).toBeUndefined();
 		expect(acpStartModes("omp")).toBeUndefined();
 	});
 });

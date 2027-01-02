@@ -4,6 +4,7 @@ import { delimiter } from "node:path";
 import { getBinDir } from "@superset/agent-setup";
 import { isExecutableFile } from "@superset/agent-setup/agent-binary";
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
+import { presetForAcpHarness } from "@superset/chat/core";
 import hostServicePackageJson from "@superset/host-service/package.json" with {
 	type: "json",
 };
@@ -230,7 +231,8 @@ export function trackChatAgentLaunched(
 			? resolveHostAgentConfig(db, session.agentConfigId)
 			: null;
 		trackAgentLaunched(api, {
-			presetId: config?.presetId ?? binary,
+			presetId:
+				config?.presetId ?? presetForAcpHarness(session.harness) ?? binary,
 			command: config?.command ?? binary,
 			executable: binary,
 			env: config ? agentLaunchEnv(db, config) : {},

@@ -1,3 +1,4 @@
+import { presetForAcpHarness } from "@superset/chat/core";
 import type {
 	BackgroundTask,
 	Envelope,
@@ -101,9 +102,9 @@ export type ChatAgentBridge = LiveSessionObserver & {
 export function agentIdForHarness(
 	harness: string,
 ): AgentIdentityId | undefined {
-	const binary = harnessBinary(harness);
-	return (AGENT_IDENTITY_IDS as readonly string[]).includes(binary)
-		? (binary as AgentIdentityId)
+	const candidate = presetForAcpHarness(harness) ?? harnessBinary(harness);
+	return (AGENT_IDENTITY_IDS as readonly string[]).includes(candidate)
+		? (candidate as AgentIdentityId)
 		: undefined;
 }
 
