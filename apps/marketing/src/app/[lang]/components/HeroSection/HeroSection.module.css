@@ -1,7 +1,8 @@
 .hero {
+	position: relative;
+	isolation: isolate;
 	padding: clamp(5rem, 7.5vw, 9rem) 1rem 17.5vw;
 	text-align: center;
-	background: url("./woods.webp") center bottom / 100% auto no-repeat;
 }
 
 .hero h1 {
@@ -34,7 +35,6 @@
 @media (max-width: 40rem) {
 	.hero {
 		padding-block: clamp(4.5rem, 11svh, 7rem) 52vw;
-		background-image: url("./woods-mobile.webp");
 	}
 
 	.hero h1 {

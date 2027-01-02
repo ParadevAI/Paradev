@@ -3,6 +3,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
 import { ArrowUpRight, Smartphone } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { FaApple, FaGithub, FaGooglePlay } from "react-icons/fa";
 import { type MobileStore, mobileStoreFor } from "../../utils/mobileStoreFor";
@@ -24,6 +25,24 @@ export function HeroSection() {
 
 	return (
 		<section className={styles.hero}>
+			<picture className="pointer-events-none absolute inset-x-0 bottom-0 -z-10">
+				<source
+					media="(max-width: 40rem)"
+					srcSet="/images/woods-mobile.webp"
+					width={840}
+					height={452}
+				/>
+				<Image
+					src="/images/woods.webp"
+					width={2400}
+					height={592}
+					alt=""
+					loading="eager"
+					fetchPriority="high"
+					unoptimized
+					className="h-auto w-full"
+				/>
+			</picture>
 			<h1>
 				<Trans>
 					Give every agent <em>its own branch.</em>
