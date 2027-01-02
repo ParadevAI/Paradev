@@ -7,6 +7,7 @@ import {
 	outlineSnapshot,
 	snapshotFromOutline,
 	withItemBodies,
+	withSettledBodies,
 } from "./outline";
 
 const toolCall: ToolCall = {
@@ -88,6 +89,16 @@ describe("outline", () => {
 				toolCall.id,
 			)?.item,
 		).toBe(live);
+	});
+
+	test("takes another copy's body only for a call that ended the same way", () => {
+		const outlined = snapshotFromOutline(outlineSnapshot(snapshot));
+		const fill = (status: ToolCall["status"]) =>
+			withSettledBodies(outlined, [
+				{ item: { ...toolCall, status }, turnId: "t1" },
+			]);
+		expect(fill("completed").items.get(toolCall.id)?.item).toEqual(toolCall);
+		expect(fill("running")).toBe(outlined);
 	});
 });
 
