@@ -90,6 +90,7 @@ import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
 } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import { ComposerDraftScope } from "@/screens/(authenticated)/components/ComposerDraftScope";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
 import {
 	anchorOf,
@@ -104,13 +105,11 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useReopenComposerOnReturn } from "@/screens/(authenticated)/hooks/useReopenComposerOnReturn";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
-import {
-	useComposerDraftsStore,
-	workspaceDraftKey,
-} from "@/screens/(authenticated)/stores/composerDraftsStore";
+import { useComposerDraftsStore } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import {
 	type SessionTabKind,
 	savedTab,
@@ -275,6 +274,8 @@ export function WorkspaceScreen() {
 	const appName = BRAND.NAME;
 	const params = useLocalSearchParams<WorkspaceParams>();
 	const id = params.id;
+	const draftKey = useDraftKeys().workspace(id);
+	const draftsHydrated = useComposerDraftsStore((state) => state.hasHydrated);
 	const router = useRouter();
 	const navigation =
 		useNavigation<NativeStackNavigationProp<Record<string, WorkspaceParams>>>();
@@ -699,9 +700,9 @@ export function WorkspaceScreen() {
 		cloudId: cloud?.id ?? null,
 	});
 	useEffect(() => {
-		if (!id || isResolving || !host) return;
-		setDraftAttachmentHome(workspaceDraftKey(id), cloud ? "cloud" : "host");
-	}, [id, isResolving, host, cloud]);
+		if (isResolving || !host) return;
+		setDraftAttachmentHome(draftKey, cloud ? "cloud" : "host");
+	}, [draftKey, isResolving, host, cloud]);
 	const { renameWorkspace, deleteWorkspace, copyId, copyLink, shareWorkspace } =
 		useWorkspaceHeaderActions(workspace, host, cloud);
 	const pinned = usePinnedWorkspacesStore((state) =>
@@ -815,14 +816,13 @@ export function WorkspaceScreen() {
 		const failure = id ? creates.byId[id]?.failure : null;
 		if (!id || !listedAfterAll || !failure) return;
 		const typed =
-			useComposerDraftsStore.getState().draftsByKey[workspaceDraftKey(id)]
-				?.text ?? "";
+			useComposerDraftsStore.getState().draftsByKey[draftKey]?.text ?? "";
 		const { launch, draft } = landedAfterAll(failure, typed);
 		creates.put(id, { failure: null, draft: null, launch });
 		if (draft === null) return;
 		composerRef.current?.clear();
 		if (draft) composerRef.current?.appendDraft(draft);
-	}, [id, listedAfterAll]);
+	}, [id, draftKey, listedAfterAll]);
 	useEffect(
 		() => () => {
 			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
@@ -1543,8 +1543,7 @@ export function WorkspaceScreen() {
 						readsParts: hostReadsAttachmentParts(hostVersion),
 						files: toAttachmentFiles(attachments),
 						deps: {
-							awaitUploads: () =>
-								awaitAttachmentUploads(workspaceDraftKey(id), attachments),
+							awaitUploads: () => awaitAttachmentUploads(draftKey, attachments),
 							// A cloud box resolves only the files attached to it.
 							attachFiles: (fileIds) =>
 								apiClient.cloudWorkspace.attachFiles.mutate({ id, fileIds }),
@@ -1589,6 +1588,7 @@ export function WorkspaceScreen() {
 			hostUrl,
 			activeTerminalId,
 			id,
+			draftKey,
 			chatOpen,
 			cloud,
 			hostVersion,
@@ -1663,10 +1663,11 @@ export function WorkspaceScreen() {
 		(state) => (id && state.byId[id]?.draft) || null,
 	);
 	useEffect(() => {
-		if (!id || !returnedDraft || !showComposer || !composerRef.current) return;
+		if (!id || !returnedDraft || !showComposer || !draftsHydrated) return;
+		if (!composerRef.current) return;
 		composerRef.current.appendDraft(returnedDraft);
 		usePendingCloudCreatesStore.getState().put(id, { draft: null });
-	}, [id, returnedDraft, showComposer]);
+	}, [id, returnedDraft, showComposer, draftsHydrated]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1677,10 +1678,10 @@ export function WorkspaceScreen() {
 						workspaceId: id,
 						hostUrl,
 						isCloud: cloud !== null,
-						draftKey: workspaceDraftKey(id),
+						draftKey,
 					}
 				: null,
-		[id, hostUrl, workspace, cloud],
+		[id, hostUrl, workspace, cloud, draftKey],
 	);
 
 	// The chip beside the quick keys, or nothing. Mark and colour both come off
@@ -2165,47 +2166,50 @@ export function WorkspaceScreen() {
 			</View>
 
 			{showComposer && !voiceActive ? (
-				<TerminalComposer
-					workspaceId={id}
-					sessionId={activeTerminalId}
-					onSaveEdit={saveEdit}
-					allowAttachments={chatOpen || activeRow?.agentId != null}
-					slashCommands={slashCommands}
-					quickKeysAction={
-						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
-					}
-					onQuickKeysActionPress={openPullRequests}
-					attachmentTarget={attachmentTarget}
-					onActiveChange={setComposerActive}
-					onHeightChange={setComposerHeight}
-					onCopySelection={() => terminalRef.current?.copySelection()}
-					onQuickKey={handleQuickKey}
-					onSubmit={handleSubmit}
-					ref={composerRef}
-					selectActive={select.active}
-					selectHasSelection={select.hasSelection}
-					hideQuickKeys={
-						chatShown ||
-						showsLaunchView(mode) ||
-						(cloud !== null && listUnknown) ||
-						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
-					}
-					sendsAttachments={chatShown}
-					canStop={chatOpen && chatRunning}
-					onStop={stopChat}
-					selectedModel={chatSettings.selectedModel}
-					onModelPress={() => {
-						if (composerActive) reopenComposerOnReturn();
-						composerRef.current?.blur();
-						chatSettings.onModelPress();
-					}}
-					launchOptions={chatSettings.launchOptions}
-					onLaunchOptionPress={() => {
-						if (composerActive) reopenComposerOnReturn();
-						composerRef.current?.blur();
-						chatSettings.onLaunchOptionPress();
-					}}
-				/>
+				<ComposerDraftScope draftKey={draftKey}>
+					<TerminalComposer
+						workspaceId={id}
+						sessionId={activeTerminalId}
+						onSaveEdit={saveEdit}
+						allowAttachments={chatOpen || activeRow?.agentId != null}
+						slashCommands={slashCommands}
+						quickKeysAction={
+							chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
+						}
+						onQuickKeysActionPress={openPullRequests}
+						attachmentTarget={attachmentTarget}
+						onActiveChange={setComposerActive}
+						onHeightChange={setComposerHeight}
+						onCopySelection={() => terminalRef.current?.copySelection()}
+						onQuickKey={handleQuickKey}
+						onSubmit={handleSubmit}
+						ref={composerRef}
+						selectActive={select.active}
+						selectHasSelection={select.hasSelection}
+						hideQuickKeys={
+							chatShown ||
+							showsLaunchView(mode) ||
+							(cloud !== null && listUnknown) ||
+							(typingInTerminal !== null &&
+								typingInTerminal === activeTerminalId)
+						}
+						sendsAttachments={chatShown}
+						canStop={chatOpen && chatRunning}
+						onStop={stopChat}
+						selectedModel={chatSettings.selectedModel}
+						onModelPress={() => {
+							if (composerActive) reopenComposerOnReturn();
+							composerRef.current?.blur();
+							chatSettings.onModelPress();
+						}}
+						launchOptions={chatSettings.launchOptions}
+						onLaunchOptionPress={() => {
+							if (composerActive) reopenComposerOnReturn();
+							composerRef.current?.blur();
+							chatSettings.onLaunchOptionPress();
+						}}
+					/>
+				</ComposerDraftScope>
 			) : null}
 			<ToolbarAnchor ref={shareAnchorRef} />
 		</View>

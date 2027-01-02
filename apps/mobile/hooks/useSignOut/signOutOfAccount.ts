@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { clearWarmTerminals } from "@/lib/terminal/warmTerminalCache";
+import { useComposerDraftsStore } from "@/screens/(authenticated)/stores/composerDraftsStore";
 
 export function signOutOfAccount(
 	queryClient: QueryClient,
@@ -9,5 +10,6 @@ export function signOutOfAccount(
 	queryClient.clear();
 	// Cached scrollback belongs to the account that just left.
 	clearWarmTerminals();
+	useComposerDraftsStore.getState().clearAllDrafts();
 	return signOut();
 }

@@ -23,7 +23,9 @@ const grant = async ({ wake }: { wake: boolean }) => {
 mockNative({
 	"@/lib/auth/client": {
 		getJwt: async () => null,
-		useSession: () => ({ data: { session: { activeOrganizationId: "org" } } }),
+		useSession: () => ({
+			data: { user: { id: "maya" }, session: { activeOrganizationId: "org" } },
+		}),
 	},
 	"@/lib/realtime": { useRealtimeConnected: () => true },
 	"@/lib/trpc/client": {

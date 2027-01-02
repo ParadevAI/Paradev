@@ -26,8 +26,8 @@ import { holdSandboxHost, setSandboxTicket } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useCloudFailureAlert } from "@/screens/(authenticated)/hooks/useCloudFailureAlert";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
-import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
 import {
 	afterFailedCreate,
@@ -59,6 +59,7 @@ export function useCreateCloudWorkspace() {
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
+	const { home: homeDraftKey } = useDraftKeys();
 	const alertFailure = useCloudFailureAlert();
 	const navigation = useNavigationContainerRef();
 	const captureFailure = useCallback(
@@ -194,7 +195,7 @@ export function useCreateCloudWorkspace() {
 			if (after.textToHome)
 				usePendingCloudCreatesStore
 					.getState()
-					.put(HOME_DRAFT_KEY, { draft: text });
+					.put(homeDraftKey, { draft: text });
 			if (!after.stay || !launch) throw error;
 			captureFailure(error, branch, source);
 			usePendingCloudCreatesStore.getState().put(id, {

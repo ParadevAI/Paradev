@@ -40,8 +40,10 @@ import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useSco
 import { placeStatus } from "@/screens/(authenticated)/(home)/utils/placeStatus";
 import { workspacePoolAnswer } from "@/screens/(authenticated)/(home)/utils/workspacePoolAnswer";
 import { workspaceSortTime } from "@/screens/(authenticated)/(home)/utils/workspaceSortTime";
+import { ComposerDraftScope } from "@/screens/(authenticated)/components/ComposerDraftScope";
 import { HeaderNotice } from "@/screens/(authenticated)/components/HeaderNotice";
 import { LoadFailedNotice } from "@/screens/(authenticated)/components/LoadFailedNotice";
+import { useDraftKeys } from "@/screens/(authenticated)/hooks/useDraftKeys";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
 import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinnedWorkspacesStore";
@@ -108,6 +110,7 @@ export function HomeScreen() {
 	);
 	const sort = useWorkspacesFilterStore((store) => store.sort);
 	const hasHydrated = useWorkspacesFilterStore((store) => store.hasHydrated);
+	const { home: draftKey } = useDraftKeys();
 	const [refreshing, setRefreshing] = useState(false);
 	// seq gives each notice its own identity: a repeat copy while "Copied" is
 	// still up remounts HeaderNotice, restarting its timer.
@@ -724,7 +727,11 @@ export function HomeScreen() {
 			{/* Cloud rows included: the row's "+" targets a workspace by id, and
 			    the composer has to find a sandbox workspace as readily as a
 			    machine's to start an agent in it. */}
-			{voiceActive ? null : <NewChatWidget workspaces={composerWorkspaces} />}
+			{voiceActive ? null : (
+				<ComposerDraftScope draftKey={draftKey}>
+					<NewChatWidget workspaces={composerWorkspaces} />
+				</ComposerDraftScope>
+			)}
 		</>
 	);
 }

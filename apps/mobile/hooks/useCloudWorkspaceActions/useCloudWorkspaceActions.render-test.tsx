@@ -9,6 +9,7 @@ const answer = Promise.withResolvers<{
 	running: boolean;
 	restarted: boolean;
 }>();
+let deleteWorkspace = async () => {};
 mockNative({
 	"@/hooks/useArchivedCloudWorkspaces": {
 		getArchivedCloudWorkspacesQueryKey: () => ["archived"],
@@ -21,7 +22,11 @@ mockNative({
 	"@/lib/sandbox-access": { clearSandboxAccess: () => {} },
 	"@/lib/trpc/client": {
 		apiClient: {
-			cloudWorkspace: { setMachineSize: { mutate: () => answer.promise } },
+			cloudWorkspace: {
+				delete: { mutate: () => deleteWorkspace() },
+				setMachineSize: { mutate: () => answer.promise },
+				unarchive: { mutate: async () => {} },
+			},
 		},
 	},
 });
@@ -31,6 +36,9 @@ const { QueryClient, QueryClientProvider } = await import(
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { useBoxOutOfMemory, useBoxPressureStore } = await import(
 	"@/hooks/useBoxPressure"
+);
+const { draftKeysFor, useComposerDraftsStore } = await import(
+	"@/screens/(authenticated)/stores/composerDraftsStore"
 );
 const { useCloudWorkspaceActions } = await import("./useCloudWorkspaceActions");
 
@@ -84,4 +92,29 @@ test("a low-memory report from before a resize no longer counts, a new one does"
 	seen.push(result.current.outOfMemory);
 
 	expect(seen).toEqual([true, false, false, true]);
+});
+
+test("a draft goes with an archived workspace, not with one that failed to archive or was restarted", async () => {
+	const queryClient = new QueryClient();
+	const { result } = renderHook(useCloudWorkspaceActions, {
+		wrapper: ({ children }) => (
+			<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+		),
+	});
+	const key = draftKeysFor(null, null).workspace("box");
+	const draft = () => useComposerDraftsStore.getState().draftsByKey[key]?.text;
+	useComposerDraftsStore.getState().setText(key, "half a message");
+
+	await act(() => result.current.retry("box"));
+	expect(draft()).toBe("half a message");
+
+	deleteWorkspace = async () => {
+		throw new Error("offline");
+	};
+	await act(() => result.current.archive("box").catch(() => {}));
+	expect(draft()).toBe("half a message");
+
+	deleteWorkspace = async () => {};
+	await act(() => result.current.archive("box"));
+	expect(draft()).toBeUndefined();
 });

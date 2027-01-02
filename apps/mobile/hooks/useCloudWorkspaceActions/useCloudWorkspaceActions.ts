@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getArchivedCloudWorkspacesQueryKey } from "@/hooks/useArchivedCloudWorkspaces";
 import { useBoxPressureStore } from "@/hooks/useBoxPressure";
+import { useClearWorkspaceDraft } from "@/hooks/useClearWorkspaceDraft";
 import {
 	type CloudWorkspaceRow,
 	getCloudWorkspacesQueryKey,
@@ -31,6 +32,7 @@ export function useCloudWorkspaceActions() {
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
+	const clearDraft = useClearWorkspaceDraft();
 
 	const invalidate = useCallback(
 		() => queryClient.invalidateQueries({ queryKey: LIST_KEY }),
@@ -89,12 +91,13 @@ export function useCloudWorkspaceActions() {
 			try {
 				await apiClient.cloudWorkspace.delete.mutate({ id });
 				clearSandboxAccess(id);
+				clearDraft(id);
 			} finally {
 				endCloudMove(id);
 				await invalidate();
 			}
 		},
-		[invalidate, move, queryClient],
+		[clearDraft, invalidate, move, queryClient],
 	);
 
 	const unarchive = useCallback(
