@@ -2980,6 +2980,9 @@ msgstr "Tüm güncellemeler"
 msgid "All workspaces"
 msgstr "Tüm çalışma alanları"
 
+msgid "All your agents and their changes in one window."
+msgstr "Tüm ajanlarınız ve değişiklikleri tek bir pencerede."
+
 msgid "Allow"
 msgstr "İzin ver"
 
@@ -3085,6 +3088,9 @@ msgstr "Bir Anthropic API anahtarı."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Bir otomasyon yalnızca sizin oluşturduğunuz bir bulut çalışma alanını kullanabilir"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Bir otomasyon, GitHub, Slack, Linear veya Sentry'de bir şey olduğunda ya da belirlediğiniz saatte bir ajan başlatır. Her çalıştırmanın, açıp devam edebileceğiniz bir çalışma alanı vardır."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Yoldaki bir değişken boşsa bu komut yanlış klasörü silebilir."
 
@@ -3096,6 +3102,9 @@ msgstr "Bir ortamın depoları değiştirilemez. Başka depolar için yeni bir o
 
 msgid "An error occurred"
 msgstr "Bir hata oluştu"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Bağımsız bir denetçi SOC 2 Type II denetimimizi tamamladı."
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Ajanın, ana checkout'unuza dokunmadan çalıştığı yalıtılmış bir git worktree'si."
@@ -7434,6 +7443,9 @@ msgstr "Görev oluştur"
 msgid "Create team"
 msgstr "Takım oluştur"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "GitHub pull request'ini uygulamada oluşturun, kontrollerini ve inceleme yorumlarını orada takip edin ve birleştirin. Siz çalışma alanını arşivledikten sonra Paradev, alanın worktree'sini siler."
+
 msgid "create the project"
 msgstr "projeyi oluşturma"
 
@@ -8797,6 +8809,9 @@ msgstr "Her biri kendi yeni sekmesinde"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Her sabah 08.00'de dünkü başarısız CI çalıştırmalarına bak, en sık görülen hatayı teşhis et ve düzeltme PR'ı aç."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Her satır, kendi çalışma alanındaki bir ajandır"
+
 msgid "Each run makes its own"
 msgstr "Her çalıştırma kendininkini oluşturur"
 
@@ -8820,6 +8835,9 @@ msgstr "Her yüzeyin kendi tipografisi vardır. Değişiklikler canlı önizleme
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Her çalışma alanı kendi bulut makinesini alır ve dizüstünüz kapalıyken de çalışmaya devam eder. Masaüstünden veya telefonunuzdan kontrol edin."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Her çalışma alanı kendi bulut makinesinde çalışır, bu yüzden dizüstünüzü kapattıktan sonra da ajanlar çalışmaya devam eder. Claude Code, Codex ve Antigravity'yi destekler."
 
 msgid "Early 2024"
 msgstr "2024 başı"
@@ -10155,6 +10173,9 @@ msgstr "Üretim hatalarını düzelt"
 msgid "Fix the failing tests"
 msgstr "Başarısız testleri düzelt"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Giriş testini düzelt. CI yavaş çalıştığında test sürekli başarısız oluyor."
+
 msgid "Fix the typo in the page title"
 msgstr "Sayfa başlığındaki yazım hatasını düzelt"
 
@@ -10235,6 +10256,9 @@ msgstr "Yeni worktree'lere checkout edilecek klasörler; her satıra bir tane, d
 
 msgid "FOLLOW ON X"
 msgstr "X'TE TAKİP EDİN"
+
+msgid "Follow one task from prompt to merge."
+msgstr "Bir görevi prompttan birleştirmeye kadar izleyin."
 
 msgid "FOLLOW US"
 msgstr "BİZİ TAKİP EDİN"
@@ -10707,6 +10731,9 @@ msgstr "GitHub kullanıcı adı..."
 
 msgid "GitHub username…"
 msgstr "GitHub kullanıcı adı…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Bir ajana tam erişim verin veya işlem yapmadan önce sormasını sağlayın. Yanıta ihtiyaç duyduğunda çalışma alanı “İlgi bekliyor” olarak işaretlenir. Uygulamada veya ücretli bir planla telefonunuzdan yanıtlayın."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex veya herhangi bir CLI ajanına kendi workspace'ini ve branch'ini verin, ardından her değişikliği tek bir yerde inceleyin."
@@ -11256,6 +11283,9 @@ msgstr "Doğrudan telefonumdan Mac’imde yerel bir çalışma ağacı ortamı b
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Ben kafede kahvemi içerken iş ilerlemeye devam edebiliyor."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Test artık sabit bir süre beklemek yerine panonun görünüp görünmediğini kontrol ediyor. Testi yeniden çalıştırıyorum."
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Sabah yürüyüşlerime bir fikirle başlıyor, bir pull request ile bitiriyorum."
 
@@ -11500,6 +11530,9 @@ msgstr "İncelemede"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "{appName} masaüstü uygulamasında Ayarlar → Uzaktan erişim bölümünü açın ve “Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın."
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "Yukarıdaki ilk çalışma alanında Claude Code, Ayarlar'ı bir modala taşıyor. Bu değişiklik şöyle birleştiriliyor."
 
 msgid "in the last 30 days"
 msgstr "son 30 günde"
@@ -11940,6 +11973,9 @@ msgstr "Issue URL'si {repoMismatch} ile eşleşmeli."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "Ajan, push etmeden önce sorar."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Bir grupta başka biri istediğinde de, sizin erişiminizle çalışma alanları ve kodlama ajanları başlatabilir."
 
@@ -11951,6 +11987,9 @@ msgstr "Geri getirilemez."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "\"{profileName}\" profilinizdeki çerezleri uygulama içi tarayıcıya kopyalar. Ajanlar böylece oturum açtığınız sitelerde işlem yapabilir."
+
+msgid "It gets its own worktree."
+msgstr "Görev kendi worktree'sini alır."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Zaten üyesi olmadığınız bir kuruluşa bağlı. Sahibinden sizi davet etmesini isteyin."
@@ -15533,6 +15572,9 @@ msgstr "Eklentinizi Paradev deposuna ekleyen bir pull request açın. İnceleyip
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "İnceleme durumunu, kontrolleri ve yorumları görmek için bir pull request açın."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Ajanın sohbetini veya terminalini okumak için bir çalışma alanı açın. Değişiklik farkı aynı pencerededir; commit, push ve pull request oluşturma düğmeleri de oradadır."
+
 msgid "Open actions menu"
 msgstr "Eylemler menüsünü aç"
 
@@ -15851,6 +15893,9 @@ msgstr "Açık Kaynak"
 
 msgid "Open source (MIT)"
 msgstr "Açık kaynak (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Açık kaynak ve varsayılan olarak yerel."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "MIT lisansıyla açık kaynak. Herhangi bir ajanı kendi abonelikleriniz ve anahtarlarınızla kullanın."
@@ -16388,6 +16433,9 @@ msgstr "Paradev CPU"
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · son 5 dk"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev her görev için bir Git worktree ve bir dal oluşturur, böylece on ajan birbirinin dosyalarının üzerine yazmadan aynı anda çalışabilir. İkisi aynı satırları değiştirirse çakışmayı birleştirirken siz çözersiniz."
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev kayıtlı oturumunu siler. Tüm bilgisayarlardaki ve bulut çalışma alanlarındaki ajanlar bunu kullanmayı bırakır. Hesabın kendisi etkilenmez."
 
@@ -16415,8 +16463,8 @@ msgstr "Paradev, seçili olduğu sürece uzak bir çalışma alanının açtığ
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev'in ücretsiz bir planı var. Kaynak kodu GitHub'da MIT Lisansı altındadır; inceleyebilir, değiştirebilir ve kendi sunucunuzda barındırabilirsiniz."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev'in ücretsiz bir planı var. Kaynak kodu GitHub'da MIT Lisansı altındadır; inceleyebilir, değiştirebilir ve fork oluşturabilirsiniz."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev beklenmeyen bir hatayla karşılaştı. Yeniden denemek için sayfayı yeniden yükleyin."
@@ -16450,6 +16498,9 @@ msgstr "Paradev mevcut aracınızla çalışacak şekilde tasarlandı; Cursor gi
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev MIT lisanslıdır, yani asla bağlı kalmazsınız. Kodu GitHub'da okuyun veya değiştirin."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev MIT lisanslıdır. Kodu okuyun veya fork oluşturun."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev açık kaynaklıdır. Her pull request, inceleme ve hata GitHub'da herkese açık."
@@ -17698,6 +17749,9 @@ msgstr "Radix Tooltip belgeleri"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "<0>bun test settings</0> çalıştırıldı · 14 başarılı · 1 başarısız"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "<0>bun test settings</0> çalıştırıldı · 15 başarılı"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Otomasyon çalıştırıldı"
@@ -18028,6 +18082,9 @@ msgstr "Son faturalar"
 
 msgid "Recent prompts"
 msgstr "Son istemler"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "Son kullanılan çalışma alanları artık en üstte. Pull request açık ve kontrolleri çalışıyor."
 
 msgid "Recently deleted"
 msgstr "Son silinenler"
@@ -18644,6 +18701,9 @@ msgstr "İste"
 
 msgid "Request Body"
 msgstr "İstek gövdesi"
+
+msgid "Request the report"
+msgstr "Raporu talep edin"
 
 msgid "requested changes"
 msgstr "değişiklik istedi"
@@ -20009,6 +20069,9 @@ msgstr "Pull request'leri görmek için bir proje seçin."
 msgid "Select a pull request to preview it here."
 msgstr "Burada önizlemek için bir pull request seçin."
 
+msgid "Select a task to see its branch and diff."
+msgstr "Bir görev seçerek ilgili dalı ve kod farklarını görün."
+
 msgid "Select a team"
 msgstr "Bir takım seçin"
 
@@ -20728,6 +20791,9 @@ msgstr "Mesajları göster"
 
 msgid "Show more"
 msgstr "Daha fazla göster"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "Komut paletinde son kullandığım çalışma alanlarını en üstte göster."
 
 msgid "Show older events"
 msgstr "Daha eski olayları göster"
@@ -21522,6 +21588,9 @@ msgstr "Ajanları otomatik başlatın: bir Sentry hatasından, bir Linear kaydı
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Dizüstü bilgisayarınız kapalıyken de çalışmaya devam eden bulut çalışma alanlarında ajan başlatın. Tüm ücretli planlara dahildir."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Ajanları başlatın, sorularını yanıtlayın, farkları inceleyin ve pull request'leri birleştirin. iPhone, iPad ve Android'de çalışır."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Bir ajanı zamanlamayla, araçlarınızdaki bir olayla veya bir webhook ile başlatın. Her çalıştırma inceleyebileceğiniz bir çalışma alanı açar."
@@ -22809,6 +22878,9 @@ msgstr "Ağ bağlantısı değişti"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Yeni hesap varsayılan olur. Önceki oturumunuz kullanılabilir durumda kalır."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Claude Code, Codex ve diğer tüm CLI ajanlarını, her biri kendi Git worktree'sinde olacak şekilde paralel çalıştıran açık kaynak masaüstü uygulaması."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code, Codex ve her ajan için açık kaynak çalışma alanı. Yerelde veya bulutta."
@@ -25587,6 +25659,9 @@ msgstr "Çalışma alanı worktree'si kullanılamıyor"
 msgid "Workspaces"
 msgstr "Çalışma alanları"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "Kendi bilgisayarınızdaki çalışma alanları ücretsizdir. Bu üç özellik için ücretli bir plan gerekir."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."
 
@@ -25888,6 +25963,9 @@ msgstr "Kaydedilmemiş ortam değişkenleriniz var. Kapatmak istediğinizden emi
 msgid "You install and connect once per account."
 msgstr "Kurulumu ve bağlantıyı hesap başına bir kez yaparsınız."
 
+msgid "You merge the pull request."
+msgstr "Pull request'i birleştirirsiniz."
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Hesap bağlamak için bir organizasyona üye olmanız gerekir."
 
@@ -26108,6 +26186,9 @@ msgstr "İsteminiz"
 
 msgid "Your rank"
 msgstr "Sıralamanız"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Bulut çalışma alanı kullanmadığınız sürece depolarınız kendi makinelerinizde kalır. Ajanlar yine de okuduklarını model sağlayıcılarına gönderir."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

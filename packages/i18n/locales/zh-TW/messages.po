@@ -2980,6 +2980,9 @@ msgstr "全部更新"
 msgid "All workspaces"
 msgstr "全部工作區"
 
+msgid "All your agents and their changes in one window."
+msgstr "在一個視窗中查看所有代理程式及其變更。"
+
 msgid "Allow"
 msgstr "允許"
 
@@ -3085,6 +3088,9 @@ msgstr "Anthropic API 金鑰。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自動化只能使用你建立的雲端工作區"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "當 GitHub、Slack、Linear 或 Sentry 中有事件發生，或到了你設定的時間，自動化就會啟動一個代理程式。每次執行都有一個工作區，你可以開啟並繼續工作。"
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "如果路徑中的變數為空，此命令可能會誤刪資料夾。"
 
@@ -3096,6 +3102,9 @@ msgstr "環境的儲存庫無法變更。如需其他儲存庫，請建立新環
 
 msgid "An error occurred"
 msgstr "發生錯誤"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "獨立稽核機構已完成我們的 SOC 2 Type II 稽核。"
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "一個隔離的git worktree，代理程式在其中執行，不會動到你的主檢出。"
@@ -7434,6 +7443,9 @@ msgstr "建立任務"
 msgid "Create team"
 msgstr "建立團隊"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "在應用程式中建立 GitHub 拉取請求，追蹤檢查結果和審查留言，然後合併。封存工作區後，Paradev 會刪除它的 worktree。"
+
 msgid "create the project"
 msgstr "建立專案"
 
@@ -8797,6 +8809,9 @@ msgstr "每條各佔一個新分頁"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "每天早上8點，檢視昨天失敗的CI執行，診斷最常見的失敗原因，並提一個修復PR。"
 
+msgid "Each row is one agent in its own workspace"
+msgstr "每一列是一個在自己工作區中執行的代理程式"
+
 msgid "Each run makes its own"
 msgstr "每次執行都新建一個"
 
@@ -8820,6 +8835,9 @@ msgstr "每個介面都有各自的排版設定。更改會立即體現在即時
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "每個工作區都在自己的雲端機器上執行，因此闔上筆電後，代理程式仍會繼續工作。支援 Claude Code、Codex 和 Antigravity。"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -10155,6 +10173,9 @@ msgstr "修復正式環境的錯誤"
 msgid "Fix the failing tests"
 msgstr "修正失敗的測試"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "修正登入測試。CI 跑得慢時，這個測試就一直失敗。"
+
 msgid "Fix the typo in the page title"
 msgstr "修正頁面標題中的錯字"
 
@@ -10235,6 +10256,9 @@ msgstr "要檢出到新worktree的資料夾，每行一個，相對於儲存庫�
 
 msgid "FOLLOW ON X"
 msgstr "在X上關注"
+
+msgid "Follow one task from prompt to merge."
+msgstr "跟著一項任務，從提示詞到合併。"
 
 msgid "FOLLOW US"
 msgstr "關注我們"
@@ -10707,6 +10731,9 @@ msgstr "GitHub 使用者名稱..."
 
 msgid "GitHub username…"
 msgstr "GitHub使用者名稱…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "你可以給代理程式完整存取權限，也可以讓它在動作前先詢問。當它需要你回答時，它的工作區會標示為「需要處理」。你可以在應用程式中回答；使用付費方案時，還可以用手機回答。"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "為 Claude Code、Codex 或任何 CLI 代理分配獨立的工作空間與分支，然後在同一處審閱所有變更。"
@@ -11256,6 +11283,9 @@ msgstr "我也很喜歡能直接用手機在 Mac 上啟動本機工作樹環境�
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "我可以在咖啡館喝咖啡，工作也一直在推進。"
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "我已將固定等待改為檢查控制台是否顯示。正在重新執行測試。"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "我帶著一個想法開始晨間散步，結束時就有了一個提取請求。"
 
@@ -11500,6 +11530,9 @@ msgstr "審查中"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "在{appName}桌面應用程式中開啟「設定 → 遠端存取」，開啟「允許遠端工作區通過中繼存取此裝置」。"
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "在上方的第一個工作區中，Claude Code 正在把設定改成強制回應視窗。以下是這項變更被合併的過程。"
 
 msgid "in the last 30 days"
 msgstr "過去 30 天內"
@@ -11940,6 +11973,9 @@ msgstr "議題URL必須匹配{repoMismatch}。"
 msgid "Issue…"
 msgstr "議題…"
 
+msgid "It asks before it pushes."
+msgstr "它在推送前會先詢問。"
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "它可以使用你的存取權限啟動工作區和程式碼代理程式，即使是群組中的其他人提出要求。"
 
@@ -11951,6 +11987,9 @@ msgstr "刪除後無法復原。"
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "將你的「{profileName}」設定檔中的 Cookie 複製到應用程式內建瀏覽器中。之後代理程式可以在你已登入的網站上執行操作。"
+
+msgid "It gets its own worktree."
+msgstr "它有自己的 worktree。"
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "此訂閱已連結到你不是成員的組織。請該組織的擁有者邀請你。"
@@ -15533,6 +15572,9 @@ msgstr "提交一個拉取請求，將它加入 Paradev 儲存庫。我們會審
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "建立拉取請求後即可檢視評審狀態、檢查和評論。"
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "開啟一個工作區，即可查看代理程式的聊天或終端機。程式碼差異也在同一個視窗中，旁邊有提交、推送和建立拉取請求的按鈕。"
+
 msgid "Open actions menu"
 msgstr "開啟操作選單"
 
@@ -15851,6 +15893,9 @@ msgstr "開源"
 
 msgid "Open source (MIT)"
 msgstr "開源 (MIT)"
+
+msgid "Open source and local by default."
+msgstr "開源，預設在本機執行。"
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "以 MIT 授權開源。用你自己的訂閱和金鑰使用任何代理程式。"
@@ -16388,6 +16433,9 @@ msgstr "Paradev CPU"
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · 最近5分鐘"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev 會為每項任務建立一個 Git worktree 和一個分支，因此十個代理程式可以同時執行，而不會覆寫彼此的檔案。如果其中兩個修改了相同的行，你在合併時解決衝突。"
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev 會刪除已儲存的登入資訊。所有機器和雲端工作區中的代理程式都將停止使用它。帳戶本身不受影響。"
 
@@ -16415,8 +16463,8 @@ msgstr "當你選取某個遠端工作區時，Paradev 會轉送它開啟的連�
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev提供免費方案。原始碼在GitHub上以MIT授權條款開源，你可以查閱、修改並自行部署。"
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev提供免費方案。原始碼在GitHub上以MIT授權條款開源，你可以查閱、修改並fork。"
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev遇到意外錯誤。重新載入以重試。"
@@ -16450,6 +16498,9 @@ msgstr "Paradev的設計就是配合你現有的工具。我們原生支援深�
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev 採用 MIT 授權，不會把你綁住。你可以在 GitHub 上閱讀或修改程式碼。"
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev 採用 MIT 授權條款。你可以閱讀程式碼，也可以 fork 它。"
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev 是開源的。每個拉取請求、審查和 bug 都在 GitHub 上公開。"
@@ -17698,6 +17749,9 @@ msgstr "Radix Tooltip文件"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "已執行 <0>bun test settings</0> · 14 個通過 · 1 個失敗"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "已執行 <0>bun test settings</0> · 15 個通過"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "已執行自動化"
@@ -18028,6 +18082,9 @@ msgstr "最近的帳單"
 
 msgid "Recent prompts"
 msgstr "最近的提示詞"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "最近使用的工作區現在排在最前面。拉取請求已建立，檢查正在執行。"
 
 msgid "Recently deleted"
 msgstr "最近刪除"
@@ -18644,6 +18701,9 @@ msgstr "要求"
 
 msgid "Request Body"
 msgstr "請求體"
+
+msgid "Request the report"
+msgstr "索取報告"
 
 msgid "requested changes"
 msgstr "要求變更"
@@ -20009,6 +20069,9 @@ msgstr "選擇一個專案來檢視拉取請求。"
 msgid "Select a pull request to preview it here."
 msgstr "選擇一個拉取請求，在這裡預覽。"
 
+msgid "Select a task to see its branch and diff."
+msgstr "選取任務即可查看對應的分支和程式碼差異。"
+
 msgid "Select a team"
 msgstr "選擇團隊"
 
@@ -20728,6 +20791,9 @@ msgstr "顯示訊息"
 
 msgid "Show more"
 msgstr "顯示更多"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "在命令面板中優先顯示我最近使用的工作區。"
 
 msgid "Show older events"
 msgstr "顯示較早的事件"
@@ -21522,6 +21588,9 @@ msgstr "自動啟動代理程式：由 Sentry 錯誤、Linear 議題、GitHub �
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "在雲端工作區中啟動代理程式，即使闔上筆電也會繼續執行。包含在所有付費方案中。"
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "啟動代理程式、回答它們的問題、審查差異並合併拉取請求。可在 iPhone、iPad 和 Android 上使用。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "依排程、根據你所用工具中的事件，或透過 webhook 啟動代理程式。每次執行都會開啟一個可供你檢視的工作區。"
@@ -22809,6 +22878,9 @@ msgstr "網路連線已變更"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "新帳號將成為預設帳號。先前的登入仍可使用。"
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "開源桌面應用程式，可平行執行 Claude Code、Codex 和任何其他 CLI 代理程式，每個代理程式都在自己的 Git worktree 中工作。"
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "開源工作區，容納Claude Code、Codex和任何代理程式。本機或雲端皆可執行。"
@@ -25587,6 +25659,9 @@ msgstr "工作區worktree不可用"
 msgid "Workspaces"
 msgstr "工作區"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "在自己的電腦上使用工作區是免費的。以下三項功能需要付費方案。"
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "從此環境啟動的工作區將不再收到它。"
 
@@ -25888,6 +25963,9 @@ msgstr "你有未儲存的環境變數。確定要關閉嗎？"
 msgid "You install and connect once per account."
 msgstr "每個帳號只需安裝和連接一次。"
 
+msgid "You merge the pull request."
+msgstr "你合併拉取請求。"
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "您需要加入組織才能連接帳戶。"
 
@@ -26108,6 +26186,9 @@ msgstr "你的提示詞"
 
 msgid "Your rank"
 msgstr "你的排名"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "除非你使用雲端工作區，否則儲存庫會留在你自己的機器上。代理程式仍會把讀取的內容傳送給其模型供應商。"
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

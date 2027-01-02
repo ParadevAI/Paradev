@@ -2974,6 +2974,9 @@ msgstr "Усі оновлення"
 msgid "All workspaces"
 msgstr "Усі робочі простори"
 
+msgid "All your agents and their changes in one window."
+msgstr "Усі ваші агенти та їхні зміни в одному вікні."
+
 msgid "Allow"
 msgstr "Дозволити"
 
@@ -3079,6 +3082,9 @@ msgstr "Ключ API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Автоматизація може використовувати лише хмарний робочий простір, який створили ви"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Автоматизація запускає агента, коли щось стається в GitHub, Slack, Linear чи Sentry, або у встановлений вами час. Кожен запуск має робочий простір, який можна відкрити й продовжити в ньому роботу."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Якщо змінна в шляху порожня, ця команда може видалити не ту папку."
 
@@ -3090,6 +3096,9 @@ msgstr "Репозиторії середовища не можна змінит
 
 msgid "An error occurred"
 msgstr "Сталася помилка"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Незалежний аудитор завершив наш аудит SOC 2 Type II."
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Ізольований git worktree, де агент працює, не зачіпаючи вашу основну робочу копію."
@@ -7428,6 +7437,9 @@ msgstr "Створити завдання"
 msgid "Create team"
 msgstr "Створити команду"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Створіть пул-реквест GitHub у застосунку, стежте там за перевірками й коментарями рев'ю та злийте його. Після архівації робочого простору Paradev видалить його worktree."
+
 msgid "create the project"
 msgstr "створити проєкт"
 
@@ -8791,6 +8803,9 @@ msgstr "Кожне у власній новій вкладці"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Щоранку о 8:00 переглядай учорашні невдалі запуски CI, визначай найпоширенішу причину збою та відкривай PR з виправленням."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "У кожному рядку один агент у власному робочому просторі"
+
 msgid "Each run makes its own"
 msgstr "Кожен запуск створює свій"
 
@@ -8814,6 +8829,9 @@ msgstr "Кожна поверхня має власну типографіку. 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Кожен робочий простір отримує власну хмарну машину і працює далі, коли ноутбук закрито. Стежте за ним з комп'ютера або телефона."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Кожен робочий простір працює на власній хмарній машині, тож агенти працюють далі, коли ви закриваєте ноутбук. Підтримуються Claude Code, Codex і Antigravity."
 
 msgid "Early 2024"
 msgstr "Початок 2024"
@@ -10149,6 +10167,9 @@ msgstr "Виправляти баги в продакшені"
 msgid "Fix the failing tests"
 msgstr "Виправити тести, що падають"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Виправ тест входу. Він постійно падає, коли CI працює повільно."
+
 msgid "Fix the typo in the page title"
 msgstr "Виправ друкарську помилку в заголовку сторінки"
 
@@ -10229,6 +10250,9 @@ msgstr "Папки, що потрапляють у нові worktree, по од�
 
 msgid "FOLLOW ON X"
 msgstr "СТЕЖТЕ ЗА НАМИ В X"
+
+msgid "Follow one task from prompt to merge."
+msgstr "Простежте шлях одного завдання від промпту до злиття."
 
 msgid "FOLLOW US"
 msgstr "СТЕЖТЕ ЗА НАМИ"
@@ -10701,6 +10725,9 @@ msgstr "Ім'я користувача GitHub..."
 
 msgid "GitHub username…"
 msgstr "Ім'я користувача GitHub…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Дайте агенту повний доступ або налаштуйте його так, щоб він запитував, перш ніж діяти. Коли йому потрібна відповідь, його робочий простір отримує позначку «Потребує уваги». Відповісти можна в застосунку, а на платному тарифі ще й з телефона."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Дайте Claude Code, Codex або будь-якому CLI-агенту власний робочий простір і гілку, а потім переглядайте всі зміни в одному місці."
@@ -11250,6 +11277,9 @@ msgstr "Мені також дуже подобається, що я можу з
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Я можу сидіти в кав'ярні з кавою, а робота тим часом рухається далі."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Замість фіксованої затримки тест тепер перевіряє, чи з'явився дашборд. Запускаю тест ще раз."
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Я починаю ранкову прогулянку з ідеї, а закінчую пул-реквестом."
 
@@ -11494,6 +11524,9 @@ msgstr "На рев'ю"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "У десктопному застосунку {appName} відкрийте «Налаштування → Віддалений доступ» і ввімкніть «Дозволити віддалений доступ до цього пристрою через релей»."
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "У першому робочому просторі вище Claude Code переносить налаштування в модальне вікно. Ось як ця зміна доходить до злиття."
 
 msgid "in the last 30 days"
 msgstr "за останні 30 днів"
@@ -11934,6 +11967,9 @@ msgstr "URL issue має відповідати {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "Агент запитує, перш ніж пушити."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Він може запускати робочі простори та агентів для коду з вашим доступом, зокрема коли його просить хтось інший у групі."
 
@@ -11945,6 +11981,9 @@ msgstr "Відновити його не вийде."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Файли cookie з вашого профілю «{profileName}» буде скопійовано у вбудований браузер застосунку. Після цього агенти зможуть діяти на сайтах, де ви ввійшли в обліковий запис."
+
+msgid "It gets its own worktree."
+msgstr "Завдання отримує власний worktree."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Вона вже прив’язана до організації, у якій ви не перебуваєте. Попросіть власника запросити вас."
@@ -15527,6 +15566,9 @@ msgstr "Відкрийте пул-реквест, який додає плагі
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Відкрийте пул-реквест, щоб побачити статус рев'ю, перевірки й коментарі."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Відкрийте робочий простір, щоб прочитати чат або термінал агента. Його diff у тому самому вікні, поряд із кнопками для коміту, пушу та створення пул-реквесту."
+
 msgid "Open actions menu"
 msgstr "Відкрити меню дій"
 
@@ -15845,6 +15887,9 @@ msgstr "Відкритий код"
 
 msgid "Open source (MIT)"
 msgstr "Відкритий код (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Відкритий код і локальна робота за замовчуванням."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Відкритий код за ліцензією MIT. Використовуйте будь-якого агента на власних підписках і ключах."
@@ -16382,6 +16427,9 @@ msgstr "CPU Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · останні 5 хв"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev створює Git worktree і гілку для кожного завдання, тож десять агентів можуть працювати одночасно, не перезаписуючи файли одне одного. Якщо двоє з них змінять ті самі рядки, ви розв'яжете конфлікт під час злиття."
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev видалить збережені дані входу. Агенти на всіх машинах і в хмарних робочих просторах перестануть його використовувати. Сам обліковий запис це не зачепить."
 
@@ -16409,8 +16457,8 @@ msgstr "Paradev переадресовує порти, які відкриває
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev має безкоштовний тариф. Вихідний код на GitHub за ліцензією MIT, тож ви можете вивчати, змінювати й розгортати його на власних серверах."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev має безкоштовний тариф. Вихідний код на GitHub за ліцензією MIT, тож ви можете вивчати, змінювати й форкати його."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "У Paradev сталася неочікувана помилка. Перезавантажте, щоб спробувати знову."
@@ -16444,6 +16492,9 @@ msgstr "Paradev створено для роботи з вашими наявн�
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev має ліцензію MIT, тож ви ні до чого не прив'язані. Читайте або змінюйте код на GitHub."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev має ліцензію MIT. Читайте код або форкніть його."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Код Paradev відкритий. Кожен пул-реквест, рев'ю і баг публічні на GitHub."
@@ -17692,6 +17743,9 @@ msgstr "Документація Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Виконано <0>bun test settings</0> · 14 пройдено · 1 не пройдено"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "Виконано <0>bun test settings</0> · 15 пройдено"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Запущено автоматизацію"
@@ -18022,6 +18076,9 @@ msgstr "Нещодавні рахунки"
 
 msgid "Recent prompts"
 msgstr "Нещодавні промпти"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "Нещодавні робочі простори тепер ідуть першими. Пул-реквест відкрито, його перевірки виконуються."
 
 msgid "Recently deleted"
 msgstr "Нещодавно видалені"
@@ -18638,6 +18695,9 @@ msgstr "Запит"
 
 msgid "Request Body"
 msgstr "Тіло запиту"
+
+msgid "Request the report"
+msgstr "Надіслати запит на звіт"
 
 msgid "requested changes"
 msgstr "запросив(-ла) зміни"
@@ -20003,6 +20063,9 @@ msgstr "Виберіть проєкт, щоб побачити пул-рекве
 msgid "Select a pull request to preview it here."
 msgstr "Виберіть пул-реквест, щоб переглянути його тут."
 
+msgid "Select a task to see its branch and diff."
+msgstr "Виберіть завдання, щоб переглянути його гілку й diff."
+
 msgid "Select a team"
 msgstr "Виберіть команду"
 
@@ -20722,6 +20785,9 @@ msgstr "Показати повідомлення"
 
 msgid "Show more"
 msgstr "Показати більше"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "Показуй у палітрі команд спочатку мої нещодавні робочі простори."
 
 msgid "Show older events"
 msgstr "Показати давніші події"
@@ -21516,6 +21582,9 @@ msgstr "Запускайте агентів автоматично: за пом�
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Запускайте агентів у хмарних робочих просторах, які працюють далі, навіть коли ноутбук закрито. Входить в усі платні тарифи."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Запускайте агентів, відповідайте на їхні запитання, переглядайте diff і зливайте пул-реквести. Працює на iPhone, iPad і Android."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Запускайте агента за розкладом, за подією у ваших інструментах або через вебхук. Кожен запуск відкриває робочий простір, який можна перевірити."
@@ -22803,6 +22872,9 @@ msgstr "Мережеве з'єднання змінилося"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Новий обліковий запис стане основним. Попередній вхід залишиться доступним."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Десктопний застосунок із відкритим кодом для паралельного запуску Claude Code, Codex і будь-яких інших CLI-агентів, кожного у власному Git worktree."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Робочий простір з відкритим кодом для Claude Code, Codex і будь-якого агента. Локально або в хмарі."
@@ -25581,6 +25653,9 @@ msgstr "Worktree робочого простору недоступний"
 msgid "Workspaces"
 msgstr "Робочі простори"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "Робочі простори на вашому комп'ютері безкоштовні. Для цих трьох функцій потрібен платний тариф."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Робочі простори, запущені з цього середовища, більше не отримуватимуть це значення."
 
@@ -25882,6 +25957,9 @@ msgstr "У вас є незбережені змінні середовища. �
 msgid "You install and connect once per account."
 msgstr "Встановлення й підключення виконуються один раз для кожного облікового запису."
 
+msgid "You merge the pull request."
+msgstr "Ви зливаєте пул-реквест."
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Щоб підключати облікові записи, потрібно бути учасником організації."
 
@@ -26102,6 +26180,9 @@ msgstr "Ваш промпт"
 
 msgid "Your rank"
 msgstr "Ваше місце"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Ваші репозиторії залишаються на ваших машинах, якщо ви не використовуєте хмарний робочий простір. Агенти все одно надсилають прочитане провайдеру своєї моделі."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

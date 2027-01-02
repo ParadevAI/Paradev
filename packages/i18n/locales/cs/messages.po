@@ -2980,6 +2980,9 @@ msgstr "Všechny novinky"
 msgid "All workspaces"
 msgstr "Všechny pracovní prostory"
 
+msgid "All your agents and their changes in one window."
+msgstr "Všichni vaši agenti a jejich změny v jednom okně."
+
 msgid "Allow"
 msgstr "Povolit"
 
@@ -3085,6 +3088,9 @@ msgstr "Klíč API od Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Automatizace může používat jen cloudový pracovní prostor, který jste vytvořili"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Automatizace spustí agenta, když se něco stane na GitHubu, ve Slacku, v Linearu nebo v Sentry, nebo v čase, který nastavíte. Každý běh má pracovní prostor, který můžete otevřít a pokračovat v něm."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Prázdná proměnná v cestě může způsobit, že tento příkaz smaže nesprávnou složku."
 
@@ -3096,6 +3102,9 @@ msgstr "Repozitáře prostředí nelze změnit. Pro jiné repozitáře vytvořte
 
 msgid "An error occurred"
 msgstr "Došlo k chybě"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Nezávislý auditor dokončil náš audit SOC 2 Type II."
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Izolovaný git worktree, kde agent běží, aniž by sáhl na váš hlavní checkout."
@@ -7434,6 +7443,9 @@ msgstr "Vytvořit úkol"
 msgid "Create team"
 msgstr "Vytvořit tým"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Vytvořte pull request na GitHubu přímo v aplikaci, sledujte tam jeho kontroly a komentáře z revize a slučte ho. Po archivaci pracovního prostoru Paradev smaže jeho worktree."
+
 msgid "create the project"
 msgstr "vytvořit projekt"
 
@@ -8797,6 +8809,9 @@ msgstr "Každý ve vlastní nové kartě"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Každé ráno v 8:00 se podívej na včerejší neúspěšné běhy CI, urči nejčastější příčinu selhání a otevři PR s opravou."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Každý řádek je jeden agent ve vlastním pracovním prostoru"
+
 msgid "Each run makes its own"
 msgstr "Každé spuštění si vytvoří vlastní"
 
@@ -8820,6 +8835,9 @@ msgstr "Každá plocha má vlastní typografii. Změny se okamžitě projeví v 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Každý pracovní prostor dostane vlastní cloudový stroj a pracuje dál i se zavřeným notebookem. Stav sledujte na počítači nebo telefonu."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Každý pracovní prostor běží na vlastním cloudovém stroji, takže agenti pracují dál i po zavření notebooku. Podporuje Claude Code, Codex a Antigravity."
 
 msgid "Early 2024"
 msgstr "Zač. 2024"
@@ -10155,6 +10173,9 @@ msgstr "Opravovat produkční chyby"
 msgid "Fix the failing tests"
 msgstr "Opravit neúspěšné testy"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Oprav test přihlášení. Pořád selhává, když CI běží pomalu."
+
 msgid "Fix the typo in the page title"
 msgstr "Oprav překlep v titulku stránky"
 
@@ -10235,6 +10256,9 @@ msgstr "Složky, které se mají vytáhnout do nových worktree, jedna na řáde
 
 msgid "FOLLOW ON X"
 msgstr "SLEDOVAT NA X"
+
+msgid "Follow one task from prompt to merge."
+msgstr "Sledujte jeden úkol od promptu po sloučení."
 
 msgid "FOLLOW US"
 msgstr "SLEDUJTE NÁS"
@@ -10707,6 +10731,9 @@ msgstr "Uživatelské jméno GitHub..."
 
 msgid "GitHub username…"
 msgstr "GitHub uživatelské jméno…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Dejte agentovi plný přístup, nebo ho nastavte tak, aby se před akcí zeptal. Když potřebuje odpověď, jeho pracovní prostor se označí jako „Vyžaduje pozornost“. Odpovězte v aplikaci, nebo s placeným tarifem z telefonu."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Dejte Claude Code, Codexu nebo jakémukoli CLI agentovi vlastní workspace a větev a pak zkontrolujte každou změnu na jednom místě."
@@ -11256,6 +11283,9 @@ msgstr "Také se mi moc líbí, že můžu přímo z telefonu spustit na svém M
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Můžu sedět v kavárně s kávou, zatímco práce pokračuje dál."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Místo pevné čekací doby teď test kontroluje, jestli se zobrazil dashboard. Spouštím test znovu."
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Ranní procházky začínám s nápadem a končím s pull requestem."
 
@@ -11500,6 +11530,9 @@ msgstr "V revizi"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "V desktopové aplikaci {appName} otevřete Nastavení → Vzdálený přístup a zapněte „Povolit vzdálený přístup k tomuto zařízení přes relay“."
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "V prvním pracovním prostoru výše přesouvá Claude Code Nastavení do modálního okna. Takto se tato změna dostane ke sloučení."
 
 msgid "in the last 30 days"
 msgstr "za posledních 30 dní"
@@ -11940,6 +11973,9 @@ msgstr "URL issue musí odpovídat {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "Agent se před pushem zeptá."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Může spouštět pracovní prostory a kódovací agenty s vaším přístupem, i když ho o to ve skupině požádá někdo jiný."
 
@@ -11951,6 +11987,9 @@ msgstr "Nepůjde ho obnovit."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Zkopíruje soubory cookie z vašeho profilu „{profileName}“ do prohlížeče v aplikaci. Agenti pak mohou jednat na webech, kde jste přihlášeni."
+
+msgid "It gets its own worktree."
+msgstr "Úkol dostane vlastní worktree."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Je už propojeno s organizací, jejímž nejste členem. Požádejte jejího vlastníka o pozvánku."
@@ -15533,6 +15572,9 @@ msgstr "Otevřete pull request, který ho přidá do repozitáře Paradev. Zkont
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Otevřete pull request a uvidíte stav revize, kontroly a komentáře."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Otevřete pracovní prostor a přečtěte si chat nebo terminál agenta. Jeho diff je ve stejném okně spolu s tlačítky pro commit, push a vytvoření pull requestu."
+
 msgid "Open actions menu"
 msgstr "Otevřít nabídku akcí"
 
@@ -15851,6 +15893,9 @@ msgstr "Open source"
 
 msgid "Open source (MIT)"
 msgstr "Open source (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Open source a ve výchozím nastavení lokální."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Open source pod licencí MIT. Používejte libovolného agenta s vlastními předplatnými a klíči."
@@ -16388,6 +16433,9 @@ msgstr "CPU Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU Paradev · posledních 5 min"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev pro každý úkol vytvoří Git worktree a větev, takže deset agentů může běžet najednou, aniž by si navzájem přepisovali soubory. Pokud dva z nich změní stejné řádky, konflikt vyřešíte při slučování."
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev smaže uložené přihlášení. Agenti na všech počítačích a v cloudových pracovních prostorech ho přestanou používat. Samotný účet to neovlivní."
 
@@ -16415,8 +16463,8 @@ msgstr "Paradev přesměruje porty, které vzdálený pracovní prostor otevře,
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev má bezplatnou verzi. Zdrojový kód je na GitHubu pod licencí MIT, takže si ho můžete prohlédnout, upravit a provozovat na vlastní infrastruktuře."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev má bezplatnou verzi. Zdrojový kód je na GitHubu pod licencí MIT, takže si ho můžete prohlédnout, upravit a forknout."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "V Paradev došlo k neočekávané chybě. Zkuste to znovu načtením."
@@ -16450,6 +16498,9 @@ msgstr "Paradev je navržený tak, aby fungoval s vaším stávajícím nástroj
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev je pod licencí MIT, takže nejste na nikom závislí. Kód si můžete přečíst nebo upravit na GitHubu."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev má licenci MIT. Přečtěte si kód, nebo si vytvořte fork."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev je open source. Každý pull request, review i bug je veřejně na GitHubu."
@@ -17698,6 +17749,9 @@ msgstr "Dokumentace Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Spuštěno <0>bun test settings</0> · 14 prošlo · 1 selhal"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "Spuštěno <0>bun test settings</0> · 15 prošlo"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Automatizace spuštěna"
@@ -18028,6 +18082,9 @@ msgstr "Poslední faktury"
 
 msgid "Recent prompts"
 msgstr "Nedávné prompty"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "Nedávné pracovní prostory jsou teď na prvním místě. Pull request je otevřený a jeho kontroly běží."
 
 msgid "Recently deleted"
 msgstr "Nedávno smazané"
@@ -18644,6 +18701,9 @@ msgstr "Vyžádat"
 
 msgid "Request Body"
 msgstr "Tělo požadavku"
+
+msgid "Request the report"
+msgstr "Vyžádat zprávu"
 
 msgid "requested changes"
 msgstr "požádal(a) o změny"
@@ -20009,6 +20069,9 @@ msgstr "Vyberte projekt a uvidíte pull requesty."
 msgid "Select a pull request to preview it here."
 msgstr "Vyberte pull request a zobrazí se tady jeho náhled."
 
+msgid "Select a task to see its branch and diff."
+msgstr "Vyberte úkol a zobrazí se jeho větev a diff."
+
 msgid "Select a team"
 msgstr "Vyberte tým"
 
@@ -20728,6 +20791,9 @@ msgstr "Zobrazit zprávy"
 
 msgid "Show more"
 msgstr "Zobrazit více"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "V paletě příkazů zobrazuj nejdřív moje nedávné pracovní prostory."
 
 msgid "Show older events"
 msgstr "Zobrazit starší události"
@@ -21522,6 +21588,9 @@ msgstr "Spouštějte agenty automaticky: na základě chyby v Sentry, úkolu v L
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Spouštějte agenty v cloudových pracovních prostorech, které běží dál i se zavřeným notebookem. Součást každého placeného tarifu."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Spouštějte agenty, odpovídejte na jejich otázky, procházejte diffy a slučujte pull requesty. Běží na iPhonu, iPadu a Androidu."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Spusťte agenta podle plánu, při události ve vašich nástrojích nebo přes webhook. Každý běh otevře pracovní prostor, který můžete zkontrolovat."
@@ -22809,6 +22878,9 @@ msgstr "Síťové připojení se změnilo"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Nový účet bude výchozí. Předchozí přihlášení zůstane dostupné."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Open source desktopová aplikace pro paralelní běh Claude Code, Codexu a jakéhokoli dalšího CLI agenta, každého ve vlastním Git worktree."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Open-source pracovní prostor pro Claude Code, Codex a jakéhokoli agenta. Lokálně nebo v cloudu."
@@ -25587,6 +25659,9 @@ msgstr "Worktree pracovního prostoru není k dispozici"
 msgid "Workspaces"
 msgstr "Pracovní prostory"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "Pracovní prostory na vašem počítači jsou zdarma. Tyto tři funkce vyžadují placený tarif."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."
 
@@ -25888,6 +25963,9 @@ msgstr "Máte neuložené proměnné prostředí. Opravdu chcete zavřít?"
 msgid "You install and connect once per account."
 msgstr "Instalujete a připojujete jednou na účet."
 
+msgid "You merge the pull request."
+msgstr "Sloučíte pull request."
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Pro připojení účtů musíte být součástí organizace."
 
@@ -26108,6 +26186,9 @@ msgstr "Váš prompt"
 
 msgid "Your rank"
 msgstr "Vaše pozice"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Vaše repozitáře zůstávají na vašich vlastních počítačích, pokud nepoužíváte cloudový pracovní prostor. Agenti přesto posílají to, co čtou, poskytovateli svého modelu."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

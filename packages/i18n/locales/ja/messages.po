@@ -2980,6 +2980,9 @@ msgstr "すべてのアップデート"
 msgid "All workspaces"
 msgstr "すべてのワークスペース"
 
+msgid "All your agents and their changes in one window."
+msgstr "すべてのエージェントとその変更を1つのウィンドウで。"
+
 msgid "Allow"
 msgstr "許可"
 
@@ -3085,6 +3088,9 @@ msgstr "AnthropicのAPIキー。"
 msgid "An automation can only use a cloud workspace you created"
 msgstr "オートメーションで使用できるのは、自分が作成したクラウドワークスペースのみです"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "オートメーションは、GitHub、Slack、Linear、Sentryで何かが起きたとき、または指定した時刻にエージェントを起動します。実行ごとにワークスペースがあり、開いて作業を続けられます。"
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "パス内の変数が空の場合、このコマンドで誤ったフォルダが削除されるおそれがあります。"
 
@@ -3096,6 +3102,9 @@ msgstr "環境のリポジトリは変更できません。別のリポジトリ
 
 msgid "An error occurred"
 msgstr "エラーが発生しました"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "独立した監査人によるSOC 2 Type II監査が完了しています。"
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "メインのチェックアウトに触れずにエージェントを動かせる、独立したgitワークツリーです。"
@@ -7434,6 +7443,9 @@ msgstr "タスクを作成"
 msgid "Create team"
 msgstr "チームを作成"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "GitHubのプルリクエストをアプリで作成し、チェックとレビューコメントもそこで確認して、マージします。ワークスペースをアーカイブすると、その後Paradevがworktreeを削除します。"
+
 msgid "create the project"
 msgstr "プロジェクトを作成する"
 
@@ -8797,6 +8809,9 @@ msgstr "それぞれ新しいタブで"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "毎朝午前8時に、前日の失敗したCI実行を確認し、最も多い失敗原因を診断して修正PRを作成する。"
 
+msgid "Each row is one agent in its own workspace"
+msgstr "1行が、専用のワークスペースで動く1つのエージェントです"
+
 msgid "Each run makes its own"
 msgstr "実行ごとに新しく作成します"
 
@@ -8820,6 +8835,9 @@ msgstr "サーフェスごとに独自のタイポグラフィがあります。
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "ワークスペースごとに専用のクラウドマシンが割り当てられ、ノートパソコンを閉じても動き続けます。デスクトップやスマートフォンから様子を確認できます。"
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "ワークスペースはそれぞれ専用のクラウドマシンで動くため、ノートパソコンを閉じてもエージェントは作業を続けます。Claude Code、Codex、Antigravityに対応しています。"
 
 msgid "Early 2024"
 msgstr "2024年前半"
@@ -10155,6 +10173,9 @@ msgstr "本番環境のバグを修正"
 msgid "Fix the failing tests"
 msgstr "失敗しているテストを修正"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "ログインテストを修正してください。CIの実行に時間がかかると、何度も失敗します。"
+
 msgid "Fix the typo in the page title"
 msgstr "ページタイトルのタイプミスを修正"
 
@@ -10235,6 +10256,9 @@ msgstr "新しいワークツリーにチェックアウトするフォルダを
 
 msgid "FOLLOW ON X"
 msgstr "Xでフォロー"
+
+msgid "Follow one task from prompt to merge."
+msgstr "1つのタスクを、プロンプトからマージまで追う。"
 
 msgid "FOLLOW US"
 msgstr "フォローする"
@@ -10707,6 +10731,9 @@ msgstr "GitHubユーザー名..."
 
 msgid "GitHub username…"
 msgstr "GitHubユーザー名…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "エージェントにフルアクセスを与えることも、実行前に確認させることもできます。回答が必要になると、ワークスペースに「要対応」と表示されます。アプリで回答できます。有料プランならスマートフォンからも回答できます。"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code、Codex、その他の CLI エージェントそれぞれに専用のワークスペースとブランチを用意し、すべての変更を一か所でレビューできます。"
@@ -11256,6 +11283,9 @@ msgstr "スマートフォンから直接、自分のMacにローカルのワー
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "カフェでコーヒーを飲んでいる間も、作業は進み続けます。"
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "一定時間待つ代わりに、ダッシュボードが表示されたかどうかを確認するようにしました。テストを再実行しています。"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "朝の散歩をアイデアとともに始め、プルリクエストとともに終えます。"
 
@@ -11500,6 +11530,9 @@ msgstr "レビュー中"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "{appName}デスクトップアプリで設定 → リモートアクセスを開き、「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにしてください。"
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "上の最初のワークスペースでは、Claude Codeが設定をモーダルに移しています。その変更がマージされるまでの流れです。"
 
 msgid "in the last 30 days"
 msgstr "過去 30 日間"
@@ -11940,6 +11973,9 @@ msgstr "IssueのURLは{repoMismatch}と一致する必要があります。"
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "プッシュの前に、エージェントが確認を求めます。"
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "グループで他の人に頼まれた場合も含め、あなたのアクセス権でワークスペースやコーディングエージェントを開始できます。"
 
@@ -11951,6 +11987,9 @@ msgstr "元に戻すことはできません。"
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "\"{profileName}\" プロファイルの Cookie をアプリ内ブラウザにコピーします。エージェントはその後、あなたがログインしているサイトで操作できます。"
+
+msgid "It gets its own worktree."
+msgstr "専用のworktreeが作られます。"
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "このサブスクリプションは、あなたがメンバーではない組織にすでにリンクされています。組織のオーナーに招待を依頼してください。"
@@ -15533,6 +15572,9 @@ msgstr "Paradevリポジトリにプラグインを追加するプルリクエ�
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "プルリクエストを開くと、レビュー状態、チェック、コメントを確認できます。"
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "ワークスペースを開くと、エージェントのチャットまたはターミナルを読めます。差分も同じウィンドウにあり、コミット、プッシュ、プルリクエスト作成のボタンが並びます。"
+
 msgid "Open actions menu"
 msgstr "アクションメニューを開く"
 
@@ -15851,6 +15893,9 @@ msgstr "オープンソース"
 
 msgid "Open source (MIT)"
 msgstr "オープンソース (MIT)"
+
+msgid "Open source and local by default."
+msgstr "オープンソースで、デフォルトはローカル実行。"
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "MIT ライセンスのオープンソース。お持ちのサブスクリプションとキーで、どのエージェントでも使えます。"
@@ -16388,6 +16433,9 @@ msgstr "Paradev CPU"
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · 直近5分"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "ParadevはタスクごとにGit worktreeとブランチを作成するため、10個のエージェントを同時に動かしても互いのファイルを上書きしません。2つのエージェントが同じ行を変更した場合は、マージするときにコンフリクトの解決が必要です。"
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev は保存したサインイン情報を削除します。すべてのマシンとクラウドワークスペースのエージェントはこのアカウントの使用を停止します。アカウント自体には影響しません。"
 
@@ -16415,8 +16463,8 @@ msgstr "リモートワークスペースを選択している間、Paradevは�
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradevには無料プランがあります。ソースコードはMITライセンスのもとGitHubで公開されているため、内容の確認、改変、セルフホストができます。"
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradevには無料プランがあります。ソースコードはMITライセンスのもとGitHubで公開されているため、内容の確認、改変、フォークができます。"
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradevで予期しないエラーが発生しました。再読み込みしてお試しください。"
@@ -16450,6 +16498,9 @@ msgstr "Paradevは既存のツールと併用できるように設計されて�
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev は MIT ライセンスなので、ロックインはありません。GitHub でコードを読んだり変更したりできます。"
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "ParadevはMITライセンスです。コードを読むことも、フォークすることもできます。"
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradevはオープンソースです。すべてのプルリクエスト、レビュー、バグがGitHubで公開されています。"
@@ -17698,6 +17749,9 @@ msgstr "Radix Tooltipのドキュメント"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "<0>bun test settings</0> を実行 · 14件成功 · 1件失敗"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "<0>bun test settings</0> を実行 · 15件成功"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "オートメーションを実行しました"
@@ -18028,6 +18082,9 @@ msgstr "最近の請求書"
 
 msgid "Recent prompts"
 msgstr "最近のプロンプト"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "最近使ったワークスペースが先頭に表示されるようになりました。プルリクエストは作成済みで、チェックを実行中です。"
 
 msgid "Recently deleted"
 msgstr "最近削除した項目"
@@ -18644,6 +18701,9 @@ msgstr "依頼"
 
 msgid "Request Body"
 msgstr "リクエストボディ"
+
+msgid "Request the report"
+msgstr "レポートを請求"
 
 msgid "requested changes"
 msgstr "が変更をリクエストしました"
@@ -20009,6 +20069,9 @@ msgstr "プロジェクトを選択するとプルリクエストが表示され
 msgid "Select a pull request to preview it here."
 msgstr "プルリクエストを選択するとここでプレビューできます。"
 
+msgid "Select a task to see its branch and diff."
+msgstr "タスクを選択すると、そのブランチと差分が表示されます。"
+
 msgid "Select a team"
 msgstr "チームを選択"
 
@@ -20728,6 +20791,9 @@ msgstr "メッセージを表示"
 
 msgid "Show more"
 msgstr "もっと見る"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "コマンドパレットで、最近使ったワークスペースを先頭に表示してください。"
 
 msgid "Show older events"
 msgstr "以前のイベントを表示"
@@ -21522,6 +21588,9 @@ msgstr "エージェントを自動で起動: Sentry のエラー、Linear の�
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "ノートパソコンを閉じても動き続けるクラウドワークスペースでエージェントを起動できます。すべての有料プランに含まれます。"
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "エージェントの起動、質問への回答、差分のレビュー、プルリクエストのマージができます。iPhone、iPad、Androidに対応しています。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "スケジュール、ツールのイベント、またはWebhookでエージェントを起動します。実行ごとに、確認できるワークスペースが開きます。"
@@ -22809,6 +22878,9 @@ msgstr "ネットワーク接続が変更されました"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "新しいアカウントがデフォルトになります。以前のログインも引き続き使用できます。"
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Claude Code、Codex、そのほかのCLIエージェントを、それぞれ専用のGit worktreeで並列に実行するオープンソースのデスクトップアプリ。"
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code、Codex、そしてあらゆるエージェントのための、オープンソースのワークスペース。ローカルでもクラウドでも。"
@@ -25587,6 +25659,9 @@ msgstr "ワークスペースのworktreeを利用できません"
 msgid "Workspaces"
 msgstr "ワークスペース"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "自分のコンピューターで使うワークスペースは無料です。次の 3 つの機能には有料プランが必要です。"
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"
 
@@ -25888,6 +25963,9 @@ msgstr "保存していない環境変数があります。閉じてもよろし
 msgid "You install and connect once per account."
 msgstr "インストールと接続は、アカウントごとに一度だけです。"
 
+msgid "You merge the pull request."
+msgstr "プルリクエストをマージします。"
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "アカウントを接続するには、組織に所属している必要があります。"
 
@@ -26108,6 +26186,9 @@ msgstr "入力したプロンプト"
 
 msgid "Your rank"
 msgstr "あなたのランク"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "クラウドワークスペースを使わない限り、リポジトリは自分のマシンに残ります。ただし、エージェントは読み取った内容をモデルプロバイダーに送信します。"
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."
