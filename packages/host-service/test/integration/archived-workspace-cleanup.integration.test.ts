@@ -11,9 +11,14 @@ import {
 	runArchivedWorkspaceCleanup,
 	selectExpiredArchivedWorkspaces,
 } from "../../src/runtime/archived-workspace-cleanup";
+import { startArchivedWorkspaceStop } from "../../src/runtime/archived-workspace-stop/archived-workspace-stop";
 import { archivedWorkspaceRetentionRouter } from "../../src/trpc/router/settings/archived-workspace-retention";
 import type { HostServiceContext } from "../../src/types";
-import { archiveLocalWorkspace } from "../../src/workspaces/local-workspace-store";
+import {
+	archiveLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
+} from "../../src/workspaces/local-workspace-store";
 import { type BasicScenario, createBasicScenario } from "../helpers/scenarios";
 import { seedProject, seedWorkspace } from "../helpers/seed";
 
@@ -268,6 +273,47 @@ describe("runArchivedWorkspaceCleanup", () => {
 				.get()?.reason,
 		).toBe("user");
 		expect(count).toBe(0);
+	});
+
+	test("a delete that keeps failing does not loop through the archive stop", async () => {
+		const { host } = scenario;
+		const id = seedArchived("looping", Date.now() - 5 * DAY_MS, "user");
+		const ctx = {
+			db: host.db,
+			eventBus: host.eventBus,
+			api: host.api,
+		} as HostServiceContext;
+		let tries = 0;
+		const stop = startArchivedWorkspaceStop({
+			db: host.db,
+			eventBus: host.eventBus,
+			closeChats: async () => {},
+			listLiveSessions: async () => [],
+			onStopped: () =>
+				void runArchivedWorkspaceCleanup(ctx, {
+					prepare: async () => "ready",
+					destroy: async () => {
+						tries++;
+						const previous = tombstoneLocalWorkspace(ctx, id, "deleted");
+						await Bun.sleep(1);
+						if (previous) restoreLocalWorkspaceTombstone(ctx, id, previous);
+						throw new Error("Operation not permitted");
+					},
+				}),
+		});
+		try {
+			await Bun.sleep(300);
+		} finally {
+			stop();
+		}
+		expect(tries).toBe(1);
+		expect(
+			host.db
+				.select({ reason: workspaces.archiveReason })
+				.from(workspaces)
+				.where(eq(workspaces.id, id))
+				.get()?.reason,
+		).toBe("user");
 	});
 
 	test("startup protects a downgrade even before a personal preference is saved", async () => {

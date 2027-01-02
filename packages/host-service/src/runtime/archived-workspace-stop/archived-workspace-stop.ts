@@ -422,9 +422,12 @@ export function startArchivedWorkspaceStop(
 		clearTimeout(timers.get(workspaceId));
 		timers.delete(workspaceId);
 	};
-	const forget = (workspaceId: string) => {
+	const cancelStop = (workspaceId: string) => {
 		clearTimer(workspaceId);
 		pending.delete(workspaceId);
+	};
+	const forget = (workspaceId: string) => {
+		cancelStop(workspaceId);
 		stopped.delete(workspaceId);
 		chatsClosed.delete(workspaceId);
 	};
@@ -456,8 +459,13 @@ export function startArchivedWorkspaceStop(
 				schedule(workspaceId, workspace.archivedAt);
 				return;
 			}
+			// A delete that fails puts the same, already stopped archive back.
+			if (!workspace) {
+				cancelStop(workspaceId);
+				return;
+			}
 			forget(workspaceId);
-			if (workspace && workspace.archivedAt == null) startRestore(workspaceId);
+			if (workspace.archivedAt == null) startRestore(workspaceId);
 		},
 	);
 
@@ -472,8 +480,10 @@ export function startArchivedWorkspaceStop(
 			.all();
 		for (const { id } of restored) startRestore(id);
 		const archived = loadArchivedWorkspaces(db);
-		for (const id of [...stopped.keys()]) {
-			if (!archived.has(id)) stopped.delete(id);
+		for (const marks of [stopped, chatsClosed]) {
+			for (const id of [...marks.keys()]) {
+				if (!archived.has(id)) marks.delete(id);
+			}
 		}
 		const now = Date.now();
 		const due = new Map<string, number>();
