@@ -12,6 +12,7 @@ import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
+import { replayInlineImage } from "./replayInlineImage";
 
 export type AttachmentResolvers = {
 	original: ResolveAttachment;
@@ -41,6 +42,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
+			replayUserAttachment: entry.replaysImagesAsLinks
+				? replayInlineImage
+				: undefined,
 			...(entry.binary === "codex"
 				? { mapItem: withOriginalPath(options.cwd) }
 				: {}),

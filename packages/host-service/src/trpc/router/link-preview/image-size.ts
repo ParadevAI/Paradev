@@ -80,3 +80,23 @@ export function imageSize(
 		return null;
 	}
 }
+
+const MAX_IMAGE_SIDE = 8192;
+const MAX_IMAGE_PIXELS = 16_000_000;
+
+export function previewImageSize(
+	bytes: Uint8Array,
+	mediaType: string,
+): ImageSize | null {
+	const size = imageSize(bytes, mediaType);
+	if (
+		!size ||
+		size.width <= 0 ||
+		size.height <= 0 ||
+		size.width > MAX_IMAGE_SIDE ||
+		size.height > MAX_IMAGE_SIDE ||
+		size.width * size.height > MAX_IMAGE_PIXELS
+	)
+		return null;
+	return size;
+}
