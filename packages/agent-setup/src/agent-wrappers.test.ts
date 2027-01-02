@@ -13,6 +13,7 @@ import {
 	chmodSync,
 	existsSync,
 	mkdirSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
@@ -99,7 +100,9 @@ const {
 	getOpenCodePluginContent,
 	getOpenCodeTuiPluginContent,
 	getOpenCodeTuiPluginPath,
+	createOpenCodePlugin,
 	createOpenCodeTuiPlugin,
+	createOpenCodeWrapper,
 	removeOpenCodeTuiPlugin,
 	getOmpExtensionContent,
 	getOmpExtensionPath,
@@ -691,6 +694,139 @@ describe("agent-wrappers opencode tui plugin", () => {
 		createOpenCodeTuiPlugin();
 		removeOpenCodeTuiPlugin();
 		expect(existsSync(pluginPath)).toBe(false);
+		expect(readdirSync(path.dirname(pluginPath))).toEqual([]);
+	});
+});
+
+describe("agent-wrappers opencode wrapper", () => {
+	const realBinDir = path.join(TEST_ROOT, "real-bin");
+	const userConfigDir = path.join(TEST_HOME_DIR, ".config", "opencode");
+	const pluginDir = path.join(
+		TEST_HOOKS_DIR,
+		"opencode",
+		"plugins",
+		"superset-notify",
+	);
+	const configPath = path.join(
+		TEST_HOOKS_DIR,
+		"opencode",
+		"superset-config.json",
+	);
+
+	beforeEach(() => {
+		for (const dir of [
+			TEST_BIN_DIR,
+			path.join(TEST_HOOKS_DIR, "opencode", "plugin"),
+			realBinDir,
+			userConfigDir,
+		]) {
+			mkdirSync(dir, { recursive: true });
+		}
+		const realBin = path.join(realBinDir, "opencode");
+		writeFileSync(
+			realBin,
+			`#!/bin/bash
+if [ "$1" = "--version" ]; then echo "$FAKE_VERSION"; exit 0; fi
+env | grep '^OPENCODE_'
+exit 0
+`,
+		);
+		chmodSync(realBin, 0o755);
+		createOpenCodePlugin();
+		createOpenCodeTuiPlugin();
+		createOpenCodeWrapper();
+	});
+
+	afterEach(() => {
+		rmSync(TEST_ROOT, { recursive: true, force: true });
+	});
+
+	/** Returns the OPENCODE_* variables the real binary receives. */
+	const launch = (env: Record<string, string> = {}) => {
+		const output = execFileSync(path.join(TEST_BIN_DIR, "opencode"), [], {
+			env: {
+				HOME: TEST_HOME_DIR,
+				PATH: `${realBinDir}:/usr/bin:/bin`,
+				FAKE_VERSION: "opencode v2.3.2",
+				...env,
+			},
+			encoding: "utf-8",
+		});
+		return Object.fromEntries(
+			output
+				.trim()
+				.split("\n")
+				.map((line) => {
+					const split = line.indexOf("=");
+					return [line.slice(0, split), line.slice(split + 1)];
+				}),
+		);
+	};
+
+	it("adds the plugins without replacing the user's config directory", () => {
+		const env = launch();
+		expect(env.OPENCODE_CONFIG_DIR).toBeUndefined();
+		expect(env.OPENCODE_CONFIG).toBe(configPath);
+		expect(JSON.parse(env.OPENCODE_CLI_CONFIG_CONTENT ?? "")).toEqual({
+			plugins: [pluginDir],
+		});
+
+		const config = JSON.parse(readFileSync(configPath, "utf-8"));
+		expect(config.plugins).toEqual([pluginDir]);
+	});
+
+	it("uses only the config directory for V1", () => {
+		const configDir = path.join(TEST_HOOKS_DIR, "opencode");
+		for (const FAKE_VERSION of ["0.15.0", "1.18.15", "1.19.6"]) {
+			expect(launch({ FAKE_VERSION })).toEqual({
+				OPENCODE_CONFIG_DIR: configDir,
+			});
+		}
+
+		const user = {
+			OPENCODE_CONFIG: "/user/opencode.json",
+			OPENCODE_CONFIG_CONTENT: '{"model":"user/model"}',
+		};
+		expect(launch({ ...user, FAKE_VERSION: "1.19.6" })).toEqual({
+			...user,
+			OPENCODE_CONFIG_DIR: configDir,
+		});
+	});
+
+	it("keeps OpenCode settings the user already exported", () => {
+		const env = launch({
+			OPENCODE_CONFIG_DIR: "/user/dir",
+			OPENCODE_CONFIG: "/user/opencode.json",
+			OPENCODE_CLI_CONFIG_CONTENT: '{"mouse":false}',
+		});
+		expect(env.OPENCODE_CONFIG_DIR).toBe("/user/dir");
+		expect(env.OPENCODE_CONFIG).toBe("/user/opencode.json");
+		expect(env.OPENCODE_CLI_CONFIG_CONTENT).toBe('{"mouse":false}');
+		expect(JSON.parse(env.OPENCODE_CONFIG_CONTENT ?? "").plugins).toEqual([
+			pluginDir,
+		]);
+	});
+
+	it("leaves both config variables alone when the user set them", () => {
+		const both = {
+			OPENCODE_CONFIG: "/user/opencode.json",
+			OPENCODE_CONFIG_CONTENT: '{"model":"user/model"}',
+		};
+		const env = launch(both);
+		expect(env).toMatchObject(both);
+		expect(env.OPENCODE_CONFIG_DIR).toBeUndefined();
+		expect(env.OPENCODE_CLI_CONFIG_CONTENT).toBeDefined();
+	});
+
+	it("does not override a plugin list in the user's cli.json", () => {
+		const cliConfigPath = path.join(userConfigDir, "cli.json");
+		writeFileSync(cliConfigPath, '{"theme":"plugins"}');
+		expect(launch().OPENCODE_CLI_CONFIG_CONTENT).toBeDefined();
+
+		writeFileSync(cliConfigPath, '{"plugins" : ["/user/plugin"]}');
+		const env = launch();
+		expect(env.OPENCODE_CLI_CONFIG_CONTENT).toBeUndefined();
+		expect(env.OPENCODE_CONFIG).toBe(configPath);
 	});
 });
 
