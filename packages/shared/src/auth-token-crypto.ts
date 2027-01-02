@@ -44,8 +44,22 @@ export function tokenKeyMaterials(
 		: [machineId()];
 }
 
+/** Two files' worth: a cloud box can try two materials for each file. */
+const MAX_DERIVED_KEYS = 4;
+const derivedKeys = new Map<string, Buffer>();
+
 function deriveKey(material: string, salt: Buffer): Buffer {
-	return scryptSync(material, salt, KEY_LENGTH);
+	const cacheKey = `${salt.toString("hex")}:${material}`;
+	const cached = derivedKeys.get(cacheKey);
+	if (cached) return cached;
+
+	const key = scryptSync(material, salt, KEY_LENGTH);
+	derivedKeys.set(cacheKey, key);
+	if (derivedKeys.size > MAX_DERIVED_KEYS) {
+		const oldest = derivedKeys.keys().next().value;
+		if (oldest !== undefined) derivedKeys.delete(oldest);
+	}
+	return key;
 }
 
 /**

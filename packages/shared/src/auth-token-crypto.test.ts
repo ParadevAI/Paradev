@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import * as crypto from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -64,5 +65,41 @@ describe("auth token key", () => {
 			"cloud-workspace:ws-9",
 			"m",
 		]);
+	});
+
+	test("reads of one file derive its key once; a file written again derives a new one", () => {
+		const scrypt = spyOn(crypto, "scryptSync");
+		try {
+			const first = encrypt("first", ["machine"]);
+			expect(decryptWithKeyInfo(first, ["machine"]).plaintext).toBe("first");
+			expect(decryptWithKeyInfo(first, ["machine"]).plaintext).toBe("first");
+			expect(scrypt).toHaveBeenCalledTimes(1);
+
+			const second = encrypt("second", ["machine"]);
+			expect(decryptWithKeyInfo(second, ["machine"]).plaintext).toBe("second");
+			expect(scrypt).toHaveBeenCalledTimes(2);
+		} finally {
+			scrypt.mockRestore();
+		}
+	});
+
+	test("a file whose key is cached still does not open with another material", () => {
+		const sealed = encrypt("token", ["machine"]);
+		expect(() => decryptWithKeyInfo(sealed, ["other"])).toThrow();
+		expect(() => decryptWithKeyInfo(sealed, ["other"])).toThrow();
+		expect(decryptWithKeyInfo(sealed, ["machine"]).plaintext).toBe("token");
+	});
+
+	test("the oldest key is dropped after four newer ones, and its file still opens", () => {
+		const scrypt = spyOn(crypto, "scryptSync");
+		try {
+			const oldest = encrypt("oldest", ["machine"]);
+			for (let i = 0; i < 4; i++) encrypt("newer", ["machine"]);
+			expect(scrypt).toHaveBeenCalledTimes(5);
+			expect(decryptWithKeyInfo(oldest, ["machine"]).plaintext).toBe("oldest");
+			expect(scrypt).toHaveBeenCalledTimes(6);
+		} finally {
+			scrypt.mockRestore();
+		}
 	});
 });
