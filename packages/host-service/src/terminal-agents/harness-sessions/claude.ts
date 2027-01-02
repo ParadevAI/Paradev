@@ -84,6 +84,9 @@ function searchProjects(
 
 interface ClaudeEvent {
 	type?: string;
+	isMeta?: boolean;
+	isSidechain?: boolean;
+	isCompactSummary?: boolean;
 	attachment?: {
 		type?: string;
 		commandMode?: string;
@@ -93,6 +96,122 @@ interface ClaudeEvent {
 		role?: string;
 		content?: string | Array<{ type?: string; text?: string }>;
 	};
+}
+
+const BUILTIN_COMMANDS = new Set([
+	"/add-dir",
+	"/agents",
+	"/clear",
+	"/compact",
+	"/config",
+	"/context",
+	"/cost",
+	"/doctor",
+	"/effort",
+	"/exit",
+	"/export",
+	"/fast",
+	"/help",
+	"/hooks",
+	"/ide",
+	"/login",
+	"/logout",
+	"/mcp",
+	"/memory",
+	"/model",
+	"/permissions",
+	"/resume",
+	"/status",
+	"/usage",
+	"/vim",
+]);
+
+const COMMAND_ENVELOPE_TAGS = [
+	"command-name",
+	"command-message",
+	"command-args",
+] as const;
+
+function parseCommandEnvelope(
+	raw: string,
+): { name: string; args: string | null } | null {
+	if (!raw.startsWith("<command-")) return null;
+	let pos = 0;
+	let name: string | null = null;
+	let args: string | null = null;
+
+	while (pos < raw.length) {
+		while (pos < raw.length && /\s/.test(raw[pos] ?? "")) pos++;
+		if (pos >= raw.length) break;
+		let matchedTag: (typeof COMMAND_ENVELOPE_TAGS)[number] | null = null;
+		for (const tag of COMMAND_ENVELOPE_TAGS) {
+			if (raw.startsWith(`<${tag}>`, pos)) {
+				matchedTag = tag;
+				break;
+			}
+		}
+		if (!matchedTag) return null;
+		const contentStart = pos + matchedTag.length + 2;
+		const closeTag = `</${matchedTag}>`;
+		const closeIndex = raw.indexOf(closeTag, contentStart);
+		if (closeIndex < 0) return null;
+		const value = raw.slice(contentStart, closeIndex).trim();
+		if (matchedTag === "command-name") name = value;
+		if (matchedTag === "command-args") args = value;
+		pos = closeIndex + closeTag.length;
+	}
+
+	return name !== null ? { name, args } : null;
+}
+
+function parseBashInputEnvelope(raw: string): string | null {
+	const open = "<bash-input>";
+	const close = "</bash-input>";
+	if (!raw.startsWith(open) || !raw.endsWith(close)) return null;
+	const closeIndex = raw.indexOf(close, open.length);
+	if (closeIndex !== raw.length - close.length) return null;
+	return raw.slice(open.length, closeIndex).trim();
+}
+
+function stripSystemReminders(raw: string): string {
+	const open = "<system-reminder>";
+	const close = "</system-reminder>";
+	let out = "";
+	let pos = 0;
+	while (pos < raw.length) {
+		const start = raw.indexOf(open, pos);
+		if (start < 0) {
+			out += raw.slice(pos);
+			break;
+		}
+		const end = raw.indexOf(close, start + open.length);
+		if (end < 0) {
+			out += raw.slice(pos);
+			break;
+		}
+		out += raw.slice(pos, start);
+		pos = end + close.length;
+	}
+	return out.trim();
+}
+
+function claudeUserText(raw: string): string | null {
+	if (/^\[Request interrupted by user[^\]]*\]$/.test(raw)) return null;
+	if (
+		/^<(?:task-notification|agent-message|local-command-caveat|local-command-stdout|local-command-stderr|bash-stdout|bash-stderr)\b/.test(
+			raw,
+		)
+	) {
+		return null;
+	}
+	const command = parseCommandEnvelope(raw);
+	if (command !== null) {
+		if (BUILTIN_COMMANDS.has(command.name) || !command.args) return null;
+		return `${command.name} ${command.args}`;
+	}
+	const shell = parseBashInputEnvelope(raw);
+	if (shell !== null) return shell ? `! ${shell}` : null;
+	return stripSystemReminders(raw) || null;
 }
 
 function textOf(event: ClaudeEvent): string | null {
@@ -126,12 +245,16 @@ function parseTurns(raw: string): string[] {
 				typeof attachment.prompt === "string" &&
 				attachment.prompt.trim()
 			) {
-				turns.push(`User: ${attachment.prompt.trim()}`);
+				const text = claudeUserText(attachment.prompt.trim());
+				if (text) turns.push(`User: ${text}`);
 			}
 			continue;
 		}
 		if (event.type !== "user" && event.type !== "assistant") continue;
-		const text = textOf(event);
+		if (event.isMeta || event.isSidechain || event.isCompactSummary) continue;
+		const written = textOf(event);
+		if (!written) continue;
+		const text = event.type === "user" ? claudeUserText(written) : written;
 		if (!text) continue;
 		turns.push(`${event.type === "user" ? "User" : "Assistant"}: ${text}`);
 	}
