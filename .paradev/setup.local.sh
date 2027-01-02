@@ -118,9 +118,9 @@ local_db_up() {
     return 1
   fi
 
-  # Postgres health != proxy ready. migrate uses direct pg, but seed (and the
-  # app) query through the neon-http proxy, which starts + bootstraps a beat
-  # later. Probe a real query so the seed never races a cold proxy.
+  # Postgres health != proxy ready. migrate connects to Postgres directly, but
+  # seed (and the app) query through the neon-http proxy, which starts +
+  # bootstraps a beat later. Probe a real query so the seed never races a cold proxy.
   echo "  Waiting for neon-proxy to serve queries on :$LOCAL_NEON_PROXY_PORT..."
   local j proxy_ready=0
   for j in $(seq 1 30); do
@@ -164,8 +164,8 @@ local_db_up() {
 
 local_migrate() {
   echo "📜 Applying database migrations..."
-  if ! bun run db:migrate; then
-    error "db:migrate failed"
+  if ! bun run db:migrate:local; then
+    error "Migrations failed"
     return 1
   fi
   success "Migrations applied"
@@ -206,28 +206,22 @@ local_write_env() {
   local REALTIME_PORT=$((BASE + 18))
   local AGENTS_PORT=$((BASE + 19))
 
+  local block
+  block="$(mktemp)" || return 1
   {
-    echo ""
-    echo "# ===== Local workspace overrides (setup.local.sh) ====="
     write_env_var "SUPERSET_WORKSPACE_NAME" "${SUPERSET_WORKSPACE_NAME:-$(basename "$PWD")}"
     write_env_var "SUPERSET_HOME_DIR" "$PWD/$DEV_DATA_DIR"
     write_env_var "PARADEV_HOME_DIR" "$PWD/$DEV_DATA_DIR"
     write_env_var "SUPERSET_PORT_BASE" "$BASE"
-    echo ""
-    echo "# Per-workspace local DB stack (docker compose project $LOCAL_DB_PROJECT)"
     write_env_var "LOCAL_PG_PORT" "$LOCAL_PG_PORT"
     write_env_var "LOCAL_NEON_PROXY_PORT" "$LOCAL_NEON_PROXY_PORT"
     write_env_var "LOCAL_REDIS_PORT" "$LOCAL_REDIS_PORT"
     write_env_var "LOCAL_SRH_PORT" "$LOCAL_SRH_PORT"
     write_env_var "DATABASE_URL" "$DATABASE_URL"
     write_env_var "DATABASE_URL_UNPOOLED" "$DATABASE_URL_UNPOOLED"
-    echo ""
-    echo "# Relay host directory: real redis behind the SRH HTTP shim"
     write_env_var "KV_REST_API_URL" "http://localhost:$LOCAL_SRH_PORT"
     write_env_var "KV_REST_API_TOKEN" "$LOCAL_KV_TOKEN_VALUE"
     write_env_var "KV_URL" "redis://localhost:$LOCAL_REDIS_PORT"
-    echo ""
-    echo "# Workspace ports"
     write_env_var "WEB_PORT" "$WEB_PORT"
     write_env_var "API_PORT" "$API_PORT"
     write_env_var "MARKETING_PORT" "$MARKETING_PORT"
@@ -243,8 +237,6 @@ local_write_env() {
     write_env_var "SANDBOX_GATE_DEV_PORT" "$SANDBOX_GATE_DEV_PORT"
     write_env_var "REALTIME_PORT" "$REALTIME_PORT"
     write_env_var "AGENTS_PORT" "$AGENTS_PORT"
-    echo ""
-    echo "# Cross-app URLs (allocated ports)"
     write_env_var "NEXT_PUBLIC_API_URL" "http://localhost:$API_PORT"
     # The local workflow queue calls the API back here; it would use PORT otherwise.
     write_env_var "WORKFLOW_LOCAL_BASE_URL" "http://localhost:$API_PORT"
@@ -267,17 +259,19 @@ local_write_env() {
     # origin the desktop's per-URL tickets for a workspace's two ports would
     # overwrite each other. Chromium resolves *.localhost to loopback itself.
     write_env_var "SANDBOX_GATE_ORIGIN" "http://*.localhost:$SANDBOX_GATE_DEV_PORT"
-    echo ""
-    echo "# Streams URLs"
     write_env_var "PORT" "$STREAMS_PORT"
     write_env_var "STREAMS_URL" "http://localhost:$STREAMS_PORT"
     write_env_var "NEXT_PUBLIC_STREAMS_URL" "http://localhost:$STREAMS_PORT"
     write_env_var "STREAMS_INTERNAL_URL" "http://127.0.0.1:$STREAMS_INTERNAL_PORT"
-    echo ""
-    echo "# Mobile (Expo)"
     write_env_var "EXPO_PUBLIC_API_URL" "http://localhost:$API_PORT"
     write_env_var "EXPO_PUBLIC_POSTHOG_KEY" "phc_local_dev_disabled"
-  } >> .env
+  } > "$block"
+  if ! upsert_env_lines .env "$block" "# ===== Local workspace overrides (setup.local.sh) ====="; then
+    rm -f "$block"
+    error "Could not write .env"
+    return 1
+  fi
+  rm -f "$block"
 
   assert_unique_ports "$WEB_PORT" "$API_PORT" "$MARKETING_PORT" "$ADMIN_PORT" \
     "$DOCS_PORT" "$DESKTOP_VITE_PORT" "$DESKTOP_NOTIFICATIONS_PORT" "$STREAMS_PORT" \

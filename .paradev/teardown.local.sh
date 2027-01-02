@@ -25,3 +25,12 @@ if docker compose -p "$project" -f "$ROOT_DIR/docker-compose.yml" down -v; then
 else
   warn "docker compose down reported an issue — stack may already be gone"
 fi
+
+legacy_volume="${project}_superset_db_data"
+if docker volume inspect "$legacy_volume" &> /dev/null; then
+  if docker volume rm "$legacy_volume" > /dev/null; then
+    success "Removed Postgres 17 volume ($legacy_volume)"
+  else
+    warn "Could not remove Postgres 17 volume ($legacy_volume)"
+  fi
+fi
