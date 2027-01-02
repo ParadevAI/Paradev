@@ -32,6 +32,9 @@ const geistMono = Geist_Mono({
 	display: "swap",
 	// Not used by the LCP hero text; keep it off the critical preload path
 	preload: false,
+	// Each letter is as wide as in Geist Mono, so text wraps the same before the font loads
+	adjustFontFallback: false,
+	fallback: ["Menlo", "Courier New", "monospace"],
 });
 
 const geist = Geist({
