@@ -44,7 +44,7 @@ const { setChatsTurnRuntime } = await import("../../turns/runtime");
 const { memoryBoxes } = await import("../../turns/scripted");
 const { findChatTask } = await import("../../tasks/task-store");
 const { JOIN_MS } = await import("../attention");
-const { THREADS_FLAG } = await import("../flag");
+const { LOOP_OUTSIDE_FLAG } = await import("../../turns/loop-outside");
 const { openThread } = await import("../threads");
 const { controlsThreads, STARTS_MAX, stepThreads } = await import("./control");
 
@@ -58,7 +58,7 @@ const MEMBER = crypto.randomUUID();
 const PEOPLE = [OWNER, MEMBER];
 const suffix = Date.now();
 const keys = await generateBoxKeys();
-let threadsFlag = true;
+let runsOutside = true;
 
 const callerFor = (userId: string) =>
 	createCallerFactory(createTRPCRouter({ chats: chatsRouter }))(
@@ -92,7 +92,7 @@ const deps: TurnDeps = {
 	},
 	flags: {
 		isFeatureEnabled: async (flag: string) =>
-			flag === THREADS_FLAG ? threadsFlag : true,
+			flag === LOOP_OUTSIDE_FLAG ? runsOutside : true,
 	} as TurnDeps["flags"],
 	boxKeys: async () => keys,
 	boxApiUrl: "http://api.test",
@@ -129,7 +129,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	published.length = 0;
-	threadsFlag = true;
+	runsOutside = true;
 });
 
 afterAll(async () => {
@@ -326,7 +326,7 @@ test("a thread's turn, a turn where threads are off and another chat's thread ar
 
 	const main = { groupId: dev.groupId, threadId: null, parentTurnId: null };
 	expect(await controlsThreads(deps, main)).toBe(true);
-	threadsFlag = false;
+	runsOutside = false;
 	expect(await controlsThreads(deps, main)).toBe(false);
 	expect(await code(threads.list({}))).toBe("threads_off");
 });
@@ -885,7 +885,7 @@ test("a task its Dev puts back and only then puts off has its card in the main c
 });
 
 test("with threads off, a task put back or failed has its card in the chat as before", async () => {
-	threadsFlag = false;
+	runsOutside = false;
 	const dev = await devOf(owner);
 	for (const end of ["put back", "failed"]) {
 		const { task } = await owner.chats.createTask({

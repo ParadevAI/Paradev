@@ -6,13 +6,10 @@ stub(await import("../publish"), { publishChats: () => {} });
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 const { LOOP_OUTSIDE_FLAG } = await import("../turns/loop-outside");
-const { THREADS_FLAG } = await import("../threads/flag");
 const loopOrgs = new Set<string>();
 stub(posthog, {
 	isFeatureEnabled: (flag: string, id: string) =>
-		Promise.resolve(
-			flag === LOOP_OUTSIDE_FLAG ? loopOrgs.has(id) : flag !== THREADS_FLAG,
-		),
+		Promise.resolve(flag === LOOP_OUTSIDE_FLAG ? loopOrgs.has(id) : true),
 });
 const {
 	automationEvents,
@@ -449,7 +446,7 @@ test("a matching event becomes one turn for the Dev in its chat, and the same ev
 	expect(runs.map((run) => run.status)).toEqual(["dispatched"]);
 });
 
-test("the run's status follows its turn, and a second run waits behind the running one in the chat", async () => {
+test("a run's status follows its turn, and a run about something else does not wait for it", async () => {
 	const { dev, group } = await ownersDev();
 	const created = await owner.chats.devAutomations.create({
 		devId: dev.id,
@@ -481,12 +478,14 @@ test("the run's status follows its turn, and a second run waits behind the runni
 		await webhookEvent(created.id, { n: 2 }),
 	)) as { runId: string };
 	const [secondTurn] = await turnsOfRun(second.runId);
-	expect(await claimTurn(deps, secondTurn?.id ?? "")).toEqual({ kind: "wait" });
+	expect(await claimTurn(deps, secondTurn?.id ?? "")).toEqual({
+		kind: "run",
+		runtime: "function",
+	});
 
 	await finishTurn(deps, firstTurn?.id ?? "", {
 		error: "the build log was empty",
 	});
-	await claimTurn(deps, secondTurn?.id ?? "");
 	await finishTurn(deps, secondTurn?.id ?? "", {});
 	expect(await status()).toEqual([
 		{ status: "succeeded", error: null },

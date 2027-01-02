@@ -67,7 +67,8 @@ const callerOf = (userId: string) =>
 	);
 const owner = callerOf(OWNER);
 
-let threadsFlag = true;
+const { LOOP_OUTSIDE_FLAG } = await import("../turns/loop-outside");
+let runsOutside = true;
 let deps: TurnDeps;
 const startedTurns: string[] = [];
 const deletedLogs: string[] = [];
@@ -111,7 +112,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-	threadsFlag = true;
+	runsOutside = true;
 	startedTurns.length = 0;
 	deletedLogs.length = 0;
 	published.length = 0;
@@ -136,7 +137,7 @@ beforeEach(() => {
 		},
 		flags: {
 			isFeatureEnabled: async (flag: string) =>
-				flag === "devs-threads" ? threadsFlag : true,
+				flag === LOOP_OUTSIDE_FLAG ? runsOutside : true,
 		},
 		functionTurns: {
 			...memorySessionLogs(),
@@ -721,7 +722,7 @@ test("nobody sees the thread of a task that was deleted outside the chats", asyn
 });
 
 test("with the flag off a task and a comment on it run in the main chat, and no thread is made", async () => {
-	threadsFlag = false;
+	runsOutside = false;
 	const { group } = await newDev("Plain");
 	const taskId = await newTask(group.id, { title: "File the report" });
 	const { turn, text } = await runTurn("Filed.");

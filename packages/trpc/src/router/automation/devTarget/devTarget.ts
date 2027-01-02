@@ -18,13 +18,11 @@ import { organizationFlagEnabled } from "../../../lib/feature-flags";
 import { lapsedAccountOf } from "../../chats/devAutomations/utils/lentAccount";
 import { publishAutomationsChanged } from "../../chats/devAutomations/utils/publishAutomationsChanged";
 import { failRunEvent, postEventMessage } from "../../chats/eventMessages";
-import { threadsOn } from "../../chats/threads/flag";
 import { threadKey } from "../../chats/threads/threadKey";
 import {
 	enqueueAutomationTurn,
 	type TurnDeps,
 	TurnNotStarted,
-	turnFlags,
 } from "../../chats/turns/engine";
 import { type Flags, LOOP_OUTSIDE_FLAG } from "../../chats/turns/loop-outside";
 import { chatsTurnRuntime } from "../../chats/turns/runtime";
@@ -268,7 +266,7 @@ async function startRun(
 	try {
 		const event = await causeEvent(cause);
 		const source = event?.provider ?? "schedule";
-		const post = async () =>
+		const post = () =>
 			postEventMessage({
 				runId: run.id,
 				agentId: automation.devAgentId,
@@ -281,14 +279,9 @@ async function startRun(
 					url: event?.url ?? null,
 					at: (event?.receivedAt ?? now).toISOString(),
 				},
-				...((await threadsOn(
-					deps.flags ?? turnFlags,
-					automation.organizationId,
-				))
-					? { thread: { key: threadKey(event) } }
-					: {}),
+				threadKey: threadKey(event),
 			});
-		// An earlier try's message says where the run is: the flag may have changed since.
+		// An earlier try's message says where the run is.
 		const message =
 			(stored ? null : await eventMessageOf(run.id)) ??
 			(await post()) ??

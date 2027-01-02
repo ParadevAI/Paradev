@@ -5,9 +5,8 @@ stub(await import("../../chats/publish"), { publishChats: () => {} });
 
 const { db } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
-const { THREADS_FLAG } = await import("../../chats/threads/flag");
 stub(posthog, {
-	isFeatureEnabled: (flag: string) => Promise.resolve(flag !== THREADS_FLAG),
+	isFeatureEnabled: () => Promise.resolve(true),
 });
 const {
 	accountBanEvents,
