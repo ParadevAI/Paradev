@@ -1,3 +1,4 @@
+import { isImeComposing } from "@superset/ui/lib/keyboard";
 import { useEffect, useRef } from "react";
 
 interface TabRenameInputProps {
@@ -36,6 +37,7 @@ export function TabRenameInput({
 			onClick={(event) => event.stopPropagation()}
 			onKeyDown={(event) => {
 				event.stopPropagation();
+				if (isImeComposing(event)) return;
 				if (event.key === "Enter") {
 					event.preventDefault();
 					onSubmit();

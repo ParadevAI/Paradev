@@ -1,3 +1,4 @@
+import { isImeComposing } from "@superset/ui/lib/keyboard";
 import { useEffect, useRef } from "react";
 
 interface RenameInputProps {
@@ -34,6 +35,7 @@ export function RenameInput({
 
 	const handleKeyDown = (e: React.KeyboardEvent) => {
 		e.stopPropagation();
+		if (isImeComposing(e)) return;
 		if (e.key === "Enter") {
 			e.preventDefault();
 			onSubmit();
