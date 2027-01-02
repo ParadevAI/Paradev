@@ -63,6 +63,20 @@ describe("server-resolved client translations", () => {
 	});
 });
 
+test("an English page stays English while the shared instance has another language", () => {
+	function LanguageInUse() {
+		return useLingui().i18n.locale;
+	}
+	i18n.loadAndActivate({ locale: "fr", messages: { [greetingId]: "Bonjour" } });
+	const html = renderToStaticMarkup(
+		<Providers locale="en">
+			<LanguageInUse />
+		</Providers>,
+	);
+	initI18n("en");
+	expect(html).toBe("en");
+});
+
 test("marketing providers render without a client-injected theme script", () => {
 	const html = renderToStaticMarkup(
 		<Providers locale="en" messages={{}}>

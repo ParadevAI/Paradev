@@ -47,9 +47,9 @@ export function I18nProvider({
 	);
 	useEffect(() => {
 		const updateDocumentLanguage = () => {
-			if (typeof document !== "undefined") {
-				document.documentElement.lang = renderI18n.locale;
-			}
+			if (typeof document === "undefined") return;
+			const root = document.documentElement;
+			if (root.lang !== renderI18n.locale) root.lang = renderI18n.locale;
 		};
 		updateDocumentLanguage();
 		return renderI18n.on("change", updateDocumentLanguage);

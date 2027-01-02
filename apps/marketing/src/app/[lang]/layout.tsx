@@ -130,7 +130,8 @@ export default async function RootLayout({
 	children: React.ReactNode;
 }>) {
 	const locale = await initServerI18n();
-	const messages = await getLocaleMessages(locale);
+	const translatedMessages =
+		locale === DEFAULT_LOCALE ? undefined : await getLocaleMessages(locale);
 
 	return (
 		<html
@@ -148,7 +149,7 @@ export default async function RootLayout({
 				<WebsiteJsonLd />
 			</head>
 			<body className="overscroll-none font-sans">
-				<Providers locale={locale} messages={messages}>
+				<Providers locale={locale} messages={translatedMessages}>
 					<Header
 						ctaButtons={
 							<Suspense fallback={null}>
