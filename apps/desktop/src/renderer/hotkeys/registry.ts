@@ -213,6 +213,16 @@ export const HOTKEYS_REGISTRY = {
 			message: "Navigate to the next workspace in the sidebar",
 		}),
 	},
+	TOGGLE_PIN_WORKSPACE: {
+		key: { mac: null, windows: null, linux: null },
+		label: msg({
+			message: "Toggle Pin Workspace",
+		}),
+		category: "Workspace",
+		description: msg({
+			message: "Pin or unpin the current workspace in the sidebar",
+		}),
+	},
 	OPEN_WORKSPACE_LIST: {
 		key: {
 			mac: L("meta+period"),

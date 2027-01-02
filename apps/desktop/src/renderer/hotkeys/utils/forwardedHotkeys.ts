@@ -62,6 +62,7 @@ export const FORWARDED_HOTKEYS: ReadonlySet<HotkeyId> = new Set<HotkeyId>([
 	"NEW_WORKSPACE",
 	"OPEN_PROJECT",
 	"OPEN_IN_APP",
+	"TOGGLE_PIN_WORKSPACE",
 ]);
 
 /** Canonical chords of {@link FORWARDED_HOTKEYS} under the current bindings. */
