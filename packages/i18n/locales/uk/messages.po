@@ -4997,6 +4997,9 @@ msgstr "CI не пройдено"
 msgid "Clarify this"
 msgstr "Уточнити це"
 
+msgid "Claude Code and Codex working on separate tasks in Paradev"
+msgstr "Claude Code і Codex працюють над різними завданнями в Paradev"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Сеанси Claude Code, через claude --resume"
 
@@ -5537,10 +5540,6 @@ msgstr "Блок коду"
 
 msgid "Codex at OpenAI"
 msgstr "Codex в OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "кодинг-агентів"
 
 msgid "Collapse"
 msgstr "Згорнути"
@@ -10705,6 +10704,9 @@ msgstr "Ім'я користувача GitHub…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Дайте Claude Code, Codex або будь-якому CLI-агенту власний робочий простір і гілку, а потім переглядайте всі зміни в одному місці."
 
+msgid "Give every agent <0>its own branch.</0>"
+msgstr "У кожного агента <0>своя гілка.</0>"
+
 msgid "Give it a name and say what it is for."
 msgstr "Дайте йому ім'я та скажіть, для чого він."
 
@@ -15289,6 +15291,9 @@ msgstr "Залишився один крок"
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Одну змінну не можна зберегти. Див. виділений рядок"
 
+msgid "One window for every branch."
+msgstr "Усі гілки в одному вікні."
+
 msgid "online"
 msgstr "онлайн"
 
@@ -16429,6 +16434,9 @@ msgstr "Інвестор Paradev"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev працює як десктопний застосунок. Введіть свою електронну адресу, і ми надішлемо посилання для завантаження, щоб відкрити його на Mac."
+
+msgid "Paradev is an open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Paradev дає змогу паралельно запускати Claude Code, Codex та інших кодинг-агентів у робочому просторі з відкритим кодом."
 
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev створює програмне забезпечення, що вдосконалює саме себе. Усе починається з того, щоб дати інженерам найкращі інструменти, які з часом підлаштовуються під їхні потреби."
@@ -19246,10 +19254,6 @@ msgstr "Запускайте агентів за розкладом або ко�
 
 msgid "Run agents side by side"
 msgstr "Запускайте агентів пліч-о-пліч"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Запустіть армію"
 
 msgid "Run an army of coding agents"
 msgstr "Запускайте цілу армію кодинг-агентів"
@@ -25391,6 +25395,9 @@ msgstr "У яких тарифах є автоматизації?"
 
 msgid "Which plugins' MCP servers cloud agents can use in this environment."
 msgstr "Плагіни, MCP-сервери яких хмарні агенти можуть використовувати в цьому середовищі."
+
+msgid "While Claude Code fixes a flaky test, Codex can work on dark mode in the same repo. Each task gets its own Git worktree and a separate copy of the files."
+msgstr "Поки Claude Code виправляє нестабільний тест, Codex може працювати над темним режимом у тому ж репозиторії. Для кожного завдання створюється власний Git worktree з окремою копією файлів."
 
 msgid "Who can open it"
 msgstr "Хто може відкрити"

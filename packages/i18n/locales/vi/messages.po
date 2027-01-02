@@ -5003,6 +5003,9 @@ msgstr "CI thất bại"
 msgid "Clarify this"
 msgstr "Làm rõ điều này"
 
+msgid "Claude Code and Codex working on separate tasks in Paradev"
+msgstr "Claude Code và Codex đang làm các tác vụ khác nhau trong Paradev"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Phiên Claude Code, với claude --resume"
 
@@ -5543,10 +5546,6 @@ msgstr "Code Block"
 
 msgid "Codex at OpenAI"
 msgstr "Codex tại OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agent lập trình"
 
 msgid "Collapse"
 msgstr "Thu gọn"
@@ -10711,6 +10710,9 @@ msgstr "Tên người dùng GitHub…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Cho Claude Code, Codex hoặc bất kỳ agent CLI nào một workspace và nhánh riêng, rồi xem lại mọi thay đổi ở một nơi."
 
+msgid "Give every agent <0>its own branch.</0>"
+msgstr "Mỗi agent <0>một nhánh riêng.</0>"
+
 msgid "Give it a name and say what it is for."
 msgstr "Đặt tên và cho biết nó dùng để làm gì."
 
@@ -15295,6 +15297,9 @@ msgstr "Còn một bước nữa"
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Không thể lưu một biến. Xem dòng được đánh dấu"
 
+msgid "One window for every branch."
+msgstr "Tất cả các nhánh trong cùng một cửa sổ."
+
 msgid "online"
 msgstr "trực tuyến"
 
@@ -16435,6 +16440,9 @@ msgstr "Nhà đầu tư của Paradev"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev là ứng dụng máy tính. Nhập email và chúng tôi sẽ gửi liên kết tải để bạn mở trên máy Mac."
+
+msgid "Paradev is an open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Paradev là workspace mã nguồn mở để chạy song song Claude Code, Codex và các agent lập trình khác."
 
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev đang xây dựng phần mềm tự cải thiện. Nó bắt đầu bằng việc trao cho kỹ sư những công cụ tốt nhất, biết thích nghi với nhu cầu của họ theo thời gian."
@@ -19252,10 +19260,6 @@ msgstr "Chạy agent theo lịch hoặc khi có sự kiện xảy ra."
 
 msgid "Run agents side by side"
 msgstr "Chạy các agent cạnh nhau"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Chạy cả một đội quân"
 
 msgid "Run an army of coding agents"
 msgstr "Vận hành cả một đội quân agent lập trình"
@@ -25397,6 +25401,9 @@ msgstr "Gói nào có automation?"
 
 msgid "Which plugins' MCP servers cloud agents can use in this environment."
 msgstr "Các plugin có server MCP mà agent cloud được dùng trong environment này."
+
+msgid "While Claude Code fixes a flaky test, Codex can work on dark mode in the same repo. Each task gets its own Git worktree and a separate copy of the files."
+msgstr "Trong khi Claude Code sửa một bài test chập chờn, Codex có thể phát triển chế độ tối trong cùng một repo. Mỗi tác vụ có một Git worktree riêng và một bản sao tệp độc lập."
 
 msgid "Who can open it"
 msgstr "Ai có thể mở"

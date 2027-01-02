@@ -1,0 +1,48 @@
+.hero {
+	position: relative;
+	isolation: isolate;
+	padding: clamp(5rem, 7.5vw, 9rem) 1rem 17.5vw;
+	text-align: center;
+}
+
+.hero h1 {
+	margin-inline: auto;
+	max-width: 14em;
+	font-family: var(--font-editorial), serif;
+	font-size: min(8.8vw, 10rem);
+	font-weight: 420;
+	letter-spacing: -0.049em;
+	word-spacing: 0.035em;
+	line-height: 1;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+
+.hero em {
+	display: block;
+	color: #bd401c;
+}
+
+@media (max-width: 62rem) {
+	.hero {
+		padding-bottom: 23vw;
+	}
+	.hero h1 {
+		font-size: 11.2vw;
+	}
+}
+
+@media (max-width: 40rem) {
+	.hero {
+		padding-block: clamp(4.5rem, 11svh, 7rem) 52vw;
+	}
+
+	.hero h1 {
+		font-size: 11.4vw;
+		line-height: 1.03;
+	}
+
+	.hero:lang(en) h1 {
+		font-size: 13.1vw;
+	}
+}

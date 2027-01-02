@@ -5003,6 +5003,9 @@ msgstr "CI失败"
 msgid "Clarify this"
 msgstr "阐明这里"
 
+msgid "Claude Code and Codex working on separate tasks in Paradev"
+msgstr "Claude Code 和 Codex 在 Paradev 中处理不同的任务"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 会话（使用 claude --resume）"
 
@@ -5543,10 +5546,6 @@ msgstr "代码块"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 团队"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
 
 msgid "Collapse"
 msgstr "折叠"
@@ -10711,6 +10710,9 @@ msgstr "GitHub用户名…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "为 Claude Code、Codex 或任何 CLI 智能体分配独立的工作空间和分支，然后在一处审阅所有改动。"
 
+msgid "Give every agent <0>its own branch.</0>"
+msgstr "给每个智能体<0>一个专属分支。</0>"
+
 msgid "Give it a name and say what it is for."
 msgstr "给它起个名字，并说明它的用途。"
 
@@ -15295,6 +15297,9 @@ msgstr "还差一步"
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "有一个变量无法保存。请查看高亮的行"
 
+msgid "One window for every branch."
+msgstr "所有分支都在同一个窗口。"
+
 msgid "online"
 msgstr "在线"
 
@@ -16435,6 +16440,9 @@ msgstr "Paradev 投资人"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面应用。留下邮箱，我们会把下载链接发给你，在Mac上打开即可。"
+
+msgid "Paradev is an open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Paradev 是一个开源工作区，可并行运行 Claude Code、Codex 和其他编码智能体。"
 
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev正在构建能自我改进的软件。第一步，是给工程师最好的工具，并让它随需求一起演进。"
@@ -19252,10 +19260,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
 
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
@@ -25397,6 +25401,9 @@ msgstr "哪些套餐包含自动化？"
 
 msgid "Which plugins' MCP servers cloud agents can use in this environment."
 msgstr "此环境中云端智能体可使用哪些插件的MCP服务器。"
+
+msgid "While Claude Code fixes a flaky test, Codex can work on dark mode in the same repo. Each task gets its own Git worktree and a separate copy of the files."
+msgstr "Claude Code 修复不稳定的测试时，Codex 可以在同一仓库中开发深色模式。每项任务都有专属的 Git worktree 和独立的文件副本。"
 
 msgid "Who can open it"
 msgstr "谁可以打开"

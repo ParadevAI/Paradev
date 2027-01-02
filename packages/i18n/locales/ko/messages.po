@@ -5003,6 +5003,9 @@ msgstr "CI 실패"
 msgid "Clarify this"
 msgstr "이것을 명확히 해 주세요"
 
+msgid "Claude Code and Codex working on separate tasks in Paradev"
+msgstr "Paradev에서 서로 다른 작업을 진행하는 Claude Code와 Codex"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 세션 (claude --resume 사용)"
 
@@ -5543,10 +5546,6 @@ msgstr "코드 블록"
 
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 담당"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "실행하세요"
 
 msgid "Collapse"
 msgstr "접기"
@@ -10711,6 +10710,9 @@ msgstr "GitHub 사용자 이름…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex 또는 모든 CLI 에이전트에 자체 워크스페이스와 브랜치를 주고, 모든 변경 사항을 한곳에서 검토하세요."
 
+msgid "Give every agent <0>its own branch.</0>"
+msgstr "에이전트마다 <0>전용 브랜치를.</0>"
+
 msgid "Give it a name and say what it is for."
 msgstr "이름을 지정하고 용도를 알려 주세요."
 
@@ -15295,6 +15297,9 @@ msgstr "한 단계 남았습니다"
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "변수 하나를 저장할 수 없습니다. 강조 표시된 행을 확인하세요"
 
+msgid "One window for every branch."
+msgstr "모든 브랜치를 한 창에."
+
 msgid "online"
 msgstr "온라인"
 
@@ -16435,6 +16440,9 @@ msgstr "Paradev 투자자"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev는 데스크톱 앱입니다. 이메일을 입력하시면 Mac에서 열 수 있는 다운로드 링크를 보내 드립니다."
+
+msgid "Paradev is an open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Paradev는 Claude Code, Codex 등 여러 코딩 에이전트를 병렬로 실행할 수 있는 오픈 소스 워크스페이스입니다."
 
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev는 스스로 나아지는 소프트웨어를 만듭니다. 그 시작은 엔지니어에게 시간이 지날수록 필요에 맞춰지는 최고의 도구를 주는 일입니다."
@@ -19252,10 +19260,6 @@ msgstr "일정에 따라 또는 어떤 일이 생겼을 때 에이전트를 실�
 
 msgid "Run agents side by side"
 msgstr "에이전트를 나란히 실행"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "코딩 에이전트 군단을"
 
 msgid "Run an army of coding agents"
 msgstr "코딩 에이전트 군단을 운영하세요"
@@ -25397,6 +25401,9 @@ msgstr "어떤 플랜에 자동화가 포함되나요?"
 
 msgid "Which plugins' MCP servers cloud agents can use in this environment."
 msgstr "이 환경에서 클라우드 에이전트가 MCP 서버를 사용할 수 있는 플러그인입니다."
+
+msgid "While Claude Code fixes a flaky test, Codex can work on dark mode in the same repo. Each task gets its own Git worktree and a separate copy of the files."
+msgstr "Claude Code가 간헐적으로 실패하는 테스트를 수정하는 동안 Codex는 같은 리포지토리에서 다크 모드를 구현할 수 있습니다. 작업마다 전용 Git worktree와 별도의 파일 사본이 주어집니다."
 
 msgid "Who can open it"
 msgstr "열 수 있는 사람"

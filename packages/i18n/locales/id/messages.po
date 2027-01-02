@@ -5003,6 +5003,9 @@ msgstr "CI gagal"
 msgid "Clarify this"
 msgstr "Perjelas ini"
 
+msgid "Claude Code and Codex working on separate tasks in Paradev"
+msgstr "Claude Code dan Codex mengerjakan tugas yang berbeda di Paradev"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Sesi Claude Code, dengan claude --resume"
 
@@ -5543,10 +5546,6 @@ msgstr "Blok Kode"
 
 msgid "Codex at OpenAI"
 msgstr "Codex di OpenAI"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agen Coding"
 
 msgid "Collapse"
 msgstr "Ciutkan"
@@ -10711,6 +10710,9 @@ msgstr "Username GitHub…"
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Beri Claude Code, Codex, atau agen CLI apa pun workspace dan branch sendiri, lalu tinjau setiap perubahan di satu tempat."
 
+msgid "Give every agent <0>its own branch.</0>"
+msgstr "Beri tiap agen <0>branch sendiri.</0>"
+
 msgid "Give it a name and say what it is for."
 msgstr "Beri nama dan jelaskan kegunaannya."
 
@@ -15295,6 +15297,9 @@ msgstr "Tinggal satu langkah"
 msgid "One variable can't be saved. See the highlighted row"
 msgstr "Satu variabel tidak dapat disimpan. Lihat baris yang disorot"
 
+msgid "One window for every branch."
+msgstr "Semua branch dalam satu jendela."
+
 msgid "online"
 msgstr "online"
 
@@ -16435,6 +16440,9 @@ msgstr "Investor Paradev"
 
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev adalah aplikasi desktop. Masukkan email Anda dan kami akan mengirim tautan unduhan untuk dibuka di Mac Anda."
+
+msgid "Paradev is an open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Paradev adalah workspace open source untuk menjalankan Claude Code, Codex, dan agen coding lainnya secara paralel."
 
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev sedang membangun perangkat lunak yang memperbaiki dirinya sendiri. Dimulai dengan memberi engineer alat terbaik yang menyesuaikan diri dengan kebutuhan mereka seiring waktu."
@@ -19252,10 +19260,6 @@ msgstr "Jalankan agen sesuai jadwal atau saat sesuatu terjadi."
 
 msgid "Run agents side by side"
 msgstr "Jalankan agen berdampingan"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Jalankan Pasukan"
 
 msgid "Run an army of coding agents"
 msgstr "Jalankan pasukan agen coding"
@@ -25397,6 +25401,9 @@ msgstr "Paket mana yang menyertakan otomatisasi?"
 
 msgid "Which plugins' MCP servers cloud agents can use in this environment."
 msgstr "Plugin yang server MCP-nya bisa dipakai agen cloud di environment ini."
+
+msgid "While Claude Code fixes a flaky test, Codex can work on dark mode in the same repo. Each task gets its own Git worktree and a separate copy of the files."
+msgstr "Saat Claude Code memperbaiki tes yang kadang gagal, Codex bisa mengerjakan mode gelap di repositori yang sama. Setiap tugas memiliki worktree Git sendiri dan salinan file terpisah."
 
 msgid "Who can open it"
 msgstr "Siapa yang bisa membuka"

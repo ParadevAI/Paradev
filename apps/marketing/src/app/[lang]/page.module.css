@@ -1,0 +1,44 @@
+.home,
+body:has(.home) > header {
+	color-scheme: light;
+	--background: #faf8f1;
+	--foreground: #201f1b;
+	--muted: #eeeae0;
+	--muted-foreground: #525149;
+	--border: #dcd9ce;
+	--popover: var(--background);
+	--popover-foreground: var(--foreground);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--brand: #a83917;
+	color: var(--foreground);
+	background-color: var(--background);
+}
+
+body:has(.home) > header {
+	border-color: var(--border);
+}
+
+body:has(.home) > header > div {
+	max-width: 80rem;
+	margin-inline: auto;
+}
+
+body:has(.home) > header button {
+	border-radius: 0.5rem;
+	font-family: inherit;
+	font-size: 0.8125rem;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.home h2 {
+	font-family: var(--font-editorial), serif;
+	font-weight: 420;
+	letter-spacing: -0.045em;
+}
+
+.home section[id="security"] {
+	scroll-margin-top: 4rem;
+	background-color: #f2eee4;
+}

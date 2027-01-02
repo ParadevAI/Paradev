@@ -236,7 +236,7 @@ export function Footer({
 					{barePath === "/land/black-friday" ? (
 						<BlackFridayCTA />
 					) : (
-						<CTASection />
+						<CTASection isHome={barePath === "/"} />
 					)}
 				</div>
 			)}

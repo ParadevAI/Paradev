@@ -26,6 +26,21 @@ function FormattedGreeting() {
 }
 
 describe("server-resolved client translations", () => {
+	test("uses a request-local English catalog without sending it as a prop", () => {
+		function CheckCatalog() {
+			const { i18n: request } = useLingui();
+			expect(request).not.toBe(i18n);
+			expect(request.locale).toBe("en");
+			expect(Object.keys(request.messages).length).toBeGreaterThan(0);
+			return null;
+		}
+		renderToStaticMarkup(
+			<Providers locale="en">
+				<CheckCatalog />
+			</Providers>,
+		);
+	});
+
 	test("keeps formatted values with their request's language across concurrent renders", async () => {
 		initI18n("en");
 		const render = async (locale: "fr" | "de", greeting: string) => {

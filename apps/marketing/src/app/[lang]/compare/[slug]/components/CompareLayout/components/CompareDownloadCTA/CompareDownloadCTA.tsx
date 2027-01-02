@@ -11,8 +11,11 @@ import {
 } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { Platform, usePlatform } from "@/app/[lang]/hooks/useOS";
+import {
+	type MobileStore,
+	mobileStoreFor,
+} from "@/app/[lang]/utils/mobileStoreFor";
 import { track } from "@/lib/analytics";
-import { type MobileStore, mobileStoreFor } from "./utils/mobileStoreFor";
 
 export type CompareCTAPlacement = "hero" | "verdict" | "end";
 
