@@ -36,7 +36,7 @@ export function Keyboard({
 		: bindings.keys().next().value;
 
 	return (
-		<div className="grid touch-manipulation select-none gap-px border-(color:--tty-line) border-y bg-(color:--tty-line)">
+		<div className="mb-3 grid touch-manipulation select-none gap-px border-(color:--tty-line) border-y bg-(color:--tty-line)">
 			{keyRows(keymap).map((row, rowIndex) => (
 				<div
 					key={row[0]?.id}

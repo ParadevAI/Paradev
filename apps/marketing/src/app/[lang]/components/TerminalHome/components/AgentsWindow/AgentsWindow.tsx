@@ -43,12 +43,12 @@ export function AgentsWindow() {
 							<colgroup>
 								<col />
 								<col
-									className="w-10 min-[22.5rem]:w-12 lg:w-10 xl:w-12"
+									className="w-10.25 min-[22.5rem]:w-12 lg:w-10.25 xl:w-12"
 									span={4}
 								/>
 							</colgroup>
 							<thead
-								className={`text-(color:--tty-dim) text-[0.625rem] min-[22.5rem]:text-[0.6875rem] lg:text-[0.625rem] xl:text-[0.6875rem] ${column > 0 ? "max-lg:sr-only" : ""}`}
+								className={`text-(color:--tty-dim) text-[0.625rem] tracking-[-0.04em] min-[22.5rem]:text-[0.6875rem] lg:text-[0.625rem] xl:text-[0.6875rem] ${column > 0 ? "max-lg:sr-only" : ""}`}
 							>
 								<tr>
 									<th scope="col" className="py-2 text-left font-normal">
