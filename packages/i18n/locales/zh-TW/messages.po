@@ -22,6 +22,10 @@ msgstr "- className=\"rounded-sm border border-border bg-background …\""
 msgid ", selected"
 msgstr "，已選中"
 
+msgctxt "terminal status bar key hint; keep the question mark"
+msgid "? keys"
+msgstr "? 按鍵"
+
 msgid ". Each card shows the canonical import path — click it to copy. Reach for these before writing anything custom."
 msgstr "匯出的每一個元件。每張卡片都會顯示規範的匯入路徑——點選即可複製。在自己動手寫元件之前，先看看這裡。"
 
@@ -1892,6 +1896,13 @@ msgstr "$0"
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 領投的 1,150 萬美元種子輪"
 
+msgid "$ws and $term stand for the IDs that paradev snapshot prints. Outside a Paradev terminal of the same project, ws create also needs <0>--project</0>."
+msgstr "$ws 和 $term 代表 paradev snapshot 輸出的 ID。在同一專案的 Paradev 終端之外，ws create 還需要 <0>--project</0>。"
+
+msgctxt "terminal status bar key hint for the keys 0 to 8"
+msgid "0-8 jump"
+msgstr "0-8 跳轉"
+
 msgid "1 cookie · Forget this site"
 msgstr "1個cookie · 忘記此站點"
 
@@ -2015,6 +2026,9 @@ msgstr "雲端自動化需要一個環境或一個雲端工作區"
 
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "雲端自動化的指示最多 {max} 個字元"
+
+msgid "A cloud sandbox"
+msgstr "雲端沙箱"
 
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
@@ -2314,6 +2328,9 @@ msgstr "新增篩選條件"
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "在專案設定中新增生命週期執行指令碼，或將某個終端指令碼標記為工作區執行命令。"
 
+msgid "Add a Mac or Linux machine over SSH. Its agents keep working while your laptop sleeps. Needs a paid plan."
+msgstr "透過 SSH 新增一台 Mac 或 Linux 機器。筆電休眠時，那台機器上的代理程式會繼續工作。需要付費方案。"
+
 msgid "Add a project to see GitHub issues."
 msgstr "新增專案以檢視GitHub議題。"
 
@@ -2322,6 +2339,10 @@ msgstr "新增一個專案來檢視拉取請求。"
 
 msgid "Add a ready-made Dev"
 msgstr "新增現成的 Dev"
+
+msgctxt "step of a server setup"
+msgid "add a repository"
+msgstr "新增儲存庫"
 
 msgid "Add a short summary…"
 msgstr "新增簡短摘要…"
@@ -2622,6 +2643,9 @@ msgstr "將 v1 工作區遷入已匯入的對應 v2 專案。"
 msgid "After"
 msgstr "變更後"
 
+msgid "after ⌘Q"
+msgstr "⌘Q 之後"
+
 msgid "After 1 day"
 msgstr "1 天後"
 
@@ -2639,6 +2663,9 @@ msgstr "7 天後"
 
 msgid "After delay (3s)"
 msgstr "延遲後（3 秒）"
+
+msgid "after the app restarts"
+msgstr "應用程式重啟後"
 
 msgid "Against base"
 msgstr "對比基準分支"
@@ -2712,6 +2739,10 @@ msgstr "代理程式使用量排行"
 msgid "Agent-driven previews"
 msgstr "由代理程式驅動的預覽"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "agents"
+msgstr "代理程式"
+
 msgid "Agents"
 msgstr "代理程式"
 
@@ -2730,6 +2761,9 @@ msgstr "之後，你的雲端工作區中的代理程式就能使用 <0>--host</
 
 msgid "Agents in your pocket"
 msgstr "代理程式隨身帶"
+
+msgid "Agents keep running"
+msgstr "代理程式繼續執行"
 
 msgid "Agents keep working in the cloud. Open the workspace again from your desktop or phone."
 msgstr "代理程式會在雲端持續工作。可在桌面版或手機上重新開啟工作區。"
@@ -3148,8 +3182,14 @@ msgstr "另一臺裝置"
 msgid "Another row already uses this name."
 msgstr "其他列已使用此名稱。"
 
+msgid "Answer an agent and wait until it finishes or asks again."
+msgstr "回答代理程式，並等它完成或再次提問。"
+
 msgid "Answer any questions in the terminal below, such as a password."
 msgstr "請在下方終端機中回答問題，例如輸入密碼。"
+
+msgid "Answer the blocked agent"
+msgstr "回答卡住的代理程式"
 
 #. placeholder {0}: tool.output
 msgid "Answer: {0}"
@@ -3169,6 +3209,9 @@ msgstr "Anthropic拒絕了此權杖。"
 
 msgid "any account"
 msgstr "任一帳號"
+
+msgid "Any agent that runs in a terminal."
+msgstr "任何能在終端裡執行的代理程式。"
 
 msgid "Any agent you've set up in Paradev, such as Claude Code or Codex."
 msgstr "你在 Paradev 中設定的任何代理程式，例如 Claude Code 或 Codex。"
@@ -3417,6 +3460,9 @@ msgstr "歸檔自動化"
 msgid "Archive environment"
 msgstr "封存環境"
 
+msgid "Archive every workspace tagged race."
+msgstr "封存所有帶 race 標籤的工作區。"
+
 msgid "Archive failed"
 msgstr "封存失敗"
 
@@ -3552,6 +3598,9 @@ msgstr "請代理程式寫一份設計文件或報告。它會建立頁面並發
 
 msgid "Ask an agent to publish one from the desktop app."
 msgstr "請代理程式從桌面應用程式發佈一個頁面。"
+
+msgid "Ask anything else on <0>Discord</0>."
+msgstr "其他問題，到 <0>Discord</0> 上問我們。"
 
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "關閉仍有程序在執行的終端機、分頁或連接埠前先詢問"
@@ -4066,6 +4115,12 @@ msgstr "方塊"
 msgid "Block content on any page"
 msgstr "封鎖任何網頁上的內容"
 
+msgid "Block until it finishes or needs you."
+msgstr "一直等到代理程式完成或需要你。"
+
+msgid "Block until its screen matches a pattern."
+msgstr "一直等到代理程式的畫面符合某個模式。"
+
 msgid "blocked"
 msgstr "已阻止"
 
@@ -4315,6 +4370,9 @@ msgstr "隨此裝置上的 Paradev 應用程式一起提供。"
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "隨此裝置上的 Paradev 應用程式一起提供，並隨應用程式一起更新。"
 
+msgid "but agents can often resume"
+msgstr "但代理程式通常可以恢復會話"
+
 msgid "Button — sizes"
 msgstr "Button — 尺寸"
 
@@ -4449,6 +4507,9 @@ msgstr "可以在無衝突的情況下合併"
 
 msgid "Can my team share workspaces?"
 msgstr "我的團隊可以共用工作區嗎？"
+
+msgid "Can resume its session after a restart."
+msgstr "重啟後可以恢復會話。"
 
 msgid "Can the headline say what happens after sign-up?"
 msgstr "標題能說明註冊之後會發生什麼嗎？"
@@ -5104,6 +5165,9 @@ msgstr "清除狀態"
 msgid "Clear Terminal"
 msgstr "清空終端"
 
+msgid "Clear the filter"
+msgstr "清除篩選"
+
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "清除篩選即可重新排列側邊欄"
 
@@ -5311,6 +5375,12 @@ msgstr "關閉目前窗格"
 
 msgid "Close the current tab"
 msgstr "關閉目前分頁"
+
+msgid "Close the laptop"
+msgstr "闔上筆電"
+
+msgid "Close the last window (macOS)"
+msgstr "關閉最後一個視窗（macOS）"
 
 msgid "Close Window"
 msgstr "關閉視窗"
@@ -5626,6 +5696,10 @@ msgstr "命令面板"
 
 msgid "Command..."
 msgstr "命令..."
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "commands"
+msgstr "指令"
 
 msgid "Commands"
 msgstr "命令"
@@ -6372,6 +6446,9 @@ msgstr "複製終端ID"
 
 msgid "Copy text"
 msgstr "複製文字"
+
+msgid "Copy the command"
+msgstr "複製指令"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "將工作區路徑複製到剪貼簿"
@@ -7718,6 +7795,10 @@ msgstr "青色"
 msgid "Cycle ended"
 msgstr "週期結束"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "daemon"
+msgstr "守護程式"
+
 msgid "Daemon restarted"
 msgstr "守護程式已重啟"
 
@@ -8201,6 +8282,9 @@ msgstr "設計審查"
 
 msgid "Desktop"
 msgstr "桌面"
+
+msgid "desktop app"
+msgstr "桌面應用程式"
 
 msgid "Desktop app"
 msgstr "桌面應用程式"
@@ -8716,6 +8800,9 @@ msgstr "在手動排序中拖曳工作區以重新排列"
 msgid "Drawer"
 msgstr "抽屜"
 
+msgid "Drive it from the keyboard."
+msgstr "用鍵盤操作一切。"
+
 msgid "Drive the entire app and cloud from the CLI, the SDK, or over MCP."
 msgstr "透過 CLI、SDK 或 MCP 驅動整個應用程式與雲端。"
 
@@ -8797,6 +8884,9 @@ msgstr "每條各佔一個新分頁"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "每天早上8點，檢視昨天失敗的CI執行，診斷最常見的失敗原因，並提一個修復PR。"
 
+msgid "Each row pairs a tool you use today with the closest Paradev command. Most take <0>--json</0>, so you can pipe the output."
+msgstr "每一列把你現在用的工具和最接近的 Paradev 指令放在一起。大多數指令支援 <0>--json</0>，輸出可以直接用管線傳遞。"
+
 msgid "Each run makes its own"
 msgstr "每次執行都新建一個"
 
@@ -8820,6 +8910,9 @@ msgstr "每個介面都有各自的排版設定。更改會立即體現在即時
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
+
+msgid "Each workspace gets its own sandbox with your repositories in it. Needs a paid plan."
+msgstr "每個工作區都有自己的沙箱，裡面是你的儲存庫。需要付費方案。"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -9061,6 +9154,10 @@ msgstr "輸入整數"
 
 msgid "Enter an amount from {minimum} to {maximum}."
 msgstr "請輸入 {minimum} 至 {maximum} 之間的金額。"
+
+msgctxt "terminal status bar key hints; keep the key names enter and y"
+msgid "enter answer, y copy"
+msgstr "enter 回答，y 複製"
 
 msgid "Enter new value"
 msgstr "輸入新值"
@@ -9888,6 +9985,10 @@ msgstr "上傳標誌失敗"
 msgid "Failure"
 msgstr "失敗"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "faq"
+msgstr "常見問題"
+
 msgid "FAQ"
 msgstr "常見問題"
 
@@ -9993,6 +10094,10 @@ msgstr "填寫本頁的聯絡表單，我們的團隊會與你聯絡，瞭解需
 msgid "Filled the email and password, then clicked Create account"
 msgstr "填入了電子郵件和密碼，然後點擊了建立帳戶"
 
+msgctxt "placeholder of a search box for commands"
+msgid "filter"
+msgstr "篩選"
+
 msgid "Filter"
 msgstr "篩選"
 
@@ -10046,6 +10151,9 @@ msgstr "篩選專案..."
 
 msgid "Filter projects…"
 msgstr "篩選專案…"
+
+msgid "Filter the commands"
+msgstr "篩選指令"
 
 msgid "Filter workspaces…"
 msgstr "篩選工作區…"
@@ -10548,6 +10656,9 @@ msgstr "取得 {0}"
 msgid "Get {plan}"
 msgstr "取得 {plan}"
 
+msgid "Get $host from paradev hosts list and $project from paradev projects list <0>--host $host</0>."
+msgstr "$host 來自 paradev hosts list，$project 來自 paradev projects list <0>--host $host</0>。"
+
 msgid "Get a key"
 msgstr "取得金鑰"
 
@@ -10756,6 +10867,9 @@ msgstr "回到首頁"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步驟。你的專案和設定保持不變。"
 
+msgid "Go to a section"
+msgstr "前往某個區段"
+
 msgid "Go to Archived"
 msgstr "前往已歸檔"
 
@@ -10870,6 +10984,9 @@ msgstr "指南與參考"
 
 msgid "Half of merged changes are zero-edit agent code"
 msgstr "一半的合併變更是零修改的代理程式程式碼"
+
+msgid "Hand one agent's recent context to another."
+msgstr "把一個代理程式最近的上下文交給另一個。"
 
 msgid "Hand the browser to your agent."
 msgstr "把瀏覽器交給你的代理程式。"
@@ -11042,6 +11159,9 @@ msgctxt "directory"
 msgid "Home"
 msgstr "主目錄"
 
+msgid "Homebrew"
+msgstr "Homebrew"
+
 msgid "host"
 msgstr "主機"
 
@@ -11074,6 +11194,9 @@ msgstr "在此組織中未找到該主機"
 
 msgid "Host not found in this organization."
 msgstr "在此組織中找不到該主機。"
+
+msgid "host service"
+msgstr "主機服務"
 
 msgid "Host service"
 msgstr "主機服務"
@@ -11111,6 +11234,10 @@ msgstr "主機不可用"
 
 msgid "Host unavailable: {hostName}"
 msgstr "主機不可用：{hostName}"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "hosts"
+msgstr "主機"
 
 msgid "Hosts"
 msgstr "主機"
@@ -11623,6 +11750,10 @@ msgstr "檢視資料表並套用遷移"
 msgid "Inspecting {0}"
 msgstr "正在檢查{0}"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "install"
+msgstr "安裝"
+
 msgid "Install"
 msgstr "安裝"
 
@@ -11637,6 +11768,9 @@ msgstr "安裝並重啟"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 應用程式中安裝外掛，每個代理程式都能使用它。"
+
+msgid "Install an update"
+msgstr "安裝更新"
 
 msgid "Install Command Line Tools"
 msgstr "安裝 Command Line Tools"
@@ -11661,6 +11795,9 @@ msgstr "安裝後即可繼續"
 
 msgid "Install it yourself"
 msgstr "自行安裝"
+
+msgid "Install it, then run the loop."
+msgstr "裝好，然後跑起迴圈。"
 
 msgid "Install on your phone"
 msgstr "在手機上安裝"
@@ -12033,6 +12170,9 @@ msgstr "其儲存的狀態已過期。"
 msgid "Its terminal opens here when the cloud workspace starts it."
 msgstr "雲端工作區啟動它後，它的終端機會在這裡開啟。"
 
+msgid "Its token use is on the Usage page."
+msgstr "它的 token 用量在「用量」頁面。"
+
 msgid "Its work, including uncommitted changes, is pushed to a new branch. A workspace on {computerName} starts from that branch, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay where they are."
 msgstr "它的工作（包括未提交的變更）會推送到一個新分支。{computerName} 上的工作區會從該分支開始，每個 Claude 聊天都會在那裡繼續。正在工作的代理程式會先停止。終端機和其他聊天保持不變。"
 
@@ -12041,6 +12181,10 @@ msgstr "在它重啟之前，其工作區和終端都不可用，請使用Parade
 
 msgid "Its workspaces and their worktrees are removed from disk now instead of after 30 days. The repository folder and worktrees with uncommitted changes are kept."
 msgstr "其工作區及工作樹將立即從磁碟移除，而不是在 30 天後。儲存庫資料夾和有未提交變更的工作樹會保留。"
+
+msgctxt "terminal status bar key hints; keep j, k, y and the slash"
+msgid "j/k move, y copy, / filter"
+msgstr "j/k 移動，y 複製，/ 篩選"
 
 msgid "Jane Doe"
 msgstr "張三"
@@ -12167,6 +12311,13 @@ msgstr "鍵盤快速鍵"
 
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "keys"
+msgstr "按鍵"
+
+msgid "Keys on this page"
+msgstr "本頁按鍵"
 
 msgid "Kiet Ho, Satya Patel, and Avi Peltz presenting at YC"
 msgstr "Kiet Ho、Satya Patel 和 Avi Peltz 在 YC 演講"
@@ -12580,6 +12731,9 @@ msgstr "列出主機上配置的代理程式，並在工作區中啟動代理程
 msgid "List all my assigned tasks"
 msgstr "列出分配給我的所有任務"
 
+msgid "List every agent on this machine, with its state."
+msgstr "列出這台機器上的所有代理程式及其狀態。"
+
 msgid "List members of your active organization."
 msgstr "列出目前組織的成員。"
 
@@ -12957,6 +13111,9 @@ msgstr "本地網路"
 msgid "Local workspace"
 msgstr "本地工作區"
 
+msgid "Local workspace files live on your machine. Agents send prompts and context to the model providers you configure."
+msgstr "本機工作區的檔案在你的機器上。代理程式會把提示詞和上下文傳送給你設定的模型供應商。"
+
 msgid "Local workspaces"
 msgstr "本地工作區"
 
@@ -13039,6 +13196,10 @@ msgstr "看起來不錯"
 msgctxt "quick reply button"
 msgid "Looks good"
 msgstr "看起來不錯"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "loop"
+msgstr "迴圈"
 
 msgid "Low"
 msgstr "低"
@@ -13564,6 +13725,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "適中的推理投入"
+
+msgid "Modifier keys"
+msgstr "修飾鍵"
 
 msgid "Monitor"
 msgstr "螢幕"
@@ -14132,6 +14296,9 @@ msgstr "下一張圖片"
 msgid "Next match"
 msgstr "下一個匹配"
 
+msgid "Next or previous command"
+msgstr "下一個或上一個指令"
+
 msgid "Next page"
 msgstr "下一頁"
 
@@ -14177,6 +14344,10 @@ msgstr "不錯，準備好就開個PR。"
 
 msgid "Nightly audit"
 msgstr "夜間稽核"
+
+msgctxt "answer in a table"
+msgid "no"
+msgstr "否"
 
 msgid "No"
 msgstr "否"
@@ -14312,6 +14483,9 @@ msgstr "暫無雲端工作區"
 
 msgid "No color"
 msgstr "無顏色"
+
+msgid "No command matches."
+msgstr "沒有符合的指令。"
 
 msgid "No comment body"
 msgstr "沒有評論正文"
@@ -15262,6 +15436,9 @@ msgstr "一名工程師能同時維持10條以上並行工作流，且代理程�
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "一名工程師在一個工作日內維持3條以上代理程式工作流。"
 
+msgid "One flag picks the machine."
+msgstr "一個參數選定機器。"
+
 msgid "One human drives at most one agent at a time."
 msgstr "一個人同時最多驅動一個代理程式。"
 
@@ -15527,6 +15704,9 @@ msgstr "為目前終端開啟多行提示詞編輯器"
 msgid "Open a new {label} chat?"
 msgstr "要開啟新的 {label} 聊天嗎？"
 
+msgid "Open a pull request in its own folder."
+msgstr "在獨立的資料夾裡開啟拉取請求。"
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "提交一個拉取請求，將它加入 Paradev 儲存庫。我們會審核並將它加入市場。"
 
@@ -15538,6 +15718,9 @@ msgstr "開啟操作選單"
 
 msgid "Open agents in chat"
 msgstr "在聊天中開啟代理程式"
+
+msgid "Open an agent here. Ctrl+] leaves it running."
+msgstr "在這裡開啟代理程式。按 Ctrl+] 離開，它會繼續執行。"
 
 msgid "Open anyway"
 msgstr "仍然開啟"
@@ -15867,6 +16050,9 @@ msgstr "開啟終端"
 msgid "Open Terminal Script 1"
 msgstr "開啟終端指令碼1"
 
+msgid "Open Terminal Script 1-9"
+msgstr "開啟終端指令碼1-9"
+
 msgid "Open Terminal Script 2"
 msgstr "開啟終端指令碼2"
 
@@ -16033,6 +16219,9 @@ msgstr "選項"
 
 msgid "Options for {groupName}"
 msgstr "{groupName} 的選項"
+
+msgid "or curl"
+msgstr "或 curl"
 
 msgid "or paste .env contents in Key input"
 msgstr "或將 .env 內容貼到鍵輸入欄"
@@ -16436,6 +16625,9 @@ msgstr "Paradev 投資人"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面應用程式。留下電子郵件，我們會把下載連結發給你，在Mac上開啟即可。"
 
+msgid "Paradev is an open-source desktop app and CLI for Claude Code, Codex and any other agent that runs in a terminal. Give each one its own git worktree and branch on your machine, or its own sandbox in the cloud."
+msgstr "Paradev 是開源的桌面應用程式和 CLI，適用於 Claude Code、Codex 以及任何能在終端裡執行的代理程式。在你的機器上給每個代理程式一個獨立的 git worktree 和分支，或者在雲端給它一個獨立的沙箱。"
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev正在構建能自我改進的軟體。第一步，是給工程師最好的工具，並讓它隨需求一起演進。"
 
@@ -16583,6 +16775,10 @@ msgstr "一半是記錄，一半是下注。前兩條已經在發生。其餘的
 msgid "Partial"
 msgstr "部分開啟"
 
+msgctxt "answer in a table"
+msgid "partly"
+msgstr "部分"
+
 msgid "Partner, Transpose Platform"
 msgstr "合夥人，Transpose Platform"
 
@@ -16646,6 +16842,10 @@ msgstr "暫停動畫"
 msgid "Pause the nightly cleanup automation"
 msgstr "暫停每晚的清理自動化"
 
+msgctxt "answer in a table"
+msgid "paused"
+msgstr "暫停"
+
 msgid "Paused"
 msgstr "已暫停"
 
@@ -16701,6 +16901,10 @@ msgstr "峰值速度"
 
 msgid "Pending Invitations"
 msgstr "待處理邀請"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "people"
+msgstr "評價"
 
 msgid "People"
 msgstr "人員"
@@ -16792,6 +16996,9 @@ msgstr "選擇磁碟上的資料夾並將其新增為專案"
 
 msgid "Pick a folder…"
 msgstr "選擇資料夾…"
+
+msgid "Pick a lit key to try it."
+msgstr "選一個亮起的按鍵試試。"
 
 msgid "Pick a machine size"
 msgstr "選擇機器規格"
@@ -17054,6 +17261,9 @@ msgstr "發表評論"
 msgid "Post reply"
 msgstr "發表回覆"
 
+msgid "Posts on X. Some use our old name, Superset."
+msgstr "來自 X 的貼文。有些用的是我們的舊名 Superset。"
+
 msgid "PR"
 msgstr "PR"
 
@@ -17248,6 +17458,12 @@ msgstr "Cloudflare 首席工程師"
 
 msgid "Print"
 msgstr "列印"
+
+msgid "Print the last 50 lines on an agent's screen."
+msgstr "輸出代理程式畫面上的最後 50 行。"
+
+msgid "Print the whole CLI as JSON for an agent to read."
+msgstr "以 JSON 輸出整個 CLI，供代理程式讀取。"
 
 msgid "Priority"
 msgstr "優先順序"
@@ -17456,6 +17672,9 @@ msgstr "預配失敗，沙箱已被銷燬。目前沒有任何處理程序在執
 msgid "PRs a week"
 msgstr "PR/週"
 
+msgid "ps, tail and xargs for agents."
+msgstr "給代理程式用的 ps、tail 和 xargs。"
+
 msgid "Public"
 msgstr "公開"
 
@@ -17578,6 +17797,10 @@ msgstr "已使工作區休眠"
 msgid "Put workspace to sleep?"
 msgstr "讓工作區休眠？"
 
+#. Homepage headline. “for” is the shell keyword and stays “for” in every language.
+msgid "Put your coding agents in a <0>for</0> loop."
+msgstr "把代理程式放進 <0>for</0> 迴圈。"
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "正在使工作區休眠"
@@ -17661,6 +17884,10 @@ msgstr "在目前專案中快速建立工作區"
 msgid "Quiet"
 msgstr "輕"
 
+msgctxt "state of a process"
+msgid "quit"
+msgstr "已退出"
+
 msgid "Quit"
 msgstr "退出"
 
@@ -17680,8 +17907,21 @@ msgstr "完全退出{displayName}"
 msgid "Quit Completely"
 msgstr "完全退出"
 
+msgid "Quit Paradev Completely"
+msgstr "完全退出Paradev"
+
+msgid "Quit the app. Your agents keep running."
+msgstr "退出應用程式，代理程式繼續執行。"
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。系統會請求你允許存取鑰匙圈。"
+
+msgid "Quit with ⌘Q"
+msgstr "用 ⌘Q 退出"
+
+msgctxt "column of a table: the agent has a quota meter"
+msgid "quota"
+msgstr "配額"
 
 msgid "Quote"
 msgstr "引用"
@@ -18801,6 +19041,9 @@ msgstr "重啟終端守護程式？"
 msgid "Restart terminals"
 msgstr "重啟終端"
 
+msgid "Restart the computer"
+msgstr "重啟電腦"
+
 msgid "Restart workspace"
 msgstr "重新啟動工作區"
 
@@ -18961,6 +19204,10 @@ msgstr "結果"
 
 msgid "Results"
 msgstr "結果"
+
+msgctxt "column of a table: the agent resumes after a restart"
+msgid "resume"
+msgstr "恢復"
 
 msgid "Resume"
 msgstr "恢復"
@@ -19253,6 +19500,9 @@ msgstr "依排程或在發生某件事時執行代理程式。"
 msgid "Run agents side by side"
 msgstr "並排執行代理程式"
 
+msgid "Run an agent every night, or on a GitHub, Slack or Linear event. Needs a paid plan."
+msgstr "每晚執行一個代理程式，或在 GitHub、Slack、Linear 事件發生時執行。需要付費方案。"
+
 #. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
 msgid "Run an Army of"
 msgstr "調動一支"
@@ -19359,6 +19609,10 @@ msgstr "在雲端執行你的程式設計代理程式。"
 msgid "Run."
 msgstr "執行。"
 
+msgid "running"
+msgstr "執行中"
+
+msgctxt "state of a process"
 msgid "running"
 msgstr "執行中"
 
@@ -19909,6 +20163,9 @@ msgstr "分區名稱"
 msgid "Sections"
 msgstr "分區"
 
+msgid "Sections on this page"
+msgstr "本頁各區段"
+
 msgid "Security"
 msgstr "安全"
 
@@ -20296,6 +20553,9 @@ msgstr "在你重新連線之前，Sentry觸發器會停止觸發。該整合仍
 msgid "Separator"
 msgstr "分隔線"
 
+msgid "server"
+msgstr "伺服器"
+
 msgid "Server"
 msgstr "伺服器"
 
@@ -20421,6 +20681,9 @@ msgstr "使用代理程式設定"
 msgid "Set up your organization to get started"
 msgstr "設定你的組織即可開始"
 
+msgid "Set up your own server. Needs a paid plan."
+msgstr "設定你自己的伺服器。需要付費方案。"
+
 msgid "Set up your tools"
 msgstr "設定你的工具"
 
@@ -20463,6 +20726,9 @@ msgstr "設定 → 遠端存取 → 「允許遠端工作區通過中繼存取�
 
 msgid "Settings are not available for this device"
 msgstr "此裝置無法使用設定"
+
+msgid "Settings shows the limits of your plan."
+msgstr "方案的限額可以在設定裡查看。"
 
 msgid "Settings..."
 msgstr "設定..."
@@ -20620,6 +20886,9 @@ msgstr "顯示全部"
 
 msgid "Show all {count}"
 msgstr "顯示全部{count}條"
+
+msgid "Show all {total} commands"
+msgstr "顯示全部 {total} 個指令"
 
 msgid "Show all changes"
 msgstr "顯示所有更改"
@@ -20780,6 +21049,9 @@ msgstr "在側邊欄顯示連結到行動裝置、雲端、CLI 和自行託管�
 msgid "Show the triggering payload"
 msgstr "顯示觸發酬載"
 
+msgid "Show these keys"
+msgstr "顯示這些按鍵"
+
 msgid "Show translation"
 msgstr "顯示譯文"
 
@@ -20800,6 +21072,9 @@ msgstr "會顯示在側邊欄和任務列表中。"
 
 msgid "Shown publicly alongside your name."
 msgstr "會與你的名字一起公開顯示。"
+
+msgid "Shows whether it is working, waiting for you or done."
+msgstr "顯示它在工作、在等你，還是已完成。"
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -20834,6 +21109,10 @@ msgstr "側邊欄順序"
 
 msgid "Sidebar pill shown when an app update is ready to install"
 msgstr "應用更新可安裝時顯示在側邊欄的膠囊提示"
+
+msgctxt "step of a server setup"
+msgid "sign in"
+msgstr "登入"
 
 msgid "Sign in"
 msgstr "登入"
@@ -21491,6 +21770,10 @@ msgstr "每日新增星標"
 msgid "Stars gained per week"
 msgstr "每週新增星標"
 
+msgctxt "step of a server setup"
+msgid "start"
+msgstr "啟動"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "開始日期"
@@ -21514,6 +21797,9 @@ msgstr "從 {branch} 建立新工作區"
 msgid "Start a session"
 msgstr "開始一個會話"
 
+msgid "Start a task in its own branch and folder."
+msgstr "在獨立的分支和資料夾裡開始一項任務。"
+
 msgid "Start again"
 msgstr "重新開始"
 
@@ -21522,6 +21808,9 @@ msgstr "自動啟動代理程式：由 Sentry 錯誤、Linear 議題、GitHub �
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "在雲端工作區中啟動代理程式，即使闔上筆電也會繼續執行。包含在所有付費方案中。"
+
+msgid "Start agents, answer them and review their changes from an iPhone, iPad or Android phone. Needs Paradev Pro."
+msgstr "在 iPhone、iPad 或 Android 手機上啟動代理程式、回答它們並審查變更。需要 Paradev Pro。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "依排程、根據你所用工具中的事件，或透過 webhook 啟動代理程式。每次執行都會開啟一個可供你檢視的工作區。"
@@ -21672,6 +21961,10 @@ msgstr "統計"
 msgid "Stats are unavailable right now."
 msgstr "資料暫時不可用。"
 
+msgctxt "column of a table: the agent reports its status"
+msgid "status"
+msgstr "狀態"
+
 msgid "Status"
 msgstr "狀態"
 
@@ -21762,6 +22055,10 @@ msgstr "停止工作區執行命令"
 msgid "Stop your cloud workspaces from reaching this host?"
 msgstr "停止你的雲端工作區存取此主機？"
 
+msgid "stopped"
+msgstr "已停止"
+
+msgctxt "state of a process"
 msgid "stopped"
 msgstr "已停止"
 
@@ -21982,6 +22279,9 @@ msgstr "切換到手動排序即可重新排列側邊欄"
 msgid "Switch to Tab 1"
 msgstr "切換到分頁1"
 
+msgid "Switch to Tab 1-9"
+msgstr "切換到分頁1-9"
+
 msgid "Switch to Tab 2"
 msgstr "切換到分頁2"
 
@@ -22008,6 +22308,9 @@ msgstr "切換到分頁9"
 
 msgid "Switch to Workspace 1"
 msgstr "切換到工作區1"
+
+msgid "Switch to Workspace 1-9"
+msgstr "切換到工作區1-9"
 
 msgid "Switch to Workspace 2"
 msgstr "切換到工作區2"
@@ -22313,6 +22616,9 @@ msgstr "終端"
 msgid "Terminal agent launch configuration"
 msgstr "終端代理程式啟動配置"
 
+msgid "Terminal agents run in a background daemon, not in the app window. When you open Paradev again, each terminal comes back with its scrollback."
+msgstr "終端代理程式在背景的守護程式裡執行，而不是在應用程式視窗裡。再次開啟 Paradev 時，每個終端都會連同捲動歷史一起回來。"
+
 msgid "Terminal closed"
 msgstr "終端機已關閉"
 
@@ -22321,6 +22627,9 @@ msgstr "終端命令"
 
 msgid "Terminal connection: {label}"
 msgstr "終端連線：{label}"
+
+msgid "terminal daemon"
+msgstr "終端守護程式"
 
 msgid "Terminal daemon"
 msgstr "終端守護程式"
@@ -22589,6 +22898,9 @@ msgstr "目前提示詞會被所選版本替換。歷史中會新增一條「已
 
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "守護程式無法將你的活動會話移交給新的二進位檔案。原因："
+
+msgid "The desktop app includes the CLI. On a server, install the CLI alone."
+msgstr "桌面應用程式內建 CLI。在伺服器上，只需安裝 CLI。"
 
 msgid "The desktop app runs on macOS and Linux today."
 msgstr "桌面應用程式目前支援 macOS 和 Linux。"
@@ -22921,6 +23233,9 @@ msgstr "這次執行被跳過了，因為此裝置沒有連線到Paradev中繼�
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "同一個應用程式在 iPad 上原生執行，支援直向和橫向。"
 
+msgid "The same command creates a workspace on your laptop, on your own server or in the cloud."
+msgstr "同一個指令可以在筆電、你自己的伺服器或雲端建立工作區。"
+
 msgid "The scorecard"
 msgstr "評分表"
 
@@ -23048,6 +23363,9 @@ msgstr "磁碟空間不足，無法安裝 {name}。請釋出一些空間後再�
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它們透過基礎分支相連，因此每一個都會合併到它下面的那一個。GitHub 堆疊可一步合併全部。"
+
+msgid "These are the default shortcuts of the desktop app. You can change or turn off any of them."
+msgstr "這些是桌面應用程式的預設快速鍵。每一個都可以更改或關閉。"
 
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "這些資料夾中仍有你的檔案，但沒有自動移轉到新版 Paradev。"
@@ -23186,6 +23504,9 @@ msgstr "這將關閉所選工作區及其終端機。專案的檔案和分支保
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "這將關閉該工作區及其終端機。專案的檔案、分支和其他工作區保持不變。"
+
+msgid "This computer"
+msgstr "這台電腦"
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此設定包含此版本的 Paradev 無法顯示的設定，因此無法在這裡編輯。請更新 Paradev，或使用 superset environments update 修改。"
@@ -23637,6 +23958,9 @@ msgstr "未找到討論串"
 msgid "Threads"
 msgstr "討論串"
 
+msgid "Three agents try the same fix. Change the task and run it in a Paradev terminal."
+msgstr "三個代理程式嘗試同一個修正。改一下任務，在 Paradev 終端裡執行。"
+
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三個步驟 · 涉及packages/ui和apps/desktop"
 
@@ -23673,6 +23997,9 @@ msgstr "待辦"
 
 msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
 msgstr "若要選取帳戶，請按空白鍵或 Enter 鍵。使用方向鍵移動，按空白鍵或 Enter 鍵放下，按 Escape 鍵取消。"
+
+msgid "To reach this machine without the app, quit the app first, then start the host from the standalone CLI."
+msgstr "要在不開應用程式時存取這台機器，先退出應用程式，再用獨立的 CLI 啟動主機。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "若要恢復與代理的對話，請在其資料夾中執行："
@@ -24331,6 +24658,12 @@ msgstr "未暫存"
 msgid "Unsupported item \"{0}\""
 msgstr "不支援的專案「{0}」"
 
+msgid "until it wakes"
+msgstr "直到喚醒"
+
+msgid "until you open it again"
+msgstr "直到你重新開啟"
+
 msgid "Untitled"
 msgstr "未命名"
 
@@ -24587,6 +24920,10 @@ msgstr "URL連結"
 msgid "URL-friendly identifier, unique within your organization."
 msgstr "URL友好的識別符號，在你的組織內唯一。"
 
+msgctxt "column of a table: the agent has a usage history"
+msgid "usage"
+msgstr "用量"
+
 msgid "Usage"
 msgstr "用量"
 
@@ -24684,8 +25021,14 @@ msgstr "使用桌面應用程式開始並行執行編碼代理程式。"
 msgid "Use the Paradev tray menu > Host Service > Restart, then retry."
 msgstr "請使用Paradev托盤選單 > 主機服務 > 重啟，然後重試。"
 
+msgid "Use the plans and API keys you already have. An agent that is not in this list still gets its own worktree, branch and terminal."
+msgstr "使用你已有的方案和 API 金鑰。不在這個清單裡的代理程式也有自己的 worktree、分支和終端。"
+
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "使用重新設計的視窗版面配置：圖示欄、標題列中的分頁，以及卡片式窗格。"
+
+msgid "Use these keys"
+msgstr "使用這些按鍵"
 
 msgid "Use this account"
 msgstr "使用此帳戶"
@@ -25275,6 +25618,9 @@ msgstr "它的用途與工作方式。它在每個聊天中都遵循這些。"
 msgid "What our customers say"
 msgstr "客戶怎麼說"
 
+msgid "What people say about it."
+msgstr "大家怎麼說。"
+
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "大家對 Paradev 的評價。Paradev 在 2026 年 10 月之前名為 Superset。"
 
@@ -25437,6 +25783,9 @@ msgstr "帶標籤"
 
 msgid "with or without attachments"
 msgstr "有無附件均可"
+
+msgid "with Remote Access on"
+msgstr "需開啟遠端存取"
 
 msgid "With the Paradev mobile app, I can address production issues from anywhere."
 msgstr "有了 Paradev 手機應用程式，我可以隨時隨地處理正式環境問題。"
@@ -25707,6 +26056,10 @@ msgstr "按年"
 msgid "Yellow"
 msgstr "黃色"
 
+msgctxt "answer in a table"
+msgid "yes"
+msgstr "是"
+
 msgid "Yes"
 msgstr "是"
 
@@ -25867,6 +26220,9 @@ msgstr "Cookie 與廣告成效衡量由您決定；不使用 Cookie 的匿名使
 msgid "You declined the {plugin} authorization request."
 msgstr "你拒絕了 {plugin} 的授權請求。"
 
+msgid "You do this"
+msgstr "你的操作"
+
 msgid "You don't have access to this host"
 msgstr "你沒有此主機的存取權限"
 
@@ -25881,6 +26237,9 @@ msgstr "你沒有移除該成員的權限"
 
 msgid "You don't own or administer an organization yet. Create one, then open this link again."
 msgstr "你還沒有自己擁有或管理的組織。請先建立一個，然後再次開啟此連結。"
+
+msgid "You get an ordinary git worktree on your own disk. Open it with any tool you like."
+msgstr "你會在自己的磁碟上得到一個普通的 git worktree。用任何工具開啟都行。"
 
 msgid "You have unsaved environment variables. Are you sure you want to close?"
 msgstr "你有未儲存的環境變數。確定要關閉嗎？"
@@ -26079,6 +26438,9 @@ msgstr "你自己的帳戶。組織的整合讓 Paradev 存取其工具；連結
 msgid "your own install"
 msgstr "你自己安裝的版本"
 
+msgid "Your own server"
+msgstr "你自己的伺服器"
+
 msgid "Your Paradev access"
 msgstr "你的 Paradev 存取權限"
 
@@ -26087,6 +26449,12 @@ msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此瀏覽器中的 Paradev 工作階段已過期。請重新登入以繼續。"
+
+msgid "Your phone"
+msgstr "你的手機"
+
+msgid "Your phone can reach them"
+msgstr "手機能連上它們"
 
 msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
 msgstr "你的方案最多允許 {limit} 位成員。升級到 Team 以新增更多成員。"

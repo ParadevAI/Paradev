@@ -223,15 +223,15 @@ export function Footer({
 		? `/${restSegments.join("/")}`
 		: pathname;
 	if (barePath === "/download") return null;
-	// Ad landing pages end with their own CTA, so the footer skips its own.
-	const isAdLanding = AD_LANDING_PATHS.has(barePath);
+	// These pages end with their own CTA, so the footer skips its own.
+	const hasOwnCta = barePath === "/" || AD_LANDING_PATHS.has(barePath);
 
 	return (
 		<footer
-			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
+			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${hasOwnCta ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
 		>
 			<FooterBackdrop />
-			{!isAdLanding && (
+			{!hasOwnCta && (
 				<div className="flex flex-1 items-center">
 					{barePath === "/land/black-friday" ? (
 						<BlackFridayCTA />

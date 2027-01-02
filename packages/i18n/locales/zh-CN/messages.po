@@ -22,6 +22,10 @@ msgstr "- className=\"rounded-sm border border-border bg-background …\""
 msgid ", selected"
 msgstr "，已选中"
 
+msgctxt "terminal status bar key hint; keep the question mark"
+msgid "? keys"
+msgstr "? 按键"
+
 msgid ". Each card shows the canonical import path — click it to copy. Reach for these before writing anything custom."
 msgstr "导出的每一个组件。每张卡片都会显示规范的导入路径——点击即可复制。在自己动手写组件之前，先看看这里。"
 
@@ -1892,6 +1896,13 @@ msgstr "$0"
 msgid "$11.5M seed led by Union Square Ventures"
 msgstr "由 Union Square Ventures 领投的 1150 万美元种子轮"
 
+msgid "$ws and $term stand for the IDs that paradev snapshot prints. Outside a Paradev terminal of the same project, ws create also needs <0>--project</0>."
+msgstr "$ws 和 $term 代表 paradev snapshot 输出的 ID。在同一项目的 Paradev 终端之外，ws create 还需要 <0>--project</0>。"
+
+msgctxt "terminal status bar key hint for the keys 0 to 8"
+msgid "0-8 jump"
+msgstr "0-8 跳转"
+
 msgid "1 cookie · Forget this site"
 msgstr "1个cookie · 忘记此站点"
 
@@ -2015,6 +2026,9 @@ msgstr "云端自动化需要一个环境或一个云端工作区"
 
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "云端自动化的指令最多 {max} 个字符"
+
+msgid "A cloud sandbox"
+msgstr "云端沙箱"
 
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
@@ -2314,6 +2328,9 @@ msgstr "添加筛选条件"
 msgid "Add a lifecycle run script in Project Settings or mark a terminal script as the workspace run."
 msgstr "在项目设置中添加生命周期运行脚本，或将某个终端脚本标记为工作区运行命令。"
 
+msgid "Add a Mac or Linux machine over SSH. Its agents keep working while your laptop sleeps. Needs a paid plan."
+msgstr "通过 SSH 添加一台 Mac 或 Linux 机器。笔记本休眠时，那台机器上的智能体会继续工作。需要付费方案。"
+
 msgid "Add a project to see GitHub issues."
 msgstr "添加项目以查看GitHub议题。"
 
@@ -2322,6 +2339,10 @@ msgstr "添加一个项目来查看拉取请求。"
 
 msgid "Add a ready-made Dev"
 msgstr "添加现成的 Dev"
+
+msgctxt "step of a server setup"
+msgid "add a repository"
+msgstr "添加仓库"
 
 msgid "Add a short summary…"
 msgstr "添加简短摘要…"
@@ -2622,6 +2643,9 @@ msgstr "将 v1 工作区迁入已导入的对应 v2 项目。"
 msgid "After"
 msgstr "变更后"
 
+msgid "after ⌘Q"
+msgstr "⌘Q 之后"
+
 msgid "After 1 day"
 msgstr "1 天后"
 
@@ -2639,6 +2663,9 @@ msgstr "7 天后"
 
 msgid "After delay (3s)"
 msgstr "延迟后（3 秒）"
+
+msgid "after the app restarts"
+msgstr "应用重启后"
 
 msgid "Against base"
 msgstr "对比基准分支"
@@ -2712,6 +2739,10 @@ msgstr "智能体使用量排行"
 msgid "Agent-driven previews"
 msgstr "由智能体驱动的预览"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "agents"
+msgstr "智能体"
+
 msgid "Agents"
 msgstr "智能体"
 
@@ -2730,6 +2761,9 @@ msgstr "之后，你的云端工作区中的智能体就可以使用 <0>--host</
 
 msgid "Agents in your pocket"
 msgstr "智能体随身带"
+
+msgid "Agents keep running"
+msgstr "智能体继续运行"
 
 msgid "Agents keep working in the cloud. Open the workspace again from your desktop or phone."
 msgstr "智能体在云端持续工作。可在桌面端或手机上重新打开工作区。"
@@ -3148,8 +3182,14 @@ msgstr "另一台设备"
 msgid "Another row already uses this name."
 msgstr "其他行已使用此名称。"
 
+msgid "Answer an agent and wait until it finishes or asks again."
+msgstr "回答智能体，并等它完成或再次提问。"
+
 msgid "Answer any questions in the terminal below, such as a password."
 msgstr "请在下方终端中回答提问，例如输入密码。"
+
+msgid "Answer the blocked agent"
+msgstr "回答被阻塞的智能体"
 
 #. placeholder {0}: tool.output
 msgid "Answer: {0}"
@@ -3169,6 +3209,9 @@ msgstr "Anthropic拒绝了此令牌。"
 
 msgid "any account"
 msgstr "任意账号"
+
+msgid "Any agent that runs in a terminal."
+msgstr "任何能在终端里运行的智能体。"
 
 msgid "Any agent you've set up in Paradev, such as Claude Code or Codex."
 msgstr "你在 Paradev 中设置的任何智能体，例如 Claude Code 或 Codex。"
@@ -3417,6 +3460,9 @@ msgstr "归档自动化"
 msgid "Archive environment"
 msgstr "归档环境"
 
+msgid "Archive every workspace tagged race."
+msgstr "归档所有带 race 标签的工作区。"
+
 msgid "Archive failed"
 msgstr "归档失败"
 
@@ -3552,6 +3598,9 @@ msgstr "让智能体写一份设计文档或报告。它会生成页面并发布
 
 msgid "Ask an agent to publish one from the desktop app."
 msgstr "让智能体从桌面应用中发布一个页面。"
+
+msgid "Ask anything else on <0>Discord</0>."
+msgstr "其他问题，到 <0>Discord</0> 上问我们。"
 
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "关闭仍有进程在运行的终端、标签页或端口前先询问"
@@ -4066,6 +4115,12 @@ msgstr "方块"
 msgid "Block content on any page"
 msgstr "屏蔽任何网页上的内容"
 
+msgid "Block until it finishes or needs you."
+msgstr "一直等到智能体完成或需要你。"
+
+msgid "Block until its screen matches a pattern."
+msgstr "一直等到智能体的屏幕匹配某个模式。"
+
 msgid "blocked"
 msgstr "已阻止"
 
@@ -4315,6 +4370,9 @@ msgstr "随此设备上的 Paradev 应用一起提供。"
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "随此设备上的 Paradev 应用一起提供，并随应用一起更新。"
 
+msgid "but agents can often resume"
+msgstr "但智能体通常可以恢复会话"
+
 msgid "Button — sizes"
 msgstr "Button — 尺寸"
 
@@ -4449,6 +4507,9 @@ msgstr "可以无冲突合并"
 
 msgid "Can my team share workspaces?"
 msgstr "我的团队可以共享工作区吗？"
+
+msgid "Can resume its session after a restart."
+msgstr "重启后可以恢复会话。"
 
 msgid "Can the headline say what happens after sign-up?"
 msgstr "标题能说明注册之后会发生什么吗？"
@@ -5104,6 +5165,9 @@ msgstr "清除状态"
 msgid "Clear Terminal"
 msgstr "清空终端"
 
+msgid "Clear the filter"
+msgstr "清除筛选"
+
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "清除筛选即可重新排列侧边栏"
 
@@ -5311,6 +5375,12 @@ msgstr "关闭当前窗格"
 
 msgid "Close the current tab"
 msgstr "关闭当前标签页"
+
+msgid "Close the laptop"
+msgstr "合上笔记本"
+
+msgid "Close the last window (macOS)"
+msgstr "关闭最后一个窗口（macOS）"
 
 msgid "Close Window"
 msgstr "关闭窗口"
@@ -5626,6 +5696,10 @@ msgstr "命令面板"
 
 msgid "Command..."
 msgstr "命令..."
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "commands"
+msgstr "命令"
 
 msgid "Commands"
 msgstr "命令"
@@ -6372,6 +6446,9 @@ msgstr "复制终端ID"
 
 msgid "Copy text"
 msgstr "复制文本"
+
+msgid "Copy the command"
+msgstr "复制命令"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "将工作区路径复制到剪贴板"
@@ -7718,6 +7795,10 @@ msgstr "青色"
 msgid "Cycle ended"
 msgstr "周期结束"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "daemon"
+msgstr "守护进程"
+
 msgid "Daemon restarted"
 msgstr "守护进程已重启"
 
@@ -8201,6 +8282,9 @@ msgstr "设计评审"
 
 msgid "Desktop"
 msgstr "桌面端"
+
+msgid "desktop app"
+msgstr "桌面应用"
 
 msgid "Desktop app"
 msgstr "桌面应用"
@@ -8716,6 +8800,9 @@ msgstr "在手动排序下可拖拽工作区重新排列"
 msgid "Drawer"
 msgstr "抽屉"
 
+msgid "Drive it from the keyboard."
+msgstr "用键盘操作一切。"
+
 msgid "Drive the entire app and cloud from the CLI, the SDK, or over MCP."
 msgstr "通过 CLI、SDK 或 MCP 驱动整个应用和云端。"
 
@@ -8797,6 +8884,9 @@ msgstr "每条各占一个新标签页"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "每天早上8点，查看昨天失败的CI运行，诊断最常见的失败原因，并提一个修复PR。"
 
+msgid "Each row pairs a tool you use today with the closest Paradev command. Most take <0>--json</0>, so you can pipe the output."
+msgstr "每一行把你现在用的工具和最接近的 Paradev 命令放在一起。大多数命令支持 <0>--json</0>，输出可以直接用管道传递。"
+
 msgid "Each run makes its own"
 msgstr "每次运行都新建一个"
 
@@ -8820,6 +8910,9 @@ msgstr "每个界面都有各自的排版设置。更改会立即体现在实时
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每个工作区都有独立的云端机器，笔记本合上也能继续工作。可在桌面端或手机上查看进度。"
+
+msgid "Each workspace gets its own sandbox with your repositories in it. Needs a paid plan."
+msgstr "每个工作区都有自己的沙箱，里面是你的仓库。需要付费方案。"
 
 msgid "Early 2024"
 msgstr "2024年初"
@@ -9061,6 +9154,10 @@ msgstr "输入整数"
 
 msgid "Enter an amount from {minimum} to {maximum}."
 msgstr "请输入 {minimum} 至 {maximum} 之间的金额。"
+
+msgctxt "terminal status bar key hints; keep the key names enter and y"
+msgid "enter answer, y copy"
+msgstr "enter 回答，y 复制"
 
 msgid "Enter new value"
 msgstr "输入新值"
@@ -9888,6 +9985,10 @@ msgstr "上传标志失败"
 msgid "Failure"
 msgstr "失败"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "faq"
+msgstr "常见问题"
+
 msgid "FAQ"
 msgstr "常见问题"
 
@@ -9993,6 +10094,10 @@ msgstr "填写本页的联系表单，我们的团队会与你联系，了解需
 msgid "Filled the email and password, then clicked Create account"
 msgstr "填写了邮箱和密码，然后点击了创建账户"
 
+msgctxt "placeholder of a search box for commands"
+msgid "filter"
+msgstr "筛选"
+
 msgid "Filter"
 msgstr "筛选"
 
@@ -10046,6 +10151,9 @@ msgstr "筛选项目..."
 
 msgid "Filter projects…"
 msgstr "筛选项目…"
+
+msgid "Filter the commands"
+msgstr "筛选命令"
 
 msgid "Filter workspaces…"
 msgstr "筛选工作区…"
@@ -10548,6 +10656,9 @@ msgstr "获取 {0}"
 msgid "Get {plan}"
 msgstr "获取 {plan}"
 
+msgid "Get $host from paradev hosts list and $project from paradev projects list <0>--host $host</0>."
+msgstr "$host 来自 paradev hosts list，$project 来自 paradev projects list <0>--host $host</0>。"
+
 msgid "Get a key"
 msgstr "获取密钥"
 
@@ -10756,6 +10867,9 @@ msgstr "回到首页"
 msgid "Go through the first-run steps again. Your projects and settings stay as they are."
 msgstr "重新完成首次使用的步骤。你的项目和设置保持不变。"
 
+msgid "Go to a section"
+msgstr "前往某个部分"
+
 msgid "Go to Archived"
 msgstr "前往已归档"
 
@@ -10870,6 +10984,9 @@ msgstr "指南与参考"
 
 msgid "Half of merged changes are zero-edit agent code"
 msgstr "一半的合并变更是零修改的智能体代码"
+
+msgid "Hand one agent's recent context to another."
+msgstr "把一个智能体最近的上下文交给另一个。"
 
 msgid "Hand the browser to your agent."
 msgstr "把浏览器交给你的智能体。"
@@ -11042,6 +11159,9 @@ msgctxt "directory"
 msgid "Home"
 msgstr "主目录"
 
+msgid "Homebrew"
+msgstr "Homebrew"
+
 msgid "host"
 msgstr "主机"
 
@@ -11074,6 +11194,9 @@ msgstr "在此组织中未找到该主机"
 
 msgid "Host not found in this organization."
 msgstr "在此组织中找不到该主机。"
+
+msgid "host service"
+msgstr "主机服务"
 
 msgid "Host service"
 msgstr "主机服务"
@@ -11111,6 +11234,10 @@ msgstr "主机不可用"
 
 msgid "Host unavailable: {hostName}"
 msgstr "主机不可用：{hostName}"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "hosts"
+msgstr "主机"
 
 msgid "Hosts"
 msgstr "主机"
@@ -11623,6 +11750,10 @@ msgstr "查看表并应用迁移"
 msgid "Inspecting {0}"
 msgstr "正在检查{0}"
 
+msgctxt "homepage section name in a terminal status bar"
+msgid "install"
+msgstr "安装"
+
 msgid "Install"
 msgstr "安装"
 
@@ -11637,6 +11768,9 @@ msgstr "安装并重启"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 应用中安装插件，每个智能体都能使用它。"
+
+msgid "Install an update"
+msgstr "安装更新"
 
 msgid "Install Command Line Tools"
 msgstr "安装 Command Line Tools"
@@ -11661,6 +11795,9 @@ msgstr "安装后即可继续"
 
 msgid "Install it yourself"
 msgstr "自行安装"
+
+msgid "Install it, then run the loop."
+msgstr "装好，然后跑起循环。"
 
 msgid "Install on your phone"
 msgstr "在手机上安装"
@@ -12033,6 +12170,9 @@ msgstr "其保存的状态已过期。"
 msgid "Its terminal opens here when the cloud workspace starts it."
 msgstr "云端工作区启动它后，它的终端会在这里打开。"
 
+msgid "Its token use is on the Usage page."
+msgstr "它的 token 用量在“用量”页面。"
+
 msgid "Its work, including uncommitted changes, is pushed to a new branch. A workspace on {computerName} starts from that branch, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay where they are."
 msgstr "它的工作（包括未提交的更改）会推送到一个新分支。{computerName} 上的工作区会从该分支开始，每个 Claude 聊天都会在那里继续。正在工作的智能体会先停止。终端和其他聊天保持不变。"
 
@@ -12041,6 +12181,10 @@ msgstr "在它重启之前，其工作区和终端都不可用，请使用Parade
 
 msgid "Its workspaces and their worktrees are removed from disk now instead of after 30 days. The repository folder and worktrees with uncommitted changes are kept."
 msgstr "其工作区及工作树将立即从磁盘移除，而不是在 30 天后。仓库文件夹和有未提交更改的工作树会保留。"
+
+msgctxt "terminal status bar key hints; keep j, k, y and the slash"
+msgid "j/k move, y copy, / filter"
+msgstr "j/k 移动，y 复制，/ 筛选"
 
 msgid "Jane Doe"
 msgstr "张三"
@@ -12167,6 +12311,13 @@ msgstr "键盘快捷键"
 
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "keys"
+msgstr "按键"
+
+msgid "Keys on this page"
+msgstr "本页按键"
 
 msgid "Kiet Ho, Satya Patel, and Avi Peltz presenting at YC"
 msgstr "Kiet Ho、Satya Patel 和 Avi Peltz 在 YC 演讲"
@@ -12580,6 +12731,9 @@ msgstr "列出主机上配置的智能体，并在工作区中启动智能体会
 msgid "List all my assigned tasks"
 msgstr "列出分配给我的所有任务"
 
+msgid "List every agent on this machine, with its state."
+msgstr "列出这台机器上的所有智能体及其状态。"
+
 msgid "List members of your active organization."
 msgstr "列出当前组织的成员。"
 
@@ -12957,6 +13111,9 @@ msgstr "本地网络"
 msgid "Local workspace"
 msgstr "本地工作区"
 
+msgid "Local workspace files live on your machine. Agents send prompts and context to the model providers you configure."
+msgstr "本地工作区的文件在你的机器上。智能体会把提示词和上下文发送给你配置的模型提供商。"
+
 msgid "Local workspaces"
 msgstr "本地工作区"
 
@@ -13039,6 +13196,10 @@ msgstr "看起来不错"
 msgctxt "quick reply button"
 msgid "Looks good"
 msgstr "看起来不错"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "loop"
+msgstr "循环"
 
 msgid "Low"
 msgstr "低"
@@ -13564,6 +13725,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "适中的推理投入"
+
+msgid "Modifier keys"
+msgstr "修饰键"
 
 msgid "Monitor"
 msgstr "显示器"
@@ -14132,6 +14296,9 @@ msgstr "下一张图片"
 msgid "Next match"
 msgstr "下一个匹配"
 
+msgid "Next or previous command"
+msgstr "下一条或上一条命令"
+
 msgid "Next page"
 msgstr "下一页"
 
@@ -14177,6 +14344,10 @@ msgstr "不错，准备好就开个PR。"
 
 msgid "Nightly audit"
 msgstr "夜间审计"
+
+msgctxt "answer in a table"
+msgid "no"
+msgstr "否"
 
 msgid "No"
 msgstr "否"
@@ -14312,6 +14483,9 @@ msgstr "暂无云端工作区"
 
 msgid "No color"
 msgstr "无颜色"
+
+msgid "No command matches."
+msgstr "没有匹配的命令。"
 
 msgid "No comment body"
 msgstr "没有评论正文"
@@ -15262,6 +15436,9 @@ msgstr "一名工程师能同时维持10条以上并行工作流，且智能体�
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "一名工程师在一个工作日内维持3条以上智能体工作流。"
 
+msgid "One flag picks the machine."
+msgstr "一个参数选定机器。"
+
 msgid "One human drives at most one agent at a time."
 msgstr "一个人同时最多驱动一个智能体。"
 
@@ -15527,6 +15704,9 @@ msgstr "为当前终端打开多行提示词编辑器"
 msgid "Open a new {label} chat?"
 msgstr "打开新的 {label} 聊天？"
 
+msgid "Open a pull request in its own folder."
+msgstr "在独立的文件夹里打开拉取请求。"
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "提交一个拉取请求，将它添加到 Paradev 仓库。我们会审核并将其添加到市场。"
 
@@ -15538,6 +15718,9 @@ msgstr "打开操作菜单"
 
 msgid "Open agents in chat"
 msgstr "在聊天中打开智能体"
+
+msgid "Open an agent here. Ctrl+] leaves it running."
+msgstr "在这里打开智能体。按 Ctrl+] 离开，它会继续运行。"
 
 msgid "Open anyway"
 msgstr "仍然打开"
@@ -15867,6 +16050,9 @@ msgstr "打开终端"
 msgid "Open Terminal Script 1"
 msgstr "打开终端脚本1"
 
+msgid "Open Terminal Script 1-9"
+msgstr "打开终端脚本1-9"
+
 msgid "Open Terminal Script 2"
 msgstr "打开终端脚本2"
 
@@ -16033,6 +16219,9 @@ msgstr "选项"
 
 msgid "Options for {groupName}"
 msgstr "{groupName} 的选项"
+
+msgid "or curl"
+msgstr "或 curl"
 
 msgid "or paste .env contents in Key input"
 msgstr "或将 .env 内容粘贴到键输入框"
@@ -16436,6 +16625,9 @@ msgstr "Paradev 投资人"
 msgid "Paradev is a desktop app. Enter your email and we'll send you a download link to open on your Mac."
 msgstr "Paradev是桌面应用。留下邮箱，我们会把下载链接发给你，在Mac上打开即可。"
 
+msgid "Paradev is an open-source desktop app and CLI for Claude Code, Codex and any other agent that runs in a terminal. Give each one its own git worktree and branch on your machine, or its own sandbox in the cloud."
+msgstr "Paradev 是开源的桌面应用和 CLI，适用于 Claude Code、Codex 以及任何能在终端里运行的智能体。在你的机器上给每个智能体一个独立的 git worktree 和分支，或者在云端给它一个独立的沙箱。"
+
 msgid "Paradev is building self-improving software. It starts with giving engineers the best tools that adapt to their needs over time."
 msgstr "Paradev正在构建能自我改进的软件。第一步，是给工程师最好的工具，并让它随需求一起演进。"
 
@@ -16583,6 +16775,10 @@ msgstr "一半是记录，一半是下注。前两条已经在发生。其余的
 msgid "Partial"
 msgstr "部分开启"
 
+msgctxt "answer in a table"
+msgid "partly"
+msgstr "部分"
+
 msgid "Partner, Transpose Platform"
 msgstr "合伙人，Transpose Platform"
 
@@ -16646,6 +16842,10 @@ msgstr "暂停动画"
 msgid "Pause the nightly cleanup automation"
 msgstr "暂停每晚的清理自动化"
 
+msgctxt "answer in a table"
+msgid "paused"
+msgstr "暂停"
+
 msgid "Paused"
 msgstr "已暂停"
 
@@ -16701,6 +16901,10 @@ msgstr "峰值速度"
 
 msgid "Pending Invitations"
 msgstr "待处理邀请"
+
+msgctxt "homepage section name in a terminal status bar"
+msgid "people"
+msgstr "评价"
 
 msgid "People"
 msgstr "人员"
@@ -16792,6 +16996,9 @@ msgstr "选择磁盘上的文件夹并将其添加为项目"
 
 msgid "Pick a folder…"
 msgstr "选择文件夹…"
+
+msgid "Pick a lit key to try it."
+msgstr "选一个亮起的按键试试。"
 
 msgid "Pick a machine size"
 msgstr "选择机器规格"
@@ -17054,6 +17261,9 @@ msgstr "发表评论"
 msgid "Post reply"
 msgstr "发表回复"
 
+msgid "Posts on X. Some use our old name, Superset."
+msgstr "来自 X 的帖子。有些用的是我们的旧名 Superset。"
+
 msgid "PR"
 msgstr "PR"
 
@@ -17248,6 +17458,12 @@ msgstr "Cloudflare 首席工程师"
 
 msgid "Print"
 msgstr "打印"
+
+msgid "Print the last 50 lines on an agent's screen."
+msgstr "输出智能体屏幕上的最后 50 行。"
+
+msgid "Print the whole CLI as JSON for an agent to read."
+msgstr "以 JSON 输出整个 CLI，供智能体读取。"
 
 msgid "Priority"
 msgstr "优先级"
@@ -17456,6 +17672,9 @@ msgstr "预配失败，沙箱已被销毁。当前没有任何进程在运行，
 msgid "PRs a week"
 msgstr "PR/周"
 
+msgid "ps, tail and xargs for agents."
+msgstr "给智能体用的 ps、tail 和 xargs。"
+
 msgid "Public"
 msgstr "公开"
 
@@ -17578,6 +17797,10 @@ msgstr "已使工作区休眠"
 msgid "Put workspace to sleep?"
 msgstr "让工作区休眠？"
 
+#. Homepage headline. “for” is the shell keyword and stays “for” in every language.
+msgid "Put your coding agents in a <0>for</0> loop."
+msgstr "把智能体放进 <0>for</0> 循环。"
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "正在使工作区休眠"
@@ -17661,6 +17884,10 @@ msgstr "在当前项目中快速创建工作区"
 msgid "Quiet"
 msgstr "轻"
 
+msgctxt "state of a process"
+msgid "quit"
+msgstr "已退出"
+
 msgid "Quit"
 msgstr "退出"
 
@@ -17680,8 +17907,21 @@ msgstr "完全退出{displayName}"
 msgid "Quit Completely"
 msgstr "完全退出"
 
+msgid "Quit Paradev Completely"
+msgstr "完全退出Paradev"
+
+msgid "Quit the app. Your agents keep running."
+msgstr "退出应用，智能体继续运行。"
+
 msgid "Quit the source browser first so its logins are saved to disk. You'll be asked to allow Keychain access."
 msgstr "请先退出源浏览器，让它把登录信息写入磁盘。系统会请求你允许访问钥匙串。"
+
+msgid "Quit with ⌘Q"
+msgstr "用 ⌘Q 退出"
+
+msgctxt "column of a table: the agent has a quota meter"
+msgid "quota"
+msgstr "配额"
 
 msgid "Quote"
 msgstr "引用"
@@ -18801,6 +19041,9 @@ msgstr "重启终端守护进程？"
 msgid "Restart terminals"
 msgstr "重启终端"
 
+msgid "Restart the computer"
+msgstr "重启电脑"
+
 msgid "Restart workspace"
 msgstr "重启工作区"
 
@@ -18961,6 +19204,10 @@ msgstr "结果"
 
 msgid "Results"
 msgstr "结果"
+
+msgctxt "column of a table: the agent resumes after a restart"
+msgid "resume"
+msgstr "恢复"
 
 msgid "Resume"
 msgstr "恢复"
@@ -19253,6 +19500,9 @@ msgstr "按计划或在发生某件事时运行智能体。"
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
 
+msgid "Run an agent every night, or on a GitHub, Slack or Linear event. Needs a paid plan."
+msgstr "每晚运行一个智能体，或在 GitHub、Slack、Linear 事件发生时运行。需要付费方案。"
+
 #. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
 msgid "Run an Army of"
 msgstr "调动一支"
@@ -19359,6 +19609,10 @@ msgstr "在云端运行你的编程智能体。"
 msgid "Run."
 msgstr "运行。"
 
+msgid "running"
+msgstr "运行中"
+
+msgctxt "state of a process"
 msgid "running"
 msgstr "运行中"
 
@@ -19909,6 +20163,9 @@ msgstr "分区名称"
 msgid "Sections"
 msgstr "分区"
 
+msgid "Sections on this page"
+msgstr "本页各部分"
+
 msgid "Security"
 msgstr "安全"
 
@@ -20296,6 +20553,9 @@ msgstr "在你重新连接之前，Sentry触发器会停止触发。该集成仍
 msgid "Separator"
 msgstr "分隔线"
 
+msgid "server"
+msgstr "服务器"
+
 msgid "Server"
 msgstr "服务器"
 
@@ -20421,6 +20681,9 @@ msgstr "使用智能体设置"
 msgid "Set up your organization to get started"
 msgstr "设置你的组织即可开始"
 
+msgid "Set up your own server. Needs a paid plan."
+msgstr "设置你自己的服务器。需要付费方案。"
+
 msgid "Set up your tools"
 msgstr "设置你的工具"
 
@@ -20463,6 +20726,9 @@ msgstr "设置 → 远程访问 → “允许通过中继远程访问本设备�
 
 msgid "Settings are not available for this device"
 msgstr "此设备不支持设置"
+
+msgid "Settings shows the limits of your plan."
+msgstr "方案的限额可以在设置里查看。"
 
 msgid "Settings..."
 msgstr "设置..."
@@ -20620,6 +20886,9 @@ msgstr "显示全部"
 
 msgid "Show all {count}"
 msgstr "显示全部{count}条"
+
+msgid "Show all {total} commands"
+msgstr "显示全部 {total} 条命令"
 
 msgid "Show all changes"
 msgstr "显示所有更改"
@@ -20780,6 +21049,9 @@ msgstr "在侧边栏显示链接到移动端、云端、CLI 和自托管的按�
 msgid "Show the triggering payload"
 msgstr "显示触发负载"
 
+msgid "Show these keys"
+msgstr "显示这些按键"
+
 msgid "Show translation"
 msgstr "显示译文"
 
@@ -20800,6 +21072,9 @@ msgstr "会显示在侧边栏和任务列表中。"
 
 msgid "Shown publicly alongside your name."
 msgstr "会与你的名字一起公开显示。"
+
+msgid "Shows whether it is working, waiting for you or done."
+msgstr "显示它在工作、在等你，还是已完成。"
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -20834,6 +21109,10 @@ msgstr "侧边栏顺序"
 
 msgid "Sidebar pill shown when an app update is ready to install"
 msgstr "应用更新可安装时显示在侧边栏的胶囊提示"
+
+msgctxt "step of a server setup"
+msgid "sign in"
+msgstr "登录"
 
 msgid "Sign in"
 msgstr "登录"
@@ -21491,6 +21770,10 @@ msgstr "每日新增星标"
 msgid "Stars gained per week"
 msgstr "每周新增星标"
 
+msgctxt "step of a server setup"
+msgid "start"
+msgstr "启动"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "开始日期"
@@ -21514,6 +21797,9 @@ msgstr "从 {branch} 新建工作区"
 msgid "Start a session"
 msgstr "开始一个会话"
 
+msgid "Start a task in its own branch and folder."
+msgstr "在独立的分支和文件夹里开始一项任务。"
+
 msgid "Start again"
 msgstr "重新开始"
 
@@ -21522,6 +21808,9 @@ msgstr "自动启动智能体：由 Sentry 错误、Linear 问题、GitHub 拉�
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "在云工作区中启动代理，即使合上笔记本电脑也会继续运行。包含在所有付费套餐中。"
+
+msgid "Start agents, answer them and review their changes from an iPhone, iPad or Android phone. Needs Paradev Pro."
+msgstr "在 iPhone、iPad 或 Android 手机上启动智能体、回答它们并审查改动。需要 Paradev Pro。"
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "按计划、根据你所用工具中的事件，或通过 webhook 启动智能体。每次运行都会打开一个可供你查看的工作区。"
@@ -21672,6 +21961,10 @@ msgstr "统计"
 msgid "Stats are unavailable right now."
 msgstr "数据暂时不可用。"
 
+msgctxt "column of a table: the agent reports its status"
+msgid "status"
+msgstr "状态"
+
 msgid "Status"
 msgstr "状态"
 
@@ -21762,6 +22055,10 @@ msgstr "停止工作区运行命令"
 msgid "Stop your cloud workspaces from reaching this host?"
 msgstr "停止你的云端工作区访问此主机？"
 
+msgid "stopped"
+msgstr "已停止"
+
+msgctxt "state of a process"
 msgid "stopped"
 msgstr "已停止"
 
@@ -21982,6 +22279,9 @@ msgstr "切换到手动排序即可重新排列侧边栏"
 msgid "Switch to Tab 1"
 msgstr "切换到标签页1"
 
+msgid "Switch to Tab 1-9"
+msgstr "切换到标签页1-9"
+
 msgid "Switch to Tab 2"
 msgstr "切换到标签页2"
 
@@ -22008,6 +22308,9 @@ msgstr "切换到标签页9"
 
 msgid "Switch to Workspace 1"
 msgstr "切换到工作区1"
+
+msgid "Switch to Workspace 1-9"
+msgstr "切换到工作区1-9"
 
 msgid "Switch to Workspace 2"
 msgstr "切换到工作区2"
@@ -22313,6 +22616,9 @@ msgstr "终端"
 msgid "Terminal agent launch configuration"
 msgstr "终端智能体启动配置"
 
+msgid "Terminal agents run in a background daemon, not in the app window. When you open Paradev again, each terminal comes back with its scrollback."
+msgstr "终端智能体运行在后台守护进程里，而不是应用窗口里。再次打开 Paradev 时，每个终端都会连同滚动历史一起回来。"
+
 msgid "Terminal closed"
 msgstr "终端已关闭"
 
@@ -22321,6 +22627,9 @@ msgstr "终端命令"
 
 msgid "Terminal connection: {label}"
 msgstr "终端连接：{label}"
+
+msgid "terminal daemon"
+msgstr "终端守护进程"
 
 msgid "Terminal daemon"
 msgstr "终端守护进程"
@@ -22589,6 +22898,9 @@ msgstr "当前提示词会被所选版本替换。历史中会新增一条“已
 
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "守护进程无法将你的活动会话移交给新的二进制文件。原因："
+
+msgid "The desktop app includes the CLI. On a server, install the CLI alone."
+msgstr "桌面应用自带 CLI。在服务器上，只需安装 CLI。"
 
 msgid "The desktop app runs on macOS and Linux today."
 msgstr "桌面应用目前支持 macOS 和 Linux。"
@@ -22921,6 +23233,9 @@ msgstr "这次运行被跳过了，因为此设备没有连接到Paradev中继�
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "同一个应用在 iPad 上原生运行，支持竖屏和横屏。"
 
+msgid "The same command creates a workspace on your laptop, on your own server or in the cloud."
+msgstr "同一条命令可以在笔记本、你自己的服务器或云端创建工作区。"
+
 msgid "The scorecard"
 msgstr "评分表"
 
@@ -23048,6 +23363,9 @@ msgstr "磁盘空间不足，无法安装 {name}。请释放一些空间后重�
 
 msgid "These are linked by base branch, so each merges into the one below it. A GitHub stack merges them in one step."
 msgstr "它们通过基础分支相连，因此每一个都会合并到它下面的那一个。GitHub 堆栈可一步合并全部。"
+
+msgid "These are the default shortcuts of the desktop app. You can change or turn off any of them."
+msgstr "这些是桌面应用的默认快捷键。每一个都可以更改或关闭。"
 
 msgid "These folders still have your files, but they did not come over to the new Paradev on their own."
 msgstr "这些文件夹中仍有你的文件，但没有自动迁移到新版 Paradev。"
@@ -23186,6 +23504,9 @@ msgstr "这将关闭所选工作区及其终端。项目的文件和分支保持
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "这将关闭该工作区及其终端。项目的文件、分支和其他工作区保持不变。"
+
+msgid "This computer"
+msgstr "这台电脑"
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此配置包含此版本的 Paradev 无法显示的设置，因此无法在这里编辑。请更新 Paradev，或使用 superset environments update 修改。"
@@ -23637,6 +23958,9 @@ msgstr "未找到讨论串"
 msgid "Threads"
 msgstr "讨论串"
 
+msgid "Three agents try the same fix. Change the task and run it in a Paradev terminal."
+msgstr "三个智能体尝试同一个修复。改一下任务，在 Paradev 终端里运行。"
+
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "三个步骤 · 涉及packages/ui和apps/desktop"
 
@@ -23673,6 +23997,9 @@ msgstr "待办"
 
 msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
 msgstr "要选中账户，请按空格键或 Enter 键。使用方向键移动，按空格键或 Enter 键放下，按 Escape 键取消。"
+
+msgid "To reach this machine without the app, quit the app first, then start the host from the standalone CLI."
+msgstr "要在不开应用时访问这台机器，先退出应用，再用独立的 CLI 启动主机。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "要恢复与智能体的对话，请在其文件夹中运行："
@@ -24331,6 +24658,12 @@ msgstr "未暂存"
 msgid "Unsupported item \"{0}\""
 msgstr "不支持的项目“{0}”"
 
+msgid "until it wakes"
+msgstr "直到唤醒"
+
+msgid "until you open it again"
+msgstr "直到你重新打开"
+
 msgid "Untitled"
 msgstr "未命名"
 
@@ -24587,6 +24920,10 @@ msgstr "URL链接"
 msgid "URL-friendly identifier, unique within your organization."
 msgstr "URL友好的标识符，在你的组织内唯一。"
 
+msgctxt "column of a table: the agent has a usage history"
+msgid "usage"
+msgstr "用量"
+
 msgid "Usage"
 msgstr "用量"
 
@@ -24684,8 +25021,14 @@ msgstr "使用桌面应用开始并行运行编码智能体。"
 msgid "Use the Paradev tray menu > Host Service > Restart, then retry."
 msgstr "请使用Paradev托盘菜单 > 主机服务 > 重启，然后重试。"
 
+msgid "Use the plans and API keys you already have. An agent that is not in this list still gets its own worktree, branch and terminal."
+msgstr "使用你已有的套餐和 API 密钥。不在这个列表里的智能体也有自己的 worktree、分支和终端。"
+
 msgid "Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards."
 msgstr "使用重新设计的窗口布局：图标栏、标题栏中的标签页，以及卡片式窗格。"
+
+msgid "Use these keys"
+msgstr "使用这些按键"
 
 msgid "Use this account"
 msgstr "使用此账户"
@@ -25275,6 +25618,9 @@ msgstr "它的用途和工作方式。它在每个聊天中都遵循这些。"
 msgid "What our customers say"
 msgstr "客户怎么说"
 
+msgid "What people say about it."
+msgstr "大家怎么说。"
+
 msgid "What people say about Paradev, which was called Superset until October 2026."
 msgstr "大家对 Paradev 的评价。Paradev 在 2026 年 10 月之前名为 Superset。"
 
@@ -25437,6 +25783,9 @@ msgstr "带标签"
 
 msgid "with or without attachments"
 msgstr "有无附件均可"
+
+msgid "with Remote Access on"
+msgstr "需开启远程访问"
 
 msgid "With the Paradev mobile app, I can address production issues from anywhere."
 msgstr "有了 Paradev 手机应用，我可以随时随地处理生产环境问题。"
@@ -25707,6 +26056,10 @@ msgstr "按年"
 msgid "Yellow"
 msgstr "黄色"
 
+msgctxt "answer in a table"
+msgid "yes"
+msgstr "是"
+
 msgid "Yes"
 msgstr "是"
 
@@ -25867,6 +26220,9 @@ msgstr "Cookie 和广告效果衡量由您决定；不使用 Cookie 的匿名使
 msgid "You declined the {plugin} authorization request."
 msgstr "你拒绝了 {plugin} 的授权请求。"
 
+msgid "You do this"
+msgstr "你的操作"
+
 msgid "You don't have access to this host"
 msgstr "你没有此主机的访问权限"
 
@@ -25881,6 +26237,9 @@ msgstr "你没有移除该成员的权限"
 
 msgid "You don't own or administer an organization yet. Create one, then open this link again."
 msgstr "你还没有自己拥有或管理的组织。请先创建一个，然后再次打开此链接。"
+
+msgid "You get an ordinary git worktree on your own disk. Open it with any tool you like."
+msgstr "你会在自己的磁盘上得到一个普通的 git worktree。用任何工具打开都行。"
 
 msgid "You have unsaved environment variables. Are you sure you want to close?"
 msgstr "你有未保存的环境变量。确定要关闭吗？"
@@ -26079,6 +26438,9 @@ msgstr "你自己的账户。组织的集成让 Paradev 访问其工具；连接
 msgid "your own install"
 msgstr "你自己安装的版本"
 
+msgid "Your own server"
+msgstr "你自己的服务器"
+
 msgid "Your Paradev access"
 msgstr "你的 Paradev 访问权限"
 
@@ -26087,6 +26449,12 @@ msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续前
 
 msgid "Your Paradev session in this browser has expired. Sign in again to continue."
 msgstr "此浏览器中的 Paradev 会话已过期。请重新登录以继续。"
+
+msgid "Your phone"
+msgstr "你的手机"
+
+msgid "Your phone can reach them"
+msgstr "手机能连上它们"
 
 msgid "Your plan allows up to {limit} members. Upgrade to Team to add more."
 msgstr "你的套餐最多允许 {limit} 名成员。升级到 Team 以添加更多成员。"

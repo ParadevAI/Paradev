@@ -1,0 +1,93 @@
+:root:has(.tty) {
+	--bottom-bar: 2.75rem;
+}
+
+@media (min-width: 40rem) {
+	:root:has(.tty) {
+		--bottom-bar: 2.25rem;
+	}
+}
+
+.tty {
+	--tty-line: oklch(1 0 0 / 0.17);
+	--tty-raised: color-mix(in oklab, var(--foreground) 9%, var(--background));
+	--tty-hover: color-mix(in oklab, var(--foreground) 18%, var(--background));
+	--tty-dim: oklch(0.68 0 0);
+	--tty-sand: oklch(0.86 0.055 85);
+	--tty-green: oklch(0.8 0.13 150);
+	--tty-yellow: oklch(0.86 0.15 90);
+	--tty-red: oklch(0.73 0.15 25);
+	--tty-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC";
+
+	font-family:
+		var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas,
+		var(--tty-cjk), monospace;
+	font-variant-ligatures: none;
+}
+
+.tty:lang(ja) {
+	--tty-cjk: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP";
+	line-break: strict;
+}
+
+.tty:lang(ja) :is(h1, h2) {
+	word-break: auto-phrase;
+	text-wrap: balance;
+}
+
+.tty:lang(ko) {
+	--tty-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR";
+	word-break: keep-all;
+}
+
+.tty:lang(zh-TW) {
+	--tty-cjk: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC";
+}
+
+.tty:lang(zh) h1 {
+	word-break: keep-all;
+}
+
+.tty-row:has([data-yank]:focus-visible) {
+	background: oklch(1 0 0 / 0.08);
+	box-shadow: inset 2px 0 var(--color-brand);
+}
+
+.tty-print {
+	animation: tty-print 1ms linear both;
+	animation-delay: calc(var(--line, 0) * 16ms);
+}
+
+.tty-caret {
+	animation: tty-blink 1.1s steps(1, end) infinite;
+}
+
+.tty-spinner {
+	animation: tty-spin 1s steps(10, end) infinite;
+}
+
+@keyframes tty-print {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes tty-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@keyframes tty-spin {
+	to {
+		transform: translateY(-100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tty-print,
+	.tty-caret,
+	.tty-spinner {
+		animation: none;
+	}
+}

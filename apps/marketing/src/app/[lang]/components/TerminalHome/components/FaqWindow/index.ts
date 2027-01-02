@@ -1,0 +1,1 @@
+export { FaqWindow } from "./FaqWindow";

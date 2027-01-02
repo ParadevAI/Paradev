@@ -1,0 +1,1 @@
+export { PeopleWindow } from "./PeopleWindow";

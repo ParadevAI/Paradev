@@ -16,6 +16,9 @@ const LOGO_SRC = {
 	agy: "/app-icons/agy.svg",
 	kiro: "/app-icons/kiro.svg",
 	pi: "/app-icons/pi-white.svg",
+	amp: "/app-icons/amp.svg",
+	copilot: "/app-icons/copilot-white.svg",
+	mastracode: "/app-icons/mastracode-white.svg",
 } as const;
 
 export type AgentId = keyof typeof LOGO_SRC;

@@ -1,0 +1,1 @@
+export { TerminalHome } from "./TerminalHome";

@@ -1,0 +1,1 @@
+export { TrustedStrip } from "./TrustedStrip";
