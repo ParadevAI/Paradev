@@ -130,7 +130,8 @@ export default async function RootLayout({
 	children: React.ReactNode;
 }>) {
 	const locale = await initServerI18n();
-	const messages = await getLocaleMessages(locale);
+	const messages =
+		locale === DEFAULT_LOCALE ? undefined : await getLocaleMessages(locale);
 
 	return (
 		<html
