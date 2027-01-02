@@ -231,17 +231,24 @@ export function describeSchedule(
 	// around these values is already translated, so "every Sunday" must not
 	// render its weekday in the OS language.
 	const locale = options.locale ?? i18n.locale;
-	const freq = parts.FREQ;
 	const interval = parseIntOrNull(parts.INTERVAL) ?? 1;
 	const byHour = parseIntOrNull(parts.BYHOUR);
 	const byMinute = parseIntOrNull(parts.BYMINUTE) ?? 0;
-	const byDay = parts.BYDAY
-		? parts.BYDAY.split(",")
-				.map((d) => d.trim().toUpperCase())
-				.filter((d) => d in DAY_LONG)
+	const dayLimits = parts.BYDAY
+		? parts.BYDAY.split(",").map((d) => d.trim().toUpperCase())
 		: [];
+	const byDay = dayLimits.filter((d) => d in DAY_LONG);
 	const byMonth = parseIntOrNull(parts.BYMONTH);
 	const byMonthDay = parseIntOrNull(parts.BYMONTHDAY);
+	// "Every day, on these weekdays" is the same schedule as "every week, on these weekdays",
+	// unless the day of the month is limited too (Friday the 13th).
+	const freq =
+		parts.FREQ === "DAILY" &&
+		interval === 1 &&
+		byDay.length > 0 &&
+		!parts.BYMONTHDAY
+			? "WEEKLY"
+			: parts.FREQ;
 
 	// Anything that references sub-patterns we don't generate → Custom.
 	if (
@@ -254,6 +261,12 @@ export function describeSchedule(
 	}
 	if (parts.COUNT || parts.UNTIL) {
 		// Still describable, but prefer Custom so the bounded nature isn't hidden.
+		return custom();
+	}
+	// Ordinals like 1MO, and days that the sentence for this FREQ cannot name → Custom.
+	const maxDays =
+		freq === "WEEKLY" ? 7 : freq === "MONTHLY" && byMonthDay === null ? 1 : 0;
+	if (byDay.length < dayLimits.length || byDay.length > maxDays) {
 		return custom();
 	}
 
