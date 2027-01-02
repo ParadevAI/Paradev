@@ -2064,7 +2064,7 @@ describe("AcpAdapter", () => {
 		agent.protocolVersion = 1;
 		const link = "[@image](data:image/png;base64,AQID)";
 		agent.replayUpdates = [
-			...["Inspect this", link, link].map((text) => ({
+			...["Inspect ", "this", link, "then this", link].map((text) => ({
 				sessionUpdate: "user_message_chunk",
 				messageId: "u1",
 				content: { type: "text", text },
@@ -2095,7 +2095,14 @@ describe("AcpAdapter", () => {
 		expect(
 			itemsOf(events).filter((item) => item.kind === "user_message"),
 		).toMatchObject([
-			{ content: [{ type: "text", text: "Inspect this" }, image, image] },
+			{
+				content: [
+					{ type: "text", text: "Inspect this" },
+					image,
+					{ type: "text", text: "then this" },
+					image,
+				],
+			},
 			{ content: [image] },
 		]);
 	});

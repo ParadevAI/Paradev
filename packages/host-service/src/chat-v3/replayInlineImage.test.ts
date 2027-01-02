@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { userContentSchema } from "@superset/chat/protocol";
 import { z } from "zod";
-import { resolveAttachmentPath } from "../../trpc/router/attachments/storage";
-import { replayCodexImage } from "./replayCodexImage";
+import { resolveAttachmentPath } from "../trpc/router/attachments/storage";
+import { replayInlineImage } from "./replayInlineImage";
 
 const data =
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
@@ -17,7 +17,7 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 it("restores the same readable attachment across Codex resumes", () => {
-	const image = replayCodexImage(link, dir);
+	const image = replayInlineImage(link, 0, dir);
 	expect(userContentSchema.parse(image)).toMatchObject({
 		type: "attachment",
 		mimeType: "image/png",
@@ -27,7 +27,13 @@ it("restores the same readable attachment across Codex resumes", () => {
 	const stored = resolveAttachmentPath(id, dir);
 	if (!stored) throw new Error("Missing attachment");
 	expect(readFileSync(stored.path, "base64")).toBe(data);
-	expect(replayCodexImage(link, dir)).toEqual(image);
+	expect(replayInlineImage(link, 0, dir)).toEqual(image);
+});
+
+it("keeps repeated copies of the same image distinct within a prompt", () => {
+	expect(replayInlineImage(link, 1, dir)?.attachmentId).not.toEqual(
+		replayInlineImage(link, 2, dir)?.attachmentId,
+	);
 });
 
 it("leaves prose, other links and malformed images alone", () => {
@@ -37,7 +43,9 @@ it("leaves prose, other links and malformed images alone", () => {
 		"[@image](data:text/html;base64,AQID)",
 		"[@image](data:image/png;base64,??)",
 		"[@image](data:image/png;base64,A)",
+		"[@image](data:image/png;base64,AQID)",
+		link.replace("image/png", "image/gif"),
 	]) {
-		expect(replayCodexImage(text, dir)).toBeNull();
+		expect(replayInlineImage(text, 0, dir)).toBeNull();
 	}
 });

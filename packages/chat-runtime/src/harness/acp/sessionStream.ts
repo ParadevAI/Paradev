@@ -8,6 +8,7 @@ import type {
 	Notice,
 	ToolCall,
 	ToolContent,
+	UserContent,
 } from "@superset/chat/protocol";
 import { limitToolContent, limitToolOutput } from "../limitToolOutput";
 import type { AttachmentPart } from "../types";
@@ -56,7 +57,7 @@ type OpenText = {
 	text: string;
 	shown: string | null;
 	attachments: ItemAttachment[];
-	userAttachments?: AttachmentPart[];
+	userParts?: UserContent[];
 	turnId: string;
 	startedAtMs: number;
 	model?: string;
@@ -68,7 +69,10 @@ export type SessionStreamOptions = {
 	scopeIdsByTurn: boolean;
 	parentItemId?: string;
 	streamUserMessages: boolean;
-	replayUserAttachment?: (text: string) => AttachmentPart | null;
+	replayUserAttachment?: (
+		text: string,
+		partIndex: number,
+	) => AttachmentPart | null;
 	emitItem: (item: Item, turnId: string) => void;
 	emitTextDelta: (itemId: string, append: string) => void;
 	attachmentOf: (
@@ -253,7 +257,7 @@ export class SessionStream {
 				text: open.text,
 				shown: open.shown,
 				attachments: open.attachments,
-				userAttachments: open.userAttachments,
+				userParts: open.userParts,
 				startedAtMs: open.startedAtMs,
 				...(open.model ? { model: open.model } : {}),
 				...(open.from ? { from: open.from } : {}),
@@ -307,13 +311,20 @@ export class SessionStream {
 	}
 
 	private appendUserChunk(open: OpenText, chunk: string): void {
-		const part = this.options.replayUserAttachment?.(chunk);
+		const part = this.options.replayUserAttachment?.(
+			chunk,
+			(open.userParts?.length ?? 0) + (open.text ? 1 : 0),
+		);
 		if (!part) {
 			open.text += chunk;
 			return;
 		}
-		open.userAttachments ??= [];
-		open.userAttachments.push(part);
+		open.userParts ??= [];
+		if (open.text) {
+			open.userParts.push({ type: "text", text: open.text });
+			open.text = "";
+		}
+		open.userParts.push(part);
 	}
 
 	private openMessage(
@@ -341,7 +352,7 @@ export class SessionStream {
 			text: flushed?.text ?? "",
 			shown: flushed?.shown ?? null,
 			attachments: [...(flushed?.attachments ?? [])],
-			userAttachments: flushed?.userAttachments?.slice(),
+			userParts: flushed?.userParts?.slice(),
 			turnId,
 			startedAtMs: flushed?.startedAtMs ?? this.options.nextStartMs(),
 			...(kind === "agent_message"
@@ -398,7 +409,7 @@ export class SessionStream {
 			const content = parsed.data.content ?? [];
 			if (kind === "user_message" && this.options.replayUserAttachment) {
 				open.text = "";
-				open.userAttachments = [];
+				open.userParts = [];
 				for (const block of content) {
 					if (block.type === "text" && block.text)
 						this.appendUserChunk(open, block.text);
@@ -441,19 +452,17 @@ export class SessionStream {
 					...(model ? { model } : {}),
 				};
 			}
-			case "user_message":
+			case "user_message": {
+				const content = open.userParts?.slice() ?? [];
+				if (open.text || !content.length)
+					content.push({ type: "text", text: open.text });
 				return {
 					...base,
 					kind: "user_message",
 					...(open.from ? { from: open.from } : {}),
-					content:
-						!open.text && open.userAttachments?.length
-							? open.userAttachments
-							: [
-									{ type: "text", text: open.text },
-									...(open.userAttachments ?? []),
-								],
+					content,
 				};
+			}
 			default:
 				return { ...base, kind: "reasoning", text: open.text };
 		}

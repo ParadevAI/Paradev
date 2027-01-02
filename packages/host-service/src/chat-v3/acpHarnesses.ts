@@ -5,13 +5,14 @@ import {
 	DEFAULT_EFFORT_ID,
 	getAgentModelSupport,
 } from "@superset/shared/agent-models";
-import { replayCodexImage, withOriginalPath } from "../codex-images";
+import { withOriginalPath } from "../codex-images";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { type AcpLaunch, resolveAcpLaunch } from "./acpLaunch";
 import { storeAgentImage } from "./agentImages";
 import type { ChatAgentBridge } from "./chatAgentBridge";
+import { replayInlineImage } from "./replayInlineImage";
 
 export type AttachmentResolvers = {
 	original: ResolveAttachment;
@@ -41,11 +42,9 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
+			replayUserAttachment: replayInlineImage,
 			...(entry.binary === "codex"
-				? {
-						mapItem: withOriginalPath(options.cwd),
-						replayUserAttachment: replayCodexImage,
-					}
+				? { mapItem: withOriginalPath(options.cwd) }
 				: {}),
 			...(entry.startModeId ? { defaultModeId: entry.startModeId } : {}),
 			...(defaultModelId ? { defaultModelId } : {}),
