@@ -112,22 +112,32 @@ export function createDraftsStorage(
 ): PersistStorage<DraftsByKey> | undefined {
 	const json = createJSONStorage<DraftsByKey>(() => storage);
 	if (!json) return undefined;
+	let hasRead = false;
 	let saved: string[] | null = null;
+	const save = async (texts: string[], write: () => unknown) => {
+		saved = texts;
+		try {
+			await write();
+		} catch (error) {
+			saved = null;
+			throw error;
+		}
+	};
 	return {
 		getItem: async (name) => {
 			const value = await json.getItem(name);
+			hasRead = true;
 			saved = value ? savedTexts(value.state) : [];
 			return value;
 		},
 		setItem: (name, value) => {
 			const texts = savedTexts(value.state);
-			if (!saved || shallow(saved, texts)) return;
-			saved = texts;
-			return json.setItem(name, value);
+			if (!hasRead || (saved && shallow(saved, texts))) return;
+			return save(texts, () => json.setItem(name, value));
 		},
 		removeItem: (name) => {
-			saved = [];
-			return json.removeItem(name);
+			hasRead = true;
+			return save([], () => json.removeItem(name));
 		},
 	};
 }

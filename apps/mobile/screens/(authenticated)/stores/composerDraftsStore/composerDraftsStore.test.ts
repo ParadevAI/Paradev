@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import {
 	createDraftsStorage,
 	draftKeysFor,
+	EMPTY_DRAFT,
 	useComposerDraftsStore,
 } from "./composerDraftsStore";
 
@@ -180,5 +181,28 @@ describe("composerDraftsStore after a restart", () => {
 		store.finishUpload(KEY, "a", "file");
 		store.removeAttachment(KEY, "a");
 		expect(writes).toBe(2);
+	});
+
+	test("a write that failed is made again", async () => {
+		let diskFull = true;
+		const storage = createDraftsStorage({
+			getItem: () => null,
+			setItem: async (_name, value) => {
+				if (diskFull) throw new Error("disk full");
+				row = value;
+			},
+			removeItem: () => {},
+		});
+		const value = {
+			state: { draftsByKey: { [KEY]: { ...EMPTY_DRAFT, text: "typed" } } },
+		};
+		await storage?.getItem("drafts");
+		await expect(storage?.setItem("drafts", value)).rejects.toThrow(
+			"disk full",
+		);
+
+		diskFull = false;
+		await storage?.setItem("drafts", value);
+		expect(row).toContain("typed");
 	});
 });
