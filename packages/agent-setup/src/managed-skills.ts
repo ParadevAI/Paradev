@@ -3,6 +3,10 @@ import { copyFile, mkdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { writeFileIfChanged } from "./agent-wrappers-common";
+import {
+	envForHome,
+	resolveAmbientClaudeConfigDir,
+} from "./ambient-config-dirs";
 import { getBundledPluginDir } from "./config";
 import { readInstalledPluginSources } from "./installed-plugins";
 
@@ -66,6 +70,7 @@ interface ExtraTree {
 
 export interface ManagedSkillsOptions {
 	homeDir?: string;
+	env?: NodeJS.ProcessEnv;
 	templatesDir?: string;
 	disabledSkills?: readonly string[];
 	pluginSources?: readonly PluginSkillSource[];
@@ -458,7 +463,7 @@ async function provisionManagedSkills(
 		return;
 	}
 
-	const claudeDir = path.join(homeDir, ".claude");
+	const claudeDir = resolveAmbientClaudeConfigDir(homeDir, envForHome(options));
 	const claudeSkillsRoot = path.join(claudeDir, "skills");
 	const agentsSkillsRoot = path.join(homeDir, ".agents", "skills");
 	const sharedSkillsRoot = isSameDir(claudeSkillsRoot, agentsSkillsRoot);

@@ -24,6 +24,7 @@ import {
 import {
 	canonical,
 	envForHome,
+	resolveAmbientClaudeConfigDir,
 	resolveAmbientClaudeStatePath,
 	resolveAmbientCodexHome,
 } from "./ambient-config-dirs";
@@ -68,6 +69,7 @@ function isProtectedTarget(
 	const protectedDirs = [
 		homeDir,
 		defaultDir,
+		path.join(homeDir, ".claude"),
 		path.join(homeDir, ".config"),
 		path.join(homeDir, ".config", "claude"),
 	];
@@ -167,14 +169,17 @@ function pickClaudeState(
 
 /**
  * Brings one Claude config dir up to date with the default account. A no-op
- * for `~/.claude` itself, which is the source of every share.
+ * for the default account's own dir, which is the source of every share.
  */
 export async function provisionClaudeProfile(
 	configDir: string,
 	options: ProvisionProfileOptions = {},
 ): Promise<ProfileProvisionReport> {
 	const homeDir = options.homeDir ?? os.homedir();
-	const defaultDir = path.join(homeDir, ".claude");
+	const defaultDir = resolveAmbientClaudeConfigDir(
+		homeDir,
+		envForHome(options),
+	);
 	const target = path.resolve(configDir);
 	const surfaces: Record<string, SurfaceOutcome> = {};
 	if (isProtectedTarget(target, homeDir, defaultDir)) {
