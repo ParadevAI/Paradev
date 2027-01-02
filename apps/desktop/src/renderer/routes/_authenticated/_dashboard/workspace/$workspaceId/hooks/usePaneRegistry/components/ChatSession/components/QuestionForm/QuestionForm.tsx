@@ -74,9 +74,9 @@ export function QuestionForm({
 		const summary = questionSummary(item, form, booleanLabels);
 		return (
 			<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
-				<div className="flex min-w-0 items-center gap-2 text-muted-foreground text-sm">
-					<MessageCircleQuestion className="size-4 shrink-0" />
-					<span className="min-w-0 flex-1 truncate">
+				<div className="flex min-w-0 items-start gap-2 text-muted-foreground text-sm">
+					<MessageCircleQuestion className="mt-0.5 size-4 shrink-0" />
+					<span className="min-w-0 flex-1 wrap-break-word">
 						{summary.asked > 1 ? (
 							<Plural
 								one="Asked # question"
@@ -87,7 +87,7 @@ export function QuestionForm({
 							form.message
 						)}
 					</span>
-					<span className="shrink-0 text-xs">
+					<span className="shrink-0 text-xs leading-5">
 						{summary.outcome ? outcomeLabel(summary.outcome) : null}
 					</span>
 				</div>
