@@ -159,6 +159,9 @@ const uiColorsSchema = z.object({
 	tertiaryActive: z.string(),
 	destructive: z.string(),
 	destructiveForeground: z.string(),
+	warning: z.string().optional(),
+	warningForeground: z.string().optional(),
+	success: z.string().optional(),
 	border: z.string(),
 	input: z.string(),
 	ring: z.string(),
@@ -243,7 +246,7 @@ const themeSchema = z.object({
 /**
  * Zod schema for ThemeState
  */
-const themeStateSchema = z.object({
+export const themeStateSchema = z.object({
 	activeThemeId: z.string(),
 	customThemes: z.array(themeSchema),
 	systemLightThemeId: z.string().optional(),

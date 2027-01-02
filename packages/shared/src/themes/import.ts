@@ -27,6 +27,7 @@ const uiColorsSchema = z
 		destructiveForeground: z.string().optional(),
 		warning: z.string().optional(),
 		warningForeground: z.string().optional(),
+		success: z.string().optional(),
 		border: z.string().optional(),
 		input: z.string().optional(),
 		ring: z.string().optional(),

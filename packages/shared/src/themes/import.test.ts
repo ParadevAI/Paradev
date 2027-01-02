@@ -151,6 +151,14 @@ describe("parseThemeConfigFile", () => {
 		expect(result.issues[0]).toContain("reserved");
 	});
 
+	it("rejects a theme whose success color is not a string", () => {
+		const result = parseThemeConfigFile(
+			JSON.stringify({ name: "Bad Success", ui: { success: null } }),
+		);
+
+		expect(result.ok).toBe(false);
+	});
+
 	it("fails when no valid themes exist", () => {
 		const result = parseThemeConfigFile(JSON.stringify([{ id: "dark" }]));
 
