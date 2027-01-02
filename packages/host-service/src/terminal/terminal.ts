@@ -46,7 +46,11 @@ import type { Hono } from "hono";
 import { getSupervisor } from "../daemon/index.ts";
 import { isProcessAlive, readPtyDaemonManifest } from "../daemon/manifest.ts";
 import type { HostDb } from "../db/index.ts";
-import { terminalSessions, workspaces } from "../db/schema.ts";
+import {
+	type TerminalSessionRole,
+	terminalSessions,
+	workspaces,
+} from "../db/schema.ts";
 import type { EventBus } from "../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager.ts";
 import { getProjectIncludingDeleted } from "../projects/local-project-store.ts";
@@ -608,6 +612,7 @@ interface TerminalSession {
 	 * name while the shell retitles itself underneath.
 	 */
 	customTitle: string | null;
+	role: TerminalSessionRole | null;
 	titleScanState: TerminalTitleScanState;
 	/**
 	 * Bus for lifecycle broadcasts. Kept on the session so dispose (which
@@ -898,6 +903,7 @@ export interface TerminalSessionSummary {
 	title: string | null;
 	/** The user's name on its own — null when the session has never been named. */
 	customTitle: string | null;
+	role?: TerminalSessionRole;
 }
 
 /**
@@ -971,6 +977,7 @@ export function listTerminalSessions(
 			attached: pruneAndCountOpenSockets(session) > 0,
 			title: sessionDisplayTitle(session),
 			customTitle: session.customTitle,
+			...(session.role && { role: session.role }),
 		}));
 }
 
@@ -1031,6 +1038,7 @@ export async function listLiveTerminalSessions(
 			status: terminalSessions.status,
 			createdAt: terminalSessions.createdAt,
 			customTitle: terminalSessions.customTitle,
+			role: terminalSessions.role,
 			disposeRequestedAt: terminalSessions.disposeRequestedAt,
 		})
 		.from(terminalSessions)
@@ -1057,6 +1065,7 @@ export async function listLiveTerminalSessions(
 			// this session's output — but the name it was given is durable.
 			title: row.customTitle,
 			customTitle: row.customTitle,
+			...(row.role && { role: row.role }),
 		});
 	}
 	return merged;
@@ -3158,6 +3167,7 @@ interface CreateTerminalSessionOptions {
 	 */
 	restoredNotice?: boolean;
 	createdByRemoteUser?: boolean;
+	role?: TerminalSessionRole;
 }
 
 function resolveTerminalCwd(
@@ -3235,6 +3245,7 @@ async function createTerminalSessionUnlocked({
 	adoptOnly = false,
 	restoredNotice = false,
 	createdByRemoteUser = false,
+	role,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3510,6 +3521,7 @@ async function createTerminalSessionUnlocked({
 			originWorkspaceId: workspaceId,
 			status: "active",
 			createdAt,
+			role,
 		})
 		.onConflictDoUpdate({
 			target: terminalSessions.id,
@@ -3525,12 +3537,14 @@ async function createTerminalSessionUnlocked({
 	// Read back rather than default to null: relaunching into the same
 	// terminal id (adoption, an agent resume) must keep the name it was given,
 	// and the conflict update above deliberately leaves the column alone.
-	const customTitle =
-		db
-			.select({ customTitle: terminalSessions.customTitle })
-			.from(terminalSessions)
-			.where(eq(terminalSessions.id, terminalId))
-			.get()?.customTitle ?? null;
+	const saved = db
+		.select({
+			customTitle: terminalSessions.customTitle,
+			role: terminalSessions.role,
+		})
+		.from(terminalSessions)
+		.where(eq(terminalSessions.id, terminalId))
+		.get();
 
 	// Determine shell readiness support. Adopted sessions are already past
 	// shell startup, so treat them as immediately ready — the OSC 133;A
@@ -3595,7 +3609,8 @@ async function createTerminalSessionUnlocked({
 		shellExited: false,
 		listed,
 		title: null,
-		customTitle,
+		customTitle: saved?.customTitle ?? null,
+		role: saved?.role ?? null,
 		titleScanState: createTerminalTitleScanState(),
 		eventBus,
 		shellReadyState: shellSupportsReady

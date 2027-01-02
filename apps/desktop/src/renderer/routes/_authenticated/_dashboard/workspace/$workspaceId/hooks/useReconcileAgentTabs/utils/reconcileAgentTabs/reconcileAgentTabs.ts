@@ -26,6 +26,7 @@ type Layout = WorkspaceState<PaneViewerData>;
 export interface ListedTerminalSession {
 	terminalId: string;
 	createdAt?: number;
+	role?: string;
 }
 
 export interface AgentTabHiding {
@@ -62,6 +63,7 @@ interface PaneChange {
 interface NewTab {
 	at: number;
 	chat: boolean;
+	setup: boolean;
 	pane: CreatePaneInput<PaneViewerData>;
 }
 
@@ -296,6 +298,7 @@ function tabsToAdd(
 		newTabs.push({
 			at: conversation.updatedAt,
 			chat: true,
+			setup: false,
 			pane: {
 				kind: "chat-v3",
 				data: {
@@ -315,6 +318,7 @@ function tabsToAdd(
 		newTabs.push({
 			at: terminal.createdAt ?? 0,
 			chat: false,
+			setup: terminal.role === "setup",
 			pane: {
 				kind: "terminal",
 				data: { terminalId } satisfies TerminalPaneData,
@@ -347,18 +351,20 @@ function withNewTabs(
 		);
 	const store = createWorkspaceStore<PaneViewerData>({ initialState: layout });
 	const addedTabIds: string[] = [];
+	let oldestNonSetupTabId: string | null = null;
 	let newestChatTabId: string | null = null;
 	for (const newTab of newTabs) {
 		store.getState().addTab({ panes: [newTab.pane], focus: false });
 		const tabId = store.getState().activeTabId;
 		if (!tabId) continue;
 		addedTabIds.push(tabId);
+		if (!newTab.setup) oldestNonSetupTabId ??= tabId;
 		if (newTab.chat) newestChatTabId = tabId;
 	}
 	const selected = tabToSelect({
 		layout,
 		newestChatTabId: selectChat ? newestChatTabId : null,
-		oldestAddedTabId: addedTabIds[0] ?? null,
+		oldestAddedTabId: oldestNonSetupTabId ?? addedTabIds[0] ?? null,
 	});
 	if (selected) store.getState().setActiveTab(selected);
 	return snapshot(store.getState());

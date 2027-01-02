@@ -13,6 +13,8 @@ import {
 } from "drizzle-orm/sqlite-core";
 import type { ArchiveReason } from "../workspaces/archive-state";
 
+export type TerminalSessionRole = "setup";
+
 export const terminalSessions = sqliteTable(
 	"terminal_sessions",
 	{
@@ -30,6 +32,7 @@ export const terminalSessions = sqliteTable(
 		 * wherever a session is displayed.
 		 */
 		customTitle: text("custom_title"),
+		role: text().$type<TerminalSessionRole>(),
 		createdAt: integer("created_at")
 			.notNull()
 			.$defaultFn(() => Date.now()),

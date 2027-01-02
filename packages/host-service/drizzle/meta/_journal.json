@@ -323,6 +323,13 @@
       "when": 1798674258762,
       "tag": "0045_agents_full_access_launch_args",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 1798726359005,
+      "tag": "0046_terminal_session_role",
+      "breakpoints": true
     }
   ]
 }

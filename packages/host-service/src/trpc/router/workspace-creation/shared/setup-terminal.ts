@@ -90,6 +90,7 @@ export async function startSetupTerminalIfPresent(
 		userId: args.ctx.userId,
 		createdByRemoteUser: isRemoteUser(args.ctx.isLocalCaller),
 		initialCommand,
+		role: args.chainCommand ? undefined : "setup",
 		...(resolved.cwd && { cwd: resolved.cwd }),
 	});
 	if ("error" in result) {

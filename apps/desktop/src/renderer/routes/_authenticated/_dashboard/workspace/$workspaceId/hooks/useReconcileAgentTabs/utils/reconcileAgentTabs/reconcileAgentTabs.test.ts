@@ -93,6 +93,11 @@ const shown = (state: Layout) =>
 		}),
 	);
 
+const selectedTab = (state: Layout): Layout => ({
+	...state,
+	tabs: state.tabs.filter((tab) => tab.id === state.activeTabId),
+});
+
 describe("reconcileAgentTabs", () => {
 	it("gives every open chat and terminal a tab, oldest first", () => {
 		const result = reconcile({
@@ -399,6 +404,43 @@ describe("reconcileAgentTabs", () => {
 		expect(active && shown({ ...result.main, tabs: [active] })).toEqual([
 			"terminal:agent",
 		]);
+	});
+
+	it("opens a new workspace on the agent started after its setup script", () => {
+		const result = reconcile({
+			openedEmpty: true,
+			terminals: [
+				{ terminalId: "setup", createdAt: 1, role: "setup" },
+				{ terminalId: "agent", createdAt: 2 },
+			],
+		});
+		expect(shown(result.main)).toEqual(["terminal:setup", "terminal:agent"]);
+		expect(shown(selectedTab(result.main))).toEqual(["terminal:agent"]);
+	});
+
+	it("does not take an ordinary terminal named Workspace Setup for the setup script", () => {
+		const renamed = {
+			terminalId: "shell",
+			createdAt: 1,
+			customTitle: "Workspace Setup",
+		};
+		const result = reconcile({
+			openedEmpty: true,
+			terminals: [renamed, { terminalId: "agent", createdAt: 2 }],
+		});
+		expect(shown(selectedTab(result.main))).toEqual(["terminal:shell"]);
+	});
+
+	it("keeps focus on a setup tab that is already shown when another terminal starts", () => {
+		const setup = { terminalId: "setup", createdAt: 1, role: "setup" };
+		const opened = reconcile({ openedEmpty: true, terminals: [setup] });
+		const result = reconcile({
+			main: opened.main,
+			openedEmpty: true,
+			terminals: [setup, { terminalId: "agent", createdAt: 2 }],
+		});
+		expect(shown(result.main)).toEqual(["terminal:setup", "terminal:agent"]);
+		expect(shown(selectedTab(result.main))).toEqual(["terminal:setup"]);
 	});
 
 	it("never opens tabs in a linked area", () => {
