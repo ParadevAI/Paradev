@@ -3173,6 +3173,9 @@ msgstr "Будь-який канал"
 msgid "Any CLI agent"
 msgstr "Будь-який CLI-агент"
 
+msgid "Any comment"
+msgstr "Будь-який коментар"
+
 msgid "Any conclusion"
 msgstr "Будь-який результат"
 
@@ -4341,6 +4344,9 @@ msgstr "Купити на цю суму"
 
 msgid "Buying…"
 msgstr "Купівля…"
+
+msgid "by"
+msgstr "від"
 
 #. placeholder {0}: data.author
 msgid "by {0}"
@@ -5639,6 +5645,15 @@ msgstr "Дії з коментарем"
 msgid "Comment added"
 msgstr "Коментар додано"
 
+msgid "Comment added in"
+msgstr "Коментар додано в"
+
+msgid "Comment edited"
+msgstr "Коментар відредаговано"
+
+msgid "Comment edited in"
+msgstr "Коментар відредаговано в"
+
 msgid "Comment mentions user"
 msgstr "Коментар згадує користувача"
 
@@ -6085,6 +6100,9 @@ msgstr "Зв’язатися з нами"
 
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
+
+msgid "Contains \"{pattern}\""
+msgstr "Містить \"{pattern}\""
 
 msgid "Contains this text..."
 msgstr "Містить цей текст..."
@@ -11452,6 +11470,9 @@ msgstr "Покращ інструкції агента"
 
 msgid "Improved diff viewer"
 msgstr "Покращений переглядач diff"
+
+msgid "in"
+msgstr "у"
 
 #. placeholder {0}: intent.path
 msgid "in {0}"
@@ -25425,6 +25446,9 @@ msgstr "Зі стрілкою"
 
 msgid "With icon"
 msgstr "Зі значком"
+
+msgid "with label"
+msgstr "з міткою"
 
 msgid "With label"
 msgstr "З підписом"
