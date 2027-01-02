@@ -2980,6 +2980,9 @@ msgstr "Tất cả cập nhật"
 msgid "All workspaces"
 msgstr "Tất cả workspace"
 
+msgid "All your agents and their changes in one window."
+msgstr "Mọi agent và thay đổi của chúng trong một cửa sổ."
+
 msgid "Allow"
 msgstr "Cho phép"
 
@@ -3085,6 +3088,9 @@ msgstr "Một khóa API Anthropic."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Tự động hóa chỉ có thể dùng workspace cloud do bạn tạo"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Tự động hóa khởi chạy một agent khi có sự kiện trong GitHub, Slack, Linear hoặc Sentry, hoặc vào thời điểm bạn đặt. Mỗi lần chạy có một workspace để bạn mở và làm tiếp."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Nếu một biến trong đường dẫn bị trống, lệnh này có thể xóa nhầm thư mục."
 
@@ -3096,6 +3102,9 @@ msgstr "Không thể thay đổi repository của environment. Hãy tạo enviro
 
 msgid "An error occurred"
 msgstr "Đã xảy ra lỗi"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Một đơn vị kiểm toán độc lập đã hoàn tất kiểm toán SOC 2 Type II của chúng tôi."
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Một git worktree riêng biệt nơi agent chạy mà không đụng tới bản checkout chính của bạn."
@@ -7434,6 +7443,9 @@ msgstr "Tạo tác vụ"
 msgid "Create team"
 msgstr "Tạo nhóm"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Tạo pull request GitHub trong ứng dụng, theo dõi check và bình luận review tại đó, rồi merge. Sau khi bạn lưu trữ workspace, Paradev xóa worktree của nó."
+
 msgid "create the project"
 msgstr "tạo dự án"
 
@@ -8797,6 +8809,9 @@ msgstr "Mỗi lệnh một tab mới"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Mỗi sáng lúc 8h, xem các lần chạy CI thất bại hôm qua, chẩn đoán lỗi phổ biến nhất và mở một PR sửa lỗi."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Mỗi hàng là một agent trong workspace riêng"
+
 msgid "Each run makes its own"
 msgstr "Mỗi lần chạy tạo riêng"
 
@@ -8820,6 +8835,9 @@ msgstr "Mỗi bề mặt có kiểu chữ riêng. Thay đổi hiện ra ngay tro
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Mỗi không gian làm việc có một máy đám mây riêng và vẫn làm việc khi laptop của bạn đã gập. Theo dõi từ máy tính hoặc điện thoại."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Mỗi workspace chạy trên một máy đám mây riêng, nên agent vẫn làm việc sau khi bạn gập laptop. Hỗ trợ Claude Code, Codex và Antigravity."
 
 msgid "Early 2024"
 msgstr "Đầu 2024"
@@ -10155,6 +10173,9 @@ msgstr "Sửa lỗi trên production"
 msgid "Fix the failing tests"
 msgstr "Sửa các bài kiểm thử bị lỗi"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Sửa test đăng nhập. Test này cứ thất bại khi CI chạy chậm."
+
 msgid "Fix the typo in the page title"
 msgstr "Sửa lỗi chính tả trong tiêu đề trang"
 
@@ -10235,6 +10256,9 @@ msgstr "Các thư mục sẽ được checkout vào worktree mới, mỗi dòng 
 
 msgid "FOLLOW ON X"
 msgstr "THEO DÕI TRÊN X"
+
+msgid "Follow one task from prompt to merge."
+msgstr "Theo dõi một tác vụ từ prompt đến khi merge."
 
 msgid "FOLLOW US"
 msgstr "THEO DÕI CHÚNG TÔI"
@@ -10707,6 +10731,9 @@ msgstr "Tên người dùng GitHub..."
 
 msgid "GitHub username…"
 msgstr "Tên người dùng GitHub…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Cho agent toàn quyền truy cập, hoặc để agent hỏi trước khi hành động. Khi agent cần câu trả lời, workspace của nó được đánh dấu Cần chú ý. Trả lời trong ứng dụng, hoặc từ điện thoại nếu bạn dùng gói trả phí."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Cho Claude Code, Codex hoặc bất kỳ agent CLI nào một workspace và nhánh riêng, rồi xem lại mọi thay đổi ở một nơi."
@@ -11256,6 +11283,9 @@ msgstr "Tôi cũng rất thích việc có thể khởi tạo môi trường câ
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Tôi có thể ngồi trong quán cà phê thưởng thức cà phê trong khi công việc vẫn tiếp tục tiến triển."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Tôi đã thay khoảng chờ cố định bằng bước kiểm tra xem dashboard đã hiển thị chưa. Tôi đang chạy lại test."
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Tôi bắt đầu buổi đi bộ sáng với một ý tưởng và kết thúc với một pull request."
 
@@ -11500,6 +11530,9 @@ msgstr "Đang xem xét"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Trong ứng dụng {appName} trên máy tính, mở Cài đặt → Truy cập từ xa và bật “Cho phép truy cập từ xa vào thiết bị này qua relay”."
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "Trong workspace đầu tiên ở trên, Claude Code đang chuyển Cài đặt vào một modal. Đây là cách thay đổi đó được merge."
 
 msgid "in the last 30 days"
 msgstr "trong 30 ngày qua"
@@ -11940,6 +11973,9 @@ msgstr "URL của issue phải khớp với {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "Agent hỏi trước khi push."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Nó có thể khởi tạo workspace và agent lập trình bằng quyền truy cập của bạn, kể cả khi người khác yêu cầu nó trong nhóm."
 
@@ -11951,6 +11987,9 @@ msgstr "Không thể khôi phục."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "Sao chép cookie từ hồ sơ \"{profileName}\" của bạn vào trình duyệt trong ứng dụng. Sau đó các agent có thể thao tác trên các trang bạn đã đăng nhập."
+
+msgid "It gets its own worktree."
+msgstr "Tác vụ có worktree riêng."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Gói này đã được liên kết với một tổ chức mà bạn không phải là thành viên. Hãy nhờ chủ sở hữu mời bạn."
@@ -15533,6 +15572,9 @@ msgstr "Mở một pull request thêm plugin vào repository của Paradev. Chú
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Hãy mở một pull request để xem trạng thái review, check và bình luận."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Mở một workspace để đọc cuộc trò chuyện hoặc terminal của agent. Diff nằm trong cùng cửa sổ, kèm các nút để commit, push hoặc tạo pull request."
+
 msgid "Open actions menu"
 msgstr "Mở menu hành động"
 
@@ -15851,6 +15893,9 @@ msgstr "Mã nguồn mở"
 
 msgid "Open source (MIT)"
 msgstr "Mã nguồn mở (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Mã nguồn mở và mặc định chạy cục bộ."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Mã nguồn mở theo giấy phép MIT. Dùng bất kỳ agent nào với gói đăng ký và khóa của riêng bạn."
@@ -16388,6 +16433,9 @@ msgstr "CPU của Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU của Paradev · 5 phút gần nhất"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev tạo một Git worktree và một nhánh cho mỗi tác vụ, nên mười agent có thể chạy cùng lúc mà không ghi đè tệp của nhau. Nếu hai agent thay đổi cùng một dòng, bạn giải quyết xung đột khi merge."
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev xóa thông tin đăng nhập đã lưu. Các agent trên mọi máy và trong workspace cloud sẽ ngừng dùng nó. Bản thân tài khoản không bị ảnh hưởng."
 
@@ -16415,8 +16463,8 @@ msgstr "Paradev chuyển tiếp các cổng mà workspace từ xa mở trong lú
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev có gói miễn phí. Mã nguồn có trên GitHub theo Giấy phép MIT, nên bạn có thể xem, chỉnh sửa và tự host."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev có gói miễn phí. Mã nguồn có trên GitHub theo Giấy phép MIT, nên bạn có thể xem, chỉnh sửa và fork."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev gặp lỗi không mong muốn. Tải lại để thử lại."
@@ -16450,6 +16498,9 @@ msgstr "Paradev được thiết kế để làm việc cùng công cụ sẵn c
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev dùng giấy phép MIT, nên bạn không bao giờ bị khóa chặt. Đọc hoặc sửa mã trên GitHub."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev dùng Giấy phép MIT. Hãy đọc mã nguồn hoặc fork nó."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev là mã nguồn mở. Mọi pull request, review và bug đều công khai trên GitHub."
@@ -17698,6 +17749,9 @@ msgstr "Tài liệu Radix Tooltip"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "Đã chạy <0>bun test settings</0> · 14 đạt · 1 thất bại"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "Đã chạy <0>bun test settings</0> · 15 đạt"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Đã chạy tự động hóa"
@@ -18028,6 +18082,9 @@ msgstr "Hóa đơn gần đây"
 
 msgid "Recent prompts"
 msgstr "Prompt gần đây"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "Các workspace gần đây giờ hiển thị trên đầu. Pull request đã mở và các check đang chạy."
 
 msgid "Recently deleted"
 msgstr "Đã xóa gần đây"
@@ -18644,6 +18701,9 @@ msgstr "Yêu cầu"
 
 msgid "Request Body"
 msgstr "Thân yêu cầu"
+
+msgid "Request the report"
+msgstr "Yêu cầu báo cáo"
 
 msgid "requested changes"
 msgstr "đã yêu cầu thay đổi"
@@ -20009,6 +20069,9 @@ msgstr "Chọn một dự án để xem pull request."
 msgid "Select a pull request to preview it here."
 msgstr "Chọn một pull request để xem trước ở đây."
 
+msgid "Select a task to see its branch and diff."
+msgstr "Chọn một tác vụ để xem nhánh và diff tương ứng."
+
 msgid "Select a team"
 msgstr "Chọn một nhóm"
 
@@ -20728,6 +20791,9 @@ msgstr "Hiện tin nhắn"
 
 msgid "Show more"
 msgstr "Hiện thêm"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "Hiển thị các workspace gần đây của tôi lên đầu bảng lệnh."
 
 msgid "Show older events"
 msgstr "Hiện sự kiện cũ hơn"
@@ -21522,6 +21588,9 @@ msgstr "Tự động khởi chạy agent: từ một lỗi Sentry, một issue L
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Khởi chạy agent trong không gian làm việc đám mây, vẫn tiếp tục chạy khi bạn gập laptop. Có trong mọi gói trả phí."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Khởi chạy agent, trả lời câu hỏi của chúng, review diff và merge pull request. Chạy trên iPhone, iPad và Android."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Khởi chạy agent theo lịch, theo sự kiện trong công cụ của bạn hoặc qua webhook. Mỗi lượt chạy mở một workspace để bạn xem lại."
@@ -22809,6 +22878,9 @@ msgstr "Kết nối mạng đã thay đổi"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Tài khoản mới sẽ trở thành mặc định. Bạn vẫn có thể dùng thông tin đăng nhập trước đó."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "Ứng dụng máy tính mã nguồn mở để chạy song song Claude Code, Codex và mọi agent CLI khác, mỗi agent trong một Git worktree riêng."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace mã nguồn mở cho Claude Code, Codex và mọi agent. Trên máy của bạn hoặc trên đám mây."
@@ -25587,6 +25659,9 @@ msgstr "Worktree của workspace không khả dụng"
 msgid "Workspaces"
 msgstr "Workspace"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "Workspace trên máy tính của bạn được miễn phí. Ba tính năng này cần gói trả phí."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Các workspace khởi động từ môi trường này sẽ không còn nhận được nó."
 
@@ -25888,6 +25963,9 @@ msgstr "Bạn có biến môi trường chưa lưu. Bạn có chắc muốn đó
 msgid "You install and connect once per account."
 msgstr "Bạn cài đặt và kết nối một lần cho mỗi tài khoản."
 
+msgid "You merge the pull request."
+msgstr "Bạn merge pull request."
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Bạn cần thuộc về một tổ chức để kết nối tài khoản."
 
@@ -26108,6 +26186,9 @@ msgstr "Prompt của bạn"
 
 msgid "Your rank"
 msgstr "Thứ hạng của bạn"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Repository nằm trên máy của chính bạn, trừ khi bạn dùng workspace đám mây. Agent vẫn gửi những gì chúng đọc đến nhà cung cấp mô hình."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

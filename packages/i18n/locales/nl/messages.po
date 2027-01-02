@@ -2980,6 +2980,9 @@ msgstr "Alle updates"
 msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
+msgid "All your agents and their changes in one window."
+msgstr "Al je agents en hun wijzigingen in één venster."
+
 msgid "Allow"
 msgstr "Toestaan"
 
@@ -3085,6 +3088,9 @@ msgstr "Een Anthropic-API-sleutel."
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Een automatisering kan alleen een cloudwerkruimte gebruiken die je zelf hebt aangemaakt"
 
+msgid "An automation starts an agent when something happens in GitHub, Slack, Linear, or Sentry, or at a time you set. Each run gets a workspace that you can open and continue."
+msgstr "Een automatisering start een agent als er iets gebeurt in GitHub, Slack, Linear of Sentry, of op een tijdstip dat jij instelt. Elke run heeft een werkruimte die je kunt openen om verder te werken."
+
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Als een variabele in het pad leeg is, kan deze opdracht de verkeerde map verwijderen."
 
@@ -3096,6 +3102,9 @@ msgstr "De repository's van een omgeving kunnen niet veranderen. Maak een nieuwe
 
 msgid "An error occurred"
 msgstr "Er is een fout opgetreden"
+
+msgid "An independent auditor completed our SOC 2 Type II audit."
+msgstr "Een onafhankelijke auditor heeft onze SOC 2 Type II-audit afgerond."
 
 msgid "An isolated git worktree where an agent runs without touching your main checkout."
 msgstr "Een geïsoleerde git-worktree waarin een agent draait zonder je hoofdcheckout aan te raken."
@@ -7434,6 +7443,9 @@ msgstr "Taak aanmaken"
 msgid "Create team"
 msgstr "Team aanmaken"
 
+msgid "Create the GitHub pull request in the app, follow its checks and review comments there, and merge it. After you archive the workspace, Paradev deletes its worktree."
+msgstr "Maak de GitHub-pull request in de app, volg daar de checks en reviewopmerkingen en merge hem. Nadat je de werkruimte hebt gearchiveerd, verwijdert Paradev de worktree."
+
 msgid "create the project"
 msgstr "het project aanmaken"
 
@@ -8797,6 +8809,9 @@ msgstr "Elk in een eigen nieuw tabblad"
 msgid "Each morning at 8am, look at yesterday's failed CI runs, diagnose the most common failure, and open a fix PR."
 msgstr "Elke ochtend om 8 uur: bekijk de mislukte CI-runs van gisteren, diagnosticeer de meest voorkomende fout en open een fix-PR."
 
+msgid "Each row is one agent in its own workspace"
+msgstr "Elke rij is één agent in een eigen werkruimte"
+
 msgid "Each run makes its own"
 msgstr "Elke run maakt een eigen"
 
@@ -8820,6 +8835,9 @@ msgstr "Elk oppervlak heeft zijn eigen typografie. Wijzigingen zie je meteen in 
 
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Elke werkruimte krijgt een eigen cloudmachine en werkt door als je laptop dicht is. Kijk mee op je desktop of telefoon."
+
+msgid "Each workspace runs on its own cloud machine, so agents keep working after you close your laptop. Supports Claude Code, Codex, and Antigravity."
+msgstr "Elke werkruimte draait op een eigen cloudmachine, dus agents werken door als je je laptop dichtklapt. Ondersteunt Claude Code, Codex en Antigravity."
 
 msgid "Early 2024"
 msgstr "Begin 2024"
@@ -10155,6 +10173,9 @@ msgstr "Productiebugs oplossen"
 msgid "Fix the failing tests"
 msgstr "Mislukte tests oplossen"
 
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Repareer de inlogtest. Die mislukt steeds als de CI traag is."
+
 msgid "Fix the typo in the page title"
 msgstr "Herstel de typfout in de paginatitel"
 
@@ -10235,6 +10256,9 @@ msgstr "Mappen die in nieuwe worktrees worden uitgecheckt, één per regel, rela
 
 msgid "FOLLOW ON X"
 msgstr "VOLG ONS OP X"
+
+msgid "Follow one task from prompt to merge."
+msgstr "Volg één taak van prompt tot merge."
 
 msgid "FOLLOW US"
 msgstr "VOLG ONS"
@@ -10707,6 +10731,9 @@ msgstr "GitHub-gebruikersnaam..."
 
 msgid "GitHub username…"
 msgstr "GitHub-gebruikersnaam…"
+
+msgid "Give an agent full access, or have it ask before it acts. When it needs an answer, its workspace is marked Needs attention. Answer in the app, or from your phone on a paid plan."
+msgstr "Geef een agent volledige toegang, of laat hem vragen voordat hij iets doet. Als hij een antwoord nodig heeft, krijgt zijn werkruimte de markering ‘Vraagt aandacht’. Antwoord in de app, of met een betaald abonnement vanaf je telefoon."
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Geef Claude Code, Codex of elke CLI-agent een eigen workspace en branch, en review daarna elke wijziging op één plek."
@@ -11256,6 +11283,9 @@ msgstr "Ik vind het ook geweldig dat ik rechtstreeks vanaf mijn telefoon een lok
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Ik kan in een café zitten met mijn koffie terwijl het werk gewoon doorgaat."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "In plaats van een vaste tijd te wachten, controleert de test nu of het dashboard zichtbaar is. Ik voer de test opnieuw uit."
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Ik begin mijn ochtendwandelingen met een idee en eindig met een pull request."
 
@@ -11500,6 +11530,9 @@ msgstr "In review"
 
 msgid "In the {appName} desktop app, open Settings → Remote Access and turn on “Allow remote access to this device via relay”."
 msgstr "Open in de {appName}-desktopapp Instellingen → Externe toegang en zet “Externe toegang tot dit apparaat via de relay toestaan” aan."
+
+msgid "In the first workspace above, Claude Code is moving Settings into a modal. This is how that change gets merged."
+msgstr "In de eerste werkruimte hierboven verplaatst Claude Code Instellingen naar een modal. Zo wordt die wijziging gemerged."
 
 msgid "in the last 30 days"
 msgstr "in de afgelopen 30 dagen"
@@ -11940,6 +11973,9 @@ msgstr "Issue-URL moet overeenkomen met {repoMismatch}."
 msgid "Issue…"
 msgstr "Issue…"
 
+msgid "It asks before it pushes."
+msgstr "De agent vraagt het voordat hij pusht."
+
 msgid "It can start workspaces and coding agents with your access, also when someone else asks it in a group."
 msgstr "Hij kan met jouw toegang workspaces en codeeragents starten, ook wanneer iemand anders hem dat in een groep vraagt."
 
@@ -11951,6 +11987,9 @@ msgstr "Dit kan niet ongedaan worden gemaakt."
 
 msgid "It copies the cookies from your \"{profileName}\" profile into the in-app browser. Agents can then act on the sites you are signed in to."
 msgstr "De cookies uit je profiel \"{profileName}\" worden gekopieerd naar de browser in de app. Agents kunnen dan handelen op de sites waar je bent ingelogd."
+
+msgid "It gets its own worktree."
+msgstr "De taak krijgt een eigen worktree."
 
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Het is al gekoppeld aan een organisatie waarvan je geen lid bent. Vraag de eigenaar om je uit te nodigen."
@@ -15533,6 +15572,9 @@ msgstr "Open een pull request die hem toevoegt aan de Paradev-repository. We beo
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Open een pull request om reviewstatus, checks en opmerkingen te zien."
 
+msgid "Open a workspace to read the agent's chat or terminal. Its diff is in the same window, with buttons to commit, push, or create a pull request."
+msgstr "Open een werkruimte om de chat of terminal van de agent te lezen. De diff staat in hetzelfde venster, met knoppen om te committen, te pushen of een pull request te maken."
+
 msgid "Open actions menu"
 msgstr "Actiemenu openen"
 
@@ -15851,6 +15893,9 @@ msgstr "Open source"
 
 msgid "Open source (MIT)"
 msgstr "Open source (MIT)"
+
+msgid "Open source and local by default."
+msgstr "Open source en standaard lokaal."
 
 msgid "Open source under MIT. Use any agent on your own subscriptions and keys."
 msgstr "Open source onder MIT. Gebruik elke agent met je eigen abonnementen en sleutels."
@@ -16388,6 +16433,9 @@ msgstr "CPU van Paradev"
 msgid "Paradev CPU · last 5 min"
 msgstr "CPU van Paradev · laatste 5 min"
 
+msgid "Paradev creates a Git worktree and a branch for every task, so ten agents can run at once without overwriting each other's files. If two of them change the same lines, you resolve the conflict when you merge."
+msgstr "Paradev maakt voor elke taak een Git-worktree en een branch, dus tien agents kunnen tegelijk draaien zonder elkaars bestanden te overschrijven. Als twee van hen dezelfde regels wijzigen, los je het conflict op bij het mergen."
+
 msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
 msgstr "Paradev verwijdert de opgeslagen aanmelding. Agents op elke computer en in cloudwerkruimtes stoppen met het gebruik ervan. Het account zelf blijft ongemoeid."
 
@@ -16415,8 +16463,8 @@ msgstr "Paradev stuurt de poorten door die een externe werkruimte opent terwijl 
 msgid "Paradev GitHub App"
 msgstr "Paradev GitHub App"
 
-msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and self-host it."
-msgstr "Paradev heeft een gratis abonnement. De broncode staat op GitHub onder de MIT-licentie, dus je kunt hem inzien, aanpassen en zelf hosten."
+msgid "Paradev has a free tier. The source code is on GitHub under the MIT License, so you can inspect, modify, and fork it."
+msgstr "Paradev heeft een gratis abonnement. De broncode staat op GitHub onder de MIT-licentie, dus je kunt hem inzien, aanpassen en forken."
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev liep tegen een onverwachte fout aan. Herlaad om het opnieuw te proberen."
@@ -16450,6 +16498,9 @@ msgstr "Paradev is gemaakt om samen te werken met je bestaande tool; we onderste
 
 msgid "Paradev is MIT licensed, so you're never locked in. Read or change the code on GitHub."
 msgstr "Paradev heeft een MIT-licentie, dus je zit nooit vast. Lees of wijzig de code op GitHub."
+
+msgid "Paradev is MIT licensed. Read the code or fork it."
+msgstr "Paradev heeft een MIT-licentie. Lees de code of maak een fork."
 
 msgid "Paradev is open source. Every pull request, review and bug is public on GitHub."
 msgstr "Paradev is open source. Elke pull request, review en bug is openbaar op GitHub."
@@ -17698,6 +17749,9 @@ msgstr "Radix Tooltip-docs"
 msgid "Ran <0>bun test settings</0> · 14 passed · 1 failed"
 msgstr "<0>bun test settings</0> uitgevoerd · 14 geslaagd · 1 mislukt"
 
+msgid "Ran <0>bun test settings</0> · 15 passed"
+msgstr "<0>bun test settings</0> uitgevoerd · 15 geslaagd"
+
 msgctxt "Paradev tool"
 msgid "Ran automation"
 msgstr "Automatisering uitgevoerd"
@@ -18028,6 +18082,9 @@ msgstr "Recente facturen"
 
 msgid "Recent prompts"
 msgstr "Recente prompts"
+
+msgid "Recent workspaces now come first. The pull request is open and its checks are running."
+msgstr "Recente werkruimtes staan nu bovenaan. De pull request staat open en de checks lopen."
 
 msgid "Recently deleted"
 msgstr "Onlangs verwijderd"
@@ -18644,6 +18701,9 @@ msgstr "Aanvragen"
 
 msgid "Request Body"
 msgstr "Request body"
+
+msgid "Request the report"
+msgstr "Vraag het rapport aan"
 
 msgid "requested changes"
 msgstr "heeft wijzigingen aangevraagd"
@@ -20009,6 +20069,9 @@ msgstr "Kies een project om pull requests te zien."
 msgid "Select a pull request to preview it here."
 msgstr "Kies een pull request om hem hier te bekijken."
 
+msgid "Select a task to see its branch and diff."
+msgstr "Selecteer een taak om de bijbehorende branch en diff te zien."
+
 msgid "Select a team"
 msgstr "Kies een team"
 
@@ -20728,6 +20791,9 @@ msgstr "Berichten tonen"
 
 msgid "Show more"
 msgstr "Meer tonen"
+
+msgid "Show my recent workspaces first in the command palette."
+msgstr "Toon mijn recente werkruimtes bovenaan in het opdrachtenpalet."
 
 msgid "Show older events"
 msgstr "Oudere gebeurtenissen tonen"
@@ -21522,6 +21588,9 @@ msgstr "Start agents automatisch: vanuit een Sentry-fout, een Linear-issue, een 
 
 msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in every paid plan."
 msgstr "Start agents in cloudwerkruimtes die blijven draaien als je laptop dicht is. Inbegrepen bij elk betaald abonnement."
+
+msgid "Start agents, answer their questions, review diffs, and merge pull requests. Runs on iPhone, iPad, and Android."
+msgstr "Start agents, beantwoord hun vragen, review diffs en merge pull requests. Werkt op iPhone, iPad en Android."
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Start een agent volgens schema, bij een gebeurtenis in je tools of via een webhook. Elke run opent een werkruimte die je kunt bekijken."
@@ -22809,6 +22878,9 @@ msgstr "De netwerkverbinding is gewijzigd"
 
 msgid "The new account becomes the default. Your previous sign-in stays available."
 msgstr "Het nieuwe account wordt het standaardaccount. Je vorige aanmelding blijft beschikbaar."
+
+msgid "The open-source desktop app for running Claude Code, Codex, and any other CLI agent in parallel, each in its own Git worktree."
+msgstr "De open-source desktopapp om Claude Code, Codex en elke andere CLI-agent parallel te draaien, elk in een eigen Git-worktree."
 
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "De open-source werkruimte voor Claude Code, Codex en elke andere agent. Lokaal of in de cloud."
@@ -25587,6 +25659,9 @@ msgstr "Worktree van werkruimte niet beschikbaar"
 msgid "Workspaces"
 msgstr "Werkruimtes"
 
+msgid "Workspaces on your own computer are free. These three need a paid plan."
+msgstr "Werkruimtes op je eigen computer zijn gratis. Voor deze drie functies heb je een betaald abonnement nodig."
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces die vanuit deze omgeving starten, ontvangen deze niet meer."
 
@@ -25888,6 +25963,9 @@ msgstr "Je hebt niet-opgeslagen omgevingsvariabelen. Weet je zeker dat je wilt s
 msgid "You install and connect once per account."
 msgstr "Je installeert en verbindt één keer per account."
 
+msgid "You merge the pull request."
+msgstr "Je merget de pull request."
+
 msgid "You need to be part of an organization to connect accounts."
 msgstr "Je moet deel uitmaken van een organisatie om accounts te verbinden."
 
@@ -26108,6 +26186,9 @@ msgstr "Je prompt"
 
 msgid "Your rank"
 msgstr "Je positie"
+
+msgid "Your repositories stay on your own machines unless you use a cloud workspace. Agents still send what they read to their model provider."
+msgstr "Je repository's blijven op je eigen machines, tenzij je een cloudwerkruimte gebruikt. Agents sturen wat ze lezen nog steeds naar hun modelprovider."
 
 #. placeholder {0}: String(gaps.length)
 msgid "Your rung is a weighted score across the {0} objectives measured for you, so a strong one offsets a weak one. Measured over the trailing 30 days."

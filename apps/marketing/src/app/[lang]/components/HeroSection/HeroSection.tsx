@@ -1,148 +1,86 @@
-"use client";
-
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
-import { useEffect, useState } from "react";
-import { FaApple, FaGithub, FaGooglePlay } from "react-icons/fa";
-import { EdgeGlare } from "@/app/[lang]/components/EdgeGlare";
+import Image from "next/image";
 import { LocaleLink } from "@/app/[lang]/components/LocaleLink";
-import { track } from "@/lib/analytics";
-import { DownloadButton } from "../DownloadButton";
-import { WaitlistModal } from "../WaitlistModal";
-import { ProductDemo } from "./components/ProductDemo";
-import { RiseHeadline } from "./components/RiseHeadline";
+import { AgentTracks } from "./components/AgentTracks";
+import { HeroActions } from "./components/HeroActions";
+import { HeroHeadline } from "./components/HeroHeadline";
+import { LogoRow } from "./components/LogoRow";
 
-export function HeroSection() {
-	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
-	const [deviceStore, setDeviceStore] = useState<
-		"app_store" | "google_play" | null
-	>(null);
+interface HeroSectionProps {
+	sunset?: boolean;
+}
 
-	useEffect(() => {
-		const isIOS =
-			/iphone|ipad|ipod/i.test(navigator.userAgent) ||
-			(/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-		if (isIOS) setDeviceStore("app_store");
-		else if (/android/i.test(navigator.userAgent))
-			setDeviceStore("google_play");
-	}, []);
-	const { t, i18n } = useLingui();
+export function HeroSection({ sunset }: HeroSectionProps) {
+	const { t } = useLingui();
 
 	return (
-		<div>
-			<div className="relative flex flex-col items-center pt-24 sm:pt-32 lg:pt-40 pb-16 sm:pb-24 overflow-hidden">
-				<div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
-					<div className="flex flex-col items-center text-center">
-						<LocaleLink
-							href={
-								i18n.locale === "en"
-									? "/blog/superset-is-now-paradev"
-									: `/${i18n.locale}/blog/superset-is-now-paradev`
-							}
-							className="group relative mb-6 sm:mb-8 inline-flex max-w-full items-center gap-2 border border-border/80 bg-foreground/[0.025] px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground"
+		<section className={sunset ? "relative isolate overflow-hidden" : ""}>
+			{sunset && (
+				<div className="absolute inset-x-0 bottom-0 -z-10 h-[75vw] max-h-full sm:h-[52vw] md:h-[clamp(27rem,41.67vw,40rem)] md:[mask-image:linear-gradient(to_right,transparent_10%,black_60%)]">
+					<Image
+						src="/hero/lookout.webp"
+						alt=""
+						fill
+						preload
+						unoptimized
+						className="object-cover object-[87%_bottom] [image-rendering:pixelated] md:object-[65%_center] md:[mask-image:linear-gradient(transparent,black_14%,black_92%,transparent)]"
+					/>
+				</div>
+			)}
+			<div
+				className={`mx-auto max-w-7xl px-6 pt-8 sm:px-8 sm:pt-14 ${sunset ? "pb-[62vw] sm:pb-[40vw] md:pb-24" : ""}`}
+			>
+				<LocaleLink
+					href="/blog/superset-is-now-paradev"
+					className="group font-mono text-muted-foreground text-xs transition-colors hover:text-foreground"
+				>
+					<Trans>Superset is now Paradev. Also, we raised an $11.5M seed</Trans>{" "}
+					<span
+						aria-hidden="true"
+						className="inline-block transition-transform group-hover:translate-x-0.5"
+					>
+						→
+					</span>
+				</LocaleLink>
+
+				<div
+					className={`mt-6 grid gap-x-12 gap-y-6 sm:mt-8 ${sunset ? "md:max-w-[36rem]" : "lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-end"}`}
+				>
+					<HeroHeadline
+						lines={[
+							t({
+								message: "Run an Army of",
+								comment:
+									"Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.",
+							}),
+							t({
+								message: "Coding Agents",
+								comment:
+									"Homepage headline, line 2 of 2, after “Run an Army of”.",
+							}),
+						]}
+					/>
+					<div className="space-y-6">
+						<p
+							id="hero-subheadline"
+							className="text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg"
 						>
-							<span>
-								<Trans>
-									Superset is now Paradev. Also, we raised an $11.5M seed
-								</Trans>
-							</span>
-							<span
-								aria-hidden="true"
-								className="shrink-0 text-muted-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
-							>
-								→
-							</span>
-							<EdgeGlare className="-inset-px rounded-[inherit]" />
-						</LocaleLink>
-						<div className="space-y-4 sm:space-y-6">
-							<h1 className="text-[min(2.25rem,8.6vw)] sm:text-5xl md:text-6xl lg:text-7xl font-light tracking-tight leading-[1.1] [word-spacing:0.15em] whitespace-pre-line text-foreground relative max-w-6xl mx-auto">
-								<RiseHeadline
-									lead={t({
-										message: "Run an Army of",
-										comment:
-											"Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.",
-									})}
-									emphasis={t({
-										message: "Coding Agents",
-										comment:
-											"Homepage headline, line 2 of 2, after “Run an Army of”.",
-									})}
-								/>
-							</h1>
-							<p
-								id="hero-subheadline"
-								className="text-base sm:text-xl text-muted-foreground max-w-4xl mx-auto"
-							>
-								<Trans>
-									The open-source workspace for Claude Code, Codex, and any
-									agent. Locally or in the cloud.
-								</Trans>
-							</p>
-						</div>
-
-						<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mt-6 sm:mt-8">
-							<DownloadButton
-								source="hero"
-								onJoinWaitlist={() => setIsWaitlistOpen(true)}
-							/>
-							<LocaleLink
-								href={
-									deviceStore === "app_store"
-										? COMPANY.APP_STORE_URL
-										: deviceStore === "google_play"
-											? COMPANY.PLAY_STORE_URL
-											: i18n.locale === "en"
-												? "/mobile"
-												: `/${i18n.locale}/mobile`
-								}
-								onClick={() =>
-									deviceStore
-										? track("mobile_store_clicked", {
-												store: deviceStore,
-												source: "hero",
-											})
-										: track("mobile_page_clicked", { source: "hero" })
-								}
-								aria-label={t({
-									message: "Paradev for iPhone, iPad, and Android",
-								})}
-								className="flex size-11 shrink-0 items-center justify-center border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:size-12"
-							>
-								{deviceStore === "google_play" ? (
-									<FaGooglePlay aria-hidden="true" className="size-4" />
-								) : (
-									<FaApple aria-hidden="true" className="size-5" />
-								)}
-							</LocaleLink>
-							<button
-								type="button"
-								className="flex size-11 shrink-0 items-center justify-center border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:size-12"
-								onClick={() => {
-									track("github_clicked", { source: "hero" });
-									window.open(
-										COMPANY.GITHUB_URL,
-										"_blank",
-										"noopener,noreferrer",
-									);
-								}}
-								aria-label={t({
-									message: "View on GitHub",
-								})}
-							>
-								<FaGithub aria-hidden="true" className="size-5" />
-							</button>
-						</div>
-					</div>
-
-					<div className="relative w-full mt-20 sm:mt-32 lg:mt-40">
-						<ProductDemo />
+							<Trans>
+								The open-source desktop app for running Claude Code, Codex, and
+								any other CLI agent in parallel, each in its own Git worktree.
+							</Trans>
+						</p>
+						<HeroActions />
 					</div>
 				</div>
+
+				<div
+					className={`mt-8 mb-6 sm:mt-10 sm:mb-8 ${sunset ? "md:max-w-[26rem] lg:max-w-[36rem]" : ""}`}
+				>
+					<LogoRow />
+				</div>
 			</div>
-			<WaitlistModal
-				isOpen={isWaitlistOpen}
-				onClose={() => setIsWaitlistOpen(false)}
-			/>
-		</div>
+			{!sunset && <AgentTracks />}
+		</section>
 	);
 }
