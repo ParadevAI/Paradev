@@ -6,6 +6,7 @@ import type {
 import type { ZodRawShape, z } from "zod";
 import { isMcpUnauthorized, type McpContext } from "./auth";
 import { getMcpContextFromExtra, type McpRequestExtra } from "./context-utils";
+import { toolResult } from "./tool-result";
 
 /**
  * A tool's input may be declared either as a raw shape — the common case, one
@@ -99,21 +100,6 @@ function errorResult(message: string): CallToolResult {
 	};
 }
 
-function successResult(data: unknown): CallToolResult {
-	return {
-		structuredContent:
-			data && typeof data === "object" && !Array.isArray(data)
-				? (data as Record<string, unknown>)
-				: { result: data },
-		content: [
-			{
-				type: "text" as const,
-				text: JSON.stringify(data, null, 2),
-			},
-		],
-	};
-}
-
 function describeError(error: unknown): string {
 	if (error instanceof Error) {
 		return error.message;
@@ -165,7 +151,7 @@ export function defineTool<Input extends ToolInput, Output extends ZodRawShape>(
 					success: true,
 					result,
 				});
-				return successResult(result);
+				return toolResult(result);
 			} catch (e) {
 				const errorMessage = describeError(e);
 				emitToolCall(server, {
