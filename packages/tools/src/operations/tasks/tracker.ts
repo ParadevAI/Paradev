@@ -6,8 +6,12 @@ import { ToolError } from "../../errors";
 
 export type TaskTracker = "superset" | "linear";
 
+/** Saved prompts and scripts still pass the old name, `superset`. */
 export const trackerInput = z
-	.enum(["superset", "linear"])
+	.preprocess(
+		(tracker) => (tracker === "superset" ? "paradev" : tracker),
+		z.enum(["paradev", "linear"]),
+	)
 	.nullish()
 	.describe(
 		"Work on Paradev tasks or Linear issues. Omit to use the organization's task tracker setting. A call reaches one tracker only.",
@@ -35,9 +39,9 @@ export type LinearIssueDetail = RouterOutputs["integration"]["linear"]["issue"];
 
 export async function resolveTracker(
 	api: ApiClient,
-	requested: TaskTracker | null | undefined,
+	requested: string | null | undefined,
 ): Promise<TaskTracker> {
-	if (requested) return requested;
+	if (requested) return requested === "linear" ? "linear" : "superset";
 	const organization = await api.organization.getActive.query();
 	return organization?.taskTracker ?? "superset";
 }
@@ -49,7 +53,7 @@ export type ResolvedTask =
 export async function resolveTask(
 	api: ApiClient,
 	idOrSlug: string,
-	requested: TaskTracker | null | undefined,
+	requested: string | null | undefined,
 ): Promise<ResolvedTask> {
 	if ((await resolveTracker(api, requested)) === "linear") {
 		return { tracker: "linear", issueId: idOrSlug };
@@ -66,7 +70,7 @@ export function rejectUnsupported(fields: Record<string, unknown>) {
 	if (passed.length > 0) {
 		throw new ToolError(
 			`Not supported for Linear issues: ${passed.join(", ")}`,
-			'Pass tracker "superset" to work on Paradev tasks',
+			'Pass tracker "paradev" to work on Paradev tasks',
 		);
 	}
 }

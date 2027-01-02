@@ -4098,7 +4098,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": []
@@ -4111,7 +4111,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": [
@@ -4130,7 +4130,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": [
@@ -4239,7 +4239,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": []
@@ -4263,7 +4263,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": []
@@ -4332,7 +4332,7 @@
 					"aliases": [],
 					"type": "string",
 					"required": false,
-					"enum": ["superset", "linear"]
+					"enum": ["paradev", "linear", "superset"]
 				}
 			],
 			"args": [

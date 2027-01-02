@@ -18,7 +18,7 @@ export const tasksGet = defineOperation({
 			.string()
 			.min(1)
 			.describe(
-				"Task UUID or slug (e.g. SUPER-172), or a Linear identifier (e.g. ENG-123).",
+				"Task UUID or slug (e.g. TASK-172), or a Linear identifier (e.g. ENG-123).",
 			),
 		tracker: trackerInput,
 	}),

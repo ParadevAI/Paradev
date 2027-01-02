@@ -12,7 +12,7 @@ export interface McpServerOptions {
 
 export function createMcpServer(options?: McpServerOptions): McpServer {
 	const server = new McpServer(
-		{ name: "superset", version: packageJson.version },
+		{ name: "superset", title: "Paradev", version: packageJson.version },
 		{
 			capabilities: { tools: {}, resources: {} },
 			instructions:

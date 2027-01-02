@@ -2814,7 +2814,7 @@ version history.
 	]}
 	output="{ pageId, keys: Array<{ key, scope, records, updatedAt }> } | { pageId, key, scope, records: Array<{ userId, name, image, value, updatedAt }> } | { ok: true }"
 >
-Read or write what viewers stored with `window.superset.storage` on a page.
+Read or write what viewers stored with `window.paradev.storage` on a page.
 Without `--key`, lists each key with its record count (KEY, SCOPE, RECORDS, UPDATED).
 With `--key`, lists each person's value for that key (NAME, VALUE, UPDATED).
 `--set` and `--remove` return `{ ok: true }`.
@@ -3325,12 +3325,12 @@ organization tracks tasks in Linear (an owner's setting), these commands work on
 its Linear issues through your own Linear connection; otherwise on Paradev
 tasks. A command works on one tracker only: in an organization that tracks in
 Linear, Paradev tasks are not listed or resolved, and the reverse. Pass
-`--tracker superset|linear` to reach the other one for a single command.
+`--tracker paradev|linear` to reach the other one for a single command.
 
 <Command
 	name="paradev tasks list"
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 		{ flag: "--team <key>", description: "Filter by team key or name." },
 		{ flag: "--status <id>", description: "Filter by status ID. For Linear: all | active | backlog | unstarted | started | completed | canceled (default active)." },
 		{ flag: "--priority <urgent|high|medium|low|none>", description: "Filter by priority." },
@@ -3364,7 +3364,7 @@ paradev t list -s "auth" --json
 		{ name: "idOrSlug", required: true, description: "Task ID or slug, or a Linear identifier (ENG-123)." },
 	]}
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 	]}
 	output="Task"
 >
@@ -3379,7 +3379,7 @@ paradev tasks get fix-login-bug
 <Command
 	name="paradev tasks create"
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 		{ flag: "--team <key>", description: "Team key or name. Paradev tasks go to the default team without it; Linear needs it when the workspace has several teams." },
 		{ flag: "--title <title>", required: true, description: "Task title. Keep it short and imperative, about 4-5 words." },
 		{ flag: "--description <text>", description: "Task description." },
@@ -3405,7 +3405,7 @@ paradev tasks create --title "Audit auth flow" --priority high
 		{ name: "idOrSlug", required: true, description: "Task ID or slug, or a Linear identifier (ENG-123)." },
 	]}
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 		{ flag: "--title <title>", description: "New title." },
 		{ flag: "--description <text>", description: "New description." },
 		{ flag: "--priority <urgent|high|medium|low|none>", description: "New priority." },
@@ -3431,7 +3431,7 @@ paradev tasks update fix-login-bug --priority urgent
 		{ name: "idOrSlug", required: true, variadic: true, description: "Task IDs or slugs to delete." },
 	]}
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 	]}
 	output={`{ deleted: string[]; failed: string[] }`}
 >
@@ -3451,7 +3451,7 @@ paradev tasks delete tsk_a tsk_b
   position: number;
 }>`}
 	options={[
-		{ flag: "--tracker <superset|linear>", description: "Override the organization's task tracker." },
+		{ flag: "--tracker <paradev|linear>", description: "Override the organization's task tracker." },
 		{ flag: "--team <key>", description: "Linear team key (Linear only)." },
 	]}
 	humanColumns={["TEAM", "NAME", "TYPE", "POS", "ID"]}

@@ -133,7 +133,7 @@ paradev pages duplicate <page-id-or-slug> --title "Design, second take"
 
 ## Read What Viewers Stored
 
-A page can keep values under each key with `window.superset.storage`. Each call takes an optional `{ scope }`:
+A page can keep values under each key with `window.paradev.storage`. Pages that use the older name, `window.superset`, keep working. Each call takes an optional `{ scope }`:
 
 | Scope | What it holds |
 |-------|---------------|
@@ -144,7 +144,7 @@ A page can keep values under each key with `window.superset.storage`. Each call 
 To find keys, `list` returns the keys in one scope that start with a prefix, sorted by key:
 
 ```js
-const keys = await window.superset.storage.list("pipeline:", { scope: "shared" });
+const keys = await window.paradev.storage.list("pipeline:", { scope: "shared" });
 // [{ key: "pipeline:1", records: 1, updatedAt: "2026-10-12T09:30:00.000Z" }]
 ```
 
@@ -171,7 +171,7 @@ On `org` and `everyone` pages, only signed-in members of the page's organization
 A page can call a plugin tool, such as a database query or a web search, and show the result. The call runs as the viewer, through their own connected account. Paradev makes the call, not the page.
 
 ```js
-const tools = window.superset?.tools;
+const tools = window.paradev?.tools;
 if (await tools?.ready) {
   const result = await tools.call("neon", "run_sql", {
     sql: "select count(*) from organizations",

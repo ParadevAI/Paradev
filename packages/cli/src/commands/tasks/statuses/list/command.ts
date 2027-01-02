@@ -31,10 +31,7 @@ export default command({
 		const { data } = await runOperation(
 			tasksStatusesList,
 			{
-				tracker:
-					options.tracker === "superset" || options.tracker === "linear"
-						? options.tracker
-						: undefined,
+				tracker: options.tracker,
 				team: options.team ?? undefined,
 			},
 			createCliToolContext(ctx, { host: undefined, local: undefined }),
