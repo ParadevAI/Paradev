@@ -366,6 +366,43 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(shared).toContain(MANAGED_SKILL_MARKER);
 	});
 
+	it("copies binary skill files into the Claude plugin byte for byte", async () => {
+		const bundledIcon = Buffer.from([
+			0x89, 0x50, 0x4e, 0x47, 0xff, 0xfe, 0x00, 0x80, 0xc3,
+		]);
+		mkdirSync(path.join(BUNDLED_PLUGIN, "assets"), { recursive: true });
+		writeFileSync(path.join(BUNDLED_PLUGIN, "assets", "icon.png"), bundledIcon);
+
+		const acme = seedMarketplacePlugin("acme", ["report"]);
+		const template = Buffer.from([
+			0x50, 0x4b, 0x03, 0x04, 0xff, 0xfe, 0x00, 0x80, 0xc3, 0x28,
+		]);
+		const assets = path.join(acme.dir, "skills", "report", "assets");
+		mkdirSync(assets, { recursive: true });
+		writeFileSync(path.join(assets, "template.xlsx"), template);
+		await run(undefined, [acme]);
+
+		expect(readFileSync(path.join(claudePlugin, "assets", "icon.png"))).toEqual(
+			bundledIcon,
+		);
+		expect(
+			readFileSync(
+				path.join(
+					claudePlugin,
+					"skills",
+					"acme-report",
+					"assets",
+					"template.xlsx",
+				),
+			),
+		).toEqual(template);
+		expect(
+			readFileSync(
+				path.join(agentsSkills, "acme-report", "assets", "template.xlsx"),
+			),
+		).toEqual(template);
+	});
+
 	it("an overlapping older run does not reap what a newer one wrote", async () => {
 		const github = seedMarketplacePlugin("github", ["issue-triage"]);
 		const older = run(undefined, []);

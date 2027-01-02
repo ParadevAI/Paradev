@@ -56,18 +56,23 @@ function inaccessibleLinkError(
  */
 export function writeFileIfChanged(
 	filePath: string,
-	content: string,
+	content: string | Uint8Array,
 	mode: number,
 ): boolean {
 	const target = resolveWriteTarget(filePath);
 
-	let existing: string | null;
+	let unchanged = false;
 	try {
-		existing = fs.existsSync(target) ? fs.readFileSync(target, "utf-8") : null;
+		if (fs.existsSync(target)) {
+			unchanged =
+				typeof content === "string"
+					? fs.readFileSync(target, "utf-8") === content
+					: Buffer.compare(fs.readFileSync(target), content) === 0;
+		}
 	} catch (error) {
 		throw inaccessibleLinkError(filePath, target, error);
 	}
-	if (existing === content) {
+	if (unchanged) {
 		try {
 			fs.chmodSync(target, mode);
 		} catch {
