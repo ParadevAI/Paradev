@@ -125,12 +125,13 @@ export const tasksList = defineOperation({
 			}
 			return ctx.api.task.list.query({ ...filters, team });
 		}
-		if (filters.offset + filters.limit > MAX_LINEAR_ISSUES) {
+		if (filters.offset >= MAX_LINEAR_ISSUES) {
 			throw new ToolError(
-				`offset + limit can reach at most ${MAX_LINEAR_ISSUES} Linear issues`,
+				`Only the first ${MAX_LINEAR_ISSUES} Linear issues can be listed`,
 				"Narrow the search instead",
 			);
 		}
+		const end = Math.min(filters.offset + filters.limit, MAX_LINEAR_ISSUES);
 
 		rejectUnsupported({
 			statusId: filters.statusId,
@@ -157,9 +158,7 @@ export const tasksList = defineOperation({
 				: null;
 		// A local sort is only right over every match, so a sorted search reads them all.
 		const sortsLocally = sort !== null && Boolean(filters.search?.trim());
-		const wanted = sortsLocally
-			? MAX_LINEAR_ISSUES
-			: filters.offset + filters.limit;
+		const wanted = sortsLocally ? MAX_LINEAR_ISSUES : end;
 		const issues: LinearIssue[] = [];
 		let cursor: string | null = null;
 		do {
@@ -189,7 +188,7 @@ export const tasksList = defineOperation({
 		const sorted = sortsLocally
 			? sortLinearIssues(issues, sort.by, sort.order)
 			: issues;
-		return sorted.slice(filters.offset, filters.offset + filters.limit);
+		return sorted.slice(filters.offset, end);
 	},
 });
 

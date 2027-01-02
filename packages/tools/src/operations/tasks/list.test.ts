@@ -167,6 +167,18 @@ describe("tasks_list", () => {
 		}
 	});
 
+	test("returns what is left when a page reaches past the last Linear issue it can list", async () => {
+		const issues = Array.from({ length: 600 }, (_, index) =>
+			issue(`ENG-${index}`, {}),
+		);
+		const { identifiers } = await listLinear(issues, { offset: 470 }, 50);
+		expect(identifiers).toHaveLength(30);
+		expect(identifiers.at(-1)).toBe("ENG-499");
+		await expect(listLinear(issues, { offset: 500 }, 50)).rejects.toThrow(
+			"Only the first 500 Linear issues can be listed",
+		);
+	});
+
 	test("keeps Linear's order when it sorted the issues", async () => {
 		const issues = [
 			issue("A", { priority: "low" }),
