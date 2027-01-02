@@ -1,0 +1,48 @@
+.chapter {
+	--rail: 18px;
+}
+
+@media (min-width: 40rem) {
+	.chapter {
+		--rail: 22px;
+	}
+}
+
+.chapter::before,
+.chapter::after {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 var(--rail);
+	width: 1px;
+	background: #ff86425c;
+}
+
+.chapter::after {
+	background: #ff8642;
+	transform-origin: top;
+	z-index: -1;
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.chapter {
+			view-timeline: --chapter;
+			isolation: isolate;
+		}
+
+		.chapter::after {
+			animation: trace linear both;
+			animation-timeline: --chapter;
+			animation-range: cover 25% cover 75%;
+		}
+	}
+}
+
+@keyframes trace {
+	from {
+		transform: scaleY(0);
+	}
+	to {
+		transform: scaleY(1);
+	}
+}

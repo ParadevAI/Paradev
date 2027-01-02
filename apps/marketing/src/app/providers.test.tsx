@@ -65,7 +65,7 @@ describe("server-resolved client translations", () => {
 
 test("marketing providers render without a client-injected theme script", () => {
 	const html = renderToStaticMarkup(
-		<Providers locale="en" messages={{}}>
+		<Providers locale="en">
 			<div>Profile content</div>
 		</Providers>,
 	);

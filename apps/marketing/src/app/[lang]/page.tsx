@@ -1,6 +1,5 @@
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
@@ -8,29 +7,11 @@ import {
 	HomeWebPageJsonLd,
 	ServiceJsonLd,
 } from "@/components/JsonLd";
-import { FAQ_ITEMS } from "./components/FAQSection";
+import { FAQ_ITEMS, FAQSection } from "./components/FAQSection";
 import { HeroSection } from "./components/HeroSection";
+import { HowItWorksSection } from "./components/HowItWorksSection";
+import { SecuritySection } from "./components/SecuritySection";
 import { WebMcpTools } from "./components/WebMcpTools";
-
-// Lazy load below-fold sections to reduce initial JS bundle (~304 KiB unused JS)
-const TrustedBySection = dynamic(() =>
-	import("./components/TrustedBySection").then((mod) => mod.TrustedBySection),
-);
-const MobileSection = dynamic(() =>
-	import("./components/MobileSection").then((mod) => mod.MobileSection),
-);
-const FeaturesSection = dynamic(() =>
-	import("./components/FeaturesSection").then((mod) => mod.FeaturesSection),
-);
-const WallOfLoveSection = dynamic(() =>
-	import("./components/WallOfLoveSection").then((mod) => mod.WallOfLoveSection),
-);
-const SecuritySection = dynamic(() =>
-	import("./components/SecuritySection").then((mod) => mod.SecuritySection),
-);
-const FAQSection = dynamic(() =>
-	import("./components/FAQSection").then((mod) => mod.FAQSection),
-);
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
@@ -55,11 +36,10 @@ export default async function Home() {
 			<ServiceJsonLd />
 			<WebMcpTools />
 			<HeroSection />
-			<MobileSection />
-			<TrustedBySection />
-			<FeaturesSection />
-			<WallOfLoveSection />
-			<SecuritySection />
+			<HowItWorksSection />
+			<div className="border-t border-white/10">
+				<SecuritySection />
+			</div>
 			<FAQSection />
 		</main>
 	);

@@ -3946,6 +3946,9 @@ msgstr "К страницам"
 msgid "Back to the leaderboard"
 msgstr "Вернуться к рейтингу"
 
+msgid "Back to top"
+msgstr "Наверх"
+
 msgid "Backed by"
 msgstr "Нас поддерживают"
 
@@ -4728,6 +4731,9 @@ msgstr "Канал создан"
 
 msgid "Channel not found"
 msgstr "Канал не найден"
+
+msgid "Chapter {number}"
+msgstr "Глава {number}"
 
 msgid "Chat"
 msgstr "Чат"
@@ -5544,10 +5550,6 @@ msgstr "Блок кода"
 msgid "Codex at OpenAI"
 msgstr "Codex в OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Агентов-программистов"
-
 msgid "Collapse"
 msgstr "Свернуть"
 
@@ -5738,6 +5740,9 @@ msgstr "Сравните Paradev с Cursor, Claude Code, Codex, Windsurf, Devin,
 
 msgid "Compare plans"
 msgstr "Сравнить тарифы"
+
+msgid "Compare the same sentence before and after the fix. Then commit, push, and open a pull request on GitHub without leaving Paradev."
+msgstr "Сравните одно и то же предложение до и после исправления. Затем прямо в Paradev создайте коммит, отправьте изменения на GitHub и откройте пул-реквест."
 
 msgid "Compared against the default style"
 msgstr "Сравнили со стилем по умолчанию"
@@ -8169,9 +8174,6 @@ msgstr "Опишите задачу для агента…"
 msgid "Describe the work to your agent"
 msgstr "Опишите задачу своему агенту"
 
-msgid "Describe what you need. Paradev creates a workspace with its own worktree and branch for the task."
-msgstr "Опишите, что нужно. Paradev создаст для задачи рабочее пространство с собственным worktree и веткой."
-
 msgid "Describe what you'd like to see built…"
 msgstr "Опишите, что вы хотели бы увидеть…"
 
@@ -10233,8 +10235,14 @@ msgstr "Папки нельзя открыть здесь."
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "Папки для выгрузки в новые worktree, по одной в строке, относительно корня репозитория. Файлы в корне включаются всегда. Пусто — выгружается всё."
 
+msgid "Follow a real fix in Paradev, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Проследите за исправлением реальной ошибки в Paradev. Это рабочая среда с открытым исходным кодом для параллельного запуска Claude Code, Codex и других агентов для разработки."
+
 msgid "FOLLOW ON X"
 msgstr "ПОДПИСАТЬСЯ В X"
+
+msgid "Follow the fix"
+msgstr "Как исправили ошибку"
 
 msgid "FOLLOW US"
 msgstr "ПОДПИСАТЬСЯ"
@@ -10446,6 +10454,9 @@ msgstr "От проекта с хакатона до рабочего прост
 
 msgid "From a template"
 msgstr "Из шаблона"
+
+msgid "From bug report <0>to pull request.</0>"
+msgstr "От отчёта об ошибке <0>до пул-реквеста.</0>"
 
 msgid "From GitHub"
 msgstr "Из GitHub"
@@ -10716,6 +10727,9 @@ msgstr "Дайте ему имя и скажите, для чего он нуж�
 
 msgid "Give me an example"
 msgstr "Приведи пример"
+
+msgid "Give the fix its own branch."
+msgstr "Выделите отдельную ветку для исправления."
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Дайте ключу понятное название, чтобы помнить, где он используется."
@@ -11883,6 +11897,9 @@ msgstr "iPhone, iPad и Android"
 msgid "Is {companyName} open source?"
 msgstr "{companyName} — open source?"
 
+msgid "is live."
+msgstr "уже доступен."
+
 msgid "Is my data secure?"
 msgstr "Мои данные в безопасности?"
 
@@ -12131,6 +12148,9 @@ msgstr "Продолжить редактирование"
 
 msgid "Keep paused"
 msgstr "Оставить на паузе"
+
+msgid "Keep text typed after a pasted URL out of the link. Add a regression test."
+msgstr "Не включай в ссылку текст, введённый после вставки URL. Добавь регрессионный тест."
 
 msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
 msgstr "Оставьте те worktree, которые у вас уже есть, и запускайте агентов в виде чата или в терминале. Ревью, облако и мобильное приложение встроены."
@@ -14120,6 +14140,9 @@ msgstr "Далее (Enter)"
 msgid "Next branch"
 msgstr "Следующая ветка"
 
+msgid "Next chapter"
+msgstr "Следующая глава"
+
 msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
 msgstr "Следующее списание: {nextTotal} {nextDate}, плюс использование сверх пула."
 
@@ -15569,6 +15592,9 @@ msgstr "Открыть изменения"
 msgid "Open Changes"
 msgstr "Открыть изменения"
 
+msgid "Open Changes to see how the fix works. The editor now ends the link at the URL. A regression test checks that the next words stay plain text."
+msgstr "Откройте раздел «Изменения», чтобы увидеть исправление. Теперь редактор завершает ссылку в конце URL. Регрессионный тест проверяет, что следующие слова остаются обычным текстом."
+
 msgid "Open Chat"
 msgstr "Открыть чат"
 
@@ -15798,6 +15824,7 @@ msgid "Open PR"
 msgstr "Открыть PR"
 
 #. placeholder {0}: pr.number
+#. placeholder {0}: pullRequest.number
 msgid "Open PR #{0}"
 msgstr "Открыть PR #{0}"
 
@@ -15920,6 +15947,9 @@ msgstr "Открыть оригинал"
 
 msgid "Open the original workspace"
 msgstr "Открыть исходную рабочую область"
+
+msgid "Open the pull request."
+msgstr "Откройте пул-реквест."
 
 msgid "Open the resource usage view in the command palette"
 msgstr "Открыть просмотр потребления ресурсов в палитре команд"
@@ -16607,6 +16637,9 @@ msgstr "Вставьте ссылку"
 msgid "Paste a setup token"
 msgstr "Вставить токен настройки"
 
+msgid "Paste a URL into Paradev's Markdown editor and keep typing. Before the fix, every word you typed became part of the link."
+msgstr "Вставьте URL в редактор Markdown в Paradev и продолжайте печатать. До исправления каждое следующее слово становилось частью ссылки."
+
 msgid "Paste an API key instead"
 msgstr "Вставить ключ API вместо этого"
 
@@ -16837,9 +16870,6 @@ msgstr "Выберите плагин в приложении Paradev. Он со
 
 msgid "Pick repositories. An agent then gets them installed and running in the cloud."
 msgstr "Выберите репозитории. Агент установит их и запустит в облаке."
-
-msgid "Pick the best agent."
-msgstr "Выберите лучшего агента."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Выберите новую папку проекта на {hostName}."
@@ -18561,6 +18591,9 @@ msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "Замена окружения"
 
+msgid "Replay"
+msgstr "Повторить"
+
 msgctxt "Paradev tool"
 msgid "Replied to comment"
 msgstr "Отправлен ответ на комментарий"
@@ -19109,8 +19142,8 @@ msgstr "Запрошено ревью"
 msgid "Review required"
 msgstr "Требуется ревью"
 
-msgid "Review the result."
-msgstr "Проверьте результат."
+msgid "Review the diff."
+msgstr "Проверьте изменения."
 
 msgid "Review these runs in All runs"
 msgstr "Просмотреть эти запуски в разделе «Все запуски»"
@@ -19252,10 +19285,6 @@ msgstr "Запускайте агентов по расписанию или к�
 
 msgid "Run agents side by side"
 msgstr "Запускайте агентов бок о бок"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Запустите армию"
 
 msgid "Run an army of coding agents"
 msgstr "Запускайте целую армию агентов для программирования"
@@ -19968,9 +19997,6 @@ msgstr "Посмотрите вакансии или сначала попроб
 
 msgid "See this gate on the scorecard"
 msgstr "Посмотреть этот шлюз в таблице"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Посмотрите, что изменилось, дайте обратную связь и объедините работу, когда она готова."
 
 msgid "See what it can do"
 msgstr "Посмотрите, что он умеет"
@@ -21505,6 +21531,9 @@ msgstr "Начните диалог, чтобы сообщения появил�
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "Запускает новую сессию агента с недавним контекстом этого терминала. Источником истины остаются файлы рабочего пространства."
 
+msgid "Start a local workspace and ask Codex to fix the bug. Paradev creates a separate Git worktree so you can keep working on your current branch."
+msgstr "Создайте локальное рабочее пространство и попросите Codex исправить ошибку. Paradev создаст отдельное рабочее дерево Git, и вы сможете продолжить работу в текущей ветке."
+
 msgid "Start a new chat"
 msgstr "Начать новый чат"
 
@@ -21567,9 +21596,6 @@ msgstr "Скрипт запуска"
 
 msgid "Start voice mode"
 msgstr "Запустить голосовой режим"
-
-msgid "Start with the work."
-msgstr "Начните с работы."
 
 msgid "Start work from anywhere"
 msgstr "Начинайте работу откуда угодно"
@@ -22521,9 +22547,6 @@ msgstr "Автоматизация была изменена в другом м�
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Владелец автоматизации больше не может использовать облачные рабочие области в этой организации. Попросите его проверить доступ или запустите автоматизацию на устройстве."
 
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Лучший агент будет меняться.<0/>Ваш процесс — нет."
-
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Машина запустилась с {actual} vCPU вместо {wanted}. Перезапустите её, чтобы попробовать снова."
 
@@ -22743,6 +22766,9 @@ msgstr "Автоматизация Launch watch с триггером Sentry и 
 
 msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
 msgstr "В рейтинге некоторые оценки дневных затрат ограничены суммой {limit} для каждой комбинации агента, модели и машины. Все токены учтены."
+
+msgid "The link keeps growing."
+msgstr "Ссылка становится длиннее."
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "Возможно, ссылка неверна или то, что здесь было, переехало."
@@ -24641,9 +24667,6 @@ msgstr "Использовать как запуск рабочей област
 
 msgid "Use cases"
 msgstr "Сценарии"
-
-msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
-msgstr "Используйте Claude Code, Codex или любого кодового агента. Выбирайте под задачу или запускайте несколько рядом."
 
 msgid "Use global default"
 msgstr "Использовать общий по умолчанию"

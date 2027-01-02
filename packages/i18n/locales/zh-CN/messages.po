@@ -3946,6 +3946,9 @@ msgstr "返回页面"
 msgid "Back to the leaderboard"
 msgstr "返回排行榜"
 
+msgid "Back to top"
+msgstr "回到顶部"
+
 msgid "Backed by"
 msgstr "投资方"
 
@@ -4728,6 +4731,9 @@ msgstr "频道已创建"
 
 msgid "Channel not found"
 msgstr "未找到频道"
+
+msgid "Chapter {number}"
+msgstr "第 {number} 章"
 
 msgid "Chat"
 msgstr "聊天"
@@ -5544,10 +5550,6 @@ msgstr "代码块"
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 团队"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
-
 msgid "Collapse"
 msgstr "折叠"
 
@@ -5738,6 +5740,9 @@ msgstr "将 Paradev 与 Cursor、Claude Code、Codex、Windsurf、Devin、GitHub
 
 msgid "Compare plans"
 msgstr "方案对比"
+
+msgid "Compare the same sentence before and after the fix. Then commit, push, and open a pull request on GitHub without leaving Paradev."
+msgstr "对比同一句话在修复前后的显示效果。接着，直接在 Paradev 里提交并推送更改，然后在 GitHub 上创建 PR。"
 
 msgid "Compared against the default style"
 msgstr "与默认样式做了对比"
@@ -8169,9 +8174,6 @@ msgstr "描述交给智能体的任务…"
 msgid "Describe the work to your agent"
 msgstr "向智能体描述工作内容"
 
-msgid "Describe what you need. Paradev creates a workspace with its own worktree and branch for the task."
-msgstr "描述你的需求。Paradev 会为该任务创建一个拥有自己 worktree 和分支的工作区。"
-
 msgid "Describe what you'd like to see built…"
 msgstr "描述你希望实现的功能…"
 
@@ -10233,8 +10235,14 @@ msgstr "无法在此处打开文件夹。"
 msgid "Folders to check out into new worktrees, one per line, relative to the repo root. Files at the root are always included. Empty checks out everything."
 msgstr "要检出到新worktree的文件夹，每行一个，相对于仓库根目录。根目录下的文件始终包含在内。留空则检出全部。"
 
+msgid "Follow a real fix in Paradev, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "跟着一个真实案例，看看如何在 Paradev 里修复 bug。Paradev 是一个开源工作区，能让 Claude Code、Codex 等编程智能体并行工作。"
+
 msgid "FOLLOW ON X"
 msgstr "在X上关注"
+
+msgid "Follow the fix"
+msgstr "查看修复过程"
 
 msgid "FOLLOW US"
 msgstr "关注我们"
@@ -10446,6 +10454,9 @@ msgstr "从一个黑客松项目，到并行编程智能体的工作空间。"
 
 msgid "From a template"
 msgstr "从模板开始"
+
+msgid "From bug report <0>to pull request.</0>"
+msgstr "从报告 bug<0>到提交 PR。</0>"
 
 msgid "From GitHub"
 msgstr "来自 GitHub"
@@ -10716,6 +10727,9 @@ msgstr "给它起个名字，并说明它的用途。"
 
 msgid "Give me an example"
 msgstr "给我一个示例"
+
+msgid "Give the fix its own branch."
+msgstr "为这次修复单独建个分支。"
 
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "给密钥起一个描述性的名称，方便记住它用在哪里。"
@@ -11883,6 +11897,9 @@ msgstr "iPhone、iPad 和 Android"
 msgid "Is {companyName} open source?"
 msgstr "{companyName} 是开源的吗？"
 
+msgid "is live."
+msgstr "已上线。"
+
 msgid "Is my data secure?"
 msgstr "我的数据安全吗？"
 
@@ -12131,6 +12148,9 @@ msgstr "继续编辑"
 
 msgid "Keep paused"
 msgstr "保持暂停"
+
+msgid "Keep text typed after a pasted URL out of the link. Add a regression test."
+msgstr "粘贴 URL 后，别把接着输入的文字也算进链接里。再加一个回归测试。"
 
 msgid "Keep the worktrees you already have, and run your agents as a chat or in a terminal. Review, cloud and mobile are built in."
 msgstr "保留你已有的 worktree，以聊天方式或在终端中运行智能体。评审、云端和移动端都已内置。"
@@ -14120,6 +14140,9 @@ msgstr "下一个匹配项（Enter）"
 msgid "Next branch"
 msgstr "下一个分支"
 
+msgid "Next chapter"
+msgstr "下一章"
+
 msgid "Next charge: {nextTotal} on {nextDate}, plus any usage past the pool."
 msgstr "下次扣款：{nextDate} 扣 {nextTotal}，另加超出额度池的用量。"
 
@@ -15569,6 +15592,9 @@ msgstr "打开更改"
 msgid "Open Changes"
 msgstr "打开更改"
 
+msgid "Open Changes to see how the fix works. The editor now ends the link at the URL. A regression test checks that the next words stay plain text."
+msgstr "打开“更改”，看看这个问题是怎么修复的。现在，编辑器只会把 URL 本身设为链接。回归测试会检查后面输入的文字是否仍为纯文本。"
+
 msgid "Open Chat"
 msgstr "打开聊天"
 
@@ -15798,6 +15824,7 @@ msgid "Open PR"
 msgstr "创建 PR"
 
 #. placeholder {0}: pr.number
+#. placeholder {0}: pullRequest.number
 msgid "Open PR #{0}"
 msgstr "打开PR #{0}"
 
@@ -15920,6 +15947,9 @@ msgstr "打开原文"
 
 msgid "Open the original workspace"
 msgstr "打开原工作区"
+
+msgid "Open the pull request."
+msgstr "创建 PR。"
 
 msgid "Open the resource usage view in the command palette"
 msgstr "在命令面板中打开资源用量视图"
@@ -16607,6 +16637,9 @@ msgstr "粘贴链接"
 msgid "Paste a setup token"
 msgstr "粘贴设置令牌"
 
+msgid "Paste a URL into Paradev's Markdown editor and keep typing. Before the fix, every word you typed became part of the link."
+msgstr "在 Paradev 的 Markdown 编辑器里粘贴一个 URL，然后继续打字。修复前，接着输入的每个字都会变成链接的一部分。"
+
 msgid "Paste an API key instead"
 msgstr "改为粘贴 API 密钥"
 
@@ -16837,9 +16870,6 @@ msgstr "在 Paradev 应用中选一个，它会保存到你的账号。"
 
 msgid "Pick repositories. An agent then gets them installed and running in the cloud."
 msgstr "选择仓库。智能体随后会在云端完成安装并运行起来。"
-
-msgid "Pick the best agent."
-msgstr "挑选最合适的智能体。"
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "在{hostName}上选择新的项目文件夹。"
@@ -18561,6 +18591,9 @@ msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "正在替换环境"
 
+msgid "Replay"
+msgstr "重播"
+
 msgctxt "Paradev tool"
 msgid "Replied to comment"
 msgstr "已回复评论"
@@ -19109,8 +19142,8 @@ msgstr "已请求审查"
 msgid "Review required"
 msgstr "需要审查"
 
-msgid "Review the result."
-msgstr "审查结果。"
+msgid "Review the diff."
+msgstr "查看代码差异。"
 
 msgid "Review these runs in All runs"
 msgstr "在“所有运行”中查看这些运行"
@@ -19252,10 +19285,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
-
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
 
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
@@ -19968,9 +19997,6 @@ msgstr "查看空缺职位，或先试用 Paradev。"
 
 msgid "See this gate on the scorecard"
 msgstr "在评分表中查看这道关卡"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "查看改动、给出反馈，就绪后合并成果。"
 
 msgid "See what it can do"
 msgstr "看看它能做什么"
@@ -21505,6 +21531,9 @@ msgstr "开始一段对话，消息会显示在这里"
 msgid "Start a fresh agent session seeded with this terminal's recent context. Workspace files remain the source of truth."
 msgstr "以该终端最近的上下文启动一个新的智能体会话。工作区中的文件仍是准确来源。"
 
+msgid "Start a local workspace and ask Codex to fix the bug. Paradev creates a separate Git worktree so you can keep working on your current branch."
+msgstr "启动一个本地工作区，让 Codex 修复这个 bug。Paradev 会单独创建一个 Git worktree，你可以继续在当前分支上工作。"
+
 msgid "Start a new chat"
 msgstr "开始新的聊天"
 
@@ -21567,9 +21596,6 @@ msgstr "启动脚本"
 
 msgid "Start voice mode"
 msgstr "开始语音模式"
-
-msgid "Start with the work."
-msgstr "从工作本身开始。"
 
 msgid "Start work from anywhere"
 msgstr "随时随地开始工作"
@@ -22521,9 +22547,6 @@ msgstr "自动化已在其他位置更改。请在再次保存前检查你的选
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"
 
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最好的智能体会变。<0/>你的工作流不该变。"
-
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "机器以 {actual} vCPU 启动，而不是 {wanted} vCPU。请重启后重试。"
 
@@ -22743,6 +22766,9 @@ msgstr "带有 Sentry 触发器和每日计划的 Launch watch 自动化、它�
 
 msgid "The leaderboard capped some daily cost estimates at {limit} per agent, model, and machine. All tokens were counted."
 msgstr "排行榜对部分每日预估费用应用了每台机器上每个智能体和模型组合 {limit} 的上限。所有 Token 均已计入。"
+
+msgid "The link keeps growing."
+msgstr "链接越打越长。"
 
 msgid "The link may be wrong, or whatever was here has moved."
 msgstr "链接可能有误，或者这里的内容已经移走了。"
@@ -24641,9 +24667,6 @@ msgstr "用作工作区运行脚本"
 
 msgid "Use cases"
 msgstr "使用场景"
-
-msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
-msgstr "使用Claude Code、Codex或任何编码智能体。按任务选择，或让多个并行运行。"
 
 msgid "Use global default"
 msgstr "使用全局默认值"
