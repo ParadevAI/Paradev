@@ -16,7 +16,13 @@ export default command({
 		// when it misses, so a typo here would create one and then delete it.
 		const id = await resolvePageId(ctx, args.page as string);
 
-		if (!options.yes && process.stdin.isTTY) {
+		if (!options.yes) {
+			if (!process.stdin.isTTY) {
+				throw new CLIError(
+					`This deletes page ${id} and every version of it.`,
+					"Pass --yes to confirm.",
+				);
+			}
 			const confirmed = await p.confirm({
 				message: `Delete page ${id} and every version of it?`,
 			});
