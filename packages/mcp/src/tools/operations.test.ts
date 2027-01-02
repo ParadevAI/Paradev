@@ -1,27 +1,13 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import type { McpToolContext } from "../tool-context";
 import { MAX_RESULT_BYTES, resultBytes } from "../tool-result";
-import { MCP_OPERATIONS } from "./operations";
+import { MCP_OPERATIONS, SINGLE_RESULT_TOOLS } from "./operations";
 
 const ROW_COUNT = 1000;
-const SINGLE_RESULTS = new Set([
-	"agents_explain",
-	"agents_wait",
-	"automations_get",
-	"automations_get_prompt",
-	"environments_config_get",
-	"pages_get",
-	"pages_pull",
-	"plugins_request_connection",
-	"tasks_get",
-	"terminals_wait",
-	"workspaces_get",
-	"workspaces_move_status",
-	"workspaces_open",
-]);
 const LIST_TOOLS = MCP_OPERATIONS.filter(
 	(operation) =>
-		operation.annotations.readOnlyHint && !SINGLE_RESULTS.has(operation.name),
+		operation.annotations.readOnlyHint &&
+		!SINGLE_RESULT_TOOLS.has(operation.name),
 );
 
 const idOf = (index: number) =>
@@ -43,10 +29,16 @@ const rows = Array.from({ length: ROW_COUNT }, (_, index) => ({
 	updatedAt: new Date(0),
 	lastActiveAt: new Date(0),
 	description: "d".repeat(500),
+	checks: [],
+	config: "",
+	thumbnailStorageKey: "",
+	thumbnailUrl: "",
+	viewUrl: "",
 }));
-const text = rows.map((row) => `${row.name} ${row.description}`).join("\n");
+const lines = rows.map((row) => `${row.name} ${row.description}`);
 
 interface Query {
+	maxLines?: number;
 	limit?: number;
 	offset?: number;
 	cursor?: string;
@@ -80,8 +72,10 @@ const RESPONSES: Record<string, (input?: Query) => unknown> = {
 		};
 	},
 	"terminal.list": () => ({ sessions: rows }),
-	"terminal.snapshot": () => ({ text }),
-	"terminalAgents.transcript": () => ({ text }),
+	"terminal.snapshot": ({ maxLines = ROW_COUNT } = {}) => ({
+		text: lines.slice(-maxLines).join("\n"),
+	}),
+	"terminalAgents.transcript": () => ({ text: lines.join("\n") }),
 };
 
 const stubClient = (path: string[] = []): unknown =>
@@ -148,4 +142,73 @@ test.each(
 	const output = await call(name);
 	expect(resultBytes(output)).toBeGreaterThan(MAX_RESULT_BYTES / 50);
 	expect(resultBytes(output)).toBeLessThanOrEqual(MAX_RESULT_BYTES);
+});
+
+interface Page {
+	note?: string;
+	nextCursor?: string | null;
+	nextBefore?: unknown;
+}
+
+function nextPage({ note, nextCursor, nextBefore }: Page) {
+	const offset = note?.match(/Pass offset (\d+)/)?.[1];
+	if (offset) return { offset: Number(offset) };
+	if (nextCursor) return { cursor: nextCursor };
+	return nextBefore ? { before: nextBefore } : undefined;
+}
+
+test.each([
+	["environments_repos", {}, ROW_COUNT],
+	["automations_trigger_options", {}, 2 * ROW_COUNT],
+	["tasks_list", { limit: 500 }, ROW_COUNT],
+	["automations_logs", { limit: 100 }, 100],
+	["pages_list", { limit: 200 }, ROW_COUNT],
+	["sessions_read", {}, ROW_COUNT],
+	["agents_read", {}, ROW_COUNT],
+	["terminals_read", { maxLines: 300 }, ROW_COUNT],
+])("%s %j reaches %i rows, each of them once", async (name, input, reached) => {
+	const seen: string[] = [];
+	for (let next: object | undefined = input; next; ) {
+		const output = (await call(name, { ...input, ...next })) as Page;
+		const lists = Object.values(output).filter(Array.isArray);
+		const text = "text" in output ? String(output.text).split("\n") : [];
+		seen.push(
+			...(Array.isArray(output) ? output : [...lists.flat(), ...text]).map(
+				(row) => JSON.stringify(row),
+			),
+		);
+		next = nextPage(output);
+	}
+	expect(seen).toHaveLength(reached);
+	expect(new Set(seen).size).toBe(Math.min(reached, ROW_COUNT));
+});
+
+test("returns 200 rows by default when the tool has no page size of its own", async () => {
+	expect(await call("environments_repos")).toMatchObject({
+		total: ROW_COUNT,
+		note: "200 of 1000 rows. Pass offset 200 for the next ones.",
+		result: { length: 200 },
+	});
+});
+
+test.each([
+	["environments_list", "config"],
+	["pages_list", "thumbnailUrl"],
+	["pages_list", "thumbnailStorageKey"],
+	["pages_list", "viewUrl"],
+	["workspaces_pull_requests", "checks"],
+])("%s leaves %s out of its rows", async (name, field) => {
+	const output = (await call(name)) as Record<string, unknown>;
+	const [row] = Object.values(output).filter(Array.isArray).flat();
+	expect(row).toHaveProperty("id");
+	expect(row).not.toHaveProperty(field);
+});
+
+test("starts with the newest comment threads, except on one page", async () => {
+	expect(await call("pages_comments_list")).toMatchObject({
+		result: { 0: { id: idOf(ROW_COUNT - 1) } },
+	});
+	expect(await call("pages_comments_list", { pageId: idOf(0) })).toMatchObject({
+		result: { 0: { id: idOf(0) } },
+	});
 });
