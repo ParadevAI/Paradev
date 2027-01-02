@@ -14,9 +14,17 @@ import { buttonVariants } from "./button";
 // descriptions) that should be selectable/copyable.
 // `max-h-[calc(100vh-2rem)]` + `overflow-y-auto` keep the footer reachable
 // when content (e.g. a long workspace name) would otherwise push action
-// buttons off-screen.
+// buttons off-screen. `grid-cols-[minmax(0,1fr)]` prevents implicit grid
+// tracks from expanding past the dialog width due to an unbreakable token
+// while preserving scrolling fallback instead of clipping with `overflow-x-hidden`.
 export const alertDialogContentClassName =
-	"bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 select-text sm:max-w-lg";
+	"bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid grid-cols-[minmax(0,1fr)] w-full max-w-[calc(100%-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 select-text sm:max-w-lg";
+
+export const alertDialogHeaderClassName =
+	"flex min-w-0 flex-col gap-2 text-center sm:text-left";
+
+export const alertDialogTitleClassName =
+	"min-w-0 text-lg font-semibold [overflow-wrap:anywhere]";
 
 function AlertDialog({
 	...props
@@ -100,7 +108,7 @@ function AlertDialogHeader({
 	return (
 		<div
 			data-slot="alert-dialog-header"
-			className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+			className={cn(alertDialogHeaderClassName, className)}
 			{...props}
 		/>
 	);
@@ -129,10 +137,7 @@ function AlertDialogTitle({
 	return (
 		<AlertDialogPrimitive.Title
 			data-slot="alert-dialog-title"
-			className={cn(
-				"text-lg font-semibold [overflow-wrap:anywhere]",
-				className,
-			)}
+			className={cn(alertDialogTitleClassName, className)}
 			{...props}
 		/>
 	);
@@ -146,7 +151,7 @@ function AlertDialogDescription({
 		<AlertDialogPrimitive.Description
 			data-slot="alert-dialog-description"
 			className={cn(
-				"text-muted-foreground text-sm [overflow-wrap:anywhere]",
+				"min-w-0 text-muted-foreground text-sm [overflow-wrap:anywhere]",
 				className,
 			)}
 			{...props}
