@@ -228,7 +228,7 @@ export function Footer({
 
 	return (
 		<footer
-			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
+			className={`dark relative isolate flex flex-col overflow-hidden border-t border-border bg-background text-foreground ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
 		>
 			<FooterBackdrop />
 			{!isAdLanding && (

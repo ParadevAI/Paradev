@@ -1,0 +1,1 @@
+export { PhonePhoto } from "./PhonePhoto";

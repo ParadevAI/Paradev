@@ -135,8 +135,7 @@ export default async function RootLayout({
 	return (
 		<html
 			lang={locale}
-			style={{ colorScheme: "dark" }}
-			className={`dark overscroll-none ${geistMono.variable} ${geist.variable}`}
+			className={`dark scheme-dark overscroll-none ${geistMono.variable} ${geist.variable}`}
 			suppressHydrationWarning
 		>
 			<head>

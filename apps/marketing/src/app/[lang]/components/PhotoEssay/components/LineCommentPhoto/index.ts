@@ -1,0 +1,1 @@
+export { LineCommentPhoto } from "./LineCommentPhoto";

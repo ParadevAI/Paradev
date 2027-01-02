@@ -1986,6 +1986,9 @@ msgstr "更好用的應用程式內瀏覽器：預覽改動，點選任意元素
 msgid "A build of this environment is already running"
 msgstr "此環境已有建置正在執行"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "一張請求核准 rm -rf 指令的卡片。它警告說，空的路徑變數可能會刪除錯誤的資料夾。按鈕為 Deny 和 Run once。"
+
 msgid "A CDP endpoint per pane"
 msgstr "每個窗格一個 CDP 端點"
 
@@ -2019,6 +2022,9 @@ msgstr "雲端自動化的指示最多 {max} 個字元"
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "雲端工作區無法呼叫 {path}。請在你已登入的用戶端中執行。"
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "pricing.ts 第 19 行的留言：這裡請使用整數分，而不是 epsilon，這樣結果就不會受浮點誤差影響。"
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "{workspaceName}已經在刪除中。"
@@ -2100,6 +2106,9 @@ msgstr "引用最多 {limit} 個字元"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "重建的代理程式驅動聊天介面：更豐富的工具輸出、更順手的引導，一切都更快。"
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "帶有留言討論串的報告。一位團隊成員詢問某個數字從何而來。Claude 核實後新增了註腳。"
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "某個儲存庫未連結至此組織，或這些儲存庫來自不同的 GitHub 安裝"
@@ -3067,6 +3076,9 @@ msgstr "隨時知道哪個代理程式需要你，通知可直接跳轉到被阻
 msgid "Amount"
 msgstr "金額"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "代理程式可以把結論發布為頁面。你的團隊把問題釘在頁面上，代理程式會在討論串中回答。"
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "代理程式能端到端完成跨檔案改動。"
 
@@ -3084,6 +3096,9 @@ msgstr "Anthropic API 金鑰。"
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "自動化只能使用你建立的雲端工作區"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "名為 Daily release digest 的自動化。它每天 09:00 在新的雲端工作區中啟動 Claude，審查過去 24 小時內合併的拉取請求。"
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "如果路徑中的變數為空，此命令可能會誤刪資料夾。"
@@ -3591,6 +3606,9 @@ msgstr "說明要做的修改，用@提及檔案，用/執行命令"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "問問代理程式在做什麼，或告訴它下一步該做什麼。"
+
+msgid "Ask where a number came from."
+msgstr "問一個數字從何而來。"
 
 msgid "Asked <0>{name}</0>"
 msgstr "已詢問 <0>{name}</0>"
@@ -5003,6 +5021,12 @@ msgstr "CI失敗"
 msgid "Clarify this"
 msgstr "闡明這裡"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code 回覆說 epsilon 已移除，全部 7 個測試都已通過，其中包括一個針對小數百分比的新測試。"
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code 收到說明，改用整數重寫了捨入邏輯，並新增了一個測試。"
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 工作階段（使用 claude --resume）"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code、Codex、Cursor、OpenCode、Grok Build、Antigravity、Kir
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude已在工作區component-showcase中執行。"
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude 閱讀最近一天的拉取請求並寫一份摘要。它在雲端執行，所以你可以闔上筆電。GitHub、Slack、Linear 和 Sentry 中的事件也能啟動代理程式。此功能需要 Paradev Pro。"
 
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
@@ -5653,6 +5680,9 @@ msgstr "未找到評論"
 
 msgid "Comment not posted"
 msgstr "評論未發布"
+
+msgid "Comment on a line."
+msgstr "對某一行留言。"
 
 msgid "Comment on this page"
 msgstr "評論這個頁面"
@@ -8818,6 +8848,9 @@ msgstr "每次建置成功都會儲存一個快照。新工作區從目前的快
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "每個介面都有各自的排版設定。更改會立即體現在即時預覽中。"
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "左側的每個任務都有自己的分支和檔案副本，因此代理程式不會覆寫彼此的工作。中間是聊天，右側是變更。"
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "每個工作區都有獨立的雲端機器，筆電闔上也能繼續工作。可在桌面版或手機上查看進度。"
 
@@ -8959,6 +8992,9 @@ msgstr "已擷取元素。請描述變更。"
 
 msgid "Elevated usage"
 msgstr "用量偏高"
+
+msgid "Eleven seconds later."
+msgstr "十一秒後。"
 
 msgid "Email"
 msgstr "電子郵件"
@@ -9131,6 +9167,9 @@ msgstr "esc退出"
 msgid "estimated cost"
 msgstr "預估費用"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "即使擁有完整存取權，Claude Code 也會在執行這類指令前停下。卡片會說明原因，由你決定。"
+
 msgid "Event log"
 msgstr "事件記錄"
 
@@ -9163,6 +9202,9 @@ msgstr "每週五下午4點，根據本週合併的PR起草釋出說明。"
 
 msgid "Every minute"
 msgstr "每分鐘"
+
+msgid "Every morning at nine."
+msgstr "每天早上九點。"
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "所有目標都在為下一階發力。以最近 30 天計算。"
@@ -11972,6 +12014,9 @@ msgstr "它可能已被刪除，或屬於另一個組織。"
 
 msgid "It must join again and pass its checks to merge."
 msgstr "要合併，它必須重新加入佇列並通過檢查。"
+
+msgid "It still asks first."
+msgstr "它仍會先詢問。"
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "只需幾分鐘，試用期間可以保留已安裝的 Orca。"
@@ -15262,6 +15307,9 @@ msgstr "一名工程師能同時維持10條以上並行工作流，且代理程�
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "一名工程師在一個工作日內維持3條以上代理程式工作流。"
 
+msgid "One Git worktree per task."
+msgstr "每個任務一個 Git worktree。"
+
 msgid "One human drives at most one agent at a time."
 msgstr "一個人同時最多驅動一個代理程式。"
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise是面向團隊的Paradev。聯絡我們，瞭解它�
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "iPhone、iPad 和 Android 版 Paradev"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "Paradev 的 iPhone、iPad 和 Android 應用程式會開啟與電腦上相同的工作區。你可以啟動代理程式、回答它們的問題並審查變更。使用此應用程式需要 Paradev Pro。"
+
 msgid "Paradev for your team"
 msgstr "為你的團隊準備的Paradev"
 
@@ -16519,6 +16570,9 @@ msgstr "此名稱由 Paradev 保留，工作區不會收到它。請刪除它，
 
 msgid "Paradev reviews"
 msgstr "Paradev 使用者評價"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev 讓 Claude Code、Codex 和任何其他 CLI 代理程式並行執行，在你的電腦上或雲端都可以。"
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的開發者機器上本地執行。我們不儲存你的程式碼或AI對話，並且Paradev已通過獨立審計機構的SOC 2 Type II審計。可在{trustHost}索取報告並查閱我們的安全文件。"
@@ -19994,6 +20048,9 @@ msgstr "選取 {0}"
 msgid "Select a file to view it here"
 msgstr "選取檔案以在此處檢視"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "在差異中選取一行，寫下需要改什麼。代理程式會收到你的說明，並附上檔案名稱和行號。"
+
 msgid "Select a project"
 msgstr "請選擇專案"
 
@@ -22301,6 +22358,12 @@ msgstr "讓任意代理程式用<0>superset</0> CLI來建立工作區、執行�
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "請告訴我們問題所在。檢舉本身不會移除該頁面。"
 
+msgid "Ten coding agents at work"
+msgstr "十個編碼代理程式​正在工作"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "兩個專案中的十個示範任務。七個代理程式正在工作，兩個已完成，一個在等待答覆。"
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "十條並行工作流程同時執行，各自交付已合併的成果"
 
@@ -22870,6 +22933,12 @@ msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無�
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Paradev主機服務意外停止（{cause}），且無法自動重啟。"
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "Paradev 任務列表，包含 acme-web 和 acme-api 兩個專案中的十個任務。每個任務都有一個顯示其狀態的標記。"
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "Paradev 視窗，其中有任務列表、與 Claude Code 的聊天以及 pricing.ts 中的變更。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "路徑必須位於儲存庫內"
@@ -22920,6 +22989,12 @@ msgstr "這次執行被跳過了，因為此裝置沒有連線到Paradev中繼�
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "同一個應用程式在 iPad 上原生執行，支援直向和橫向。"
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "手機上的 Paradev，顯示相同的變更和第 19 行的同一則留言。"
+
+msgid "The same comment, from a phone."
+msgstr "同一則留言，來自手機。"
 
 msgid "The scorecard"
 msgstr "評分表"

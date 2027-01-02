@@ -1,0 +1,1 @@
+export { WindowPhoto } from "./WindowPhoto";

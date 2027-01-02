@@ -20,9 +20,57 @@
 	--brand-dark: #9e400a;
 }
 
-/* The site is always dark; the shared muted grey reads too dim for body copy here */
+/* The shared muted grey reads too dim for body copy on the dark pages */
 .dark {
 	--muted-foreground: oklch(0.8 0 0);
+}
+
+/* A page with a light <main> also turns the header and overlays light */
+html:has(main[data-theme="light"]) {
+	color-scheme: light;
+	--background: #fff;
+	--foreground: #16110f;
+	--card: #fff;
+	--card-foreground: #16110f;
+	--popover: #fff;
+	--popover-foreground: #16110f;
+	--primary: #16110f;
+	--primary-foreground: #fff;
+	--secondary: #f4f2f1;
+	--secondary-foreground: #16110f;
+	--muted: #f4f2f1;
+	--muted-foreground: #5f5652;
+	--accent: #f4f2f1;
+	--accent-foreground: #16110f;
+	--destructive: oklch(0.577 0.245 27.325);
+	--border: #dedad8;
+	--input: #dedad8;
+	--ring: #8a807b;
+}
+
+html:has(main[data-theme="light"]) header {
+	background: var(--background);
+}
+
+.photo-pull-back {
+	view-timeline: --photo-pull-back;
+}
+
+@supports (animation-timeline: view()) {
+	@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+		.photo-pull-back > img {
+			transform-origin: 62% 30%;
+			animation: photo-pull-back linear both;
+			animation-timeline: --photo-pull-back;
+			animation-range: entry 0% cover 48%;
+		}
+	}
+}
+
+@keyframes photo-pull-back {
+	from {
+		transform: scale(1.55);
+	}
 }
 
 @layer base {

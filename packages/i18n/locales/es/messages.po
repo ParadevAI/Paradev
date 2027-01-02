@@ -1986,6 +1986,9 @@ msgstr "Un navegador integrado mejor: previsualiza tus cambios y haz clic en cua
 msgid "A build of this environment is already running"
 msgstr "Ya hay una compilación de este entorno en curso"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "Una tarjeta que pide aprobación para un comando rm -rf. Advierte de que una variable de ruta vacía podría borrar la carpeta equivocada. Los botones son Deny y Run once."
+
 msgid "A CDP endpoint per pane"
 msgstr "Un endpoint CDP por panel"
 
@@ -2019,6 +2022,9 @@ msgstr "Las instrucciones de una automatización en la nube pueden tener como m�
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Un workspace en la nube no puede llamar a {path}. Hazlo desde un cliente en el que hayas iniciado sesión."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "Un comentario en la línea 19 de pricing.ts: usa aquí céntimos enteros en lugar de un épsilon, para que esto nunca dependa de errores de coma flotante."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Ya hay una eliminación en curso para {workspaceName}."
@@ -2100,6 +2106,9 @@ msgstr "Una cita puede tener hasta {limit} caracteres"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "Una superficie de chat rehecha para dirigir agentes: salida de herramientas más rica, mejor control y todo más rápido."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "Un informe con un hilo de comentarios. Un miembro del equipo pregunta de dónde sale una cifra. Claude la comprueba y añade una nota al pie."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Un repositorio no está conectado a esta organización, o los repositorios provienen de instalaciones de GitHub distintas"
@@ -3067,6 +3076,9 @@ msgstr "Sabrás siempre qué agente te necesita, con notificaciones que llevan d
 msgid "Amount"
 msgstr "Importe"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "Un agente puede publicar sus resultados como una página. Tu equipo fija preguntas en ella y el agente responde en el hilo."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "Un agente completa cambios en varios archivos de principio a fin."
 
@@ -3084,6 +3096,9 @@ msgstr "Una clave de API de Anthropic."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Una automatización solo puede usar un espacio de trabajo en la nube que hayas creado tú"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Una automatización llamada Daily release digest. Todos los días a las 09:00 inicia Claude en un nuevo espacio de trabajo en la nube para revisar los pull requests fusionados en las últimas 24 horas."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Si una variable de la ruta está vacía, este comando podría eliminar la carpeta equivocada."
@@ -3591,6 +3606,9 @@ msgstr "Pedir cambios, mencionar archivos con @, ejecutar /comandos"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Pregunta qué están haciendo tus agentes o dile a uno qué hacer a continuación."
+
+msgid "Ask where a number came from."
+msgstr "Pregunta de dónde sale una cifra."
 
 msgid "Asked <0>{name}</0>"
 msgstr "Se preguntó a <0>{name}</0>"
@@ -5003,6 +5021,12 @@ msgstr "CI falló"
 msgid "Clarify this"
 msgstr "Aclara esto"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code responde que el épsilon ya no está y que pasan las 7 pruebas, incluida una nueva para porcentajes con decimales."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code recibió la nota, reescribió el redondeo con números enteros y añadió una prueba."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Sesiones de Claude Code, con claude --resume"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude ya se está ejecutando en el espacio de trabajo component-showcase."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude lee los pull requests del último día y escribe un resumen. Se ejecuta en la nube, así que tu portátil puede estar cerrado. Los eventos de GitHub, Slack, Linear y Sentry también pueden iniciar un agente. Esto requiere Paradev Pro."
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpiar los TODO obsoletos…"
@@ -5653,6 +5680,9 @@ msgstr "Comentario no encontrado"
 
 msgid "Comment not posted"
 msgstr "Comentario no publicado"
+
+msgid "Comment on a line."
+msgstr "Comenta una línea."
 
 msgid "Comment on this page"
 msgstr "Comentar esta página"
@@ -8818,6 +8848,9 @@ msgstr "Cada compilación correcta guarda una instantánea. Los nuevos espacios 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Cada superficie tiene su propia tipografía. Los cambios se ven al instante en las vistas previas en vivo."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "Cada tarea de la izquierda tiene su propia rama y su propia copia de los archivos, así que los agentes no sobrescriben el trabajo de los demás. El chat está en el centro y los cambios, a la derecha."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Cada espacio de trabajo tiene su propia máquina en la nube y sigue trabajando con el portátil cerrado. Revísalo desde el escritorio o el teléfono."
 
@@ -8959,6 +8992,9 @@ msgstr "Elemento capturado. Describe el cambio."
 
 msgid "Elevated usage"
 msgstr "Uso elevado"
+
+msgid "Eleven seconds later."
+msgstr "Once segundos después."
 
 msgid "Email"
 msgstr "Correo electrónico"
@@ -9131,6 +9167,9 @@ msgstr "esc para salir"
 msgid "estimated cost"
 msgstr "costo estimado"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "Incluso con acceso total, Claude Code se detiene antes de un comando como este. La tarjeta explica el motivo y tú decides."
+
 msgid "Event log"
 msgstr "Registro de eventos"
 
@@ -9163,6 +9202,9 @@ msgstr "Cada viernes a las 16:00, redacta las notas de la versión a partir de l
 
 msgid "Every minute"
 msgstr "Cada minuto"
+
+msgid "Every morning at nine."
+msgstr "Cada mañana a las nueve."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "Todos los objetivos aportan lo suyo para el siguiente escalón. Medido en los últimos 30 días."
@@ -11972,6 +12014,9 @@ msgstr "Puede que se haya eliminado o que pertenezca a otra organización."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Para fusionarse debe volver a entrar y pasar sus comprobaciones."
+
+msgid "It still asks first."
+msgstr "Aun así, pregunta antes."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "Lleva unos minutos, y puedes dejar Orca instalado mientras lo pruebas."
@@ -15262,6 +15307,9 @@ msgstr "Una sola persona mantiene 10 o más líneas de trabajo simultáneas, y l
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "Un ingeniero mantiene 3 o más líneas de trabajo con agentes a lo largo de una jornada."
 
+msgid "One Git worktree per task."
+msgstr "Un worktree de Git por tarea."
+
 msgid "One human drives at most one agent at a time."
 msgstr "Una persona dirige como máximo un agente a la vez."
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise es Paradev para equipos. Escríbenos para saber más 
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "Paradev para iPhone, iPad y Android"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "Paradev para iPhone, iPad y Android abre los mismos espacios de trabajo que tu ordenador. Inicia agentes, respóndeles y revisa sus cambios. La app requiere Paradev Pro."
+
 msgid "Paradev for your team"
 msgstr "Paradev para tu equipo"
 
@@ -16519,6 +16570,9 @@ msgstr "Paradev reserva este nombre, así que los espacios de trabajo no lo reci
 
 msgid "Paradev reviews"
 msgstr "Opiniones sobre Paradev"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev ejecuta Claude Code, Codex y cualquier otro agente de CLI en paralelo, en tu ordenador o en la nube."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev se ejecuta localmente en los equipos de tus desarrolladores. No almacenamos tu código ni tus conversaciones con la IA, y Paradev ha superado una auditoría SOC 2 Type II con un auditor independiente. Solicita el informe y consulta nuestra documentación de seguridad en {trustHost}."
@@ -19994,6 +20048,9 @@ msgstr "Seleccionar {0}"
 msgid "Select a file to view it here"
 msgstr "Selecciona un archivo para verlo aquí"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "Selecciona una línea del diff y escribe qué debe cambiar. El agente recibe tu nota con el nombre del archivo y el número de línea."
+
 msgid "Select a project"
 msgstr "Selecciona un proyecto"
 
@@ -22301,6 +22358,12 @@ msgstr "Pide a cualquier agente que use la CLI <0>superset</0> para crear espaci
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "Cuéntanos qué está mal. Denunciar no elimina la página por sí solo."
 
+msgid "Ten coding agents at work"
+msgstr "Diez agentes de código trabajando"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "Diez tareas de demostración en dos proyectos. Siete agentes están trabajando, dos han terminado y uno necesita una respuesta."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "Diez flujos de trabajo paralelos, cada uno entregando trabajo fusionado"
 
@@ -22870,6 +22933,12 @@ msgstr "El servicio del host de Paradev de {organization} se detuvo de forma ine
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "El servicio del host de Paradev se detuvo de forma inesperada ({cause}) y no se pudo reiniciar automáticamente."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "La lista de tareas de Paradev con diez tareas en dos proyectos, acme-web y acme-api. Cada tarea tiene una marca que muestra su estado."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "La ventana de Paradev con la lista de tareas, un chat con Claude Code y los cambios en pricing.ts."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "La ruta debe quedar dentro del repositorio"
@@ -22920,6 +22989,12 @@ msgstr "La ejecución se omitió porque este dispositivo no está conectado al r
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "La misma app funciona de forma nativa en iPad, en vertical y en horizontal."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "Los mismos cambios y el mismo comentario en la línea 19, en Paradev en un teléfono."
+
+msgid "The same comment, from a phone."
+msgstr "El mismo comentario, desde un teléfono."
 
 msgid "The scorecard"
 msgstr "El cuadro de resultados"

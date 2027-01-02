@@ -1,0 +1,1 @@
+export { AutomationsPhoto } from "./AutomationsPhoto";

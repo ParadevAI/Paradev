@@ -1,0 +1,1 @@
+export { PageThreadPhoto } from "./PageThreadPhoto";

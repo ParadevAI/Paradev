@@ -1986,6 +1986,9 @@ msgstr "Een betere ingebouwde browser: bekijk je wijzigingen en klik op elk elem
 msgid "A build of this environment is already running"
 msgstr "Er loopt al een build van deze omgeving"
 
+msgid "A card that asks for approval of an rm -rf command. It warns that an empty path variable could delete the wrong folder. The buttons are Deny and Run once."
+msgstr "Een kaart die goedkeuring vraagt voor een rm -rf-commando. De kaart waarschuwt dat een lege padvariabele de verkeerde map kan verwijderen. De knoppen zijn Deny en Run once."
+
 msgid "A CDP endpoint per pane"
 msgstr "Een CDP-endpoint per paneel"
 
@@ -2019,6 +2022,9 @@ msgstr "De instructies van een cloudautomatisering mogen maximaal {max} tekens b
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Een cloud-workspace kan {path} niet aanroepen. Doe dit vanuit een client waarop je bent ingelogd."
+
+msgid "A comment on line 19 of pricing.ts: Use integer cents here instead of an epsilon, so this never depends on float error."
+msgstr "Een opmerking bij regel 19 van pricing.ts: gebruik hier hele centen in plaats van een epsilon, zodat dit nooit afhangt van zwevendekommafouten."
 
 msgid "A delete is already in progress for {workspaceName}."
 msgstr "Er wordt al een verwijdering uitgevoerd voor {workspaceName}."
@@ -2100,6 +2106,9 @@ msgstr "Een citaat mag maximaal {limit} tekens bevatten"
 
 msgid "A rebuilt chat surface for driving agents: richer tool output, smoother steering, faster everything."
 msgstr "Een herbouwd chatoppervlak om agents aan te sturen: rijkere tooluitvoer, soepeler bijsturen, alles sneller."
+
+msgid "A report with a comment thread. A teammate asks where a number comes from. Claude checks it and adds a footnote."
+msgstr "Een rapport met een reactiethread. Een teamlid vraagt waar een getal vandaan komt. Claude controleert het en voegt een voetnoot toe."
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Een repository is niet gekoppeld aan deze organisatie, of de repositories komen uit verschillende GitHub-installaties"
@@ -3067,6 +3076,9 @@ msgstr "Weet altijd welke agent jou nodig heeft, met meldingen die rechtstreeks 
 msgid "Amount"
 msgstr "Bedrag"
 
+msgid "An agent can publish its findings as a page. Your team pins questions to it, and the agent answers in the thread."
+msgstr "Een agent kan zijn bevindingen als pagina publiceren. Je team pint er vragen op en de agent antwoordt in de thread."
+
 msgid "An agent completes multi-file changes end to end."
 msgstr "Een agent voltooit wijzigingen over meerdere bestanden van begin tot eind."
 
@@ -3084,6 +3096,9 @@ msgstr "Een Anthropic-API-sleutel."
 
 msgid "An automation can only use a cloud workspace you created"
 msgstr "Een automatisering kan alleen een cloudwerkruimte gebruiken die je zelf hebt aangemaakt"
+
+msgid "An automation named Daily release digest. Every day at 09:00 it starts Claude in a new cloud workspace to review the last 24 hours of merged pull requests."
+msgstr "Een automatisering met de naam Daily release digest. Elke dag om 09:00 start die Claude in een nieuwe cloudwerkruimte om de pull requests te bekijken die in de afgelopen 24 uur zijn gemerged."
 
 msgid "An empty path variable could cause this command to delete the wrong folder."
 msgstr "Als een variabele in het pad leeg is, kan deze opdracht de verkeerde map verwijderen."
@@ -3591,6 +3606,9 @@ msgstr "Vraag om wijzigingen, @vermeld bestanden, voer /commands uit"
 
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Vraag wat je agents aan het doen zijn, of zeg er een wat hij hierna moet doen."
+
+msgid "Ask where a number came from."
+msgstr "Vraag waar een getal vandaan komt."
 
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> gevraagd"
@@ -5003,6 +5021,12 @@ msgstr "CI mislukt"
 msgid "Clarify this"
 msgstr "Verduidelijk dit"
 
+msgid "Claude Code answers that the epsilon is gone and all 7 tests pass, including a new one for fractional percentages."
+msgstr "Claude Code antwoordt dat de epsilon weg is en dat alle 7 tests slagen, ook een nieuwe voor percentages met decimalen."
+
+msgid "Claude Code got the note, rewrote the rounding in whole numbers, and added a test."
+msgstr "Claude Code kreeg de notitie, herschreef de afronding met hele getallen en voegde een test toe."
+
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code-sessies, met claude --resume"
 
@@ -5029,6 +5053,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "Claude draait nu in werkruimte component-showcase."
+
+msgid "Claude reads the last day's pull requests and writes a digest. It runs in the cloud, so your laptop can be closed. GitHub, Slack, Linear, and Sentry events can start an agent too. This needs Paradev Pro."
+msgstr "Claude leest de pull requests van de afgelopen dag en schrijft een samenvatting. Dat gebeurt in de cloud, dus je laptop mag dicht zijn. Ook gebeurtenissen in GitHub, Slack, Linear en Sentry kunnen een agent starten. Hiervoor heb je Paradev Pro nodig."
 
 msgid "Clean up stale TODOs…"
 msgstr "Ruim verouderde TODO's op…"
@@ -5653,6 +5680,9 @@ msgstr "Opmerking niet gevonden"
 
 msgid "Comment not posted"
 msgstr "Opmerking niet geplaatst"
+
+msgid "Comment on a line."
+msgstr "Reageer op een regel."
 
 msgid "Comment on this page"
 msgstr "Reageren op deze pagina"
@@ -8818,6 +8848,9 @@ msgstr "Elke geslaagde build slaat een snapshot op. Nieuwe werkruimtes starten v
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Elk oppervlak heeft zijn eigen typografie. Wijzigingen zie je meteen in de live previews."
 
+msgid "Each task on the left has its own branch and its own copy of the files, so agents don't overwrite each other's work. The chat is in the middle, and the changes are on the right."
+msgstr "Elke taak links heeft een eigen branch en een eigen kopie van de bestanden, zodat agents elkaars werk niet overschrijven. De chat staat in het midden en de wijzigingen staan rechts."
+
 msgid "Each workspace gets its own cloud machine and keeps working when your laptop is closed. Check in from your desktop or phone."
 msgstr "Elke werkruimte krijgt een eigen cloudmachine en werkt door als je laptop dicht is. Kijk mee op je desktop of telefoon."
 
@@ -8959,6 +8992,9 @@ msgstr "Element vastgelegd. Beschrijf de wijziging."
 
 msgid "Elevated usage"
 msgstr "Verhoogd gebruik"
+
+msgid "Eleven seconds later."
+msgstr "Elf seconden later."
 
 msgid "Email"
 msgstr "E-mail"
@@ -9131,6 +9167,9 @@ msgstr "esc om te verlaten"
 msgid "estimated cost"
 msgstr "geschatte kosten"
 
+msgid "Even with full access, Claude Code stops before a command like this one. The card says why, and you decide."
+msgstr "Zelfs met volledige toegang stopt Claude Code vóór een commando als dit. De kaart zegt waarom, en jij beslist."
+
 msgid "Event log"
 msgstr "Gebeurtenislog"
 
@@ -9163,6 +9202,9 @@ msgstr "Elke vrijdag om 16.00 uur: stel release notes op uit de gemergede PR's v
 
 msgid "Every minute"
 msgstr "Elke minuut"
+
+msgid "Every morning at nine."
+msgstr "Elke ochtend om negen uur."
 
 msgid "Every objective is carrying its weight for the next rung. Measured over the trailing 30 days."
 msgstr "Alle doelen dragen bij aan de volgende trede. Gemeten over de laatste 30 dagen."
@@ -11972,6 +12014,9 @@ msgstr "Mogelijk is die verwijderd, of hoort die bij een andere organisatie."
 
 msgid "It must join again and pass its checks to merge."
 msgstr "Om te mergen moet hij opnieuw aansluiten en zijn checks doorstaan."
+
+msgid "It still asks first."
+msgstr "Hij vraagt het nog steeds eerst."
 
 msgid "It takes a few minutes, and you can keep Orca installed while you try it."
 msgstr "Het duurt een paar minuten, en je kunt Orca geïnstalleerd laten terwijl je het probeert."
@@ -15262,6 +15307,9 @@ msgstr "Eén engineer houdt 10 of meer gelijktijdige werkstromen draaiende, en h
 msgid "One engineer sustains 3 or more agent workstreams through a workday."
 msgstr "Eén engineer houdt 3 of meer agentwerkstromen een werkdag lang draaiende."
 
+msgid "One Git worktree per task."
+msgstr "Eén Git-worktree per taak."
+
 msgid "One human drives at most one agent at a time."
 msgstr "Eén mens stuurt hoogstens één agent tegelijk aan."
 
@@ -16406,6 +16454,9 @@ msgstr "Paradev Enterprise is Paradev voor teams. Neem contact op om te horen wa
 msgid "Paradev for iPhone, iPad, and Android"
 msgstr "Paradev voor iPhone, iPad en Android"
 
+msgid "Paradev for iPhone, iPad, and Android opens the same workspaces as your computer. Start agents, answer them, and review their changes. The app needs Paradev Pro."
+msgstr "Paradev voor iPhone, iPad en Android opent dezelfde werkruimtes als je computer. Start agents, geef ze antwoord en beoordeel hun wijzigingen. Voor de app heb je Paradev Pro nodig."
+
 msgid "Paradev for your team"
 msgstr "Paradev voor je team"
 
@@ -16519,6 +16570,9 @@ msgstr "Paradev reserveert deze naam, dus workspaces ontvangen hem niet. Verwijd
 
 msgid "Paradev reviews"
 msgstr "Reviews van Paradev"
+
+msgid "Paradev runs Claude Code, Codex, and any other CLI agent side by side, on your computer or in the cloud."
+msgstr "Paradev draait Claude Code, Codex en elke andere CLI-agent naast elkaar, op je computer of in de cloud."
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev draait lokaal op de machines van je ontwikkelaars. We slaan je code of AI-gesprekken niet op, en Paradev heeft een SOC 2 Type II-audit door een onafhankelijke auditor afgerond. Vraag het rapport aan en bekijk onze securitydocumentatie op {trustHost}."
@@ -19994,6 +20048,9 @@ msgstr "{0} selecteren"
 msgid "Select a file to view it here"
 msgstr "Selecteer een bestand om het hier te bekijken"
 
+msgid "Select a line in the diff and write what should change. The agent gets your note with the file name and the line number."
+msgstr "Selecteer een regel in de diff en schrijf wat er moet veranderen. De agent krijgt je notitie met de bestandsnaam en het regelnummer."
+
 msgid "Select a project"
 msgstr "Kies een project"
 
@@ -22301,6 +22358,12 @@ msgstr "Vraag elke agent om de <0>superset</0>-CLI te gebruiken om werkruimtes o
 msgid "Tell us what is wrong with it. Reporting does not remove the page on its own."
 msgstr "Vertel ons wat eraan mankeert. Een melding verwijdert de pagina niet vanzelf."
 
+msgid "Ten coding agents at work"
+msgstr "Tien coding agents aan het werk"
+
+msgid "Ten demo tasks in two projects. Seven agents are working, two have finished, and one needs an answer."
+msgstr "Tien demotaken in twee projecten. Zeven agents zijn aan het werk, twee zijn klaar en één wacht op een antwoord."
+
 msgid "Ten parallel workstreams running, each landing merged work"
 msgstr "Tien parallelle werkstromen die elk samengevoegd werk opleveren"
 
@@ -22870,6 +22933,12 @@ msgstr "De Paradev-hostservice voor {organization} is onverwacht gestopt ({cause
 msgid "The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Paradev-hostservice is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."
 
+msgid "The Paradev task list with ten tasks in two projects, acme-web and acme-api. Each task has a mark that shows its status."
+msgstr "De takenlijst van Paradev met tien taken in twee projecten, acme-web en acme-api. Elke taak heeft een markering die de status toont."
+
+msgid "The Paradev window with the task list, a chat with Claude Code, and the changes in pricing.ts."
+msgstr "Het Paradev-venster met de takenlijst, een chat met Claude Code en de wijzigingen in pricing.ts."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourcePathOutside"
 msgstr "Het pad moet binnen de repository blijven"
@@ -22920,6 +22989,12 @@ msgstr "De run is overgeslagen omdat dit apparaat niet met de Paradev-relay verb
 
 msgid "The same app runs natively on iPad, in portrait and landscape."
 msgstr "Dezelfde app draait native op iPad, staand en liggend."
+
+msgid "The same changes and the same comment on line 19, in Paradev on a phone."
+msgstr "Dezelfde wijzigingen en dezelfde opmerking bij regel 19, in Paradev op een telefoon."
+
+msgid "The same comment, from a phone."
+msgstr "Dezelfde opmerking, vanaf een telefoon."
 
 msgid "The scorecard"
 msgstr "De scorekaart"
