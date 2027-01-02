@@ -5532,10 +5532,6 @@ msgstr "코드 블록"
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 담당"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "실행하세요"
-
 msgid "Collapse"
 msgstr "접기"
 
@@ -10125,6 +10121,9 @@ msgstr "CI 실패 수정"
 msgid "Fix findings"
 msgstr "지적 사항 수정"
 
+msgid "Fix flaky auth tests"
+msgstr "불안정한 인증 테스트 수정"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "web의 새 오류를 고쳐 줘. 각각 테스트로 재현하고 초안 풀 리퀘스트를 열어 줘."
 
@@ -10133,6 +10132,9 @@ msgstr "프로덕션 버그 수정"
 
 msgid "Fix the failing tests"
 msgstr "실패한 테스트 수정"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "로그인 테스트를 고쳐 줘. CI가 느리면 자꾸 실패해."
 
 msgid "Fix the typo in the page title"
 msgstr "페이지 제목의 오타 수정"
@@ -11232,6 +11234,15 @@ msgstr "휴대폰에서 바로 Mac에 로컬 작업 트리 환경을 띄울 수 
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "카페에서 커피를 마시는 동안에도 작업은 계속 진행됩니다."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "정해진 시간만큼 기다리던 코드를 대시보드가 표시되는지 확인하도록 바꿨어요. 테스트를 다시 실행하고 있어요."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "테마를 로컬 스토리지에 저장했어요. 라이트 모드와 다크 모드를 모두 테스트하고 있어요."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "페이지당 청구서 수를 25개로 설정했어요. 사용자가 직접 바꿀 수 있게 할까요?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "아이디어 하나로 아침 산책을 시작하고, 풀 리퀘스트 하나로 마무리합니다."
 
@@ -12104,6 +12115,9 @@ msgstr "문서 최신 상태 유지"
 
 msgid "Keep editing"
 msgstr "계속 편집"
+
+msgid "Keep my theme when I reload the page."
+msgstr "페이지를 새로고침해도 내가 선택한 테마를 유지해 줘."
 
 msgid "Keep paused"
 msgstr "일시 중지 상태로 두기"
@@ -16280,6 +16294,9 @@ msgstr "이 에이전트가 댓글을 감시 중인 페이지"
 msgid "Pages you archive are kept here."
 msgstr "보관한 페이지는 여기에 유지됩니다."
 
+msgid "Paginate invoices"
+msgstr "청구서 목록 페이지 나누기"
+
 msgid "pagination"
 msgstr "페이지 매김"
 
@@ -18197,6 +18214,9 @@ msgstr "남은 잔액"
 msgid "rematch"
 msgstr "재대결"
 
+msgid "Remember dark mode"
+msgstr "다크 모드 설정 저장"
+
 msgid "Reminder"
 msgstr "알림"
 
@@ -19226,10 +19246,6 @@ msgstr "일정에 따라 또는 어떤 일이 생겼을 때 에이전트를 실�
 msgid "Run agents side by side"
 msgstr "에이전트를 나란히 실행"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "코딩 에이전트 군단을"
-
 msgid "Run an army of coding agents"
 msgstr "코딩 에이전트 군단을 운영하세요"
 
@@ -19247,6 +19263,9 @@ msgstr "Microsoft Teams 테넌트에 메시지가 올라오거나 채널이 만�
 
 msgid "Run automations when Sentry issues change."
 msgstr "Sentry 이슈가 바뀌면 자동화를 실행합니다."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "코딩 에이전트를 <0>병렬로 실행하세요.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크스페이스에서 코딩 에이전트를 실행하세요. 워크스페이스마다 머신 한 대를 사용합니다. 모든 유료 플랜에 포함되어 있습니다."
@@ -19981,6 +20000,9 @@ msgstr "풀 리퀘스트를 보려면 프로젝트를 선택하세요."
 
 msgid "Select a pull request to preview it here."
 msgstr "풀 리퀘스트를 선택하면 여기에서 미리 볼 수 있습니다."
+
+msgid "Select a task to see its branch and diff."
+msgstr "작업을 선택하면 해당 브랜치와 코드 변경 사항을 볼 수 있습니다."
 
 msgid "Select a team"
 msgstr "팀 선택"
@@ -21330,6 +21352,9 @@ msgstr "현재 패널을 아래로 분할합니다"
 
 msgid "Split the current pane to the right"
 msgstr "현재 패널을 오른쪽으로 분할합니다"
+
+msgid "Split the invoice list into pages."
+msgstr "청구서 목록을 여러 페이지로 나눠 줘."
 
 msgid "Split Vertically"
 msgstr "세로로 분할"
@@ -24602,6 +24627,9 @@ msgstr "워크스페이스 실행으로 사용"
 
 msgid "Use cases"
 msgstr "사용 사례"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Claude Code, Codex 등 원하는 CLI 에이전트를 사용하세요. Paradev는 작업마다 별도의 Git 워크트리와 브랜치를 할당합니다."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Claude Code, Codex 등 어떤 코딩 에이전트든 사용하세요. 작업마다 고르거나 여러 개를 나란히 돌리세요."

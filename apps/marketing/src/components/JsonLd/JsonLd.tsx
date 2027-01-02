@@ -236,13 +236,13 @@ export function WebsiteJsonLd() {
 	return <JsonLdScript schema={schema} />;
 }
 
-export function HomeWebPageJsonLd() {
+export function HomeWebPageJsonLd({ headline }: { headline: string }) {
 	const schema = {
 		"@context": "https://schema.org",
 		"@type": "WebPage",
 		"@id": COMPANY.MARKETING_URL,
 		url: COMPANY.MARKETING_URL,
-		name: `${BRAND.INTRO_NAME}: Run an army of coding agents`,
+		name: `${BRAND.INTRO_NAME}: ${headline}`,
 		isPartOf: {
 			"@type": "WebSite",
 			name: BRAND.NAME,

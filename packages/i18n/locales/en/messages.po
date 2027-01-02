@@ -5532,10 +5532,6 @@ msgstr "Code Block"
 msgid "Codex at OpenAI"
 msgstr "Codex at OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Coding Agents"
-
 msgid "Collapse"
 msgstr "Collapse"
 
@@ -10125,6 +10121,9 @@ msgstr "Fix CI failures"
 msgid "Fix findings"
 msgstr "Fix findings"
 
+msgid "Fix flaky auth tests"
+msgstr "Fix flaky auth tests"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 
@@ -10133,6 +10132,9 @@ msgstr "Fix production bugs"
 
 msgid "Fix the failing tests"
 msgstr "Fix the failing tests"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Fix the login test. It keeps failing on slow CI runs."
 
 msgid "Fix the typo in the page title"
 msgstr "Fix the typo in the page title"
@@ -11232,6 +11234,15 @@ msgstr "I also love being able to spin up a local worktree environment on my Mac
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "I can be in a café with my coffee while the work keeps moving forward."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "I saved the theme in local storage. I'm testing both light and dark mode."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "I set the page size to 25. Should users be able to change it?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "I start my morning walks with an idea, and end with a pull request."
 
@@ -12104,6 +12115,9 @@ msgstr "Keep docs fresh"
 
 msgid "Keep editing"
 msgstr "Keep editing"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Keep my theme when I reload the page."
 
 msgid "Keep paused"
 msgstr "Keep paused"
@@ -16280,6 +16294,9 @@ msgstr "Pages this agent is watching for comments"
 msgid "Pages you archive are kept here."
 msgstr "Pages you archive are kept here."
 
+msgid "Paginate invoices"
+msgstr "Paginate invoices"
+
 msgid "pagination"
 msgstr "pagination"
 
@@ -18197,6 +18214,9 @@ msgstr "Remaining balance"
 msgid "rematch"
 msgstr "rematch"
 
+msgid "Remember dark mode"
+msgstr "Remember dark mode"
+
 msgid "Reminder"
 msgstr "Reminder"
 
@@ -19226,10 +19246,6 @@ msgstr "Run agents on a schedule or when something happens."
 msgid "Run agents side by side"
 msgstr "Run agents side by side"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Run an Army of"
-
 msgid "Run an army of coding agents"
 msgstr "Run an army of coding agents"
 
@@ -19247,6 +19263,9 @@ msgstr "Run automations when messages are posted or channels are created in your
 
 msgid "Run automations when Sentry issues change."
 msgstr "Run automations when Sentry issues change."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Run coding agents <0>in parallel.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
@@ -19981,6 +20000,9 @@ msgstr "Select a project to see pull requests."
 
 msgid "Select a pull request to preview it here."
 msgstr "Select a pull request to preview it here."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Select a task to see its branch and diff."
 
 msgid "Select a team"
 msgstr "Select a team"
@@ -21330,6 +21352,9 @@ msgstr "Split the current pane downward"
 
 msgid "Split the current pane to the right"
 msgstr "Split the current pane to the right"
+
+msgid "Split the invoice list into pages."
+msgstr "Split the invoice list into pages."
 
 msgid "Split Vertically"
 msgstr "Split Vertically"
@@ -24602,6 +24627,9 @@ msgstr "Use as workspace run"
 
 msgid "Use cases"
 msgstr "Use cases"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."

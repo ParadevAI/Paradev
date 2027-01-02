@@ -5532,10 +5532,6 @@ msgstr "Code Block"
 msgid "Codex at OpenAI"
 msgstr "Codex tại OpenAI"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agent lập trình"
-
 msgid "Collapse"
 msgstr "Thu gọn"
 
@@ -10125,6 +10121,9 @@ msgstr "Sửa lỗi CI"
 msgid "Fix findings"
 msgstr "Sửa các phát hiện"
 
+msgid "Fix flaky auth tests"
+msgstr "Ổn định các bài kiểm thử xác thực"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "Sửa các lỗi mới trong web. Tái hiện từng lỗi bằng test và mở pull request nháp."
 
@@ -10133,6 +10132,9 @@ msgstr "Sửa lỗi trên production"
 
 msgid "Fix the failing tests"
 msgstr "Sửa các bài kiểm thử bị lỗi"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "Sửa bài kiểm thử đăng nhập. Bài này cứ thất bại khi CI chạy chậm."
 
 msgid "Fix the typo in the page title"
 msgstr "Sửa lỗi chính tả trong tiêu đề trang"
@@ -11232,6 +11234,15 @@ msgstr "Tôi cũng rất thích việc có thể khởi tạo môi trường câ
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "Tôi có thể ngồi trong quán cà phê thưởng thức cà phê trong khi công việc vẫn tiếp tục tiến triển."
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "Tôi đã thay khoảng chờ cố định bằng bước kiểm tra xem dashboard đã hiển thị chưa. Tôi đang chạy lại bài kiểm thử."
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "Tôi đã lưu lựa chọn giao diện vào bộ nhớ cục bộ. Tôi đang thử cả chế độ sáng và tối."
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "Tôi đã đặt mỗi trang hiển thị 25 hóa đơn. Có nên cho phép người dùng thay đổi số lượng này không?"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "Tôi bắt đầu buổi đi bộ sáng với một ý tưởng và kết thúc với một pull request."
 
@@ -12104,6 +12115,9 @@ msgstr "Giữ tài liệu luôn mới"
 
 msgid "Keep editing"
 msgstr "Tiếp tục chỉnh sửa"
+
+msgid "Keep my theme when I reload the page."
+msgstr "Giữ nguyên giao diện tôi đã chọn khi tôi tải lại trang."
 
 msgid "Keep paused"
 msgstr "Giữ tạm dừng"
@@ -16280,6 +16294,9 @@ msgstr "Các trang agent này đang theo dõi bình luận"
 msgid "Pages you archive are kept here."
 msgstr "Các trang bạn lưu trữ được giữ ở đây."
 
+msgid "Paginate invoices"
+msgstr "Phân trang danh sách hóa đơn"
+
 msgid "pagination"
 msgstr "phân trang"
 
@@ -18197,6 +18214,9 @@ msgstr "Số dư còn lại"
 msgid "rematch"
 msgstr "tái đấu"
 
+msgid "Remember dark mode"
+msgstr "Ghi nhớ chế độ tối"
+
 msgid "Reminder"
 msgstr "Lời nhắc"
 
@@ -19226,10 +19246,6 @@ msgstr "Chạy agent theo lịch hoặc khi có sự kiện xảy ra."
 msgid "Run agents side by side"
 msgstr "Chạy các agent cạnh nhau"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Chạy cả một đội quân"
-
 msgid "Run an army of coding agents"
 msgstr "Vận hành cả một đội quân agent lập trình"
 
@@ -19247,6 +19263,9 @@ msgstr "Chạy tự động hóa khi có tin nhắn được đăng hoặc kênh
 
 msgid "Run automations when Sentry issues change."
 msgstr "Chạy tự động hóa khi issue Sentry thay đổi."
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "Chạy các agent lập trình <0>song song.</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "Chạy agent lập trình trong workspace đám mây Paradev, vẫn làm việc khi laptop của bạn đã gập, mỗi workspace một máy riêng. Có trong mọi gói trả phí."
@@ -19981,6 +20000,9 @@ msgstr "Chọn một dự án để xem pull request."
 
 msgid "Select a pull request to preview it here."
 msgstr "Chọn một pull request để xem trước ở đây."
+
+msgid "Select a task to see its branch and diff."
+msgstr "Chọn một tác vụ để xem nhánh và diff tương ứng."
 
 msgid "Select a team"
 msgstr "Chọn một nhóm"
@@ -21330,6 +21352,9 @@ msgstr "Chia khung hiện tại xuống dưới"
 
 msgid "Split the current pane to the right"
 msgstr "Chia khung hiện tại sang phải"
+
+msgid "Split the invoice list into pages."
+msgstr "Chia danh sách hóa đơn thành nhiều trang."
 
 msgid "Split Vertically"
 msgstr "Chia theo chiều dọc"
@@ -24602,6 +24627,9 @@ msgstr "Dùng làm lệnh chạy của workspace"
 
 msgid "Use cases"
 msgstr "Trường hợp sử dụng"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "Dùng Claude Code, Codex hoặc bất kỳ agent CLI nào. Paradev cấp cho mỗi tác vụ một Git worktree và một nhánh riêng."
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Dùng Claude Code, Codex hay bất kỳ coding agent nào. Chọn theo từng tác vụ hoặc chạy nhiều agent cạnh nhau."

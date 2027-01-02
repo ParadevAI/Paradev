@@ -5532,10 +5532,6 @@ msgstr "代码块"
 msgid "Codex at OpenAI"
 msgstr "OpenAI Codex 团队"
 
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
-
 msgid "Collapse"
 msgstr "折叠"
 
@@ -10125,6 +10121,9 @@ msgstr "修复CI失败"
 msgid "Fix findings"
 msgstr "修复评审问题"
 
+msgid "Fix flaky auth tests"
+msgstr "修复不稳定的认证测试"
+
 msgid "Fix new errors in web. Reproduce each one in a test and open a draft pull request."
 msgstr "修复 web 中的新错误。每个错误都用测试复现，并开一个草稿 pull request。"
 
@@ -10133,6 +10132,9 @@ msgstr "修复生产环境的缺陷"
 
 msgid "Fix the failing tests"
 msgstr "修复失败的测试"
+
+msgid "Fix the login test. It keeps failing on slow CI runs."
+msgstr "修复登录测试。CI 跑得慢时，这个测试总是失败。"
 
 msgid "Fix the typo in the page title"
 msgstr "修复页面标题中的拼写错误"
@@ -11232,6 +11234,15 @@ msgstr "我也很喜欢能直接用手机在 Mac 上启动本地工作树环境�
 msgid "I can be in a café with my coffee while the work keeps moving forward."
 msgstr "我可以在咖啡馆喝咖啡，工作也一直在推进。"
 
+msgid "I replaced the fixed delay with a check for the dashboard. I'm rerunning the test."
+msgstr "我已将固定等待改为检查控制台是否显示。正在重新运行测试。"
+
+msgid "I saved the theme in local storage. I'm testing both light and dark mode."
+msgstr "我已将主题保存到本地存储。正在测试浅色和深色模式。"
+
+msgid "I set the page size to 25. Should users be able to change it?"
+msgstr "我已设为每页显示 25 条。需要让用户自己调整每页条数吗？"
+
 msgid "I start my morning walks with an idea, and end with a pull request."
 msgstr "我带着一个想法开始晨间散步，结束时就有了一个拉取请求。"
 
@@ -12104,6 +12115,9 @@ msgstr "让文档保持最新"
 
 msgid "Keep editing"
 msgstr "继续编辑"
+
+msgid "Keep my theme when I reload the page."
+msgstr "刷新页面后保留我选的主题。"
 
 msgid "Keep paused"
 msgstr "保持暂停"
@@ -16280,6 +16294,9 @@ msgstr "此智能体正在关注这些页面的评论"
 msgid "Pages you archive are kept here."
 msgstr "你归档的页面会保留在这里。"
 
+msgid "Paginate invoices"
+msgstr "为发票列表添加分页"
+
 msgid "pagination"
 msgstr "分页"
 
@@ -18197,6 +18214,9 @@ msgstr "剩余余额"
 msgid "rematch"
 msgstr "再来一局"
 
+msgid "Remember dark mode"
+msgstr "记住深色模式设置"
+
 msgid "Reminder"
 msgstr "提醒"
 
@@ -19226,10 +19246,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
-
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
 
@@ -19247,6 +19263,9 @@ msgstr "在你的Microsoft Teams租户中有消息发布或频道被创建时运
 
 msgid "Run automations when Sentry issues change."
 msgstr "在Sentry问题发生变化时运行自动化。"
+
+msgid "Run coding agents <0>in parallel.</0>"
+msgstr "让编程智能体<0>并行运行。</0>"
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with every paid plan."
 msgstr "在 Paradev 云工作区中运行编码智能体，笔记本合上也能继续工作，每个工作区独享一台机器。包含在所有付费方案中。"
@@ -19981,6 +20000,9 @@ msgstr "选择一个项目来查看拉取请求。"
 
 msgid "Select a pull request to preview it here."
 msgstr "选择一个拉取请求，在这里预览。"
+
+msgid "Select a task to see its branch and diff."
+msgstr "选择任务，查看对应的分支和代码差异。"
 
 msgid "Select a team"
 msgstr "选择团队"
@@ -21330,6 +21352,9 @@ msgstr "向下拆分当前窗格"
 
 msgid "Split the current pane to the right"
 msgstr "向右拆分当前窗格"
+
+msgid "Split the invoice list into pages."
+msgstr "把发票列表分成多页显示。"
 
 msgid "Split Vertically"
 msgstr "垂直拆分"
@@ -24602,6 +24627,9 @@ msgstr "用作工作区运行脚本"
 
 msgid "Use cases"
 msgstr "使用场景"
+
+msgid "Use Claude Code, Codex, or any CLI agent. Paradev gives each task its own Git worktree and branch."
+msgstr "你可以使用 Claude Code、Codex 或任何 CLI 智能体。Paradev 为每个任务分配独立的 Git worktree 和分支。"
 
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "使用Claude Code、Codex或任何编码智能体。按任务选择，或让多个并行运行。"
