@@ -1,7 +1,11 @@
 import { type AnyOperation, OPERATIONS } from "@superset/tools";
+import { agentsList } from "@superset/tools/operations/agents/list";
 import { agentsRead } from "@superset/tools/operations/agents/read";
+import { pagesWatchList } from "@superset/tools/operations/pages/watch-list";
+import { projectsList } from "@superset/tools/operations/projects/list";
 import { terminalsRead } from "@superset/tools/operations/terminals/read";
 import { mcpEnvironmentsList } from "./environments/list";
+import { withOptionalHost } from "./optional-host";
 import { pagedList } from "./paged-list";
 import { pagedText } from "./paged-text";
 import { mcpPagesCommentsList } from "./pages/comments-list";
@@ -28,10 +32,13 @@ export const SINGLE_RESULT_TOOLS = new Set([
 ]);
 
 const OPERATION_OVERRIDES: Record<string, AnyOperation> = {
+	agents_list: pagedList(withOptionalHost(agentsList)),
 	agents_read: pagedText(agentsRead),
 	environments_list: pagedList(mcpEnvironmentsList),
 	pages_comments_list: pagedList(mcpPagesCommentsList),
 	pages_list: mcpPagesList,
+	pages_watch_list: pagedList(withOptionalHost(pagesWatchList)),
+	projects_list: pagedList(withOptionalHost(projectsList)),
 	sessions_read: mcpSessionsRead,
 	terminals_read: pagedText(terminalsRead),
 	workspaces_list: mcpWorkspacesList,
