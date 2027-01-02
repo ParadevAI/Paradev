@@ -23417,6 +23417,9 @@ msgstr "此计划已没有剩余的运行。"
 msgid "This schedule isn't valid."
 msgstr "此计划无效。"
 
+msgid "This screen could not be shown."
+msgstr "无法显示此页面。"
+
 msgid "This screen doesn't exist"
 msgstr "此页面不存在"
 

@@ -7,7 +7,7 @@ import * as Sentry from "@sentry/react-native";
 import { enableLegacyHeaderAppearance } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { initSentry } from "@/lib/sentry";
-import { RootLayout } from "@/screens/RootLayout";
+import { RootErrorFallback, RootLayout } from "@/screens/RootLayout";
 
 initSentry();
 
@@ -25,5 +25,7 @@ setTimeout(
 	() => void SplashScreen.hideAsync().catch(() => {}),
 	SPLASH_BACKSTOP_MS,
 );
+
+export { RootErrorFallback as ErrorBoundary };
 
 export default Sentry.wrap(RootLayout);

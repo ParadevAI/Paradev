@@ -23417,6 +23417,9 @@ msgstr "Ten harmonogram nie ma już kolejnych uruchomień."
 msgid "This schedule isn't valid."
 msgstr "Ten harmonogram jest nieprawidłowy."
 
+msgid "This screen could not be shown."
+msgstr "Nie udało się wyświetlić tego ekranu."
+
 msgid "This screen doesn't exist"
 msgstr "Ten ekran nie istnieje"
 

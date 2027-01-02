@@ -23417,6 +23417,9 @@ msgstr "이 일정에는 남은 실행이 없습니다."
 msgid "This schedule isn't valid."
 msgstr "이 일정은 유효하지 않습니다."
 
+msgid "This screen could not be shown."
+msgstr "이 화면을 표시할 수 없습니다."
+
 msgid "This screen doesn't exist"
 msgstr "이 화면은 존재하지 않습니다"
 

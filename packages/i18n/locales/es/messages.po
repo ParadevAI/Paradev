@@ -23417,6 +23417,9 @@ msgstr "Esta programación no tiene más ejecuciones."
 msgid "This schedule isn't valid."
 msgstr "Esta programación no es válida."
 
+msgid "This screen could not be shown."
+msgstr "No se pudo mostrar esta pantalla."
+
 msgid "This screen doesn't exist"
 msgstr "Esta pantalla no existe"
 

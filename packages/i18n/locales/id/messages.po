@@ -23417,6 +23417,9 @@ msgstr "Jadwal ini tidak lagi memiliki eksekusi tersisa."
 msgid "This schedule isn't valid."
 msgstr "Jadwal ini tidak valid."
 
+msgid "This screen could not be shown."
+msgstr "Layar ini tidak dapat ditampilkan."
+
 msgid "This screen doesn't exist"
 msgstr "Layar ini tidak ada"
 

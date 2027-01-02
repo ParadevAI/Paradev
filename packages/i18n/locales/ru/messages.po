@@ -23417,6 +23417,9 @@ msgstr "В этом расписании больше нет запусков."
 msgid "This schedule isn't valid."
 msgstr "Это расписание недействительно."
 
+msgid "This screen could not be shown."
+msgstr "Не удалось показать этот экран."
+
 msgid "This screen doesn't exist"
 msgstr "Такого экрана нет"
 

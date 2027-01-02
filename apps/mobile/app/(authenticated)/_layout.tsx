@@ -14,6 +14,7 @@ import {
 	VisibleScreens,
 	WORKSPACE_ROUTE_NAME,
 } from "@/lib/navigation";
+import { ScreenErrorFallback } from "@/screens/(authenticated)/components/ScreenErrorFallback";
 import {
 	drawerRoutes,
 	NO_DRAWER_ROUTES,
@@ -84,6 +85,7 @@ export default function AuthenticatedLayout() {
 					};
 				}}
 				screenLayout={screenLayout}
+				unstable_screenErrorBoundary={ScreenErrorFallback}
 				layout={({ state, descriptors, navigation, children }) => (
 					<VisibleScreens state={state} descriptors={descriptors}>
 						<ParentScreens

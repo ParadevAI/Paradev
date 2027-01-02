@@ -23417,6 +23417,9 @@ msgstr "Esta agenda não tem mais execuções."
 msgid "This schedule isn't valid."
 msgstr "Esta agenda não é válida."
 
+msgid "This screen could not be shown."
+msgstr "Não foi possível mostrar esta tela."
+
 msgid "This screen doesn't exist"
 msgstr "Esta tela não existe"
 

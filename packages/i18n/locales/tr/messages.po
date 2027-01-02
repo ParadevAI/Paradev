@@ -23417,6 +23417,9 @@ msgstr "Bu zamanlamanın kalan çalıştırması yok."
 msgid "This schedule isn't valid."
 msgstr "Bu zamanlama geçerli değil."
 
+msgid "This screen could not be shown."
+msgstr "Bu ekran gösterilemedi."
+
 msgid "This screen doesn't exist"
 msgstr "Bu ekran mevcut değil"
 
