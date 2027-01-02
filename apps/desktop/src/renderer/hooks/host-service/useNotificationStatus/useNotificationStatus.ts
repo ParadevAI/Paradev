@@ -74,8 +74,7 @@ function countAttentionWorkspaces(
 	for (const bindings of bindingLists) {
 		for (const binding of bindings) {
 			const status = deriveTerminalAgentStatus({
-				lastEventType: binding.lastEventType,
-				lastEventAt: binding.lastEventAt,
+				binding,
 				lastSeenAt: terminalSeenAt[binding.terminalId],
 			});
 			if (

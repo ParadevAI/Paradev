@@ -5,8 +5,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps Start to working", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Start",
-				lastEventAt: 100,
+				binding: { lastEventType: "Start", lastEventAt: 100 },
 				lastSeenAt: 200,
 			}),
 		).toBe("working");
@@ -15,8 +14,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps PermissionRequest to permission regardless of seen timestamp", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "PermissionRequest",
-				lastEventAt: 100,
+				binding: { lastEventType: "PermissionRequest", lastEventAt: 100 },
 				lastSeenAt: 200,
 			}),
 		).toBe("permission");
@@ -25,8 +23,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps an unseen Stop to review", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Stop",
-				lastEventAt: 200,
+				binding: { lastEventType: "Stop", lastEventAt: 200 },
 				lastSeenAt: 100,
 			}),
 		).toBe("review");
@@ -35,8 +32,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps a never-seen Stop to review", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Stop",
-				lastEventAt: 100,
+				binding: { lastEventType: "Stop", lastEventAt: 100 },
 				lastSeenAt: undefined,
 			}),
 		).toBe("review");
@@ -45,8 +41,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps a seen Stop to idle", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Stop",
-				lastEventAt: 100,
+				binding: { lastEventType: "Stop", lastEventAt: 100 },
 				lastSeenAt: 100,
 			}),
 		).toBe("idle");
@@ -55,8 +50,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps Failed to failed regardless of seen timestamp", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Failed",
-				lastEventAt: 100,
+				binding: { lastEventType: "Failed", lastEventAt: 100 },
 				lastSeenAt: 200,
 			}),
 		).toBe("failed");
@@ -65,8 +59,7 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps Attached to idle", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "Attached",
-				lastEventAt: 100,
+				binding: { lastEventType: "Attached", lastEventAt: 100 },
 				lastSeenAt: undefined,
 			}),
 		).toBe("idle");
@@ -75,10 +68,78 @@ describe("deriveTerminalAgentStatus", () => {
 	it("maps unknown event types to idle", () => {
 		expect(
 			deriveTerminalAgentStatus({
-				lastEventType: "SomethingNew",
-				lastEventAt: 100,
+				binding: { lastEventType: "SomethingNew", lastEventAt: 100 },
 				lastSeenAt: undefined,
 			}),
 		).toBe("idle");
+	});
+
+	it("keeps a stopped turn working while a subagent runs", () => {
+		expect(
+			deriveTerminalAgentStatus({
+				binding: {
+					lastEventType: "Stop",
+					lastEventAt: 100,
+					subagents: [{ id: "a1" }],
+				},
+				lastSeenAt: 200,
+			}),
+		).toBe("working");
+	});
+
+	it("keeps a stopped turn working while a background task runs", () => {
+		expect(
+			deriveTerminalAgentStatus({
+				binding: {
+					lastEventType: "Stop",
+					lastEventAt: 200,
+					backgroundTasks: [
+						{
+							id: "shell-1",
+							kind: "process",
+							name: "bun run dev",
+							canStop: true,
+							startedAtMs: 50,
+						},
+					],
+				},
+				lastSeenAt: 100,
+			}),
+		).toBe("working");
+	});
+
+	it("ignores finished background subagents", () => {
+		expect(
+			deriveTerminalAgentStatus({
+				binding: {
+					lastEventType: "Stop",
+					lastEventAt: 200,
+					backgroundTasks: [
+						{
+							id: "agent-1",
+							kind: "subagent",
+							name: "Explore",
+							canStop: false,
+							subagentStatus: "idle",
+							startedAtMs: 50,
+						},
+					],
+				},
+				lastSeenAt: 100,
+			}),
+		).toBe("review");
+	});
+
+	it("does not hide a permission prompt behind background work", () => {
+		expect(
+			deriveTerminalAgentStatus({
+				binding: {
+					lastEventType: "PermissionRequest",
+					lastEventAt: 100,
+					subagents: [{ id: "a1" }],
+				},
+				lastSeenAt: 200,
+			}),
+		).toBe("permission");
 	});
 });
