@@ -60,6 +60,9 @@ export class Outbox {
 	private accepted = new Set<string>();
 	private abandoned = new Map<string, (entries: OutboxEntry[]) => void>();
 	private held = new Set<string>();
+	private flushing = false;
+	private flushAgain = false;
+	private drained: Promise<void> = Promise.resolve();
 	private readonly send: OutboxOptions["send"];
 	private readonly canSend: () => boolean;
 	private readonly mintId: () => string;
@@ -103,11 +106,34 @@ export class Outbox {
 		return entry;
 	}
 
-	async flush(): Promise<void> {
+	/** One prompt is in flight at a time, so the host takes prompts in the order they were queued. */
+	flush(): Promise<void> {
+		if (this.flushing) {
+			this.flushAgain = true;
+			return this.drained;
+		}
+		this.flushing = true;
+		this.drained = this.drain();
+		return this.drained;
+	}
+
+	private async drain(): Promise<void> {
+		const taken = new Set<string>();
+		try {
+			do {
+				this.flushAgain = false;
+				await this.sendWaiting(taken);
+			} while (this.flushAgain);
+		} finally {
+			this.flushing = false;
+		}
+	}
+
+	private async sendWaiting(taken: Set<string>): Promise<void> {
 		for (const clientId of [...this.entries.keys()]) {
 			if (!this.canSend()) break;
 			const entry = this.entries.get(clientId);
-			if (!entry || entry.state === "inflight") continue;
+			if (!entry || entry.state === "inflight" || taken.has(clientId)) continue;
 			if (entry.attempts >= this.maxAttempts) continue;
 			this.update(entry.clientId, {
 				state: "inflight",
@@ -118,6 +144,7 @@ export class Outbox {
 					this.entries.get(entry.clientId) ?? entry,
 				);
 				this.abandoned.delete(entry.clientId);
+				taken.add(entry.clientId);
 				if (result?.duplicate) {
 					this.remove(entry.clientId);
 					continue;

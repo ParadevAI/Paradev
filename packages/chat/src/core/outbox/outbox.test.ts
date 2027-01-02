@@ -235,3 +235,63 @@ test("a prompt the host has under another client id leaves the outbox without an
 	expect(outbox.snapshot()).toEqual([]);
 	expect(released).toEqual([entry.commandId]);
 });
+
+test("a prompt queued while another is in flight waits for it, and each is sent once", async () => {
+	const answers: (() => void)[] = [];
+	const sent: string[] = [];
+	let secondStarted = () => {};
+	const secondSent = new Promise<void>((resolve) => {
+		secondStarted = resolve;
+	});
+	const outbox = new Outbox({
+		send: (entry) => {
+			sent.push(entry.clientId);
+			if (sent.length === 2) secondStarted();
+			return new Promise<void>((resolve) => {
+				answers.push(resolve);
+			});
+		},
+	});
+	const first = outbox.enqueue([{ type: "text", text: "first" }]);
+	const flushing = outbox.flush();
+	const second = outbox.enqueue([{ type: "text", text: "second" }]);
+	const flushingAgain = outbox.flush();
+	expect(sent).toEqual([first.clientId]);
+	answers[0]?.();
+	await secondSent;
+	answers[1]?.();
+	await Promise.all([flushing, flushingAgain]);
+	expect(sent).toEqual([first.clientId, second.clientId]);
+});
+
+test("a failed prompt retried while another is in flight is sent after it", async () => {
+	let answer = () => {};
+	const sent: string[] = [];
+	let retryStarted = () => {};
+	const retrySent = new Promise<void>((resolve) => {
+		retryStarted = resolve;
+	});
+	const outbox = new Outbox({
+		maxAttempts: 1,
+		send: (entry) => {
+			sent.push(entry.clientId);
+			if (sent.length === 1) return Promise.reject(new Error("refused"));
+			if (sent.length === 3) retryStarted();
+			return new Promise<void>((resolve) => {
+				answer = resolve;
+			});
+		},
+	});
+	const failed = outbox.enqueue([{ type: "text", text: "failed" }]);
+	await outbox.flush();
+	const flying = outbox.enqueue([{ type: "text", text: "flying" }]);
+	const flushing = outbox.flush();
+	outbox.retry(failed.clientId);
+	void outbox.flush();
+	expect(sent).toEqual([failed.clientId, flying.clientId]);
+	answer();
+	await retrySent;
+	answer();
+	await flushing;
+	expect(sent).toEqual([failed.clientId, flying.clientId, failed.clientId]);
+});
