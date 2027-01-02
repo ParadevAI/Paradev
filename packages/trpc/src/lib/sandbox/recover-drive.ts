@@ -14,11 +14,10 @@ const TARGET = SANDBOX_PATHS.workspaceDrive;
 const checkLayout = `
 check_layout() {
 	mountpoint -q "$1"
-	test -f "$1/owner" && ! test -L "$1/owner" || exit 1
-	printf '%s\\n' "$2" | cmp - "$1/owner"
+	test -f "$1/owner" && ! test -L "$1/owner" || { echo "Invalid owner file" >&2; exit 1; }
+	printf '%s\\n' "$2" | cmp -s - "$1/owner" || { echo "Wrong workspace owner" >&2; exit 1; }
 	for dir in home workspace state docker; do
-		test -d "$1/$dir"
-		if test -L "$1/$dir"; then exit 1; fi
+		test -d "$1/$dir" && ! test -L "$1/$dir" || { echo "Invalid $dir directory" >&2; exit 1; }
 	done
 }
 `;
@@ -73,8 +72,9 @@ async function runIsolated(workspaceId: string, target: Drive, source?: Drive) {
 			sudo: true,
 		});
 		if (result.exitCode !== 0) {
+			const detail = (await result.stderr()).trim().slice(-500);
 			throw new Error(
-				`Drive ${source ? "copy" : "verification"} failed (exit ${result.exitCode})`,
+				`Drive ${source ? "copy" : "verification"} failed for ${workspaceId} on ${source?.name ?? target.name} (exit ${result.exitCode}): ${JSON.stringify(detail)}`,
 			);
 		}
 	} finally {

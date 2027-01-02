@@ -1,5 +1,9 @@
 import { db } from "@superset/db/client";
-import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
+import {
+	cloudWorkspaceBoots,
+	cloudWorkspaces,
+	openBoot,
+} from "@superset/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { recoverDrive } from "../../lib/sandbox/recover-drive";
 import { sandboxExists } from "../../lib/sandbox/vercel";
@@ -16,7 +20,7 @@ export async function recoverWorkspaceDrive(
 		eq(cloudWorkspaces.status, "asleep"),
 		isNull(cloudWorkspaces.deletedAt),
 		eq(cloudWorkspaces.workspaceDrive, drive),
-		sql`not exists (select 1 from ${cloudWorkspaceBoots} where ${cloudWorkspaceBoots.cloudWorkspaceId} = ${cloudWorkspaces.id} and ${cloudWorkspaceBoots.stoppedAt} is null)`,
+		sql`not exists (select 1 from ${cloudWorkspaceBoots} where ${cloudWorkspaceBoots.cloudWorkspaceId} = ${cloudWorkspaces.id} and ${openBoot(cloudWorkspaceBoots)})`,
 	);
 	const [row] = await db
 		.select({

@@ -50,7 +50,16 @@ describe("recoverDrive", () => {
 			});
 			return {
 				currentSession: () => ({
-					runCommand: async ({ args }: { args: string[] }) => {
+					runCommand: async ({
+						args,
+						cmd,
+						sudo,
+					}: {
+						args: string[];
+						cmd: string;
+						sudo: boolean;
+					}) => {
+						expect({ cmd, sudo }).toEqual({ cmd: "bash", sudo: true });
 						expect(args).toEqual([
 							"-c",
 							copy ? COPY_DRIVE : VERIFY_DRIVE,
@@ -59,14 +68,18 @@ describe("recoverDrive", () => {
 						]);
 						const step = copy ? "copy" : "verify";
 						calls.push(step);
-						return { exitCode: failAt === step ? 1 : 0 };
+						return {
+							exitCode: failAt === step ? 1 : 0,
+							stderr: async () => "invalid layout",
+						};
 					},
 				}),
 			};
 		},
 	});
 	stub(vercel, {
-		deleteSandbox: async () => {
+		deleteSandbox: async (_name: string, options: unknown) => {
+			expect(options).toEqual({ madeByCaller: true });
 			calls.push("stop");
 			return true;
 		},
@@ -110,7 +123,7 @@ describe("recoverDrive", () => {
 	])("a failed %s leaves the source in place", async (step) => {
 		failAt = step;
 		await expect(recoverDrive("ws", "original", install)).rejects.toThrow(
-			"failed",
+			"invalid layout",
 		);
 		expect(calls.slice(-2)).toEqual(["stop", "delete new"]);
 		expect(calls).not.toContain("backup");

@@ -30,7 +30,7 @@ afterAll(() => pg.close());
 beforeAll(async () => {
 	await pg.exec(`
 		create table cloud_workspaces(id uuid,provider text,status text,deleted_at timestamptz,provider_sandbox_id text,drive_name text,sandbox_url text,updated_at timestamptz);
-		create table cloud_workspace_boots(cloud_workspace_id uuid,stopped_at timestamptz);
+		create table cloud_workspace_boots(cloud_workspace_id uuid,stopped_at timestamptz, finalized_through timestamptz, lock_open boolean);
 	`);
 });
 beforeEach(async () => {
@@ -60,8 +60,12 @@ test("a wake reusing the same name invalidates the copy", async () => {
 	);
 	expect(await read()).toMatchObject({ drive_name: "original" });
 });
-test("a boot authorized before the swap keeps the old drive", async () => {
-	duringCopy = `insert into cloud_workspace_boots values ('${id}',null)`;
+test.each([
+	["an active boot", "null,null,true"],
+	["unsettled usage", "now(),null,false"],
+	["a held lock", "now(),now(),true"],
+])("%s prevents a recovery switch", async (_, values) => {
+	duringCopy = `insert into cloud_workspace_boots values ('${id}',${values})`;
 	await expect(recoverWorkspaceDrive(id, "original", true)).rejects.toThrow(
 		"changed",
 	);
