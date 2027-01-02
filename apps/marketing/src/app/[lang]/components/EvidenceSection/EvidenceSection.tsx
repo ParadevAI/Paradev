@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { LocaleLink } from "../LocaleLink";
-import agentsWorking from "./agents-working.webp";
 
 export function EvidenceSection() {
 	const { t } = useLingui();
@@ -36,7 +35,9 @@ export function EvidenceSection() {
 				</LocaleLink>
 			</div>
 			<Image
-				src={agentsWorking}
+				src="/images/agents-working.webp"
+				width={900}
+				height={563}
 				alt={t({
 					message: "Claude Code and Codex working on separate tasks in Paradev",
 				})}
