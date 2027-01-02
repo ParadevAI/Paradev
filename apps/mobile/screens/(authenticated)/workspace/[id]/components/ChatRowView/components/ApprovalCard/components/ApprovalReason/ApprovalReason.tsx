@@ -38,15 +38,8 @@ export function ApprovalReason({
 							wrong folder.
 						</Trans>
 					</Text>
-				) : null}
-				{reason ? (
-					<Text
-						className={cn(
-							"text-muted-foreground",
-							deletion ? "text-xs" : "text-[13px]",
-						)}
-						selectable
-					>
+				) : reason ? (
+					<Text className="text-muted-foreground text-[13px]" selectable>
 						{reason}
 					</Text>
 				) : unrestricted && !command ? (

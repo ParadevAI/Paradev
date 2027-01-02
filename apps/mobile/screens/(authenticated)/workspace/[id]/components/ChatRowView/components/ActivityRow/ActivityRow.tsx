@@ -1,29 +1,14 @@
 import { Plural } from "@lingui/react/macro";
-import type { ToolCall } from "@superset/chat/protocol";
 import { Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import {
 	activityStepCount,
 	type ChatRow,
+	lastToolCall,
 	type WorkingState,
 } from "../../../../utils/chatRows";
 import { toolCallTitle } from "../../../../utils/toolCallTitle";
 import { WorkingLine } from "../WorkingLine";
-
-function lastToolTitle(rows: readonly ChatRow[]): string | null {
-	for (let index = rows.length - 1; index >= 0; index -= 1) {
-		const row = rows[index];
-		if (row?.kind === "tool_run") {
-			const item = row.items.at(-1);
-			if (item) return toolCallTitle(item);
-		}
-		if (row?.kind === "item" && row.item.kind === "tool_call") {
-			const item = row.item as ToolCall;
-			return toolCallTitle(item);
-		}
-	}
-	return null;
-}
 
 export function ActivityRow({
 	rows,
@@ -36,7 +21,8 @@ export function ActivityRow({
 	onPress: () => void;
 }) {
 	const count = activityStepCount(rows);
-	const preview = lastToolTitle(rows);
+	const lastCall = lastToolCall(rows);
+	const preview = lastCall && toolCallTitle(lastCall);
 	return (
 		<Pressable
 			accessibilityRole="button"

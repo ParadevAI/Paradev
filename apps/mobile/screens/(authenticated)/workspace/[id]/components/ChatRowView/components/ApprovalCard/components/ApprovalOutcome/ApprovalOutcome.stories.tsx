@@ -29,6 +29,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const TitleAbove: Story = { args: { titleAbove: true } };
+
 export const AllowedForSession: Story = {
 	args: {
 		approval: { ...ANSWERED, decision: { type: "accept_for_session" } },

@@ -1,21 +1,19 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import {
+	CHATGPT_SECURITY_SETTINGS,
+	SETUP_TOKEN_COMMAND,
+} from "@superset/shared/agent-credentials";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import {
-	CHATGPT_SECURITY_SETTINGS,
-	useChatgptDeviceSignIn,
-} from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
+import { useChatgptDeviceSignIn } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
 import {
 	isCloudAgentReady,
 	useCloudAccountAgents,
 } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import {
-	extractSetupToken,
-	SETUP_TOKEN_COMMAND,
-} from "renderer/routes/_authenticated/utils/extractSetupToken";
+import { extractSetupToken } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { extractSignInUrl } from "renderer/routes/_authenticated/utils/extractSignInUrl";
 import type { AddedAgentAccount } from "../../types";
 import { AgentAccountAdd } from "./components/AgentAccountAdd";

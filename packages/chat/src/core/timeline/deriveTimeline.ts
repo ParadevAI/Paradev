@@ -9,6 +9,8 @@ import { isKnownItem } from "../../protocol/items";
 import { claudeBookkeeping } from "../bookkeeping/claude";
 import type { SessionSnapshot, StoredItem } from "../reducer/reducer";
 import { parseAgentReply } from "../replyMetadata/parseAgentReply";
+import { isSignedOutReply } from "../signedOutReply/signedOutReply";
+import { sameMessage } from "../transcript/transcript";
 import { type UserStop, userStopOf, userStopReply } from "../userStop/userStop";
 
 export type TimelineEntry =
@@ -122,7 +124,7 @@ export function collapseWorkLog(
 		const stop = userStopOf(item, harness);
 		if (stop) run = run.map(stoppedCall);
 		flush();
-		if (isStopReply(item, harness)) continue;
+		if (isStopReply(item, harness) || isSignedOutReply(item, harness)) continue;
 		entries.push(
 			stop
 				? { kind: "user_stop", item: item as UserMessage, stop }
@@ -189,7 +191,41 @@ export function deriveTimeline(
 			stopTrailingCalls(group.entries);
 		}
 	}
-	return groups;
+	return withoutRetriedPrompts(groups);
+}
+
+/**
+ * A prompt that a signed-out agent never ran, sent again after the sign-in,
+ * shows once. Claude Code keeps each attempt in its history, and a replay
+ * brings them back as messages with no `clientId` and no sign of the failure.
+ */
+function withoutRetriedPrompts(groups: TurnGroup[]): TurnGroup[] {
+	const kept: TurnGroup[] = [];
+	let next: UserMessage | undefined;
+	for (const group of [...groups].reverse()) {
+		const signedOut = group.turn?.error?.kind === "auth";
+		const entries: TimelineEntry[] = [];
+		for (const entry of [...group.entries].reverse()) {
+			const item = entry.kind === "item" ? entry.item : undefined;
+			if (item?.kind === "user_message") {
+				const message = item as UserMessage;
+				const neverRan = signedOut || !message.clientId;
+				if (next && neverRan && sameMessage(message, next)) continue;
+				next = message;
+			} else if (!signedOut || item?.kind !== "notice") {
+				next = undefined;
+			}
+			entries.push(entry);
+		}
+		if (entries.length === group.entries.length) kept.push(group);
+		else if (entries.some((entry) => !isNotice(entry)))
+			kept.push({ ...group, entries: entries.reverse() });
+	}
+	return kept.reverse();
+}
+
+function isNotice(entry: TimelineEntry): boolean {
+	return entry.kind === "item" && entry.item.kind === "notice";
 }
 
 function firstItemStart(group: TurnGroup): number {

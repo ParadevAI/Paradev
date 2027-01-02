@@ -25,6 +25,7 @@ import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useHostChatPresets } from "renderer/hooks/useHostChatSupport";
 import { readPresetChoice } from "renderer/hooks/usePresetChoice";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import {
 	isCodingAgentId,
 	useAgentInstallRunning,
@@ -120,6 +121,8 @@ export function AcpChatPane({
 	onOpenLink,
 	getOpenFilePaths,
 	onOpenHistory,
+	onOpenSideChat,
+	sideChat,
 	onNewChat,
 	onModeChange,
 	onSessionCreated,
@@ -162,7 +165,11 @@ export function AcpChatPane({
 	onLaunchedInTerminal?: () => void;
 	onQueuePrompt: (content: UserContent[]) => void;
 	onRestoreQueuedPrompts: (prompts: UserContent[][]) => void;
-	onSessionCreated: (sessionId: string, pendingPrompt?: UserContent[]) => void;
+	onSessionCreated: (
+		sessionId: string,
+		pendingPrompt?: UserContent[],
+		sideChat?: ChatPaneData["sideChat"],
+	) => void;
 	onModeChange?: (modeId: string) => void;
 	onSessionInfo: (info: SessionInfo) => void;
 	onOpenFile?: OpenFile;
@@ -172,6 +179,8 @@ export function AcpChatPane({
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
+	onOpenSideChat?: (question: string) => Promise<boolean>;
+	sideChat?: ChatPaneData["sideChat"];
 	/** Opens a fresh chat with this pane's agent, titled with its label. */
 	onNewChat?: (label: string | undefined) => void;
 	onSwitchAgent?: (target: AgentSwitchTarget) => void;
@@ -989,8 +998,14 @@ export function AcpChatPane({
 				rewound = null;
 			}
 			if (!mounted.current) return;
+			if (request.filesLeftChanged > 0)
+				toast(
+					t({
+						message: "Only the chat was rewound. Your files were not changed.",
+					}),
+				);
 			if (rewound) {
-				onSessionCreated(rewound.sessionId);
+				onSessionCreated(rewound.sessionId, undefined, request.sideChat);
 			} else {
 				attaching.current = false;
 				onRewound(
@@ -1260,6 +1275,8 @@ export function AcpChatPane({
 				openLink={onOpenLink}
 				getOpenFilePaths={getOpenFilePaths}
 				onOpenHistory={onOpenHistory}
+				onOpenSideChat={onOpenSideChat}
+				sideChat={sideChat}
 				onNewChat={newChat}
 				onSessionState={(state) => {
 					if (!mounted.current) return;

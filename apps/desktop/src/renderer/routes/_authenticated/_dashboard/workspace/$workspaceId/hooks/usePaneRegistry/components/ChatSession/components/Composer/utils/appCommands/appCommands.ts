@@ -10,6 +10,7 @@ import {
 	Info,
 	type LucideIcon,
 	MessageSquarePlus,
+	MessagesSquare,
 	NotebookPen,
 	Paperclip,
 	Search,
@@ -33,6 +34,7 @@ export type AppCommandContext = {
 		targets: readonly ChatForkTarget[];
 		run: (target: ChatForkTarget) => void;
 	};
+	openSideChat?: (question: string) => void;
 	openHistory?: () => void;
 	openMcp?: (composer: ComposerActionContext) => void;
 	openFind?: () => void;
@@ -173,6 +175,19 @@ export const APP_COMMANDS: readonly AppCommand[] = [
 				: null;
 			if (!target) return "bad-args";
 			context.fork?.run(target);
+			return "done";
+		},
+	},
+	{
+		name: "btw",
+		aliases: ["side"],
+		icon: MessagesSquare,
+		description: msg({ message: "Ask in a side chat, a copy of this chat" }),
+		hint: msg({ message: "[question]" }),
+		takesText: true,
+		available: (context) => context.openSideChat !== undefined,
+		run: (context, args) => {
+			context.openSideChat?.(args);
 			return "done";
 		},
 	},

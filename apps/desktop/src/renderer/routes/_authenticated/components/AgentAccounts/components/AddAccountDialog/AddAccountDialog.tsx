@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
+import { SETUP_TOKEN_COMMAND } from "@superset/shared/agent-credentials";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
@@ -24,10 +25,7 @@ import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { quoteShellToken } from "renderer/lib/argv";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import {
-	extractSetupToken,
-	SETUP_TOKEN_COMMAND,
-} from "renderer/routes/_authenticated/utils/extractSetupToken";
+import { extractSetupToken } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";

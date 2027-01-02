@@ -16,12 +16,12 @@ export interface ForkedChat {
  */
 export function useForkChatSession(
 	workspaceId: string,
-): (sessionId: string) => Promise<ForkedChat | null> {
+): (sessionId: string, modeId?: string) => Promise<ForkedChat | null> {
 	const { t } = useLingui();
 	const { transport } = useChatWiring();
 
 	return useCallback(
-		async (sessionId) => {
+		async (sessionId, modeId) => {
 			if (!(await chatHasMessages(transport, sessionId).catch(() => true))) {
 				toast.error(
 					t({ message: "Nothing to open yet. Send a message first." }),
@@ -36,6 +36,7 @@ export function useForkChatSession(
 					sessionId,
 					workspaceId,
 					terminalId,
+					...(modeId ? { modeId } : {}),
 				});
 				if (forked) return { sessionId: forked.sessionId, terminalId };
 				// The adapter declines rather than sending a `session/fork` an

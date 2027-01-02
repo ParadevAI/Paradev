@@ -1,6 +1,7 @@
 import {
 	continuationKind,
 	type InputState,
+	isAfterTarget,
 	type OutboxEntry,
 	pendingInput,
 	stoppedByUser,
@@ -12,7 +13,6 @@ import {
 } from "@superset/chat/core";
 import type {
 	AgentMessage,
-	ApprovalRequest,
 	Item,
 	Notice,
 	ToolCall,
@@ -218,15 +218,15 @@ export function transcriptRows(
 			if (clientId) echoedClientIds.add(clientId);
 			const pages = links.fromTools.get(item.id);
 			const pagesShownEarlier = links.shownEarlier.get(item.id);
-			const targetId =
-				item.kind === "approval_request"
-					? (item as ApprovalRequest).targetItemId
-					: null;
 			const above = groupStart ? undefined : rows.at(-1);
-			const afterTarget =
-				targetId !== null &&
-				((above?.kind === "item" && above.item.id === targetId) ||
-					(above?.kind === "tool_run" && above.items.at(-1)?.id === targetId));
+			const afterTarget = isAfterTarget(
+				item,
+				above?.kind === "item"
+					? above.item
+					: above?.kind === "tool_run"
+						? above.items.at(-1)
+						: undefined,
+			);
 			push({
 				kind: "item",
 				key: transcriptItemKey(item),

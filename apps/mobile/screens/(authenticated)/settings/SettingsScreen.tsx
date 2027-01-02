@@ -401,6 +401,26 @@ export function SettingsScreen() {
 					<ListRow
 						icon={
 							<Ionicons
+								name="key-outline"
+								size={20}
+								color={theme.mutedForeground}
+							/>
+						}
+						label={t({ message: "Agent accounts" })}
+						subtitle={t({ message: "The accounts your cloud workspaces use" })}
+						subtitleLines={2}
+						trailing={
+							<Ionicons
+								name="chevron-forward"
+								size={18}
+								color={theme.mutedForeground}
+							/>
+						}
+						onPress={() => router.push("/(authenticated)/settings/agents")}
+					/>
+					<ListRow
+						icon={
+							<Ionicons
 								name="chatbubbles-outline"
 								size={20}
 								color={theme.mutedForeground}

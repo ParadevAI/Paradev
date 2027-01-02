@@ -99,6 +99,9 @@ msgstr "[цель|clear]"
 msgid "[prompt]"
 msgstr "[промпт]"
 
+msgid "[question]"
+msgstr "[вопрос]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Перенесено {done} из # чата} few {Перенесено {done} из # чатов} many {Перенесено {done} из # чатов} other {Перенесено {done} из # чата}}"
@@ -168,7 +171,6 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# с ошибкой} few {# с ошибкой} many {# с ошибкой} other {# с ошибкой}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# файл изменён} few {# файла изменено} many {# файлов изменено} other {# файла изменено}}"
@@ -306,7 +308,7 @@ msgstr "{0, plural, one {# рабочая область} few {# рабочие 
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# автоматизация архивирована} few {# автоматизации архивированы} many {# автоматизаций архивировано} other {# автоматизации архивировано}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Задан # вопрос} few {Задано # вопроса} many {Задано # вопросов} other {Задано # вопроса}}"
 
@@ -1043,6 +1045,12 @@ msgstr "Нельзя сохранить переменные ({count}). См. в
 
 msgid "{count}/day"
 msgstr "{count}/день"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "Это рабочее пространство создал(а) {creator}. Этому пользователю нужно войти в аккаунт в разделе Настройки → Агенты."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "Это рабочее пространство создал(а) {creator}. Этому пользователю нужно войти в аккаунт в разделе Настройки → Агенты. Затем продолжите здесь."
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} кредита пойдёт в счёт следующих счетов."
@@ -2487,6 +2495,9 @@ msgstr "Добавить тесты там, где их нет"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Вернуть промпт /automation в ваше сообщение?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Вернуть вопрос /btw в ваше сообщение?"
+
 msgid "Add this label"
 msgstr "Добавить эту метку"
 
@@ -2638,6 +2649,9 @@ msgstr "Против main"
 msgid "Agent"
 msgstr "Агент"
 
+msgid "Agent accounts"
+msgstr "Аккаунты агентов"
+
 msgid "Agent Configs"
 msgstr "Конфигурации агентов"
 
@@ -2746,6 +2760,9 @@ msgstr "Агентов запущено одновременно"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Агенты видят только заглушку. Paradev добавляет ваш вход к исходящим запросам."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Уже запущенные агенты продолжают использовать вход, с которым они начали работу. Перезапустите рабочее пространство, чтобы использовать новый."
 
 msgid "Agents that run while you're away"
 msgstr "Агенты, которые работают, пока вас нет"
@@ -3527,6 +3544,9 @@ msgstr "Попросите Dev в чате, и он добавит их сюда
 msgid "Ask a member to add you to this channel"
 msgstr "Попросите участника добавить вас в этот канал"
 
+msgid "Ask a quick question"
+msgstr "Задайте короткий вопрос"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Попросите агента подготовить дизайн-документ или отчёт. Он создаст страницу и опубликует её."
 
@@ -3541,6 +3561,9 @@ msgstr "Запрашивать одобрение"
 
 msgid "Ask for this to be removed"
 msgstr "Попросить удалить"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Спросить в побочном чате — копии этого чата"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Спросите агента, @упомяните файлы, используйте /команды"
@@ -4588,6 +4611,9 @@ msgstr "Ошибка сертификата"
 msgid "Chain of Thought"
 msgstr "Цепочка рассуждений"
 
+msgid "Change account"
+msgstr "Изменить аккаунт"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Установить срок до автоматического удаления на {duration}?"
 
@@ -5433,6 +5459,9 @@ msgstr "Облачные рабочие пространства не включ
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Облачные рабочие пространства не входят в ваш тариф."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Облачные рабочие пространства больше не смогут использовать его для запуска {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Облачные рабочие области не могут запуститься, пока объём не обновится {date} или пока вы не купите кредиты."
@@ -6293,6 +6322,12 @@ msgstr "Скопировать Markdown"
 msgid "Copy message"
 msgstr "Скопировать сообщение"
 
+msgid "Copy of “{title}”"
+msgstr "Копия чата «{title}»"
+
+msgid "Copy of the main chat"
+msgstr "Копия основного чата"
+
 msgid "Copy on select"
 msgstr "Копировать при выделении"
 
@@ -6558,6 +6593,9 @@ msgstr "Не удалось загрузить изменения."
 msgid "Could not load the pull requests."
 msgstr "Не удалось загрузить пул-реквесты."
 
+msgid "Could not load the running tasks."
+msgstr "Не удалось загрузить выполняющиеся задачи."
+
 msgid "Could not load the sessions"
 msgstr "Не удалось загрузить сессии"
 
@@ -6624,8 +6662,8 @@ msgstr "Не удалось связаться с хостом, чтобы на�
 msgid "Could not reach the provider. Try again."
 msgstr "Не удалось связаться с провайдером. Повторите попытку."
 
-msgid "Could not reach the server."
-msgstr "Не удалось подключиться к серверу."
+msgid "Could not reach the server. Check your connection."
+msgstr "Не удалось подключиться к серверу. Проверьте подключение."
 
 msgid "Could not reach the workspace host"
 msgstr "Не удалось связаться с хостом рабочего пространства"
@@ -6668,6 +6706,9 @@ msgstr "Не удалось закрыть доступ"
 
 msgid "Could not remove repository"
 msgstr "Не удалось удалить репозиторий"
+
+msgid "Could not remove the account"
+msgstr "Не удалось удалить аккаунт"
 
 msgid "Could not rename the session"
 msgstr "Не удалось переименовать сессию"
@@ -7032,6 +7073,9 @@ msgstr "Не удалось открыть файл для редактиров�
 
 msgid "Couldn't open the screenshot"
 msgstr "Не удалось открыть снимок экрана"
+
+msgid "Couldn't open the side chat"
+msgstr "Не удалось открыть побочный чат"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Не удалось открыть браузер. Попробуйте ещё раз."
@@ -10948,6 +10992,9 @@ msgstr "Скрыть с боковой панели"
 msgid "Hide log"
 msgstr "Скрыть лог"
 
+msgid "Hide messages"
+msgstr "Скрыть сообщения"
+
 msgid "Hide pull request list"
 msgstr "Скрыть список пул-реквестов"
 
@@ -13122,8 +13169,14 @@ msgstr "Управляемые аккаунты агентов в Orca. Войд
 msgid "Manual"
 msgstr "Вручную"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Включён ручной режим. Вход здесь заменит его во всех облачных рабочих пространствах."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Включён ручной режим. Выполните вход своим скриптом, затем продолжите."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Включён ручной режим. Выполните вход своим скриптом."
 
 msgid "Manual order"
 msgstr "Ручной порядок"
@@ -15353,6 +15406,9 @@ msgstr "Изменить комментарий может только авто
 msgid "Only the author can edit a comment"
 msgstr "Изменить комментарий может только автор"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Откат выполнен только для чата. Файлы не изменены."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Отправлены только первые {MAX_ATTACHMENTS} файлов"
 
@@ -15934,6 +15990,9 @@ msgstr "Открытие в интерфейсе чата…"
 
 msgid "Opening pages"
 msgstr "Открытие страниц"
+
+msgid "Opening side chat…"
+msgstr "Открытие побочного чата…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -18318,6 +18377,9 @@ msgstr "удалить агента"
 msgid "remove the PR link"
 msgstr "отвязать PR"
 
+msgid "Remove this account?"
+msgstr "Удалить этот аккаунт?"
+
 msgid "Remove trigger"
 msgstr "Удалить триггер"
 
@@ -20661,6 +20723,9 @@ msgstr "Покажи последние 10 запусков моей автом�
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, что умеет Paradev CLI. Запусти `paradev --help` и `paradev schema`, чтобы увидеть команды, затем попробуй несколько команд только для чтения в моём аккаунте: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` и `paradev hosts list`. Кратко опиши результаты и предложи три способа использовать CLI или писать с ним скрипты в моей работе. Ничего не создавай, не меняй и не удаляй."
 
+msgid "Show messages"
+msgstr "Показать сообщения"
+
 msgid "Show more"
 msgstr "Показать больше"
 
@@ -20745,6 +20810,12 @@ msgstr "Сравнение"
 
 msgid "Side by Side"
 msgstr "Рядом"
+
+msgid "Side chat"
+msgstr "Побочный чат"
+
+msgid "Side chat: {title}"
+msgstr "Побочный чат: {title}"
 
 msgid "sidebar"
 msgstr "боковая панель"
@@ -22387,6 +22458,9 @@ msgstr "Ставка на 2026"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Аккаунт, который каждый агент использует при работе в облаке."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Аккаунты, которые используют ваши облачные рабочие пространства"
+
 msgid "the active organization"
 msgstr "активная организация"
 
@@ -22488,6 +22562,9 @@ msgstr "Облачная рабочая область не запущена. З
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Облачная рабочая область должна была запуститься, но не ответила вовремя. Следующий запуск попробует снова."
+
+msgid "The code expired. Start again."
+msgstr "Срок действия кода истёк. Начните заново."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Команды, которые Paradev выполняет при подготовке, запуске и архивации рабочих областей этого проекта, из config.toml репозитория."
@@ -22918,11 +22995,11 @@ msgstr "Не удалось создать рабочую область."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не удалось подключиться к рабочей области. Убедитесь, что она запущена, и повторите попытку."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Создателю рабочего пространства нужно войти в аккаунт в настольном приложении в разделе Настройки → Агенты."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт в разделе Настройки → Агенты."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Создателю рабочего пространства нужно войти в аккаунт в настольном приложении в разделе Настройки → Агенты. Затем продолжите здесь."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт в разделе Настройки → Агенты. Затем продолжите здесь."
 
 msgid "The workspace did not become ready."
 msgstr "Рабочая область не стала готовой."
@@ -23376,6 +23453,9 @@ msgstr "В этом расписании больше нет запусков."
 msgid "This schedule isn't valid."
 msgstr "Это расписание недействительно."
 
+msgid "This screen could not be shown."
+msgstr "Не удалось показать этот экран."
+
 msgid "This screen doesn't exist"
 msgstr "Такого экрана нет"
 
@@ -23520,6 +23600,12 @@ msgstr "Эта рабочая область перенесена"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запись об этой рабочей области ещё существует, но её папки worktree больше нет на этом хосте. Терминалы и действия с файлами недоступны."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Это рабочее пространство использует ваш аккаунт агента. Войдите снова."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Это рабочее пространство использует ваш аккаунт агента. Войдите, затем продолжите."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "Файлы этой рабочей области не удалось сохранить, поэтому она больше не может запуститься."
@@ -24429,6 +24515,9 @@ msgstr "Обновление окружения"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Обновление задачи"
+
+msgid "Updating the workspace…"
+msgstr "Обновление рабочего пространства…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25794,9 @@ msgstr "Нет подключения"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Вы вошли как {email}. Эта учётная запись не входит в организацию, к которой относится эта ссылка."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Вы вошли, но рабочее пространство не получило новый вход."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Вы единственный владелец организации, в которой есть другие участники. Сначала передайте владение или удалите организацию."
 
@@ -25924,6 +26016,9 @@ msgstr "История чата сохранится. Перезапуститс
 msgid "Your cloud usage"
 msgstr "Ваше использование облака"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Ваши облачные рабочие пространства запускают каждого агента под вашим аккаунтом. Аккаунт, добавленный в настольном приложении, здесь не показан и используется в первую очередь."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Ваши облачные рабочие области больше не смогут получить доступ к этому хосту."
 
@@ -26023,6 +26118,12 @@ msgstr "Ваше работающее приложение в браузере, 
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Не удалось обновить вход. Проверьте подключение и повторите попытку."
+
+msgid "Your sign-in is up to date."
+msgstr "Ваш вход актуален."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Ваш вход актуален. Продолжите, чтобы использовать его."
 
 msgid "Your signed-in session"
 msgstr "Ваша авторизованная сессия"

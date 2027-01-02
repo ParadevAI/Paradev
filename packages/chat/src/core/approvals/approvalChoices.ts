@@ -1,26 +1,81 @@
-import { type ApprovalOption, type OptionRole, optionRole } from "./optionRole";
+import type { ApprovalRequest, Decision } from "../../protocol/items";
+import { isWebUrl } from "./isWebUrl";
+import { type ApprovalOption, optionRole } from "./optionRole";
+
+export type ChoiceWording =
+	| "allow"
+	| "allow_for_session"
+	| "decline"
+	| "deny"
+	| "open_link"
+	| "run_once";
 
 export type ApprovalChoice = {
-	option: ApprovalOption;
-	role: OptionRole;
+	key: string;
+	decision: Decision;
 	/** The narrowest grant. No choice has it when no option grants that little. */
 	primary: boolean;
-	/** Replaces a bare "Yes" or "No", which says too little about a command. */
-	wording?: "deny" | "run_once";
-};
+	disabled?: boolean;
+} & (
+	| { wording: ChoiceWording; option?: ApprovalOption }
+	/** The agent's own label stands. */
+	| { wording?: undefined; option: ApprovalOption }
+);
 
+/** A bare "Yes" or "No" says too little about a command. */
 function commandWording({
 	kind,
 	label,
-}: ApprovalOption): ApprovalChoice["wording"] {
+}: ApprovalOption): ChoiceWording | undefined {
 	if (kind === "reject_once" && label === "No") return "deny";
 	if (kind === "allow_once" && label === "Yes") return "run_once";
 	return undefined;
 }
 
-export function approvalChoices(
+export function linkChoices(url: string): ApprovalChoice[] {
+	return [
+		{
+			key: "decline",
+			decision: { type: "decline" },
+			primary: false,
+			wording: "decline",
+		},
+		{
+			key: "accept",
+			decision: { type: "accept" },
+			primary: true,
+			disabled: !isWebUrl(url),
+			wording: "open_link",
+		},
+	];
+}
+
+function defaultChoices(command: boolean): ApprovalChoice[] {
+	return [
+		{
+			key: "decline",
+			decision: { type: "decline" },
+			primary: false,
+			wording: "deny",
+		},
+		{
+			key: "accept_for_session",
+			decision: { type: "accept_for_session" },
+			primary: false,
+			wording: "allow_for_session",
+		},
+		{
+			key: "accept",
+			decision: { type: "accept" },
+			primary: true,
+			wording: command ? "run_once" : "allow",
+		},
+	];
+}
+
+function optionChoices(
 	options: readonly ApprovalOption[],
-	{ command }: { command: boolean },
+	command: boolean,
 ): ApprovalChoice[] {
 	const roles = options.map((option) => ({ option, role: optionRole(option) }));
 	const primary = roles.find(({ role }) => role === "allow_once");
@@ -28,8 +83,20 @@ export function approvalChoices(
 		...roles.filter(({ role }) => role === "reject"),
 		...roles.filter(({ role }) => role !== "reject"),
 	].map((entry) => ({
-		...entry,
+		key: entry.option.optionId,
+		decision: { type: "option", optionId: entry.option.optionId },
 		primary: entry === primary,
+		option: entry.option,
 		wording: command ? commandWording(entry.option) : undefined,
 	}));
+}
+
+export function approvalChoices(
+	{ link, options }: Pick<ApprovalRequest, "link" | "options">,
+	{ command }: { command: boolean },
+): ApprovalChoice[] {
+	if (link) return linkChoices(link.url);
+	return options?.length
+		? optionChoices(options, command)
+		: defaultChoices(command);
 }

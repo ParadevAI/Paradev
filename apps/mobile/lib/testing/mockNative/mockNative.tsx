@@ -60,6 +60,7 @@ const reanimated = {
 	useAnimatedStyle: () => ({}),
 	useDerivedValue: () => ({ value: 0 }),
 	useSharedValue: (value: unknown) => ({ value }),
+	withDecay: () => 0,
 	withRepeat: (value: unknown) => value,
 	withTiming: (value: unknown) => value,
 };
@@ -107,6 +108,7 @@ const reactNative = {
 		metrics: () => undefined,
 	},
 	Linking: { openURL: async () => true },
+	PanResponder: { create: () => ({ panHandlers: {} }) },
 	Platform: {
 		OS: "ios",
 		select: (choices: Record<string, unknown>) =>
@@ -127,12 +129,14 @@ const reactNative = {
 			{children}
 		</button>
 	),
+	RefreshControl: Nothing,
 	ScrollView: Box,
 	Share: { share: async () => {} },
 	StyleSheet: { create: (styles: unknown) => styles },
 	Text: ({ children }: NativeProps) => <span>{children}</span>,
 	TextInput: Nothing,
 	View: Box,
+	findNodeHandle: () => null,
 	useWindowDimensions: () => SCREEN,
 };
 
@@ -158,8 +162,12 @@ export function mockNative(modules: Record<string, object> = {}): void {
 		"@/lib/navigation": { contentScrollsUnderHeader: true, HeaderToolbar },
 		"@rn-primitives/collapsible": collapsible,
 		"@rn-primitives/slot": { Slot: Box },
+		"@shopify/flash-list": { FlashList: List },
 		"expo-clipboard": { setStringAsync: async () => true },
-		"expo-haptics": { impactAsync: async () => {} },
+		"expo-haptics": {
+			ImpactFeedbackStyle: {},
+			impactAsync: async () => {},
+		},
 		"expo-image": { Image: Nothing },
 		"expo-network": {
 			addNetworkStateListener: () => {},

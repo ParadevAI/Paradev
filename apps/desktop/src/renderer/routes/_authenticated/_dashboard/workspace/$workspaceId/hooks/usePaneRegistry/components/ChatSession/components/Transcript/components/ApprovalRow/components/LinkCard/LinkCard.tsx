@@ -1,25 +1,13 @@
 import { Trans } from "@lingui/react/macro";
+import { approvalOutcome, linkChoices } from "@superset/chat/core";
 import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { Badge } from "@superset/ui/badge";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { ExternalLink } from "lucide-react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-
-function isWebUrl(url: string): boolean {
-	return /^https?:\/\//i.test(url) && URL.canParse(url);
-}
-
-function AnsweredLabel({ decision }: { decision: Decision | undefined }) {
-	switch (decision?.type) {
-		case "decline":
-			return <Trans>Declined</Trans>;
-		case "cancel":
-			return <Trans>Canceled</Trans>;
-		default:
-			return <Trans>Opened</Trans>;
-	}
-}
+import { useOutcomeLabel } from "../../../../../../hooks/useOutcomeLabel";
+import { useChoiceLabel } from "../../hooks/useChoiceLabel";
 
 export function LinkCard({
 	afterTarget,
@@ -34,7 +22,9 @@ export function LinkCard({
 }) {
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const pending = item.status === "pending";
-	const openable = isWebUrl(url);
+	const labelFor = useChoiceLabel();
+	const outcomeLabel = useOutcomeLabel();
+	const outcome = outcomeLabel(approvalOutcome({ ...item, link: { url } }));
 
 	return (
 		<div
@@ -67,12 +57,12 @@ export function LinkCard({
 				)}
 				{item.status === "stale" && (
 					<Badge className={cn(!afterTarget && "ml-auto")} variant="outline">
-						<Trans>Expired</Trans>
+						{outcome}
 					</Badge>
 				)}
 				{item.status === "answered" && (
 					<Badge className={cn(!afterTarget && "ml-auto")} variant="secondary">
-						<AnsweredLabel decision={item.decision} />
+						{outcome}
 					</Badge>
 				)}
 			</div>
@@ -85,24 +75,26 @@ export function LinkCard({
 						{url}
 					</p>
 					<div className="flex items-center justify-end gap-2">
-						<Button
-							onClick={() => onRespond(item.id, { type: "decline" })}
-							size="sm"
-							variant="outline"
-						>
-							<Trans>Decline</Trans>
-						</Button>
-						<Button
-							disabled={!openable || openUrl.isPending}
-							onClick={() =>
-								openUrl.mutate(url, {
-									onSuccess: () => onRespond(item.id, { type: "accept" }),
-								})
-							}
-							size="sm"
-						>
-							<Trans>Open link</Trans>
-						</Button>
+						{linkChoices(url).map((choice) => {
+							const opens = choice.decision.type === "accept";
+							return (
+								<Button
+									key={choice.key}
+									disabled={choice.disabled || (opens && openUrl.isPending)}
+									onClick={() =>
+										opens
+											? openUrl.mutate(url, {
+													onSuccess: () => onRespond(item.id, choice.decision),
+												})
+											: onRespond(item.id, choice.decision)
+									}
+									size="sm"
+									variant={choice.primary ? "default" : "outline"}
+								>
+									{labelFor(choice)}
+								</Button>
+							);
+						})}
 					</div>
 				</>
 			)}

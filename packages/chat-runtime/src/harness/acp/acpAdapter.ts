@@ -103,7 +103,11 @@ import {
 	AcpTimeoutError,
 	spawnAcpTransport,
 } from "./rpcClient";
-import { messageIdOf, SessionStream } from "./sessionStream";
+import {
+	messageIdOf,
+	SessionStream,
+	type SessionStreamOptions,
+} from "./sessionStream";
 import type {
 	AcpConfigSelectOption,
 	AcpElicitationProperty,
@@ -373,6 +377,7 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	requestTimeoutMs?: number;
 	startOptionsGraceMs?: number;
 	resolveAttachment?: ResolveAttachment;
+	replayUserAttachment?: SessionStreamOptions["replayUserAttachment"];
 	/** Changes an item before it goes into the chat. */
 	mapItem?: (item: Item) => Item;
 	/** Without it, images the agent sends are dropped. */
@@ -635,6 +640,9 @@ export class AcpAdapter implements HarnessAdapter {
 		},
 	);
 	private configOptions: SessionConfigOption[] = [];
+	private reportedCommands: AvailableCommand[] | null = null;
+	private onCommandsReported: ((commands: AvailableCommand[]) => void) | null =
+		null;
 	private booleanConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
 	private turnReply = "";
@@ -680,6 +688,7 @@ export class AcpAdapter implements HarnessAdapter {
 			idPrefix: "",
 			scopeIdsByTurn: true,
 			streamUserMessages: false,
+			replayUserAttachment: options.replayUserAttachment,
 			emitItem: (item, turnId) => this.emitItem(item, turnId),
 			emitTextDelta: (itemId, append) => this.emitTextDelta(itemId, append),
 			attachmentOf: (block, referenceId) =>
@@ -738,6 +747,17 @@ export class AcpAdapter implements HarnessAdapter {
 			configOptions: this.configOptions,
 			availableModels: session.models?.availableModels,
 		};
+	}
+
+	discoverCommands(waitMs: number): Promise<AvailableCommand[]> {
+		if (this.reportedCommands) return Promise.resolve(this.reportedCommands);
+		return new Promise((resolve) => {
+			const timer = setTimeout(() => resolve([]), waitMs);
+			this.onCommandsReported = (commands) => {
+				clearTimeout(timer);
+				resolve(commands);
+			};
+		});
 	}
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
@@ -2240,17 +2260,18 @@ export class AcpAdapter implements HarnessAdapter {
 	private handleAvailableCommands(raw: unknown): void {
 		const parsed = acpAvailableCommandsUpdateSchema.safeParse(raw);
 		if (!parsed.success) return;
-		this.emitSession({
-			availableCommands: parsed.data.availableCommands
-				// A nameless command has nothing for the menu to invoke.
-				.filter((command) => command.name.trim() !== "")
-				.map((command) => ({
-					name: command.name,
-					...(command.description ? { description: command.description } : {}),
-					...(command.input?.hint ? { hint: command.input.hint } : {}),
-					...commandCategory(command._meta?.command_category),
-				})),
-		});
+		const availableCommands = parsed.data.availableCommands
+			// A nameless command has nothing for the menu to invoke.
+			.filter((command) => command.name.trim() !== "")
+			.map((command) => ({
+				name: command.name,
+				...(command.description ? { description: command.description } : {}),
+				...(command.input?.hint ? { hint: command.input.hint } : {}),
+				...commandCategory(command._meta?.command_category),
+			}));
+		this.reportedCommands = availableCommands;
+		this.onCommandsReported?.(availableCommands);
+		this.emitSession({ availableCommands });
 	}
 
 	private currentModelLabel(): string | undefined {

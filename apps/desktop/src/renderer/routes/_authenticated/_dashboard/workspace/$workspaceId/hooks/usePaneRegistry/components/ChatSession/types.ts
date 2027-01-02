@@ -1,3 +1,5 @@
+import type { ChatPaneData } from "../../../../types";
+
 /**
  * Where a branched conversation continues. Lives with the chat views rather
  * than with the hook that performs the fork: the views offer the choice, and
@@ -10,4 +12,7 @@ export type ChatEditRequest = {
 	itemId: string;
 	messageText: string;
 	transcript: string;
+	/** Files the agent changed after the edited message; the rewind does not restore them. */
+	filesLeftChanged: number;
+	sideChat?: ChatPaneData["sideChat"];
 };

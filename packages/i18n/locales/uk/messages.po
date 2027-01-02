@@ -93,6 +93,9 @@ msgstr "[ціль|clear]"
 msgid "[prompt]"
 msgstr "[промпт]"
 
+msgid "[question]"
+msgstr "[запитання]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {Переміщено {done} з # чату} few {Переміщено {done} з # чатів} many {Переміщено {done} з # чатів} other {Переміщено {done} з # чату}}"
@@ -162,7 +165,6 @@ msgstr "{0, plural, one {# не пройдено} few {# не пройдено} 
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
@@ -300,7 +302,7 @@ msgstr "{0, plural, one {# робочий простір} few {# робочі п
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# автоматизацію архівовано} few {# автоматизації архівовано} many {# автоматизацій архівовано} other {# автоматизації архівовано}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Поставлено # запитання} few {Поставлено # запитання} many {Поставлено # запитань} other {Поставлено # запитання}}"
 
@@ -1037,6 +1039,12 @@ msgstr "Не можна зберегти змінні ({count}). Див. вид�
 
 msgid "{count}/day"
 msgstr "{count}/день"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "Цей робочий простір створив(ла) {creator}. Цій людині потрібно ввійти в обліковий запис у розділі Налаштування → Агенти."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "Цей робочий простір створив(ла) {creator}. Цій людині потрібно ввійти в обліковий запис у розділі Налаштування → Агенти. Потім продовжте тут."
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} кредиту піде на оплату наступних рахунків."
@@ -2481,6 +2489,9 @@ msgstr "Додай тести там, де їх немає"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Повернути запитання /btw у ваше повідомлення?"
+
 msgid "Add this label"
 msgstr "Додати цю мітку"
 
@@ -2632,6 +2643,9 @@ msgstr "Порівняно з main"
 msgid "Agent"
 msgstr "Агент"
 
+msgid "Agent accounts"
+msgstr "Облікові записи агентів"
+
 msgid "Agent Configs"
 msgstr "Конфігурації агентів"
 
@@ -2740,6 +2754,9 @@ msgstr "Агентів працює одночасно"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Агенти бачать лише заглушку. Paradev додає ваш вхід до вихідних запитів."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Уже запущені агенти й далі використовують вхід, з яким почали роботу. Перезапустіть робочий простір, щоб використати новий."
 
 msgid "Agents that run while you're away"
 msgstr "Агенти, що працюють, поки вас немає"
@@ -3521,6 +3538,9 @@ msgstr "Попросіть Dev у чаті, і він додасть їх сюд
 msgid "Ask a member to add you to this channel"
 msgstr "Попросіть учасника додати вас до цього каналу"
 
+msgid "Ask a quick question"
+msgstr "Поставте коротке запитання"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Попросіть агента підготувати дизайн-документ або звіт. Він створить сторінку й опублікує її."
 
@@ -3535,6 +3555,9 @@ msgstr "Запитувати схвалення"
 
 msgid "Ask for this to be removed"
 msgstr "Попросити видалити це"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Запитати в побічному чаті — копії цього чату"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Запитайте агента, @згадайте файли, запускайте /команди"
@@ -4582,6 +4605,9 @@ msgstr "Помилка сертифіката"
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
 
+msgid "Change account"
+msgstr "Змінити обліковий запис"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Установити час до автоматичного видалення на {duration}?"
 
@@ -5427,6 +5453,9 @@ msgstr "Хмарні робочі простори не ввімкнено дл�
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Хмарні робочі простори не входять у ваш тариф."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Хмарні робочі простори більше не зможуть використовувати його для запуску {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Хмарні робочі простори не можуть запуститися, доки обсяг не оновиться {date} або доки ви не купите кредити."
@@ -6287,6 +6316,12 @@ msgstr "Копіювати Markdown"
 msgid "Copy message"
 msgstr "Копіювати повідомлення"
 
+msgid "Copy of “{title}”"
+msgstr "Копія чату «{title}»"
+
+msgid "Copy of the main chat"
+msgstr "Копія основного чату"
+
 msgid "Copy on select"
 msgstr "Копіювати під час виділення"
 
@@ -6552,6 +6587,9 @@ msgstr "Не вдалося завантажити зміни."
 msgid "Could not load the pull requests."
 msgstr "Не вдалося завантажити пул-реквести."
 
+msgid "Could not load the running tasks."
+msgstr "Не вдалося завантажити запущені завдання."
+
 msgid "Could not load the sessions"
 msgstr "Не вдалося завантажити сеанси"
 
@@ -6618,8 +6656,8 @@ msgstr "Не вдалося зв'язатися з хостом, щоб поча
 msgid "Could not reach the provider. Try again."
 msgstr "Не вдалося зв'язатися з провайдером. Спробуйте ще раз."
 
-msgid "Could not reach the server."
-msgstr "Не вдалося зв'язатися із сервером."
+msgid "Could not reach the server. Check your connection."
+msgstr "Не вдалося зв'язатися із сервером. Перевірте з'єднання."
 
 msgid "Could not reach the workspace host"
 msgstr "Не вдалося зв'язатися з хостом робочого простору"
@@ -6662,6 +6700,9 @@ msgstr "Не вдалося скасувати доступ"
 
 msgid "Could not remove repository"
 msgstr "Не вдалося прибрати репозиторій"
+
+msgid "Could not remove the account"
+msgstr "Не вдалося видалити обліковий запис"
 
 msgid "Could not rename the session"
 msgstr "Не вдалося перейменувати сеанс"
@@ -7026,6 +7067,9 @@ msgstr "Не вдалося відкрити файл для редагуван�
 
 msgid "Couldn't open the screenshot"
 msgstr "Не вдалося відкрити знімок екрана"
+
+msgid "Couldn't open the side chat"
+msgstr "Не вдалося відкрити побічний чат"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Не вдалося відкрити браузер. Спробуйте ще раз."
@@ -10942,6 +10986,9 @@ msgstr "Приховати з бічної панелі"
 msgid "Hide log"
 msgstr "Приховати лог"
 
+msgid "Hide messages"
+msgstr "Сховати повідомлення"
+
 msgid "Hide pull request list"
 msgstr "Приховати список пул-реквестів"
 
@@ -13116,8 +13163,14 @@ msgstr "Керовані облікові записи агентів в Orca. �
 msgid "Manual"
 msgstr "Вручну"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Увімкнено ручний режим. Вхід тут замінить його в усіх хмарних робочих просторах."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Увімкнено ручний режим. Виконайте вхід своїм скриптом, а потім продовжте."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Увімкнено ручний режим. Виконайте вхід своїм скриптом."
 
 msgid "Manual order"
 msgstr "Порядок вручну"
@@ -15347,6 +15400,9 @@ msgstr "Лише автор може змінити коментар"
 msgid "Only the author can edit a comment"
 msgstr "Лише автор може редагувати коментар"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Відкочено лише чат. Файли не змінено."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
 
@@ -15928,6 +15984,9 @@ msgstr "Відкриття в інтерфейсі чату…"
 
 msgid "Opening pages"
 msgstr "Відкриття сторінок"
+
+msgid "Opening side chat…"
+msgstr "Відкриття побічного чату…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -18312,6 +18371,9 @@ msgstr "видалити агента"
 msgid "remove the PR link"
 msgstr "прибрати посилання на PR"
 
+msgid "Remove this account?"
+msgstr "Видалити цей обліковий запис?"
+
 msgid "Remove trigger"
 msgstr "Видалити тригер"
 
@@ -20655,6 +20717,9 @@ msgstr "Покажи останні 10 запусків моєї автомат�
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, що вміє Paradev CLI. Запусти `paradev --help` і `paradev schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` і `paradev hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
 
+msgid "Show messages"
+msgstr "Показати повідомлення"
+
 msgid "Show more"
 msgstr "Показати більше"
 
@@ -20739,6 +20804,12 @@ msgstr "Порівняння"
 
 msgid "Side by Side"
 msgstr "Поруч"
+
+msgid "Side chat"
+msgstr "Побічний чат"
+
+msgid "Side chat: {title}"
+msgstr "Побічний чат: {title}"
 
 msgid "sidebar"
 msgstr "бічна панель"
@@ -22381,6 +22452,9 @@ msgstr "Ставка на 2026 рік"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "Обліковий запис, який кожен агент використовує під час роботи в хмарі."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "Облікові записи, які використовують ваші хмарні робочі простори"
+
 msgid "the active organization"
 msgstr "активна організація"
 
@@ -22482,6 +22556,9 @@ msgstr "Хмарний робочий простір не запущено. За
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "Хмарний робочий простір мав запуститися, але не відповів вчасно. Наступний запуск спробує знову."
+
+msgid "The code expired. Start again."
+msgstr "Термін дії коду минув. Почніть знову."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Команди з config.toml репозиторію, які Paradev виконує, щоб налаштувати, запустити й архівувати робочі простори цього проєкту."
@@ -22912,11 +22989,11 @@ msgstr "Не вдалося створити робочий простір."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не вдалося підключитися до робочого простору. Перевірте, що він запущений, і спробуйте ще раз."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "Автору робочого простору потрібно ввійти в обліковий запис у настільному застосунку в розділі Налаштування → Агенти."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис у розділі Налаштування → Агенти."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "Автору робочого простору потрібно ввійти в обліковий запис у настільному застосунку в розділі Налаштування → Агенти. Потім продовжте тут."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис у розділі Налаштування → Агенти. Потім продовжте тут."
 
 msgid "The workspace did not become ready."
 msgstr "Робочий простір не став готовим."
@@ -23370,6 +23447,9 @@ msgstr "У цьому розкладі більше немає запусків.
 msgid "This schedule isn't valid."
 msgstr "Цей розклад недійсний."
 
+msgid "This screen could not be shown."
+msgstr "Не вдалося показати цей екран."
+
 msgid "This screen doesn't exist"
 msgstr "Цього екрана не існує"
 
@@ -23514,6 +23594,12 @@ msgstr "Цей робочий простір переміщено"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запис цього робочого простору ще існує, але його папки worktree більше немає на цьому хості. Термінали й дії з файлами недоступні."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "Цей робочий простір використовує ваш обліковий запис агента. Увійдіть знову."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "Цей робочий простір використовує ваш обліковий запис агента. Увійдіть, а потім продовжте."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "Файли цього робочого простору не вдалося зберегти, тому він більше не може запуститися."
@@ -24423,6 +24509,9 @@ msgstr "Оновлення середовища"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Оновлення завдання"
+
+msgid "Updating the workspace…"
+msgstr "Оновлення робочого простору…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25699,6 +25788,9 @@ msgstr "Ви офлайн"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "Ви ввійшли як {email}. Цей обліковий запис не є учасником організації, до якої належить це посилання."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "Ви ввійшли, але робочий простір не отримав новий вхід."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "Ви єдиний власник організації, у якій є інші учасники. Спершу передайте право власності або видаліть організацію."
 
@@ -25918,6 +26010,9 @@ msgstr "Історія чату збережеться. Перезапустит
 msgid "Your cloud usage"
 msgstr "Ваше використання хмари"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Ваші хмарні робочі простори запускають кожного агента під вашим обліковим записом. Обліковий запис, доданий у настільному застосунку, тут не показано, і він використовується першим."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Ваші хмарні робочі простори більше не матимуть доступу до цього хоста."
 
@@ -26017,6 +26112,12 @@ msgstr "Ваш запущений застосунок у браузері, як
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Не вдалося оновити вхід. Перевірте з'єднання та спробуйте ще раз."
+
+msgid "Your sign-in is up to date."
+msgstr "Ваш вхід актуальний."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Ваш вхід актуальний. Продовжте, щоб використати його."
 
 msgid "Your signed-in session"
 msgstr "Ваш сеанс входу"

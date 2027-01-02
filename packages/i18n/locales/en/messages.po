@@ -99,6 +99,9 @@ msgstr "[goal|clear]"
 msgid "[prompt]"
 msgstr "[prompt]"
 
+msgid "[question]"
+msgstr "[question]"
+
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
@@ -168,7 +171,6 @@ msgstr "{0, plural, one {# failed} other {# failed}}"
 msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# failing} other {# failing}}"
 
-#. placeholder {0}: changes.files
 #. placeholder {0}: detail.pullRequest.changedFiles
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file changed} other {# files changed}}"
@@ -306,7 +308,7 @@ msgstr "{0, plural, one {# workspace} other {# workspaces}}"
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {Archived # automation} other {Archived # automations}}"
 
-#. placeholder {0}: pages.length
+#. placeholder {0}: summary.asked
 msgid "{0, plural, one {Asked # question} other {Asked # questions}}"
 msgstr "{0, plural, one {Asked # question} other {Asked # questions}}"
 
@@ -1043,6 +1045,12 @@ msgstr "{count} variables can't be saved. See the highlighted rows"
 
 msgid "{count}/day"
 msgstr "{count}/day"
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
+msgstr "{creator} created this workspace and needs to sign in under Settings → Agents."
+
+msgid "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
+msgstr "{creator} created this workspace and needs to sign in under Settings → Agents. Then continue here."
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} of credit goes toward your next invoices."
@@ -2487,6 +2495,9 @@ msgstr "Add tests where they're missing"
 msgid "Add the /automation prompt back to your message?"
 msgstr "Add the /automation prompt back to your message?"
 
+msgid "Add the /btw question back to your message?"
+msgstr "Add the /btw question back to your message?"
+
 msgid "Add this label"
 msgstr "Add this label"
 
@@ -2638,6 +2649,9 @@ msgstr "Against Main"
 msgid "Agent"
 msgstr "Agent"
 
+msgid "Agent accounts"
+msgstr "Agent accounts"
+
 msgid "Agent Configs"
 msgstr "Agent Configs"
 
@@ -2746,6 +2760,9 @@ msgstr "Agents running at once"
 
 msgid "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
 msgstr "Agents see a placeholder. Paradev adds your sign-in to outgoing requests."
+
+msgid "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
+msgstr "Agents that are already running keep the sign-in they started with. Restart a workspace to use the new one."
 
 msgid "Agents that run while you're away"
 msgstr "Agents that run while you're away"
@@ -3527,6 +3544,9 @@ msgstr "Ask a Dev in the chat, and it adds them here."
 msgid "Ask a member to add you to this channel"
 msgstr "Ask a member to add you to this channel"
 
+msgid "Ask a quick question"
+msgstr "Ask a quick question"
+
 msgid "Ask an agent for a design doc or a report. It builds the page and publishes it."
 msgstr "Ask an agent for a design doc or a report. It builds the page and publishes it."
 
@@ -3541,6 +3561,9 @@ msgstr "Ask for approval"
 
 msgid "Ask for this to be removed"
 msgstr "Ask for this to be removed"
+
+msgid "Ask in a side chat, a copy of this chat"
+msgstr "Ask in a side chat, a copy of this chat"
 
 msgid "Ask the agent, @mention files, run /commands"
 msgstr "Ask the agent, @mention files, run /commands"
@@ -4588,6 +4611,9 @@ msgstr "Certificate Error"
 msgid "Chain of Thought"
 msgstr "Chain of Thought"
 
+msgid "Change account"
+msgstr "Change account"
+
 msgid "Change automatic deletion to {duration}?"
 msgstr "Change automatic deletion to {duration}?"
 
@@ -5433,6 +5459,9 @@ msgstr "Cloud workspaces are not enabled for {account}. They come with every pai
 
 msgid "Cloud workspaces are not included in your plan."
 msgstr "Cloud workspaces are not included in your plan."
+
+msgid "Cloud workspaces can no longer use it to run {agentLabel}."
+msgstr "Cloud workspaces can no longer use it to run {agentLabel}."
 
 msgid "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
 msgstr "Cloud workspaces can't start until the allowance resets on {date}, or until you buy credits."
@@ -6293,6 +6322,12 @@ msgstr "Copy Markdown"
 msgid "Copy message"
 msgstr "Copy message"
 
+msgid "Copy of “{title}”"
+msgstr "Copy of “{title}”"
+
+msgid "Copy of the main chat"
+msgstr "Copy of the main chat"
+
 msgid "Copy on select"
 msgstr "Copy on select"
 
@@ -6558,6 +6593,9 @@ msgstr "Could not load the changes."
 msgid "Could not load the pull requests."
 msgstr "Could not load the pull requests."
 
+msgid "Could not load the running tasks."
+msgstr "Could not load the running tasks."
+
 msgid "Could not load the sessions"
 msgstr "Could not load the sessions"
 
@@ -6624,8 +6662,8 @@ msgstr "Could not reach the host to start the update. Check that it is online an
 msgid "Could not reach the provider. Try again."
 msgstr "Could not reach the provider. Try again."
 
-msgid "Could not reach the server."
-msgstr "Could not reach the server."
+msgid "Could not reach the server. Check your connection."
+msgstr "Could not reach the server. Check your connection."
 
 msgid "Could not reach the workspace host"
 msgstr "Could not reach the workspace host"
@@ -6668,6 +6706,9 @@ msgstr "Could not remove access"
 
 msgid "Could not remove repository"
 msgstr "Could not remove repository"
+
+msgid "Could not remove the account"
+msgstr "Could not remove the account"
 
 msgid "Could not rename the session"
 msgstr "Could not rename the session"
@@ -7032,6 +7073,9 @@ msgstr "Couldn't open the file for editing"
 
 msgid "Couldn't open the screenshot"
 msgstr "Couldn't open the screenshot"
+
+msgid "Couldn't open the side chat"
+msgstr "Couldn't open the side chat"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Couldn't open your browser. Try again."
@@ -10948,6 +10992,9 @@ msgstr "Hide from Sidebar"
 msgid "Hide log"
 msgstr "Hide log"
 
+msgid "Hide messages"
+msgstr "Hide messages"
+
 msgid "Hide pull request list"
 msgstr "Hide pull request list"
 
@@ -13122,8 +13169,14 @@ msgstr "Managed agent accounts in Orca. Sign in to each agent again"
 msgid "Manual"
 msgstr "Manual"
 
+msgid "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+msgstr "Manual mode is on. A sign-in here replaces it in every cloud workspace."
+
 msgid "Manual mode is on. Sign it in with your script, then continue."
 msgstr "Manual mode is on. Sign it in with your script, then continue."
+
+msgid "Manual mode is on. Sign it in with your script."
+msgstr "Manual mode is on. Sign it in with your script."
 
 msgid "Manual order"
 msgstr "Manual order"
@@ -15353,6 +15406,9 @@ msgstr "Only the author can change a comment"
 msgid "Only the author can edit a comment"
 msgstr "Only the author can edit a comment"
 
+msgid "Only the chat was rewound. Your files were not changed."
+msgstr "Only the chat was rewound. Your files were not changed."
+
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Only the first {MAX_ATTACHMENTS} files were sent"
 
@@ -15934,6 +15990,9 @@ msgstr "Opening in Chat Interface…"
 
 msgid "Opening pages"
 msgstr "Opening pages"
+
+msgid "Opening side chat…"
+msgstr "Opening side chat…"
 
 msgctxt "Paradev tool"
 msgid "Opening terminal"
@@ -18318,6 +18377,9 @@ msgstr "remove the agent"
 msgid "remove the PR link"
 msgstr "remove the PR link"
 
+msgid "Remove this account?"
+msgstr "Remove this account?"
+
 msgid "Remove trigger"
 msgstr "Remove trigger"
 
@@ -20661,6 +20723,9 @@ msgstr "Show me the last 10 runs of my Linear triage automation"
 msgid "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Show me what the Paradev CLI can do. Run `paradev --help` and `paradev schema` to see its commands, then try a few read-only ones on my account: `paradev workspaces list`, `paradev tasks list`, `paradev automations list` and `paradev hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 
+msgid "Show messages"
+msgstr "Show messages"
+
 msgid "Show more"
 msgstr "Show more"
 
@@ -20745,6 +20810,12 @@ msgstr "Side by side"
 
 msgid "Side by Side"
 msgstr "Side by Side"
+
+msgid "Side chat"
+msgstr "Side chat"
+
+msgid "Side chat: {title}"
+msgstr "Side chat: {title}"
 
 msgid "sidebar"
 msgstr "sidebar"
@@ -22387,6 +22458,9 @@ msgstr "The 2026 bet"
 msgid "The account each agent uses when it runs in the cloud."
 msgstr "The account each agent uses when it runs in the cloud."
 
+msgid "The accounts your cloud workspaces use"
+msgstr "The accounts your cloud workspaces use"
+
 msgid "the active organization"
 msgstr "the active organization"
 
@@ -22488,6 +22562,9 @@ msgstr "The cloud workspace is not running. Start it, then try again."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "The cloud workspace should have started but didn't answer in time. The next run tries again."
+
+msgid "The code expired. Start again."
+msgstr "The code expired. Start again."
 
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
@@ -22918,11 +22995,11 @@ msgstr "The workspace could not be created."
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "The workspace couldn't be reached. Check that it is running, then try again."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop."
-msgstr "The workspace creator needs to sign in under Settings → Agents on desktop."
+msgid "The workspace creator needs to sign in under Settings → Agents."
+msgstr "The workspace creator needs to sign in under Settings → Agents."
 
-msgid "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
-msgstr "The workspace creator needs to sign in under Settings → Agents on desktop. Then continue here."
+msgid "The workspace creator needs to sign in under Settings → Agents. Then continue here."
+msgstr "The workspace creator needs to sign in under Settings → Agents. Then continue here."
 
 msgid "The workspace did not become ready."
 msgstr "The workspace did not become ready."
@@ -23376,6 +23453,9 @@ msgstr "This schedule has no runs left."
 msgid "This schedule isn't valid."
 msgstr "This schedule isn't valid."
 
+msgid "This screen could not be shown."
+msgstr "This screen could not be shown."
+
 msgid "This screen doesn't exist"
 msgstr "This screen doesn't exist"
 
@@ -23520,6 +23600,12 @@ msgstr "This workspace moved"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
+
+msgid "This workspace runs on your agent account. Sign in again."
+msgstr "This workspace runs on your agent account. Sign in again."
+
+msgid "This workspace runs on your agent account. Sign in, then continue."
+msgstr "This workspace runs on your agent account. Sign in, then continue."
 
 msgid "This workspace's files could not be kept, so it can't start again."
 msgstr "This workspace's files could not be kept, so it can't start again."
@@ -24429,6 +24515,9 @@ msgstr "Updating environment"
 msgctxt "Paradev tool"
 msgid "Updating task"
 msgstr "Updating task"
+
+msgid "Updating the workspace…"
+msgstr "Updating the workspace…"
 
 #. placeholder {0}: update.progress.target
 msgid "Updating to {0}"
@@ -25705,6 +25794,9 @@ msgstr "You are offline"
 msgid "You are signed in as {email}. This account is not a member of the organization this link is for."
 msgstr "You are signed in as {email}. This account is not a member of the organization this link is for."
 
+msgid "You are signed in, but the workspace did not get the new sign-in."
+msgstr "You are signed in, but the workspace did not get the new sign-in."
+
 msgid "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 msgstr "You are the only owner of an organization that has other members. Transfer ownership or delete the organization first."
 
@@ -25924,6 +26016,9 @@ msgstr "Your chat history stays. Only the agent restarts."
 msgid "Your cloud usage"
 msgstr "Your cloud usage"
 
+msgid "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+msgstr "Your cloud workspaces run each agent on your account. An account added in the desktop app is not listed here, and it is used first."
+
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Your cloud workspaces will no longer be able to reach this host."
 
@@ -26023,6 +26118,12 @@ msgstr "Your running app, in a browser your agents can drive."
 
 msgid "Your sign-in couldn't be refreshed. Check your connection, then try again."
 msgstr "Your sign-in couldn't be refreshed. Check your connection, then try again."
+
+msgid "Your sign-in is up to date."
+msgstr "Your sign-in is up to date."
+
+msgid "Your sign-in is up to date. Continue to use it."
+msgstr "Your sign-in is up to date. Continue to use it."
 
 msgid "Your signed-in session"
 msgstr "Your signed-in session"

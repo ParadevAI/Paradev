@@ -308,6 +308,25 @@ export async function notifyRoutinesOfEvent(params: {
 	}
 }
 
+/** Must stay as wide as `matchAndFire`: a mailbox this rejects is never read. */
+export async function routinesWatchAccount(params: {
+	organizationId: string;
+	provider: MatchableEvent["provider"];
+	ownerUserId: string;
+	integrationConnectionId: string;
+}): Promise<boolean> {
+	const candidates = await routinesWithTriggers(params.organizationId);
+	return candidates.some(
+		({ routine }) =>
+			routine.createdByUserId === params.ownerUserId &&
+			routine.triggers.some(
+				(trigger) =>
+					trigger.config.kind === params.provider &&
+					accountAllows(trigger.connectionId, params.integrationConnectionId),
+			),
+	);
+}
+
 async function matchAndFire(params: {
 	organizationId: string;
 	eventId: string;

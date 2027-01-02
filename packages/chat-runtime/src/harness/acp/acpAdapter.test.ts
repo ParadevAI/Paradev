@@ -646,6 +646,7 @@ function startAdapter(
 		| "launch"
 		| "protocolVersion"
 		| "resolveAttachment"
+		| "replayUserAttachment"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -2056,6 +2057,54 @@ describe("AcpAdapter", () => {
 		expect(sessionsOf(events).at(-1)?.status).toBe("idle");
 
 		await adapter.dispose();
+	});
+
+	it("keeps replayed image parts separate from the user prompt", async () => {
+		const agent = new FakeAcpAgent();
+		agent.protocolVersion = 1;
+		const link = "[@image](data:image/png;base64,AQID)";
+		agent.replayUpdates = [
+			...["Inspect ", "this", link, "then this", link].map((text) => ({
+				sessionUpdate: "user_message_chunk",
+				messageId: "u1",
+				content: { type: "text", text },
+			})),
+			{
+				sessionUpdate: "user_message",
+				messageId: "u2",
+				content: [{ type: "text", text: link }],
+			},
+		];
+		const image = {
+			type: "attachment" as const,
+			attachmentId: "shot",
+			name: "image.png",
+			mimeType: "image/png",
+		};
+		const { adapter, events } = startAdapter(
+			agent,
+			"sess-1",
+			{},
+			{
+				replayUserAttachment: (chunk) => (chunk === link ? image : null),
+			},
+		);
+		await flush(40);
+		await adapter.dispose();
+
+		expect(
+			itemsOf(events).filter((item) => item.kind === "user_message"),
+		).toMatchObject([
+			{
+				content: [
+					{ type: "text", text: "Inspect this" },
+					image,
+					{ type: "text", text: "then this" },
+					image,
+				],
+			},
+			{ content: [image] },
+		]);
 	});
 
 	it("resumes a v1 session via session/load", async () => {
@@ -10739,6 +10788,31 @@ it("discovers model options announced after the native session opens", async () 
 			(option) => option.category === "model",
 		)?.options,
 	).toEqual([{ id: "new", label: "New" }]);
+	await adapter.dispose();
+});
+
+it("gives the commands the agent reports for a discovery session, or none in time", async () => {
+	const agent = new FakeAcpAgent();
+	const adapter = new AcpAdapter({
+		command: "fake",
+		createTransport: (_launch, handlers) => agent.transport(handlers),
+	});
+	await adapter.discoverModels("/repo");
+	expect(await adapter.discoverCommands(1)).toEqual([]);
+	const commands = adapter.discoverCommands(1_000);
+	agent.notify("sess-1", {
+		sessionUpdate: "available_commands_update",
+		availableCommands: [
+			{ name: "review", description: "Review the changes" },
+			{ name: "$deploy", description: "Deploy" },
+		],
+	});
+	const reported = [
+		{ name: "review", description: "Review the changes" },
+		{ name: "$deploy", description: "Deploy" },
+	];
+	expect(await commands).toEqual(reported);
+	expect(await adapter.discoverCommands(1)).toEqual(reported);
 	await adapter.dispose();
 });
 

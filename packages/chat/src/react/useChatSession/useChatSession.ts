@@ -221,6 +221,8 @@ export type ChatSession = {
 	snapshot: SessionSnapshot;
 	status: ChatSessionStatus;
 	connection: StreamStatus;
+	/** How many times the stream opened again after a drop. */
+	reconnects: number;
 	history: ChatHistoryStatus;
 	retryHistory(): void;
 	outbox: OutboxEntry[];
@@ -281,6 +283,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [snapshot]);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
+	const [reconnects, setReconnects] = useState(0);
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
 	const [hasOlder, setHasOlder] = useState(false);
@@ -594,6 +597,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			},
 			retry: () => {
 				if (cancelled || historyScheduled) return;
+				if (retryAttempt !== null) {
+					retryNow();
+					return;
+				}
 				historyAttempts = 0;
 				setHistory("retrying");
 				void resync();
@@ -638,6 +645,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			subscribe(seeded?.cursor ?? session.cursor);
 			if (!seed && session.session) scheduleHistory();
 		};
+		let opened = false;
 		const subscribe = (since: Cursor | null) => {
 			stream = client.subscribe({
 				deltas,
@@ -653,6 +661,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 					connectedRef.current = next === "open" ? client : null;
 					setConnection(next);
 					if (next === "open") {
+						if (opened) setReconnects((count) => count + 1);
+						opened = true;
 						requestItemBodiesRef.current([...failedBodiesRef.current]);
 					}
 				},
@@ -793,6 +803,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		snapshot,
 		status,
 		connection,
+		reconnects,
 		history,
 		retryHistory,
 		outbox: outboxEntries,

@@ -1,1 +1,1 @@
-export { useViewedFilesStore } from "./viewedFilesStore";
+export { useViewedFilesStore, useViewedPaths } from "./viewedFilesStore";

@@ -27,6 +27,7 @@ export type AcpHarness = {
 	fullAccessOverModeIds?: readonly string[];
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
+	replaysImagesAsLinks?: boolean;
 	protocolVersion?: number;
 	/** Agent env the user's own environment can still override. */
 	envDefaults?: Record<string, string>;
@@ -71,6 +72,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		args: [],
 		minVersion: "0.160.0",
 		adapter: "@agentclientprotocol/codex-acp",
+		replaysImagesAsLinks: true,
 		executableEnv: "CODEX_PATH",
 		upgrade: "npm i -g @openai/codex@latest",
 		startModeId: "agent-full-access",

@@ -14,6 +14,7 @@ import {
 	VisibleScreens,
 	WORKSPACE_ROUTE_NAME,
 } from "@/lib/navigation";
+import { ScreenErrorFallback } from "@/screens/(authenticated)/components/ScreenErrorFallback";
 import {
 	drawerRoutes,
 	NO_DRAWER_ROUTES,
@@ -84,6 +85,7 @@ export default function AuthenticatedLayout() {
 					};
 				}}
 				screenLayout={screenLayout}
+				unstable_screenErrorBoundary={ScreenErrorFallback}
 				layout={({ state, descriptors, navigation, children }) => (
 					<VisibleScreens state={state} descriptors={descriptors}>
 						<ParentScreens
@@ -248,6 +250,19 @@ export default function AuthenticatedLayout() {
 				<Stack.Screen
 					name="settings/environments/new"
 					options={settingsScreenOptions(t({ message: "New environment" }))}
+				/>
+				<Stack.Screen
+					name="settings/agents/index"
+					options={settingsScreenOptions(t({ message: "Agent accounts" }))}
+				/>
+				<Stack.Screen
+					name="settings/agents/[agent]"
+					options={sheetScreenOptions({
+						sheetAllowedDetents: sheetDetents([0.75, 1.0]),
+						sheetGrabberVisible: true,
+						...sheetHeaderOptions,
+						title: "",
+					})}
 				/>
 				<Stack.Screen
 					name={WORKSPACE_ROUTE_NAME}

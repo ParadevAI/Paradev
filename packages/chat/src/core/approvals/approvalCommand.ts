@@ -65,3 +65,11 @@ export function approvalDetail(
 		return undefined;
 	return target.content.filter((entry) => entry.type === "diff");
 }
+
+/** What the closed detail of a request holds. Nothing to open without a detail. */
+export function approvalDetailKind(
+	detail: readonly ToolContent[] | undefined,
+): "changes" | "details" | undefined {
+	if (!detail?.length) return undefined;
+	return detail.some((entry) => entry.type === "diff") ? "changes" : "details";
+}

@@ -78,7 +78,7 @@ export const WithReason: Story = {
 	},
 };
 
-/** The deletion is marked in the command, which scrolls. */
+/** The preview is the deletion; Full command marks it in the whole command. */
 export const DangerousDeletion: Story = {
 	args: {
 		approval: {
@@ -159,7 +159,7 @@ export const UnopenableLink: Story = {
 	},
 };
 
-/** Detail past 600 characters folds behind Show more. */
+/** The diff is closed; opened, it scrolls. */
 export const LongDetail: Story = {
 	args: {
 		approval: {
@@ -216,6 +216,10 @@ export const Allowed: Story = {
 		},
 		target: shellCall(MIGRATE_COMMAND),
 	},
+};
+
+export const AllowedAfterTarget: Story = {
+	args: { ...Allowed.args, afterTarget: true },
 };
 
 export const Denied: Story = {

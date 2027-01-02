@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 export type MenuIconName =
 	| "add"
 	| "archive"
+	| "changes"
 	| "close"
 	| "collection"
 	| "copy"

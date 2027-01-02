@@ -5,6 +5,7 @@ import {
 	deriveQueuedPrompts,
 	editableMessageIds,
 	runningTurnId as findRunningTurnId,
+	foregroundSubagents,
 	isBlockingApproval,
 	latestSessionUsage,
 	type OutboxEntry,
@@ -48,8 +49,10 @@ import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions"
 import { useStableList } from "renderer/hooks/useStableList";
 import { authClient } from "renderer/lib/auth-client";
 import { useWorkspaceEnvironmentDetails } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
+import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
+import { sideChatAfterEdit } from "../../../../utils/copiedTurns";
 import {
 	ChatPaneActionsProvider,
 	type OpenDiff,
@@ -59,6 +62,7 @@ import {
 } from "../../providers/ChatPaneActionsProvider";
 import { TurnFailureActionsProvider } from "../../providers/TurnFailureActionsProvider";
 import type { ChatEditRequest, ChatForkTarget } from "../../types";
+import { filesChangedFrom } from "../../utils/filesChangedFrom";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
@@ -100,6 +104,7 @@ import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
 import { UsageLimitNotice } from "./components/UsageLimitNotice";
 import { useAgentSignIn } from "./hooks/useAgentSignIn";
+import { useCopiedMessages } from "./hooks/useCopiedMessages";
 import { useFailureRecovery } from "./hooks/useFailureRecovery";
 import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
@@ -111,7 +116,6 @@ import { contentDraft } from "./utils/contentDraft";
 import { dictationSendTarget } from "./utils/dictationSendTarget";
 import { escapeBack } from "./utils/escapeBack";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
-import { subagentsInTurn } from "./utils/subagentsInTurn";
 
 const RESUME_FOLLOW_PX = 24;
 const NO_COMMANDS: AvailableCommand[] = [];
@@ -150,6 +154,8 @@ export function SessionView({
 	openLink,
 	getOpenFilePaths,
 	onOpenHistory,
+	onOpenSideChat,
+	sideChat,
 	terminalId,
 	onNewChat,
 	workspaceId,
@@ -217,6 +223,8 @@ export function SessionView({
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
+	onOpenSideChat?: (question: string) => Promise<boolean>;
+	sideChat?: ChatPaneData["sideChat"];
 	onNewChat?: () => void;
 	hostReady?: boolean;
 }) {
@@ -299,8 +307,13 @@ export function SessionView({
 	useRestoreUnsentPrompts(draftKey, outbox, draftOf);
 	const shownSnapshot = useStoredHistory(storedSnapshot, session.snapshot);
 	const timeline = useTimeline(shownSnapshot, { nestChildItems: true });
+	const copied = useCopiedMessages({
+		groups: timeline,
+		sideChat: session.hasOlder ? undefined : sideChat,
+	});
+	const shownTimeline = copied.groups;
 	const rail = useStableList(
-		useMemo(() => railMessages(timeline), [timeline]),
+		useMemo(() => railMessages(shownTimeline), [shownTimeline]),
 		(previous, next) =>
 			previous.id === next.id &&
 			previous.role === next.role &&
@@ -348,9 +361,10 @@ export function SessionView({
 		() => settledToolCalls(runningGroup),
 		[runningGroup],
 	);
-	const runningTurnSubagents = useMemo(
-		() => subagentsInTurn(runningGroup),
-		[runningGroup],
+	const awaitingBackground = sessionState?.awaitingBackground === true;
+	const hiddenSubagents = useMemo(
+		() => foregroundSubagents(runningGroup, awaitingBackground),
+		[runningGroup, awaitingBackground],
 	);
 	const turnChanges = useMemo<TurnChangesSource>(
 		() => ({
@@ -523,10 +537,18 @@ export function SessionView({
 								snapshotRef.current,
 								agentLabel ?? "Agent",
 							),
+							filesLeftChanged: filesChangedFrom(
+								timelineRef.current,
+								itemId,
+								snapshotRef.current.items,
+							),
+							sideChat:
+								sideChat &&
+								sideChatAfterEdit(sideChat, timelineRef.current, itemId),
 						});
 					}
 				: undefined,
-		[editable, onEditMessage, runningTurnId, agentLabel, t],
+		[editable, onEditMessage, runningTurnId, agentLabel, sideChat, t],
 	);
 	const holdPrompt = held?.onQueue;
 	const onAnswerFailed = useCallback(
@@ -666,7 +688,6 @@ export function SessionView({
 			onBackgroundSubagent,
 		],
 	);
-	const awaitingBackground = sessionState?.awaitingBackground === true;
 	const onCancelTurn = useMemo(
 		() =>
 			loaded && runningTurnId && !awaitingBackground && !held
@@ -918,7 +939,9 @@ export function SessionView({
 											<Transcript
 												approvals={approvals}
 												canForkToWorktree={canForkToWorktree}
-												groups={timeline}
+												groups={shownTimeline}
+												lead={copied.lead}
+												leadOpen={copied.leadOpen}
 												hasOlder={session.hasOlder}
 												isActive={isActive}
 												onCloseFind={focusComposer}
@@ -957,9 +980,7 @@ export function SessionView({
 				{!focusedSubagentId && (
 					<ComposerChips
 						backgroundTasks={sessionState?.backgroundTasks}
-						hiddenSubagents={
-							awaitingBackground ? undefined : runningTurnSubagents
-						}
+						hiddenSubagents={hiddenSubagents}
 						liveRefreshKey={liveRefreshKey}
 						onMoveToBackground={onBackgroundSubagent}
 						onOpenSubagent={openSubagent}
@@ -1015,6 +1036,9 @@ export function SessionView({
 					ref={drawerRef}
 				/>
 				<Composer
+					placeholder={
+						sideChat ? t({ message: "Ask a quick question" }) : undefined
+					}
 					presetId={presetId}
 					sessionId={client.sessionId}
 					agentSwitcher={agentSwitcher}
@@ -1058,6 +1082,7 @@ export function SessionView({
 					agentLabel={agentLabel}
 					onNewChat={onNewChat}
 					onFork={onFork ? forkWithTranscript : undefined}
+					onOpenSideChat={onOpenSideChat}
 					canForkToWorktree={canForkToWorktree}
 					onOpenFind={focusedSubagentId ? undefined : openFind}
 					workspaceId={workspaceId}

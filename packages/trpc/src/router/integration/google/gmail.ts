@@ -36,65 +36,66 @@ export async function getProfile(
 	return { emailAddress: data.emailAddress, historyId: data.historyId };
 }
 
-/**
- * Message ids added since `startHistoryId`, and the mailbox's current history
- * id to continue from. `expired` when Google no longer holds history that far
- * back (a week or so): the caller resets from the profile and accepts the gap.
- */
-export async function listAddedMessages(
-	connectionId: string,
-	startHistoryId: string,
-): Promise<
+export type GmailHistoryRecord = {
+	id: string;
+	messages: Array<{ id: string; labelIds: string[] }>;
+};
+
+export type GmailHistoryPage =
 	| { expired: true }
 	| {
 			expired: false;
 			historyId: string;
-			messages: Array<{ id: string; threadId: string; labelIds: string[] }>;
-	  }
-> {
+			records: GmailHistoryRecord[];
+			nextPageToken?: string;
+	  };
+
+/**
+ * One page of the messages added since `startHistoryId`, oldest first. A
+ * record's id is a valid `startHistoryId`, so a caller can stop after any
+ * record. `expired` when Google no longer holds history that far back (a week
+ * or so): the caller resets from the profile and accepts the gap.
+ */
+export async function listAddedMessages(
+	connectionId: string,
+	startHistoryId: string,
+	pageToken?: string,
+): Promise<GmailHistoryPage> {
 	const client = await gmailFor(connectionId);
-	const byId = new Map<
-		string,
-		{ id: string; threadId: string; labelIds: string[] }
-	>();
-	let pageToken: string | undefined;
-	let historyId: string | undefined;
-	do {
-		let page: gmail_v1.Schema$ListHistoryResponse;
-		try {
-			({ data: page } = await client.users.history.list({
-				userId: "me",
-				startHistoryId,
-				historyTypes: ["messageAdded"],
-				maxResults: 500,
-				pageToken,
-			}));
-		} catch (error) {
-			if (googleErrorStatus(error) === 404) {
-				return { expired: true };
-			}
-			throw error;
-		}
-		for (const record of page.history ?? []) {
-			for (const added of record.messagesAdded ?? []) {
-				const message = added.message;
-				if (!message?.id || !message.threadId) continue;
-				// The same message can appear in several records as labels
-				// change; the last record's labels are the current ones.
-				byId.set(message.id, {
-					id: message.id,
-					threadId: message.threadId,
-					labelIds: message.labelIds ?? [],
-				});
-			}
-		}
-		historyId = page.historyId ?? historyId;
-		pageToken = page.nextPageToken ?? undefined;
-	} while (pageToken);
-	if (!historyId) {
+	let page: gmail_v1.Schema$ListHistoryResponse;
+	try {
+		({ data: page } = await client.users.history.list({
+			userId: "me",
+			startHistoryId,
+			historyTypes: ["messageAdded"],
+			maxResults: 500,
+			pageToken,
+		}));
+	} catch (error) {
+		if (googleErrorStatus(error) === 404) return { expired: true };
+		throw error;
+	}
+	if (!page.historyId) {
 		throw new Error("Gmail history.list returned no history id");
 	}
-	return { expired: false, historyId, messages: [...byId.values()] };
+	const records: GmailHistoryRecord[] = [];
+	for (const record of page.history ?? []) {
+		if (!record.id) continue;
+		records.push({
+			id: record.id,
+			messages: (record.messagesAdded ?? []).flatMap(({ message }) =>
+				message?.id
+					? [{ id: message.id, labelIds: message.labelIds ?? [] }]
+					: [],
+			),
+		});
+	}
+	return {
+		expired: false,
+		historyId: page.historyId,
+		records,
+		nextPageToken: page.nextPageToken ?? undefined,
+	};
 }
 
 /**

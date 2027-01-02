@@ -1,10 +1,14 @@
-export { googleTokenResponseSchema } from "../../../router/integration/google/auth";
+export {
+	googleTokenResponseSchema,
+	isGoogleQuotaError,
+} from "../../../router/integration/google/auth";
 export {
 	GMAIL_WATCH_TTL_MS,
 	GOOGLE_SCOPES,
 	WATCH_RENEW_WINDOW_MS,
 } from "../../../router/integration/google/constants";
 export {
+	type GmailHistoryPage,
 	type GmailMessage,
 	getMessage,
 	getProfile,
@@ -18,6 +22,7 @@ export {
 } from "../../../router/integration/google/gmail";
 export { dropOtherGoogleAccounts } from "../../../router/integration/google/google";
 export {
+	advanceGmailHistoryId,
 	canReadGmail,
 	findGoogleConnection,
 	findGoogleConnectionById,

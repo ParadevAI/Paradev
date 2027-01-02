@@ -131,6 +131,12 @@ export const singleForm: Form = {
 	fields: [LONG_QUESTION],
 };
 
+export const unbrokenForm: Form = {
+	message:
+		"Should I delete https://storage.example.com/buckets/preview-artifacts/2026/12/31/pull-request-11811/before-and-after/answered-question-card/full-resolution.tar.gz?",
+	fields: [LONG_QUESTION],
+};
+
 export function pending(form: Form): ApprovalRequest {
 	return { ...answered(form, {}), status: "pending", decision: undefined };
 }

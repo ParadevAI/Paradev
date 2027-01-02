@@ -1,10 +1,11 @@
+import { imageMediaType } from "../../../image-media-type";
 import {
 	documentDescription,
 	documentIconHrefs,
 	documentImageHref,
 	documentTitle,
 } from "./html-metadata";
-import { type ImageSize, imageSize } from "./image-size";
+import { type ImageSize, previewImageSize } from "./image-size";
 import {
 	assertPublicTarget,
 	LinkPreviewUnavailableError,
@@ -41,8 +42,6 @@ const MAX_REDIRECTS = 5;
 const MAX_PAGE_BYTES = 512 * 1024;
 const MAX_ICON_BYTES = 256 * 1024;
 const MAX_IMAGE_BYTES = 1024 * 1024;
-const MAX_IMAGE_SIDE = 8192;
-const MAX_IMAGE_PIXELS = 16_000_000;
 const HEAD_END = "</head";
 const PREVIEW_IMAGE_TYPES = new Set([
 	"image/png",
@@ -179,24 +178,6 @@ async function fetchResource(
 	return unavailable("Too many redirects");
 }
 
-function imageMediaType(bytes: Uint8Array): string | null {
-	const startsWith = (...signature: number[]) =>
-		signature.every((byte, index) => bytes[index] === byte);
-	if (startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) {
-		return "image/png";
-	}
-	if (startsWith(0xff, 0xd8, 0xff)) return "image/jpeg";
-	const ascii = Buffer.from(bytes.subarray(0, 12)).toString("latin1");
-	if (ascii.startsWith("GIF87a") || ascii.startsWith("GIF89a")) {
-		return "image/gif";
-	}
-	if (ascii.startsWith("RIFF") && ascii.slice(8) === "WEBP") {
-		return "image/webp";
-	}
-	if (startsWith(0x00, 0x00, 0x01, 0x00)) return "image/x-icon";
-	return null;
-}
-
 function dataUrl(mediaType: string, bytes: Uint8Array): string {
 	return `data:${mediaType};base64,${Buffer.from(bytes).toString("base64")}`;
 }
@@ -215,17 +196,8 @@ async function loadImage(
 		);
 		const mediaType = imageMediaType(image.bytes);
 		if (!mediaType || !PREVIEW_IMAGE_TYPES.has(mediaType)) return null;
-		const size = imageSize(image.bytes, mediaType);
-		if (
-			!size ||
-			size.width <= 0 ||
-			size.height <= 0 ||
-			size.width > MAX_IMAGE_SIDE ||
-			size.height > MAX_IMAGE_SIDE ||
-			size.width * size.height > MAX_IMAGE_PIXELS
-		) {
-			return null;
-		}
+		const size = previewImageSize(image.bytes, mediaType);
+		if (!size) return null;
 		return { ...size, dataUrl: dataUrl(mediaType, image.bytes) };
 	} catch (error) {
 		if (error instanceof LinkPreviewUnavailableError) return null;

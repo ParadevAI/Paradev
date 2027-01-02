@@ -23,6 +23,7 @@ import {
 	type CSSProperties,
 	type KeyboardEvent,
 	type PointerEvent,
+	type ReactNode,
 	type Ref,
 	useCallback,
 	useDeferredValue,
@@ -90,6 +91,10 @@ export type TranscriptProps = {
 	snapshot: SessionSnapshot;
 	approvals: ApprovalRequest[];
 	outbox: OutboxEntry[];
+	/** A row above the first message. */
+	lead?: ReactNode;
+	/** The row opened messages below it, so the reader goes to them. */
+	leadOpen?: boolean;
 	hasOlder: boolean;
 	onLoadOlder: () => Promise<boolean>;
 	onRequestItemBodies: (itemIds: readonly string[]) => void;
@@ -143,6 +148,8 @@ export function Transcript({
 	groups,
 	hasOlder,
 	isActive = false,
+	lead,
+	leadOpen = false,
 	onCloseFind,
 	onFork,
 	onLoadOlder,
@@ -297,6 +304,10 @@ export function Transcript({
 		scrollerRef.current.scrollToEnd({ behavior: "smooth" });
 	}, [anchorRowKey]);
 
+	useEffect(() => {
+		if (leadOpen) scrollerRef.current.scrollToStart({ behavior: "instant" });
+	}, [leadOpen]);
+
 	const carriedRowKey = useCarriedReaderPosition({
 		sessionId,
 		rows,
@@ -444,6 +455,7 @@ export function Transcript({
 					onPointerDown={onViewportPointerDown}
 					onTouchMove={markReaderScroll}
 					onWheel={markReaderScroll}
+					preserveScrollOnPrepend={!leadOpen}
 					ref={viewportRef}
 					style={
 						{ "--scrollbar-gutter": `${scrollbarGutter}px` } as CSSProperties
@@ -465,6 +477,9 @@ export function Transcript({
 								olderPages.loading && <Spinner className="size-4" />
 							)}
 						</div>
+					)}
+					{lead && (
+						<div className={cn(CHAT_COLUMN_CLASSNAME, "px-4 pt-4")}>{lead}</div>
 					)}
 					{transcriptWindow.startIndex > 0 && (
 						<div

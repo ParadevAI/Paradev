@@ -128,9 +128,15 @@ export function useChatRecovery({
 		!restart ||
 		(!session?.backgroundTasks?.length &&
 			deriveQueuedPrompts(chat.snapshot).length === 0);
-	const onContinue = () => {
+	const onContinue = ({
+		prepare,
+	}: {
+		/** Runs before the agent restarts; the chat does not resume when it fails. */
+		prepare?: () => Promise<void>;
+	} = {}) => {
 		if (!latest || !kind) return;
 		void run(t({ message: "Could not resume the chat" }), async () => {
+			await prepare?.();
 			if (!restart) {
 				chat.sendPrompt(continuePrompt());
 				setDismissed(latest.id);

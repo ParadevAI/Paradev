@@ -15,6 +15,8 @@ export const COLLISION_WINNERS: Readonly<Record<string, CollisionWinner>> = {
 	goal: "app",
 	fork: "app",
 	branch: "app",
+	btw: "app",
+	side: "app",
 	resume: "app",
 	continue: "app",
 	mcp: "app",

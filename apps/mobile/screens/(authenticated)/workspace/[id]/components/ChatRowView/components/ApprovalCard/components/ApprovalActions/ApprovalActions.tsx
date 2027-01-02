@@ -5,81 +5,41 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
-type Choice = {
-	key: string;
-	label: string;
-	decision: Decision;
-	primary?: boolean;
-	disabled?: boolean;
-};
-
 export function ApprovalActions({
 	approval,
 	command,
-	linkOpenable,
 	sending,
 	onDecide,
 }: {
 	approval: ApprovalRequest;
 	command: boolean;
-	linkOpenable: boolean;
 	sending: boolean;
 	onDecide: (decision: Decision) => void;
 }) {
 	const { t } = useLingui();
 
-	const optionLabel = ({ option, wording }: ApprovalChoice) => {
-		if (wording === "deny") return t({ message: "Deny" });
-		if (wording === "run_once") return t({ message: "Run once" });
-		return option.label;
+	const labelFor = (choice: ApprovalChoice) => {
+		switch (choice.wording) {
+			case "allow":
+				return t({ message: "Allow" });
+			case "allow_for_session":
+				return t({ message: "Allow for session" });
+			case "decline":
+				return t({ message: "Decline" });
+			case "deny":
+				return t({ message: "Deny" });
+			case "open_link":
+				return t({ message: "Open link" });
+			case "run_once":
+				return t({ message: "Run once" });
+			case undefined:
+				return choice.option.label;
+		}
 	};
-
-	const choices: Choice[] = approval.link
-		? [
-				{
-					key: "decline",
-					label: t({ message: "Decline" }),
-					decision: { type: "decline" },
-				},
-				{
-					key: "accept",
-					label: t({ message: "Open link" }),
-					decision: { type: "accept" },
-					primary: true,
-					disabled: !linkOpenable,
-				},
-			]
-		: approval.options?.length
-			? approvalChoices(approval.options, { command }).map((choice) => ({
-					key: choice.option.optionId,
-					label: optionLabel(choice),
-					decision: { type: "option", optionId: choice.option.optionId },
-					primary: choice.primary,
-				}))
-			: [
-					{
-						key: "decline",
-						label: t({ message: "Deny" }),
-						decision: { type: "decline" },
-					},
-					{
-						key: "session",
-						label: t({ message: "Allow for session" }),
-						decision: { type: "accept_for_session" },
-					},
-					{
-						key: "accept",
-						label: command
-							? t({ message: "Run once" })
-							: t({ message: "Allow" }),
-						decision: { type: "accept" },
-						primary: true,
-					},
-				];
 
 	return (
 		<View className="flex-row flex-wrap justify-end gap-2">
-			{choices.map((choice) => {
+			{approvalChoices(approval, { command }).map((choice) => {
 				const disabled = sending || choice.disabled === true;
 				return (
 					<Pressable
@@ -100,7 +60,7 @@ export function ApprovalActions({
 								choice.primary ? "text-black" : "text-foreground",
 							)}
 						>
-							{choice.label}
+							{labelFor(choice)}
 						</Text>
 					</Pressable>
 				);

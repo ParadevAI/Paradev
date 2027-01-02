@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { approvalAsker, type SessionSnapshot } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	UserMessage,
+import {
+	type Decision,
+	isKnownItem,
+	type UserMessage,
 } from "@superset/chat/protocol";
 import { View } from "react-native";
 import type { ChatRow, GroupPosition } from "../../utils/chatRows";
@@ -46,10 +46,9 @@ export function ChatTranscriptRow({
 	const { t } = useLingui();
 	const parent =
 		row.kind === "item" ? approvalAsker(items, row.item) : undefined;
-	const targetId =
-		row.kind === "item" && row.item.kind === "approval_request"
-			? (row.item as ApprovalRequest).targetItemId
-			: null;
+	const item =
+		row.kind === "item" && isKnownItem(row.item) ? row.item : undefined;
+	const targetId = item?.kind === "approval_request" ? item.targetItemId : null;
 	const endsGroup = position === "single" || position === "last";
 	return (
 		<View className={endsGroup ? "pb-5" : "pb-2.5"}>

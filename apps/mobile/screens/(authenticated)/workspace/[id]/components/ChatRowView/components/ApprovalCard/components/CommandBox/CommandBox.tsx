@@ -1,30 +1,22 @@
 import { useLingui } from "@lingui/react/macro";
-import type { CommandDeletion } from "@superset/chat/core";
 import * as Clipboard from "expo-clipboard";
-import { Check, Copy } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import {
-	Pressable,
-	type ScrollViewInstance,
-	type TextLayoutEvent,
-	View,
-} from "react-native";
+import { Check, Copy, SquareTerminal } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { ScrollBox } from "../ScrollBox";
-import { lineAt } from "./utils/lineAt";
 
 const COPIED_MS = 2_000;
 
 export function CommandBox({
 	command,
-	deletion,
+	preview,
 }: {
+	/** What the copy button copies. */
 	command: string;
-	deletion?: CommandDeletion | undefined;
+	preview: string;
 }) {
 	const { t } = useLingui();
-	const scroller = useRef<ScrollViewInstance>(null);
 	const [copied, setCopied] = useState(false);
 
 	useEffect(() => {
@@ -33,36 +25,21 @@ export function CommandBox({
 		return () => clearTimeout(timer);
 	}, [copied]);
 
-	const revealDeletion = ({ nativeEvent }: TextLayoutEvent) => {
-		const line = deletion && lineAt(nativeEvent.lines, deletion.start);
-		if (line) scroller.current?.scrollTo({ y: line.y, animated: false });
-	};
-
 	return (
 		<View className="flex-row items-start rounded-lg bg-black/40">
-			<ScrollBox
-				className="min-w-0 flex-1"
-				contentClassName="py-2 pl-3"
-				ref={scroller}
+			<View
+				accessibilityLabel={t({ message: "Run this command?" })}
+				accessible
+				className="py-2 pl-3"
 			>
-				<Text
-					className="text-foreground font-mono text-xs"
-					onTextLayout={deletion ? revealDeletion : undefined}
-					selectable
-				>
-					{deletion ? (
-						<>
-							{command.slice(0, deletion.start)}
-							<Text className="text-foreground bg-amber-500/30 font-mono text-xs">
-								{deletion.text}
-							</Text>
-							{command.slice(deletion.start + deletion.text.length)}
-						</>
-					) : (
-						command
-					)}
-				</Text>
-			</ScrollBox>
+				<Icon as={SquareTerminal} className="text-muted-foreground size-4" />
+			</View>
+			<Text
+				className="text-foreground min-w-0 flex-1 py-2 pl-2 font-mono text-xs"
+				selectable
+			>
+				{preview}
+			</Text>
 			<Pressable
 				accessibilityLabel={
 					copied ? t({ message: "Copied" }) : t({ message: "Copy command" })

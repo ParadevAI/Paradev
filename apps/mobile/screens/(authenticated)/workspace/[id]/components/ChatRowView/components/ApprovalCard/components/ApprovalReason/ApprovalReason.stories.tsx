@@ -29,6 +29,7 @@ export const Default: Story = {};
 
 export const Command: Story = { args: { command: true } };
 
+/** Says what can go wrong in place of the agent's own warning. */
 export const Deletion: Story = {
 	args: {
 		command: true,

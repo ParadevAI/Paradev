@@ -13,7 +13,9 @@ const { act, fireEvent, render } = await import("@testing-library/react");
 const { CommandBox } = await import("./CommandBox");
 
 test("says Copied only when the text reached the clipboard", async () => {
-	const button = render(<CommandBox command="git push" />).getByRole("button");
+	const button = render(
+		<CommandBox command="git push" preview="git push" />,
+	).getByRole("button");
 	const press = () => act(async () => void fireEvent.click(button));
 
 	await press();

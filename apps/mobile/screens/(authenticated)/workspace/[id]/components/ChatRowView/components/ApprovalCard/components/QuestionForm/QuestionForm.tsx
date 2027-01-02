@@ -1,18 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	answerText,
+	choicesFor,
 	isInvalidNumber,
 	isPageAnswered,
 	questionPages,
 } from "@superset/chat/core";
-import type {
-	ApprovalRequest,
-	Decision,
-	FormField,
-} from "@superset/chat/protocol";
+import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
 import { useQuestionDraft } from "@superset/chat/react";
 import { MessageCircleQuestion } from "lucide-react-native";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import Animated, {
 	FadeIn,
@@ -20,7 +17,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { openUrl } from "@/lib/open-url";
 import { cn } from "@/lib/utils";
+import { useRespond } from "../../hooks/useRespond";
 import { AskerLabel } from "../AskerLabel";
 import { QuestionPage } from "./components/QuestionPage";
 import { usePickAdvance } from "./hooks/usePickAdvance";
@@ -44,7 +43,6 @@ export function QuestionForm({
 		sessionId,
 		approval.id,
 	);
-	const [sending, setSending] = useState(false);
 	const index = Math.min(pageIndex, Math.max(pages.length - 1, 0));
 	const page = pages[index];
 	const last = index >= pages.length - 1;
@@ -52,11 +50,14 @@ export function QuestionForm({
 
 	const { advanceTo, cancel: cancelAdvance } = usePickAdvance(setPageIndex);
 
-	const respond = (decision: Decision) => {
-		if (!onRespond) return;
+	const { respond, sending } = useRespond({
+		approval,
+		onRespond,
+		openLink: openUrl,
+	});
+	const answer = (decision: Decision) => {
 		cancelAdvance();
-		setSending(true);
-		void onRespond(approval.id, decision).finally(() => setSending(false));
+		void respond(decision);
 	};
 
 	const blocked = pages.some(
@@ -65,7 +66,7 @@ export function QuestionForm({
 			isInvalidNumber(entry.field, values[entry.field.id]),
 	);
 	const submit = () => {
-		if (blocked || sending) return;
+		if (blocked) return;
 		const filled = Object.fromEntries(
 			Object.entries(values)
 				.map(([key, value]) => [
@@ -74,21 +75,13 @@ export function QuestionForm({
 				])
 				.filter(([, value]) => answerText(value) !== ""),
 		);
-		respond({ type: "form", values: filled });
+		answer({ type: "form", values: filled });
 	};
 	const goTo = (target: number) => {
 		cancelAdvance();
 		setPageIndex(target);
 	};
 	const next = () => (last ? submit() : goTo(index + 1));
-
-	const choicesFor = (field: FormField) =>
-		field.input === "boolean"
-			? [
-					{ value: "true", label: t`Yes` },
-					{ value: "false", label: t`No` },
-				]
-			: (field.options ?? []);
 
 	const pick = (value: string) => {
 		if (!page) return;
@@ -174,7 +167,7 @@ export function QuestionForm({
 						key={page.field.id}
 					>
 						<QuestionPage
-							choices={choicesFor(page.field)}
+							choices={choicesFor(page.field, { yes: t`Yes`, no: t`No` })}
 							disabled={sending || !onRespond}
 							onEnter={next}
 							onPick={pick}
@@ -201,7 +194,7 @@ export function QuestionForm({
 							sending && "opacity-50",
 						)}
 						disabled={sending}
-						onPress={() => respond({ type: "decline" })}
+						onPress={() => answer({ type: "decline" })}
 					>
 						<Text className="text-muted-foreground text-[13px] font-medium">
 							<Trans>Skip</Trans>

@@ -1,31 +1,21 @@
 import { useLingui } from "@lingui/react/macro";
-import {
-	Stack,
-	useIsFocused,
-	useLocalSearchParams,
-	useRouter,
-} from "expo-router";
-import { useEffect } from "react";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView } from "react-native";
+import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useMinuteClock } from "@/screens/(authenticated)/hooks/useMinuteClock";
-import { useRunningTasksStore } from "../stores/runningTasksStore";
-import { RunningTasks } from "./components/RunningTasks";
+import { HostReadState } from "../components/HostReadState";
+import { useWorkspaceHostUrl } from "../hooks/useWorkspaceHostUrl";
+import { SessionRunningTasks } from "./components/SessionRunningTasks";
 
 export function RunningTasksSheet() {
 	const { t } = useLingui();
 	const router = useRouter();
-	const { session } = useLocalSearchParams<{ session?: string }>();
-	const running = useRunningTasksStore((state) =>
-		session ? state.bySessionId[session] : undefined,
-	);
-	const now = useMinuteClock(true);
-	const focused = useIsFocused();
-	const finished = !running && focused;
-
-	useEffect(() => {
-		if (finished && router.canGoBack()) router.back();
-	}, [finished, router]);
+	const { id, session } = useLocalSearchParams<{
+		id: string;
+		session: string;
+	}>();
+	const { host } = useWorkspaceHost(id);
+	const { hostUrl, isResolving, retryHost } = useWorkspaceHostUrl(id);
 
 	return (
 		<>
@@ -42,9 +32,19 @@ export function RunningTasksSheet() {
 				contentContainerClassName="px-4 pb-10 pt-2"
 				contentInsetAdjustmentBehavior="automatic"
 			>
-				{running ? (
-					<RunningTasks now={now} onStop={running.stop} tasks={running.tasks} />
-				) : null}
+				{host && hostUrl ? (
+					<SessionRunningTasks
+						host={host}
+						hostUrl={hostUrl}
+						sessionId={session}
+					/>
+				) : (
+					<HostReadState
+						message={t({ message: "Could not load the running tasks." })}
+						onRetry={retryHost}
+						status={isResolving ? "pending" : "failed"}
+					/>
+				)}
 			</ScrollView>
 		</>
 	);
