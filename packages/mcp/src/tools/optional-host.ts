@@ -1,7 +1,6 @@
 import { type AnyOperation, ToolError } from "@superset/tools";
 import { hostsList } from "@superset/tools/operations/hosts/list";
 
-/** Lets a tool that lists what is on one machine run without a `hostId`. */
 export function withOptionalHost(operation: AnyOperation): AnyOperation {
 	return {
 		...operation,

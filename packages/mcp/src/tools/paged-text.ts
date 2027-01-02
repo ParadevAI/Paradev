@@ -2,7 +2,6 @@ import type { AnyOperation } from "@superset/tools";
 import { z } from "zod";
 import { mostThatFits } from "../tool-result";
 
-/** Keeps the newest lines of a tool's `text` inside the size budget, and adds `offset` for the older ones. */
 export function pagedText(operation: AnyOperation): AnyOperation {
 	return {
 		...operation,

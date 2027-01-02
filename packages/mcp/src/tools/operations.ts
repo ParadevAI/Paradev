@@ -45,7 +45,6 @@ const OPERATION_OVERRIDES: Record<string, AnyOperation> = {
 	workspaces_pull_requests: pagedList(mcpWorkspacesPullRequests),
 };
 
-/** The shared operations, as the MCP server offers them. */
 export const MCP_OPERATIONS = OPERATIONS.map((operation): AnyOperation => {
 	const override = OPERATION_OVERRIDES[operation.name];
 	if (override) return override;

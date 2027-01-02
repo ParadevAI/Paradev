@@ -4,15 +4,17 @@ import { mostThatFits } from "../tool-result";
 
 export const DEFAULT_PAGE_SIZE = 200;
 
-/** Adds `limit` and `offset` to a tool that returns rows, and keeps each page inside the size budget. */
 export function pagedList(
 	operation: AnyOperation,
 	pageSize = DEFAULT_PAGE_SIZE,
 ): AnyOperation {
 	const own = operation.input.shape;
+	const howToGetTheRest = own.limit
+		? "A page holds fewer rows than `limit` when they are large; `note` then says how to get the next ones."
+		: "When rows are left out, `note` says how to get them.";
 	return {
 		...operation,
-		description: `${operation.description} When rows are left out, \`note\` says how to get them.`,
+		description: `${operation.description} ${howToGetTheRest}`,
 		input: operation.input.safeExtend({
 			limit:
 				own.limit ??

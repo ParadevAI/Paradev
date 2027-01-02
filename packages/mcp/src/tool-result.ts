@@ -17,10 +17,7 @@ export function resultBytes(data: unknown): number {
 	return Buffer.byteLength(JSON.stringify(toolResult(data)));
 }
 
-/**
- * The largest count up to `wanted` whose result is inside the budget. One is
- * always returned, whatever its size, so that paging never stands still.
- */
+/** Returns at least one, whatever its size, so that paging never stands still. */
 export function mostThatFits(
 	wanted: number,
 	resultFor: (count: number) => unknown,
