@@ -48,6 +48,9 @@ const arrowClass =
 
 export function PRHeader({ pr, onOpenPullRequest }: PRHeaderProps) {
 	const linkPolicy = usePullRequestLinkPolicy();
+	const reviewNeverCame =
+		pr.reviewDecision === "pending" &&
+		(pr.state === "merged" || pr.state === "closed");
 	const titleContent = (
 		<>
 			<PRIcon state={pr.state} className="size-4 shrink-0" />
@@ -89,16 +92,18 @@ export function PRHeader({ pr, onOpenPullRequest }: PRHeaderProps) {
 					<LuArrowUpRight aria-hidden="true" className={arrowClass} />
 				</a>
 			)}
-			<div className="flex items-center gap-1.5">
-				<span
-					className={cn(
-						"shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-medium",
-						reviewDecisionConfig[pr.reviewDecision].className,
-					)}
-				>
-					{i18n._(reviewDecisionConfig[pr.reviewDecision].label)}
-				</span>
-			</div>
+			{!reviewNeverCame && (
+				<div className="flex items-center gap-1.5">
+					<span
+						className={cn(
+							"shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-medium",
+							reviewDecisionConfig[pr.reviewDecision].className,
+						)}
+					>
+						{i18n._(reviewDecisionConfig[pr.reviewDecision].label)}
+					</span>
+				</div>
+			)}
 		</div>
 	);
 }
