@@ -1043,6 +1043,12 @@ msgstr "변수 {count}개를 저장할 수 없습니다. 강조 표시된 행을
 msgid "{count}/day"
 msgstr "하루 {count}개"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 터미널에서 로그인해야 합니다."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 터미널에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "{creator} 님이 이 워크스페이스를 만들었으며, 설정 → 에이전트에서 로그인해야 합니다."
 
@@ -11690,6 +11696,9 @@ msgstr "설치됨 · ChatGPT 계정으로 로그인하세요"
 msgid "Installed · sign in with your Claude account"
 msgstr "설치됨 · Claude 계정으로 로그인하세요"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "설치됨 · Grok 계정으로 로그인하세요"
+
 msgid "Installed by your organization"
 msgstr "조직에서 설치함"
 
@@ -15554,9 +15563,6 @@ msgstr "ChatGPT 설정 열기"
 msgid "Open ChatGPT to sign in"
 msgstr "ChatGPT를 열어 로그인"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code, Codex, OpenCode 및 Pi 세션을 채팅으로 열기"
-
 msgid "Open Command Palette"
 msgstr "명령 팔레트 열기"
 
@@ -15806,6 +15812,9 @@ msgstr "최근 항목 열기"
 
 msgid "Open roles"
 msgstr "채용 공고"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "지원되는 에이전트의 세션을 채팅으로 열기"
 
 msgid "Open settings"
 msgstr "설정 열기"
@@ -22958,6 +22967,12 @@ msgstr "워크스페이스를 만들 수 없습니다."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "워크스페이스에 연결할 수 없습니다. 실행 중인지 확인한 다음 다시 시도하세요."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "워크스페이스를 만든 사람이 터미널에서 로그인해야 합니다."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "워크스페이스를 만든 사람이 터미널에서 로그인해야 합니다. 그런 다음 여기에서 계속하세요."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "워크스페이스를 만든 사람이 설정 → 에이전트에서 로그인해야 합니다."

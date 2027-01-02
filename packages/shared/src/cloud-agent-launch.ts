@@ -7,14 +7,20 @@ import { HOST_AGENT_PRESETS } from "./host-agent-presets";
  * (`AGENT_TOOLS` in `packages/sandbox/src/agent-tools.ts`), which also
  * carries opencode and pi; carrying a CLI does not make it launchable here.
  */
-const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
+const INSTALLED_IN_SANDBOX = new Set([
+	"claude",
+	"codex",
+	"pdev",
+	"agy",
+	"grok",
+]);
 
 /**
  * The installed presets that can run as a chat in the sandbox: claude and codex
  * through the ACP adapters `packages/sandbox/src/assets/produce.ts` bundles,
- * pdev and agy through their own ACP servers, `pdev acp` and `agy acp`.
+ * pdev, agy and grok through their own ACP servers.
  */
-const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
+const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy", "grok"]);
 
 export const CLOUD_AGENT_IDS: readonly string[] = HOST_AGENT_PRESETS.filter(
 	(preset) => INSTALLED_IN_SANDBOX.has(preset.presetId),
@@ -25,6 +31,10 @@ export const CLOUD_AGENT_PROMPT_MAX_LENGTH = 20_000;
 
 export function isCloudAgentId(id: string): boolean {
 	return CLOUD_AGENT_IDS.includes(id);
+}
+
+export function signsInOnWorkspace(agent: string | undefined): boolean {
+	return agent === "grok";
 }
 
 export function supportsCloudAgentChat(agent: string | undefined): boolean {

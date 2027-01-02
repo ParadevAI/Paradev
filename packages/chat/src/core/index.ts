@@ -10,6 +10,7 @@ export * from "./continuePrompt/continuePrompt";
 export * from "./fileChange/fileChange";
 export * from "./goalCommand/goalCommand";
 export * from "./harness/harness";
+export * from "./harness/hostAgentLaunch";
 export * from "./markdown/chatImagePath";
 export * from "./markdown/fenceState";
 export * from "./markdown/splitBlocks";

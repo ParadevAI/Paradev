@@ -1043,6 +1043,12 @@ msgstr "Không thể lưu {count} biến. Xem các dòng được đánh dấu"
 msgid "{count}/day"
 msgstr "{count}/ngày"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "{creator} đã tạo không gian làm việc này và cần đăng nhập từ một cửa sổ dòng lệnh."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "{creator} đã tạo không gian làm việc này và cần đăng nhập từ một cửa sổ dòng lệnh. Sau đó tiếp tục tại đây."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "{creator} đã tạo không gian làm việc này và cần đăng nhập trong phần Cài đặt → Agent."
 
@@ -11690,6 +11696,9 @@ msgstr "Đã cài đặt · đăng nhập bằng tài khoản ChatGPT"
 msgid "Installed · sign in with your Claude account"
 msgstr "Đã cài đặt · đăng nhập bằng tài khoản Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Đã cài đặt · đăng nhập bằng tài khoản Grok"
+
 msgid "Installed by your organization"
 msgstr "Do tổ chức của bạn cài"
 
@@ -15554,9 +15563,6 @@ msgstr "Mở cài đặt ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Mở ChatGPT để đăng nhập"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Mở phiên Claude Code, Codex, OpenCode và Pi dưới dạng trò chuyện"
-
 msgid "Open Command Palette"
 msgstr "Mở bảng lệnh"
 
@@ -15806,6 +15812,9 @@ msgstr "Mở gần đây"
 
 msgid "Open roles"
 msgstr "Vị trí đang tuyển"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Mở phiên làm việc với các tác nhân được hỗ trợ dưới dạng trò chuyện"
 
 msgid "Open settings"
 msgstr "Mở cài đặt"
@@ -22958,6 +22967,12 @@ msgstr "Không thể tạo workspace."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Không thể kết nối tới không gian làm việc. Hãy kiểm tra xem nó có đang chạy không rồi thử lại."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Người tạo không gian làm việc cần đăng nhập từ một cửa sổ dòng lệnh."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Người tạo không gian làm việc cần đăng nhập từ một cửa sổ dòng lệnh. Sau đó tiếp tục tại đây."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Người tạo không gian làm việc cần đăng nhập trong phần Cài đặt → Agent."

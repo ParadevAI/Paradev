@@ -13,6 +13,16 @@ const cases: [string, CloudSignIn | undefined, RegExp][] = [
 	["a new sign-in", { by: "viewer", state: "renewed" }, /up to date/],
 	["a manual sign-in", { by: "viewer", state: "manual" }, /your script/],
 	["a guest", { by: "creator", name: null }, /workspace creator/],
+	[
+		"a Grok guest",
+		{ by: "creator", name: null, inTerminal: true },
+		/workspace creator.*terminal/,
+	],
+	[
+		"a Grok guest who knows the creator",
+		{ by: "creator", name: "Maya", inTerminal: true },
+		/created this workspace.*terminal/,
+	],
 ];
 
 test.each(

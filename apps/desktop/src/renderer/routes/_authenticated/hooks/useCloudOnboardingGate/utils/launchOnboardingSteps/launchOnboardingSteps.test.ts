@@ -17,6 +17,16 @@ describe("launchOnboardingSteps", () => {
 		).toEqual(["github", "account"]);
 	});
 
+	test("workspace sign-in only needs GitHub, even when account lookup fails", () => {
+		const options = { accountsFailed: true, workspaceSignIn: true };
+		expect(
+			launchOnboardingSteps({ kind: "steps", steps: ["github"] }, options),
+		).toEqual(["github"]);
+		expect(launchOnboardingSteps({ kind: "nothing-left" }, options)).toBe(
+			"none",
+		);
+	});
+
 	test("is none when everything is set up", () => {
 		expect(
 			launchOnboardingSteps(

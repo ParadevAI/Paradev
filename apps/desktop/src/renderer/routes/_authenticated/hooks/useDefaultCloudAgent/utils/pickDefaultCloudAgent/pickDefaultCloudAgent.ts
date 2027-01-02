@@ -1,3 +1,4 @@
+import { signsInOnWorkspace } from "@superset/shared/cloud-agent-launch";
 import { isBuiltInCloudAgent } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 
 /** `withAccount` is undefined while the accounts load. */
@@ -15,7 +16,9 @@ export function pickDefaultCloudAgent({
 	if (!withAccount) return fallback;
 	if (
 		offered &&
-		(withAccount.includes(offered) || isBuiltInCloudAgent(offered))
+		(withAccount.includes(offered) ||
+			isBuiltInCloudAgent(offered) ||
+			signsInOnWorkspace(offered))
 	) {
 		return offered;
 	}

@@ -70,18 +70,18 @@ export function refreshModelMetadata(): void {
 		});
 }
 
+const PROVIDER_BY_PRESET: Record<string, string> = {
+	claude: "anthropic",
+	codex: "openai",
+	gemini: "google",
+	grok: "xai",
+};
+
 export function enrichModels(
 	models: CatalogModel[],
 	presetId: string,
 ): CatalogModel[] {
-	const provider =
-		presetId === "claude"
-			? "anthropic"
-			: presetId === "codex"
-				? "openai"
-				: presetId === "gemini"
-					? "google"
-					: undefined;
+	const provider = PROVIDER_BY_PRESET[presetId];
 	return models.map((model) => {
 		const key = model.id.includes("/")
 			? model.id

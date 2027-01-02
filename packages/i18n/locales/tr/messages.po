@@ -1043,6 +1043,12 @@ msgstr "{count} değişken kaydedilemiyor. Vurgulanan satırlara bakın"
 msgid "{count}/day"
 msgstr "{count}/gün"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "Bu çalışma alanını {creator} oluşturdu ve terminalden oturum açması gerekiyor."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "Bu çalışma alanını {creator} oluşturdu ve terminalden oturum açması gerekiyor. Ardından buradan devam edin."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "Bu çalışma alanını {creator} oluşturdu ve Ayarlar → Ajanlar bölümünden oturum açması gerekiyor."
 
@@ -11690,6 +11696,9 @@ msgstr "Kurulu · ChatGPT hesabınızla oturum açın"
 msgid "Installed · sign in with your Claude account"
 msgstr "Kurulu · Claude hesabınızla oturum açın"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Kurulu · Grok hesabınızla oturum açın"
+
 msgid "Installed by your organization"
 msgstr "Kuruluşunuz tarafından yüklendi"
 
@@ -15554,9 +15563,6 @@ msgstr "ChatGPT ayarlarını aç"
 msgid "Open ChatGPT to sign in"
 msgstr "Oturum açmak için ChatGPT'yi aç"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code, Codex, OpenCode ve Pi oturumlarını sohbet olarak aç"
-
 msgid "Open Command Palette"
 msgstr "Komut paletini aç"
 
@@ -15806,6 +15812,9 @@ msgstr "Son kullanılanı aç"
 
 msgid "Open roles"
 msgstr "Açık pozisyonlar"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Desteklenen ajanlarla yapılan oturumları sohbet olarak aç"
 
 msgid "Open settings"
 msgstr "Ayarları aç"
@@ -22958,6 +22967,12 @@ msgstr "Çalışma alanı oluşturulamadı."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Çalışma alanına ulaşılamadı. Çalıştığından emin olun, ardından tekrar deneyin."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Çalışma alanını oluşturan kişi terminalden oturum açmalıdır."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Çalışma alanını oluşturan kişi terminalden oturum açmalıdır. Ardından buradan devam edin."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Çalışma alanını oluşturan kişi Ayarlar → Ajanlar bölümünden oturum açmalıdır."

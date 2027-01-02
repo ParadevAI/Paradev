@@ -12,7 +12,10 @@ import { CommandTerminal } from "renderer/routes/_authenticated/components/Comma
 import { StepError } from "renderer/routes/_authenticated/components/StepError";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { CODING_AGENT_NAMES, type CodingAgentId } from "../../constants";
-import { agentSignInCommand } from "./utils/agentSignInCommand";
+import {
+	agentSignInCommand,
+	grokLoginExitCode,
+} from "./utils/agentSignInCommand";
 
 interface AgentSignInTerminalProps {
 	agent: CodingAgentId;
@@ -21,10 +24,6 @@ interface AgentSignInTerminalProps {
 	onCancel: () => void;
 }
 
-/**
- * The agent's own login in a terminal, as Settings → Usage runs it. Paradev
- * never handles the credentials: it watches the host's logins for the result.
- */
 export function AgentSignInTerminal({
 	agent,
 	onSignedIn,
@@ -38,20 +37,23 @@ export function AgentSignInTerminal({
 	);
 	const [found, setFound] = useState(false);
 	const baselineRef = useRef<UsageLogins | null>(null);
-	const logins = useHostUsageLogins(activeHostUrl, !found);
+	const relyOnExitCode = agent === "grok" || !activeHostUrl;
+	const logins = useHostUsageLogins(activeHostUrl, !relyOnExitCode && !found);
 	const binary = electronTrpc.codingAgents.status.useQuery({ agent });
 	const onSignedInRef = useRef(onSignedIn);
 	onSignedInRef.current = onSignedIn;
 
 	useEffect(() => {
-		// Without a host to read logins from, the login's own exit code decides.
-		if (!activeHostUrl && exitCode === 0 && !found) {
-			setFound(true);
-			onSignedInRef.current();
+		if (found) return;
+		if (relyOnExitCode) {
+			if (exitCode === 0) {
+				setFound(true);
+				onSignedInRef.current();
+			}
 			return;
 		}
 		const current = logins.data;
-		if (!current || found) return;
+		if (!current) return;
 		if (!baselineRef.current) {
 			baselineRef.current = current;
 			return;
@@ -68,7 +70,7 @@ export function AgentSignInTerminal({
 			setFound(true);
 			onSignedInRef.current();
 		}
-	}, [activeHostUrl, agent, exitCode, found, logins.data]);
+	}, [agent, exitCode, found, logins.data, relyOnExitCode]);
 
 	if (exitCode !== undefined && exitCode !== 0) {
 		return (
@@ -96,12 +98,16 @@ export function AgentSignInTerminal({
 				</Button>
 			</div>
 			<div className="h-[200px] overflow-hidden rounded-md border p-2">
-				{binary.isFetched && (logins.data || !activeHostUrl) ? (
+				{binary.isFetched && (logins.data || relyOnExitCode) ? (
 					<CommandTerminal
 						command={agentSignInCommand(agent, binary.data?.path ?? null)}
-						onExit={(code) => {
+						onExit={async (code) => {
+							if (agent === "grok" && code === 0) {
+								setExitCode(await grokLoginExitCode(binary.refetch));
+								return;
+							}
 							setExitCode(code);
-							void logins.refetch();
+							if (!relyOnExitCode) void logins.refetch();
 						}}
 					/>
 				) : null}

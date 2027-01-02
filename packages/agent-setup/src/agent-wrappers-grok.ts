@@ -8,6 +8,7 @@ import {
 	removeOwnedFileIfMarked,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
+import { managedAgentBinaryPath } from "./managed-agent-binaries";
 import {
 	ensureManagedTomlBlock,
 	getManagedTomlContent,
@@ -36,6 +37,7 @@ const GROK_MANAGED_HOOK_EVENTS = [
 	"PostToolUseFailure",
 	"Stop",
 	"StopFailure",
+	"StopCancelled",
 	"Notification",
 ] as const;
 
@@ -174,6 +176,7 @@ export function createGrokConfigToml(): void {
 export function getGrokWrapperScript(): string {
 	return buildWrapperScript("grok", 'exec "$REAL_BIN" "$@"', {
 		agentId: "grok",
+		fallbackBinary: managedAgentBinaryPath("grok"),
 	});
 }
 

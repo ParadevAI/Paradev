@@ -3,12 +3,14 @@ import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
 	AGENT_MODEL_SUPPORT,
+	agentModelOverrides,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
 	buildAgentModelArgs,
 	buildAgentModelEnv,
 	getAgentEffortSupport,
 	getAgentEfforts,
+	getAgentModelListing,
 	getAgentModelSupport,
 	getAgentModeSupport,
 	resolveAgentLaunchPresetId,
@@ -19,12 +21,19 @@ import {
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
 describe("AGENT_MODEL_SUPPORT", () => {
-	it("gives every agent a default it offers", () => {
+	it("only names defaults the agent offers", () => {
 		for (const support of AGENT_MODEL_SUPPORT) {
+			if (support.defaultModel === null) continue;
 			expect(support.models.map((model) => model.id)).toContain(
 				support.defaultModel,
 			);
 		}
+	});
+
+	it("keeps Grok Auto out of catalogs of concrete models", () => {
+		const support = getAgentModelSupport("grok");
+		expect(support?.defaultModel).toBeNull();
+		expect(support?.models.map((model) => model.id)).not.toContain("default");
 	});
 
 	it("only references builtin presets (or the superset chat agent)", () => {
@@ -95,7 +104,48 @@ describe("getAgentModelSupport", () => {
 	});
 });
 
+describe("agentModelOverrides", () => {
+	it("drops a stored Grok effort when the agent chooses its model", () => {
+		expect(agentModelOverrides("grok", "default", "high")).toEqual({});
+		expect(agentModelOverrides("grok", undefined, "high")).toEqual({});
+	});
+
+	it("preserves explicit Grok picks and other agents' defaults", () => {
+		expect(agentModelOverrides("grok", "grok-5-beta", "medium")).toEqual({
+			modelId: "grok-5-beta",
+			effortId: "medium",
+		});
+		expect(agentModelOverrides("claude", "default", "high")).toEqual({
+			modelId: "default",
+			effortId: "high",
+		});
+		expect(agentModelOverrides("pi", undefined, "high")).toEqual({
+			effortId: "high",
+		});
+	});
+});
+
 describe("buildAgentModelArgs", () => {
+	it("omits the model flag for Grok Auto", () => {
+		expect(buildAgentModelArgs("grok", "default", "high")).toEqual([]);
+	});
+
+	it("launches Grok 5 Beta with a separate effort flag", () => {
+		expect(buildAgentModelArgs("grok", "grok-5-beta", "medium")).toEqual([
+			"--model",
+			"grok-5-beta",
+		]);
+		expect(getAgentEfforts("grok", "grok-5-beta").map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(buildAgentEffortArgs("grok", "medium")).toEqual([
+			"--effort",
+			"medium",
+		]);
+	});
+
 	it("builds flag + value tokens", () => {
 		expect(buildAgentModelArgs("claude", "sonnet")).toEqual([
 			"--model",
@@ -787,6 +837,119 @@ describe("resolveModel", () => {
 });
 
 describe("resolveLaunchSelection", () => {
+	it("offers Grok 4.x and 5 Beta offline and leaves Auto to the CLI", () => {
+		const selection = resolveLaunchSelection({ presetId: "grok", saved: {} });
+		expect(selection.model).toEqual({ id: "default", label: "Auto" });
+		expect(selection.launchModel).toBeNull();
+		expect(selection.launchEffort).toBeNull();
+		expect(selection.models).toEqual([
+			{ id: "default", label: "Auto" },
+			{ id: "grok-5-beta", label: "Grok 5 Beta" },
+			{ id: "grok-4.7", label: "Grok 4.7" },
+			{ id: "grok-4.6", label: "Grok 4.6" },
+			{ id: "grok-4.5", label: "Grok 4.5" },
+		]);
+	});
+
+	it("launches Grok 4.7 when the account has no Grok 5 Beta access", () => {
+		expect(getAgentModelListing("grok")).toEqual({
+			via: "acp",
+			args: ["agent", "stdio"],
+		});
+		const grok47 = { id: "grok-4.7", label: "Grok 4.7" };
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: grok47.id, effort: "xhigh" },
+			catalog: { availability: "reported", models: [grok47] },
+		});
+		expect(selection.models).toEqual([
+			{ id: "default", label: "Auto" },
+			grok47,
+		]);
+		expect(selection.launchModel).toBe(grok47.id);
+		expect(selection.launchEffort).toBe("xhigh");
+		expect(selection.efforts.map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+		]);
+	});
+
+	it("offers Grok 5 Beta max only when the runtime lists it", () => {
+		const saved = { model: "grok-5-beta", effort: "max" };
+		const offline = resolveLaunchSelection({ presetId: "grok", saved });
+		expect(offline.launchEffort).toBe("high");
+		const beta = {
+			id: saved.model,
+			label: "Grok 5 Beta",
+			efforts: [{ id: "max", label: "Max" }],
+		};
+		const reported = resolveLaunchSelection({
+			presetId: "grok",
+			saved,
+			catalog: { availability: "reported", models: [beta] },
+		});
+		expect(reported.launchEffort).toBe("max");
+	});
+
+	it("drops xHigh when switching from Grok 4.6 to 4.5", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: "grok-4.5", effort: "xhigh" },
+		});
+		expect(selection.efforts.map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(selection.launchModel).toBe("grok-4.5");
+		expect(selection.launchEffort).toBe("high");
+	});
+
+	it("offers only Auto when Grok reports no named models", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: {},
+			catalog: { availability: "reported", models: [] },
+		});
+		expect(selection.models).toEqual([{ id: "default", label: "Auto" }]);
+		expect(selection.launchModel).toBeNull();
+		expect(selection.launchEffort).toBeNull();
+	});
+
+	it("leaves the configured model alone after explicitly picking Auto", () => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: "default", effort: "high" },
+		});
+		expect(selection.launchModel).toBeNull();
+		expect(selection.launchEffort).toBeNull();
+	});
+
+	it("keeps Auto when ACP only reports concrete models", () => {
+		const beta = { id: "grok-5-beta", label: "Grok 5 Beta" };
+		const catalog = {
+			availability: "reported" as const,
+			models: [beta],
+			defaultModel: beta,
+		};
+		const launch = (model?: string) =>
+			resolveLaunchSelection({ presetId: "grok", saved: { model }, catalog });
+		const automatic = { id: "default", label: "Auto" };
+		expect(launch()).toMatchObject({
+			model: automatic,
+			models: [automatic, beta],
+			launchModel: null,
+			launchEffort: null,
+		});
+		expect(launch(beta.id)).toMatchObject({
+			models: [automatic, beta],
+			launchModel: beta.id,
+			launchEffort: "high",
+		});
+	});
+
 	it("picks our default model and effort when nothing is saved", () => {
 		const selection = resolveLaunchSelection({ presetId: "claude", saved: {} });
 		expect(selection.model?.id).toBe("opus");

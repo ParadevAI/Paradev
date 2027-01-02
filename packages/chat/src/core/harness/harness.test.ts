@@ -15,6 +15,7 @@ describe("acpHarnessForPreset", () => {
 		expect(acpHarnessForPreset("pi")).toBe("pi-acp");
 		expect(acpHarnessForPreset("pdev")).toBe("pdev-acp");
 		expect(acpHarnessForPreset("agy")).toBe("agy-acp");
+		expect(acpHarnessForPreset("grok")).toBe("grok-acp");
 	});
 
 	test("anything else is not a chat", () => {
@@ -56,7 +57,7 @@ describe("acpStartModes", () => {
 	});
 
 	test("a start mode's default is one of its modes, and agents without known modes offer none", () => {
-		for (const preset of ["claude", "codex", "pdev", "agy"]) {
+		for (const preset of ["claude", "codex", "pdev", "agy", "grok"]) {
 			const start = acpStartModes(preset);
 			expect(start?.modes.some((mode) => mode.id === start.defaultModeId)).toBe(
 				true,

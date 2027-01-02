@@ -1043,6 +1043,12 @@ msgstr "{count} variabelen kunnen niet worden opgeslagen. Zie de gemarkeerde rij
 msgid "{count}/day"
 msgstr "{count}/dag"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "{creator} heeft deze werkruimte gemaakt en moet zich aanmelden via een terminal."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "{creator} heeft deze werkruimte gemaakt en moet zich aanmelden via een terminal. Ga daarna hier verder."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "{creator} heeft deze werkruimte gemaakt en moet zich aanmelden via Instellingen → Agents."
 
@@ -11690,6 +11696,9 @@ msgstr "Geïnstalleerd · log in met je ChatGPT-account"
 msgid "Installed · sign in with your Claude account"
 msgstr "Geïnstalleerd · log in met je Claude-account"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Geïnstalleerd · log in met je Grok-account"
+
 msgid "Installed by your organization"
 msgstr "Geïnstalleerd door je organisatie"
 
@@ -15554,9 +15563,6 @@ msgstr "ChatGPT-instellingen openen"
 msgid "Open ChatGPT to sign in"
 msgstr "ChatGPT openen om in te loggen"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Claude Code-, Codex-, OpenCode- en Pi-sessies als chats openen"
-
 msgid "Open Command Palette"
 msgstr "Opdrachtenpalet openen"
 
@@ -15806,6 +15812,9 @@ msgstr "Recent openen"
 
 msgid "Open roles"
 msgstr "Openstaande vacatures"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Sessies met ondersteunde agents als chats openen"
 
 msgid "Open settings"
 msgstr "Instellingen openen"
@@ -22958,6 +22967,12 @@ msgstr "De werkruimte kon niet worden gemaakt."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "De werkruimte kon niet worden bereikt. Controleer of hij draait en probeer het opnieuw."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "De maker van de werkruimte moet zich aanmelden via een terminal."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "De maker van de werkruimte moet zich aanmelden via een terminal. Ga daarna hier verder."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "De maker van de werkruimte moet zich aanmelden via Instellingen → Agents."

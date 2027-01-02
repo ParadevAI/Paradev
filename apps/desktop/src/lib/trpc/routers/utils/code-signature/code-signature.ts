@@ -7,6 +7,7 @@ const execFileAsync = promisify(execFile);
 export const TEAM_IDS = {
 	anthropic: "Q6L2SF6YDW",
 	openai: "2DC432GLL2",
+	xai: "5Y6N3AJ54S",
 	github: "VEKTX9H2N7",
 } as const;
 

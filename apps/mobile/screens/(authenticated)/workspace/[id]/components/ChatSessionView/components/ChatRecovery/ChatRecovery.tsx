@@ -50,8 +50,6 @@ export function ChatRecovery({
 	});
 	if (!limit) {
 		if (!failure) return null;
-		// An agent the API has no sign-in for is signed in from a terminal, as on a host.
-		const inTerminal = !agent && cloudSignIn?.by === "viewer";
 		// Saved elsewhere, such as in Settings, so the workspace may not have it yet.
 		const savedElsewhere =
 			cloudSignIn?.by === "viewer" && cloudSignIn.state !== "needed";
@@ -69,7 +67,7 @@ export function ChatRecovery({
 						))
 				}
 				label={providerLabel}
-				cloudSignIn={inTerminal ? undefined : cloudSignIn}
+				cloudSignIn={cloudSignIn}
 				onSignIn={
 					cloudSignIn && agent
 						? () =>

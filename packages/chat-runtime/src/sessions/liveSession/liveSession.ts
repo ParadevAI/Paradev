@@ -149,6 +149,7 @@ export class LiveSession {
 	private scheduleRevision = 0;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
+	private launchSelections: ChatSelections = {};
 	private currentTurn: Turn | null = null;
 	private pump: Promise<void> | null = null;
 	private stopped = false;
@@ -373,7 +374,13 @@ export class LiveSession {
 		this.releaseCarriedFailure();
 	}
 
+	get requestedSelections(): Readonly<ChatSelections> {
+		return this.launchSelections;
+	}
+
 	start(startOptions: HarnessStartOptions): void {
+		const { modeId, modelId, effortId, fast } = startOptions;
+		this.launchSelections = { modeId, modelId, effortId, fast };
 		this.emitSession({ status: "starting", queueControls: true });
 		this.pump = this.run(this.options.adapter.start(startOptions)).catch(
 			(error: unknown) => {

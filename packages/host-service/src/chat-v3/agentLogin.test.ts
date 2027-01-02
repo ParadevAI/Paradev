@@ -10,5 +10,12 @@ test("signs in the profile the agent launched with", () => {
 		"CODEX_HOME='/h/it'\\''s' codex login",
 	);
 	expect(agentLoginCommand("agy", {})).toBe("agy acp --login");
+	expect(agentLoginCommand("grok", {})).toBe("grok login");
+	expect(
+		agentLoginCommand("grok", { SUPERSET_SANDBOX_WORKSPACE_ID: "box" }),
+	).toBe("grok login --device-auth");
+	expect(agentLoginCommand("grok", { GROK_HOME: "/h/it's work" })).toBe(
+		"GROK_HOME='/h/it'\\''s work' grok login",
+	);
 	expect(agentLoginCommand("gemini", {})).toBeUndefined();
 });

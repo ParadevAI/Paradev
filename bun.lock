@@ -1626,10 +1626,10 @@
     },
   },
   "trustedDependencies": [
-    "esbuild",
+    "sharp",
     "node-pty",
     "utf-8-validate",
-    "sharp",
+    "esbuild",
     "electron",
     "better-sqlite3",
     "react-native-enriched-markdown",

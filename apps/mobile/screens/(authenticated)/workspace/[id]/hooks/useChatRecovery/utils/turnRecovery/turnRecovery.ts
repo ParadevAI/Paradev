@@ -80,6 +80,12 @@ export function loginCommand(
 				return login;
 			return;
 		}
+		case "grok-acp": {
+			const login = command?.replace(/ --device-auth$/, "") ?? "grok login";
+			if (/^(?:GROK_HOME='(?:[^']|'\\'')*' )?grok login$/.test(login))
+				return `${login} --device-auth`;
+			return;
+		}
 		case "opencode-acp":
 			return "opencode auth login";
 		case "agy-acp":

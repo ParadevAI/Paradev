@@ -8,6 +8,7 @@
  *   bun run assets host-service      the runtime tarball from this checkout
  *   bun run assets claude [version]  Claude Code's native binary (default: latest)
  *   bun run assets codex [version]   Codex's standalone package (default: latest)
+ *   bun run assets grok [version]    Grok Build's unified linux-x64 CLI (default: latest)
  *   bun run assets opencode [version]  OpenCode's linux-x64 release, drive only (default: newest stable)
  *   bun run assets pi [version]      Pi's linux-x64 release, drive only (default: newest stable)
  *   bun run assets agy               Antigravity CLI's current linux-x64 release, drive only
@@ -508,6 +509,27 @@ async function codex(version?: string): Promise<void> {
 	});
 }
 
+async function grok(version?: string): Promise<void> {
+	const releases = "https://x.ai/cli/unified";
+	const pinned = version ?? (await fetchText(`${releases}/latest`));
+	if (!/^\d+\.\d+\.\d+$/.test(pinned))
+		throw new Error(`grok: invalid release version ${pinned}`);
+	const source = `${releases}/agent-host-${pinned}-linux-x86_64`;
+	const [expected] = (await fetchText(`${source}.sha256`)).split(/\s+/);
+	const { sha256: hash } = cache(await fetchBytes(source), "");
+	if (hash !== expected)
+		throw new Error(`grok ${pinned}: sha256 ${hash}, release ${expected}`);
+	rewriteRows({
+		grok: {
+			sha256: hash,
+			suffix: "",
+			mode: "0755",
+			source,
+			version: pinned,
+		},
+	});
+}
+
 /** pdev's linux-x64 package (binary, runtime, native addons); defaults to the latest release. */
 async function pdev(version?: string): Promise<void> {
 	const tag = version ? `tags/v${version}` : "latest";
@@ -684,6 +706,7 @@ export const producers: Record<
 	cli,
 	claude,
 	codex,
+	grok,
 	pdev,
 	opencode,
 	pi,

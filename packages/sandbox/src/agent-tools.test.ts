@@ -11,6 +11,7 @@ import { join } from "node:path";
 import {
 	AGENT_TOOLS,
 	type AgentToolsManifest,
+	agentToolsForBundle,
 	agentToolsGaps,
 	agentToolsManifest,
 	type DriveHost,
@@ -39,9 +40,19 @@ const agentAssets: Assets = {
 	opencode: { sha256: sha("e"), suffix: ".tar.gz", mode: "0644" },
 	pi: { sha256: sha("f"), suffix: ".tar.gz", mode: "0644" },
 	agy: { sha256: sha("9"), suffix: ".tar.gz", mode: "0644" },
+	grok: { sha256: sha("8"), suffix: "", mode: "0755" },
 };
 
 describe("agent-tools manifest", () => {
+	test("older bundles can omit Grok but must still include the required agents", () => {
+		const { grok, ...older } = agentAssets;
+		expect(agentToolsForBundle(older).some(({ name }) => name === "grok")).toBe(
+			false,
+		);
+		const { claude, ...broken } = older;
+		expect(() => agentToolsForBundle(broken)).toThrow("required agent claude");
+	});
+
 	test("lists every agent at its asset sha, bin relative to its dir", () => {
 		const manifest = agentToolsManifest(agentAssets);
 		expect(manifest).toEqual([
@@ -51,6 +62,7 @@ describe("agent-tools manifest", () => {
 			{ name: "opencode", sha: sha("e"), bin: "opencode" },
 			{ name: "pi", sha: sha("f"), bin: "pi/pi" },
 			{ name: "agy", sha: sha("9"), bin: "antigravity" },
+			{ name: "grok", sha: sha("8"), bin: "grok" },
 		]);
 		expect(parseAgentToolsManifest(JSON.stringify(manifest))).toEqual(manifest);
 	});
@@ -66,6 +78,7 @@ describe("agent-tools manifest", () => {
 			"opencode",
 			"pi",
 			"agy",
+			"grok",
 		]);
 		for (const { name } of AGENT_TOOLS) {
 			expect(assets[name]?.dest).toBeUndefined();

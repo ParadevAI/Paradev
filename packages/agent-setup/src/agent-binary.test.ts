@@ -53,6 +53,22 @@ describe("resolveAgentBinary", () => {
 		expect(resolve([], "/usr/bin:/bin")).toBeNull();
 	});
 
+	test("prefers Grok on PATH over the managed Grok binary", () => {
+		const managed = managedAgentBinaryPath("grok");
+		const user = "/usr/local/bin/grok";
+		const isExecutable = (file: string) => file === managed || file === user;
+		expect(
+			resolveAgentBinary("grok", "/usr/local/bin", { isExecutable }),
+		).toEqual({
+			path: user,
+			source: "path",
+		});
+		expect(resolveAgentBinary("grok", "", { isExecutable })).toEqual({
+			path: managed,
+			source: "paradev",
+		});
+	});
+
 	test("finds claude.exe on Windows", () => {
 		const dir = "C:\\Users\\u\\.local\\bin";
 		const exe = path.join(dir, "claude.exe");

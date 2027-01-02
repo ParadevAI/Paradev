@@ -21,6 +21,7 @@ import type { LogFile } from "./logs";
 export interface UsageLogEntry {
 	agent: UsageAgent;
 	model: string;
+	modelCalls?: number;
 	timestampMs: number;
 	cwd: string | null;
 	/** Transcript file identity — one file is one CLI session. */

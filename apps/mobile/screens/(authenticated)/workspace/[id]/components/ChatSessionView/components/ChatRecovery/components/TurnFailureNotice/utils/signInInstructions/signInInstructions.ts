@@ -19,6 +19,26 @@ function signInStep(
 	if (cloud.by === "unknown") return null;
 	if (cloud.by === "creator") {
 		const creator = cloud.name;
+		if (cloud.inTerminal) {
+			if (!creator) {
+				return canContinue
+					? msg({
+							message:
+								"The workspace creator needs to sign in from a terminal. Then continue here.",
+						})
+					: msg({
+							message:
+								"The workspace creator needs to sign in from a terminal.",
+						});
+			}
+			return canContinue
+				? msg({
+						message: `${creator} created this workspace and needs to sign in from a terminal. Then continue here.`,
+					})
+				: msg({
+						message: `${creator} created this workspace and needs to sign in from a terminal.`,
+					});
+		}
 		if (!creator) {
 			return canContinue
 				? msg({

@@ -1,0 +1,94 @@
+---
+title: Chat interface
+description: Run a coding agent as a chat instead of a terminal, and which agents support it. Switch between CLI and chat, check minimum versions, and quote replies.
+---
+
+The chat interface shows an agent session as a chat instead of a terminal. The agent's messages, tool calls, and file edits appear as a transcript, and you approve or decline actions with a click.
+
+The agent is the CLI you already installed, which Paradev runs over the [Agent Client Protocol](https://agentclientprotocol.com), so a chat uses the same login, settings, and MCP servers as the CLI in a terminal. A session can move between chat and terminal without starting over.
+
+## Open a Chat
+
+- **New workspace:** pick a supported agent when you create a workspace, and its session opens as a chat.
+- **Existing agent terminal:** use the **CLI** / **Chat** toggle in the agent pane's header. Switching resumes the same session, so the agent keeps its context. Switch back to **CLI** at any time.
+
+The toggle appears for running sessions of supported agents.
+
+## Supported Agents
+
+| Agent | Chat interface | Minimum CLI version | Upgrade |
+|:------|:-------:|:--------------------|:--------|
+| Claude Code | ✅ | 2.1.226 | `npm i -g @anthropic-ai/claude-code@latest` |
+| Codex | ✅ | 0.160.0 | `npm i -g @openai/codex@latest` |
+| [OpenCode](/agents/opencode) | ✅ | 1.15.5 | `npm i -g opencode-ai@latest` |
+| Antigravity | ✅ | 1.5.13 | `agy update` |
+| [Grok Build](https://docs.grok.com/build/overview) | ✅ | 2.0.31 | `grok update --channel unified` |
+| Pi | ✅ | Any | None |
+| Other agents | No | None | None |
+
+If your CLI is older than the minimum, Paradev tells you and shows the upgrade command. Agents without chat support still run in a Paradev terminal.
+
+Chats start in **Full access** when the agent offers it.
+
+### Grok
+
+Grok chat and model selection require an up-to-date Paradev desktop app or host service on the machine running the session. On an older host, you can still open a Grok terminal with its default settings.
+
+On macOS, install or update **Grok Build** in **Settings → Agents**. On other machines, follow the [Grok Build installation instructions](https://docs.grok.com/build/overview). Cloud workspaces need a sandbox that includes Grok Build 2.0.31 or later.
+
+Sign in with `grok login` on the host. In a cloud workspace or on a machine without a browser, run `grok login --device-auth` in the workspace terminal and follow the instructions on your device. You can retry the original message after signing in.
+
+On desktop or mobile, choose **Grok** for a chat or terminal. **Auto** uses Grok's default model and effort. The picker offers **Grok 4.7**, **Grok 4.6**, **Grok 4.5**, and **Grok 5 Beta** until the host reports the models available to your account. If Grok rejects a saved model, choose another and retry.
+
+Grok chats start in **Agent** mode, shown as **Ask for approval** in Paradev. You can switch to **Ask** in the approval menu.
+
+### Antigravity modes
+
+New Antigravity chats start in **Full access**. Antigravity has no unrestricted mode of its own, so Paradev runs it in the widest mode it offers and approves each permission request for you.
+
+To have Antigravity decide what needs your approval, select **Approve for me** in the composer's approval menu. This is Antigravity's **Auto** mode: it approves workspace edits and safe commands, and can still ask before risky actions or when your [permission rules](https://antigravity.google/docs/permissions/) require review. To review commands while allowing workspace edits, choose **Approve edits**. You can keep your current model and reasoning effort in each mode.
+
+If **Approve for me** is missing, check [Antigravity's Auto mode requirements](https://antigravity.google/docs/cli/modes/). Auto requires a working terminal sandbox, so it is missing in most cloud workspaces, and it is not available on business accounts. **Full access** does not need it.
+
+On your own machine, Antigravity uses your Google sign-in. If a chat reports that you are not signed in, run `agy acp --login` on the machine that hosts the chat. In a cloud workspace, Antigravity uses a Gemini API key: Paradev asks for one the first time you pick Antigravity for a cloud workspace. Add, switch, or remove keys in **Settings → Agents**.
+
+## Model, Effort, and Speed
+
+The model picker in the composer sets the model and effort for the chat. A new chat starts with the model and effort you last picked for that agent in the new-workspace screen. A choice you make in a chat applies to that chat only. If you have not picked one, it uses the agent's recommended model and **High** effort when the model has it.
+
+Some models also have speed controls beside the effort level: **Fast**, and **Ultrafast** for some Codex models. Click the active speed again, or send `/fast off`, to return to standard speed.
+
+## Set a Goal
+
+In a Claude Code or Codex chat, send `/goal` with an objective, such as `/goal make all tests pass`. The agent keeps working until it meets the goal.
+
+A **Goal** pill in the composer shows the state. Click it to read the objective or to **Clear** the goal. Codex goals also have **Pause** and **Resume**. You can also type `/goal clear`, or `/goal pause` in Codex. Both act at once instead of waiting in the queue.
+
+In Codex, **Pause** lets the current turn finish. **Stop** ends the turn now and pauses the goal. In Claude Code, **Stop** ends the turn but keeps the goal. Goals are not in the mobile app yet.
+
+## Dictate a Prompt
+
+Click the microphone in the composer to record a prompt. This also works in the new-workspace screen. If there is no microphone, turn on **Settings → Behavior → Dictation**.
+
+- **Send** stops the recording, transcribes it, and sends the prompt. If you change the draft or the chat's settings before the text arrives, the text stays in the composer for you to review.
+- **Stop** or **Enter** puts the text in the composer without sending it.
+- **Esc** cancels the recording.
+
+## Send While the Agent Works
+
+A message sent during a turn follows **Settings → Behavior → Follow-up messages**:
+
+- **Steer** (default): the message joins the turn in progress. If the agent can't take it, it is queued.
+- **Queue**: the message waits for the turn to end.
+
+**⌘↵** (Ctrl+↵ on Windows and Linux) does the opposite for one message. On an empty composer, it steers the first queued message. The setting is per account, so mobile follows it too.
+
+Queued messages show above the composer. **Steer** on a queued message sends it now: into the turn if the agent can take it, otherwise after stopping the agent.
+
+## Images and Videos in Replies
+
+When a reply links to an image or a video in the workspace, you can view it in the chat. Images show inline. Click the play button beside a video to watch it, or open the file in a tab. Video needs a macOS or Linux host with a current Paradev version.
+
+## Quote a Reply
+
+Select text inside an assistant reply and choose **Add to chat** to attach it to your next message as a quote card, or **Copy** to copy it. You can add several quotes, and remove one with its **X**. The agent receives each quote ahead of your prompt, and the sent message shows it as a quote. A quote holds up to 4,000 characters. Agent slash commands can't run while a quote is attached.

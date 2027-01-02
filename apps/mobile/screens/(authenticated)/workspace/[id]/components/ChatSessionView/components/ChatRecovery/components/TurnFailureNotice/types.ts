@@ -2,4 +2,4 @@
 export type CloudSignIn =
 	| { by: "unknown" }
 	| { by: "viewer"; state: "needed" | "renewed" | "manual" | "unchecked" }
-	| { by: "creator"; name: string | null };
+	| { by: "creator"; name: string | null; inTerminal?: boolean };

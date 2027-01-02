@@ -4,7 +4,10 @@ import { acpHarnessForPreset, isUnrestrictedMode } from "@superset/chat/core";
 import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
 import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
-import { getAgentModelSupport } from "@superset/shared/agent-models";
+import {
+	agentModelOverrides,
+	getAgentModelSupport,
+} from "@superset/shared/agent-models";
 import { hostRemembersChatSelections } from "@superset/shared/host-version";
 import {
 	buildChatRewindPrompt,
@@ -309,8 +312,11 @@ export function AcpChatPane({
 										workspaceId,
 										harness: resumeHarness,
 										terminalId,
-										...(startModelId ? { modelId: startModelId } : {}),
-										...(startEffortId ? { effortId: startEffortId } : {}),
+										...agentModelOverrides(
+											agent?.id,
+											startModelId,
+											startEffortId,
+										),
 										...(startModeId ? { modeId: startModeId } : {}),
 										...(resume ? {} : { rememberSelections: true }),
 										...(resume
@@ -966,8 +972,7 @@ export function AcpChatPane({
 					workspaceId,
 					prompt: request.messageText,
 					...(handoffPrompt ? { handoffPrompt } : {}),
-					...(modelId ? { modelId } : {}),
-					...(effortId ? { effortId } : {}),
+					...agentModelOverrides(agent?.id, modelId, effortId),
 					...(modeId ? { modeId } : {}),
 					...(snapshotWorktree ? { snapshotWorktree: true } : {}),
 				});
@@ -1019,6 +1024,7 @@ export function AcpChatPane({
 			workspaceId,
 			t,
 			agentLabel,
+			agent?.id,
 			modelId,
 			effortId,
 			modeId,

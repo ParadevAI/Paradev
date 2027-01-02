@@ -9,14 +9,15 @@ import {
 
 export function useAgentSignInState(
 	agent: CodingAgentId,
-	enabled: boolean,
+	status: { installed: boolean; grokSignedIn?: boolean } | undefined,
 ): AgentSignInState & { isLoading: boolean } {
 	const { activeHostUrl } = useLocalHostService();
+	const enabled = status?.installed === true && agent !== "grok";
 	const logins = useHostUsageLogins(activeHostUrl, enabled, { poll: false });
 	const routerQuery = useHostRouterAccounts(enabled ? activeHostUrl : null);
 	const router = routerQuery.isLoading ? undefined : (routerQuery.data ?? null);
 	return {
-		...agentSignInState(agent, logins.data, router),
+		...agentSignInState(agent, logins.data, router, status?.grokSignedIn),
 		isLoading: logins.isLoading || routerQuery.isLoading,
 	};
 }

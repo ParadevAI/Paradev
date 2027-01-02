@@ -24,13 +24,10 @@ import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useAgentChoices } from "renderer/hooks/useAgentChoices";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
-import {
-	agentLaunchPreset,
-	useResolveOpenAsChat,
-} from "renderer/hooks/useResolveOpenAsChat";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
+import { useTaskAgentLaunch } from "renderer/routes/_authenticated/_dashboard/tasks/hooks/useTaskAgentLaunch";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -81,7 +78,6 @@ export function RunInWorkspacePopover({
 	const { machineId, activeHostUrl } = hostService;
 	const { otherHosts } = useWorkspaceHostOptions();
 	const { submit } = useWorkspaceCreates();
-	const resolveOpenAsChat = useResolveOpenAsChat();
 
 	const lastHostId = useWorkspaceCreateDefaultsStore(
 		(state) => state.lastHostId,
@@ -179,6 +175,11 @@ export function RunInWorkspacePopover({
 	};
 
 	const [open, setOpen] = useState(false);
+	const { checkingHost, resolveLaunch } = useTaskAgentLaunch(
+		agentConfigs,
+		selectedAgent,
+		launchHostUrl,
+	);
 	const [projectPickerOpen, setProjectPickerOpen] = useState(false);
 
 	const submitBlocker = useMemo<string | null>(() => {
@@ -321,15 +322,10 @@ export function RunInWorkspacePopover({
 			return;
 		}
 
+		const launch = await resolveLaunch();
+		if (!launch) return;
 		setOpen(false);
 		onComplete();
-
-		const agentChoice = agentConfigs.find(
-			(agent) => agent.id === selectedAgent,
-		);
-		const openAsChat =
-			agentChoice !== undefined &&
-			(await resolveOpenAsChat(agentLaunchPreset(agentChoice)));
 
 		const handles = tasks.map((task) =>
 			submit({
@@ -352,7 +348,7 @@ export function RunInWorkspacePopover({
 									{
 										agent: selectedAgent,
 										prompt: synthesizeTaskPrompt(task),
-										...(openAsChat ? { surface: "chat" as const } : {}),
+										...launch,
 									},
 								],
 				},
@@ -577,7 +573,7 @@ export function RunInWorkspacePopover({
 					<Button
 						size="sm"
 						className="w-full h-8"
-						disabled={!!submitBlocker}
+						disabled={!!submitBlocker || checkingHost}
 						onClick={handleRun}
 					>
 						<Plural

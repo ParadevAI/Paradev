@@ -1043,6 +1043,12 @@ msgstr "Нельзя сохранить переменные ({count}). См. в
 msgid "{count}/day"
 msgstr "{count}/день"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "Это рабочее пространство создал(а) {creator}. Этому пользователю нужно войти в аккаунт через терминал."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "Это рабочее пространство создал(а) {creator}. Этому пользователю нужно войти в аккаунт через терминал. Затем продолжите здесь."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "Это рабочее пространство создал(а) {creator}. Этому пользователю нужно войти в аккаунт в разделе Настройки → Агенты."
 
@@ -11690,6 +11696,9 @@ msgstr "Установлено · войдите с аккаунтом ChatGPT"
 msgid "Installed · sign in with your Claude account"
 msgstr "Установлено · войдите с аккаунтом Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Установлено · войдите с аккаунтом Grok"
+
 msgid "Installed by your organization"
 msgstr "Установлено вашей организацией"
 
@@ -15554,9 +15563,6 @@ msgstr "Открыть настройки ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Открыть ChatGPT для входа"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Открывать сеансы Claude Code, Codex, OpenCode и Pi как чаты"
-
 msgid "Open Command Palette"
 msgstr "Открыть палитру команд"
 
@@ -15806,6 +15812,9 @@ msgstr "Открыть недавние"
 
 msgid "Open roles"
 msgstr "Вакансии"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Открывать сеансы с поддерживаемыми агентами как чаты"
 
 msgid "Open settings"
 msgstr "Открыть настройки"
@@ -22958,6 +22967,12 @@ msgstr "Не удалось создать рабочую область."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не удалось подключиться к рабочей области. Убедитесь, что она запущена, и повторите попытку."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт через терминал."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Создателю рабочего пространства нужно войти в аккаунт через терминал. Затем продолжите здесь."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Создателю рабочего пространства нужно войти в аккаунт в разделе Настройки → Агенты."

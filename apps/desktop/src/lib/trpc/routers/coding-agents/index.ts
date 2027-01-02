@@ -1,5 +1,6 @@
 import { parseAgentVersion } from "@superset/agent-setup/agent-binary";
 import {
+	MANAGED_CODING_AGENTS,
 	type ManagedCodingAgent,
 	managedAgentBinaryPath,
 	managedCodexRootDir,
@@ -22,9 +23,10 @@ import {
 } from "./utils/detect-coding-agent";
 import { installClaudeCode } from "./utils/install-claude-code";
 import { installCodex, removeStaleStaging } from "./utils/install-codex";
+import { installGrok, removeStaleGrokStaging } from "./utils/install-grok";
 import { runProcess } from "./utils/run-process";
 
-const agentInput = z.object({ agent: z.enum(["claude", "codex"]) });
+const agentInput = z.object({ agent: z.enum(MANAGED_CODING_AGENTS) });
 
 async function readVersion(binaryPath: string): Promise<string | null> {
 	const result = await runProcess(binaryPath, ["--version"], {
@@ -34,13 +36,20 @@ async function readVersion(binaryPath: string): Promise<string | null> {
 	return result?.code === 0 ? parseAgentVersion(result.stdout) : null;
 }
 
-async function detect(agent: ManagedCodingAgent): Promise<CodingAgentStatus> {
+async function detect(input: {
+	agent: ManagedCodingAgent;
+	checkSignIn?: boolean;
+}): Promise<CodingAgentStatus> {
 	const env = await getProcessEnvWithShellEnv();
-	return detectCodingAgent(agent, {
-		userPath: async () => env.PATH ?? "",
-		run: (command, args) =>
-			runProcess(command, args, { env, timeoutMs: 15_000 }),
-	});
+	return detectCodingAgent(
+		input.agent,
+		{
+			userPath: async () => env.PATH ?? "",
+			run: (command, args) =>
+				runProcess(command, args, { env, timeoutMs: 15_000 }),
+		},
+		input,
+	);
 }
 
 async function install(
@@ -53,6 +62,17 @@ async function install(
 	}
 	const fetch = (url: string, init?: RequestInit) => net.fetch(url, init);
 	const arch = await macArch();
+	if (agent === "grok") {
+		return installGrok({
+			fetch,
+			arch,
+			installedPath: managedAgentBinaryPath(agent),
+			verifySignature: (binaryPath) => isSignedByTeam(binaryPath, TEAM_IDS.xai),
+			readVersion,
+			onProgress: emit,
+			signal,
+		});
+	}
 	if (agent === "claude") {
 		return installClaudeCode({
 			fetch,
@@ -108,22 +128,24 @@ const agentInstalls = createSingleInstall<AgentInstallUpdate>({
 export const createCodingAgentsRouter = () => {
 	// No install runs yet at startup, so a download a quit app left is stale.
 	void removeStaleStaging(managedCodexRootDir());
+	const grokCleanup = removeStaleGrokStaging(managedAgentBinaryPath("grok"));
 
 	return router({
 		status: publicProcedure
-			.input(agentInput)
-			.query(({ input }) => detect(input.agent)),
-		install: publicProcedure
-			.input(agentInput)
-			.subscription(({ input }) =>
-				installSubscription<AgentInstallUpdate>((listener) =>
-					agentInstalls.join(
-						input.agent,
-						(emit, signal) => install(input.agent, emit, signal),
-						listener,
-					),
+			.input(agentInput.extend({ checkSignIn: z.boolean().optional() }))
+			.query(({ input }) => detect(input)),
+		install: publicProcedure.input(agentInput).subscription(({ input }) =>
+			installSubscription<AgentInstallUpdate>((listener) =>
+				agentInstalls.join(
+					input.agent,
+					async (emit, signal) => {
+						if (input.agent === "grok") await grokCleanup;
+						return install(input.agent, emit, signal);
+					},
+					listener,
 				),
 			),
+		),
 		installProgress: publicProcedure
 			.input(agentInput)
 			.subscription(({ input }) =>

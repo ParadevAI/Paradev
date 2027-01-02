@@ -1,3 +1,4 @@
+import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useMemo } from "react";
 
@@ -12,7 +13,7 @@ export async function hostChatsWith(
 ): Promise<boolean> {
 	return askHost(presetId)
 		.then(({ supported }) => supported)
-		.catch(() => true);
+		.catch((error) => presetId !== "grok" || !isMissingProcedureError(error));
 }
 
 /** The first candidate the workspace's host can run as a chat. */
@@ -38,7 +39,15 @@ export function useAskHostChatSupport(): AskHost {
 	);
 }
 
-/** Drops the presets the workspace's host reports it cannot run as a chat. */
+export function canSwitchToChatAgent(
+	presetId: string,
+	answer: { data?: { supported: boolean }; error?: unknown } | undefined,
+): boolean {
+	if (presetId === "grok")
+		return answer?.data?.supported === true && !answer.error;
+	return answer?.data?.supported !== false;
+}
+
 export function useHostChatPresets(presetIds: readonly string[]): string[] {
 	const answers = workspaceTrpc.useQueries((t) =>
 		presetIds.map((presetId) =>
@@ -46,7 +55,9 @@ export function useHostChatPresets(presetIds: readonly string[]): string[] {
 		),
 	);
 	const unsupported = presetIds
-		.filter((_, index) => answers[index]?.data?.supported === false)
+		.filter(
+			(presetId, index) => !canSwitchToChatAgent(presetId, answers[index]),
+		)
 		.join("\n");
 	return useMemo(() => {
 		const dropped = new Set(unsupported.split("\n"));

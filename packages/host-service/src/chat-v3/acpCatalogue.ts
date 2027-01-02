@@ -98,6 +98,19 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		failureReply: /^⚠\uFE0F?\s*/,
 		note: "1.5.14 verified: `agy acp` is its own ACP server on protocol v1 and returns modes and model, thought_level and mode config options. 1.5.13 is the floor because it fixed shell commands running outside the session folder and ignored attached file contents, and it includes the 1.5.10 fix for permission requests held back until the next prompt, which hangs a chat. There is no unrestricted mode id, and `--dangerously-skip-permissions` covers the whole process and cannot follow a mode change. Full access is the widest mode on offer with each permission request approved by the adapter: `auto` is absent in a container that blocks user namespaces and on business accounts.",
 	},
+	"grok-acp": {
+		registryId: "grok",
+		binary: "grok",
+		args: ["agent", "stdio"],
+		minVersion: "2.0.31",
+		install:
+			process.platform === "win32"
+				? "irm https://x.ai/cli/unified/install.ps1 | iex"
+				: "curl -fsSL https://x.ai/cli/unified/install.sh | bash",
+		upgrade: "grok update --channel unified",
+		startModeId: "default",
+		note: "Grok Build 2.0.31 is the first version verified here. `grok agent stdio` negotiates ACP v1, selects its own authentication method and reports modes and model options on session/new.",
+	},
 	"opencode-acp": {
 		registryId: "opencode",
 		binary: "opencode",
@@ -148,6 +161,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	agy: "agy-acp",
+	grok: "grok-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",

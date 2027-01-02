@@ -3,8 +3,8 @@ import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
 import {
-	acpHarnessForPreset,
 	emptySnapshot,
+	hostAgentLaunch,
 	presetForAnyHarness,
 	type SessionSnapshot,
 } from "@superset/chat/core";
@@ -1483,21 +1483,29 @@ export function WorkspaceScreen() {
 						configs.find((config) => config.presetId === prefs.agentId) ??
 						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
 					const agent = preset?.presetId ?? prefs.agentId;
-					const chat =
-						(await resolveAcpChatEnabled()) &&
-						acpHarnessForPreset(agent) !== undefined &&
-						hostStartsChats(hostVersion);
 					const { launchModel, launchEffort } = currentAgentLaunchPreferences(
 						preset ?? { id: agent, presetId: agent },
 					);
 					const client = getHostServiceClientByUrl(hostUrl);
+					const { chatHarness, model, effort } = await hostAgentLaunch(
+						{
+							presetId: agent,
+							chat:
+								(await resolveAcpChatEnabled()) &&
+								(hostStartsChats(hostVersion) || agent === "grok"),
+							model: launchModel,
+							effort: launchEffort,
+						},
+						client.sessions.capabilities.query,
+						t({ message: "This host needs an update" }),
+					);
 					const result = await client.agents.run.mutate({
 						workspaceId: id,
 						agent,
 						prompt: text,
-						model: launchModel ?? undefined,
-						effort: launchEffort ?? undefined,
-						...(chat ? { surface: "chat" as const } : {}),
+						model,
+						effort,
+						...(chatHarness ? { surface: "chat" as const } : {}),
 					});
 					if (result.chatSessionId)
 						openDesktopChatTab(client, id, result.chatSessionId);

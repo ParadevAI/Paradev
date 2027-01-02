@@ -11,6 +11,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
 	agy: "agy-acp",
+	grok: "grok-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
@@ -50,6 +51,14 @@ const ACP_START_MODES: Record<
 			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
 		],
 		defaultModeId: "bypassPermissions",
+	},
+	"grok-acp": {
+		modes: [
+			{ id: "default", label: "Agent" },
+			{ id: "plan", label: "Plan" },
+			{ id: "ask", label: "Ask" },
+		],
+		defaultModeId: "default",
 	},
 	"pdev-acp": {
 		modes: [

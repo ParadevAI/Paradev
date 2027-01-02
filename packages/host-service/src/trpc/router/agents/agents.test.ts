@@ -19,6 +19,7 @@ import {
 	readAttachmentMetadata,
 	writeAttachment,
 } from "../attachments/storage";
+import { ensurePresetRow } from "../settings/agent-configs";
 import { setDefaultAccountSelection } from "../usage/default-account";
 import {
 	bindResumedSession,
@@ -341,6 +342,39 @@ describe("buildTerminalAgentLaunch", () => {
 		});
 		expect(launch.fullCommand).toBe(
 			"polygraph session start --agent codex -- hello",
+		);
+	});
+
+	it("leaves the Grok CLI model and effort alone on Auto", () => {
+		const db = createTestDb();
+		ensurePresetRow(db, "grok");
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "workspace",
+			agent: "grok",
+			prompt: "hello",
+			model: "default",
+			effort: "high",
+		});
+		expect(launch.fullCommand).toBe("grok --always-approve hello");
+	});
+
+	it.each([
+		["grok-5-beta", "medium"],
+		["grok-4.7", "xhigh"],
+		["grok-4.6", "xhigh"],
+		["grok-4.5", "medium"],
+	])("launches %s with the selected effort and the prompt last", (model, effort) => {
+		const db = createTestDb();
+		ensurePresetRow(db, "grok");
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "workspace",
+			agent: "grok",
+			prompt: "read this",
+			model,
+			effort,
+		});
+		expect(launch.fullCommand).toBe(
+			`grok --always-approve --model ${model} --effort ${effort} 'read this'`,
 		);
 	});
 

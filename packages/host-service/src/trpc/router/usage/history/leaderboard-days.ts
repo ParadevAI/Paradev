@@ -78,6 +78,7 @@ export function groupEntriesByDay(entries: UsageLogEntry[]): LeaderboardDay[] {
 			entry.agent,
 			entry.model,
 			entry.uncachedInput + entry.cachedInput,
+			entry.modelCalls,
 		);
 		bucket.uncachedInput += entry.uncachedInput;
 		bucket.cachedInput += entry.cachedInput;

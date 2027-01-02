@@ -53,7 +53,9 @@ export function useChatRecovery({
 			? "Claude Code"
 			: provider === "codex"
 				? "Codex"
-				: undefined;
+				: provider === "grok"
+					? "Grok"
+					: undefined;
 	const input = { sessionId, hitAtMs: limit?.hitAtMs ?? 0 };
 	const disabled =
 		blocked ||
@@ -61,7 +63,7 @@ export function useChatRecovery({
 		chat.connection !== "open" ||
 		chat.outbox.length > 0;
 	const canSwitch =
-		!!providerLabel &&
+		(provider === "claude" || provider === "codex") &&
 		!session?.backgroundTasks?.length &&
 		!!session?.harnessSessionId;
 	const accounts = useQuery({

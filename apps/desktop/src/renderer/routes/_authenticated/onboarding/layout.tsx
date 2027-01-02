@@ -85,6 +85,11 @@ function OnboardingFlowLayout() {
 		electronTrpc.codingAgents.status.useQuery({ agent: "claude" });
 	const { data: codexStatus, isPending: isPendingCodex } =
 		electronTrpc.codingAgents.status.useQuery({ agent: "codex" });
+	const { data: grokStatus, isPending: isPendingGrok } =
+		electronTrpc.codingAgents.status.useQuery({
+			agent: "grok",
+			checkSignIn: false,
+		});
 	const ghReady =
 		ghStatus?.installed === true && ghStatus.authenticated === true;
 	const gitMissing = platform === "darwin" && gitStatus?.installed === false;
@@ -107,6 +112,7 @@ function OnboardingFlowLayout() {
 		!isPendingGit &&
 		!isPendingClaude &&
 		!isPendingCodex &&
+		!isPendingGrok &&
 		platform &&
 		rowsOnArrival === null
 	) {
@@ -116,6 +122,7 @@ function OnboardingFlowLayout() {
 				gh: ghStatus,
 				claude: claudeStatus,
 				codex: codexStatus,
+				grok: grokStatus,
 				platform,
 			}),
 		);
@@ -124,6 +131,7 @@ function OnboardingFlowLayout() {
 		? agentsStillMissing(rowsOnArrival, {
 				claude: claudeStatus,
 				codex: codexStatus,
+				grok: grokStatus,
 			}).map((agent) => CODING_AGENT_NAMES[agent])
 		: [];
 	const setupNeeded = rowsOnArrival !== null && needsSetupStep(rowsOnArrival);
@@ -192,6 +200,7 @@ function OnboardingFlowLayout() {
 										gitHub: false,
 										claude: false,
 										codex: false,
+										grok: false,
 									}
 								}
 							>

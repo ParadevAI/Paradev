@@ -1043,6 +1043,12 @@ msgstr "Proměnné nelze uložit ({count}). Podívejte se na zvýrazněné řád
 msgid "{count}/day"
 msgstr "{count}/den"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "Tento pracovní prostor vytvořil(a) {creator} a musí se přihlásit v terminálu."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "Tento pracovní prostor vytvořil(a) {creator} a musí se přihlásit v terminálu. Pak pokračujte zde."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "Tento pracovní prostor vytvořil(a) {creator} a musí se přihlásit v části Nastavení → Agenti."
 
@@ -11690,6 +11696,9 @@ msgstr "Nainstalováno · přihlaste se účtem ChatGPT"
 msgid "Installed · sign in with your Claude account"
 msgstr "Nainstalováno · přihlaste se účtem Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Nainstalováno · přihlaste se účtem Grok"
+
 msgid "Installed by your organization"
 msgstr "Nainstalováno vaší organizací"
 
@@ -15554,9 +15563,6 @@ msgstr "Otevřít nastavení ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Otevřít ChatGPT a přihlásit se"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Otevírat relace Claude Code, Codex, OpenCode a Pi jako chaty"
-
 msgid "Open Command Palette"
 msgstr "Otevřít paletu příkazů"
 
@@ -15806,6 +15812,9 @@ msgstr "Otevřít nedávné"
 
 msgid "Open roles"
 msgstr "Otevřené pozice"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Otevírat relace podporovaných agentů jako chaty"
 
 msgid "Open settings"
 msgstr "Otevřít nastavení"
@@ -22958,6 +22967,12 @@ msgstr "Pracovní prostor se nepodařilo vytvořit."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "K pracovnímu prostoru se nepodařilo připojit. Zkontrolujte, že běží, a zkuste to znovu."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v terminálu."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Tvůrce pracovního prostoru se musí přihlásit v terminálu. Pak pokračujte zde."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Tvůrce pracovního prostoru se musí přihlásit v části Nastavení → Agenti."

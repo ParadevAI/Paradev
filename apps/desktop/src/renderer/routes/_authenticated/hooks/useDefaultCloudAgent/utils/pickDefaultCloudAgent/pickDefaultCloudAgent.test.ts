@@ -45,4 +45,14 @@ describe("pickDefaultCloudAgent", () => {
 			}),
 		).toBe("codex");
 	});
+
+	test("keeps Grok when the person signs in inside the workspace", () => {
+		expect(
+			pickDefaultCloudAgent({
+				agentIds: [...WITH_PDEV, "grok"],
+				saved: "grok",
+				withAccount: ["claude"],
+			}),
+		).toBe("grok");
+	});
 });

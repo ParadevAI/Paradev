@@ -45,6 +45,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
 	{ name: "opencode", bin: "opencode" },
 	{ name: "pi", bin: "pi/pi" },
 	{ name: "agy", bin: "antigravity" },
+	{ name: "grok", bin: "grok" },
 ];
 
 export interface AgentTool {
@@ -61,6 +62,13 @@ export const AGENT_TOOLS_MANIFEST = "manifest.json";
 
 /** Agents a box used to carry on its own disk; a drive without one of them must not be released. */
 export const REQUIRED_AGENT_TOOLS = ["claude", "codex", "pdev"] as const;
+
+export function agentToolsForBundle(assets: Assets): AgentTool[] {
+	for (const name of REQUIRED_AGENT_TOOLS) {
+		if (!assets[name]) throw new Error(`bundle lacks required agent ${name}`);
+	}
+	return AGENT_TOOLS.filter(({ name }) => assets[name]);
+}
 
 const agentToolSchema = z.object({
 	name: z.string().regex(/^[a-z0-9-]+$/),

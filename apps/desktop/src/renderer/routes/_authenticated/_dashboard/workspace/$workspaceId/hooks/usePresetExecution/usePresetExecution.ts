@@ -203,27 +203,27 @@ export function usePresetExecution({
 				hasActiveTerminal: !!activeTerminal,
 			});
 
-			const linkedAgent = findLinkedAgent(agents, preset.agentId);
-			if (
-				linkedAgent &&
-				acpHarnessForPreset(linkedAgent.presetId) &&
-				(plan === "new-tab-single" || plan === "active-tab-single")
-			) {
-				const chat = await openAgentChat({
-					configId: linkedAgent.id,
-					presetId: linkedAgent.presetId,
-					placement: plan === "active-tab-single" ? "split-pane" : "new-tab",
-				});
-				if (chat) return;
-			}
-
-			// Sessions for every pane this plan creates are spun up in parallel
-			// before any of them land in the store, so background tabs (e.g.
-			// new-tab-per-command, where each addTab flips activeTabId and only
-			// the last tab ever mounts) still get their PTY + initial command —
-			// host-service buffers PTY output until the user clicks the tab and
-			// the pane finally mounts and attaches the WS.
 			try {
+				const linkedAgent = findLinkedAgent(agents, preset.agentId);
+				if (
+					linkedAgent &&
+					acpHarnessForPreset(linkedAgent.presetId) &&
+					(plan === "new-tab-single" || plan === "active-tab-single")
+				) {
+					const chat = await openAgentChat({
+						configId: linkedAgent.id,
+						presetId: linkedAgent.presetId,
+						placement: plan === "active-tab-single" ? "split-pane" : "new-tab",
+					});
+					if (chat) return;
+				}
+
+				// Sessions for every pane this plan creates are spun up in parallel
+				// before any of them land in the store, so background tabs (e.g.
+				// new-tab-per-command, where each addTab flips activeTabId and only
+				// the last tab ever mounts) still get their PTY + initial command —
+				// host-service buffers PTY output until the user clicks the tab and
+				// the pane finally mounts and attaches the WS.
 				switch (plan) {
 					case "active-terminal": {
 						const command = launchCommands[0];

@@ -1,5 +1,5 @@
 ---
-title: "CLI reference: workspace moves"
+title: "CLI reference: workspace moves and Grok"
 ---
 
 Workspace moves are behind the `workspace-moves` flag. When they ship to
@@ -113,3 +113,28 @@ paradev sessions move --local --workspace ws_a --session chat_1 --to-workspace w
 | `workspaces_move` | Move a workspace from a computer to the cloud or to another of your computers, with its Claude chats. The agent asks you first, then passes `confirm: true` |
 | `workspaces_move_status` | Show where a workspace move stands, or wait for it to end |
 | `sessions_move` | Move one Claude chat, with its history, into another workspace that exists, of any project. The agent asks you first, then passes `confirm: true` |
+
+## Grok
+
+When Grok chat and model selection ship, replace the general sentence about
+unknown IDs under **Agent models** with the following and add the Grok row
+to **Agent effort levels**.
+
+For [Grok](/chat#grok), use `--agent grok --model grok-4.7`. You can also
+select `grok-4.6` or `grok-4.5` if your account lists them. Only
+`grok-5-beta` requires beta access. Omit both `--model` and `--effort`
+to use Grok's defaults. Update Paradev on the host to start a Grok chat
+or set a model or effort when launching a terminal.
+
+When a terminal agent supports model overrides, the host passes well-formed
+model IDs to the agent for validation, including IDs outside the bundled list.
+
+Replace the description of effort validation under **Agent effort levels**.
+
+The host checks the format of the effort ID. For a terminal launch, it also
+checks that the agent supports an effort override. Grok decides whether the
+selected model accepts the requested level.
+
+| Agent | Supported levels |
+| --- | --- |
+| Grok | `low`, `medium`, `high` with `grok-4.5`, `grok-4.6`, `grok-4.7`, or `grok-5-beta`, plus `xhigh` with `grok-4.6` and `grok-4.7` |

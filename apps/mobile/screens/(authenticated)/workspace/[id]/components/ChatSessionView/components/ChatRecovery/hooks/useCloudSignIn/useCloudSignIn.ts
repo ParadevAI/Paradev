@@ -18,12 +18,16 @@ export function useCloudSignIn({
 	const userId = useSession().data?.user.id;
 	const { workspaces } = useCloudWorkspaces();
 	const row = workspaces.find((workspace) => workspace.id === workspaceId);
-	const own = !!row && row.createdByUserId === userId;
-	const credentials = useAgentCredentials({ enabled: own });
+	const checkCredentials =
+		!!agent && !!userId && row?.createdByUserId === userId;
+	const credentials = useAgentCredentials({ enabled: checkCredentials });
 	if (!workspaceId) return undefined;
-	if (!row || (own && credentials.isPending)) return { by: "unknown" };
-	if (own && !credentials.data) return { by: "viewer", state: "unchecked" };
+	if (!row || (checkCredentials && credentials.isPending))
+		return { by: "unknown" };
+	if (checkCredentials && !credentials.data)
+		return { by: "viewer", state: "unchecked" };
 	return cloudSignInFor({
+		managed: !!agent,
 		userId,
 		creator: {
 			userId: row.createdByUserId,

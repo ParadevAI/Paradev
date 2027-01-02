@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { hostAgentLaunch } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { chatStartModeForHost } from "@superset/shared/host-version";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -96,11 +96,8 @@ export function useCreateTerminalWorkspace() {
 			onOpened,
 			...input
 		}: CreateTerminalWorkspaceArgs) => {
-			const { target, baseBranch, agentId, model, effort, mode, message } =
-				input;
-			const chatHarness = (await resolveAcpChatEnabled())
-				? acpHarnessForPreset(agentId)
-				: undefined;
+			const { target, baseBranch, agentId, mode, message } = input;
+			const chat = await resolveAcpChatEnabled();
 			const workspaceId = randomUUID();
 			startPending({
 				workspaceId,
@@ -121,6 +118,17 @@ export function useCreateTerminalWorkspace() {
 			let startChatOnPhone: (() => void) | null = null;
 			try {
 				const client = getHostServiceClientByUrl(target.hostUrl);
+				const { chatHarness, model, effort } = await hostAgentLaunch(
+					{
+						presetId: agentId,
+						chat,
+						model: input.model,
+						effort: input.effort,
+						mode,
+					},
+					client.sessions.capabilities.query,
+					t({ message: "This host needs an update" }),
+				);
 				const imported = await importAttachments(
 					client,
 					input.attachmentFileIds,
@@ -149,8 +157,8 @@ export function useCreateTerminalWorkspace() {
 								prompt,
 								attachmentIds:
 									attachmentIds.length > 0 ? attachmentIds : undefined,
-								model: model ?? undefined,
-								effort: effort ?? undefined,
+								model,
+								effort,
 								...(hostLaunchesChat
 									? { surface: "chat" as const, mode: startMode }
 									: {}),
@@ -184,8 +192,8 @@ export function useCreateTerminalWorkspace() {
 								commandId: randomUUID(),
 								workspaceId,
 								harness: chatHarness,
-								modelId: model ?? undefined,
-								effortId: effort ?? undefined,
+								modelId: model,
+								effortId: effort,
 								modeId: startMode,
 							});
 							const content: UserContent[] = [
@@ -255,8 +263,8 @@ export function useCreateTerminalWorkspace() {
 					source: "mobile_composer",
 					base_branch: baseBranch,
 					agent: agentId,
-					model,
-					effort,
+					model: model ?? null,
+					effort: effort ?? null,
 					surface: chatHarness ? "chat" : "terminal",
 				});
 				useAppReviewStore.getState().recordWorkspaceCreated();

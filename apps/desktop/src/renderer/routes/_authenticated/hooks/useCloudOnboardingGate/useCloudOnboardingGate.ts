@@ -1,3 +1,4 @@
+import { signsInOnWorkspace } from "@superset/shared/cloud-agent-launch";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCloudOnboarded } from "renderer/hooks/useCloudOnboarded";
 import { track } from "renderer/lib/analytics";
@@ -90,7 +91,8 @@ export function useCloudOnboardingGate({
 			return pickCloudOnboardingSteps({
 				onboarded: firstTime ? false : onboarded,
 				githubAppInstalled,
-				accountsFailed: accounts.isError && !agent?.builtIn,
+				accountsFailed:
+					accounts.isError && !agent?.builtIn && !signsInOnWorkspace(agentId),
 				isAgentReady,
 			});
 		},
@@ -166,6 +168,7 @@ export function useCloudOnboardingGate({
 			const decision = decide(agentId, { firstTime: true });
 			const steps = launchOnboardingSteps(decision, {
 				accountsFailed: accounts.isError,
+				workspaceSignIn: signsInOnWorkspace(agentId),
 				userAsked: trigger === "checklist",
 			});
 			if (steps === "wait") {

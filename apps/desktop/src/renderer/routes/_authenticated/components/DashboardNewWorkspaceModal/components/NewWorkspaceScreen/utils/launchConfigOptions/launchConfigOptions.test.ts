@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { resolveLaunchSelection } from "@superset/shared/agent-models";
 import { launchConfigOptions } from "./launchConfigOptions";
 
 const labels = {
@@ -10,6 +11,24 @@ const labels = {
 };
 
 describe("launchConfigOptions", () => {
+	test.each([
+		["grok-5-beta", "Grok 5 Beta", "medium"],
+		["grok-4.7", "Grok 4.7", "xhigh"],
+		["grok-4.6", "Grok 4.6", "xhigh"],
+		["grok-4.5", "Grok 4.5", "medium"],
+	])("the %s picker and launch use the same model and effort", (id, label, level) => {
+		const selection = resolveLaunchSelection({
+			presetId: "grok",
+			saved: { model: id, effort: level },
+		});
+		const [model, effort] = launchConfigOptions(selection, labels);
+		expect(model?.options).toContainEqual({ id, label });
+		expect(model?.currentValue).toBe(id);
+		expect(selection.launchModel).toBe(id);
+		expect(effort?.currentValue).toBe(level);
+		expect(selection.launchEffort).toBe(level);
+	});
+
 	test("maps the selection onto the picker's categories, with no default entry", () => {
 		const opus = { id: "opus", label: "Opus" };
 		const high = { id: "high", label: "High" };

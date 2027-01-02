@@ -26,7 +26,7 @@ const UNKNOWN: AgentSignInState = {
 };
 
 function localSignIn(
-	agent: CodingAgentId,
+	agent: Exclude<CodingAgentId, "grok">,
 	logins: UsageLogins,
 ): AgentSignInState {
 	if (agent === "claude") {
@@ -51,7 +51,11 @@ export function agentSignInState(
 	agent: CodingAgentId,
 	logins: UsageLogins | null | undefined,
 	router: RouterSignIn | null | undefined,
+	grokSignedIn?: boolean,
 ): AgentSignInState {
+	if (agent === "grok") {
+		return { signedIn: grokSignedIn ?? null, account: null, viaRouter: false };
+	}
 	const routed = router
 		? routedRouterAccount(
 				agent,

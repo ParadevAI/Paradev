@@ -12,7 +12,7 @@ const GH_SIGNED_OUT = { installed: true, authenticated: false };
 const GH_MISSING = { installed: false, authenticated: false };
 const INSTALLED = { installed: true };
 const MISSING = { installed: false };
-const NO_AGENT_ROWS = { claude: false, codex: false };
+const NO_AGENT_ROWS = { claude: false, codex: false, grok: false };
 const MAC = "darwin";
 
 describe("setupStepRows", () => {
@@ -54,19 +54,22 @@ describe("setupStepRows", () => {
 		}
 	});
 
-	test("one installed agent is enough: agent rows show only when neither is installed", () => {
+	test("offers coding agents only if all are known to be missing", () => {
 		const cases = [
-			[MISSING, MISSING, { claude: true, codex: true }],
-			[MISSING, INSTALLED, NO_AGENT_ROWS],
-			[INSTALLED, MISSING, NO_AGENT_ROWS],
-			[INSTALLED, INSTALLED, NO_AGENT_ROWS],
+			[MISSING, MISSING, MISSING, { claude: true, codex: true, grok: true }],
+			[MISSING, MISSING, INSTALLED, NO_AGENT_ROWS],
+			[MISSING, MISSING, undefined, NO_AGENT_ROWS],
+			[MISSING, INSTALLED, MISSING, NO_AGENT_ROWS],
+			[INSTALLED, MISSING, MISSING, NO_AGENT_ROWS],
+			[INSTALLED, INSTALLED, INSTALLED, NO_AGENT_ROWS],
 		] as const;
-		for (const [claude, codex, rows] of cases) {
+		for (const [claude, codex, grok, rows] of cases) {
 			const result = setupStepRows({
 				git: GIT_OK,
 				gh: GH_READY,
 				claude,
 				codex,
+				grok,
 				platform: MAC,
 			});
 			expect(result).toEqual({ git: false, gitHub: false, ...rows });
@@ -82,6 +85,7 @@ describe("setupStepRows", () => {
 					gh: GH_READY,
 					claude: MISSING,
 					codex: MISSING,
+					grok: MISSING,
 					platform,
 				}),
 			).toEqual({ git: false, gitHub: false, ...NO_AGENT_ROWS });
@@ -90,17 +94,31 @@ describe("setupStepRows", () => {
 });
 
 describe("agentsStillMissing", () => {
-	const rows = { git: false, gitHub: false, claude: true, codex: true };
+	const rows = {
+		git: false,
+		gitHub: false,
+		claude: true,
+		codex: true,
+		grok: true,
+	};
 
 	test("names every shown agent while none is installed", () => {
 		expect(
-			agentsStillMissing(rows, { claude: MISSING, codex: MISSING }),
-		).toEqual(["claude", "codex"]);
+			agentsStillMissing(rows, {
+				claude: MISSING,
+				codex: MISSING,
+				grok: MISSING,
+			}),
+		).toEqual(["claude", "codex", "grok"]);
 	});
 
 	test("is empty once any agent is installed", () => {
 		expect(
-			agentsStillMissing(rows, { claude: INSTALLED, codex: MISSING }),
+			agentsStillMissing(rows, {
+				claude: MISSING,
+				codex: MISSING,
+				grok: INSTALLED,
+			}),
 		).toEqual([]);
 	});
 });

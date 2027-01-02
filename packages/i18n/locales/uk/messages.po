@@ -1037,6 +1037,12 @@ msgstr "Не можна зберегти змінні ({count}). Див. вид�
 msgid "{count}/day"
 msgstr "{count}/день"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "Цей робочий простір створив(ла) {creator}. Цій людині потрібно ввійти в обліковий запис через термінал."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "Цей робочий простір створив(ла) {creator}. Цій людині потрібно ввійти в обліковий запис через термінал. Потім продовжте тут."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "Цей робочий простір створив(ла) {creator}. Цій людині потрібно ввійти в обліковий запис у розділі Налаштування → Агенти."
 
@@ -11684,6 +11690,9 @@ msgstr "Встановлено · увійдіть з обліковим зап�
 msgid "Installed · sign in with your Claude account"
 msgstr "Встановлено · увійдіть з обліковим записом Claude"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Встановлено · увійдіть з обліковим записом Grok"
+
 msgid "Installed by your organization"
 msgstr "Встановлено вашою організацією"
 
@@ -15548,9 +15557,6 @@ msgstr "Відкрити налаштування ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Відкрити ChatGPT для входу"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Відкривати сеанси Claude Code, Codex, OpenCode і Pi як чати"
-
 msgid "Open Command Palette"
 msgstr "Відкрити палітру команд"
 
@@ -15800,6 +15806,9 @@ msgstr "Відкрити нещодавні"
 
 msgid "Open roles"
 msgstr "Вакансії"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Відкривати сеанси з підтримуваними агентами як чати"
 
 msgid "Open settings"
 msgstr "Відкрити налаштування"
@@ -22952,6 +22961,12 @@ msgstr "Не вдалося створити робочий простір."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Не вдалося підключитися до робочого простору. Перевірте, що він запущений, і спробуйте ще раз."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис через термінал."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Автору робочого простору потрібно ввійти в обліковий запис через термінал. Потім продовжте тут."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Автору робочого простору потрібно ввійти в обліковий запис у розділі Налаштування → Агенти."

@@ -1155,6 +1155,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						harness,
 						agentConfigId: agentConfigId ?? null,
 						terminalId: launchId,
+						...(!nativeId && source.turn?.error?.kind === "auth"
+							? source.requestedSelections
+							: {}),
 						...sessionSelections(source.state),
 						...(nativeId
 							? {

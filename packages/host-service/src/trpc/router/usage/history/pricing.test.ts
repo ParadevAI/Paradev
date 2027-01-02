@@ -34,6 +34,45 @@ describe("matchModelRate", () => {
 		expect(rate.inputPerM).toBe(2);
 	});
 
+	test("Grok 4.7 uses its own input, cache and output rates at 200k tokens", () => {
+		expect(matchModelRate("grok", "grok-4.7", 199_999)).toMatchObject({
+			inputPerM: 2,
+			cacheReadPerM: 0.5,
+			outputPerM: 6,
+		});
+		expect(matchModelRate("grok", "grok-4.7", 200_000)).toMatchObject({
+			inputPerM: 4,
+			cacheReadPerM: 1,
+			outputPerM: 12,
+		});
+	});
+
+	test("Grok 5 Beta doubles its rates starting at 256k input tokens", () => {
+		const standard = matchModelRate("grok", "grok-5-beta", 255_999);
+		const long = matchModelRate("grok", "grok-5-beta", 256_000);
+		expect(standard).toMatchObject({
+			inputPerM: 1,
+			cacheReadPerM: 0.1,
+			outputPerM: 3,
+			approximate: false,
+		});
+		expect(long).toMatchObject({
+			inputPerM: 2,
+			cacheReadPerM: 0.2,
+			outputPerM: 6,
+			approximate: false,
+		});
+		const cached = {
+			uncachedInput: 0,
+			cachedInput: 100_000,
+			cacheWrite5m: 0,
+			cacheWrite1h: 0,
+			output: 0,
+		};
+		expect(costUsd(standard, cached)).toBeCloseTo(0.01, 6);
+		expect(costUsd(long, cached)).toBeCloseTo(0.02, 6);
+	});
+
 	test("prices GPT-6 models for codex and vendor-qualified harness ids", () => {
 		expect(matchModelRate("codex", "gpt-6-astra")).toMatchObject({
 			inputPerM: 10,

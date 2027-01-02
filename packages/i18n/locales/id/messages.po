@@ -1043,6 +1043,12 @@ msgstr "{count} variabel tidak dapat disimpan. Lihat baris yang disorot"
 msgid "{count}/day"
 msgstr "{count}/hari"
 
+msgid "{creator} created this workspace and needs to sign in from a terminal."
+msgstr "{creator} membuat ruang kerja ini dan perlu masuk melalui terminal."
+
+msgid "{creator} created this workspace and needs to sign in from a terminal. Then continue here."
+msgstr "{creator} membuat ruang kerja ini dan perlu masuk melalui terminal. Lalu lanjutkan di sini."
+
 msgid "{creator} created this workspace and needs to sign in under Settings → Agents."
 msgstr "{creator} membuat ruang kerja ini dan perlu masuk melalui Pengaturan → Agen."
 
@@ -11690,6 +11696,9 @@ msgstr "Terpasang · masuk dengan akun ChatGPT Anda"
 msgid "Installed · sign in with your Claude account"
 msgstr "Terpasang · masuk dengan akun Claude Anda"
 
+msgid "Installed · sign in with your Grok account"
+msgstr "Terpasang · masuk dengan akun Grok Anda"
+
 msgid "Installed by your organization"
 msgstr "Dipasang oleh organisasi Anda"
 
@@ -15554,9 +15563,6 @@ msgstr "Buka pengaturan ChatGPT"
 msgid "Open ChatGPT to sign in"
 msgstr "Buka ChatGPT untuk masuk"
 
-msgid "Open Claude Code, Codex, OpenCode, and Pi sessions as chats"
-msgstr "Buka sesi Claude Code, Codex, OpenCode, dan Pi sebagai obrolan"
-
 msgid "Open Command Palette"
 msgstr "Buka Command Palette"
 
@@ -15806,6 +15812,9 @@ msgstr "Buka yang terbaru"
 
 msgid "Open roles"
 msgstr "Lowongan terbuka"
+
+msgid "Open sessions with supported agents as chats"
+msgstr "Buka sesi dengan agen yang didukung sebagai obrolan"
 
 msgid "Open settings"
 msgstr "Buka pengaturan"
@@ -22958,6 +22967,12 @@ msgstr "Workspace tidak dapat dibuat."
 
 msgid "The workspace couldn't be reached. Check that it is running, then try again."
 msgstr "Workspace tidak dapat dijangkau. Pastikan workspace sedang berjalan, lalu coba lagi."
+
+msgid "The workspace creator needs to sign in from a terminal."
+msgstr "Pembuat ruang kerja perlu masuk melalui terminal."
+
+msgid "The workspace creator needs to sign in from a terminal. Then continue here."
+msgstr "Pembuat ruang kerja perlu masuk melalui terminal. Lalu lanjutkan di sini."
 
 msgid "The workspace creator needs to sign in under Settings → Agents."
 msgstr "Pembuat ruang kerja perlu masuk melalui Pengaturan → Agen."

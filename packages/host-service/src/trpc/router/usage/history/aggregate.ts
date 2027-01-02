@@ -97,7 +97,7 @@ export interface UsageHistory {
 		output: number;
 		reasoningOutput: number;
 		cacheSavingsUsd: number;
-		/** True when any usage was priced with a fallback rate. */
+		/** True when a model rate or context tier had to be estimated. */
 		approximate: boolean;
 	};
 	scannedFiles: number;
@@ -238,6 +238,7 @@ export async function computeUsageHistory(
 			entry.agent,
 			entry.model,
 			entry.uncachedInput + entry.cachedInput,
+			entry.modelCalls,
 		);
 		// A harness-reported real cost beats the API-list-rate estimate, and an
 		// entry priced by its own harness is never "approximate".

@@ -63,12 +63,14 @@ describe("mapEventType", () => {
 		expect(mapEventType("Interrupt")).toBe("Stop");
 	});
 
-	it("maps Grok's snake_case wire values", () => {
+	it("maps Grok's native hook values and aliases", () => {
 		expect(mapEventType("session_start")).toBe("Attached");
 		expect(mapEventType("user_prompt_submit")).toBe("Start");
 		expect(mapEventType("post_tool_use")).toBe("Start");
 		expect(mapEventType("post_tool_use_failure")).toBe("Start");
 		expect(mapEventType("stop")).toBe("Stop");
+		expect(mapEventType("StopCancelled")).toBe("Stop");
+		expect(mapEventType("stop_cancelled")).toBe("Stop");
 		expect(mapEventType("stop_failure")).toBe("Failed");
 		expect(mapEventType("session_end")).toBe("Detached");
 	});

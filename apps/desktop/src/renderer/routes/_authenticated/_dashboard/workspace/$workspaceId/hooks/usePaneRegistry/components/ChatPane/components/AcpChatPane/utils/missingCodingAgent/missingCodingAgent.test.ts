@@ -13,6 +13,7 @@ describe("missingCodingAgent", () => {
 			"claude",
 		);
 		expect(missingCodingAgent({ agentId: "codex", ...missing })).toBe("codex");
+		expect(missingCodingAgent({ agentId: "grok", ...missing })).toBe("grok");
 	});
 
 	test("keeps the plain error when the binary is there or not yet looked up", () => {
