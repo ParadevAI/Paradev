@@ -22,9 +22,7 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const { data: session } = authClient.useSession();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { query: pullRequest } = useLinkedPullRequest(workspaceId);
-	const bindings = useTerminalAgentBindings(workspaceId, {
-		includeChatActivity: true,
-	});
+	const bindings = useTerminalAgentBindings(workspaceId);
 	const statuses = useTerminalAgentStatuses(workspaceId);
 	const hasManualUnread = useNotificationStore((state) =>
 		Boolean(state.manualUnread[workspaceId]),

@@ -29,9 +29,7 @@ export function useClearActivePaneAttention({
 	const markTerminalSeen = useNotificationStore(
 		(state) => state.markTerminalSeen,
 	);
-	const bindings = useTerminalAgentBindings(workspace.id, {
-		includeChatActivity: true,
-	});
+	const bindings = useTerminalAgentBindings(workspace.id);
 
 	useEffect(() => {
 		if (activePaneStatus !== "review") return;
