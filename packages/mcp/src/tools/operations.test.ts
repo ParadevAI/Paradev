@@ -219,6 +219,14 @@ test("names the most rows that a tool can list instead of an offset past them", 
 	});
 });
 
+test("claims no total for a list that the host may have cut", async () => {
+	const page = await call("sessions_list", { limit: 20 });
+	expect(page).toMatchObject({
+		note: "20 rows. Pass offset 20 for the next ones.",
+	});
+	expect(page).not.toHaveProperty("total");
+});
+
 test("returns no lines, and no older ones, when the offset is past the text", async () => {
 	expect(await call("terminals_read", { offset: ROW_COUNT })).toEqual({
 		note: "0 lines.",

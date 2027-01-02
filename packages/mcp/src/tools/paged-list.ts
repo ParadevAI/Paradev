@@ -55,7 +55,7 @@ export function pagedList(
 			const start = own.offset ? 0 : offset;
 			const left = Math.max(0, length - start);
 			const mayHaveMore = own.offset && !ownNote && left >= limit;
-			const isWholeList = !own.offset && length !== ownMaximum;
+			const isWholeList = !own.limit;
 			const wasCompleted = (value: unknown) =>
 				Array.isArray(value) &&
 				value.length > 0 &&
